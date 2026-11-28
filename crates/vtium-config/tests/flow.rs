@@ -250,10 +250,19 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         (ran.status, ran.err.as_str()),
         (
             3,
-            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config diff to see the difference, or vtium config revert to start again from the installed file.\n"
+            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.\n"
         )
     );
     assert_eq!(f.installed(), by_hand);
+    // the help's exit status 3 names the same three ways out
+    let (_, status_3) = vtium_config_core::help::EXIT_STATUS
+        .iter()
+        .find(|(n, _)| *n == 3)
+        .expect("exit status 3");
+    for way in ["update", "install --overwrite", "revert"] {
+        assert!(ran.err.contains(&format!("vtium config {way} ")), "{way}");
+        assert!(status_3.contains(&format!("{way} ")), "{way}: {status_3}");
+    }
 }
 
 #[test]

@@ -1084,7 +1084,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 
 ## `effects`
 
-The Effects tab: a line of filters, then one list in three groups, with a preview of the console with the highlighted item applied. The vtlooks come first: No filter, then the presets, then the administrator's vtlooks, where one that takes a preset's name marks the preset as hidden. Then come the color maps and the shaders, each with its active mark and trust mark.
+The Effects tab: a line of filters, then one list in four groups, with a preview of the console with the highlighted item applied. The vtlooks come first: No filter, then the presets, then the administrator's vtlooks, where one that takes a preset's name marks the preset as hidden. Then come the color maps and the shaders, each with its active mark and trust mark, and last the filters a vtlook can name, each with its layer and whether vtium draws it or plans it.
 
 **Open it:** Tab from fonts, Shift-Tab from looks; 2 from any tab with nothing open.
 
@@ -1132,7 +1132,7 @@ The Effects tab: a line of filters, then one list in three groups, with a previe
 
 ## `effects.filter`
 
-The shared list of the Effects tab's filters, each of which shows one group of the list or all three: vtlooks, color maps or shaders.
+The shared list of the Effects tab's filters, each of which shows one group of the list or all four: vtlooks, color maps, shaders or filters.
 
 **Open it:** Enter on the filter line.
 
@@ -1161,9 +1161,9 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 
 ## `effects.effect`
 
-A vtlook's, a color map's or a shader's detail, read-only. A vtlook's shows its file, or built in for No filter, whether it reads or the first error, its filters with their settings, and the color maps and shaders it names, each marked active or not. A color map's or a shader's shows its file, whether it is active, and its trust mark and the check it fails. Each shows the looks that use it.
+A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook's shows its file, or built in for No filter, whether it reads or the first error, its filters with their settings, and the color maps and shaders it names, each marked active or not. A color map's or a shader's shows its file, whether it is active, and its trust mark and the check it fails, and the looks that use it. A filter's shows its layer, what it does, whether vtium draws it or plans it, its settings, and the vtlooks that name it.
 
-**Open it:** Enter on a vtlook, a color map or a shader.
+**Open it:** Enter on a vtlook, a color map, a shader or a filter.
 
 **Leave it:** Esc to effects.
 

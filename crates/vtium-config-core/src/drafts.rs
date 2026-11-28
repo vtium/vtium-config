@@ -675,7 +675,7 @@ impl Session<'_> {
         let installed = self.installed()?;
         if over == Over::Refuse && self.stale(name, installed.as_deref())? {
             return Err(Fail::Changed(format!(
-                "Nothing installed: {} changed after draft {name} was made from it. Run vtium config diff to see the difference, or vtium config revert to start again from the installed file.",
+                "Nothing installed: {} changed after draft {name} was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.",
                 self.installed_path().display()
             )));
         }

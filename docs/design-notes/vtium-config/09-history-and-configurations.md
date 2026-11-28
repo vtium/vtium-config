@@ -424,7 +424,7 @@ The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes
  ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
- Undid the version of 2026-11-28 11:00:00 UTC. [Ctrl+Y] redoes it.
+ Undid the version of 2026-11-28 11:00. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```

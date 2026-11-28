@@ -481,18 +481,24 @@ fn space_activates_a_scheme_file_and_a_built_in_scheme_is_always_active() {
     );
 }
 
+/// `t` hands the trial of a look to the live console's module in every
+/// terminal, so the module, which knows the terminal, tries it or says
+/// why not in the words every screen uses, and the tab has no words of
+/// its own for that.
 #[test]
-fn t_tries_a_look_on_a_vtium_console_and_says_why_not_elsewhere() {
+fn t_hands_the_trial_to_the_live_module_in_every_terminal() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
     go_to(&mut tab, &shared, a_look);
-    shared.console.live = Live::NotVtium;
-    let made = act(&mut tab, &shared, "t.view.looks");
-    assert_eq!(said(&made).len(), 1);
-    shared.console.live = Live::On;
-    let made = act(&mut tab, &shared, "t.view.looks");
-    assert!(matches!(made.as_slice(), [Command::Change(UiChange::TryLook(n))] if n == "big"));
+    for live in [Live::On, Live::NotVtium, Live::OpsOff, Live::Asking] {
+        shared.console.live = live;
+        let made = act(&mut tab, &shared, "t.view.looks");
+        assert!(
+            matches!(made.as_slice(), [Command::Change(UiChange::TryLook(n))] if n == "big"),
+            "{live:?}: {made:?}"
+        );
+    }
 }
 
 #[test]

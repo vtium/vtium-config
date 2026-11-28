@@ -114,6 +114,7 @@ fn keysym(key: MacroKey) -> u32 {
         MacroKey::Tab => 0xff09,
         MacroKey::Space => 0x20,
         MacroKey::Backspace => 0xff08,
+        MacroKey::Delete => 0xffff,
         MacroKey::Up => 0xff52,
         MacroKey::Down => 0xff54,
         MacroKey::Left => 0xff51,
@@ -227,7 +228,7 @@ fn read_as(events: &[Event]) -> String {
 }
 
 /// The key a macro writes for `key`, as the TUI decodes it, or `None` for
-/// a key that a macro has no name for, such as Insert and Delete. A
+/// a key that a macro has no name for, such as Insert. A
 /// [`Encoder::key`] of the result gives `key` again for every key the
 /// decoder makes from a vtium console's bytes.
 pub fn press_of(key: &Key) -> Option<KeyPress> {
@@ -243,14 +244,15 @@ pub fn press_of(key: &Key) -> Option<KeyPress> {
         Code::Enter => MacroKey::Enter,
         Code::Tab => MacroKey::Tab,
         Code::Backspace => MacroKey::Backspace,
+        Code::Delete => MacroKey::Delete,
         Code::Escape => MacroKey::Escape,
-        Code::F(n) => *MacroKey::NAMED
-            .get(usize::from(n).checked_add(12)?)
-            .map(|(_, k)| k)
-            .filter(|_| (1..=12).contains(&n))?,
+        Code::F(n) => MacroKey::NAMED
+            .iter()
+            .find(|(name, _)| *name == format!("F{n}"))
+            .map(|(_, k)| *k)?,
         Code::Char(' ') => MacroKey::Space,
         Code::Char(c) => MacroKey::Char(Character::new(c)?),
-        Code::Insert | Code::Delete => return None,
+        Code::Insert => return None,
     };
     Some(KeyPress {
         mods: MacroMods {
@@ -268,12 +270,12 @@ pub fn press_of(key: &Key) -> Option<KeyPress> {
 /// no name for.
 pub fn press_of_bar(bar_key: &str) -> Option<KeyPress> {
     let mut name = bar_key.to_owned();
-    for (bar, mac) in [("PgUp", "PageUp"), ("PgDn", "PageDown")] {
+    for (bar, mac) in [("PgUp", "PageUp"), ("PgDn", "PageDown"), ("Del", "Delete")] {
         if let Some(stem) = name.strip_suffix(bar) {
             name = format!("{stem}{mac}");
         }
     }
-    if name.ends_with("Del") || name.ends_with("Ins") {
+    if name.ends_with("Ins") {
         return None;
     }
     let path: vtium_config_macro::KeyPath = name.parse().ok()?;
@@ -356,6 +358,8 @@ mod tests {
             ("Shift+Tab", plain(Code::Tab).with(Mods::SHIFT)),
             ("Space", Key::char(' ')),
             ("Backspace", plain(Code::Backspace)),
+            ("Delete", plain(Code::Delete)),
+            ("Shift+Delete", plain(Code::Delete).with(Mods::SHIFT)),
             ("Up", plain(Code::Up)),
             ("PageDown", plain(Code::PageDown)),
             ("Home", plain(Code::Home)),
@@ -400,6 +404,7 @@ mod tests {
             "Enter",
             "Escape",
             "PageUp",
+            "Delete",
             "Ctrl+Z",
             "?",
         ] {
@@ -414,7 +419,8 @@ mod tests {
         assert_eq!(press_of_bar("Ctrl+S"), Some(press("Ctrl+S")));
         assert_eq!(press_of_bar("PgDn"), Some(press("PageDown")));
         assert_eq!(press_of_bar("Space"), Some(press("Space")));
-        assert_eq!(press_of_bar("Del"), None);
+        assert_eq!(press_of_bar("Del"), Some(press("Delete")));
+        assert_eq!(press_of_bar("Ins"), None);
     }
 
     #[test]

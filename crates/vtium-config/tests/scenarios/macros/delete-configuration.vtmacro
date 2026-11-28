@@ -1,0 +1,19 @@
+# Delete in Manage configurations… asks before it deletes the highlighted
+# configuration, and Escape keeps it. On the screen map's machine the
+# open configuration is workstation, and Up highlights the one above it,
+# spare.
+Alt+F
+Expect At any.menu.file
+Click "Open"
+Up
+Enter
+Expect At any.menu.file.manage
+Up
+Expect Not "Delete spare?"
+Delete
+Expect At any.question.confirm
+Expect "Delete spare?"
+Escape
+Expect At any.menu.file.manage
+Expect "spare"
+Expect Saved

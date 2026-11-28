@@ -138,6 +138,7 @@ pub enum Key {
     Tab,
     Space,
     Backspace,
+    Delete,
     Up,
     Down,
     Left,
@@ -165,12 +166,13 @@ pub enum Key {
 impl Key {
     /// Each named key with its name, in the order the grammar lists them.
     /// `Esc` is the one other spelling the parser takes.
-    pub const NAMED: [(&'static str, Key); 25] = [
+    pub const NAMED: [(&'static str, Key); 26] = [
         ("Enter", Key::Enter),
         ("Escape", Key::Escape),
         ("Tab", Key::Tab),
         ("Space", Key::Space),
         ("Backspace", Key::Backspace),
+        ("Delete", Key::Delete),
         ("Up", Key::Up),
         ("Down", Key::Down),
         ("Left", Key::Left),

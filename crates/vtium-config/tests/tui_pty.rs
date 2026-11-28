@@ -31,6 +31,7 @@ use std::time::Duration;
 
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
+use vtium_config_core::ui::Live;
 use vtium_term::{Glyph, Terminal};
 
 #[path = "common/console.rs"]
@@ -522,9 +523,12 @@ fn a_terminal_that_answers_only_da1_gets_no_osc_50_switch() {
     c.key(TO_TINY5);
     highlighted(&c, "tiny5");
     c.key(b"t");
-    // the Looks tab says why it tries nothing
-    let off = vtium_config_tab_looks::words::TRY_NOT_VTIUM;
-    c.until("said the trial is off", |s| s.screen.contains(off));
+    // the live console's module says why it tries nothing, in the words
+    // every screen uses
+    let off = vtium_config_tui::live::words::off(Live::NotVtium)
+        .expect("off")
+        .line;
+    c.until("said the trial is off", |s| s.screen.contains(&off));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
@@ -544,8 +548,10 @@ fn with_font_operations_off_no_osc_50_switch_goes() {
     c.key(TO_TINY5);
     highlighted(&c, "tiny5");
     c.key(b"t");
-    let off = vtium_config_tab_looks::words::TRY_OPS_OFF;
-    c.until("said the trial is off", |s| s.screen.contains(off));
+    let off = vtium_config_tui::live::words::off(Live::OpsOff)
+        .expect("off")
+        .line;
+    c.until("said the trial is off", |s| s.screen.contains(&off));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);

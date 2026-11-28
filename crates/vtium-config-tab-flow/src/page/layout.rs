@@ -791,10 +791,11 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         note(&mut out, x, 1, fit(title, w), NoteKind::Title(stage));
     }
     let line_room = ctx.cols.saturating_sub(2).max(1);
-    let mut y = 1usize;
+    // `y` is the first row free, under the column titles to begin with
+    let mut y = 2usize;
     let grey = |out: &mut Layout, y: &mut usize, text: String| {
-        *y = y.saturating_add(1);
         note(out, 1, *y, fit(&text, line_room), NoteKind::Grey);
+        *y = y.saturating_add(1);
     };
     if ctx.doc.paths.is_empty() {
         grey(&mut out, &mut y, words::NO_PATHS.to_owned());
@@ -805,13 +806,9 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
     if ctx.doc.unfit > 0 {
         grey(&mut out, &mut y, words::unfit_rules(ctx.doc.unfit));
     }
-    // the first path's row right under the column titles, a blank row
+    // the first row of paths right under the lines above it, a blank row
     // between the others
-    let mut gap = 1usize;
-    if y == 1 {
-        gap = 0;
-        y = 2;
-    }
+    let mut gap = 0usize;
     for p in &ctx.doc.paths {
         let name = p.name.clone().unwrap_or_default();
         y = path_row(
@@ -825,7 +822,8 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         gap = 1;
     }
     if !ctx.doc.roaming.is_empty() {
-        y = roaming_row(ctx, &mut out, y.saturating_add(1));
+        y = roaming_row(ctx, &mut out, y.saturating_add(gap));
+        gap = 1;
     }
     if !ctx.doc.off.is_empty() || !ctx.doc.ignored.is_empty() {
         let none = Path {
@@ -839,7 +837,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
             &mut out,
             &none,
             words::NO_TERMINAL,
-            y.saturating_add(1),
+            y.saturating_add(gap),
             Row::Nothing,
         );
     }
