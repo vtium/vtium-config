@@ -155,6 +155,126 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
     }
 }
 
+/// The review's last lines, after the problems: when each part of the
+/// change takes effect.
+fn takes_effect(shared: &Shared) -> Vec<String> {
+    let lines: Vec<String> = Review::of(shared, None)
+        .lines()
+        .into_iter()
+        .map(|(line, _)| line)
+        .collect();
+    let after = lines
+        .iter()
+        .rposition(|l| l.is_empty())
+        .expect("a blank line before the last part");
+    lines.get(after + 1..).expect("the last part").to_vec()
+}
+
+/// The map machine's document with an activation of a font, the batch
+/// file's change.
+fn activate(shared: &mut Shared) {
+    shared
+        .change(Change::new(
+            "Terminus active",
+            Edit::Active {
+                path: std::path::PathBuf::from("/usr/share/fonts/misc/ter-u16n.psf.gz"),
+                change: Some(vtium_config_core::batch::Change::Activate),
+            },
+        ))
+        .expect("activated");
+}
+
+/// A save that changes vtium.conf alone takes effect when vtium starts
+/// again, which vtium-config offers after saving; nothing in it waits for
+/// a login.
+#[test]
+fn the_review_says_a_change_to_vtium_conf_applies_when_vtium_restarts() {
+    let shared = Machine::Map.shared();
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " After saving, vtium-config offers to restart vtium where it runs.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save that only activates or deactivates takes effect at the next
+/// login, and vtium-config offers no restart.
+#[test]
+fn the_review_says_an_activation_alone_applies_at_the_next_login() {
+    let mut shared = Machine::Map.shared();
+    let installed = shared.document().installed().text.clone();
+    shared
+        .change(Change::new(
+            "the installed text",
+            Edit::Text(installed.unwrap_or_default()),
+        ))
+        .expect("taken back");
+    activate(&mut shared);
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " What it activates or deactivates takes effect at the next login.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save that changes vtium.conf and activates a font says when each
+/// part takes effect.
+#[test]
+fn the_review_says_when_each_part_of_a_mixed_save_applies() {
+    let mut shared = Machine::Map.shared();
+    activate(&mut shared);
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " After saving, vtium-config offers to restart vtium where it runs.",
+            " What it activates or deactivates takes effect at the next login.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save to the directory `--configdir` names, which the vtium on each VT
+/// does not read, offers no restart and asks for no password.
+#[test]
+fn the_review_of_a_save_to_another_directory_offers_no_restart() {
+    let mut shared = Machine::Map.shared();
+    activate(&mut shared);
+    shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " The vtium on each VT does not read this folder, so nothing restarts.",
+        ]
+    );
+}
+
+/// Each line on when the change takes effect fits the sheet at 80
+/// columns, inside its frame and its margins: 76 characters.
+#[test]
+fn every_line_on_when_a_save_applies_fits_at_80_columns() {
+    use vtium_config_tui::save::words::{Parts, takes_effect};
+    for bits in 0u8..32 {
+        let parts = Parts {
+            conf: bits & 1 != 0,
+            font_sets: bits & 2 != 0,
+            schemes: bits & 4 != 0,
+            batch: bits & 8 != 0,
+            system: bits & 16 != 0,
+        };
+        for line in takes_effect(parts) {
+            let shown = format!(" {line}");
+            assert!(shown.chars().count() <= 76, "{parts:?}: {shown}");
+        }
+    }
+}
+
 /// A new color scheme, which New activates in the same change, is listed
 /// under the color schemes the save activates, and the heading counts it
 /// as a change to the active color schemes, not to the active fonts.
