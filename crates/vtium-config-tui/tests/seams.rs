@@ -77,7 +77,7 @@ impl Tab<Shared, Action, Command> for Seamed {
     fn draw(&self, _shared: &Shared, _frame: &mut Frame<'_>, _area: Rect) {}
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
         match action.row {
-            "space.view.resources" => {
+            "space.view.fonts" => {
                 let text = format!("{}# a change\n", shared.document().text());
                 vec![Command::Change(Change::Document(document::Change::new(
                     "a change",
@@ -93,7 +93,7 @@ impl Tab<Shared, Action, Command> for Seamed {
     }
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         vec![(
-            "space.view.resources",
+            "space.view.fonts",
             format!("Mark {}", shared.document().name()),
         )]
     }
@@ -284,7 +284,7 @@ fn the_bar_shows_the_labels_the_tab_gives_its_buttons() {
         .bar
         .buttons
         .iter()
-        .find(|b| b.action == Some("space.view.resources"))
+        .find(|b| b.action == Some("space.view.fonts"))
         .map(|b| b.label.clone());
     assert_eq!(label.as_deref(), Some("Mark workstation"));
     assert!(text(&app).contains("Mark workstation"));

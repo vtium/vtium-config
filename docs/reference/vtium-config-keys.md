@@ -628,7 +628,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -917,7 +917,7 @@ The list box under a role, with the active fonts that can fill it.
 
 ## `fonts`
 
-The Fonts tab: a line of filters, then the fonts found on this system, each with its active mark and trust mark, with a preview of the highlighted font.
+The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, with a preview of the highlighted font.
 
 **Open it:** Tab from help, Shift-Tab from effects; 1 from any tab with nothing open.
 
@@ -925,15 +925,17 @@ The Fonts tab: a line of filters, then the fonts found on this system, each with
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Space | activate | On a family, activates every file of it that passes the trust rule, or deactivates them where they are all active, as one change. On a style, activates its file, or deactivates it where it is active. Deactivating asks first when a look uses it. On bitmap or outline and on a class, does nothing, since a whole group is too wide to activate, and the action bar does not offer it there. |
 | A | Activate missing | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
-| Enter | open | On the filter line, shows the filters as a list. On a font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
+| Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class or a family, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
+| Right | open | Opens the highlighted bitmap or outline, class or family, and on an open one moves to its first row. |
+| Left | close | Closes the highlighted bitmap or outline, class or family where it is open, else the one the highlighted row is in, and moves to it. |
 | t | try live | Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font that root has not installed, activated and trusted cannot be tried, and [t] says why. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
-| Esc | - | Does nothing here. |
+| Esc | - | Closes the highlighted bitmap or outline, class or family where it is open, else the one the highlighted row is in, and moves to it, as [Left] does. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
 | 2 | go to tab | Goes straight to the Effects tab. |
@@ -1001,7 +1003,7 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 
 A font's detail, read-only: its family and files, what it covers, its sizes, its trust mark and the check it fails, the looks that use it, and a duplicate mark.
 
-**Open it:** Enter on a font.
+**Open it:** Enter on a style or another font.
 
 **Leave it:** Esc to fonts; Enter on a font from your own folders asks any.question.system-font.
 
@@ -1033,7 +1035,7 @@ The Effects tab: a line of filters, then one list in three groups, with a previe
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
 | Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |

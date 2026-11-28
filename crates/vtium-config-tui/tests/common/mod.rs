@@ -126,7 +126,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             }
             "enter.view.fonts" => vec![Command::Request(Request::Open("fonts.font"))],
             "esc.layer" => Vec::new(),
-            "space.view.resources" => {
+            "space.view.fonts" => {
                 self.marks += 1;
                 let text = format!("{}# mark {}\n", shared.document().text(), self.marks);
                 vec![Command::Change(Change::Document(document::Change::new(

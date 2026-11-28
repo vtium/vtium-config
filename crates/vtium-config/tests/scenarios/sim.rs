@@ -616,9 +616,10 @@ fn span(buf: &Buffer, y: u16, from: u16, to: u16) -> String {
 /// filter line, is named by its own first word after a `=`, as `=Show:`.
 /// Empty where the screen highlights nothing.
 pub fn group(buf: &Buffer) -> String {
+    // a tree's row starts with its mark, ▸ or ▾, before its first word
     let first_word = |text: &str| {
         text.split_whitespace()
-            .next()
+            .find(|w| w.chars().any(char::is_alphanumeric))
             .unwrap_or_default()
             .to_owned()
     };

@@ -56,7 +56,7 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
             let font = tab
                 .find_items(&shared)
                 .into_iter()
-                .find(|i| i.name.ends_with(".ttf"))
+                .find(|i| i.name.ends_with(".ttf") && !i.name.starts_with("Mine"))
                 .expect("a .ttf");
             go_to(&mut tab, &shared, &font.name);
             screen(&tab, &shared, w, h, true);

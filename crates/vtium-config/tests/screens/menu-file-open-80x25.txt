@@ -6,12 +6,12 @@
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤ each font
 │ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │has not
 ├──────────────────────────────────┤└──────────────────────────────┘
-│ Save…                   Ctrl+S   │              │
-│ Show changes                     │              │ [Enter] lists the filters
+│ Save…                   Ctrl+S   │2 active      │
+│ Show changes                     │ active       │ [Enter] lists the filters
 │ Edit as text…                    │ active       │
-├──────────────────────────────────┤ active       │
-│ Revert to saved…                 │              │
-│ History                        › │le yet        │
+├──────────────────────────────────┤ names it     │
+│ Revert to saved…                 │· big         │
+│ History                        › │              │
 ├──────────────────────────────────┤              │
 │ Quit                         q   │────────────┐ │
 └──────────────────────────────────┘            │ │

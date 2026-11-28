@@ -2,16 +2,16 @@
 ┌──────────────────────────────────┐────────────────────────────────────────────
 │ New…                             │ts · 4 active │ 5 fonts found
 │ Open                           › │nts: 1 missing│
-├──────────────────────────────────┤              │ A filter other than All
-│ Undo · nothing to undo  Ctrl+Z   │              │ fonts leaves out each font
-│ Redo · nothing to redo  Ctrl+Y   │tive          │ the font helper has not
-├──────────────────────────────────┤tive · trust  │ described.
-│ Save…                   Ctrl+S   │              │
-│ Show changes                     │              │ [Enter] lists the filters
+├──────────────────────────────────┤2 active      │ A filter other than All
+│ Undo · nothing to undo  Ctrl+Z   │ active       │ fonts leaves out each font
+│ Redo · nothing to redo  Ctrl+Y   │2 active      │ the font helper has not
+├──────────────────────────────────┤2 active      │ described.
+│ Save…                   Ctrl+S   │2 active      │
+│ Show changes                     │ active       │ [Enter] lists the filters
 │ Edit as text…                    │ active       │
-├──────────────────────────────────┤ active       │
-│ Revert to saved…                 │              │
-│ History                        › │le yet        │
+├──────────────────────────────────┤ names it     │
+│ Revert to saved…                 │· big         │
+│ History                        › │              │
 ├──────────────────────────────────┤              │
 │ Quit                         q   │────────────┐ │
 └──────────────────────────────────┘            │ │

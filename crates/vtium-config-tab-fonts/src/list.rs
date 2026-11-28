@@ -1,21 +1,27 @@
 //! The list at the left: the filter line, the configuration's own row
-//! with Activate missing, and the fonts in their groups, each with its
-//! kind and its mark. The filter line and the configuration's row stay at
-//! the top while the fonts scroll under them.
+//! with Activate missing, and the fonts in their tree, each node with its
+//! counts and each font with its mark. The filter line and the
+//! configuration's row stay at the top while the tree scrolls under them.
 //!
-//! The list shows the fonts that the filter keeps and the `?` search
-//! matches. Both read only what the tab already knows ([`crate::states`])
-//! and what the font helper said of each file, so a filter or a typed
-//! character filters again without reading a folder.
+//! The tree's first level, bitmap or outline, opens by default, and each
+//! class and family stays closed until the person opens it, so a machine
+//! with a thousand fonts first shows a few rows. The list shows the fonts
+//! that the filter keeps and the `?` search matches, with every node over
+//! a match open while the search filters the list. Both read only what
+//! the tab already knows ([`crate::states`]) and what the font helper said
+//! of each file, so a filter, a typed character or a node opened shows
+//! the rows again without reading a folder or laying out the tree again.
 //!
 //! References:
-//! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet, and its figure:
-//!   the filter line with its count, the groups, and each row's kind and
-//!   state.
+//! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet: the filter line
+//!   with its count, the tree, and each row's state.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the list's first item, Activate missing fonts with its count.
+//! - ADR-1205 D2: the tree's levels, and each family's styles and mark.
 //! - ADR-1205 D3: the filters, and that only All fonts keeps a font the
 //!   font helper has not described.
+
+use std::collections::BTreeSet;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -26,10 +32,10 @@ use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_font_helper::describe::Group as FontGroup;
 
 use crate::states::{Item, Known};
-use crate::words::{self, Group};
+use crate::tree::{Entry, Level, Node, NodeId, Top};
+use crate::words;
 
 /// What the highlight stands on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -38,6 +44,8 @@ pub enum Sel {
     Filter,
     /// The configuration's row, Activate missing fonts.
     Activate,
+    /// A node of the tree: bitmap or outline, a class or a family.
+    Node(NodeId),
     /// A font.
     Item(Item),
 }
@@ -47,9 +55,8 @@ pub enum Sel {
 pub enum Line {
     Filter,
     Activate,
-    Heading(Group),
-    /// The font at this position of what the tab knows.
-    Item(usize),
+    /// The entry numbered so of the tree: a node or a font.
+    Entry(usize),
     /// A line that says why the list shows no font.
     Note(String),
 }
@@ -60,9 +67,27 @@ impl Line {
         match self {
             Line::Filter => Some(Sel::Filter),
             Line::Activate => Some(Sel::Activate),
-            Line::Item(at) => known.items.get(*at).map(|i| Sel::Item(*i)),
-            Line::Heading(_) | Line::Note(_) => None,
+            Line::Entry(e) => match known.entry(*e)? {
+                Entry::Node(n) => Some(Sel::Node(n.id)),
+                Entry::Leaf { at, .. } => known.items.get(*at).map(|i| Sel::Item(*i)),
+            },
+            Line::Note(_) => None,
         }
+    }
+}
+
+/// Which nodes are open: a first-level node unless the person closed it,
+/// any other node once the person opened it.
+#[derive(Clone, Copy, Debug)]
+pub struct Opened<'a> {
+    /// The nodes the person opened or closed against their default.
+    pub toggled: &'a BTreeSet<NodeId>,
+}
+
+impl Opened<'_> {
+    /// Whether `node` is open.
+    pub fn open(&self, node: &Node) -> bool {
+        matches!(node.level, Level::Top(_)) != self.toggled.contains(&node.id)
     }
 }
 
@@ -82,7 +107,23 @@ pub fn keeps(filter: Filter, item: Item, shared: &Shared) -> bool {
     }
 }
 
-/// The positions of the fonts the list shows: those `filter` keeps and,
+/// Whether the font at `at` shows: `filter` keeps it and, where the
+/// search is open or kept, the search matches it.
+pub fn kept(
+    known: &Known,
+    shared: &Shared,
+    filter: Filter,
+    search: Option<&Search>,
+    at: usize,
+) -> bool {
+    search.is_none_or(|s| s.is_match(at))
+        && known
+            .items
+            .get(at)
+            .is_some_and(|&i| keeps(filter, i, shared))
+}
+
+/// The positions of the fonts the list keeps: those `filter` keeps and,
 /// where the search is open or kept, those it matches.
 pub fn shown(
     known: &Known,
@@ -91,13 +132,7 @@ pub fn shown(
     search: Option<&Search>,
 ) -> Vec<usize> {
     (0..known.items.len())
-        .filter(|&at| search.is_none_or(|s| s.is_match(at)))
-        .filter(|&at| {
-            known
-                .items
-                .get(at)
-                .is_some_and(|&i| keeps(filter, i, shared))
-        })
+        .filter(|&at| kept(known, shared, filter, search, at))
         .collect()
 }
 
@@ -111,13 +146,26 @@ pub fn header(known: &Known) -> Vec<Line> {
     out
 }
 
-/// The rows under the header: each group's heading and its fonts, or a
-/// line that says why there is none.
-pub fn body(known: &Known, shown: &[usize], search: Option<&Search>) -> Vec<Line> {
+/// The rows under the header: the tree's nodes that hold a font the list
+/// keeps, and the fonts under the open ones, or a line that says why
+/// there is none. While the search filters the list, every node over a
+/// match is open.
+pub fn body(
+    known: &Known,
+    shared: &Shared,
+    filter: Filter,
+    search: Option<&Search>,
+    opened: Opened<'_>,
+) -> Vec<Line> {
     if known.items.is_empty() {
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
-    if shown.is_empty() {
+    let keep = |at: usize| kept(known, shared, filter, search, at);
+    let all_open = search.is_some();
+    let rows = known
+        .tree
+        .rows(&known.layout, &keep, &|n| opened.open(n), all_open);
+    if rows.is_empty() {
         return match search.filter(|s| !s.entry().is_empty()) {
             Some(s) => vec![
                 Line::Note(words::none_match(s.entry())),
@@ -126,19 +174,7 @@ pub fn body(known: &Known, shown: &[usize], search: Option<&Search>) -> Vec<Line
             None => vec![Line::Note(words::NONE_PASS.to_owned())],
         };
     }
-    let mut out = Vec::new();
-    let mut group = None;
-    for &at in shown {
-        let g = known.groups.get(at).copied();
-        if g != group {
-            if let Some(g) = g {
-                out.push(Line::Heading(g));
-            }
-            group = g;
-        }
-        out.push(Line::Item(at));
-    }
-    out
+    rows.into_iter().map(Line::Entry).collect()
 }
 
 /// The rows of the body a window of `rows` shows, from `top`, moved so
@@ -147,13 +183,8 @@ pub fn settled(body: &[Line], known: &Known, sel: Sel, top: usize, rows: usize) 
     let rows = rows.max(1);
     let mut top = top;
     if let Some(at) = body.iter().position(|l| l.sel(known) == Some(sel)) {
-        // a group's heading shows with its first font
-        let from = match at.checked_sub(1).and_then(|h| body.get(h)) {
-            Some(Line::Heading(_)) => at.saturating_sub(1),
-            _ => at,
-        };
-        if from < top {
-            top = from;
+        if at < top {
+            top = at;
         } else if at >= top.saturating_add(rows) {
             top = at.saturating_add(1).saturating_sub(rows);
         }
@@ -211,59 +242,50 @@ pub struct ListPane<'a> {
     pub shared: &'a Shared,
     pub filter: Filter,
     pub search: Option<&'a Search>,
+    pub opened: Opened<'a>,
     pub sel: Sel,
     /// The first body row the window shows.
     pub top: usize,
     pub color: bool,
 }
 
-/// The columns of a font's row in a list `width` cells wide: the blanks
-/// before the name, the name's cells, and the kind's cells, none where
-/// the list is too narrow for the kind.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Columns {
-    pub name: usize,
-    pub kind: usize,
-}
+/// The cells of the mark column, a look's name beside the mark included,
+/// in a list as wide as an 100-column screen gives it.
+const MARK_WIDE: usize = 28;
 
-/// The blanks before a font's name, under its group's heading.
-const INDENT: usize = 3;
+/// The cells of the mark column in a narrower list.
+const MARK_NARROW: usize = 24;
 
-/// The cells a whole mark with a look's name beside it takes.
-const STATE_WIDE: usize = 27;
+/// The narrowest list that takes the wide mark column.
+const WIDE_FROM: usize = 56;
 
-/// The cells of the state column where the list drops the kind.
-const STATE_NARROW: usize = 22;
-
-/// The cells of the kind column, its blank included.
-const KIND: usize = 9;
-
-/// The narrowest list that still shows the kind column.
-const KIND_FROM: usize = 56;
-
-impl Columns {
-    /// The columns of a list `width` cells wide.
-    pub fn of(width: usize) -> Columns {
-        if width >= KIND_FROM {
-            Columns {
-                name: width.saturating_sub(INDENT + KIND + STATE_WIDE),
-                kind: KIND,
-            }
-        } else {
-            Columns {
-                name: width.saturating_sub(INDENT + STATE_NARROW),
-                kind: 0,
-            }
-        }
-    }
+/// The cells of the name column of a list `width` cells wide: what the
+/// mark column leaves.
+pub fn name_cells(width: usize) -> usize {
+    let mark = if width >= WIDE_FROM {
+        MARK_WIDE
+    } else {
+        MARK_NARROW
+    };
+    width.saturating_sub(mark)
 }
 
 impl ListPane<'_> {
+    /// The rows of the body, under the header.
+    pub fn body(&self) -> Vec<Line> {
+        body(
+            self.known,
+            self.shared,
+            self.filter,
+            self.search,
+            self.opened,
+        )
+    }
+
     /// The rows the list shows, header first, from the window's top.
     pub fn rows(&self, rect: Rect) -> Vec<Line> {
         let header = header(self.known);
-        let shown = shown(self.known, self.shared, self.filter, self.search);
-        let body = body(self.known, &shown, self.search);
+        let body = self.body();
         let rows = usize::from(rect.height).saturating_sub(header.len());
         let top = settled(&body, self.known, self.sel, self.top, rows);
         header
@@ -287,12 +309,11 @@ impl ListPane<'_> {
     /// Draws the list in `rect`.
     pub fn draw(&self, buf: &mut Buffer, rect: Rect) {
         let width = usize::from(rect.width);
-        let columns = Columns::of(width);
         for (i, line) in self.rows(rect).iter().enumerate() {
             let Ok(dy) = u16::try_from(i) else { break };
             let y = rect.y.saturating_add(dy);
             let lit = line.sel(self.known) == Some(self.sel);
-            let spans = self.spans(line, columns, width);
+            let spans = self.spans(line, width);
             let right = rect.right();
             let over = lit.then_some(Role::RowHighlight);
             let mut x = put_spans(buf, (rect.x, y), &spans, over, self.color, right);
@@ -306,18 +327,15 @@ impl ListPane<'_> {
     }
 
     /// The spans of `line` in a list `width` cells wide.
-    fn spans(&self, line: &Line, columns: Columns, width: usize) -> Vec<(String, Role)> {
+    fn spans(&self, line: &Line, width: usize) -> Vec<(String, Role)> {
         match line {
             Line::Filter => self.filter_line(width),
             Line::Activate => self.activate_line(),
-            Line::Heading(g) => {
-                let mut out = vec![(format!(" {}", g.heading()), Role::Heading)];
-                if let Some(aside) = g.aside() {
-                    out.push((format!("  {aside}"), Role::Dim));
-                }
-                out
-            }
-            Line::Item(at) => self.item_line(*at, columns, width),
+            Line::Entry(e) => match self.known.entry(*e) {
+                Some(Entry::Node(n)) => self.node_line(*e, n, width),
+                Some(Entry::Leaf { at, depth, .. }) => self.item_line(*at, *depth, width),
+                None => Vec::new(),
+            },
             Line::Note(text) => vec![(format!(" {text}"), Role::Dim)],
         }
     }
@@ -376,38 +394,107 @@ impl ListPane<'_> {
         out
     }
 
-    /// A font's row: its name, its kind and its mark, and the look that
-    /// uses it beside a mark that is not active.
-    fn item_line(&self, at: usize, columns: Columns, width: usize) -> Vec<(String, Role)> {
+    /// The blanks before a row at `depth`.
+    fn indent(depth: usize) -> String {
+        " ".repeat(depth.saturating_mul(2).saturating_add(1))
+    }
+
+    /// A node's row: `▸` where it is closed and `▾` where it is open, its
+    /// name, then a family's mark, the look that uses it and its styles,
+    /// or a group's count of fonts.
+    fn node_line(&self, e: usize, node: &Node, width: usize) -> Vec<(String, Role)> {
+        let open = self.search.is_some() || self.opened.open(node);
+        let marker = if open { "▾ " } else { "▸ " };
+        let lead = format!("{}{marker}", Self::indent(node.depth));
+        let name_cells = name_cells(width).saturating_sub(canvas::cells(&lead));
+        let (fonts, active) = self.known.counts_of.get(e).copied().unwrap_or((0, 0));
+        let mut out = vec![
+            (lead, Role::Row),
+            (pad(&node.name, name_cells), Role::Heading),
+        ];
+        match node.level {
+            Level::Family => {
+                let mark = family_mark(self.known, e);
+                let all = fonts > 0 && active == fonts;
+                out.extend(mark);
+                if let Some(look) = family_look(self.known, self.shared, e) {
+                    let role = if all { Role::Dim } else { Role::Warning };
+                    out.push((" · ".to_owned(), Role::Row));
+                    out.push((look, role));
+                }
+                out.push((words::family_aside(&node.styles, fonts), Role::Dim));
+            }
+            Level::Top(Top::NotInstalled | Top::Elsewhere) => {
+                out.push((words::NAMES_IT.to_owned(), Role::Dim));
+            }
+            Level::Top(Top::Kind(_)) | Level::Class(_) => {
+                let (fonts, active) = self.kept_counts(e).unwrap_or((fonts, active));
+                out.push((words::count(fonts, active), Role::Dim));
+            }
+        }
+        out
+    }
+
+    /// How many fonts under the node at the entry `e` the filter and the
+    /// search keep, and how many of those are active; `None` while the
+    /// list keeps every font, whose counts the tab already knows.
+    fn kept_counts(&self, e: usize) -> Option<(usize, usize)> {
+        if self.filter == Filter::All && self.search.is_none() {
+            return None;
+        }
+        let kept: Vec<usize> = self
+            .known
+            .tree
+            .under(&self.known.layout, e)
+            .into_iter()
+            .filter(|&at| kept(self.known, self.shared, self.filter, self.search, at))
+            .collect();
+        let active = kept.iter().filter(|&&at| self.known.active(at)).count();
+        Some((kept.len(), active))
+    }
+
+    /// A font's row: its style and its file's name, or its name, then its
+    /// mark, and the look that uses it beside a mark that is not active.
+    fn item_line(&self, at: usize, depth: usize, width: usize) -> Vec<(String, Role)> {
         let Some(&item) = self.known.items.get(at) else {
             return Vec::new();
         };
-        let (name, kind) = match item {
+        let lead = Self::indent(depth);
+        let mut name_cells = name_cells(width).saturating_sub(canvas::cells(&lead));
+        let mut out = vec![(lead, Role::Row)];
+        match item {
             Item::File(i) => {
                 let f = self.shared.found.fonts.files().get(i);
-                (
-                    f.map(|f| f.resource.name()).unwrap_or_default(),
-                    words::kind(f.and_then(kind_of)),
-                )
+                let file = f.map(|f| f.resource.name()).unwrap_or_default();
+                let mut style = self
+                    .known
+                    .spot(at)
+                    .map(|s| s.style.clone())
+                    .unwrap_or_default();
+                if let Some(size) = f.and_then(strike) {
+                    if !style.is_empty() {
+                        style.push(' ');
+                    }
+                    style.push_str(&size);
+                }
+                if !style.is_empty() {
+                    let style = format!("{style}  ");
+                    let cells = canvas::cells(&style).min(name_cells);
+                    out.push((canvas::fit(&style, cells), Role::Row));
+                    name_cells = name_cells.saturating_sub(cells);
+                }
+                out.push((pad(&file, name_cells), Role::Dim));
             }
-            Item::BuiltIn(name) => (name.to_owned(), words::kind(Some((false, false)))),
-            Item::Named(_) => (
-                self.known
-                    .fields
-                    .get(at)
-                    .map(|f| f[0].clone())
-                    .unwrap_or_default(),
-                "",
-            ),
-        };
-        let mut out = vec![
-            (" ".repeat(INDENT), Role::Row),
-            (pad(&name, columns.name), Role::Row),
-        ];
-        if columns.kind > 0 {
-            out.push((pad(kind, columns.kind), Role::Dim));
+            Item::BuiltIn(name) => out.push((pad(name, name_cells), Role::Row)),
+            Item::Named(_) => out.push((
+                pad(
+                    self.known.fields.get(at).map_or("", |f| f[0].as_str()),
+                    name_cells,
+                ),
+                Role::Row,
+            )),
         }
-        let state_cells = width.saturating_sub(INDENT + columns.name + columns.kind + 1);
+        let state_cells = width.saturating_sub(name_cells_of(&out)).saturating_sub(1);
         let marks: Vec<(String, Role)> = match self.known.state(at) {
             None => vec![(words::ALWAYS.0.to_owned(), words::ALWAYS.1)],
             Some(state) => words::short_mark(state, state_cells)
@@ -429,11 +516,50 @@ impl ListPane<'_> {
     }
 }
 
-/// Whether a font file has outlines and whether it is a color emoji font,
-/// from its first face, once the font helper has described it.
-pub fn kind_of(f: &FontFile) -> Option<(bool, bool)> {
+/// The cells `spans` take.
+fn name_cells_of(spans: &[(String, Role)]) -> usize {
+    spans.iter().map(|(t, _)| canvas::cells(t)).sum()
+}
+
+/// The mark of the family at the entry `e`: the mark its fonts share,
+/// where they all have one, else how many of them are active.
+pub fn family_mark(known: &Known, e: usize) -> Vec<(String, Role)> {
+    let under = known.tree.under(&known.layout, e);
+    let mut states = under.iter().map(|&at| known.state(at));
+    let first = states.next().flatten();
+    if let Some(first) = first
+        && states.all(|s| s.is_some_and(|s| s.words() == first.words()))
+    {
+        return first
+            .mark()
+            .into_iter()
+            .map(|(w, r)| (w.to_owned(), r))
+            .collect();
+    }
+    let (fonts, active) = known.counts_of.get(e).copied().unwrap_or((0, 0));
+    words::family_mark(active, fonts)
+}
+
+/// The look first among the users of the family at the entry `e`'s
+/// fonts.
+pub fn family_look(known: &Known, shared: &Shared, e: usize) -> Option<String> {
+    known
+        .tree
+        .under(&known.layout, e)
+        .into_iter()
+        .filter_map(|at| known.items.get(at))
+        .find_map(|&item| words::first_look(known.users(shared, item)))
+}
+
+/// A bitmap font's first size, as `8×16`, where the font helper found
+/// one.
+fn strike(f: &FontFile) -> Option<String> {
     let face = f.faces().first()?;
-    Some((face.outline, face.groups.contains(&FontGroup::ColorEmoji)))
+    if face.outline {
+        return None;
+    }
+    let s = face.strikes.first()?;
+    Some(words::strike(s.width, s.height))
 }
 
 /// `text` cut to `cells` and padded to them, a blank kept at the end.

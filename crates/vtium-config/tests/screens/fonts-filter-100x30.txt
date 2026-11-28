@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
  ┌────────────────────────┐tion's fonts: 1 missing            │
- │ ● All fonts            │                                   │ A filter other than All fonts
- │ ○ Bitmap fonts         │utline  ● active                   │ leaves out each font the font
- │ ○ Outline fonts        │itmap   ○ not active               │ helper has not described.
- │ ○ Monospaced fonts     │olor    ○ not active · fails trust │
- │ ○ Proportional fonts   │                                   │ [Enter] lists the filters
- │ ○ Nerd Fonts           │utline  ● active                   │
- │ ○ Powerline fonts      │itmap   ● always active            │
- │ ○ Color emoji fonts    │itmap   ● always active            │
- │ ○ Box-drawing fonts    │                                   │
- │ ○ Fonts for Latin      │utline  not usable yet             │
- │ ○ Fonts for Greek      │names it                           │
- │ ○ Fonts for Cyrillic   │        ✗ missing · big            │
+ │ ● All fonts            │       3 fonts · 2 active          │ A filter other than All fonts
+ │ ○ Bitmap fonts         │       1 font · 0 active           │ leaves out each font the font
+ │ ○ Outline fonts        │       2 fonts · 2 active          │ helper has not described.
+ │ ○ Monospaced fonts     │       4 fonts · 2 active          │
+ │ ○ Proportional fonts   │       2 fonts · 2 active          │ [Enter] lists the filters
+ │ ○ Nerd Fonts           │       1 font · 0 active           │
+ │ ○ Powerline fonts      │       1 font · 0 active           │
+ │ ○ Color emoji fonts    │       a font set names it         │
+ │ ○ Box-drawing fonts    │       ✗ missing · big             │
+ │ ○ Fonts for Latin      │                                   │
+ │ ○ Fonts for Greek      │                                   │
+ │ ○ Fonts for Cyrillic   │                                   │
  │ ○ Fonts for Armenian   │                                   │
  │ ○ Fonts for Hebrew     │                                   │
 ┌│ ○ Fonts for Arabic     │─────────────────────────────────┐ │

@@ -9,12 +9,12 @@
   Flow               │ one that takes a preset's name marks the preset as hidden. Then come the     
   Settings           │ color maps and the shaders, each with its active mark and trust mark         
   Help               │                                                                              
-  Menus and Save     │   [Space]  On a font, a color map, a shader, a color scheme file or a        
-  Mouse              │            pointer theme, activates it, or deactivates it when it is active. 
-  Commands           │            A pointer theme is activated by its folder, with every file in    
-  About              │            it. Deactivating asks first when a look uses it. On the built-in  
-                     │            font or a built-in color scheme, does nothing. On a vtlook or a   
-                     │            filter line, says why it does nothing there.                      
+  Menus and Save     │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
+  Mouse              │            activates it, or deactivates it when it is active. A pointer      
+  Commands           │            theme is activated by its folder, with every file in it.          
+  About              │            Deactivating asks first when a look uses it. On the built-in font 
+                     │            or a built-in color scheme, does nothing. On a vtlook or a filter 
+                     │            line, says why it does nothing there.                             
                      │   [Enter]  On the filter line, shows the filters as a list. On a vtlook, a   
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
@@ -73,14 +73,14 @@
   Help            │ the color maps and the shaders, each with its active mark   
   Menus and Save  │ and trust mark                                              
   Mouse           │                                                             
-  Commands        │   [Space]  On a font, a color map, a shader, a color scheme 
-  About           │            file or a pointer theme, activates it, or        
-                  │            deactivates it when it is active. A pointer      
-                  │            theme is activated by its folder, with every     
-                  │            file in it. Deactivating asks first when a look  
-                  │            uses it. On the built-in font or a built-in      
-                  │            color scheme, does nothing. On a vtlook or a     
-                  │            filter line, says why it does nothing there.     
+  Commands        │   [Space]  On a color map, a shader, a color scheme file or 
+  About           │            a pointer theme, activates it, or deactivates it 
+                  │            when it is active. A pointer theme is activated  
+                  │            by its folder, with every file in it.            
+                  │            Deactivating asks first when a look uses it. On  
+                  │            the built-in font or a built-in color scheme,    
+                  │            does nothing. On a vtlook or a filter line, says 
+                  │            why it does nothing there.                       
                   │   [Enter]  On the filter line, shows the filters as a list. 
                   │            On a vtlook, a color map or a shader, opens its  
                   │            detail.                                          
@@ -123,12 +123,12 @@
   Flow               │ one that takes a preset's name marks the preset as hidden. Then come the     
   Settings           │ color maps and the shaders, each with its active mark and trust mark         
   Help               │                                                                              
-  Menus and Save     │   [Space]  On a font, a color map, a shader, a color scheme file or a        
-  Mouse              │            pointer theme, activates it, or deactivates it when it is active. 
-  Commands           │            A pointer theme is activated by its folder, with every file in    
-  About              │            it. Deactivating asks first when a look uses it. On the built-in  
-                     │            font or a built-in color scheme, does nothing. On a vtlook or a   
-                     │            filter line, says why it does nothing there.                      
+  Menus and Save     │   [Space]  On a color map, a shader, a color scheme file or a pointer theme, 
+  Mouse              │            activates it, or deactivates it when it is active. A pointer      
+  Commands           │            theme is activated by its folder, with every file in it.          
+  About              │            Deactivating asks first when a look uses it. On the built-in font 
+                     │            or a built-in color scheme, does nothing. On a vtlook or a filter 
+                     │            line, says why it does nothing there.                             
                      │   [Enter]  On the filter line, shows the filters as a list. On a vtlook, a   
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
@@ -187,14 +187,14 @@
   Help            │ the color maps and the shaders, each with its active mark   
   Menus and Save  │ and trust mark                                              
   Mouse           │                                                             
-  Commands        │   [Space]  On a font, a color map, a shader, a color scheme 
-  About           │            file or a pointer theme, activates it, or        
-                  │            deactivates it when it is active. A pointer      
-                  │            theme is activated by its folder, with every     
-                  │            file in it. Deactivating asks first when a look  
-                  │            uses it. On the built-in font or a built-in      
-                  │            color scheme, does nothing. On a vtlook or a     
-                  │            filter line, says why it does nothing there.     
+  Commands        │   [Space]  On a color map, a shader, a color scheme file or 
+  About           │            a pointer theme, activates it, or deactivates it 
+                  │            when it is active. A pointer theme is activated  
+                  │            by its folder, with every file in it.            
+                  │            Deactivating asks first when a look uses it. On  
+                  │            the built-in font or a built-in color scheme,    
+                  │            does nothing. On a vtlook or a filter line, says 
+                  │            why it does nothing there.                       
                   │   [Enter]  On the filter line, shows the filters as a list. 
                   │            On a vtlook, a color map or a shader, opens its  
                   │            detail.                                          

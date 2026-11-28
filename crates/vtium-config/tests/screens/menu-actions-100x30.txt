@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing            │
- System fonts                                                 │ A filter other than All fonts
-   DejaVuSansMono.ttf     outline  ● active                   │ leaves out each font the font
-   ter-u16n.otb           bitmap   ○ not active               │ helper has not described.
-   NotoColorEmoji.ttf     color    ○ not active · fails trust │
- vtium's own fonts                                            │ [Enter] lists the filters
-   cullet-mono.otf        outline  ● active                   │
-   unifont                bitmap   ● always active            │
-   unscii-8               bitmap   ● always active            │
- Your own fonts                                               │
-   Mine-Regular.ttf       outline  not usable yet             │
- Not installed  a font set names it                           │
-   JetBrains Mono                  ✗ missing · big            │
+ ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
+   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+ ▾ Outline                        4 fonts · 2 active          │
+   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
+   ▸ Sans serif                   1 font · 0 active           │
+   ▸ Symbols and glyphs           1 font · 0 active           │
+ ▾ Not installed                  a font set names it         │
+   JetBrains Mono                 ✗ missing · big             │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
@@ -21,10 +21,10 @@
 │                                                           │ │
 │                                                           │ │
 │                                                           │ │
-│                                                           ┌────────────────────┐
-│                                                           │ Try live       t   │
-│                                                           │ Preview        p   │
-│                                                           │ Help          F1   │
-└───────────────────────────────────────────────────────────│ Find      Ctrl+F   │
-────────────────────────────────────────────────────────────└────────────────────┘──────────────────
- [Space] Activate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │      ┌────────────────┐
+│                                                           │ │      │ Help      F1   │
+└───────────────────────────────────────────────────────────┘ │      │ Find  Ctrl+F   │
+─────────────────────────────────────────────────────────────────────└────────────────┘─────────────
+ [?] Search  [Enter] Open  [t] Try live  [Ctrl+S] Save  [p] Preview  [.] More  [F10] Menu  [q] Quit

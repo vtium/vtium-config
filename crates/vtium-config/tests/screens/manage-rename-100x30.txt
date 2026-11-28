@@ -2,18 +2,18 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐
  ○ not │ spare          saved                                                               │
- System│ workstation_                                                                       │
-   Deja│                                                                                    │
-   ter-│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
-   Noto│                                                                                    │
- vtium'└────────────────────────────────────────────────────────────────────────────────────┘
-   cullet-mono.otf        outline  ● active                   │
-   unifont                bitmap   ● always active            │
-   unscii-8               bitmap   ● always active            │
- Your own fonts                                               │
-   Mine-Regular.ttf       outline  not usable yet             │
- Not installed  a font set names it                           │
-   JetBrains Mono                  ✗ missing · big            │
+ ▾ Bitm│ workstation_                                                                       │
+   ▸ Op│                                                                                    │
+   ▸ Bu│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
+ ▾ Outl│                                                                                    │
+   ▸ Mo└────────────────────────────────────────────────────────────────────────────────────┘
+   ▸ Sans serif                   1 font · 0 active           │
+   ▸ Symbols and glyphs           1 font · 0 active           │
+ ▾ Not installed                  a font set names it         │
+   JetBrains Mono                 ✗ missing · big             │
+                                                              │
+                                                              │
+                                                              │
                                                               │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
