@@ -58,7 +58,7 @@ pub fn save(paths: &Paths, name: &str, plan: &Plan) -> Result<Saved, String> {
     let session = Session { store, paths };
     let mut out = Tee::default();
     let answered = std::cell::Cell::new(0usize);
-    let mut run = |argv: &[OsString]| run_child(argv);
+    let mut run = |argv: &[OsString]| run_child(&crate::port::signals::released(argv));
     let mut ask = |out: &mut dyn Write, question: &str| -> bool {
         let yes = vts::ask_line(out, question);
         answered.set(usize::MAX);

@@ -87,11 +87,19 @@ pub fn run(
 /// the copy back.
 fn edit(copy: &Path, var: &dyn Fn(&str) -> Option<String>) -> Result<String, String> {
     let editor = vtium_config_core::flowcli::editor(var);
-    let status = std::process::Command::new("sh")
-        .arg("-c")
-        .arg(format!("{editor} \"$1\""))
-        .arg("sh")
-        .arg(copy)
+    let argv: Vec<std::ffi::OsString> = vec![
+        "sh".into(),
+        "-c".into(),
+        format!("{editor} \"$1\"").into(),
+        "sh".into(),
+        copy.into(),
+    ];
+    let argv = crate::port::signals::released(&argv);
+    let Some((program, args)) = argv.split_first() else {
+        return Err(words::failed(&editor));
+    };
+    let status = std::process::Command::new(program)
+        .args(args)
         .status()
         .map_err(|e| format!("{editor}: {e}"))?;
     if !status.success() {

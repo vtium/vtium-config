@@ -10,7 +10,17 @@
 //! answers through `Tab::search`. The action bar shows the open tab's
 //! buttons with the labels the tab gives them, such as a count.
 //!
+//! The cells under a picture of the console that shows are marked to
+//! skip, so no frame writes over the picture. [`screen_at`] draws the
+//! screen at another size, for the picture of vtium-config's own screen
+//! in another font.
+//!
 //! References:
+//! - ADR-1206 D5, "ratatui draws what changed": the cells under a kitty
+//!   graphics picture are marked to skip.
+//! - ADR-1206 D4, "Drawing takes the size as an argument": the view draws
+//!   the picture of the console at the picture's size, and nothing
+//!   overwrites the model's size to draw.
 //! - ADR-1206 D4, "One frame for every screen": one layout function
 //!   computes the frame, hands the viewer to the open tab, and returns
 //!   the places a click hits.
@@ -19,9 +29,13 @@
 //!   viewer, the message's row and the bar, whose Undo and Redo show only
 //!   while there is a step.
 
+use ratatui_core::backend::TestBackend;
+use ratatui_core::buffer::{Buffer, CellDiffOption};
 use ratatui_core::layout::{Position, Rect};
-use ratatui_core::terminal::Frame;
+use ratatui_core::terminal::{Frame, Terminal};
 use vtium_config_core::ui::Action;
+use vtium_config_widgets::canvas::{Row, span};
+use vtium_config_widgets::color::Style;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::{
     Bar, Count, Facts, FrameLayout, Message, Options, TabName, TopRow,
@@ -30,7 +44,7 @@ use vtium_config_widgets::menu::{self, MenuLayout, Open as Drawn, Opens, Pull};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search;
 
-use crate::app::{self, App, MIN_SIZE};
+use crate::app::{self, App, MIN_SIZE, Size};
 use crate::menus::{self, Choice, Line, Then};
 use crate::nav::menus::Which;
 
@@ -58,11 +72,19 @@ pub struct MenuShown {
 
 /// The layout of the screen for `app`.
 pub fn layout(app: &App) -> Layout {
-    let size = app.size();
+    layout_at(app, app.size())
+}
+
+/// The layout of the screen for `app` on a screen of `size`.
+fn layout_at(app: &App, size: Size) -> Layout {
     let area = Rect::new(0, 0, size.cols, size.rows);
     let nav = app.nav();
     let shared = app.shared();
-    let node = app.node();
+    let node = if size == app.size() {
+        app.node()
+    } else {
+        node_at(app, size)
+    };
     let tab_node = nav.tab_node(app.tabs());
     // More's menu opens over the bar of the screen under it, and lists
     // what that bar has no room for
@@ -175,14 +197,94 @@ pub fn layout(app: &App) -> Layout {
     }
 }
 
-/// Draws the screen for `app` into `frame`.
+/// The node the person is on, on a screen of `size`: the live trial's
+/// countdown while one runs, as [`App::node`] says at the App's own size.
+fn node_at(app: &App, size: Size) -> &'static str {
+    if app.live().trial.is_some() && !size.too_small() {
+        return "any.trial";
+    }
+    app.nav().node(app.tabs(), size.too_small())
+}
+
+/// Draws the screen for `app` into `frame`, with the cells under the
+/// picture that shows marked to skip.
 pub fn draw(app: &App, frame: &mut Frame<'_>) {
-    let size = app.size();
+    draw_at(app, app.size(), frame);
+    skip_picture(app, frame.buffer_mut());
+}
+
+/// Marks the cells under the picture of the console that shows to skip,
+/// so the frame writes nothing over the picture: a terminal that draws a
+/// picture on the text's cells loses the part of it that text is written
+/// over.
+fn skip_picture(app: &App, buf: &mut Buffer) {
+    let Some(covered) = app.shared().pictures.shown else {
+        return;
+    };
+    let clip = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
+    let rect = Rect::new(
+        clip(covered.col),
+        clip(covered.row),
+        clip(covered.cols),
+        clip(covered.rows),
+    )
+    .intersection(buf.area);
+    for position in rect.positions() {
+        buf[position].set_diff_option(CellDiffOption::Skip);
+    }
+}
+
+/// The screen as `app` would draw it on a screen of `size`, read back as
+/// rows of styled text, with no picture on it: what the picture of
+/// vtium-config's own screen in another font shows. The App keeps its own
+/// size. Each tab keeps the viewer it was last drawn in, which its
+/// preview's place is read from, so the screen is then drawn again at
+/// the App's own size, and that frame is thrown away.
+pub fn screen_at(app: &App, size: Size) -> Vec<Row> {
+    let drawn = |size: Size, keep: &mut dyn FnMut(&Buffer)| {
+        // a backend in memory cannot fail
+        let Ok(mut terminal) = Terminal::new(TestBackend::new(size.cols, size.rows));
+        let Ok(frame) = terminal.draw(|frame| draw_at(app, size, frame));
+        keep(frame.buffer);
+    };
+    let mut screen = Vec::new();
+    drawn(size, &mut |buf| screen = rows(buf));
+    drawn(app.size(), &mut |_| {});
+    screen
+}
+
+/// The rows of `buf`, each run of cells in one style a span. A cell that a
+/// wide character covers, by the console's width rule, is the character's
+/// and adds nothing to the row.
+fn rows(buf: &Buffer) -> Vec<Row> {
+    let area = buf.area;
+    (area.top()..area.bottom())
+        .map(|y| {
+            let mut row: Row = Vec::new();
+            let mut x = area.left();
+            while x < area.right() {
+                let cell = &buf[(x, y)];
+                let style = Style::of_cell(cell.style());
+                match row.last_mut() {
+                    Some(s) if s.style == style => s.text.push_str(cell.symbol()),
+                    _ => row.push(span(cell.symbol(), style)),
+                }
+                x = x.saturating_add(
+                    vtium_config_widgets::backend::console_width(cell.symbol()).max(1),
+                );
+            }
+            row
+        })
+        .collect()
+}
+
+/// Draws the screen for `app` on a screen of `size` into `frame`.
+fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     if size.too_small() {
-        too_small(app, frame);
+        too_small(app, size, frame);
         return;
     }
-    let shown = layout(app);
+    let shown = layout_at(app, size);
     let regions = *shown.frame.regions();
     let nav = app.nav();
     if let Some(tab) = app.tabs().get(nav.tab()) {
@@ -230,8 +332,7 @@ fn message(app: &App) -> Option<Message> {
 
 /// The screen below the minimum size: one line that says how large the
 /// screen must be.
-fn too_small(app: &App, frame: &mut Frame<'_>) {
-    let size = app.size();
+fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let line = format!(
         "vtium-config needs {}×{}; this screen is {}×{}. [q] Quit",
         MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows
@@ -246,8 +347,25 @@ fn too_small(app: &App, frame: &mut Frame<'_>) {
 /// The action bar on `node`: the open tab's own bar, with the labels the
 /// tab gives its buttons, while nothing of the shell is open over it,
 /// otherwise the node's buttons, with Undo only while there is a step to
-/// undo and Redo only while there is one to redo.
+/// undo and Redo only while there is one to redo. `[?] Search` shows only
+/// where the node names the fields the search matches, since `?` does
+/// nothing elsewhere.
+///
+/// References:
+/// - ADR-1403 D11, "Search, on ?": only a screen that offers the search
+///   shows `[?] Search`.
 fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
+    let mut bar = buttons_of(app, node, tab_node);
+    if contract::search(node).is_empty() {
+        bar.buttons
+            .retain(|b| !matches!(b.action, Some("question.view" | "question.layer")));
+    }
+    bar
+}
+
+/// The buttons of the action bar on `node`, as the sheet on top, the open
+/// tab or the tables give them.
+fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     // a sheet on top names its own buttons
     if let Some(sheet) = app.nav().sheets().last().filter(|s| s.node() == node) {
         return sheet.bar();

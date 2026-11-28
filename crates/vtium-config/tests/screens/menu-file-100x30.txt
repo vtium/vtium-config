@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
+│ New…                             │       7 fonts · 4 active │ 5 fonts found
+│ Open                           › │nts: 1 missing            │
+├──────────────────────────────────┤                          │ A filter other than All fonts
+│ Undo · nothing to undo  Ctrl+Z   │ active                   │ leaves out each font the font
+│ Redo · nothing to redo  Ctrl+Y   │ not active               │ helper has not described.
+├──────────────────────────────────┤ not active · fails trust │
+│ Save…                   Ctrl+S   │                          │ [Enter] lists the filters
+│ Show changes                     │ active                   │
+│ Edit as text…                    │ always active            │
+├──────────────────────────────────┤ always active            │
+│ Revert to saved…                 │                          │
+│ History                        › │ot usable yet             │
+├──────────────────────────────────┤                          │
+│ Quit                         q   │ missing · big            │
+└──────────────────────────────────┘                          │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit

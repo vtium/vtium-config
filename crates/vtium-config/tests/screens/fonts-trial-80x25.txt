@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾             7 fonts · 4 active │ DejaVu Sans Mono Regular
+ ○ not all active · workstation's fonts: 1 missing│
+ System fonts                                     │ file    DejaVuSansMono.ttf
+   DejaVuSansMono.ttf       ● active              │ folder  /usr/share/fonts/T…
+   ter-u16n.otb             ○ not active          │ kind    outline, monospace…
+   NotoColorEmoji.ttf       ○ not active · trust  │ covers  Latin, Greek, Cyri…
+ vtium's own fonts                                │ sizes   any
+   cullet-mono.otf          ● active              │ state   ● active
+   unifont                  ● always active       │ trust   trusted
+   unscii-8                 ● always active       │ set by  batch.conf lists i…
+ Your own fonts                                   │ used by no look
+   Mine-Regular.ttf         not usable yet        │
+ Not installed  a font set names it               │
+┌ sample characters ────────────────────────────┐ │
+│                                               │ │
+│ ┌ Try live ────────────────────────────────────────────────────────────────┐
+│ │ Trying DejaVuSansMono.ttf on this console: 10 s left.                    │
+│ │ [k] keeps it for this session; any other key, or the end of the          │
+│ │ countdown, puts it back.                                                 │
+│ └──────────────────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [k] Keep  [any other key] Put back  [Ctrl+C] Save and quit

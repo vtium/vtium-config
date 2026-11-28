@@ -30,9 +30,9 @@ fn main() -> ExitCode {
         return ExitCode::from(2);
     }
     if let Some((first, rest)) = args.split_first()
-        && first == vtium_config::tui::port::UNBLOCK_ARG
+        && first == vtium_config_tui::port::signals::UNBLOCK_ARG
     {
-        return ExitCode::from(vtium_config::tui::port::run_with_signals(rest));
+        return ExitCode::from(vtium_config_tui::port::signals::run_with_signals(rest));
     }
     let status = vtium_config::cli::run(&args, &mut std::io::stdout(), &mut std::io::stderr());
     ExitCode::from(status)

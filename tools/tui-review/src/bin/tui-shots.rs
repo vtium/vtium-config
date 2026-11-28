@@ -5,10 +5,11 @@
 //! tui-shots SCREENS BYTES OUT
 //! ```
 //!
-//! BYTES holds what the golden tests write under `VTIUM_CONFIG_SHOTS`: for
-//! each golden `NAME-COLSxROWS`, `NAME-COLSxROWS.bytes`, every byte the TUI
-//! wrote to reach the screen, and `NAME-COLSxROWS.txt`, the screen as the
-//! golden test read it. Each byte stream goes through vtium-term and
+//! BYTES holds what vtium-config's golden test, `tests/screens.rs`, writes
+//! under `VTIUM_CONFIG_SHOTS`: for each golden `NAME-COLSxROWS`,
+//! `NAME-COLSxROWS.bytes`, the bytes the TUI sends to show the screen on a
+//! terminal that shows nothing yet, and `NAME-COLSxROWS.txt`, the screen as
+//! the golden test read it. Each byte stream goes through vtium-term and
 //! vtium-render in unifont, as tier 2 draws its screens, into
 //! `OUT/NAME-COLSxROWS.png`. SCREENS is the directory of the committed
 //! goldens, `crates/vtium-config/tests/screens`. Before it writes a

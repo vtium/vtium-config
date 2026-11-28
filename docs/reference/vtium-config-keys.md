@@ -1,8 +1,8 @@
-<!-- Generated from ADR-1403's interface tree and key table by the test generated_help_and_page_match_the_contract in crates/vtium-config/src/tui/contract.rs. VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --lib generated_help rewrites it. -->
+<!-- Generated from ADR-1403's interface tree and key table by the test the_keys_page_matches_the_tables in crates/vtium-config-widgets/tests/keys_page.rs. VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test keys_page rewrites it. -->
 
 # vtium-config's screens and keys
 
-vtium-config's TUI is its full-screen view of the configuration, which `vtium config tui` opens. This page lists every screen of the TUI and what each key does there. The TUI's Help tab and its key lines come from the same two tables as this page, so they say the same. [Configure vtium](../configure.md#the-tui) explains what the TUI is for.
+vtium-config's TUI is its full-screen view of the configuration, which `vtium config tui` opens. This page lists every screen of the TUI and what each key does there. The TUI's Help tab and its action bar come from the same two tables as this page, so they say the same. [Configure vtium](../configure.md#the-tui) explains what the TUI is for.
 
 The diagram shows how the screens open from one another. A dashed box is a screen that is not built as described yet. Its section links the issue that tracks it, and says what vtium-config has today.
 
@@ -22,8 +22,6 @@ flowchart LR
     flow_maker_picker["flow.maker.picker"]
     flow_maker_picker_typing["flow.maker.picker.typing"]
     flow_others["flow.others"]
-    flow_file["flow.file"]
-    flow_restore["flow.restore"]
     looks["looks"]
     looks_resources["looks-resources"]
     looks_look["looks.look"]
@@ -47,13 +45,32 @@ flowchart LR
     settings_section_list["settings.section.list"]
     help["help"]
     any["any"]
-    any_question_quit["any.question.quit"]
     any_question_confirm["any.question.confirm"]
     any_question_deactivate["any.question.deactivate"]
     any_question_system_font["any.question.system-font"]
     any_question_window_ops["any.question.window-ops"]
     any_trial["any.trial"]
     any_too_small["any.too-small"]
+    any_about["any.about"]
+    any_search["any.search"]
+    any_filter["any.filter"]
+    any_find["any.find"]
+    any_menu_file_manage["any.menu.file.manage"]
+    any_menu_file_manage_typing["any.menu.file.manage.typing"]
+    any_history_version["any.history.version"]
+    any_history_view["any.history.view"]
+    any_save_settle["any.save.settle"]
+    any_menu_file["any.menu.file"]
+    any_menu_file_open["any.menu.file.open"]
+    any_menu_file_history["any.menu.file.history"]
+    any_menu_actions["any.menu.actions"]
+    any_problems["any.problems"]
+    any_save["any.save"]
+    any_save_changed["any.save.changed"]
+    any_changes["any.changes"]
+    any_editor["any.editor"]
+    any_question_edit_again["any.question.edit-again"]
+    any_new["any.new"]
     tui --> flow
     flow --> flow_detail
     flow_detail --> flow_detail_typing
@@ -67,8 +84,6 @@ flowchart LR
     flow_maker --> flow_maker_picker
     flow_maker_picker --> flow_maker_picker_typing
     flow --> flow_others
-    flow --> flow_file
-    flow --> flow_restore
     tui --> looks
     looks --> looks_resources
     looks --> looks_look
@@ -92,18 +107,35 @@ flowchart LR
     settings_section --> settings_section_list
     tui --> help
     tui --> any
-    any --> any_question_quit
     any --> any_question_confirm
     any --> any_question_deactivate
     any --> any_question_system_font
     any --> any_question_window_ops
     any --> any_trial
     any --> any_too_small
-    classDef planned stroke-dasharray: 5 5
-    class flow_card_list planned
+    any --> any_about
+    any --> any_search
+    any --> any_filter
+    any --> any_find
+    any_menu_file_open --> any_menu_file_manage
+    any_menu_file_manage --> any_menu_file_manage_typing
+    any_menu_file_history --> any_history_version
+    any_history_version --> any_history_view
+    any_save_changed --> any_save_settle
+    any --> any_menu_file
+    any_menu_file --> any_menu_file_open
+    any_menu_file --> any_menu_file_history
+    any --> any_menu_actions
+    any --> any_problems
+    any --> any_save
+    any_save --> any_save_changed
+    any --> any_changes
+    any --> any_editor
+    any --> any_question_edit_again
+    any --> any_new
 ```
 
-Each section below names a screen by its place in the tree, says how you open and leave it, and lists its keys. The column "Shown as" gives the word the key line shows beside the key, and a dash marks a key that the key line leaves out.
+Each section below names a screen by its place in the tree, says how you open and leave it, and lists its keys. The column "Shown as" gives the word the TUI shows beside the key, on the action bar or in the Help tab. A dash marks a key that neither of them shows.
 
 ## `tui`
 
@@ -127,8 +159,14 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Space | pick | Picks the highlighted part into NEW PATH, or takes it out. |
+| Enter | open | Opens the highlighted box: a part's detail, a path's card, a template's part maker, or the list of other inputs. |
+| a | add path | Adds the path in NEW PATH to the configuration. |
+| e | revise | Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one. |
 | Esc | clear | Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
 | 1 | go to tab | Goes straight to the Fonts tab. |
@@ -136,15 +174,13 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | 3 | go to tab | Goes straight to the Looks tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
-| r | revert | Asks whether to throw away the draft's changes and copy the installed file back. |
-| n | new | Asks whether to start a new configuration. |
-| v | view file | Shows the draft's vtium.conf as text. |
-| o | restore | Lists the files installed before, newest first, to copy one into the draft. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| r | Revert to saved… | Opens File › Revert to saved…, which asks, then reloads the configuration from what is saved. |
+| n | New… | Opens File › New…, which starts a new configuration from what is saved or from vtium's defaults. |
+| v | Show changes | Opens File › Show changes: the configuration's changes against what is saved. |
+| o | History | Opens File › History ›: the versions installed before, newest first. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the box above. |
 | Down | move | Moves to the box below. |
 | Left | move | Moves to the box before, and on to the line before. |
@@ -153,17 +189,25 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | End | last | Goes to the last box. |
 | PgUp | scroll | Scrolls up by a window. |
 | PgDn | scroll | Scrolls down by a window. |
-| Space | pick | Picks the highlighted part into NEW PATH, or takes it out. |
-| Enter | open | Opens the highlighted box: a part's detail, a path's card, a template's part maker, or the list of other inputs. |
-| a | add path | Adds the path in NEW PATH to the configuration. |
-| e | revise | Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one. |
 | d | read devices | Reads the connected displays and input devices again. |
 | p | preview | Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | t | trial | Says where a font set can be tried on this console: in the Looks tab. Where this terminal is not a vtium console, or allow-font-ops is off, it says why the trial is off. |
 | Click on a view's name | - | Switches to that view. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
-| Wheel up | - | Moves to the box above, as Up does. |
-| Wheel down | - | Moves to the box below, as Down does. |
+| Wheel up | - | Moves to the box above, as [Up] does. |
+| Wheel down | - | Moves to the box below, as [Down] does. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| ? | - | Does nothing here. [Ctrl+F] finds a part by its name. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `flow.detail`
 
@@ -176,21 +220,25 @@ A part's detail on its label line: the part's name and label, with the choices t
 | Key | Shown as | What it does |
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Esc | back, keep changes | Goes back, with the part highlighted. Your changes stay, and s saves them into the draft. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Esc | back, keep changes | Goes back, with the part highlighted. Your changes stay, and [Ctrl+S] saves them. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | - | Does nothing on the label line, which is the first line of the detail. |
 | Down | choices | Moves from the label line to the part's first choice. |
 | End | choices | Moves from the label line to the last choice. |
 | PgDn | choices | Moves from the label line down by a page of choices. |
 | Enter | label | Lets you type the part's label. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.detail.typing`
 
@@ -206,12 +254,16 @@ A part's label being typed.
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | keep | Keeps the value you typed. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
 | Click | - | Does nothing while you type. |
 | Wheel up, Wheel down | - | Do nothing while you type. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `flow.detail.choices`
 
@@ -232,15 +284,19 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | Enter | pick | Picks the part narrowed to the highlighted choice into NEW PATH, and closes the detail. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.info`
 
@@ -254,16 +310,20 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| e | revise | Takes this path out of the configuration into NEW PATH, to change it. While NEW PATH holds another path, e says so and changes nothing. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| e | revise | Takes this path out of the configuration into NEW PATH, to change it. While NEW PATH holds another path, [e] says so and changes nothing. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.card`
 
@@ -275,32 +335,34 @@ An added path's terminal card, in CONFIGURATION.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Esc | back, keep changes | Goes back, with the terminal highlighted. Your changes stay, and s saves them into the draft. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| t | try live | Tries the card's look on this console for 10 seconds. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| Up | move | Moves to the field above. |
-| Down | move | Moves to the field below. |
 | Left | choose | Steps the highlighted field to its choice before. |
 | Right | choose | Steps the highlighted field to its next choice. |
 | Enter | set | Sets the highlighted field to the choice under the cursor, or lets you type a value where that choice is typed, such as the new terminal's name or a login command. |
 | e | revise this path | Takes this path out of the configuration into NEW PATH, to change it. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Esc | back, keep changes | Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| t | try live | Tries the card's look on this console for 10 seconds. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Up | move | Moves to the field above. |
+| Down | move | Moves to the field below. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.card.list`
 
-The shared list, as a list box inside the card: its displays, devices, VTs, font set files or terminals.
-
-This screen is not built as described yet. See [#453](https://github.com/vtium/vtium/issues/453). Today: the card shows a set as items joined in a line, and Left and Right step a field through its choices.
+The list box under a line of the card: its displays, devices, VTs, font set files or terminals.
 
 **Open it:** Enter on a field of the card that holds a set of items.
 
@@ -314,17 +376,22 @@ This screen is not built as described yet. See [#453](https://github.com/vtium/v
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.card.typing`
 
@@ -340,12 +407,16 @@ A field of a terminal card being typed: the new terminal's name, or a login comm
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | keep | Keeps the value you typed. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
 | Click | - | Does nothing while you type. |
 | Wheel up, Wheel down | - | Do nothing while you type. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `flow.new-card`
 
@@ -359,24 +430,28 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | t | try live | Tries the card's look on this console for 10 seconds. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | Shows the card's displays, devices or VTs as a list inside the card. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the field above. |
 | Down | move | Moves to the field below. |
 | Left | choose | Steps the highlighted field to its choice before. |
 | Right | choose | Steps the highlighted field to its next choice. |
 | Enter | set | Sets the highlighted field to the choice under the cursor, or lets you type a value where that choice is typed, such as the new terminal's name or a login command. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.maker`
 
@@ -390,12 +465,11 @@ A part maker: a template's choices, or an empty place in NEW PATH.
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the choice above. |
 | Down | move | Moves to the choice below. |
 | Enter | choose | Makes the part from the highlighted choice, or opens the list of values for a choice that filters. |
@@ -403,9 +477,14 @@ A part maker: a template's choices, or an empty place in NEW PATH.
 | End | last | Goes to the last line. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.maker.picker`
 
@@ -423,18 +502,22 @@ The filter picker: each value of a match with the devices it matches now, and Ot
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | Enter | choose | Shows the devices that each value matches as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `flow.maker.picker.typing`
 
@@ -450,12 +533,16 @@ A value being typed after Other….
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | keep | Keeps the value you typed. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
 | Click | - | Does nothing while you type. |
 | Wheel up, Wheel down | - | Do nothing while you type. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `flow.others`
 
@@ -469,83 +556,19 @@ The folded list of the inputs that are neither keyboards nor pointers.
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
-
-## `flow.file`
-
-The file view: the draft's vtium.conf as text, read-only.
-
-**Open it:** V.
-
-**Leave it:** Esc to flow.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. Esc goes back to the configuration. |
-| Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. The file view stays open and shows the file as it now stands. |
-| i | install | Saves, then asks whether to install the draft. The file view stays open. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| j | lines | Scrolls down by a line. |
-| k | lines | Scrolls up by a line. |
-| Down | lines | Scrolls down by a line. |
-| Up | lines | Scrolls up by a line. |
-| h | sideways | Scrolls left. |
-| l | sideways | Scrolls right. |
-| Left | sideways | Scrolls left. |
-| Right | sideways | Scrolls right. |
-| g | top | Goes to the top of the file. |
-| G | bottom | Goes to the bottom of the file. |
-| Home | top | Goes to the top of the file. |
-| End | bottom | Goes to the bottom of the file. |
-| Ctrl-D | half page | Scrolls down by half a page. |
-| Ctrl-U | half page | Scrolls up by half a page. |
-| PgDn | half page | Scrolls down by half a page. |
-| PgUp | half page | Scrolls up by half a page. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
-
-## `flow.restore`
-
-Restore's list of the installed history, newest first.
-
-**Open it:** O.
-
-**Leave it:** Esc to flow; Enter asks any.question.confirm.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. Esc closes the list. |
-| Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| Up | move | Moves to the item above. |
-| Down | move | Moves to the item below. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| Home | first | Goes to the first item. |
-| End | last | Goes to the last item. |
-| PgUp | page up | Moves up by a page. |
-| PgDn | page down | Moves down by a page. |
-| Enter | restore | Asks whether to copy the highlighted installed file into the draft. |
-| Click | - | Does nothing until you close what is open with Esc. |
-| Wheel up | - | Acts as Up does in what is open. |
-| Wheel down | - | Acts as Down does in what is open. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click | - | Does nothing until you close what is open with [Esc]. |
+| Wheel up | - | Acts as [Up] does in what is open. |
+| Wheel down | - | Acts as [Down] does in what is open. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks`
 
@@ -557,7 +580,16 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
+| n | new | Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set. |
+| r | remove | On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| t | try live | Tries the highlighted look or font set on this console for 10 seconds. |
+| p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
+| w | resize grid | Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -566,28 +598,33 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
-| r | remove | On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back. |
-| n | new | Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set. |
-| t | try live | Tries the highlighted look or font set on this console for 10 seconds. |
-| Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
-| p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
-| w | resize grid | Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. y turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, w asks nothing and says so. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | o | - | Does nothing here. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the item above. |
 | Down | move | Moves to the item below. |
 | Home | first | Goes to the first item. |
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `looks-resources`
 
-The Looks tab's list while a color scheme or a pointer theme is highlighted. Space activates or deactivates it, and n, r, t and p, which act on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
+The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it, and [n], [r], [t] and [p], which act on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
 
 **Open it:** Up, Down, Home, End, PgUp or PgDn in looks onto a color scheme or a pointer theme.
 
@@ -595,7 +632,12 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. Spa
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -604,21 +646,30 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. Spa
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
-| Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | n, r, t, p | - | Does nothing here, because these keys act on a look or a font set. |
 | o | - | Does nothing here. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the item above. |
 | Down | move | Moves to the item below. |
 | Home | first | Goes to the first item. |
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `looks.look`
 
@@ -630,29 +681,34 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and s saves them into the draft. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
-| Up | move | Moves to the line above. |
-| Down | move | Moves to the line below. |
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
 | Enter | choose | On the look's name, lets you type a new name. |
+| Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
+| A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. |
+| t | try live | Tries this look on this console for 10 seconds. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Up | move | Moves to the line above. |
+| Down | move | Moves to the line below. |
 | Enter | choose | On the look's font set, shows the font sets to choose from as a list. |
 | Enter | choose | On the look's size, shows the sizes that the look's fonts supply as a list. |
 | Enter | choose | On the look's color scheme, shows the color schemes as a list: first the one vtium.conf sets, which leaves the look's own unset, then the built-in schemes, then the active scheme files. |
 | Enter | choose | On the look's vtlook, shows the vtlooks as a list in the Effects tab's order: No filter first, then the presets, then the administrator's vtlooks. A vtlook that does not read, such as one that names a color map that is not active, shows why, and the look can still pick it. A new look starts on No filter. |
 | Enter | choose | On the look's pointer theme, shows a list: the theme vtium.conf names first, which leaves the look's own unset, then each active pointer theme, with vtium's own pictures first. |
-| t | try live | Tries this look on this console for 10 seconds. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks.look.list`
 
-The shared list of the choices for a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes.
+The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes.
 
 **Open it:** Enter on a line of the look's card other than its name.
 
@@ -666,14 +722,19 @@ The shared list of the choices for a line of the look's card: font sets, the siz
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.look.typing`
 
@@ -689,10 +750,14 @@ The look's name being typed.
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | keep | Keeps the value you typed. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `looks.font-set`
 
@@ -706,14 +771,18 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks.palette`
 
@@ -727,14 +796,18 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks.pointer`
 
@@ -748,14 +821,18 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks.new-frit`
 
@@ -769,12 +846,11 @@ The form for a new font set: a field for each role, from the text font to the fa
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the field above. |
 | Down | move | Moves to the field below. |
 | Enter | add | On the name, lets you type it; on the last row, adds the new font set to the draft. |
@@ -783,6 +859,11 @@ The form for a new font set: a field for each role, from the text font to the fa
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
 | Enter | choose | On a role's field, shows what can fill the role as a list to pick from: the layers of the role, the active fonts that fit it, and Other… to type a font. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | About font sets | Opens what a font set is and what each role holds. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `looks.new-frit.typing`
 
@@ -798,15 +879,19 @@ The font set's name being typed, or a font typed after Other… in a role's list
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | keep | Keeps the value and goes to the next row. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
-| Up, Down, Home, End, PgUp, PgDn | - | Do nothing while you type. Enter keeps the value and goes to the next row, and Esc drops it. |
+| Up, Down, Home, End, PgUp, PgDn | - | Do nothing while you type. [Enter] keeps the value and goes to the next row, and [Esc] drops it. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `looks.new-frit.list`
 
-The shared list of the active fonts that can fill a role.
+The list box under a role, with the active fonts that can fill it.
 
 **Open it:** Enter on a role's field of the form.
 
@@ -820,14 +905,19 @@ The shared list of the active fonts that can fill a role.
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `fonts`
 
@@ -839,7 +929,14 @@ The Fonts tab: a line of filters, then the fonts found on this system, each with
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| A | Activate missing | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Enter | open | On the filter line, shows the filters as a list. On a font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
+| t | try live | Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font that root has not installed, activated and trusted cannot be tried, and [t] says why. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -848,24 +945,32 @@ The Fonts tab: a line of filters, then the fonts found on this system, each with
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | o | - | Does nothing here. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the item above. |
 | Down | move | Moves to the item below. |
 | Home | first | Goes to the first item. |
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
-| Enter | open | On the filter line, shows the filters as a list. On a font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. |
-| t | try live | Tries the highlighted font on this console for 10 seconds, and k keeps it. A font that root has not installed, activated and trusted cannot be tried, and t says why. |
 | p | preview | Switches the preview between the sample characters and the picture of the console. In a terminal that does not support images, says that it cannot show the picture. |
 | n | - | Does nothing here. New font sets are made in the Looks tab. |
 | r | - | Does nothing here. Font sets are removed in the Looks tab. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `fonts.filter`
 
@@ -883,14 +988,18 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `fonts.font`
 
@@ -904,15 +1013,19 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
 | Enter | install as system font | On a font from your own folders, asks whether to install it as a system font. The question shows the exact command first. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `effects`
 
@@ -924,7 +1037,12 @@ The Effects tab: a line of filters, then one list in three groups, with a previe
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -933,20 +1051,29 @@ The Effects tab: a line of filters, then one list in three groups, with a previe
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | o | - | Does nothing here. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the item above. |
 | Down | move | Moves to the item below. |
 | Home | first | Goes to the first item. |
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
-| Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `effects.filter`
 
@@ -964,14 +1091,18 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `effects.effect`
 
@@ -985,14 +1116,18 @@ A vtlook's, a color map's or a shader's detail, read-only. A vtlook's shows its 
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 
 ## `settings`
 
@@ -1004,7 +1139,11 @@ The Settings view: the sections of vtium.conf's keys, as the shared list.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Enter | open | Opens the highlighted section, with its keys in titled groups. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1013,19 +1152,29 @@ The Settings view: the sections of vtium.conf's keys, as the shared list.
 | 3 | go to tab | Goes straight to the Looks tab. |
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s | save | Saves the changes that are not saved into the draft. |
-| i | install | Saves, then asks whether to install the draft. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | o | - | Does nothing here. |
-| Enter | open | Opens the highlighted section, with its keys in titled groups. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the item above. |
 | Down | move | Moves to the item below. |
 | Home | first | Goes to the first item. |
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `settings.section`
 
@@ -1038,21 +1187,26 @@ One section: its groups as headed blocks, with their keys beneath.
 | Key | Shown as | What it does |
 |---|---|---|
 | Enter | change | Lets you type the highlighted key's value, or shows its allowed values as a list. |
-| Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and s saves them into the draft. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
+| Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Enter | - | Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the key above. |
 | Down | move | Moves to the key below. |
 | Home | first | Goes to the first key of the section. |
 | End | last | Goes to the last key of the section. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
+| Click on a row of a list | - | Highlights the key. A click on the highlighted key acts as [Enter] does. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `settings.section.typing`
 
@@ -1068,15 +1222,19 @@ A key's value being typed.
 | Esc | cancel | Cancels what you typed and goes back. |
 | Tab | - | Does nothing while you type. |
 | Shift-Tab | - | Does nothing while you type. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Up, Down | - | Do nothing while you type. |
 | Enter | keep | Keeps the value you typed. |
 | Backspace | delete | Deletes the character before the cursor. |
 | any letter | type | Types the letter. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `settings.section.list`
 
-The shared list of a key's allowed values.
+The list box under a key, with its allowed values.
 
 **Open it:** Enter on a key with a fixed set of values.
 
@@ -1090,14 +1248,19 @@ The shared list of a key's allowed values.
 | End | last | Goes to the last item. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | pick | Picks the highlighted item and closes the list. In a list that ends with Other…, picking Other… lets you type a value instead. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
-| Tab | - | Does nothing until you close what is open with Esc. |
-| Shift-Tab | - | Does nothing until you close what is open with Esc. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
-| s i r n v o | - | Do nothing until you close what is open with Esc. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `help`
 
@@ -1109,7 +1272,12 @@ The Help view: the Help and About pages.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first. |
+| Up | scroll | Moves to the topic above. |
+| Down | scroll | Moves to the topic below. |
+| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
+| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1118,47 +1286,36 @@ The Help view: the Help and About pages.
 | 3 | go to tab | Goes straight to the Looks tab. |
 | 4 | go to tab | Goes straight to the Flow tab. |
 | 5 | go to tab | Goes straight to the Settings tab. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | s | - | Does nothing here. |
 | i | - | Does nothing here. |
 | o | - | Does nothing here. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| . | more | Shows the key line's next page, and the first page again after the last. Does nothing where the keys fit on one row. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Help and key line | - | Show, for the place you are in, the keys that act there and what each does. |
-| Up | scroll | Scrolls the page up by a line. |
-| Down | scroll | Scrolls the page down by a line. |
-| Home | top | Goes to the top of the page. |
-| End | bottom | Goes to the bottom of the page. |
-| PgUp | page up | Scrolls the page up by a window. |
-| PgDn | page down | Scrolls the page down by a window. |
+| Home | top | Goes to the first topic. |
+| End | bottom | Goes to the last topic. |
+| PgUp | page up | Scrolls the topic up by a window. |
+| PgDn | page down | Scrolls the topic down by a window. |
 | Left | Help, About | Switches between the Help and About pages. |
 | Right | Help, About | Switches between the Help and About pages. |
+| Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
+| Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
+| Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
+| F10 | Menu | Opens the menu bar on the File menu. |
+| Click on a menu's name | - | Opens that menu. |
+| Click on a tab's name | - | Goes to that tab. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
+| F1 | - | Does nothing here: the topics are in view. |
+| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `any`
 
 What opens over any view: questions, the live trial and the screen below the minimum size.
-
-## `any.question.quit`
-
-The quit question: changes are not saved.
-
-**Open it:** Q while changes are not saved.
-
-**Leave it:** Y saves and quits; n quits without saving; Esc and Ctrl-C go back to where q was pressed.
-
-| Key | Shown as | What it does |
-|---|---|---|
-| y | save and quit | Saves the changes that are not saved into the draft, then quits. |
-| n | quit without saving | Quits without saving the changes that are not saved. |
-| Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | cancel | Cancels the question, as Esc does. Nothing changes. |
-| q | - | Does nothing. The question stays until you answer it or cancel it. |
-| Tab | - | Does nothing. The question stays until you answer it or cancel it. |
-| Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
-| any other key | - | Does nothing. The question stays until you answer it or cancel it. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
-| Click | - | Does nothing. The question stays until you answer it or cancel it. |
-| Wheel up, Wheel down | - | Do nothing. The question stays until you answer it or cancel it. |
 
 ## `any.question.confirm`
 
@@ -1172,12 +1329,12 @@ A question before an action: Install, Revert, Restore, New, or deleting a look.
 |---|---|---|
 | y | yes | Answers yes, and vtium-config does what the question asks. |
 | Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | cancel | Cancels the question, as Esc does. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
 | q | - | Does nothing. The question stays until you answer it or cancel it. |
 | Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | Click | - | Does nothing. The question stays until you answer it or cancel it. |
 | Wheel up, Wheel down | - | Do nothing. The question stays until you answer it or cancel it. |
 
@@ -1193,12 +1350,12 @@ The question before a font, a color map, a shader, a color scheme or a pointer t
 |---|---|---|
 | y | yes | Answers yes, and vtium-config does what the question asks. |
 | Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | cancel | Cancels the question, as Esc does. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
 | q | - | Does nothing. The question stays until you answer it or cancel it. |
 | Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 
 ## `any.question.system-font`
 
@@ -1212,12 +1369,12 @@ The question before a font from your own folders is installed as a system font, 
 |---|---|---|
 | y | yes | Answers yes, and vtium-config does what the question asks. |
 | Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | cancel | Cancels the question, as Esc does. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
 | q | - | Does nothing. The question stays until you answer it or cancel it. |
 | Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 
 ## `any.question.window-ops`
 
@@ -1232,12 +1389,12 @@ The question before a font from your own folders is installed as a system font, 
 | y | yes | Answers yes, and vtium-config does what the question asks. |
 | n | no | Answers no. Nothing changes. |
 | Esc | cancel | Cancels the question. Nothing changes. |
-| Ctrl-C | cancel | Cancels the question, as Esc does. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
 | q | - | Does nothing. The question stays until you answer it or cancel it. |
 | Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
-| key line | - | Shows one row. Where the keys do not fit on one row, it shows them in pages, and ends with `. more` and the page number. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 
 ## `any.trial`
 
@@ -1275,3 +1432,449 @@ The screen below 80×25, which draws no view.
 | Tab | - | Does nothing here. |
 | Shift-Tab | - | Does nothing here. |
 | Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font and size, and quits without asking. |
+
+## `any.about`
+
+The help [F1] opens over a screen: the full text of a line the screen cut to one line or of a message, or every key of the screen.
+
+**Open it:** F1.
+
+**Leave it:** Esc, back where F1 was pressed.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| F1 | - | Does nothing: the help is open. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scroll the help. |
+| Esc | Close | Closes the help, back where you were. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.search`
+
+The search row over a list: the entry after a `?` prompt, and the syntax help at the right.
+
+**Open it:** ? on a screen whose node's `search` column names fields.
+
+**Leave it:** Enter to any.filter; Esc, or Backspace on an empty entry, closes it and clears the filter.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| any letter | type | Types the character, and the list keeps only what matches. |
+| Up, Down | move | Move the list's highlight, and the cursor stays in the entry. |
+| Enter | Keep | Keeps the filter and goes back to the list, with the row still showing the pattern. |
+| Esc | Clear | Closes the search row and clears the filter. |
+| Backspace | - | Deletes the character before the cursor. On an empty entry, closes the search row and clears the filter. |
+| Tab | - | Does nothing while you type. |
+| q | - | Types the letter q. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+
+## `any.filter`
+
+A list with a filter kept: the list's own keys act on what matches, and the search row shows the pattern.
+
+**Open it:** Enter in any.search.
+
+**Leave it:** Esc clears the filter and goes back to the list; ? goes back to any.search.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| ? | Search | Puts the cursor back in the search row's entry. |
+| Esc | Clear | Clears the filter and closes the search row. A second [Esc] does what [Esc] does on this screen. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+
+## `any.find`
+
+Find: the search row with the prompt Find, and the matches from every tab in the rows above it.
+
+**Open it:** Ctrl-F on any screen but a question or an entry; over a menu, once the menu closes.
+
+**Leave it:** Enter or a click goes to the item; Esc, or Backspace on an empty entry, closes Find and goes back to what was open.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| any letter | type | Types the character, and the list keeps only what matches. |
+| Up, Down, PgUp, PgDn | Match | Move the highlight through the matches. |
+| Enter, Click on a match | Go | Goes to the highlighted item in its tab, and closes Find. With nothing found, does nothing. |
+| Esc | Close | Closes Find. Nothing moves. |
+| Backspace | - | Deletes the character before the cursor. On an empty entry, closes Find. |
+| Tab | - | Does nothing while you type. |
+| q | - | Types the letter q. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+
+## `any.menu.file.manage`
+
+Manage configurations: each configuration with its state, the open one marked, with Open, Rename… and Delete….
+
+**Open it:** Enter on Manage configurations….
+
+**Leave it:** Esc to the tab.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up, Down | move | Moves through the configurations. |
+| Enter | Open | Opens the highlighted configuration, and keeps the one that was open. |
+| r | Rename… | Asks for a new name for the highlighted configuration. |
+| Delete | Delete… | Asks once, naming what is lost, then deletes the highlighted configuration. /etc is untouched. On the open configuration it is greyed out, with the reason. |
+| d | - | Does what [Del] does: asks once, then deletes the highlighted configuration. |
+| Esc | Close | Closes the sheet. |
+| Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.menu.file.manage.typing`
+
+A configuration's new name being typed.
+
+**Open it:** R on a configuration.
+
+**Leave it:** Enter keeps the name, and Esc drops it.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| any letter | type | Types the letter. |
+| Backspace | delete | Deletes the character before the cursor. |
+| Enter | keep | Keeps the value you typed. |
+| Esc | cancel | Cancels what you typed and goes back. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
+
+## `any.history.version`
+
+The sheet of a version chosen from History, with View changes and Use this version.
+
+**Open it:** Enter on a version in History's submenu.
+
+**Leave it:** A loads it and goes back to the tab; v to any.history.view; Esc closes it.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| v, Click on View changes | View changes | Shows this version against the configuration, read-only, as Show changes does. |
+| a, Click on Use this version | Use this version | Loads this version into the configuration as one change, which Undo takes back and Save makes real. |
+| Esc | Close | Closes the sheet. Nothing changes. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.history.view`
+
+A version against the configuration, read-only, as Show changes shows it.
+
+**Open it:** V on the version's sheet.
+
+**Leave it:** Esc to any.history.version.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| w, Click on the checked pair | Whole file | Switches between the changes only and the whole file. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the changes. |
+| Esc | Back | Goes back to the version's sheet. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.save.settle`
+
+The lines both you and the change on disk changed, one at a time, each with yours beside the installed file's.
+
+**Open it:** U on the changed-on-disk form, when both changed some of the same lines.
+
+**Leave it:** M or i on the last goes to any.save; Esc cancels the update.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| m | Mine | Keeps your lines here, and goes to the next lines both of you changed. After the last, shows the review with Save. |
+| i | Installed | Keeps the installed file's lines here, and goes to the next. After the last, shows the review with Save. |
+| Esc | Cancel | Cancels the update, and leaves the configuration as it was. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while you settle the lines both of you changed. |
+| Ctrl-Y | - | Does nothing while you settle the lines both of you changed. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.menu.file`
+
+The File menu: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert to saved, History and Quit, with each item's letter and shortcut.
+
+**Open it:** Alt-F or F10 on a tab with nothing open, or a click on File.
+
+**Leave it:** Esc, F10 or a click outside it closes it; Left and Right go to the Actions menu; Enter or an item's letter chooses an item.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
+| Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
+| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Click on a menu item | - | Chooses the item. |
+| Click outside the menu | - | Closes the menu. |
+| Enter | Pick | Chooses the highlighted item. |
+| F10 | Menu | Closes the menu bar. |
+| n o u d s c e r h q | - | Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert to saved, History or Quit. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
+| Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
+| F1 | - | Does nothing while a menu is open. |
+| Ctrl-F | - | Closes the menu and opens Find over the tab. |
+| ? | - | Does nothing while a menu is open. |
+
+## `any.menu.file.open`
+
+Open's submenu: the configurations, the open one marked, and Manage configurations… last.
+
+**Open it:** Right or Enter on Open.
+
+**Leave it:** Left or Esc to any.menu.file; Enter opens the draft chosen and closes the menu.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
+| Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
+| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Click on a menu item | - | Chooses the item. |
+| Click outside the menu | - | Closes the menu. |
+| Enter | Pick | Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
+| Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
+| F1 | - | Does nothing while a menu is open. |
+| Ctrl-F | - | Closes the menu and opens Find over the tab. |
+| ? | - | Does nothing while a menu is open. |
+
+## `any.menu.file.history`
+
+History's submenu: the versions installed before, newest first.
+
+**Open it:** Right or Enter on History.
+
+**Leave it:** Left or Esc to any.menu.file; Enter loads the version chosen and closes the menu.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
+| Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
+| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Click on a menu item | - | Chooses the item. |
+| Click outside the menu | - | Closes the menu. |
+| Enter | Pick | Opens a sheet for the version you chose, with View changes and Use this version. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
+| Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
+| F1 | - | Does nothing while a menu is open. |
+| Ctrl-F | - | Closes the menu and opens Find over the tab. |
+| ? | - | Does nothing while a menu is open. |
+
+## `any.menu.actions`
+
+The Actions menu: Try live, Read devices again, and Install as a system font, each greyed out with its reason where it cannot run.
+
+**Open it:** Alt-A on a tab with nothing open, or a click on Actions.
+
+**Leave it:** Esc, F10 or a click outside it closes it; Left and Right go to the File menu; Enter or an item's letter chooses an item.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up, Down | move | Moves through the menu's items, past the separators and the items that are greyed out. |
+| Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
+| Esc | Close | Closes the menu, or only its submenu when one is open. |
+| Click on a menu item | - | Chooses the item. |
+| Click outside the menu | - | Closes the menu. |
+| Enter | Pick | Chooses the highlighted item. |
+| F10 | Menu | Closes the menu bar. |
+| t r i | - | Chooses the item whose letter is underlined: Try live, Read devices again, or Install as a system font. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
+| Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
+| F1 | - | Does nothing while a menu is open. |
+| Ctrl-F | - | Closes the menu and opens Find over the tab. |
+| ? | - | Does nothing while a menu is open. |
+
+## `any.problems`
+
+The Problems list: each problem the check finds, in one line with where it is, as its tab and item or its line of vtium.conf.
+
+**Open it:** Alt-P on a tab with nothing open, or a click on the top row's problems count.
+
+**Leave it:** Esc goes back; Enter or a click on a problem goes to its place.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Enter, Click on a problem | Go to | Goes to the place of the problem: its tab and item, or its line of vtium.conf in Show changes' whole file, so you can fix it. On the line of fonts that are not active, asks whether to activate them, counting them. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Esc | Close | Closes the list. |
+| Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.save`
+
+Save's review: the lines of vtium.conf that saving changes, the font sets and active fonts it changes, the problems the check reports, and where the change takes effect.
+
+**Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
+
+**Leave it:** Ctrl-S or Enter saves through sudo and goes back to the tab; Esc goes back without saving.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. |
+| w | Whole file | Shows the whole file, or only the changes again. |
+| Esc | Cancel | Cancels, and changes nothing. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing in Save's review. [Esc] goes back, and [Ctrl+Z] then undoes. |
+| Ctrl-Y | - | Does nothing in Save's review. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.save.changed`
+
+Save's review when /etc/vtium/vtium.conf changed on disk after the configuration was opened: that change beside yours, with Update, Overwrite and Revert.
+
+**Open it:** Ctrl-S while the installed file is no longer the draft's base, an installed file exists, and the draft's text is neither its base's nor the installed file's.
+
+**Leave it:** U merges and goes to any.save, or to any.save.settle where both changed the same lines; o goes to any.save to save over the change; r asks any.question.confirm; Esc goes back to the tab.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| u | Update | Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, it lists them one by one, for you to settle with [m] or [i]. |
+| o | Overwrite | Saves yours over the change made on disk. History keeps the version it replaces. |
+| r | Revert | Asks, then reloads the file from disk and drops your changes. |
+| Esc | Cancel | Cancels, and changes nothing. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing here. [Esc] cancels, and [Ctrl+Z] then undoes. |
+| Ctrl-Y | - | Does nothing here. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.changes`
+
+Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks with line numbers, or the whole file.
+
+**Open it:** File › Show changes.
+
+**Leave it:** Esc to the tab; e to any.editor; Ctrl-S to any.save.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| w, Click on the checked pair | Whole file | Switches between the changes only and the whole file. |
+| e | Edit as text | Opens the configuration in your editor, and checks it when you return. |
+| Ctrl-S | Save | Opens Save's review. |
+| Esc | back | Goes back, with the same item highlighted. |
+| Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U | move | Scrolls, as the file view's keys do. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.editor`
+
+Edit as text: your editor runs on a copy of the configuration while the TUI steps aside.
+
+**Open it:** File › Edit as text, or e in any.changes.
+
+**Leave it:** When the editor exits, vtium-config checks the copy, asks any.question.edit-again if it finds problems, and goes back.
+
+## `any.question.edit-again`
+
+The question after your editor left problems in the configuration: edit it again?
+
+**Open it:** The editor exits and the check finds problems.
+
+**Leave it:** Y goes to any.editor; Esc and Ctrl-C keep the text and go back.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| y | yes | Answers yes, and vtium-config does what the question asks. |
+| Esc | cancel | Cancels the question. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
+| q | - | Does nothing. The question stays until you answer it or cancel it. |
+| Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| any other key | - | Does nothing. The question stays until you answer it or cancel it. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+
+## `any.new`
+
+File › New…: the new configuration's name, and where it starts, from what is saved or from vtium's defaults.
+
+**Open it:** File › New…, or n in the File menu.
+
+**Leave it:** Enter makes the configuration and opens it; Esc closes the sheet and makes nothing.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Enter | Make | Makes the configuration and opens it. A name that is taken or not allowed keeps the sheet open, and the sheet says why. |
+| Up, Down | Field | Move between the name and the two starting points, and choose the starting point the highlight lands on. A starting point that is greyed out is skipped. |
+| Esc | Cancel | Closes the sheet and makes nothing. |
+| any letter | type | On the name, types the character. On a starting point, does nothing. |
+| Backspace | - | On the name, deletes the character before the cursor. On a starting point, does nothing. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| any other key | - | Does nothing while the sheet is open. |

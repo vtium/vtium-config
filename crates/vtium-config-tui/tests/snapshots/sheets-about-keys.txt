@@ -6,7 +6,7 @@
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and k … │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 
@@ -28,7 +28,7 @@
  │ [Alt+A]    Actions          Opens the Actions menu, which holds what acts at once on this mac… │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find  [?] Search                 [Ctrl+C] Quit 
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr................bbbbbbbbrrrrrr
+.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr............................bbbbbbbbrrrrrr
 == sheets-about-keys on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
  │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is unde… │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More              [Ctrl+C] Quit 
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbbbbbbrrrrrr
+.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........bbbbbbbbrrrrrr
 == sheets-about-keys on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and k … │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 
@@ -142,7 +142,7 @@
  │ [Alt+A]    Actions          Opens the Actions menu, which holds what acts at once on this mac… │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find  [?] Search                 [Ctrl+C] Quit 
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr................bbbbbbbbrrrrrr
+.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr............................bbbbbbbbrrrrrr
 == sheets-about-keys on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
  │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is unde… │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More              [Ctrl+C] Quit 
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbbbbbbrrrrrr
+.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr........bbbbbbbbrrrrrr

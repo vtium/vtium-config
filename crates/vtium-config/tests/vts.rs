@@ -8,9 +8,12 @@
 //! console enable` refuses a VT another program holds and says when vtium
 //! is enabled there already, and `vtium console status` prints its table
 //! as the real one lays it out. The install itself runs through the
-//! session and the TUI's desk with the system's directories, whose
+//! session and the TUI's save step with the system's directories, whose
 //! privileged step, `sudo vtium-config apply DIR`, the stand-in sudo
 //! answers without writing anything.
+
+#[path = "common/checker.rs"]
+mod checker;
 
 use vtium_testscript as script;
 
@@ -20,7 +23,6 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use vtium_config::drafts::{Session, Unrouted};
-use vtium_config::tui::desk::{Desk, Done, Op};
 use vtium_config::vts::{self, Applied, Mode, Status};
 
 /// The machine the commands act on.
@@ -492,7 +494,7 @@ fn bench(name: &str) -> Bench {
         std::fs::remove_dir_all(&root).expect("a fresh bench");
     }
     std::fs::create_dir_all(root.join("home")).expect("the bench");
-    script::executable(&root.join("vtium"), vtium_config::tui::fixture::CHECKER);
+    script::executable(&root.join("vtium"), checker::CHECKER);
     Bench { root }
 }
 
@@ -512,9 +514,9 @@ impl Bench {
         .expect("the store")
     }
 
-    fn paths(&self) -> vtium_config::tui::Paths {
+    fn paths(&self) -> vtium_config::places::Paths {
         let system = vtium_config::apply::Targets::system();
-        vtium_config::tui::Paths {
+        vtium_config::places::Paths {
             configdir: system.configdir,
             frits: system.frits,
             drafts: self.root.join("home/bundles"),
@@ -558,10 +560,10 @@ fn conf(name: &str) -> String {
     format!("# the {name} test's draft\n{CONF}")
 }
 
-/// The command line's install and the TUI's install run the same step
-/// after the install, with the same commands and the same words.
+/// The command line's install and the TUI's save run the same step after
+/// the install, with the same commands and the same words.
 #[test]
-fn the_tui_and_the_command_line_install_do_the_same_after_the_install() {
+fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
     let mut said: Vec<(Vec<String>, String, Vec<String>)> = Vec::new();
     // the command line's install
     {
@@ -598,19 +600,18 @@ fn the_tui_and_the_command_line_install_do_the_same_after_the_install() {
             .replace(&*paths.vtium.to_string_lossy(), VTIUM);
         said.push((m.changes(), after, asked));
     }
-    // the TUI's install, through the real desk
+    // the TUI's save, through the step the loop runs while the TUI steps
+    // aside
     {
         let b = bench("tui");
         let text = conf("cli-tui");
         b.draft(&text);
-        let mut desk =
-            vtium_config::tui::desk::Store::new(b.store(), b.paths(), Box::new(Default::default));
-        let plan = match desk.run(&Op::Prepare).expect("prepared") {
-            Done::Plan(plan) => plan,
-            other => panic!("{other:?}"),
+        let paths = b.paths();
+        let session = Session {
+            store: b.store(),
+            paths: &paths,
         };
         let mut m = laptop();
-        let vtium = b.paths().vtium;
         let mut out = Vec::new();
         let mut asked = Vec::new();
         let mut ask = |out: &mut dyn io::Write, q: &str| -> bool {
@@ -618,24 +619,20 @@ fn the_tui_and_the_command_line_install_do_the_same_after_the_install() {
             asked.push(q.to_owned());
             true
         };
-        let mut run = runner(&mut m, &vtium);
-        let done = desk
-            .install(&plan, &mut run, &mut out, &mut ask)
-            .expect("installed");
+        let mut run = runner(&mut m, &paths.vtium);
+        vtium_config_tui::save::privileged::step(
+            &session,
+            "bench",
+            &vtium_config::draft::Plan::default(),
+            &mut run,
+            &mut ask,
+            &mut out,
+        )
+        .expect("saved");
         drop(run);
-        match done {
-            Done::Installed(opened, outcome) => {
-                assert_eq!(outcome.applied, Applied::Done(vec![2, 3, 12]));
-                assert_eq!(
-                    vts::message(&opened.name, &outcome),
-                    "Installed draft bench. vtium now runs with it on VTs 2, 3, and 12."
-                );
-            }
-            other => panic!("{other:?}"),
-        }
         let out = String::from_utf8(out).expect("UTF-8");
         let after = out[out.find("A head is").expect("the step after the install")..]
-            .replace(&*vtium.to_string_lossy(), VTIUM);
+            .replace(&*paths.vtium.to_string_lossy(), VTIUM);
         said.push((m.changes(), after, asked));
     }
     let [cli, tui] = said.as_slice() else {

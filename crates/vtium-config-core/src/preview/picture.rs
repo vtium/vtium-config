@@ -92,6 +92,23 @@ pub struct Show {
     pub picture: Picture,
 }
 
+impl Show {
+    /// The bytes that show the picture: the cursor's move to its cell, then
+    /// its kitty graphics, which leave the cursor there.
+    pub fn bytes(&self) -> Vec<u8> {
+        let (row, col) = self.at;
+        let p = &self.picture;
+        let mut out = format!("\x1b[{row};{col}H").into_bytes();
+        out.extend(super::kitty::show(
+            super::kitty::IMAGE_ID,
+            p.width,
+            p.height,
+            &p.rgba,
+        ));
+        out
+    }
+}
+
 /// What a step gives back.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Answer {
@@ -146,6 +163,25 @@ impl Pictures {
             delete: self.shown.take().is_some(),
             ..Answer::default()
         }
+    }
+
+    /// Deletes the picture on the screen, if one shows, and forgets what
+    /// was asked, because nothing previews in the place now: a sheet, a
+    /// menu or a question covers the tab, or the open tab previews
+    /// nothing. The next [`Pictures::ask`] asks again. A picture still
+    /// being drawn is not shown when it comes, since nothing is asked.
+    pub fn hide(&mut self) -> Answer {
+        self.asked = None;
+        self.caption = None;
+        self.unpictured = None;
+        self.drop_picture()
+    }
+
+    /// This machine has no font helper to answer the step asked last, so
+    /// no picture comes: the next preview can be asked for, and nothing
+    /// is said, since no picture can show here.
+    pub fn unanswered(&mut self) {
+        self.drawing = false;
     }
 
     /// Asks for the preview of what the tab shows now, in `place`, where it

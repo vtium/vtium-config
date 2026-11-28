@@ -393,6 +393,23 @@ fn list_rect(card: &Card, list: &ListBox, c: &LineChoices, count: usize, area: R
     list.place(c, area, line, x)
 }
 
+/// Whether the list box open on `card` offers the search, drawn in the
+/// viewer `area`: its line has more choices than it shows.
+pub fn list_offers_search(card: &Card, new: &Path, model: &Model, area: Rect) -> bool {
+    let Open::List(list) = &card.open else {
+        return false;
+    };
+    let Some(path) = path_of(card, new, model) else {
+        return false;
+    };
+    let all = lines(&path, card.editor());
+    let Some(line) = all.get(card.line) else {
+        return false;
+    };
+    let c = choices(model, &path, line);
+    list.offers_search(&c, list_rect(card, list, &c, all.len(), area))
+}
+
 impl FlowTab {
     /// Opens the card of the terminal box `obj`.
     pub(crate) fn open_card(&mut self, model: &Model, obj: Obj) -> Vec<Command> {
@@ -452,11 +469,13 @@ impl FlowTab {
                 };
                 match outcome {
                     Outcome::Kept(v) => self.card_set(shared, model, card, &path, &line, v),
-                    Outcome::Closed | Outcome::Outside => {
+                    Outcome::Closed => {
                         self.level = Level::Card(Box::new(card));
                         Vec::new()
                     }
-                    Outcome::Moved | Outcome::Searched | Outcome::Ignored => {
+                    // a click outside the list box does nothing while it
+                    // is open, as a click does over the Flow view
+                    Outcome::Moved | Outcome::Searched | Outcome::Ignored | Outcome::Outside => {
                         card.open = Open::List(list);
                         self.level = Level::Card(Box::new(card));
                         Vec::new()

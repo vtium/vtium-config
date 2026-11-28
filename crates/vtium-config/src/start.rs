@@ -1,0 +1,161 @@
+//! The TUI's start: the binary builds the six tabs, the shared state from
+//! the person's draft and this machine, and the machine the loop reads
+//! and acts on, and hands them to vtium-config-tui's shell.
+//!
+//! References:
+//! - ADR-1206 D9: the binary depends on the shell and the six tab crates,
+//!   builds the tabs and hands them to the shell as trait objects.
+//! - ADR-1513 D4: vtium-config stays the binary and the command line.
+//! - ADR-1201 D5: the TUI runs as the user from start to end.
+
+use std::io::Write;
+
+use vtium_config_core::document::{Documents, OnDisk};
+use vtium_config_core::drafts::Session;
+use vtium_config_core::found::{Found, Places};
+use vtium_config_core::places::Paths;
+use vtium_config_core::ui::Shared;
+use vtium_config_tui::BoxTab;
+
+use crate::helper::Helper;
+
+/// Where the TUI opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Start {
+    /// The first tab, Fonts, with nothing open: `vtium config tui`.
+    Tabs,
+    /// The Looks tab's form for a new font set: `vtium config new-frit`
+    /// with nothing after it.
+    NewFrit,
+}
+
+/// The six tabs in the top row's order, drawn in color where `color`
+/// holds, with the Looks tab's new font set form open where `start`
+/// asks for it.
+///
+/// References:
+/// - ADR-1403 D11, "Alt letters": Fonts, Effects, Looks, Flow, Settings and Help.
+pub fn tabs(color: bool, start: Start) -> Vec<BoxTab> {
+    let mut looks = vtium_config_tab_looks::Looks::new(color);
+    if start == Start::NewFrit {
+        looks.open_new_frit();
+    }
+    vec![
+        Box::new(vtium_config_tab_fonts::Fonts::new(color)),
+        Box::new(vtium_config_tab_effects::Effects::new(color)),
+        Box::new(looks),
+        Box::new(vtium_config_tab_flow::FlowTab::new(color)),
+        Box::new(vtium_config_tab_settings::Settings::new(color)),
+        Box::new(vtium_config_tab_help::HelpTab::new(color)),
+    ]
+}
+
+/// The tab the TUI opens on for `start`, by its place in [`tabs`].
+pub fn first_tab(start: Start) -> usize {
+    match start {
+        Start::Tabs => 0,
+        Start::NewFrit => 2,
+    }
+}
+
+/// The shared state at start: the current draft opened as the document,
+/// the devices present, the resources found on this machine, and the
+/// previews' facts that `helper` reads.
+fn shared(
+    paths: &Paths,
+    devices: &crate::flowcli::Devices,
+    helper: &mut Helper,
+) -> Result<Shared, (String, u8)> {
+    let fail = |f: vtium_config_core::outcome::Fail| (f.text().to_owned(), f.code());
+    let store = vtium_config_core::store::Store::system().map_err(fail)?;
+    let session = Session {
+        store: store.clone(),
+        paths,
+    };
+    let document = OnDisk::open(&session).map_err(fail)?;
+    let conf = document.text().to_owned();
+    let present = vtium_config_core::flowmodel::present(&devices.roots, &devices.control);
+    let mut shared = Shared::new(
+        Documents::new(document, Box::new(OnDisk::new(store))),
+        present,
+    );
+    let euid = crate::batch::rule_user(&paths.targets(), &paths.sudo);
+    shared.found = Found::find(Places::system(Some(&conf), euid));
+    shared.machine = helper.machine_facts(&conf);
+    Ok(shared)
+}
+
+/// Runs the TUI at the terminal on standard input and output, opening as
+/// `start` says, until the person quits, and returns the exit status.
+/// Says on `err` why it cannot start.
+pub fn run(
+    paths: &Paths,
+    devices: crate::flowcli::Devices,
+    start: Start,
+    err: &mut dyn Write,
+) -> u8 {
+    // the TUI runs as the user from start to end (ADR-1201 D5); main
+    // refuses root before this, and so does this
+    if rustix::process::geteuid().is_root() {
+        let _ = writeln!(
+            err,
+            "vtium-config: do not run this as root. Run it as yourself; it asks for sudo when it installs."
+        );
+        return 2;
+    }
+    let conf = vtium_config_core::places::read_conf(&paths.configdir.join("vtium.conf"))
+        .ok()
+        .flatten();
+    let mut helper = Helper::new(
+        paths.clone(),
+        devices.roots.clone(),
+        devices.control.clone(),
+        conf.as_deref(),
+    );
+    let shared = match shared(paths, &devices, &mut helper) {
+        Ok(shared) => shared,
+        Err((why, code)) => {
+            let _ = writeln!(err, "vtium-config: {why}");
+            return code;
+        }
+    };
+    // sudo and the editor start through this binary, which releases the
+    // signals the loop holds before it runs them
+    if let Ok(binary) = std::env::current_exe() {
+        vtium_config_tui::port::signals::launch_through(binary);
+    }
+    let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
+    match vtium_config_tui::run_on(
+        tabs(color, start),
+        first_tab(start),
+        shared,
+        color,
+        &mut helper,
+    ) {
+        Ok(status) => status,
+        Err(e) => {
+            let _ = writeln!(err, "vtium-config: cannot use this terminal: {e}");
+            1
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The tabs come in the top row's order, and `new-frit` opens on the
+    /// Looks tab with its form open.
+    #[test]
+    fn the_tabs_come_in_the_bar_s_order_and_new_frit_opens_its_form() {
+        let names: Vec<&str> = tabs(false, Start::Tabs).iter().map(|t| t.node()).collect();
+        assert_eq!(
+            names,
+            ["fonts", "effects", "looks", "flow", "settings", "help"]
+        );
+        assert_eq!(first_tab(Start::Tabs), 0);
+        let new = tabs(false, Start::NewFrit);
+        let looks = new.get(first_tab(Start::NewFrit)).map(|t| t.node());
+        assert_eq!(looks, Some("looks.new-frit"));
+    }
+}

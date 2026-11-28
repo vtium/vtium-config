@@ -248,13 +248,14 @@ fn click_tab_view_goes_to_the_tab() {
 }
 
 #[test]
-fn click_row_view_reaches_the_tab_with_the_cell_in_the_viewer() {
+fn click_row_view_reaches_the_tab_with_the_screen_cell_clicked() {
     let (mut app, fonts, _) = common::app(Machine::Map, MAP);
     click(&mut app, 5, 4);
     let action = last(&fonts).expect("the tab is handed the click");
     assert_eq!(action.row, "click-row.view");
-    // the viewer starts under the top row and its rule
-    assert_eq!(action.carries, common::viewer_click(5, 2));
+    // the tab lays the click out against the viewer it was drawn in, so
+    // it gets the cell of the screen
+    assert_eq!(action.carries, common::viewer_click(5, 4));
 }
 
 #[test]

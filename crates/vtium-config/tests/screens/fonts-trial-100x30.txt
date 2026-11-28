@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                         7 fonts · 4 active │ DejaVu Sans Mono Regular
+ ○ not all active · workstation's fonts: 1 missing            │
+ System fonts                                                 │ file    DejaVuSansMono.ttf
+   DejaVuSansMono.ttf     outline  ● active                   │ folder  /usr/share/fonts/TTF
+   ter-u16n.otb           bitmap   ○ not active               │ kind    outline, monospaced, box d…
+   NotoColorEmoji.ttf     color    ○ not active · fails trust │ covers  Latin, Greek, Cyrillic
+ vtium's own fonts                                            │ sizes   any
+   cullet-mono.otf        outline  ● active                   │ state   ● active
+   unifont                bitmap   ● always active            │ trust   trusted
+   unscii-8               bitmap   ● always active            │ set by  batch.conf lists it.
+ Your own fonts                                               │ used by no look
+   Mine-Regular.ttf       outline  not usable yet             │
+ Not installed  a font set names it                           │
+   JetBrains Mono                  ✗ missing · big            │
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│  ┌ Try live ──────────────────────────────────────────────────────────────────────────────────┐
+│  │ Trying DejaVuSansMono.ttf on this console: 10 s left.                                      │
+│  │ [k] keeps it for this session; any other key, or the end of the countdown, puts it back.   │
+│  └────────────────────────────────────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [k] Keep  [any other key] Put back  [Ctrl+C] Save and quit

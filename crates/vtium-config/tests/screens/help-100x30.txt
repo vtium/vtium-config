@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help
- draft workstation · 1 change · no problems                      text preview · trial: Fonts, Looks
-----------------------------------------------------------------------------------------------------
- The Fonts tab: a line of filters, then the fonts found on this system, each with its active mark
- and trust mark, with a preview of the highlighted font
-   ↑          Moves to the item above.
-   ↓          Moves to the item below.
-   Home       Goes to the first item.
-   End        Goes to the last item.
-   PgUp       Moves up by a page.
-   PgDn       Moves down by a page.
-   Space      On a font, a color map, a shader, a color scheme file or a pointer theme, activates
-              it, or deactivates it when it is active. A pointer theme is activated by its folder,
-              with every file in it. Deactivating asks first when a look uses it. On the built-in
-              font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why
-              it does nothing there.
-   Enter      On the filter line, shows the filters as a list. On a font, opens its detail: its
-              files, what it covers, its sizes, its trust mark and the looks that use it.
-   2          Goes straight to the Effects tab.
-   3          Goes straight to the Looks tab.
-   4          Goes straight to the Flow tab.
-   5          Goes straight to the Settings tab.
-   6          Goes straight to the Help tab.
-   s          Saves the changes that are not saved into the draft.
-   i          Saves, then asks whether to install the draft.
-   .          Shows the key line's next page, and the first page again after the last. Does nothing
-              where the keys fit on one row.
-
-----------------------------------------------------------------------------------------------------
- ↑↓ scroll  ←→ Help, About  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Help                │ Fonts  lines 1 to 24 of 35  [PgUp] [PgDn]
+                     │
+  Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system, each
+  Effects            │ with its active mark and trust mark, with a preview of the highlighted font
+  Looks              │
+  Flow               │   [Space]  On a font, a color map, a shader, a color scheme file or a
+  Settings           │            pointer theme, activates it, or deactivates it when it is active.
+  Help               │            A pointer theme is activated by its folder, with every file in
+  Menus and Save     │            it. Deactivating asks first when a look uses it. On the built-in
+  Mouse              │            font or a built-in color scheme, does nothing. On a vtlook or a
+  Commands           │            filter line, says why it does nothing there.
+  About              │   [A]      Activates the fonts the configuration uses that are installed and
+                     │            trusted but not active, as one change, which Undo takes back and
+                     │            Save makes real. Says what it activated.
+                     │   [Enter]  On the filter line, shows the filters as a list. On a font, opens
+                     │            its detail: its files, what it covers, its sizes, its trust mark
+                     │            and the looks that use it. On Activate missing fonts, activates
+                     │            them as [A] does.
+                     │   [t]      Tries the highlighted font on this console for 10 seconds, and
+                     │            [k] keeps it. A font that root has not installed, activated and
+                     │            trusted cannot be tried, and [t] says why.
+                     │   [Up]     Moves to the item above.
+                     │   [Down]   Moves to the item below.
+                     │   [Home]   Goes to the first item.
+                     │   [End]    Goes to the last item.
+                     │   [PgUp]   Moves up by a page.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit

@@ -830,7 +830,7 @@ fn one_activation_past_the_bound_is_refused_and_the_draft_keeps_the_rest() {
         |_| None,
     )
     .expect("the store");
-    let paths = vtium_config::tui::Paths {
+    let paths = vtium_config::places::Paths {
         configdir: f.path("etc"),
         frits: Ok(f.path("etc/fonts")),
         drafts: f.path("home/drafts"),

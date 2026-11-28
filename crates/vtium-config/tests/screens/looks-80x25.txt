@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help                      Save  Install
- draft workstation · 1 change · no problems          text preview · t: try live
---------------------------------------------------------------------------------
- Looks
-   proof
-                         user@desk:~/notes$ ls -l
- Font sets               drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts
-   broken                -rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt
-   minspec-16            -rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh
-   proof                 user@desk:~/notes$ colors
-   tiny5                 red green yellow magenta cyan white
-                         grey red green yellow magenta cyan white
- proof uses the font     Bold text and italic text beside plain text.
- set proof at            ┌──────────┬──────────┐
- vtium.conf's size.      │ name     │ size     │
- Terminal desk uses it.  ├──────────┼──────────┤
- The console draws this  │ plan.txt │ 1.8 KiB  │
- in its current font.    └──────────┴──────────┘
- Press t to try the      Accents: café, naïve, Ångström, Straße, žluťoučký
- font set. A size takes  user@desk:~/notes$
- effect when vtium
- starts again.
-
---------------------------------------------------------------------------------
- ↑↓ move  Enter open  n new  t try live  q quit  . more 1/5
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Looks                    │ big                       used by the terminal desk
+   big · 1 font not acti… │
+ Font sets                │ Font set       proof
+   broken                 │ Size           11 pt
+   latin1                 │ Color scheme   legacy, from vtium.conf
+   minspec-16             │ vtlook         No filter
+   proof                  │ Pointer theme  vtium's own pictures, from vtium.con
+   tiny5                  │ Fonts          ○ 1 font not active
+ Color schemes            │                [Enter] says which and why
+   legacy                 │
+   vga                    │ ┌ as the console draws it ────────────────────────┐
+   nord                   │ │user@desk:~/notes$ ls -l                         │
+   solarized              │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   solarized-black        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
+   solarized-white        │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
+   soft-black             │ │user@desk:~/notes$ colors                        │
+   base16-dark            │ │red green yellow magenta cyan white              │
+   base16-light           │ │grey red green yellow magenta cyan white         │
+   paper                  │ │Bold text and italic text beside plain text.     │
+   dusk                   │ └─────────────────────────────────────────────────┘
+   loose                  │ A size applies when vtium starts again.
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

@@ -430,9 +430,13 @@ impl Tab<Shared, Action, Command> for Effects {
         }
     }
 
+    /// Acts on `action`. The names the search matches are read before
+    /// and after it, so a pick of another group lists that group's items
+    /// at once, for the shell to see that its search no longer fits.
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
         self.refresh(shared);
         let out = act::update(self, shared, action);
+        self.refresh(shared);
         self.settle(shared);
         out
     }

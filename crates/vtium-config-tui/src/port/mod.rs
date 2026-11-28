@@ -20,7 +20,20 @@
 //! document once the document changed and the person paused for
 //! [`CHECK_QUIET`], so a run of keys runs no check. It runs the install of a system font while it steps aside, so
 //! sudo can ask for the password on the terminal, and runs the person's
-//! editor for Edit as text the same way.
+//! editor for Edit as text the same way. It hands the App what the previews
+//! read of the machine at start, on Read devices again and after each
+//! check.
+//!
+//! The loop asks the machine for the font helper's steps: a font's cell, a
+//! picture, the detailed specimen, a summary, the sources each font set
+//! lacks and the descriptions of font files. For a picture of the TUI's own
+//! screen it first draws the screen at the picture's grid into the shot,
+//! since update never draws. Each step answers through the loop's way
+//! back, from a thread of its own where it takes long, and wakes the port;
+//! the loop reads the answers after each turn and hands them to the App,
+//! so keys go on being read while a picture is drawn. Once a picture is
+//! deleted, the next frame is drawn whole, since the cells under it show
+//! what the terminal kept there.
 //!
 //! [`drive_with`] runs the same loop with a second source of events beside
 //! the terminal, a [`Source`], which is the macro player. The loop hands
@@ -40,7 +53,12 @@
 //!   aside is drawn whole.
 //! - ADR-1403 D11, "The mouse": reporting on, modes 1000 and 1006, on
 //!   every screen, off before the person's editor or sudo and on leaving.
+//! - ADR-1201 D4: the picture of the console, drawn by the font helper
+//!   while the TUI goes on reading keys.
+//! - ADR-1206 D4, "Drawing takes the size as an argument": the loop draws
+//!   the screen at the picture's size, and the model keeps its own.
 
+pub mod signals;
 pub mod tty;
 pub mod wake;
 
@@ -52,7 +70,10 @@ use vtium_config_core::ui::{Effect, Message, Op};
 use vtium_config_widgets::backend::Vt;
 use vtium_config_widgets::keys::{self, Decoder};
 
+use vtium_config_core::preview::kitty;
+
 use crate::app::{App, Event, Size};
+use crate::live::helper::{Back, Waker};
 use crate::live::machine::{Machine, Nowhere};
 use crate::save::Came;
 use crate::view;
@@ -95,6 +116,13 @@ pub trait Port {
     fn arm_step(&mut self, after: Duration) -> bool {
         let _ = after;
         false
+    }
+    /// What wakes [`Port::wait`] with [`Wake::Helped`] from another
+    /// thread, once an answer of the font helper waits in the loop's
+    /// inbox. A port that cannot be woken gives `None`, and the loop reads
+    /// the inbox after each turn and each wait.
+    fn waker(&mut self) -> Option<Waker> {
+        None
     }
 }
 
@@ -199,17 +227,34 @@ pub fn drive_with(
     // the command of the font readied last, which a live run logs
     let mut font_command = String::new();
     let mut decoder = Decoder::new();
+    // the font helper's answers come back here, from any thread
+    let back = Back::new(port.waker());
     let mut queue = app.event(Event::Resize(port.size()));
     if let Some(reads) = machine.font_reads() {
         queue.extend(app.event(Event::FontReads(reads)));
     }
+    queue.extend(facts(machine, &mut app));
     loop {
-        // an effect the loop performs can hand the App an event whose
-        // effects follow at once
-        while !queue.is_empty() {
+        // an effect the loop performs, or an answer of the font helper,
+        // can hand the App an event whose effects follow at once
+        loop {
+            for answer in back.take() {
+                queue.extend(app.event(Event::Helped(answer)));
+            }
+            if queue.is_empty() {
+                break;
+            }
             for effect in std::mem::take(&mut queue) {
                 match effect {
-                    Effect::Write(bytes) => port.write(&bytes)?,
+                    Effect::Write(bytes) => {
+                        port.write(&bytes)?;
+                        // the cells under a deleted picture show the text
+                        // the terminal kept under it, so the next frame is
+                        // drawn whole
+                        if bytes == kitty::delete(kitty::IMAGE_ID) {
+                            port.write(&painter.forget()?)?;
+                        }
+                    }
                     Effect::Wait(after) => port.arm(after),
                     Effect::Exit(status) => {
                         let status = match source.as_deref_mut() {
@@ -227,6 +272,7 @@ pub fn drive_with(
                         if let Some(reads) = machine.font_reads() {
                             queue.extend(app.event(Event::FontReads(reads)));
                         }
+                        queue.extend(facts(machine, &mut app));
                     }
                     Effect::Desk(Op::SystemFont(path)) => {
                         let ready = machine.ready_font(&path);
@@ -290,22 +336,41 @@ pub fn drive_with(
                         port.write(&painter.forget()?)?;
                         queue.extend(app.event(Event::Edited(done)));
                     }
-                    // the previews and the font helper's answers (the tab
-                    // cards) and the desk's other ops are performed by the
-                    // cards that build them
-                    Effect::Specimen { .. }
-                    | Effect::Cell { .. }
-                    | Effect::Picture(_)
-                    | Effect::ScreenPicture(_)
-                    | Effect::Summary { .. }
-                    | Effect::Sources(_)
-                    | Effect::Describe(_)
-                    | Effect::Desk(Op::Versions) => {}
+                    // the font helper's steps answer through `back`, from
+                    // a thread of their own where they take long, so the
+                    // loop goes on reading keys
+                    Effect::Cell { font, height } => machine.cell(font, height, &back),
+                    Effect::Picture(shot) => machine.picture(shot, &back),
+                    // update never draws, so the loop draws the TUI's own
+                    // screen at the shot's grid into the shot
+                    Effect::ScreenPicture(mut shot) => {
+                        let clip = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
+                        let size = Size {
+                            cols: clip(shot.grid.0),
+                            rows: clip(shot.grid.1),
+                            cell_px: None,
+                        };
+                        shot.screen = view::screen_at(&app, size);
+                        machine.picture(shot, &back);
+                    }
+                    Effect::Specimen {
+                        font,
+                        height,
+                        max,
+                        display,
+                    } => machine.specimen(font, height, max, display, &back),
+                    Effect::Summary { font, height } => machine.summary(font, height, &back),
+                    Effect::Sources(fonts) => machine.sources(fonts, &back),
+                    Effect::Describe(paths) => machine.describe(paths, &back),
+                    // History's versions are read by the card that builds
+                    // them
+                    Effect::Desk(Op::Versions) => {}
                     // a check asked for runs at once
                     Effect::Desk(Op::Check) => {
                         let document = app.shared().document().clone();
                         let found = machine.check(&document);
                         queue.extend(app.event(Event::Checked { document, found }));
+                        queue.extend(facts(machine, &mut app));
                     }
                 }
             }
@@ -316,6 +381,7 @@ pub fn drive_with(
             let document = app.shared().document().clone();
             let found = machine.check(&document);
             queue.extend(app.event(Event::Checked { document, found }));
+            queue.extend(facts(machine, &mut app));
             continue;
         }
         // the source plays its next step once the TUI rests
@@ -347,7 +413,8 @@ pub fn drive_with(
                 Wake::Resize => queue.extend(app.event(Event::Resize(port.size()))),
                 Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
                 Wake::Timeout => queue.extend(app.event(Event::Timeout)),
-                Wake::Step => {}
+                // the answer is in the inbox, which the next turn reads
+                Wake::Step | Wake::Helped => {}
             }
             // each input is decoded while the App says whether a reply is
             // due, so a lone ESC after the last reply is the Esc key
@@ -368,5 +435,16 @@ pub fn drive_with(
                 queue.extend(app.event(event));
             }
         }
+    }
+}
+
+/// What the previews read of the machine for the open document, handed to
+/// `app` where the machine reads it: at start, on Read devices again, and
+/// once each change to the document is checked, so a `mode` line or a
+/// `display-dpi` that the person changes reaches the previews.
+fn facts(machine: &mut dyn Machine, app: &mut App) -> Vec<Effect> {
+    match machine.facts(app.shared().document()) {
+        Some(facts) => app.event(Event::Facts(facts)),
+        None => Vec::new(),
     }
 }

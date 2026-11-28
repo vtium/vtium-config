@@ -1,25 +1,23 @@
- Fonts  Effects  Looks  Flow  Settings  Help                            v View file  s Save  i Install  r Revert  n New
- draft bench  ›  desk   All devices are in a path · no changes · no problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   workstation ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Flow › desk
 
  TERMINAL desk · every VT
-
    Name                           desk
-   Font set                       proof
-   Size                           automatic
+   Look                           big
+   VTs                            every VT
    Consoles                       1
    Login                          Default: /bin/login -p
    When its screen is unplugged   keep the sessions running
    Switch on Enter                ● off   ○ on
 
-   Enter on this terminal's own keyboard switches to its VT, from a VT where this terminal does not run. It has no
-   effect now, because this terminal runs on every VT. Press e and choose a VT on the line VTs.
-
-   Which displays and inputs this path joins change only when you revise it: press e.
+   Switch on Enter: [Enter] on its own keyboard switches to its VT.
+   No effect while it runs on every VT: press [e] and choose a VT.
+   What a path joins changes only when you revise it: [e].
 
  WHAT THIS TERMINAL DRAWS
    Font set proof  →  look big  →  All displays
-   Filters and requirements: vtium-config does not read a look's vtlook file yet, so this card names the look and shows
-   no filters.
+   Effects: No filter, the built-in vtlook, which changes no color.
 
 
 
@@ -29,4 +27,6 @@
 
 
 
- ↑↓ move  ←→ choose  Enter set  Esc back  q quit  . more 1/2
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [F1] Help  [Ctrl+F] Find                         [q] Quit

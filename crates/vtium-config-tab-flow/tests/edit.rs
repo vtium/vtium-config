@@ -232,7 +232,10 @@ fn a_card_s_name_is_typed_and_a_taken_name_is_refused() {
             // Esc keeps the name as it was and changes nothing
             assert_eq!(
                 press(&shared, &mut t, "esc.typing"),
-                [Command::Change(Change::Quiet)]
+                [
+                    Command::Request(Request::Close),
+                    Command::Change(Change::Quiet)
+                ]
             );
             assert_eq!(t.node(), "flow.card");
         }
@@ -302,6 +305,53 @@ fn a_card_s_list_box_keeps_its_pick_as_one_change() {
         let text = text_of(&screen(&shared, &t, 100, 30, true));
         assert!(text.contains("Consoles                       3"), "{text}");
     }
+}
+
+#[test]
+fn a_card_s_list_box_offers_search_on_the_bar_only_where_it_scrolls() {
+    let mut seen = (false, false);
+    let many = [("many inputs", large_with_others(40))];
+    for (name, mut shared) in machines().into_iter().chain(many) {
+        for (cols, rows) in SIZES {
+            for (new, down) in [false, true]
+                .into_iter()
+                .flat_map(|n| (0..12).map(move |d| (n, d)))
+            {
+                let mut t = if new {
+                    on_new_card(&mut shared, cols, rows)
+                } else {
+                    on_card(&shared, cols, rows)
+                };
+                for _ in 0..down {
+                    press(&shared, &mut t, "down.layer.flow-card");
+                }
+                press(&shared, &mut t, "enter.layer.flow-card");
+                if t.node() != "flow.card.list" {
+                    continue;
+                }
+                let buf = screen(&shared, &t, cols, rows, true);
+                let viewer = rows_of(&buf);
+                let foot = viewer
+                    .get(..viewer.len().saturating_sub(1))
+                    .is_some_and(|v| v.iter().any(|r| r.contains("[?] Search")));
+                let bar = t.bar(&shared).iter().any(|r| r.id == "question.layer.list");
+                assert_eq!(
+                    bar, foot,
+                    "{name} at {cols}×{rows}, line {down}: the bar offers ? as the list box does"
+                );
+                if foot {
+                    seen.0 = true;
+                } else {
+                    seen.1 = true;
+                }
+            }
+        }
+    }
+    assert_eq!(
+        seen,
+        (true, true),
+        "a list box that scrolls and one that does not"
+    );
 }
 
 #[test]
@@ -512,7 +562,10 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
             );
             assert_eq!(
                 press(&shared, &mut t, "esc.typing"),
-                [Command::Change(Change::Quiet)]
+                [
+                    Command::Request(Request::Close),
+                    Command::Change(Change::Quiet)
+                ]
             );
             assert_eq!(t.node(), "flow.detail");
         }

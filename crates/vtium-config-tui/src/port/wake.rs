@@ -1,6 +1,7 @@
 //! What wakes the loop, and the wait for it: the terminal's bytes, a
 //! resize, a signal the loop holds, the end of a wait the update asked
-//! for, or the end of the macro player's pause between steps.
+//! for, the end of the macro player's pause between steps, or an answer
+//! of the font helper.
 //!
 //! References:
 //! - ADR-1206 D2: the loop turns every wake into a message.
@@ -28,6 +29,22 @@ pub enum Wake {
     Timeout,
     /// The macro player's pause between steps ended.
     Step,
+    /// An answer of the font helper waits in the loop's inbox.
+    Helped,
+}
+
+/// The wakes that came while the TUI stepped aside, less the Ctrl-C
+/// (SIGINT, 2) and Ctrl-\ (SIGQUIT, 3) the person typed at sudo or the
+/// editor: the terminal sends those to the whole foreground process
+/// group, and they were meant for the program that held the terminal.
+///
+/// References:
+/// - ADR-1201 D7: the signals are held and read in the loop.
+pub fn after_aside(wakes: Vec<Wake>) -> Vec<Wake> {
+    wakes
+        .into_iter()
+        .filter(|w| !matches!(w, Wake::Signal(2 | 3)))
+        .collect()
 }
 
 /// What the loop's sources leave for the wait to return.
@@ -125,5 +142,22 @@ mod tests {
         wait_on(&mut events, &mut deadline, &mut woken).expect("a wait");
         assert_eq!(woken.wakes, [Wake::Timeout]);
         assert_eq!(deadline, None);
+    }
+
+    /// Ctrl-C and Ctrl-\ typed while sudo or the editor held the terminal
+    /// do not reach the TUI; a hangup, a resize and the keys after do.
+    #[test]
+    fn the_interrupts_typed_while_the_tui_stepped_aside_are_dropped() {
+        let came = vec![
+            Wake::Signal(2),
+            Wake::Resize,
+            Wake::Signal(3),
+            Wake::Signal(1),
+            Wake::Bytes(b"q".to_vec()),
+        ];
+        assert_eq!(
+            after_aside(came),
+            [Wake::Resize, Wake::Signal(1), Wake::Bytes(b"q".to_vec())]
+        );
     }
 }

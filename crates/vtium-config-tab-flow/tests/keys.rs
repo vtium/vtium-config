@@ -80,8 +80,10 @@ enum Want {
     Effect(Effect),
     /// Nothing returned, and the tab on another node.
     Node(&'static str),
-    /// The level closed, and a message on the message line.
-    CloseSay,
+    /// This many levels closed, and a message on the message line.
+    CloseSay(usize),
+    /// This level opened, and the message line cleared.
+    OpenQuiet(&'static str),
     /// Nothing returned, and nothing changed.
     Nothing,
 }
@@ -92,9 +94,17 @@ fn got(commands: &[Command], before: &str, after: &str) -> Want {
         [Command::Change(Change::Say(_))] => Want::Say,
         [Command::Change(Change::Quiet)] => Want::Quiet,
         [
-            Command::Request(Request::Close),
-            Command::Change(Change::Say(_)),
-        ] => Want::CloseSay,
+            Command::Request(Request::Open(n)),
+            Command::Change(Change::Quiet),
+        ] => Want::OpenQuiet(n),
+        [closes @ .., Command::Change(Change::Say(_))]
+            if !closes.is_empty()
+                && closes
+                    .iter()
+                    .all(|c| *c == Command::Request(Request::Close)) =>
+        {
+            Want::CloseSay(closes.len())
+        }
         [Command::Request(r)] => Want::Request(r.clone()),
         [Command::Effect(e)] => Want::Effect(e.clone()),
         [] if before != after => Want::Node(leak(after)),
@@ -125,9 +135,9 @@ fn want(node: &str, row: &str) -> Want {
         // Enter on the label line starts typing the label, Enter on a
         // choice picks it into NEW PATH, and e on a part of a path
         // revises the path
-        ("flow.detail", "enter.layer.flow-detail") => Want::Quiet,
-        ("flow.detail.choices", "enter.layer.flow-choices")
-        | ("flow.info", "e.layer.flow-info") => Want::CloseSay,
+        ("flow.detail", "enter.layer.flow-detail") => Want::OpenQuiet("flow.detail.typing"),
+        ("flow.detail.choices", "enter.layer.flow-choices") => Want::CloseSay(2),
+        ("flow.info", "e.layer.flow-info") => Want::CloseSay(1),
         // the first box of either machine is a display of a path, whose
         // information opens
         ("flow", "enter.view.flow") => Want::Request(Request::Open("flow.info")),
@@ -151,18 +161,20 @@ fn want(node: &str, row: &str) -> Want {
             | "end.layer.flow-detail"
             | "pgdn.layer.flow-detail"
             | "wheel-down.layer",
-        ) => Want::Node("flow.detail.choices"),
-        ("flow.detail", "esc.layer.flow-detail")
-        | ("flow.detail.choices" | "flow.info" | "flow.others", "esc.layer") => {
-            Want::Request(Request::Close)
+        ) => Want::Request(Request::Open("flow.detail.choices")),
+        // the shell closes the level on top itself on Esc, so the tab asks
+        // only for the levels under it to close
+        ("flow.detail", "esc.layer.flow-detail") | ("flow.info" | "flow.others", "esc.layer") => {
+            Want::Node("flow")
         }
         (
             "flow.detail.choices",
-            "up.layer.flow-choices"
+            "esc.layer"
+            | "up.layer.flow-choices"
             | "home.layer.flow-choices"
             | "pgup.layer.flow-choices"
             | "wheel-up.layer",
-        ) => Want::Node("flow.detail"),
+        ) => Want::Request(Request::Close),
         // Down and End move along the choices, on the same node
         _ => Want::Nothing,
     }

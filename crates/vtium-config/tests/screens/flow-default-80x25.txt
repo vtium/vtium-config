@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help   View file Save Install Revert New
- draft bench   All devices are in a path · no changes · no problems
- policy open: a keyboard that no rule names types into the active terminal
- CONFIGURATION
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help         shipped
+────────────────────────────────────────────────────────────────────────────────
+ CONFIGURATION   policy open: a keyboard no rule names types into the active t…
  DISPLAYS               TERMINALS                                INPUTS
- This is vtium's built-in default: all displays show the terminal console, and
- all keyboards, mice and touchpads type into it.
+ vtium's built-in default: all displays show the console, and every input type…
  ┏━━━━━━━━━━━━━━┓       ┌──────────────────────────────┐
  ┃ All displays ┃━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄roaming inputs
- ┃ Every displ… ┃       │ default font set · every VT  │
+ ┃ every displ… ┃       │ default look · every VT      │
  ┗━━━━━━━━━━━━━━┛       └──────────────────────────────┘
 
                         ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
  ROAMING                ┆ Active terminal              ┆◄┄┬┄┄┄┄┄┄│ All keybo… │
- These inputs type      ┆ Terminal on screen, followi… ┆  ┆      │ Every key… │
+ These inputs type      ┆ the terminal on screen       ┆  ┆      │ every key… │
  into the active        └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  ┆      └────────────┘
  terminal.                                                ┆      ┌────────────┐
                                                           └┄┄┄┄┄┄│ All mice … │
-                                                                 │ Mice, tou… │
+                                                                 │ mice, tou… │
                                                                  └────────────┘
 
                         ┌──────────────────────────────┐         ┌────────────┐
                         │ Nowhere                      │◄────────│ All input… │
-                        │ Displays off, inputs ignored │         │ Keyboards… │
- ↑↓←→ move  Space pick  Enter open  a add path  e revise  q quit  . more 1/5
+                        │ displays off, inputs ignored │         │ keyboards… │
+                        └──────────────────────────────┘         └────────────┘
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

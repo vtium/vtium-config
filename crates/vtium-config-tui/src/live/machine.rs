@@ -12,9 +12,20 @@
 //! reads, installs and edits nothing, for a loop that has no machine
 //! to act on.
 //!
+//! The font helper's steps are here too: a font's character cell, a
+//! picture of the console, the detailed specimen, the summary for a
+//! terminal that shows no pictures, the sources each font set lacks, and
+//! the descriptions of font files. Each step hands its answer back through
+//! a [`Back`], from a thread of its own where it takes long, so the loop
+//! goes on reading keys. A machine with no font helper, as [`Nowhere`] and
+//! [`System`] are, answers that no picture comes, and the binary's machine
+//! adds the font helper to [`System`].
+//!
 //! References:
 //! - ADR-1206 D2: the loop is the only place that reads the machine or
 //!   runs the privileged step, and update returns those as effects.
+//! - ADR-1201 D4: the picture of the console, drawn by the font helper
+//!   while the TUI goes on reading keys.
 //! - ADR-1205 D5: the install copies one font file into
 //!   `/usr/local/share/fonts` through the privileged step, on its own.
 //! - ADR-1403 D7: Read devices again reads the connected displays and
@@ -33,8 +44,11 @@ use vtium_config_core::draft::Plan;
 use vtium_config_core::drafts::Checked;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::places::Paths;
+use vtium_config_core::specimen::Shot;
 use vtium_config_core::ui::shared::FontReads;
 use vtium_platform::listing::Roots;
+
+pub use super::helper::{Back, Helped};
 
 /// A font file readied for the install as a system font: where it comes
 /// from, where it goes, whether a file is there already, and the command
@@ -101,6 +115,64 @@ pub trait Machine {
     fn font_reads(&mut self) -> Option<FontReads> {
         None
     }
+
+    /// What the previews read of this machine for `document`: the density
+    /// and the mode the first display runs at under its `mode` lines, the
+    /// locale and the console's terminal. `None` where the machine has
+    /// nothing to read, and the shared state keeps what it holds.
+    fn facts(&mut self, _document: &Document) -> Option<vtium_config_core::preview::Machine> {
+        None
+    }
+
+    /// Asks the font helper for the character cell of the font set `font`
+    /// at `height` pixels, which comes back through `back` as
+    /// [`Helped::Celled`]. A machine with no font helper answers
+    /// [`Helped::Nothing`].
+    fn cell(&mut self, _font: String, _height: u32, back: &Back) {
+        back.send(Helped::Nothing);
+    }
+
+    /// Asks the font helper for the picture of the console that `shot`
+    /// names, which comes back as [`Helped::Pictured`], or as
+    /// [`Helped::Filtered`] where the shot names an effect. A machine with
+    /// no font helper answers [`Helped::Nothing`].
+    fn picture(&mut self, _shot: Shot, back: &Back) {
+        back.send(Helped::Nothing);
+    }
+
+    /// Asks the font helper for the detailed specimen of `font` at
+    /// `height` pixels in at most `max` pixels, its summary counted on a
+    /// display of `display` pixels, which comes back as
+    /// [`Helped::Detailed`]. A machine with no font helper answers
+    /// [`Helped::Nothing`].
+    fn specimen(
+        &mut self,
+        _font: String,
+        _height: u32,
+        _max: (u32, u32),
+        _display: (u32, u32),
+        back: &Back,
+    ) {
+        back.send(Helped::Nothing);
+    }
+
+    /// Asks the font helper for the summary of `font` at `height` pixels,
+    /// for a terminal that shows no pictures, which comes back as
+    /// [`Helped::Summarized`]. A machine with no font helper answers
+    /// [`Helped::Nothing`].
+    fn summary(&mut self, _font: String, _height: u32, back: &Back) {
+        back.send(Helped::Nothing);
+    }
+
+    /// Asks the font helper which sources each of the font sets `fonts`
+    /// lacks, which comes back as [`Helped::Sourced`]. A machine with no
+    /// font helper finds none, and nothing waits for the answer.
+    fn sources(&mut self, _fonts: Vec<String>, _back: &Back) {}
+
+    /// Asks the font helper what each of the font files `paths` is, which
+    /// comes back a few at a time as [`Helped::Described`]. A machine with
+    /// no font helper describes none, and the files stay undescribed.
+    fn describe(&mut self, _paths: Vec<PathBuf>, _back: &Back) {}
 }
 
 /// Why a machine with no check of its own checks nothing.
@@ -188,10 +260,15 @@ impl Machine for System {
         let Some(argv) = self.readied.take() else {
             return Err("No font was readied.".to_owned());
         };
-        let Some((program, args)) = argv.split_first() else {
+        if argv.is_empty() {
+            return Err("No font was readied.".to_owned());
+        }
+        let shown = vtium_config_core::vts::shown(&argv);
+        // sudo starts with the signals the loop holds released
+        let released = crate::port::signals::released(&argv);
+        let Some((program, args)) = released.split_first() else {
             return Err("No font was readied.".to_owned());
         };
-        let shown = vtium_config_core::vts::shown(&argv);
         let status = std::process::Command::new(program)
             .args(args)
             .status()

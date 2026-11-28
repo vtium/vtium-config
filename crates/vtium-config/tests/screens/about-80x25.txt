@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾       ┌ Fonts ───────────────── × ┐fonts found
+ ○ not all active · works│ 5 fonts found             │
+ System fonts            │                           │filter other than All
+   DejaVuSansMono.ttf    │ A filter                  │nts leaves out each font
+   ter-u16n.otb          │ other                     │e font helper has not
+   NotoColorEmoji.ttf    │ than All                  │scribed.
+ vtium's own fonts       │ fonts                     │
+   cullet-mono.otf       │ leaves                    │nter] lists the filters
+   unifont               │ out each                  │
+   unscii-8              │ font the                  │
+ Your own fonts          │ font                      │
+   Mine-Regular.ttf      │ helper                    │
+ Not installed  a font se│ has not                   │
+┌ sample characters ─────│ describe                  │
+│                        │ d.                        │
+│                        │                           │
+│                        │ [Enter] lists the filters │
+│                        └───────────────────────────┘
+│                                               │ │
+│                                               │ │
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit

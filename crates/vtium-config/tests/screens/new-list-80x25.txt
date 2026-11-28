@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ New font set
+
+   Text font          none
+   Box drawing   ┌─────────────────────────────────────────────────────────────┐
+   Scripts       │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Symbols and ic│ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Emoji         │ ○ unifont           built in                                │
+   Fallback      │ ○ unscii-8          built in                                │
+   Name          │ ○ Other…                                                    │
+   Add this font └─────────────────────────────────────────────────────────────┘
+
+ vtium tries the fonts in row order; each one supplies what those above lack.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit
