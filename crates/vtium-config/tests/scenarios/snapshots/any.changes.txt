@@ -1,4 +1,4 @@
-== map machine, 100×30: any.changes (keys: 4 v)
+== map machine, 100×30: any.changes (keys: v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file      
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrrrrrr.bbbrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..............................bbbrrrrrr
-== map machine, 80×25: any.changes (keys: 4 v)
+== map machine, 80×25: any.changes (keys: v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file 
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbrrrrrrrrrrrr.bbbrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..........bbbrrrrrr
-== large machine, 100×30: any.changes (keys: 4 v)
+== large machine, 100×30: any.changes (keys: v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file      
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrrrrrr.bbbrrrrrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr..............................bbbrrrrrr
-== large machine, 80×25: any.changes (keys: 4 v)
+== large machine, 80×25: any.changes (keys: v)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Changes not saved  against /etc/vtium/vtium.conf  ✓ Changes only    Whole file 

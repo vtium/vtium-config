@@ -396,7 +396,7 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
     let mut failures = Vec::new();
     for machine in sim::Machine::BOTH {
         for keys in [
-            &["Down", "Down"][..],
+            &["Alt-N", "Down", "Down"][..],
             &["Alt-E", "Down", "Down"][..],
             &["Alt-L", "Down", "Down"][..],
             &["Alt-S", "Enter", "Down", "Down"][..],

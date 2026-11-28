@@ -5,7 +5,7 @@
 //! naming the font it draws in each reply. The test types keys into the
 //! pty, records every byte the TUI writes, and reads the terminal's screen
 //! as text. The TUI is the one the binary builds from vtium-config-tui's
-//! shell and the six tab crates; it opens on the Fonts tab.
+//! shell and the six tab crates; it opens on the Flow tab.
 //!
 //! Each wait is for a state the console reaches, bounded only so that a
 //! test fails instead of hanging.
@@ -379,9 +379,7 @@ const QUIT: &str = "[q] Quit";
 /// reads the screen the Looks tab draws, so by the time that screen shows,
 /// the answers are ahead of every key the test types next.
 fn to_looks(c: &mut Console) {
-    c.until("opened on the fonts", |s| {
-        s.screen.contains(QUIT) && s.screen.contains(" Show: ")
-    });
+    c.until("opened on the flow", |s| s.screen.contains(QUIT));
     c.key(LOOKS_TAB);
     c.until("showed the looks", |s| s.screen.contains(" Font sets"));
 }

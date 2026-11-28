@@ -22,7 +22,7 @@ use crate::helper::Helper;
 /// Where the TUI opens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
-    /// The first tab, Fonts, with nothing open: `vtium config tui`.
+    /// The Flow tab, with nothing open: `vtium config tui`.
     Tabs,
     /// The Looks tab's form for a new font set: `vtium config new-frit`
     /// with nothing after it.
@@ -50,11 +50,12 @@ pub fn tabs(color: bool, start: Start) -> Vec<BoxTab> {
     ]
 }
 
-/// The tab the TUI opens on for `start`, by its place in [`tabs`].
-pub fn first_tab(start: Start) -> usize {
+/// The tab the TUI opens on for `start`, by its place in [`tabs`]:
+/// `None` where it opens as the shell opens, on the Flow tab.
+pub fn first_tab(start: Start) -> Option<usize> {
     match start {
-        Start::Tabs => 0,
-        Start::NewFrit => 2,
+        Start::Tabs => None,
+        Start::NewFrit => Some(2),
     }
 }
 
@@ -85,15 +86,26 @@ fn shared(
     Ok(shared)
 }
 
-/// Runs the TUI at the terminal on standard input and output, opening as
-/// `start` says, until the person quits, and returns the exit status.
-/// Says on `err` why it cannot start.
-pub fn run(
+/// What the TUI starts from: the tabs, the tab it opens on, the shared
+/// state, whether it draws in color, and the machine the loop reads and
+/// acts on.
+pub struct Ready {
+    pub tabs: Vec<BoxTab>,
+    pub first: Option<usize>,
+    pub shared: Shared,
+    pub color: bool,
+    pub helper: Helper,
+}
+
+/// Readies the TUI to open as `start` says: the person's draft as the
+/// document, this machine's devices and resources, and the font helper.
+/// Says on `err` why it cannot start, and returns the exit status then.
+pub fn ready(
     paths: &Paths,
-    devices: crate::flowcli::Devices,
+    devices: &crate::flowcli::Devices,
     start: Start,
     err: &mut dyn Write,
-) -> u8 {
+) -> Result<Ready, u8> {
     // the TUI runs as the user from start to end (ADR-1201 D5); main
     // refuses root before this, and so does this
     if rustix::process::geteuid().is_root() {
@@ -101,7 +113,7 @@ pub fn run(
             err,
             "vtium-config: do not run this as root. Run it as yourself; it asks for sudo when it installs."
         );
-        return 2;
+        return Err(2);
     }
     let conf = vtium_config_core::places::read_conf(&paths.configdir.join("vtium.conf"))
         .ok()
@@ -112,11 +124,11 @@ pub fn run(
         devices.control.clone(),
         conf.as_deref(),
     );
-    let shared = match shared(paths, &devices, &mut helper) {
+    let shared = match shared(paths, devices, &mut helper) {
         Ok(shared) => shared,
         Err((why, code)) => {
             let _ = writeln!(err, "vtium-config: {why}");
-            return code;
+            return Err(code);
         }
     };
     // sudo and the editor start through this binary, which releases the
@@ -125,12 +137,34 @@ pub fn run(
         vtium_config_tui::port::signals::launch_through(binary);
     }
     let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
-    match vtium_config_tui::run_on(
-        tabs(color, start),
-        first_tab(start),
+    Ok(Ready {
+        tabs: tabs(color, start),
+        first: first_tab(start),
         shared,
         color,
-        &mut helper,
+        helper,
+    })
+}
+
+/// Runs the TUI at the terminal on standard input and output, opening as
+/// `start` says, until the person quits, and returns the exit status.
+/// Says on `err` why it cannot start.
+pub fn run(
+    paths: &Paths,
+    devices: crate::flowcli::Devices,
+    start: Start,
+    err: &mut dyn Write,
+) -> u8 {
+    let mut ready = match ready(paths, &devices, start, err) {
+        Ok(ready) => ready,
+        Err(code) => return code,
+    };
+    match vtium_config_tui::run_on(
+        ready.tabs,
+        ready.first,
+        ready.shared,
+        ready.color,
+        &mut ready.helper,
     ) {
         Ok(status) => status,
         Err(e) => {
@@ -144,8 +178,9 @@ pub fn run(
 mod tests {
     use super::*;
 
-    /// The tabs come in the top row's order, and `new-frit` opens on the
-    /// Looks tab with its form open.
+    /// The tabs come in the top row's order, `tui` opens where the shell
+    /// opens, on Flow, and `new-frit` opens on the Looks tab with its form
+    /// open.
     #[test]
     fn the_tabs_come_in_the_bar_s_order_and_new_frit_opens_its_form() {
         let names: Vec<&str> = tabs(false, Start::Tabs).iter().map(|t| t.node()).collect();
@@ -153,9 +188,11 @@ mod tests {
             names,
             ["fonts", "effects", "looks", "flow", "settings", "help"]
         );
-        assert_eq!(first_tab(Start::Tabs), 0);
+        assert_eq!(first_tab(Start::Tabs), None);
         let new = tabs(false, Start::NewFrit);
-        let looks = new.get(first_tab(Start::NewFrit)).map(|t| t.node());
+        let looks = first_tab(Start::NewFrit)
+            .and_then(|i| new.get(i))
+            .map(|t| t.node());
         assert_eq!(looks, Some("looks.new-frit"));
     }
 }

@@ -199,7 +199,9 @@ fn app_over(shared: Shared, size: (u16, u16), color: bool) -> (App, Log, Log, Lo
             log: Rc::clone(&flow),
         }),
     ];
-    let app = App::new(tabs, shared, Size::grid(size.0, size.1), color);
+    let mut app = App::new(tabs, shared, Size::grid(size.0, size.1), color);
+    // the shell opens on the Flow tab; these sheets open over Fonts
+    app.go_to_tab(0);
     (app, fonts, looks, flow)
 }
 
