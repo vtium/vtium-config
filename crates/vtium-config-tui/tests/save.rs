@@ -197,6 +197,76 @@ fn a_save_that_went_through_moves_the_base_and_the_mark_goes() {
     }
 }
 
+/// The App over the screen map's machine, at `size`, with saves going to
+/// `target`, as under `--configdir`.
+fn saving_to(target: &str, size: (u16, u16)) -> App {
+    let mut shared = Machine::Map.shared();
+    shared.installs.target = target.into();
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    App::new(tabs, shared, Size::grid(size.0, size.1), true)
+}
+
+/// Opens the review over `app` and saves, and returns the review's
+/// screen and the done line.
+fn review_and_save(app: &mut App) -> (String, String) {
+    let read = installed(app);
+    open(app, read);
+    let review = text(app);
+    press(app, ctrl_s());
+    let now = app.shared().document().text().to_owned();
+    let saved = Saved {
+        installed: on_disk(app, &now),
+        said: "installed draft".to_owned(),
+    };
+    app.event(Event::Save(Came::Saved(Ok(saved))));
+    let line = app.shared().message.as_ref().expect("the done line");
+    (review, line.line.clone())
+}
+
+#[test]
+fn save_names_the_file_it_saves_under_a_configdir() {
+    for size in SIZES {
+        let mut app = saving_to("/home/me/try/vtium.conf", size);
+        let (review, done) = review_and_save(&mut app);
+        assert!(
+            review.contains("┌ Save to /home/me/try/vtium.conf "),
+            "{review}"
+        );
+        assert!(!review.contains("/etc/vtium"), "{review}");
+        assert!(
+            done.starts_with("Saved /home/me/try/vtium.conf: 1 change."),
+            "{done}"
+        );
+    }
+}
+
+#[test]
+fn a_long_path_is_cut_before_its_file_name_and_fits_80_columns() {
+    let deep = format!("/home/me/{}vtium.conf", "a-folder-of-tries/".repeat(6));
+    let mut app = saving_to(&deep, (80, 25));
+    let read = installed(&app);
+    open(&mut app, read);
+    let buf = draw(&app);
+    common::rows_fit(&buf, "the review with a long path");
+    let title = text(&app)
+        .lines()
+        .find(|l| l.contains("Save to"))
+        .map(str::to_owned);
+    let title = title.expect("the title row");
+    assert!(title.contains("Save to …/"), "{title}");
+    assert!(title.contains("a-folder-of-tries/vtium.conf "), "{title}");
+    let (_, done) = review_and_save(&mut saving_to(&deep, (80, 25)));
+    let named = done.split(':').next().unwrap_or_default();
+    assert!(named.starts_with("Saved …/"), "{done}");
+    assert!(named.ends_with("/vtium.conf"), "{done}");
+    assert!(
+        vtium_config_widgets::canvas::cells(named) <= 70,
+        "the done line names the file within 80 columns: {done}"
+    );
+}
+
 #[test]
 fn a_save_that_failed_keeps_the_changes_and_says_why() {
     let (mut app, _, _) = app(Machine::Map, (100, 30));
@@ -390,6 +460,7 @@ fn review_with(machine: Machine, problems: Vec<Problem>) -> Save {
     Save::new(
         Screen::Review(review),
         shared.document().installed().clone(),
+        shared.installs.target.clone(),
     )
 }
 

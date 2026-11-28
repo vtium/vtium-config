@@ -555,14 +555,29 @@ impl Askers {
     }
 }
 
-/// The installs under way or waiting.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// Where a save installs vtium.conf, and the installs under way or
+/// waiting.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Installs {
+    /// The vtium.conf a save writes: `/etc/vtium/vtium.conf`, or the one
+    /// in the directory that `--configdir` names.
+    pub target: std::path::PathBuf,
     /// The privileged step is running.
     pub running: bool,
     /// A save that waits for the terminal's answers still due, which the
     /// loop runs once no query is outstanding.
     pub waiting: Option<crate::draft::Plan>,
+}
+
+impl Default for Installs {
+    /// No install under way, and saves going to the system's vtium.conf.
+    fn default() -> Installs {
+        Installs {
+            target: crate::places::default_configdir().join("vtium.conf"),
+            running: false,
+            waiting: None,
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1,5 +1,8 @@
 //! Save: the one step that writes the configuration to
-//! `/etc/vtium/vtium.conf`. The first Ctrl+S reads the installed file
+//! `/etc/vtium/vtium.conf`, or to the vtium.conf of the directory that
+//! `--configdir` names. Its sheet's title and its done line name that
+//! file, cut before the file name where the path is long. The first
+//! Ctrl+S reads the installed file
 //! again, through the loop, and opens one of three screens as a sheet
 //! over the tab:
 //!
@@ -40,6 +43,8 @@ pub mod changed;
 pub mod privileged;
 pub mod review;
 pub mod settle;
+
+use std::path::PathBuf;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -106,12 +111,13 @@ pub struct Saved {
     pub said: String,
 }
 
-/// Save's sheet: the screen it shows, and what is installed as Save read
-/// it, which Update, Overwrite and Revert take.
+/// Save's sheet: the screen it shows, what is installed as Save read it,
+/// which Update, Overwrite and Revert take, and the file it saves to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Save {
     screen: Screen,
     installed: Installed,
+    target: PathBuf,
     /// The first line in view.
     top: usize,
 }
@@ -125,13 +131,20 @@ pub enum Screen {
 }
 
 impl Save {
-    /// The sheet on `screen`, with `installed` as Save read it.
-    pub fn new(screen: Screen, installed: Installed) -> Save {
+    /// The sheet on `screen`, with `installed` as Save read it, saving to
+    /// `target`.
+    pub fn new(screen: Screen, installed: Installed, target: PathBuf) -> Save {
         Save {
             screen,
             installed,
+            target,
             top: 0,
         }
+    }
+
+    /// The sheet's title, which names the file Save writes.
+    pub fn title(&self) -> String {
+        words::title(&self.target)
     }
 
     pub fn screen(&self) -> &Screen {
@@ -239,9 +252,6 @@ impl Save {
 /// The step of PgUp and PgDn.
 const PAGE: usize = 10;
 
-/// The sheet's title, which names where Save writes.
-pub const TITLE: &str = words::TITLE;
-
 /// What a key of Save's screens does, given the shared state and the
 /// navigation state: the effects for the loop.
 pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
@@ -314,7 +324,7 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect
                     let n = shared.document().count();
                     shared.documents.saved(saved.installed);
                     Message {
-                        line: words::saved(n),
+                        line: words::saved(n, &shared.installs.target),
                         more: Some(saved.said),
                     }
                 }
@@ -375,7 +385,8 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
         }
         None => Screen::Review(review::Review::of(shared, note)),
     };
-    nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed))));
+    let target = shared.installs.target.clone();
+    nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
 }
 
 /// Ctrl+S on the review: refuses while a problem stops Save, asks first
@@ -467,10 +478,44 @@ pub(crate) fn diff_line(line: &versions::diff::Line) -> (String, Role) {
 
 /// The words of Save's screens and lines.
 pub mod words {
-    use vtium_config_core::ui::Shared;
+    use std::path::Path;
 
-    /// Where Save writes, as its sheet's title names it.
-    pub const TITLE: &str = "Save to /etc/vtium/vtium.conf";
+    use vtium_config_core::ui::Shared;
+    use vtium_config_widgets::canvas::{cells, fit};
+
+    /// The most cells the file Save writes takes in its title and its done
+    /// line: the title then fits the sheet's frame at 80 columns, the
+    /// minimum, and the done line names the file within them.
+    pub const PATH_CELLS: usize = 64;
+
+    /// The sheet's title, which names the file Save writes.
+    pub fn title(target: &Path) -> String {
+        format!("Save to {}", shown(target))
+    }
+
+    /// `target` as Save names it: whole where it takes at most
+    /// [`PATH_CELLS`] cells, else the folders nearest the file name after
+    /// `…/`, so the file name always shows.
+    pub fn shown(target: &Path) -> String {
+        let whole = target.display().to_string();
+        if cells(&whole) <= PATH_CELLS {
+            return whole;
+        }
+        let mut parts = whole.rsplit('/');
+        let name = parts.next().unwrap_or_default();
+        let mut kept = name.to_owned();
+        if cells(&kept).saturating_add(2) > PATH_CELLS {
+            return format!("…/{}", fit(name, PATH_CELLS.saturating_sub(2)));
+        }
+        for part in parts {
+            let longer = format!("{part}/{kept}");
+            if cells(&longer).saturating_add(2) > PATH_CELLS {
+                break;
+            }
+            kept = longer;
+        }
+        format!("…/{kept}")
+    }
 
     /// Save on a loop with no machine to save on.
     pub const NO_MACHINE: &str = "vtium-config cannot save here: it has no machine to save on.";
@@ -501,15 +546,15 @@ pub mod words {
         }
     }
 
-    /// The done line after a save of `n` changes: what it wrote, and where
-    /// vtium reads the file.
+    /// The done line after a save of `n` changes to `target`: what it
+    /// wrote, and where vtium reads the file.
     ///
     /// References:
     /// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT.
-    pub fn saved(n: usize) -> String {
+    pub fn saved(n: usize, target: &Path) -> String {
         format!(
             "Saved {}: {}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More",
-            super::privileged::TARGET,
+            shown(target),
             changes(n)
         )
     }
@@ -540,5 +585,31 @@ pub mod words {
             vtium_config_core::words::NO_ROUTE,
             changes(shared.document().count())
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::words::{PATH_CELLS, shown};
+    use vtium_config_widgets::canvas::cells;
+
+    #[test]
+    fn a_path_shows_whole_until_it_is_too_long_then_keeps_its_file_name() {
+        assert_eq!(
+            shown(Path::new("/etc/vtium/vtium.conf")),
+            "/etc/vtium/vtium.conf"
+        );
+        let deep = format!("/srv/{}vtium.conf", "tries/".repeat(20));
+        let cut = shown(Path::new(&deep));
+        assert!(cut.starts_with("…/tries/"), "{cut}");
+        assert!(cut.ends_with("/tries/vtium.conf"), "{cut}");
+        assert!(cells(&cut) <= PATH_CELLS, "{cut}");
+        // a file name too long on its own is cut at its end
+        let name = format!("/srv/{}.conf", "n".repeat(100));
+        let cut = shown(Path::new(&name));
+        assert!(cut.starts_with("…/nnn"), "{cut}");
+        assert_eq!(cells(&cut), PATH_CELLS);
     }
 }

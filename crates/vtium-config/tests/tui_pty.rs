@@ -701,13 +701,21 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     );
     to_looks(&mut c);
     new_look(&mut c);
-    save(&mut c);
+    // the review and the done line name the file under --configdir
+    let target = root.join("vtium.conf");
+    let title = vtium_config_tui::save::words::title(&target);
+    c.key(SAVE);
+    c.until("the review", |s| {
+        s.screen.contains("[Ctrl+S] Save  [w] Whole file") && s.screen.contains(&title)
+    });
+    c.key(SAVE);
     // the save prints on the plain terminal, and waits for Enter
     c.until("saved", |s| {
         s.screen.contains("installed draft") && s.screen.contains(vtium_config::vts::PRESS_ENTER)
     });
     c.key(b"\r");
-    c.until("back", |s| s.screen.contains(" Saved "));
+    let done = format!("Saved {}:", vtium_config_tui::save::words::shown(&target));
+    c.until("back", |s| s.screen.contains(&done));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
