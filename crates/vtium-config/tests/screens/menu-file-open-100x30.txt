@@ -6,14 +6,14 @@
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤es out each font the font
 │ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │er has not described.
 ├──────────────────────────────────┤└──────────────────────────────┘
-│ Save…                   Ctrl+S   │                          │ [Enter] lists the filters
-│ Show changes                     │ active                   │
-│ Edit as text…                    │ always active            │
-├──────────────────────────────────┤ always active            │
-│ Revert to saved…                 │                          │
-│ History                        › │ot usable yet             │
+│ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters
+│ Show changes                     │font · 0 active           │
+│ Edit as text…                    │font · 0 active           │
+├──────────────────────────────────┤font set names it         │
+│ Revert to saved…                 │missing · big             │
+│ History                        › │                          │
 ├──────────────────────────────────┤                          │
-│ Quit                         q   │ missing · big            │
+│ Quit                         q   │                          │
 └──────────────────────────────────┘                          │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │

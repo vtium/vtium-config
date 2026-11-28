@@ -1,7 +1,6 @@
 //! What the Fonts tab says on screen: the filter line and its count, the
-//! groups' headings, the columns of a font's row, the labels of its facts
-//! and detail, and the messages of Space, Try live and the install of a
-//! font of your own.
+//! words of the tree's rows, the labels of its facts and detail, and the
+//! messages of Space, Try live and the install of a font of your own.
 //!
 //! The marks a font carries, `● active` and the rest, are vtium-config-core's
 //! ([`vtium_config_core::fontuse::State::mark`]), so every screen shows
@@ -80,63 +79,37 @@ pub fn matching(entry: &str) -> String {
     format!(" · matching {entry}")
 }
 
-/// The groups the list shows its fonts in, in their order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Group {
-    System,
-    Vtium,
-    Console,
-    FontPaths,
-    User,
-    /// A font a font set names that no file is installed for.
-    NotInstalled,
-    /// A file a font set names outside the folders the scan reads.
-    Elsewhere,
-}
+/// What a first-level node of fonts that were not found adds after its
+/// name, dim: why its fonts are listed although the scan did not find
+/// them.
+pub const NAMES_IT: &str = "a font set names it";
 
-impl Group {
-    /// The group of the folder a font was found in.
-    pub fn of(place: Place) -> Group {
-        match place {
-            Place::System => Group::System,
-            Place::Vtium => Group::Vtium,
-            Place::Console => Group::Console,
-            Place::FontPaths => Group::FontPaths,
-            Place::User => Group::User,
-        }
-    }
-
-    /// The group's heading in the list.
-    pub fn heading(self) -> &'static str {
-        match self {
-            Group::System => "System fonts",
-            Group::Vtium => "vtium's own fonts",
-            Group::Console => "Console fonts (kbd)",
-            Group::FontPaths => "Folders that font-paths names",
-            Group::User => "Your own fonts",
-            Group::NotInstalled => "Not installed",
-            Group::Elsewhere => "Outside the font folders",
-        }
-    }
-
-    /// What the heading adds after it, dim: why the group's fonts are
-    /// listed although the scan did not find them.
-    pub fn aside(self) -> Option<&'static str> {
-        match self {
-            Group::NotInstalled | Group::Elsewhere => Some("a font set names it"),
-            _ => None,
-        }
+/// "1 file" or "N files".
+pub fn files(n: usize) -> String {
+    match n {
+        1 => "1 file".to_owned(),
+        n => format!("{n} files"),
     }
 }
 
-/// The kind column of a font's row: `outline`, `bitmap` or `color`, what
-/// the font helper found, or that it has not answered yet.
-pub fn kind(faces: Option<(bool, bool)>) -> &'static str {
-    match faces {
-        None => "…",
-        Some((_, true)) => "color",
-        Some((true, false)) => "outline",
-        Some((false, false)) => "bitmap",
+/// What a family's row adds after its mark: its styles and how many
+/// files it has, as ` · Regular Bold Italic Bold Italic · 4 files`.
+pub fn family_aside(styles: &[String], n: usize) -> String {
+    if styles.is_empty() {
+        format!(" · {}", files(n))
+    } else {
+        format!(" · {} · {}", styles.join(" "), files(n))
+    }
+}
+
+/// The mark of a family whose fonts do not all share one: `○ not
+/// active` where none is active, else how many are, as `○ 3 of 12
+/// active`. A family that is wholly active shares the mark `● active`.
+pub fn family_mark(active: usize, n: usize) -> Vec<(String, Role)> {
+    if active == 0 {
+        vec![("○ not active".to_owned(), Role::Inactive)]
+    } else {
+        vec![(format!("○ {active} of {n} active"), Role::Inactive)]
     }
 }
 
@@ -334,6 +307,42 @@ pub fn not_all_row(name: &str, fails_trust: usize, missing: usize) -> String {
     format!(" · {name}'s fonts: {}", parts.join(", "))
 }
 
+/// The facts' labels of a node of the tree.
+pub const FONTS_LABEL: &str = "fonts";
+pub const FAMILIES: &str = "has";
+pub const STYLES: &str = "styles";
+pub const FILES: &str = "files";
+pub const CLASS: &str = "class";
+
+/// The facts of a group: how many families it holds.
+pub fn families(n: usize) -> String {
+    match n {
+        1 => "1 family".to_owned(),
+        n => format!("{n} families"),
+    }
+}
+
+/// The facts of a group: why Space does nothing on it, which the pane
+/// wraps to its width.
+pub const GROUP_SPACE: &str = "[Space] activates a family or one style, not a whole group, so a font set never takes in every font of a kind. [Enter] opens the group.";
+
+/// The facts of a family: what Space does on it.
+pub fn family_hint(n: usize, deactivate: bool) -> String {
+    if deactivate {
+        format!("[Space] deactivates its {}", fonts(n))
+    } else {
+        format!("[Space] activates its {}", fonts(n))
+    }
+}
+
+/// The facts of a family: how many of its fonts fail the trust rule.
+pub fn fail_trust(n: usize) -> String {
+    match n {
+        1 => "1 fails the trust rule".to_owned(),
+        n => format!("{n} fail the trust rule"),
+    }
+}
+
 /// The facts of the first item: the fonts Activate missing would act on.
 pub const ACTIVATES: &str = "Activates:";
 pub const STAYS_OFF: &str = "Stays off on purpose:";
@@ -387,7 +396,34 @@ pub const P_NO_IMAGES: &str =
 
 /// Space on the filter line.
 pub const SPACE_ON_FILTER: &str =
-    "[Space] activates the highlighted font. Move down to a font first.";
+    "[Space] activates the highlighted family or style. Move down to one first.";
+
+/// Space on bitmap or outline, a class, or a group of fonts that were not
+/// found: why it activates nothing there.
+pub const SPACE_ON_GROUP: &str =
+    "[Space] activates a family or one style, not a whole group. Open it first.";
+
+/// Space on a font built into vtium.
+pub const SPACE_BUILT_IN: &str = "This font is built into vtium, so it is always active.";
+
+/// The change Space makes on a family, as Undo names it.
+pub fn activate_family_step(name: &str, n: usize) -> String {
+    format!("Activate {name} ({})", fonts(n))
+}
+
+/// The change Space makes on a wholly active family, as Undo names it.
+pub fn deactivate_family_step(name: &str, n: usize) -> String {
+    format!("Deactivate {name} ({})", fonts(n))
+}
+
+/// What Space says of a family's fonts that fail the trust rule, which
+/// it leaves as they are.
+pub fn family_untrusted(n: usize, first: &str) -> String {
+    match n {
+        1 => format!("{first} fails the trust rule, so it stays off ([F1])."),
+        n => format!("{n} of the family's fonts fail the trust rule, so they stay off ([F1])."),
+    }
+}
 
 /// Space on the first item.
 pub const SPACE_ON_ACTIVATE: &str = "[A] or [Enter] activates these fonts as one change.";
@@ -497,7 +533,12 @@ pub fn place_words(place: Place) -> &'static str {
     }
 }
 
-/// Find's place for a font of `group`.
-pub fn find_place(group: Group) -> String {
-    format!("Fonts › {}", group.heading())
+/// Find's place for a font: the tab, then the nodes it sits under.
+pub fn find_place(nodes: &[&str]) -> String {
+    let mut out = FONTS.to_owned();
+    for n in nodes {
+        out.push_str(" › ");
+        out.push_str(n);
+    }
+    out
 }

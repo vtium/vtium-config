@@ -1,6 +1,7 @@
 //! The resources found on the machine, as the shared state holds them for
 //! the Fonts, Looks and Effects tabs: the font files and the built-in
-//! fonts ([`fonts`]), the vtlooks, color maps and shaders ([`effects`]),
+//! fonts ([`fonts`]), where each font sits in the Fonts tab's tree
+//! ([`families`]), the vtlooks, color maps and shaders ([`effects`]),
 //! the color schemes ([`palettes`]) and the pointer themes
 //! ([`pointers`]). A resource is a file vtium draws from, and vtium uses
 //! it only while the batch, the list of active resources, holds it.
@@ -28,6 +29,7 @@
 //! - ADR-1206 D10, "Responsive on a small board": nothing scans the font folders on a keypress.
 
 pub mod effects;
+pub mod families;
 pub mod fonts;
 pub mod palettes;
 pub mod pointers;
