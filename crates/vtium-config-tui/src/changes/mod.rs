@@ -1,7 +1,8 @@
 //! Show changes: the document's vtium.conf against the installed file, as
 //! hunks with their line numbers and a little context, removed lines red
 //! and added lines green, the words that changed inside a line marked, and
-//! the font set changes and the active fonts after the hunks. A checked
+//! the font set changes, the color scheme changes and the active fonts
+//! after the hunks. A checked
 //! pair at the top right, Changes only and Whole file, switches to the
 //! whole file, which marks each changed line and each line the check
 //! complains about; `w` or a click on the pair toggles it. The view
@@ -138,6 +139,7 @@ impl Changes {
                 let review = document.review();
                 if self.changes.is_empty()
                     && review.font_sets.is_empty()
+                    && review.schemes.is_empty()
                     && review.active.is_empty()
                 {
                     self.changes = vec![Shown::note(words::NOTHING)];

@@ -29,6 +29,10 @@ pub const OWN_FONT: &str = "/home/user/.local/share/fonts/Mine-Regular.ttf";
 /// The package list that activates vtium's own fonts on both machines.
 pub const PACKAGE_LIST: &str = "vtium-fonts";
 
+/// The administrator's palette folder of the fixtures' color schemes,
+/// whose files the fixtures count as the person's own installed schemes.
+pub const ETC_PALETTES: &str = "/etc/vtium/palettes";
+
 /// How many font files the large set holds.
 pub const LARGE_FONTS: usize = 3_000;
 
@@ -354,7 +358,7 @@ fn scheme(
 /// ships. paper is a light scheme of the tests' own: vtium's e-ink scheme
 /// is ink, in crates/vtium/install/palettes.
 pub fn padnoir_palettes() -> Palettes {
-    let (pkg, etc) = ("/usr/share/vtium/palettes", "/etc/vtium/palettes");
+    let (pkg, etc) = ("/usr/share/vtium/palettes", ETC_PALETTES);
     let mut dusk = scheme(
         pkg,
         "dusk",
@@ -636,7 +640,7 @@ fn large_effects() -> Effects {
 /// The large set's color schemes: 30 of the package's and 30 of the
 /// administrator's, every sixth of which hides the package's of its name.
 fn large_palettes() -> Palettes {
-    let (pkg, etc) = ("/usr/share/vtium/palettes", "/etc/vtium/palettes");
+    let (pkg, etc) = ("/usr/share/vtium/palettes", ETC_PALETTES);
     let mut files = Vec::new();
     for (dir, admin) in [(pkg, false), (etc, true)] {
         for i in 0..30u8 {

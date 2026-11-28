@@ -84,6 +84,9 @@ pub mod words {
         if lost.font_sets > 0 {
             parts.push(crate::drafts::frit_count(lost.font_sets));
         }
+        if lost.schemes > 0 {
+            parts.push(crate::schemes::count(lost.schemes));
+        }
         if lost.active > 0 {
             parts.push(match lost.active {
                 1 => "1 change to the active fonts".to_owned(),

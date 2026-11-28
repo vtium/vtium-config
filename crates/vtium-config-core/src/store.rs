@@ -6,6 +6,7 @@
 //! |---|---|
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.conf` | each draft, a whole vtium.conf |
 //! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.batch` | each draft's changes to the active resources, when it has any ([`crate::batch`]) |
+//! | `$XDG_CONFIG_HOME/vtium/drafts/NAME.palettes/` | each draft's color scheme changes, when it has any ([`crate::schemes::store`]) |
 //! | `$XDG_CONFIG_HOME/vtium/library.conf` | the library, in vtium.conf's section syntax |
 //! | `$XDG_CONFIG_HOME/vtium/vtium-config.conf` | `draft = NAME`, the current draft, and `history = N` |
 //! | `$XDG_CONFIG_HOME/vtium/installed/DRAFT-N.conf` | each installed file an install replaced |
@@ -170,7 +171,7 @@ fn temporary(name: &str) -> String {
 /// this process or of any other: `.NAME.new-PID`. A process killed between
 /// the write and the rename leaves one behind, and another process sees
 /// one while its write is under way, so a reader of the folder skips it.
-fn is_temporary(file: &str) -> bool {
+pub(crate) fn is_temporary(file: &str) -> bool {
     file.strip_prefix('.')
         .and_then(|rest| rest.rsplit_once(".new-"))
         .is_some_and(|(name, pid)| {
@@ -636,17 +637,20 @@ impl Store {
     }
 
     /// Removes the draft `name`, its changes to the active resources, its
-    /// font set folder and its base, the base's text with it.
+    /// font set folder, its color scheme folder and its base, the base's
+    /// text with it.
     pub fn remove_draft(&self, name: &str) -> Result<(), Fail> {
         remove(&self.draft_path(name)?)?;
         remove(&self.batch_path(name)?)?;
         self.drop_frits(name)?;
+        self.drop_schemes(name)?;
         remove(&self.base_text_path(name)?)?;
         remove(&self.base_path(name)?)
     }
 
     /// Renames the draft `name` to `new`, with its changes to the active
-    /// resources, its font set folder and its base, and keeps it current
+    /// resources, its font set folder, its color scheme folder and its
+    /// base, and keeps it current
     /// when it was. It refuses a name another draft has, since
     /// vtium-config never overwrites a draft, and a draft that does not
     /// exist. The files beside the draft move first and the draft's own
@@ -668,6 +672,7 @@ impl Store {
         for (a, b) in [
             (self.batch_path(name)?, self.batch_path(new)?),
             (self.frits_path(name)?, self.frits_path(new)?),
+            (self.schemes_path(name)?, self.schemes_path(new)?),
             (self.base_text_path(name)?, self.base_text_path(new)?),
             (self.base_path(name)?, self.base_path(new)?),
             (from, to),

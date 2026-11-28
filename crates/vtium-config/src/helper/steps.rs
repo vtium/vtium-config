@@ -133,6 +133,22 @@ impl Tools {
         });
     }
 
+    /// The card of the pointer theme at `theme`, its pointers drawn by the
+    /// font helper at `size` pixels in at most `max` pixels, sent as
+    /// [`Helped::Pointers`].
+    pub fn pointers(&self, theme: PathBuf, size: u32, max: (u32, u32), back: &Back) {
+        let helper = self.helper.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let result = crate::specimen::pointers::card(&helper, &theme, size, max);
+            back.send(Helped::Pointers {
+                theme,
+                size,
+                result,
+            });
+        });
+    }
+
     /// The sources each of the font sets `fonts` lacks or refuses, read
     /// through the active fonts of the batch the console reads, sent as
     /// [`Helped::Sourced`].

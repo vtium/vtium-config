@@ -360,6 +360,9 @@ pub fn drive_with(
                         display,
                     } => machine.specimen(font, height, max, display, &back),
                     Effect::Summary { font, height } => machine.summary(font, height, &back),
+                    Effect::Pointers { theme, size, max } => {
+                        machine.pointers(theme, size, max, &back);
+                    }
                     Effect::Sources(fonts) => machine.sources(fonts, &back),
                     Effect::Describe(paths) => machine.describe(paths, &back),
                     // History's versions are read by the card that builds

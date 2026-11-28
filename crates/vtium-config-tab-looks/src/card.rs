@@ -267,8 +267,10 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
 
 /// The color schemes a look can name: vtium.conf's first, then the
 /// built-in ones, then each active scheme file by the name a look gives
-/// it. A packaged file that the administrator's hides, a file that takes
-/// a built-in scheme's name and a name a look cannot name are left out.
+/// it, then each scheme of the person's own that only the document adds
+/// and activates. A packaged file that the administrator's hides, a file
+/// that takes a built-in scheme's name, a name a look cannot name and a
+/// scheme the document removes are left out.
 fn palette_choices(shared: &Shared) -> Vec<Choice> {
     let top = top(shared, "palette").unwrap_or_default();
     let palettes = &shared.found.palettes;
@@ -282,8 +284,18 @@ fn palette_choices(shared: &Shared) -> Vec<Choice> {
     for f in &palettes.files {
         let nameable =
             vtium_settings::palette::named(&f.name) && !vtium_settings::palette::built_in(&f.name);
-        if nameable && !f.resource.hidden && active(shared, &f.resource) {
+        if nameable
+            && !f.resource.hidden
+            && active(shared, &f.resource)
+            && !crate::schemes::removed(shared, &f.name)
+        {
             out.push(Choice::new(f.name.clone(), Some(f.name.clone())));
+        }
+    }
+    for name in crate::schemes::added(shared) {
+        let s = crate::list::Scheme::Added(name.clone());
+        if crate::schemes::active(shared, &s) {
+            out.push(Choice::new(name.clone(), Some(name)));
         }
     }
     out

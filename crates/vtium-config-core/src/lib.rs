@@ -61,6 +61,7 @@ pub mod outcome;
 pub mod places;
 pub mod preview;
 pub mod report;
+pub mod schemes;
 #[cfg(test)]
 mod scratch;
 pub mod shell;
