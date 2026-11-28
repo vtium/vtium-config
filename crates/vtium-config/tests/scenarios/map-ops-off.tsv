@@ -2885,7 +2885,7 @@ ops-off effects(=Show:)	Click tab	ops-off looks(Looks)
 ops-off effects(=Show:)	Ctrl-C	ops-off left	exit 0
 ops-off effects(=Show:)	Ctrl-F	ops-off any.find	
 ops-off effects(=Show:)	Down	ops-off effects(vtlooks)	
-ops-off effects(=Show:)	End	ops-off effects(Color)	
+ops-off effects(=Show:)	End	ops-off effects(Filters)	
 ops-off effects(=Show:)	Enter	ops-off effects.filter(=Show:)	
 ops-off effects(=Show:)	F1	ops-off any.about	
 ops-off effects(=Show:)	F10	ops-off any.menu.file(item 0)	
@@ -2915,7 +2915,7 @@ ops-off effects(=Show:) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(=Show:) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off effects(=Show:) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off effects(=Show:) +unsaved	Down	ops-off effects(vtlooks) +unsaved	
-ops-off effects(=Show:) +unsaved	End	ops-off effects(Color) +unsaved	
+ops-off effects(=Show:) +unsaved	End	ops-off effects(Filters) +unsaved	
 ops-off effects(=Show:) +unsaved	Enter	ops-off effects.filter(=Show:) +unsaved	
 ops-off effects(=Show:) +unsaved	F1	ops-off any.about +unsaved	
 ops-off effects(=Show:) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -2945,7 +2945,7 @@ ops-off effects(=Show:; undo)	Ctrl-C	ops-off left	exit 0
 ops-off effects(=Show:; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off effects(=Show:; undo)	Ctrl-Z	ops-off effects(=Show:) +unsaved	change
 ops-off effects(=Show:; undo)	Down	ops-off effects(vtlooks; undo)	
-ops-off effects(=Show:; undo)	End	ops-off effects(Color; undo)	
+ops-off effects(=Show:; undo)	End	ops-off effects(Filters; undo)	
 ops-off effects(=Show:; undo)	Enter	ops-off effects.filter(=Show:; undo)	
 ops-off effects(=Show:; undo)	F1	ops-off any.about(undo)	
 ops-off effects(=Show:; undo)	F10	ops-off any.menu.file(item 0; undo)	
@@ -2977,7 +2977,7 @@ ops-off effects(=Show:; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved
 ops-off effects(=Show:; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off effects(=Show:; undo) +unsaved	Ctrl-Z	ops-off effects(=Show:) +unsaved	change
 ops-off effects(=Show:; undo) +unsaved	Down	ops-off effects(vtlooks; undo) +unsaved	
-ops-off effects(=Show:; undo) +unsaved	End	ops-off effects(Color; undo) +unsaved	
+ops-off effects(=Show:; undo) +unsaved	End	ops-off effects(Filters; undo) +unsaved	
 ops-off effects(=Show:; undo) +unsaved	Enter	ops-off effects.filter(=Show:; undo) +unsaved	
 ops-off effects(=Show:; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off effects(=Show:; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
@@ -2986,119 +2986,252 @@ ops-off effects(=Show:; undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +un
 ops-off effects(=Show:; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off effects(=Show:; undo) +unsaved	Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off effects(=Show:; undo) +unsaved	q	ops-off left	exit 0
-ops-off effects(Color)	.	ops-off any.menu.actions(item 0)	
-ops-off effects(Color)	1	ops-off fonts(=Show:)	
-ops-off effects(Color)	3	ops-off looks(Looks)	
-ops-off effects(Color)	4	ops-off flow(DISPLAYS)	
-ops-off effects(Color)	5	ops-off settings(Settings)	
-ops-off effects(Color)	6	ops-off help(Help)	
-ops-off effects(Color)	?	ops-off any.search	
-ops-off effects(Color)	Alt-A	ops-off any.menu.actions(item 1)	
-ops-off effects(Color)	Alt-F	ops-off any.menu.file(item 0)	
-ops-off effects(Color)	Alt-H	ops-off help(Help)	
-ops-off effects(Color)	Alt-L	ops-off looks(Looks)	
-ops-off effects(Color)	Alt-N	ops-off fonts(=Show:)	
-ops-off effects(Color)	Alt-O	ops-off flow(DISPLAYS)	
-ops-off effects(Color)	Alt-P	ops-off any.problems	
-ops-off effects(Color)	Alt-S	ops-off settings(Settings)	
-ops-off effects(Color)	Click File	ops-off any.menu.file(item 0)	
-ops-off effects(Color)	Click tab	ops-off looks(Looks)	
-ops-off effects(Color)	Ctrl-C	ops-off left	exit 0
-ops-off effects(Color)	Ctrl-F	ops-off any.find	
-ops-off effects(Color)	Enter	ops-off effects.effect	
-ops-off effects(Color)	F1	ops-off any.about	
-ops-off effects(Color)	F10	ops-off any.menu.file(item 0)	
-ops-off effects(Color)	Home	ops-off effects(=Show:)	
-ops-off effects(Color)	Shift-Tab	ops-off fonts(=Show:)	
-ops-off effects(Color)	Shrink	ops-off any.too-small	
-ops-off effects(Color)	Tab	ops-off looks(Looks)	
-ops-off effects(Color)	q	ops-off left	exit 0
-ops-off effects(Color) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
-ops-off effects(Color) +unsaved	1	ops-off fonts(=Show:) +unsaved	
-ops-off effects(Color) +unsaved	3	ops-off looks(Looks) +unsaved	
-ops-off effects(Color) +unsaved	4	ops-off flow(DISPLAYS) +unsaved	
-ops-off effects(Color) +unsaved	5	ops-off settings(Settings) +unsaved	
-ops-off effects(Color) +unsaved	6	ops-off help(Help) +unsaved	
-ops-off effects(Color) +unsaved	?	ops-off any.search +unsaved	
-ops-off effects(Color) +unsaved	Alt-A	ops-off any.menu.actions(item 1) +unsaved	
-ops-off effects(Color) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
-ops-off effects(Color) +unsaved	Alt-H	ops-off help(Help) +unsaved	
-ops-off effects(Color) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
-ops-off effects(Color) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
-ops-off effects(Color) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
-ops-off effects(Color) +unsaved	Alt-P	ops-off any.problems +unsaved	
-ops-off effects(Color) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
-ops-off effects(Color) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
-ops-off effects(Color) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
-ops-off effects(Color) +unsaved	Ctrl-C	ops-off left	exit 0
-ops-off effects(Color) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off effects(Color) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
-ops-off effects(Color) +unsaved	Enter	ops-off effects.effect +unsaved	
-ops-off effects(Color) +unsaved	F1	ops-off any.about +unsaved	
-ops-off effects(Color) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
-ops-off effects(Color) +unsaved	Home	ops-off effects(=Show:) +unsaved	
-ops-off effects(Color) +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved	
-ops-off effects(Color) +unsaved	Shrink	ops-off any.too-small +unsaved	
-ops-off effects(Color) +unsaved	Tab	ops-off looks(Looks) +unsaved	
-ops-off effects(Color) +unsaved	q	ops-off left	exit 0
-ops-off effects(Color; undo)	.	ops-off any.menu.actions(item 0; undo)	
-ops-off effects(Color; undo)	1	ops-off fonts(=Show:; undo)	
-ops-off effects(Color; undo)	3	ops-off looks(Looks; undo)	
-ops-off effects(Color; undo)	4	ops-off flow(DISPLAYS; undo)	
-ops-off effects(Color; undo)	5	ops-off settings(Settings; undo)	
-ops-off effects(Color; undo)	6	ops-off help(Help; undo)	
-ops-off effects(Color; undo)	?	ops-off any.search(undo)	
-ops-off effects(Color; undo)	Alt-A	ops-off any.menu.actions(item 1; undo)	
-ops-off effects(Color; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
-ops-off effects(Color; undo)	Alt-H	ops-off help(Help; undo)	
-ops-off effects(Color; undo)	Alt-L	ops-off looks(Looks; undo)	
-ops-off effects(Color; undo)	Alt-N	ops-off fonts(=Show:; undo)	
-ops-off effects(Color; undo)	Alt-O	ops-off flow(DISPLAYS; undo)	
-ops-off effects(Color; undo)	Alt-P	ops-off any.problems(undo)	
-ops-off effects(Color; undo)	Alt-S	ops-off settings(Settings; undo)	
-ops-off effects(Color; undo)	Click File	ops-off any.menu.file(item 0; undo)	
-ops-off effects(Color; undo)	Click tab	ops-off looks(Looks; undo)	
-ops-off effects(Color; undo)	Ctrl-C	ops-off left	exit 0
-ops-off effects(Color; undo)	Ctrl-F	ops-off any.find(undo)	
-ops-off effects(Color; undo)	Ctrl-Z	ops-off effects(Color) +unsaved	change
-ops-off effects(Color; undo)	Enter	ops-off effects.effect(undo)	
-ops-off effects(Color; undo)	F1	ops-off any.about(undo)	
-ops-off effects(Color; undo)	F10	ops-off any.menu.file(item 0; undo)	
-ops-off effects(Color; undo)	Home	ops-off effects(=Show:; undo)	
-ops-off effects(Color; undo)	Shift-Tab	ops-off fonts(=Show:; undo)	
-ops-off effects(Color; undo)	Shrink	ops-off any.too-small(undo)	
-ops-off effects(Color; undo)	Tab	ops-off looks(Looks; undo)	
-ops-off effects(Color; undo)	q	ops-off left	exit 0
-ops-off effects(Color; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Ctrl-C	ops-off left	exit 0
-ops-off effects(Color; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
-ops-off effects(Color; undo) +unsaved	Ctrl-Z	ops-off effects(Color) +unsaved	change
-ops-off effects(Color; undo) +unsaved	Enter	ops-off effects.effect(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Home	ops-off effects(=Show:; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	Tab	ops-off looks(Looks; undo) +unsaved	
-ops-off effects(Color; undo) +unsaved	q	ops-off left	exit 0
+ops-off effects(Filters)	.	ops-off any.menu.actions(item 0)	
+ops-off effects(Filters)	1	ops-off fonts(=Show:)	
+ops-off effects(Filters)	3	ops-off looks(Looks)	
+ops-off effects(Filters)	4	ops-off flow(DISPLAYS)	
+ops-off effects(Filters)	5	ops-off settings(Settings)	
+ops-off effects(Filters)	6	ops-off help(Help)	
+ops-off effects(Filters)	?	ops-off any.search	
+ops-off effects(Filters)	Alt-A	ops-off any.menu.actions(item 1)	
+ops-off effects(Filters)	Alt-F	ops-off any.menu.file(item 0)	
+ops-off effects(Filters)	Alt-H	ops-off help(Help)	
+ops-off effects(Filters)	Alt-L	ops-off looks(Looks)	
+ops-off effects(Filters)	Alt-N	ops-off fonts(=Show:)	
+ops-off effects(Filters)	Alt-O	ops-off flow(DISPLAYS)	
+ops-off effects(Filters)	Alt-P	ops-off any.problems	
+ops-off effects(Filters)	Alt-S	ops-off settings(Settings)	
+ops-off effects(Filters)	Click File	ops-off any.menu.file(item 0)	
+ops-off effects(Filters)	Click row	ops-off effects(Show:)	
+ops-off effects(Filters)	Click tab	ops-off looks(Looks)	
+ops-off effects(Filters)	Ctrl-C	ops-off left	exit 0
+ops-off effects(Filters)	Ctrl-F	ops-off any.find	
+ops-off effects(Filters)	Enter	ops-off effects.effect	
+ops-off effects(Filters)	F1	ops-off any.about	
+ops-off effects(Filters)	F10	ops-off any.menu.file(item 0)	
+ops-off effects(Filters)	Home	ops-off effects(=Show:)	
+ops-off effects(Filters)	Shift-Tab	ops-off fonts(=Show:)	
+ops-off effects(Filters)	Shrink	ops-off any.too-small	
+ops-off effects(Filters)	Tab	ops-off looks(Looks)	
+ops-off effects(Filters)	q	ops-off left	exit 0
+ops-off effects(Filters) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off effects(Filters) +unsaved	1	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Filters) +unsaved	3	ops-off looks(Looks) +unsaved	
+ops-off effects(Filters) +unsaved	4	ops-off flow(DISPLAYS) +unsaved	
+ops-off effects(Filters) +unsaved	5	ops-off settings(Settings) +unsaved	
+ops-off effects(Filters) +unsaved	6	ops-off help(Help) +unsaved	
+ops-off effects(Filters) +unsaved	?	ops-off any.search +unsaved	
+ops-off effects(Filters) +unsaved	Alt-A	ops-off any.menu.actions(item 1) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
+ops-off effects(Filters) +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off effects(Filters) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
+ops-off effects(Filters) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Filters) +unsaved	Click row	ops-off effects(Show:) +unsaved	
+ops-off effects(Filters) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
+ops-off effects(Filters) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off effects(Filters) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off effects(Filters) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off effects(Filters) +unsaved	Enter	ops-off effects.effect +unsaved	
+ops-off effects(Filters) +unsaved	F1	ops-off any.about +unsaved	
+ops-off effects(Filters) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Filters) +unsaved	Home	ops-off effects(=Show:) +unsaved	
+ops-off effects(Filters) +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Filters) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off effects(Filters) +unsaved	Tab	ops-off looks(Looks) +unsaved	
+ops-off effects(Filters) +unsaved	q	ops-off left	exit 0
+ops-off effects(Filters; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off effects(Filters; undo)	1	ops-off fonts(=Show:; undo)	
+ops-off effects(Filters; undo)	3	ops-off looks(Looks; undo)	
+ops-off effects(Filters; undo)	4	ops-off flow(DISPLAYS; undo)	
+ops-off effects(Filters; undo)	5	ops-off settings(Settings; undo)	
+ops-off effects(Filters; undo)	6	ops-off help(Help; undo)	
+ops-off effects(Filters; undo)	?	ops-off any.search(undo)	
+ops-off effects(Filters; undo)	Alt-A	ops-off any.menu.actions(item 1; undo)	
+ops-off effects(Filters; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Filters; undo)	Alt-H	ops-off help(Help; undo)	
+ops-off effects(Filters; undo)	Alt-L	ops-off looks(Looks; undo)	
+ops-off effects(Filters; undo)	Alt-N	ops-off fonts(=Show:; undo)	
+ops-off effects(Filters; undo)	Alt-O	ops-off flow(DISPLAYS; undo)	
+ops-off effects(Filters; undo)	Alt-P	ops-off any.problems(undo)	
+ops-off effects(Filters; undo)	Alt-S	ops-off settings(Settings; undo)	
+ops-off effects(Filters; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Filters; undo)	Click row	ops-off effects(Show:; undo)	
+ops-off effects(Filters; undo)	Click tab	ops-off looks(Looks; undo)	
+ops-off effects(Filters; undo)	Ctrl-C	ops-off left	exit 0
+ops-off effects(Filters; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off effects(Filters; undo)	Ctrl-Z	ops-off effects(Filters) +unsaved	change
+ops-off effects(Filters; undo)	Enter	ops-off effects.effect(undo)	
+ops-off effects(Filters; undo)	F1	ops-off any.about(undo)	
+ops-off effects(Filters; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Filters; undo)	Home	ops-off effects(=Show:; undo)	
+ops-off effects(Filters; undo)	Shift-Tab	ops-off fonts(=Show:; undo)	
+ops-off effects(Filters; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off effects(Filters; undo)	Tab	ops-off looks(Looks; undo)	
+ops-off effects(Filters; undo)	q	ops-off left	exit 0
+ops-off effects(Filters; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Click row	ops-off effects(Show:; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off effects(Filters; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off effects(Filters; undo) +unsaved	Ctrl-Z	ops-off effects(Filters) +unsaved	change
+ops-off effects(Filters; undo) +unsaved	Enter	ops-off effects.effect(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Home	ops-off effects(=Show:; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	Tab	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Filters; undo) +unsaved	q	ops-off left	exit 0
+ops-off effects(Show:)	.	ops-off any.menu.actions(item 0)	
+ops-off effects(Show:)	1	ops-off fonts(=Show:)	
+ops-off effects(Show:)	3	ops-off looks(Looks)	
+ops-off effects(Show:)	4	ops-off flow(DISPLAYS)	
+ops-off effects(Show:)	5	ops-off settings(Settings)	
+ops-off effects(Show:)	6	ops-off help(Help)	
+ops-off effects(Show:)	?	ops-off any.search	
+ops-off effects(Show:)	Alt-A	ops-off any.menu.actions(item 1)	
+ops-off effects(Show:)	Alt-F	ops-off any.menu.file(item 0)	
+ops-off effects(Show:)	Alt-H	ops-off help(Help)	
+ops-off effects(Show:)	Alt-L	ops-off looks(Looks)	
+ops-off effects(Show:)	Alt-N	ops-off fonts(=Show:)	
+ops-off effects(Show:)	Alt-O	ops-off flow(DISPLAYS)	
+ops-off effects(Show:)	Alt-P	ops-off any.problems	
+ops-off effects(Show:)	Alt-S	ops-off settings(Settings)	
+ops-off effects(Show:)	Click File	ops-off any.menu.file(item 0)	
+ops-off effects(Show:)	Click row	ops-off effects.effect	
+ops-off effects(Show:)	Click tab	ops-off looks(Looks)	
+ops-off effects(Show:)	Ctrl-C	ops-off left	exit 0
+ops-off effects(Show:)	Ctrl-F	ops-off any.find	
+ops-off effects(Show:)	End	ops-off effects(Filters)	
+ops-off effects(Show:)	Enter	ops-off effects.effect	
+ops-off effects(Show:)	F1	ops-off any.about	
+ops-off effects(Show:)	F10	ops-off any.menu.file(item 0)	
+ops-off effects(Show:)	Home	ops-off effects(=Show:)	
+ops-off effects(Show:)	PgUp	ops-off effects(vtlooks)	
+ops-off effects(Show:)	Shift-Tab	ops-off fonts(=Show:)	
+ops-off effects(Show:)	Shrink	ops-off any.too-small	
+ops-off effects(Show:)	Tab	ops-off looks(Looks)	
+ops-off effects(Show:)	Up	ops-off effects(vtlooks)	
+ops-off effects(Show:)	q	ops-off left	exit 0
+ops-off effects(Show:) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off effects(Show:) +unsaved	1	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Show:) +unsaved	3	ops-off looks(Looks) +unsaved	
+ops-off effects(Show:) +unsaved	4	ops-off flow(DISPLAYS) +unsaved	
+ops-off effects(Show:) +unsaved	5	ops-off settings(Settings) +unsaved	
+ops-off effects(Show:) +unsaved	6	ops-off help(Help) +unsaved	
+ops-off effects(Show:) +unsaved	?	ops-off any.search +unsaved	
+ops-off effects(Show:) +unsaved	Alt-A	ops-off any.menu.actions(item 1) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
+ops-off effects(Show:) +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off effects(Show:) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
+ops-off effects(Show:) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Show:) +unsaved	Click row	ops-off effects.effect +unsaved	
+ops-off effects(Show:) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
+ops-off effects(Show:) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off effects(Show:) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off effects(Show:) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off effects(Show:) +unsaved	End	ops-off effects(Filters) +unsaved	
+ops-off effects(Show:) +unsaved	Enter	ops-off effects.effect +unsaved	
+ops-off effects(Show:) +unsaved	F1	ops-off any.about +unsaved	
+ops-off effects(Show:) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off effects(Show:) +unsaved	Home	ops-off effects(=Show:) +unsaved	
+ops-off effects(Show:) +unsaved	PgUp	ops-off effects(vtlooks) +unsaved	
+ops-off effects(Show:) +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved	
+ops-off effects(Show:) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off effects(Show:) +unsaved	Tab	ops-off looks(Looks) +unsaved	
+ops-off effects(Show:) +unsaved	Up	ops-off effects(vtlooks) +unsaved	
+ops-off effects(Show:) +unsaved	q	ops-off left	exit 0
+ops-off effects(Show:; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off effects(Show:; undo)	1	ops-off fonts(=Show:; undo)	
+ops-off effects(Show:; undo)	3	ops-off looks(Looks; undo)	
+ops-off effects(Show:; undo)	4	ops-off flow(DISPLAYS; undo)	
+ops-off effects(Show:; undo)	5	ops-off settings(Settings; undo)	
+ops-off effects(Show:; undo)	6	ops-off help(Help; undo)	
+ops-off effects(Show:; undo)	?	ops-off any.search(undo)	
+ops-off effects(Show:; undo)	Alt-A	ops-off any.menu.actions(item 1; undo)	
+ops-off effects(Show:; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Show:; undo)	Alt-H	ops-off help(Help; undo)	
+ops-off effects(Show:; undo)	Alt-L	ops-off looks(Looks; undo)	
+ops-off effects(Show:; undo)	Alt-N	ops-off fonts(=Show:; undo)	
+ops-off effects(Show:; undo)	Alt-O	ops-off flow(DISPLAYS; undo)	
+ops-off effects(Show:; undo)	Alt-P	ops-off any.problems(undo)	
+ops-off effects(Show:; undo)	Alt-S	ops-off settings(Settings; undo)	
+ops-off effects(Show:; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Show:; undo)	Click row	ops-off effects.effect(undo)	
+ops-off effects(Show:; undo)	Click tab	ops-off looks(Looks; undo)	
+ops-off effects(Show:; undo)	Ctrl-C	ops-off left	exit 0
+ops-off effects(Show:; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off effects(Show:; undo)	Ctrl-Z	ops-off effects(Show:) +unsaved	change
+ops-off effects(Show:; undo)	End	ops-off effects(Filters; undo)	
+ops-off effects(Show:; undo)	Enter	ops-off effects.effect(undo)	
+ops-off effects(Show:; undo)	F1	ops-off any.about(undo)	
+ops-off effects(Show:; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off effects(Show:; undo)	Home	ops-off effects(=Show:; undo)	
+ops-off effects(Show:; undo)	PgUp	ops-off effects(vtlooks; undo)	
+ops-off effects(Show:; undo)	Shift-Tab	ops-off fonts(=Show:; undo)	
+ops-off effects(Show:; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off effects(Show:; undo)	Tab	ops-off looks(Looks; undo)	
+ops-off effects(Show:; undo)	Up	ops-off effects(vtlooks; undo)	
+ops-off effects(Show:; undo)	q	ops-off left	exit 0
+ops-off effects(Show:; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Click row	ops-off effects.effect(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off effects(Show:; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off effects(Show:; undo) +unsaved	Ctrl-Z	ops-off effects(Show:) +unsaved	change
+ops-off effects(Show:; undo) +unsaved	End	ops-off effects(Filters; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Enter	ops-off effects.effect(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Home	ops-off effects(=Show:; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	PgUp	ops-off effects(vtlooks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Tab	ops-off looks(Looks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	Up	ops-off effects(vtlooks; undo) +unsaved	
+ops-off effects(Show:; undo) +unsaved	q	ops-off left	exit 0
 ops-off effects(vtlooks)	.	ops-off any.menu.actions(item 0)	
 ops-off effects(vtlooks)	1	ops-off fonts(=Show:)	
 ops-off effects(vtlooks)	3	ops-off looks(Looks)	
@@ -3118,11 +3251,13 @@ ops-off effects(vtlooks)	Click File	ops-off any.menu.file(item 0)
 ops-off effects(vtlooks)	Click tab	ops-off looks(Looks)	
 ops-off effects(vtlooks)	Ctrl-C	ops-off left	exit 0
 ops-off effects(vtlooks)	Ctrl-F	ops-off any.find	
-ops-off effects(vtlooks)	End	ops-off effects(Color)	
+ops-off effects(vtlooks)	Down	ops-off effects(Show:)	
+ops-off effects(vtlooks)	End	ops-off effects(Filters)	
 ops-off effects(vtlooks)	Enter	ops-off effects.effect	
 ops-off effects(vtlooks)	F1	ops-off any.about	
 ops-off effects(vtlooks)	F10	ops-off any.menu.file(item 0)	
 ops-off effects(vtlooks)	Home	ops-off effects(=Show:)	
+ops-off effects(vtlooks)	PgDn	ops-off effects(Show:)	
 ops-off effects(vtlooks)	PgUp	ops-off effects(=Show:)	
 ops-off effects(vtlooks)	Shift-Tab	ops-off fonts(=Show:)	
 ops-off effects(vtlooks)	Shrink	ops-off any.too-small	
@@ -3149,11 +3284,13 @@ ops-off effects(vtlooks) +unsaved	Click tab	ops-off looks(Looks) +unsaved
 ops-off effects(vtlooks) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(vtlooks) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off effects(vtlooks) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
-ops-off effects(vtlooks) +unsaved	End	ops-off effects(Color) +unsaved	
+ops-off effects(vtlooks) +unsaved	Down	ops-off effects(Show:) +unsaved	
+ops-off effects(vtlooks) +unsaved	End	ops-off effects(Filters) +unsaved	
 ops-off effects(vtlooks) +unsaved	Enter	ops-off effects.effect +unsaved	
 ops-off effects(vtlooks) +unsaved	F1	ops-off any.about +unsaved	
 ops-off effects(vtlooks) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(vtlooks) +unsaved	Home	ops-off effects(=Show:) +unsaved	
+ops-off effects(vtlooks) +unsaved	PgDn	ops-off effects(Show:) +unsaved	
 ops-off effects(vtlooks) +unsaved	PgUp	ops-off effects(=Show:) +unsaved	
 ops-off effects(vtlooks) +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved	
 ops-off effects(vtlooks) +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -3180,11 +3317,13 @@ ops-off effects(vtlooks; undo)	Click tab	ops-off looks(Looks; undo)
 ops-off effects(vtlooks; undo)	Ctrl-C	ops-off left	exit 0
 ops-off effects(vtlooks; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off effects(vtlooks; undo)	Ctrl-Z	ops-off effects(vtlooks) +unsaved	change
-ops-off effects(vtlooks; undo)	End	ops-off effects(Color; undo)	
+ops-off effects(vtlooks; undo)	Down	ops-off effects(Show:; undo)	
+ops-off effects(vtlooks; undo)	End	ops-off effects(Filters; undo)	
 ops-off effects(vtlooks; undo)	Enter	ops-off effects.effect(undo)	
 ops-off effects(vtlooks; undo)	F1	ops-off any.about(undo)	
 ops-off effects(vtlooks; undo)	F10	ops-off any.menu.file(item 0; undo)	
 ops-off effects(vtlooks; undo)	Home	ops-off effects(=Show:; undo)	
+ops-off effects(vtlooks; undo)	PgDn	ops-off effects(Show:; undo)	
 ops-off effects(vtlooks; undo)	PgUp	ops-off effects(=Show:; undo)	
 ops-off effects(vtlooks; undo)	Shift-Tab	ops-off fonts(=Show:; undo)	
 ops-off effects(vtlooks; undo)	Shrink	ops-off any.too-small(undo)	
@@ -3213,11 +3352,13 @@ ops-off effects(vtlooks; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(vtlooks; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off effects(vtlooks; undo) +unsaved	Ctrl-Z	ops-off effects(vtlooks) +unsaved	change
-ops-off effects(vtlooks; undo) +unsaved	End	ops-off effects(Color; undo) +unsaved	
+ops-off effects(vtlooks; undo) +unsaved	Down	ops-off effects(Show:; undo) +unsaved	
+ops-off effects(vtlooks; undo) +unsaved	End	ops-off effects(Filters; undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	Enter	ops-off effects.effect(undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	Home	ops-off effects(=Show:; undo) +unsaved	
+ops-off effects(vtlooks; undo) +unsaved	PgDn	ops-off effects(Show:; undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	PgUp	ops-off effects(=Show:; undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +unsaved	
 ops-off effects(vtlooks; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	

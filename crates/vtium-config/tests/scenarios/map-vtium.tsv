@@ -3111,7 +3111,7 @@ vtium effects(=Show:)	Click tab	vtium looks(Looks)
 vtium effects(=Show:)	Ctrl-C	vtium left	exit 0
 vtium effects(=Show:)	Ctrl-F	vtium any.find	
 vtium effects(=Show:)	Down	vtium effects(vtlooks)	
-vtium effects(=Show:)	End	vtium effects(Color)	
+vtium effects(=Show:)	End	vtium effects(Filters)	
 vtium effects(=Show:)	Enter	vtium effects.filter(=Show:)	
 vtium effects(=Show:)	F1	vtium any.about	
 vtium effects(=Show:)	F10	vtium any.menu.file(item 0)	
@@ -3141,7 +3141,7 @@ vtium effects(=Show:) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(=Show:) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium effects(=Show:) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
 vtium effects(=Show:) +unsaved	Down	vtium effects(vtlooks) +unsaved	
-vtium effects(=Show:) +unsaved	End	vtium effects(Color) +unsaved	
+vtium effects(=Show:) +unsaved	End	vtium effects(Filters) +unsaved	
 vtium effects(=Show:) +unsaved	Enter	vtium effects.filter(=Show:) +unsaved	
 vtium effects(=Show:) +unsaved	F1	vtium any.about +unsaved	
 vtium effects(=Show:) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
@@ -3171,7 +3171,7 @@ vtium effects(=Show:; undo)	Ctrl-C	vtium left	exit 0
 vtium effects(=Show:; undo)	Ctrl-F	vtium any.find(undo)	
 vtium effects(=Show:; undo)	Ctrl-Z	vtium effects(=Show:) +unsaved	change
 vtium effects(=Show:; undo)	Down	vtium effects(vtlooks; undo)	
-vtium effects(=Show:; undo)	End	vtium effects(Color; undo)	
+vtium effects(=Show:; undo)	End	vtium effects(Filters; undo)	
 vtium effects(=Show:; undo)	Enter	vtium effects.filter(=Show:; undo)	
 vtium effects(=Show:; undo)	F1	vtium any.about(undo)	
 vtium effects(=Show:; undo)	F10	vtium any.menu.file(item 0; undo)	
@@ -3203,7 +3203,7 @@ vtium effects(=Show:; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved
 vtium effects(=Show:; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium effects(=Show:; undo) +unsaved	Ctrl-Z	vtium effects(=Show:) +unsaved	change
 vtium effects(=Show:; undo) +unsaved	Down	vtium effects(vtlooks; undo) +unsaved	
-vtium effects(=Show:; undo) +unsaved	End	vtium effects(Color; undo) +unsaved	
+vtium effects(=Show:; undo) +unsaved	End	vtium effects(Filters; undo) +unsaved	
 vtium effects(=Show:; undo) +unsaved	Enter	vtium effects.filter(=Show:; undo) +unsaved	
 vtium effects(=Show:; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium effects(=Show:; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
@@ -3212,119 +3212,252 @@ vtium effects(=Show:; undo) +unsaved	Shift-Tab	vtium fonts(=Show:; undo) +unsave
 vtium effects(=Show:; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium effects(=Show:; undo) +unsaved	Tab	vtium looks(Looks; undo) +unsaved	
 vtium effects(=Show:; undo) +unsaved	q	vtium left	exit 0
-vtium effects(Color)	.	vtium any.menu.actions(item 0)	
-vtium effects(Color)	1	vtium fonts(=Show:)	
-vtium effects(Color)	3	vtium looks(Looks)	
-vtium effects(Color)	4	vtium flow(DISPLAYS)	
-vtium effects(Color)	5	vtium settings(Settings)	
-vtium effects(Color)	6	vtium help(Help)	
-vtium effects(Color)	?	vtium any.search	
-vtium effects(Color)	Alt-A	vtium any.menu.actions(item 1)	
-vtium effects(Color)	Alt-F	vtium any.menu.file(item 0)	
-vtium effects(Color)	Alt-H	vtium help(Help)	
-vtium effects(Color)	Alt-L	vtium looks(Looks)	
-vtium effects(Color)	Alt-N	vtium fonts(=Show:)	
-vtium effects(Color)	Alt-O	vtium flow(DISPLAYS)	
-vtium effects(Color)	Alt-P	vtium any.problems	
-vtium effects(Color)	Alt-S	vtium settings(Settings)	
-vtium effects(Color)	Click File	vtium any.menu.file(item 0)	
-vtium effects(Color)	Click tab	vtium looks(Looks)	
-vtium effects(Color)	Ctrl-C	vtium left	exit 0
-vtium effects(Color)	Ctrl-F	vtium any.find	
-vtium effects(Color)	Enter	vtium effects.effect	
-vtium effects(Color)	F1	vtium any.about	
-vtium effects(Color)	F10	vtium any.menu.file(item 0)	
-vtium effects(Color)	Home	vtium effects(=Show:)	
-vtium effects(Color)	Shift-Tab	vtium fonts(=Show:)	
-vtium effects(Color)	Shrink	vtium any.too-small	
-vtium effects(Color)	Tab	vtium looks(Looks)	
-vtium effects(Color)	q	vtium left	exit 0
-vtium effects(Color) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
-vtium effects(Color) +unsaved	1	vtium fonts(=Show:) +unsaved	
-vtium effects(Color) +unsaved	3	vtium looks(Looks) +unsaved	
-vtium effects(Color) +unsaved	4	vtium flow(DISPLAYS) +unsaved	
-vtium effects(Color) +unsaved	5	vtium settings(Settings) +unsaved	
-vtium effects(Color) +unsaved	6	vtium help(Help) +unsaved	
-vtium effects(Color) +unsaved	?	vtium any.search +unsaved	
-vtium effects(Color) +unsaved	Alt-A	vtium any.menu.actions(item 1) +unsaved	
-vtium effects(Color) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
-vtium effects(Color) +unsaved	Alt-H	vtium help(Help) +unsaved	
-vtium effects(Color) +unsaved	Alt-L	vtium looks(Looks) +unsaved	
-vtium effects(Color) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
-vtium effects(Color) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
-vtium effects(Color) +unsaved	Alt-P	vtium any.problems +unsaved	
-vtium effects(Color) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
-vtium effects(Color) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
-vtium effects(Color) +unsaved	Click tab	vtium looks(Looks) +unsaved	
-vtium effects(Color) +unsaved	Ctrl-C	vtium left	exit 0
-vtium effects(Color) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium effects(Color) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
-vtium effects(Color) +unsaved	Enter	vtium effects.effect +unsaved	
-vtium effects(Color) +unsaved	F1	vtium any.about +unsaved	
-vtium effects(Color) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
-vtium effects(Color) +unsaved	Home	vtium effects(=Show:) +unsaved	
-vtium effects(Color) +unsaved	Shift-Tab	vtium fonts(=Show:) +unsaved	
-vtium effects(Color) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium effects(Color) +unsaved	Tab	vtium looks(Looks) +unsaved	
-vtium effects(Color) +unsaved	q	vtium left	exit 0
-vtium effects(Color; undo)	.	vtium any.menu.actions(item 0; undo)	
-vtium effects(Color; undo)	1	vtium fonts(=Show:; undo)	
-vtium effects(Color; undo)	3	vtium looks(Looks; undo)	
-vtium effects(Color; undo)	4	vtium flow(DISPLAYS; undo)	
-vtium effects(Color; undo)	5	vtium settings(Settings; undo)	
-vtium effects(Color; undo)	6	vtium help(Help; undo)	
-vtium effects(Color; undo)	?	vtium any.search(undo)	
-vtium effects(Color; undo)	Alt-A	vtium any.menu.actions(item 1; undo)	
-vtium effects(Color; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
-vtium effects(Color; undo)	Alt-H	vtium help(Help; undo)	
-vtium effects(Color; undo)	Alt-L	vtium looks(Looks; undo)	
-vtium effects(Color; undo)	Alt-N	vtium fonts(=Show:; undo)	
-vtium effects(Color; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
-vtium effects(Color; undo)	Alt-P	vtium any.problems(undo)	
-vtium effects(Color; undo)	Alt-S	vtium settings(Settings; undo)	
-vtium effects(Color; undo)	Click File	vtium any.menu.file(item 0; undo)	
-vtium effects(Color; undo)	Click tab	vtium looks(Looks; undo)	
-vtium effects(Color; undo)	Ctrl-C	vtium left	exit 0
-vtium effects(Color; undo)	Ctrl-F	vtium any.find(undo)	
-vtium effects(Color; undo)	Ctrl-Z	vtium effects(Color) +unsaved	change
-vtium effects(Color; undo)	Enter	vtium effects.effect(undo)	
-vtium effects(Color; undo)	F1	vtium any.about(undo)	
-vtium effects(Color; undo)	F10	vtium any.menu.file(item 0; undo)	
-vtium effects(Color; undo)	Home	vtium effects(=Show:; undo)	
-vtium effects(Color; undo)	Shift-Tab	vtium fonts(=Show:; undo)	
-vtium effects(Color; undo)	Shrink	vtium any.too-small(undo)	
-vtium effects(Color; undo)	Tab	vtium looks(Looks; undo)	
-vtium effects(Color; undo)	q	vtium left	exit 0
-vtium effects(Color; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	3	vtium looks(Looks; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	4	vtium flow(NEW; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	5	vtium settings(Settings; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	6	vtium help(Help; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	?	vtium any.search(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-A	vtium any.menu.actions(item 1; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-L	vtium looks(Looks; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-O	vtium flow(NEW; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium effects(Color; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
-vtium effects(Color; undo) +unsaved	Ctrl-Z	vtium effects(Color) +unsaved	change
-vtium effects(Color; undo) +unsaved	Enter	vtium effects.effect(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Shift-Tab	vtium fonts(=Show:; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium effects(Color; undo) +unsaved	Tab	vtium looks(Looks; undo) +unsaved	
-vtium effects(Color; undo) +unsaved	q	vtium left	exit 0
+vtium effects(Filters)	.	vtium any.menu.actions(item 0)	
+vtium effects(Filters)	1	vtium fonts(=Show:)	
+vtium effects(Filters)	3	vtium looks(Looks)	
+vtium effects(Filters)	4	vtium flow(DISPLAYS)	
+vtium effects(Filters)	5	vtium settings(Settings)	
+vtium effects(Filters)	6	vtium help(Help)	
+vtium effects(Filters)	?	vtium any.search	
+vtium effects(Filters)	Alt-A	vtium any.menu.actions(item 1)	
+vtium effects(Filters)	Alt-F	vtium any.menu.file(item 0)	
+vtium effects(Filters)	Alt-H	vtium help(Help)	
+vtium effects(Filters)	Alt-L	vtium looks(Looks)	
+vtium effects(Filters)	Alt-N	vtium fonts(=Show:)	
+vtium effects(Filters)	Alt-O	vtium flow(DISPLAYS)	
+vtium effects(Filters)	Alt-P	vtium any.problems	
+vtium effects(Filters)	Alt-S	vtium settings(Settings)	
+vtium effects(Filters)	Click File	vtium any.menu.file(item 0)	
+vtium effects(Filters)	Click row	vtium effects(Show:)	
+vtium effects(Filters)	Click tab	vtium looks(Looks)	
+vtium effects(Filters)	Ctrl-C	vtium left	exit 0
+vtium effects(Filters)	Ctrl-F	vtium any.find	
+vtium effects(Filters)	Enter	vtium effects.effect	
+vtium effects(Filters)	F1	vtium any.about	
+vtium effects(Filters)	F10	vtium any.menu.file(item 0)	
+vtium effects(Filters)	Home	vtium effects(=Show:)	
+vtium effects(Filters)	Shift-Tab	vtium fonts(=Show:)	
+vtium effects(Filters)	Shrink	vtium any.too-small	
+vtium effects(Filters)	Tab	vtium looks(Looks)	
+vtium effects(Filters)	q	vtium left	exit 0
+vtium effects(Filters) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
+vtium effects(Filters) +unsaved	1	vtium fonts(=Show:) +unsaved	
+vtium effects(Filters) +unsaved	3	vtium looks(Looks) +unsaved	
+vtium effects(Filters) +unsaved	4	vtium flow(DISPLAYS) +unsaved	
+vtium effects(Filters) +unsaved	5	vtium settings(Settings) +unsaved	
+vtium effects(Filters) +unsaved	6	vtium help(Help) +unsaved	
+vtium effects(Filters) +unsaved	?	vtium any.search +unsaved	
+vtium effects(Filters) +unsaved	Alt-A	vtium any.menu.actions(item 1) +unsaved	
+vtium effects(Filters) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Filters) +unsaved	Alt-H	vtium help(Help) +unsaved	
+vtium effects(Filters) +unsaved	Alt-L	vtium looks(Looks) +unsaved	
+vtium effects(Filters) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
+vtium effects(Filters) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
+vtium effects(Filters) +unsaved	Alt-P	vtium any.problems +unsaved	
+vtium effects(Filters) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
+vtium effects(Filters) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Filters) +unsaved	Click row	vtium effects(Show:) +unsaved	
+vtium effects(Filters) +unsaved	Click tab	vtium looks(Looks) +unsaved	
+vtium effects(Filters) +unsaved	Ctrl-C	vtium left	exit 0
+vtium effects(Filters) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium effects(Filters) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium effects(Filters) +unsaved	Enter	vtium effects.effect +unsaved	
+vtium effects(Filters) +unsaved	F1	vtium any.about +unsaved	
+vtium effects(Filters) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Filters) +unsaved	Home	vtium effects(=Show:) +unsaved	
+vtium effects(Filters) +unsaved	Shift-Tab	vtium fonts(=Show:) +unsaved	
+vtium effects(Filters) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium effects(Filters) +unsaved	Tab	vtium looks(Looks) +unsaved	
+vtium effects(Filters) +unsaved	q	vtium left	exit 0
+vtium effects(Filters; undo)	.	vtium any.menu.actions(item 0; undo)	
+vtium effects(Filters; undo)	1	vtium fonts(=Show:; undo)	
+vtium effects(Filters; undo)	3	vtium looks(Looks; undo)	
+vtium effects(Filters; undo)	4	vtium flow(DISPLAYS; undo)	
+vtium effects(Filters; undo)	5	vtium settings(Settings; undo)	
+vtium effects(Filters; undo)	6	vtium help(Help; undo)	
+vtium effects(Filters; undo)	?	vtium any.search(undo)	
+vtium effects(Filters; undo)	Alt-A	vtium any.menu.actions(item 1; undo)	
+vtium effects(Filters; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
+vtium effects(Filters; undo)	Alt-H	vtium help(Help; undo)	
+vtium effects(Filters; undo)	Alt-L	vtium looks(Looks; undo)	
+vtium effects(Filters; undo)	Alt-N	vtium fonts(=Show:; undo)	
+vtium effects(Filters; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
+vtium effects(Filters; undo)	Alt-P	vtium any.problems(undo)	
+vtium effects(Filters; undo)	Alt-S	vtium settings(Settings; undo)	
+vtium effects(Filters; undo)	Click File	vtium any.menu.file(item 0; undo)	
+vtium effects(Filters; undo)	Click row	vtium effects(Show:; undo)	
+vtium effects(Filters; undo)	Click tab	vtium looks(Looks; undo)	
+vtium effects(Filters; undo)	Ctrl-C	vtium left	exit 0
+vtium effects(Filters; undo)	Ctrl-F	vtium any.find(undo)	
+vtium effects(Filters; undo)	Ctrl-Z	vtium effects(Filters) +unsaved	change
+vtium effects(Filters; undo)	Enter	vtium effects.effect(undo)	
+vtium effects(Filters; undo)	F1	vtium any.about(undo)	
+vtium effects(Filters; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium effects(Filters; undo)	Home	vtium effects(=Show:; undo)	
+vtium effects(Filters; undo)	Shift-Tab	vtium fonts(=Show:; undo)	
+vtium effects(Filters; undo)	Shrink	vtium any.too-small(undo)	
+vtium effects(Filters; undo)	Tab	vtium looks(Looks; undo)	
+vtium effects(Filters; undo)	q	vtium left	exit 0
+vtium effects(Filters; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	3	vtium looks(Looks; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	4	vtium flow(NEW; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	5	vtium settings(Settings; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	6	vtium help(Help; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-A	vtium any.menu.actions(item 1; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-L	vtium looks(Looks; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-O	vtium flow(NEW; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Click row	vtium effects(Show:; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium effects(Filters; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
+vtium effects(Filters; undo) +unsaved	Ctrl-Z	vtium effects(Filters) +unsaved	change
+vtium effects(Filters; undo) +unsaved	Enter	vtium effects.effect(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Shift-Tab	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	Tab	vtium looks(Looks; undo) +unsaved	
+vtium effects(Filters; undo) +unsaved	q	vtium left	exit 0
+vtium effects(Show:)	.	vtium any.menu.actions(item 0)	
+vtium effects(Show:)	1	vtium fonts(=Show:)	
+vtium effects(Show:)	3	vtium looks(Looks)	
+vtium effects(Show:)	4	vtium flow(DISPLAYS)	
+vtium effects(Show:)	5	vtium settings(Settings)	
+vtium effects(Show:)	6	vtium help(Help)	
+vtium effects(Show:)	?	vtium any.search	
+vtium effects(Show:)	Alt-A	vtium any.menu.actions(item 1)	
+vtium effects(Show:)	Alt-F	vtium any.menu.file(item 0)	
+vtium effects(Show:)	Alt-H	vtium help(Help)	
+vtium effects(Show:)	Alt-L	vtium looks(Looks)	
+vtium effects(Show:)	Alt-N	vtium fonts(=Show:)	
+vtium effects(Show:)	Alt-O	vtium flow(DISPLAYS)	
+vtium effects(Show:)	Alt-P	vtium any.problems	
+vtium effects(Show:)	Alt-S	vtium settings(Settings)	
+vtium effects(Show:)	Click File	vtium any.menu.file(item 0)	
+vtium effects(Show:)	Click row	vtium effects.effect	
+vtium effects(Show:)	Click tab	vtium looks(Looks)	
+vtium effects(Show:)	Ctrl-C	vtium left	exit 0
+vtium effects(Show:)	Ctrl-F	vtium any.find	
+vtium effects(Show:)	End	vtium effects(Filters)	
+vtium effects(Show:)	Enter	vtium effects.effect	
+vtium effects(Show:)	F1	vtium any.about	
+vtium effects(Show:)	F10	vtium any.menu.file(item 0)	
+vtium effects(Show:)	Home	vtium effects(=Show:)	
+vtium effects(Show:)	PgUp	vtium effects(vtlooks)	
+vtium effects(Show:)	Shift-Tab	vtium fonts(=Show:)	
+vtium effects(Show:)	Shrink	vtium any.too-small	
+vtium effects(Show:)	Tab	vtium looks(Looks)	
+vtium effects(Show:)	Up	vtium effects(vtlooks)	
+vtium effects(Show:)	q	vtium left	exit 0
+vtium effects(Show:) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
+vtium effects(Show:) +unsaved	1	vtium fonts(=Show:) +unsaved	
+vtium effects(Show:) +unsaved	3	vtium looks(Looks) +unsaved	
+vtium effects(Show:) +unsaved	4	vtium flow(DISPLAYS) +unsaved	
+vtium effects(Show:) +unsaved	5	vtium settings(Settings) +unsaved	
+vtium effects(Show:) +unsaved	6	vtium help(Help) +unsaved	
+vtium effects(Show:) +unsaved	?	vtium any.search +unsaved	
+vtium effects(Show:) +unsaved	Alt-A	vtium any.menu.actions(item 1) +unsaved	
+vtium effects(Show:) +unsaved	Alt-F	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Show:) +unsaved	Alt-H	vtium help(Help) +unsaved	
+vtium effects(Show:) +unsaved	Alt-L	vtium looks(Looks) +unsaved	
+vtium effects(Show:) +unsaved	Alt-N	vtium fonts(=Show:) +unsaved	
+vtium effects(Show:) +unsaved	Alt-O	vtium flow(DISPLAYS) +unsaved	
+vtium effects(Show:) +unsaved	Alt-P	vtium any.problems +unsaved	
+vtium effects(Show:) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
+vtium effects(Show:) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Show:) +unsaved	Click row	vtium effects.effect +unsaved	
+vtium effects(Show:) +unsaved	Click tab	vtium looks(Looks) +unsaved	
+vtium effects(Show:) +unsaved	Ctrl-C	vtium left	exit 0
+vtium effects(Show:) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium effects(Show:) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium effects(Show:) +unsaved	End	vtium effects(Filters) +unsaved	
+vtium effects(Show:) +unsaved	Enter	vtium effects.effect +unsaved	
+vtium effects(Show:) +unsaved	F1	vtium any.about +unsaved	
+vtium effects(Show:) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium effects(Show:) +unsaved	Home	vtium effects(=Show:) +unsaved	
+vtium effects(Show:) +unsaved	PgUp	vtium effects(vtlooks) +unsaved	
+vtium effects(Show:) +unsaved	Shift-Tab	vtium fonts(=Show:) +unsaved	
+vtium effects(Show:) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium effects(Show:) +unsaved	Tab	vtium looks(Looks) +unsaved	
+vtium effects(Show:) +unsaved	Up	vtium effects(vtlooks) +unsaved	
+vtium effects(Show:) +unsaved	q	vtium left	exit 0
+vtium effects(Show:; undo)	.	vtium any.menu.actions(item 0; undo)	
+vtium effects(Show:; undo)	1	vtium fonts(=Show:; undo)	
+vtium effects(Show:; undo)	3	vtium looks(Looks; undo)	
+vtium effects(Show:; undo)	4	vtium flow(DISPLAYS; undo)	
+vtium effects(Show:; undo)	5	vtium settings(Settings; undo)	
+vtium effects(Show:; undo)	6	vtium help(Help; undo)	
+vtium effects(Show:; undo)	?	vtium any.search(undo)	
+vtium effects(Show:; undo)	Alt-A	vtium any.menu.actions(item 1; undo)	
+vtium effects(Show:; undo)	Alt-F	vtium any.menu.file(item 0; undo)	
+vtium effects(Show:; undo)	Alt-H	vtium help(Help; undo)	
+vtium effects(Show:; undo)	Alt-L	vtium looks(Looks; undo)	
+vtium effects(Show:; undo)	Alt-N	vtium fonts(=Show:; undo)	
+vtium effects(Show:; undo)	Alt-O	vtium flow(DISPLAYS; undo)	
+vtium effects(Show:; undo)	Alt-P	vtium any.problems(undo)	
+vtium effects(Show:; undo)	Alt-S	vtium settings(Settings; undo)	
+vtium effects(Show:; undo)	Click File	vtium any.menu.file(item 0; undo)	
+vtium effects(Show:; undo)	Click row	vtium effects.effect(undo)	
+vtium effects(Show:; undo)	Click tab	vtium looks(Looks; undo)	
+vtium effects(Show:; undo)	Ctrl-C	vtium left	exit 0
+vtium effects(Show:; undo)	Ctrl-F	vtium any.find(undo)	
+vtium effects(Show:; undo)	Ctrl-Z	vtium effects(Show:) +unsaved	change
+vtium effects(Show:; undo)	End	vtium effects(Filters; undo)	
+vtium effects(Show:; undo)	Enter	vtium effects.effect(undo)	
+vtium effects(Show:; undo)	F1	vtium any.about(undo)	
+vtium effects(Show:; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium effects(Show:; undo)	Home	vtium effects(=Show:; undo)	
+vtium effects(Show:; undo)	PgUp	vtium effects(vtlooks; undo)	
+vtium effects(Show:; undo)	Shift-Tab	vtium fonts(=Show:; undo)	
+vtium effects(Show:; undo)	Shrink	vtium any.too-small(undo)	
+vtium effects(Show:; undo)	Tab	vtium looks(Looks; undo)	
+vtium effects(Show:; undo)	Up	vtium effects(vtlooks; undo)	
+vtium effects(Show:; undo)	q	vtium left	exit 0
+vtium effects(Show:; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	3	vtium looks(Looks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	4	vtium flow(NEW; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	5	vtium settings(Settings; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	6	vtium help(Help; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-A	vtium any.menu.actions(item 1; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-F	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-H	vtium help(Help; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-L	vtium looks(Looks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-N	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-O	vtium flow(NEW; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Click row	vtium effects.effect(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium effects(Show:; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
+vtium effects(Show:; undo) +unsaved	Ctrl-Z	vtium effects(Show:) +unsaved	change
+vtium effects(Show:; undo) +unsaved	End	vtium effects(Filters; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Enter	vtium effects.effect(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	PgUp	vtium effects(vtlooks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Shift-Tab	vtium fonts(=Show:; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Tab	vtium looks(Looks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	Up	vtium effects(vtlooks; undo) +unsaved	
+vtium effects(Show:; undo) +unsaved	q	vtium left	exit 0
 vtium effects(vtlooks)	.	vtium any.menu.actions(item 0)	
 vtium effects(vtlooks)	1	vtium fonts(=Show:)	
 vtium effects(vtlooks)	3	vtium looks(Looks)	
@@ -3344,11 +3477,13 @@ vtium effects(vtlooks)	Click File	vtium any.menu.file(item 0)
 vtium effects(vtlooks)	Click tab	vtium looks(Looks)	
 vtium effects(vtlooks)	Ctrl-C	vtium left	exit 0
 vtium effects(vtlooks)	Ctrl-F	vtium any.find	
-vtium effects(vtlooks)	End	vtium effects(Color)	
+vtium effects(vtlooks)	Down	vtium effects(Show:)	
+vtium effects(vtlooks)	End	vtium effects(Filters)	
 vtium effects(vtlooks)	Enter	vtium effects.effect	
 vtium effects(vtlooks)	F1	vtium any.about	
 vtium effects(vtlooks)	F10	vtium any.menu.file(item 0)	
 vtium effects(vtlooks)	Home	vtium effects(=Show:)	
+vtium effects(vtlooks)	PgDn	vtium effects(Show:)	
 vtium effects(vtlooks)	PgUp	vtium effects(=Show:)	
 vtium effects(vtlooks)	Shift-Tab	vtium fonts(=Show:)	
 vtium effects(vtlooks)	Shrink	vtium any.too-small	
@@ -3375,11 +3510,13 @@ vtium effects(vtlooks) +unsaved	Click tab	vtium looks(Looks) +unsaved
 vtium effects(vtlooks) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(vtlooks) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium effects(vtlooks) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
-vtium effects(vtlooks) +unsaved	End	vtium effects(Color) +unsaved	
+vtium effects(vtlooks) +unsaved	Down	vtium effects(Show:) +unsaved	
+vtium effects(vtlooks) +unsaved	End	vtium effects(Filters) +unsaved	
 vtium effects(vtlooks) +unsaved	Enter	vtium effects.effect +unsaved	
 vtium effects(vtlooks) +unsaved	F1	vtium any.about +unsaved	
 vtium effects(vtlooks) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
 vtium effects(vtlooks) +unsaved	Home	vtium effects(=Show:) +unsaved	
+vtium effects(vtlooks) +unsaved	PgDn	vtium effects(Show:) +unsaved	
 vtium effects(vtlooks) +unsaved	PgUp	vtium effects(=Show:) +unsaved	
 vtium effects(vtlooks) +unsaved	Shift-Tab	vtium fonts(=Show:) +unsaved	
 vtium effects(vtlooks) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -3406,11 +3543,13 @@ vtium effects(vtlooks; undo)	Click tab	vtium looks(Looks; undo)
 vtium effects(vtlooks; undo)	Ctrl-C	vtium left	exit 0
 vtium effects(vtlooks; undo)	Ctrl-F	vtium any.find(undo)	
 vtium effects(vtlooks; undo)	Ctrl-Z	vtium effects(vtlooks) +unsaved	change
-vtium effects(vtlooks; undo)	End	vtium effects(Color; undo)	
+vtium effects(vtlooks; undo)	Down	vtium effects(Show:; undo)	
+vtium effects(vtlooks; undo)	End	vtium effects(Filters; undo)	
 vtium effects(vtlooks; undo)	Enter	vtium effects.effect(undo)	
 vtium effects(vtlooks; undo)	F1	vtium any.about(undo)	
 vtium effects(vtlooks; undo)	F10	vtium any.menu.file(item 0; undo)	
 vtium effects(vtlooks; undo)	Home	vtium effects(=Show:; undo)	
+vtium effects(vtlooks; undo)	PgDn	vtium effects(Show:; undo)	
 vtium effects(vtlooks; undo)	PgUp	vtium effects(=Show:; undo)	
 vtium effects(vtlooks; undo)	Shift-Tab	vtium fonts(=Show:; undo)	
 vtium effects(vtlooks; undo)	Shrink	vtium any.too-small(undo)	
@@ -3439,11 +3578,13 @@ vtium effects(vtlooks; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(vtlooks; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium effects(vtlooks; undo) +unsaved	Ctrl-Z	vtium effects(vtlooks) +unsaved	change
-vtium effects(vtlooks; undo) +unsaved	End	vtium effects(Color; undo) +unsaved	
+vtium effects(vtlooks; undo) +unsaved	Down	vtium effects(Show:; undo) +unsaved	
+vtium effects(vtlooks; undo) +unsaved	End	vtium effects(Filters; undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	Enter	vtium effects.effect(undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
+vtium effects(vtlooks; undo) +unsaved	PgDn	vtium effects(Show:; undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	PgUp	vtium effects(=Show:; undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	Shift-Tab	vtium fonts(=Show:; undo) +unsaved	
 vtium effects(vtlooks; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
