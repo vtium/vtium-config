@@ -1,13 +1,13 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All ▾                    │
- ┌────────────────────────┐     │
- │ ● All effects          │     │
- │ ○ vtlooks (look files) │     │
- │ ○ Color maps           │     │
- │ ○ Shaders              │     │
- └────────────────────────┘     │
-                                │
+┌──────────────────────────────┐│
+│ ● All effects                ││
+│ ○ vtlooks (look files)       ││
+│ ○ Color maps                 ││
+│ ○ Shaders                    ││
+│ ○ Filters, built and planned ││
+└──────────────────────────────┘│
                                 │
                                 │
                                 │

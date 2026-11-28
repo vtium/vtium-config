@@ -4,8 +4,8 @@
  Show: All ▾ · matching *green  │ green  preset · used by no look                                   
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → tint → screen                      
-  green     preset, hidden      │                                                                   
-  green     admin's, error      │ tint       color 51,255,102 · amount 1 · floor 0                  
+  green      preset, hidden     │                                                                   
+  green      admin's, error     │ tint       color 51,255,102 · amount 1 · floor 0                  
                                 │                                                                   
                                 │ ┌ green, on the sample screen ──────────────────────────────────┐ 
                                 │ │                                                               │ 
@@ -66,8 +66,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Show: All ▾ · matching *green  │ green  preset · used by no look               
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
-  green     preset, hidden      │                                               
-  green     admin's, error      │ tint       color 51,255,102 · amount 1 · flo… 
+  green      preset, hidden     │                                               
+  green      admin's, error     │ tint       color 51,255,102 · amount 1 · flo… 
                                 │                                               
                                 │ ┌ green, on the sample screen ──────────────┐ 
                                 │ │                                           │ 
@@ -118,15 +118,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Show: All ▾ · matching ^admin… │ admin-011  admin's · used by no look                              
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → gamma → tint → screen              
-  admin-011 admin's             │                                                                   
-  admin-012 admin's             │ gamma      gamma 1.2                                              
-  admin-013 admin's             │ tint       color 255,176,0 · amount 1 · floor 0                   
-  admin-014 admin's, planned    │                                                                   
-  admin-015 admin's             │ ┌ admin-011, on the sample screen ──────────────────────────────┐ 
-  admin-016 admin's             │ │                                                               │ 
-  admin-017 admin's             │ │                                                               │ 
-  admin-018 admin's             │ │                                                               │ 
-  admin-019 admin's, planned    │ │                                                               │ 
+  admin-011  admin's            │                                                                   
+  admin-012  admin's            │ gamma      gamma 1.2                                              
+  admin-013  admin's            │ tint       color 255,176,0 · amount 1 · floor 0                   
+  admin-014  admin's, planned   │                                                                   
+  admin-015  admin's            │ ┌ admin-011, on the sample screen ──────────────────────────────┐ 
+  admin-016  admin's            │ │                                                               │ 
+  admin-017  admin's            │ │                                                               │ 
+  admin-018  admin's            │ │                                                               │ 
+  admin-019  admin's, planned   │ │                                                               │ 
                                 │ │                                                               │ 
                                 │ │                                                               │ 
                                 │ │                                                               │ 
@@ -180,15 +180,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
  Show: All ▾ · matching ^admin… │ admin-011  admin's · used by no look          
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → gamma → tint   
-  admin-011 admin's             │  → screen                                     
-  admin-012 admin's             │                                               
-  admin-013 admin's             │ gamma      gamma 1.2                          
-  admin-014 admin's, planned    │ tint       color 255,176,0 · amount 1 · floo… 
-  admin-015 admin's             │                                               
-  admin-016 admin's             │ ┌ admin-011, on the sample screen ──────────┐ 
-  admin-017 admin's             │ │                                           │ 
-  admin-018 admin's             │ │                                           │ 
-  admin-019 admin's, planned    │ │                                           │ 
+  admin-011  admin's            │  → screen                                     
+  admin-012  admin's            │                                               
+  admin-013  admin's            │ gamma      gamma 1.2                          
+  admin-014  admin's, planned   │ tint       color 255,176,0 · amount 1 · floo… 
+  admin-015  admin's            │                                               
+  admin-016  admin's            │ ┌ admin-011, on the sample screen ──────────┐ 
+  admin-017  admin's            │ │                                           │ 
+  admin-018  admin's            │ │                                           │ 
+  admin-019  admin's, planned   │ │                                           │ 
                                 │ │                                           │ 
                                 │ │                                           │ 
                                 │ │                                           │ 
