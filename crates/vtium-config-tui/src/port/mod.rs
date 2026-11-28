@@ -278,6 +278,14 @@ pub fn drive_with(
                         }
                         queue.extend(facts(machine, &mut app));
                     }
+                    // a save that activated or deactivated a resource
+                    // changed the batch, which the fonts' marks and the
+                    // problems are judged against
+                    Effect::Desk(Op::Fonts) => {
+                        if let Some(reads) = machine.font_reads() {
+                            queue.extend(app.event(Event::FontReads(reads)));
+                        }
+                    }
                     Effect::Desk(Op::SystemFont(path)) => {
                         let ready = machine.ready_font(&path);
                         if let Ok(r) = &ready {

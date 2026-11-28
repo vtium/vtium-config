@@ -307,8 +307,11 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
     }
 }
 
-/// What the loop handed back for Save.
-pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
+/// What the loop handed back for Save, on a macro's scratch copy where
+/// `scratch` holds. A save that activated or deactivated a resource asks
+/// the loop to read the batch again, since the fonts' marks and the
+/// problems are judged against it.
+pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool) -> Vec<Effect> {
     match came {
         Came::Read(Ok(installed)) => {
             read(installed, shared, nav);
@@ -319,12 +322,21 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect
             while matches!(nav.sheets().last(), Some(Sheet::Save(_))) {
                 nav.close_sheet();
             }
+            let mut effects = Vec::new();
             shared.message = Some(match done {
                 Ok(saved) => {
                     let n = shared.document().count();
+                    if !shared.document().content().active.is_empty() {
+                        effects.push(Effect::Desk(Op::Fonts));
+                    }
                     shared.documents.saved(saved.installed);
+                    let target = &shared.installs.target;
                     Message {
-                        line: words::saved(n, &shared.installs.target),
+                        line: if scratch {
+                            words::saved_scratch(n, target)
+                        } else {
+                            words::saved(n, target)
+                        },
                         more: Some(saved.said),
                     }
                 }
@@ -333,9 +345,26 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav) -> Vec<Effect
                     more: Some(why),
                 },
             });
+            return effects;
         }
     }
     Vec::new()
+}
+
+/// The check judged the open document: a review on screen lists the
+/// problems it found in place of those of the document before the
+/// change, such as the merge Update made, so the review, the top row and
+/// whether Save is offered agree.
+pub(crate) fn checked(shared: &Shared, nav: &mut Nav) {
+    if let Some(Save {
+        screen: Screen::Review(review),
+        ..
+    }) = top(nav)
+    {
+        *review = review
+            .clone()
+            .with_problems(crate::sheets::problems::gather(shared));
+    }
 }
 
 /// Ctrl+S on a tab: "Nothing to save" with nothing changed, else the loop
@@ -547,8 +576,11 @@ pub mod words {
         /// The save activates or deactivates a resource: the batch file.
         pub batch: bool,
         /// The save writes the system's vtium.conf, which the vtium on
-        /// each VT reads, through sudo.
+        /// each VT reads.
         pub system: bool,
+        /// The save runs sudo, because vtium-config runs as a user other
+        /// than root.
+        pub sudo: bool,
     }
 
     /// The review's last lines: when each part of the change takes
@@ -594,7 +626,9 @@ pub mod words {
                     "What it activates or deactivates takes effect at the next login.".to_owned(),
                 );
             }
-            out.push("sudo asks for your password once.".to_owned());
+            if parts.sudo {
+                out.push("sudo asks for your password once.".to_owned());
+            }
         } else {
             out.push(
                 "The vtium on each VT does not read this folder, so nothing restarts.".to_owned(),
@@ -621,6 +655,21 @@ pub mod words {
             "Saved {}: {}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More",
             shown(target),
             changes(n)
+        )
+    }
+
+    /// The done line after a save of `n` changes on a macro's scratch
+    /// copy: the copy counts as saved, and `target` stays as it was. F1
+    /// names the command Save would have run.
+    ///
+    /// References:
+    /// - ADR-1208 D5: on a scratch copy, Save changes nothing under /etc
+    ///   and marks the scratch document saved.
+    pub fn saved_scratch(n: usize, target: &Path) -> String {
+        format!(
+            "Saved the scratch copy: {}. {} is unchanged. [F1] More",
+            changes(n),
+            shown(target)
         )
     }
 

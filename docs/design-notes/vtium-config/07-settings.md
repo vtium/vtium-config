@@ -269,10 +269,10 @@ Enter on a row opens the key's value as its own section does. The person decides
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 6, `glyph-source  unset  → auto`, row 11, `● auto`.*
 
-A key set back to its loaded value leaves the list, and an empty list says so. The top row still counts one change, because vtium-config keeps the old value in the file as a comment, `#glyph-source=auto`. Changed settings compares values, not lines, so a comment does not count there.
+A key set back to its loaded value leaves the list, and an empty list says so. vtium-config puts the key's lines back as the loaded file had them, so the file holds no line for glyph-source again, and the top row loses its ●.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Changed settings                                      0 settings
                                  │
@@ -316,10 +316,10 @@ A look's `font-size` is not a top-level key, so Changed settings stays empty, an
 
 ## Revert to saved
 
-In the console's preview, 13 pt looks no better than 12 pt, and the person no longer wants either change. File › Revert to saved… drops every change since the last save. It asks first on the message row and counts what it drops: the comment and the size, two lines added and one removed.
+In the console's preview, 13 pt looks no better than 12 pt, and the person no longer wants the change. File › Revert to saved… drops every change since the last save. It asks first on the message row and counts what it drops: the size, one line added and one removed.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Changed settings                                      0 settings
                                  │
@@ -346,13 +346,13 @@ In the console's preview, 13 pt looks no better than 12 pt, and the person no lo
                                  │
                                  │
   The settings whose values differ from the configuration as it was loaded, each with its section,…
- Drop every change since the last save? 2 changes are lost: 2 lines added, 1 removed.
+ Drop every change since the last save? 1 change is lost: 1 line added, 1 removed.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab. The book's machine has no editor, so this screen was drawn with the edited text as the open configuration.*
 
-`y` reverts, and the top row loses its ●. The message row says "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the 2 changes." Revert is one step of the undo history, so Ctrl+Z straight after it brings both changes back.
+`y` reverts, and the top row loses its ●. The message row says "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back the change." Revert is one step of the undo history, so Ctrl+Z straight after it brings the change back.
 
 Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with no change not saved: `padnoir · 4 problems`. My-Look draws at 12 pt, and History lists four versions.

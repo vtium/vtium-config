@@ -178,7 +178,7 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
 │                                                                                                  │

@@ -260,13 +260,14 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
 #[test]
 fn every_line_on_when_a_save_applies_fits_at_80_columns() {
     use vtium_config_tui::save::words::{Parts, takes_effect};
-    for bits in 0u8..32 {
+    for bits in 0u8..64 {
         let parts = Parts {
             conf: bits & 1 != 0,
             font_sets: bits & 2 != 0,
             schemes: bits & 4 != 0,
             batch: bits & 8 != 0,
             system: bits & 16 != 0,
+            sudo: bits & 32 != 0,
         };
         for line in takes_effect(parts) {
             let shown = format!(" {line}");

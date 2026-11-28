@@ -349,8 +349,9 @@ fn a_scratch_save_installs_and_names_the_color_schemes_it_changes() {
 /// What a stand-in machine and a stand-in log did, in order.
 type Did = Rc<RefCell<Vec<String>>>;
 
-/// A machine that runs nothing: it reads no device, and its Save records
-/// the call and says it saved, as a privileged step that went through.
+/// A machine that runs nothing: it reads no device, its check of a draft
+/// finds nothing, and its Save records the call and says it saved, as a
+/// privileged step that went through.
 struct StandIn {
     did: Did,
 }
@@ -371,6 +372,24 @@ impl Loop for StandIn {
 
     fn installed(&mut self) -> Result<Installed, String> {
         Ok(Installed::default())
+    }
+
+    /// The check a scratch copy runs on its own drafts, as the console's
+    /// check of a draft that passes answers.
+    fn check_in(
+        &mut self,
+        document: &vtium_config_core::document::Document,
+        store: &vtium_config_core::store::Store,
+    ) -> Result<(vtium_config_core::drafts::Checked, std::path::PathBuf), String> {
+        self.did
+            .borrow_mut()
+            .push(format!("check {}", document.name()));
+        let shown = store.config.join(format!("{}.conf", document.name()));
+        let passed = vtium_config_core::drafts::Checked {
+            verdict: vtium_config_core::drafts::Verdict::Passed,
+            ..Default::default()
+        };
+        Ok((passed, shown))
     }
 
     fn save(&mut self, name: &str, _plan: &Plan) -> Result<Saved, String> {
@@ -541,8 +560,12 @@ fn the_first_macro_of_adr_1208_plays_to_its_end_on_a_scratch_copy() {
                 out.contains("cullet-11.vtmacro:22: Expect Saved: ok"),
                 "{what}: {out}"
             );
-            // the scratch copy's Save ran nothing on the machine
-            assert!(did.borrow().is_empty(), "{what}: {:?}", did.borrow());
+            // the scratch copy's Save ran nothing on the machine, and the
+            // check read the scratch copy's draft before it
+            let did = did.borrow();
+            let name = format!("check {}", machine.shared().document().name());
+            assert!(!did.is_empty(), "{what}: Save checks");
+            assert!(did.iter().all(|d| *d == name), "{what}: {did:?}");
             let screen = run.player.last_screen().join("\n");
             assert!(screen.contains("scratch copy"), "{what}:\n{screen}");
             assert!(

@@ -199,7 +199,7 @@ File › New… asks for a name and where the new configuration starts: from wha
 
 Enter makes kiosk-test and opens it. From vtium's defaults, it holds vtium-config's short header, `version = 1` and one look named default, with every setting at its default. Its changes count against the installed file, as every configuration's do, so the top row counts 33. Its Flow page has no path yet, and NEW PATH offers a terminal named console.
 
-vtium-config writes a new configuration to its drafts folder with the configuration's first change. Until then, File › Open does not list it. So the person starts the kiosk's wiring at once: Enter on the display, All displays, and `[a]` adds the path to console. The rest of the wiring waits for the kiosk machine itself.
+vtium-config writes the new configuration to its drafts folder as soon as New makes it, so File › Open lists it at once. The person starts the kiosk's wiring: Enter on the display, All displays, and `[a]` adds the path to console. The rest of the wiring waits for the kiosk machine itself.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           kiosk-test ● 34 not saved

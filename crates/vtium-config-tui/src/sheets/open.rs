@@ -38,9 +38,10 @@ pub fn open(shared: &mut Shared, name: &str) -> Result<Option<String>, String> {
     Ok(Some(words::opened(name, &was, kept)))
 }
 
-/// Makes the configuration `name` from `start` and opens it, keeping the
-/// one open. Returns the message line's words.
-pub fn make(shared: &mut Shared, name: &str, start: Start) -> String {
+/// Makes the configuration `name` from `start`, writes its draft and
+/// opens it, keeping the one open. Returns the message line's words, or
+/// why the draft cannot be written.
+pub fn make(shared: &mut Shared, name: &str, start: Start) -> Result<String, String> {
     let installed = shared.document().installed().clone();
     let text = match start {
         Start::Saved => installed.text.clone().unwrap_or_default(),
@@ -55,8 +56,8 @@ pub fn make(shared: &mut Shared, name: &str, start: Start) -> String {
     let kept = shared.document().count();
     shared
         .documents
-        .switch(Document::new(name, content, installed));
-    words::made(name, &was, kept)
+        .make(Document::new(name, content, installed))?;
+    Ok(words::made(name, &was, kept))
 }
 
 /// Each configuration kept, in the order of their names, with its count

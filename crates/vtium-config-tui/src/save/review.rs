@@ -94,6 +94,8 @@ impl Review {
             batch: !active.is_empty() || !active_schemes.is_empty(),
             system: shared.installs.target.parent()
                 == Some(vtium_config_core::places::default_configdir().as_path()),
+            // root writes the files itself, with no sudo
+            sudo: shared.installs.euid != 0,
         };
         Review {
             installed,
@@ -253,8 +255,10 @@ impl Review {
             out.push((format!(" {head}"), Role::Warning));
             out.extend(warn.iter().map(|p| (line(p), Role::Row)));
         }
+        // Alt+P opens the Problems list from a tab, and the review is a
+        // sheet over the tab, so the way there starts with Esc
         out.push((
-            " [Alt+P] lists the problems, and [Enter] there goes to each one.".to_owned(),
+            " [Esc] goes back, and [Alt+P] there lists the problems to fix.".to_owned(),
             Role::Dim,
         ));
     }
