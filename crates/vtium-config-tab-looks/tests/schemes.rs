@@ -144,7 +144,7 @@ fn n_makes_a_scheme_of_your_own_from_legacy_as_one_change_that_undo_takes_back()
         assert!(
             review
                 .active
-                .contains(&(schemes::path("new-scheme"), Batch::Activate))
+                .contains(&(schemes::path(&shared, "new-scheme"), Batch::Activate))
         );
         assert_eq!(shared.document().count(), count + 2, "{machine}");
         assert_eq!(highlighted(&tab, &shared).as_deref(), Some("new-scheme"));
@@ -284,7 +284,7 @@ fn f2_renames_a_scheme_of_your_own_and_every_line_that_names_it_in_one_change() 
         assert!(content.schemes.removed.contains(&old), "{machine}");
         assert!(content.schemes.kept.contains_key("evening"));
         assert_eq!(
-            content.active.get(&schemes::path("evening")),
+            content.active.get(&schemes::path(&shared, "evening")),
             Some(Batch::Activate)
         );
         assert_eq!(highlighted(&tab, &shared).as_deref(), Some("evening"));
@@ -328,7 +328,7 @@ fn a_scheme_only_the_document_adds_is_renamed_without_a_removal() {
         );
         assert_eq!(
             review.active,
-            [(schemes::path("morning"), Batch::Activate)],
+            [(schemes::path(&shared, "morning"), Batch::Activate)],
             "{machine}: the old name's activation goes with it"
         );
     }
@@ -608,5 +608,29 @@ fn a_scheme_s_keys_do_nothing_on_a_pointer_theme_and_leave_its_bar() {
                 "{machine}: {row} on a pointer theme's bar"
             );
         }
+    }
+}
+
+/// New activates the new scheme's file in the administrator's folder as
+/// the scan found it, which under `--configdir` is the configuration
+/// directory's own `palettes` folder, the one Save writes.
+#[test]
+fn n_activates_the_new_scheme_in_the_folder_the_scan_found() {
+    let folder = std::path::PathBuf::from("/srv/vtium-test/etc/palettes");
+    for (machine, build) in machines() {
+        let mut shared = build();
+        shared.found.palettes.folders = vec![
+            folder.clone(),
+            std::path::PathBuf::from(vtium_settings::palette::PACKAGE_PALETTES),
+        ];
+        let (mut tab, _) = on(&shared, Kind::BuiltIn);
+        act(&mut tab, &shared, "n.view.resources");
+        let made = act(&mut tab, &shared, "enter.typing");
+        apply(&mut shared, &made);
+        assert_eq!(
+            shared.document().review().active,
+            [(folder.join("new-scheme.palette"), Batch::Activate)],
+            "{machine}"
+        );
     }
 }

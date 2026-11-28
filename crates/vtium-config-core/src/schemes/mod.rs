@@ -64,6 +64,14 @@ pub fn folder(targets: &Targets) -> PathBuf {
     }
 }
 
+/// The folders vtium-config finds color schemes in for an install to
+/// `targets`, in the order vtium looks a name up: [`folder`], which the
+/// install writes and the installed schemes are read from, then the
+/// package's folder.
+pub fn folders(targets: &Targets) -> Vec<PathBuf> {
+    vec![folder(targets), PathBuf::from(palette::PACKAGE_PALETTES)]
+}
+
 /// The file of the scheme `scheme` in the folder `dir`.
 pub fn file(dir: &Path, scheme: &str) -> PathBuf {
     dir.join(format!("{scheme}{}", palette::SUFFIX))

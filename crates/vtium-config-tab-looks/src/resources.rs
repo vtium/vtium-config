@@ -255,7 +255,7 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
         Scheme::Added(n) => {
             rows.push(Row::fact(
                 words::FILE,
-                vec![(path_text(&schemes::path(n)), Role::Row)],
+                vec![(path_text(&schemes::path(shared, n)), Role::Row)],
             ));
             let state = if schemes::active(shared, s) {
                 (words::ACTIVE.to_owned(), Role::Active)

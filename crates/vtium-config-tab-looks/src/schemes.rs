@@ -49,12 +49,10 @@ pub fn default_scheme() -> &'static str {
 }
 
 /// The file of the person's own scheme `name`, in the administrator's
-/// palette folder, which Save writes and the batch activates.
-pub fn path(name: &str) -> PathBuf {
-    vtium_config_core::schemes::file(
-        std::path::Path::new(vtium_settings::palette::PALETTES),
-        name,
-    )
+/// palette folder as the scan found it, which Save writes and the batch
+/// activates.
+pub fn path(shared: &Shared, name: &str) -> PathBuf {
+    vtium_config_core::schemes::file(shared.found.palettes.own_folder(), name)
 }
 
 /// The file the batch names for the person's own scheme `name`: the file
@@ -64,7 +62,7 @@ pub fn file(shared: &Shared, name: &str) -> PathBuf {
         .found
         .palettes
         .file_named(name)
-        .map_or_else(|| path(name), |f| f.resource.path.clone())
+        .map_or_else(|| path(shared, name), |f| f.resource.path.clone())
 }
 
 /// The schemes of the person's own that only the document adds, in the
@@ -174,7 +172,7 @@ pub fn active(shared: &Shared, s: &Scheme) -> bool {
     match s {
         Scheme::BuiltIn(_) => true,
         Scheme::Added(n) => {
-            shared.document().content().active.get(&path(n)) == Some(Batch::Activate)
+            shared.document().content().active.get(&path(shared, n)) == Some(Batch::Activate)
         }
         Scheme::File(at) => shared
             .found

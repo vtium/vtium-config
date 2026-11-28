@@ -45,6 +45,18 @@ pub struct Palettes {
 }
 
 impl Palettes {
+    /// The administrator's folder, the first of [`Palettes::folders`],
+    /// which holds the person's own schemes and which Save writes a new one
+    /// into: `/etc/vtium/palettes`, or the configuration directory's
+    /// `palettes` under `--configdir`. A list with no folders, as a
+    /// fixture's, names `/etc/vtium/palettes`.
+    pub fn own_folder(&self) -> &Path {
+        self.folders.first().map_or(
+            Path::new(vtium_settings::palette::PALETTES),
+            PathBuf::as_path,
+        )
+    }
+
     /// The scheme file vtium reads for the color scheme `name`: the
     /// administrator's where it hides the package's file of that name.
     pub fn file_named(&self, name: &str) -> Option<&Scheme> {
