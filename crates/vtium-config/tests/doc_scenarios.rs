@@ -68,32 +68,9 @@ enum Start {
 
 /// The configuration of [`Start::Mine`], as vtium-config writes a first
 /// look and the head and rules it adds with it, and the look's font set
-/// then set to terminus.
-const MINE: &str = "\
-# This is vtium's configuration file, /etc/vtium/vtium.conf. It holds only
-# the settings you change, and vtium uses its default for every other setting.
-#
-# /etc/vtium/vtium.conf.example describes every setting and shows its default.
-# vtium --help lists every setting with a one-line description.
-
-version = 1
-
-[look my-look]
-font-name = terminus
-
-[head console]
-look = my-look
-
-[rules]
-display * -> console
-input class:keyboard -> roaming
-input class:mouse -> roaming
-input class:touchpad -> roaming
-input class:touchscreen -> roaming
-input class:trackball -> roaming
-input class:pointingstick -> roaming
-input class:key -> roaming
-";
+/// then set to terminus. The guide quotes it, and the screen goldens draw
+/// a look's card on it.
+const MINE: &str = include_str!("../../../docs/scenarios/my-look.conf");
 
 /// What happens before a scenario's first step, or as it starts.
 #[derive(Clone, Copy, Debug)]
