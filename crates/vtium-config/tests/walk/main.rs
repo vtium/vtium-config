@@ -384,6 +384,60 @@ fn the_searchable_tabs_and_the_tree_s_search_fields_agree() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The `?` search opens on the item the tab highlights: after the arrows
+/// move the highlight in each tab that offers the search, the screen
+/// highlights the same item before `?` and after it, on both machines.
+///
+/// References:
+/// - ADR-1206 D3: the search opens with the highlight on the item the
+///   list highlights.
+#[test]
+fn the_search_opens_on_the_item_the_tab_highlights() {
+    let mut failures = Vec::new();
+    for machine in sim::Machine::BOTH {
+        for keys in [
+            &["Down", "Down"][..],
+            &["Alt-E", "Down", "Down"][..],
+            &["Alt-L", "Down", "Down"][..],
+            &["Alt-S", "Enter", "Down", "Down"][..],
+            &["Alt-H", "Down", "Down"][..],
+        ] {
+            let mut sim = Sim::reach((Term::Vtium, machine, 100, 30), keys);
+            let before = lit_row(&sim.draw());
+            sim.press(explore::press_of("?"));
+            let after = lit_row(&sim.draw());
+            let node = sim.app.node();
+            if node != "any.search" || before.is_none() || before != after {
+                failures.push(format!(
+                    "{} {keys:?} ?: on {node}, the highlighted row {before:?} became {after:?}",
+                    machine.name()
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The first word of the first row of the viewer that holds a letter in
+/// reverse video, which is how a list highlights its item. The word names
+/// the item, and leaves out a count of matches the search adds beside a
+/// Help topic.
+fn lit_row(buf: &ratatui_core::buffer::Buffer) -> Option<String> {
+    use ratatui_core::style::Modifier;
+    let a = buf.area;
+    (a.y.saturating_add(1)..a.bottom().saturating_sub(1)).find_map(|y| {
+        let cells: Vec<_> = (a.x..a.right()).filter_map(|x| buf.cell((x, y))).collect();
+        let lit: String = cells
+            .iter()
+            .filter(|c| c.modifier.contains(Modifier::REVERSED))
+            .map(|c| c.symbol())
+            .collect();
+        lit.chars()
+            .any(char::is_alphanumeric)
+            .then(|| lit.split_whitespace().next().unwrap_or_default().to_owned())
+    })
+}
+
 /// Every item of the File and Actions menus is routed over every tab: it
 /// has a row of the key table, or is greyed out with the reason it cannot
 /// act there, the shell acts on that row or hands it to the tab, and no
