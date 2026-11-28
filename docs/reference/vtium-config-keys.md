@@ -1412,7 +1412,7 @@ The live trial's countdown: a font set or a size tried on the console.
 | Esc | - | Puts back the console's font or size, and does nothing else. |
 | Tab | - | Puts back the console's font or size, and does nothing else. |
 | Shift-Tab | - | Puts back the console's font or size, and does nothing else. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking. |
+| Ctrl-C | quit | Quits vtium-config once the console's font is back, without asking. The draft keeps every change. |
 | Click or wheel | - | Puts back the console's font or size, and does nothing else. |
 
 ## `any.too-small`
@@ -1431,7 +1431,7 @@ The screen below 80×25, which draws no view.
 | Esc | - | Does nothing here. |
 | Tab | - | Does nothing here. |
 | Shift-Tab | - | Does nothing here. |
-| Ctrl-C | save and quit | Saves the changes that are not saved into the draft, puts back the console's font and size, and quits without asking. |
+| Ctrl-C | quit | Quits vtium-config once the console's font and size are back, without asking. The draft keeps every change. |
 
 ## `any.about`
 
