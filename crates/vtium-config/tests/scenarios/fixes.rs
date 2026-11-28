@@ -62,8 +62,9 @@ fn item(shared: &Shared, item: Item) -> String {
     }
 }
 
-/// Plays `fix` on `sim` as the port's loop does once the TUI rests, and
-/// returns how it went, the line it said, and the keys from the start.
+/// Plays `fix` on `sim` as the port's loop does once the TUI rests, with
+/// the screen drawn after each step as the loop draws it after each turn,
+/// and returns how it went and the line it said.
 fn play(sim: &mut Sim, fix: Fix) -> (Outcome, Option<String>) {
     let mut playing = Playing::new(fix, Pace::Off).unwrap_or_else(|why| panic!("{why}"));
     let mut said = None;
@@ -75,6 +76,7 @@ fn play(sim: &mut Sim, fix: Fix) -> (Outcome, Option<String>) {
             }
             Next::Event(event) => {
                 let _ = sim.hand(event);
+                let _ = sim.screen();
             }
             Next::Pause(_) => {}
             Next::Idle | Next::Leave(_) => break,
@@ -161,5 +163,57 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
         let _ = sim.hand(vtium_config_tui::app::Event::Key(Key::ctrl('z')));
         assert_eq!(sim.app.shared().document().count(), before);
         assert_eq!(sim.app.shared().fonts_used().to_activate().len(), 1);
+    }
+}
+
+/// Hands `sim` `key`, then draws the screen, as the loop draws after
+/// each turn: a tab reads what it lists when it is drawn.
+fn press(sim: &mut Sim, key: Key) {
+    let _ = sim.hand(vtium_config_tui::app::Event::Key(key));
+    let _ = sim.screen();
+}
+
+#[test]
+fn f_on_a_look_s_card_plays_the_same_fix_as_the_problems_list_and_the_card_shows_what_is_left() {
+    for (cols, rows) in SIZES {
+        let mut sim = Sim::start_on(Term::Vtium, Machine::Map, not_active(), cols, rows, true);
+        let before = sim.app.shared().document().count();
+        // the card of look big, whose font set proof has a font that is
+        // not active and one that fails the trust rule
+        press(&mut sim, Key::alt('l'));
+        for c in "?^big $big".chars() {
+            press(&mut sim, Key::char(c));
+        }
+        press(&mut sim, Key::plain(Code::Enter));
+        press(&mut sim, Key::ESCAPE);
+        press(&mut sim, Key::plain(Code::Enter));
+        assert_eq!(sim.app.node(), "looks.look", "{cols}×{rows}");
+        assert_eq!(
+            sim.app.fix_here(),
+            Some(Fix::with(Kind::LookFontsNotActive, "big"))
+        );
+        // the bar offers Fix, at 80×25 behind [.] More
+        let bar = vtium_config_tui::view::layout(&sim.app).bar;
+        assert!(
+            bar.buttons.iter().any(|b| b.action == Some("f.layer.look")),
+            "{cols}×{rows}"
+        );
+        let text = sim.screen().join("\n");
+        assert!(text.contains("1 font not active · [A] Activate"), "{text}");
+        // the fix plays the table's macro, which comes back to the card and
+        // activates the font there, and the card shows at once what is left
+        press(&mut sim, Key::char('f'));
+        assert_eq!(
+            sim.app.node(),
+            "looks.look",
+            "{cols}×{rows}\n{}",
+            sim.screen().join("\n")
+        );
+        assert_eq!(sim.app.shared().document().count(), before + 1);
+        let text = sim.screen().join("\n");
+        assert!(!text.contains("not active · [A] Activate"), "{text}");
+        assert_eq!(sim.app.fix_here(), Some(Fix::new(Kind::FontFailsTrust)));
+        press(&mut sim, Key::ctrl('z'));
+        assert_eq!(sim.app.shared().document().count(), before);
     }
 }
