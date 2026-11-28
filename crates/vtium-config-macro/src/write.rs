@@ -3,14 +3,15 @@
 //!
 //! The canonical line drops the spaces around a step's words, writes one
 //! space between them, writes the modifiers in the order Ctrl, Alt,
-//! Shift, writes `Escape` for `Esc` and no count of 1, writes a pause in
+//! Shift, with `R` before a right-hand one and nothing before a left-hand
+//! one, writes `Escape` for `Esc` and no count of 1, writes a pause in
 //! seconds when it is whole seconds, and puts a text in double quotes
 //! unless it holds one, then in single quotes unless it holds one, and
 //! otherwise in backticks.
 
 use std::fmt;
 
-use crate::{Expectation, Key, KeyPress, KeyStep, Macro, QUOTES, Step};
+use crate::{Expectation, Key, KeyPress, KeyStep, Macro, QUOTES, Side, Step};
 
 impl fmt::Display for Key {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -27,14 +28,17 @@ impl fmt::Display for Key {
 
 impl fmt::Display for KeyPress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.mods.ctrl {
-            f.write_str("Ctrl+")?;
-        }
-        if self.mods.alt {
-            f.write_str("Alt+")?;
-        }
-        if self.mods.shift {
-            f.write_str("Shift+")?;
+        let mods = self.mods;
+        for (side, name) in [
+            (mods.ctrl_side(), "Ctrl"),
+            (mods.alt_side(), "Alt"),
+            (mods.shift_side(), "Shift"),
+        ] {
+            match side {
+                None => {}
+                Some(Side::Left) => write!(f, "{name}+")?,
+                Some(Side::Right) => write!(f, "R{name}+")?,
+            }
         }
         write!(f, "{}", self.key)
     }

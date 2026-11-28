@@ -22,6 +22,10 @@ use crate::nav::menus::Which;
 /// The smallest screen the TUI draws on: 80 columns by 25 rows.
 pub const MIN_SIZE: (u16, u16) = (80, 25);
 
+/// The node of the tab the TUI opens on: Flow, the overview of the
+/// displays, the keyboards and what each one shows.
+pub const FIRST_NODE: &str = "flow";
+
 /// The screen's size: its grid, and its character cell in pixels where the
 /// terminal reports one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -120,10 +124,16 @@ pub struct App {
 
 impl App {
     /// The TUI on `tabs`, in the top row's order, over `shared`, on a
-    /// screen of `size`, on the first tab with nothing open.
+    /// screen of `size`, with nothing open: on the Flow tab, the tab whose
+    /// node is [`FIRST_NODE`], where `tabs` holds one, and on the first
+    /// tab otherwise.
     pub fn new(tabs: Vec<BoxTab>, shared: Shared, size: Size, color: bool) -> App {
+        let mut nav = Nav::new(tabs.len());
+        if let Some(first) = tabs.iter().position(|t| t.node() == FIRST_NODE) {
+            nav.go_to(first, tabs.len());
+        }
         App {
-            nav: Nav::new(tabs.len()),
+            nav,
             tabs,
             shared,
             size,
@@ -136,12 +146,17 @@ impl App {
         }
     }
 
-    /// Says on the top row that a macro plays on a scratch copy, or live.
+    /// Says on the top row that a macro plays on a scratch copy, or live,
+    /// and tells the live console whether Try live may act.
     ///
     /// References:
-    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row.
+    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row, and Try live
+    ///   that shows what it would try on a scratch copy.
     pub fn set_macro_mode(&mut self, mode: Option<Mode>) {
         self.macro_mode = mode;
+        // on a scratch copy, Try live says what it would try and sends
+        // nothing to the console (ADR-1208 D5)
+        self.live.scratch = mode == Some(Mode::ScratchCopy);
     }
 
     /// What a macro's run makes of the document, `None` while no macro

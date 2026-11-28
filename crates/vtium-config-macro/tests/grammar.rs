@@ -33,18 +33,15 @@ fn ch(c: char) -> Key {
 
 const CTRL: Mods = Mods {
     ctrl: true,
-    alt: false,
-    shift: false,
+    ..Mods::NONE
 };
 const ALT: Mods = Mods {
-    ctrl: false,
     alt: true,
-    shift: false,
+    ..Mods::NONE
 };
 const SHIFT: Mods = Mods {
-    ctrl: false,
-    alt: false,
     shift: true,
+    ..Mods::NONE
 };
 
 #[test]
@@ -84,6 +81,7 @@ fn keys_take_modifiers_in_any_combination() {
         ctrl: true,
         alt: true,
         shift: true,
+        ..Mods::NONE
     };
     assert_eq!(one("Ctrl+Alt+Shift+F5"), key(all, Key::F5, 1));
     // The macro may name them in any order, and the canonical line writes
@@ -101,7 +99,7 @@ fn keys_take_modifiers_in_any_combination() {
             Mods {
                 ctrl: true,
                 alt: true,
-                shift: false
+                ..Mods::NONE
             },
             Key::Up,
             1

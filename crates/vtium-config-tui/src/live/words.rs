@@ -73,8 +73,7 @@ pub fn countdown(what: &str, left: u8) -> Message {
     Message {
         line: format!("Trying {what} on this console: {left} s left."),
         more: Some(
-            "[k] keeps it for this session; any other key, or the end of the countdown, puts it back."
-                .to_owned(),
+            "[k] keeps it for this session; any other key, or the end, puts it back.".to_owned(),
         ),
     }
 }
@@ -117,6 +116,15 @@ pub fn refused(font: &str) -> Message {
             "The console takes only fonts that root installed, activated and trusts. Its log names the check the font failed. A font activated since you logged in can be tried after the next login."
                 .to_owned(),
         ),
+    }
+}
+
+/// The line when `t` asks for a trial of `what` while a macro plays on a
+/// scratch copy, where Try live acts on nothing.
+pub fn scratch_trial(what: &str) -> Message {
+    Message {
+        line: format!("Try live would try {what}, but a scratch copy changes nothing."),
+        more: None,
     }
 }
 

@@ -77,14 +77,15 @@ pub fn run(
     color: bool,
     machine: &mut dyn live::machine::Machine,
 ) -> std::io::Result<u8> {
-    run_on(tabs, 0, shared, color, machine)
+    run_on(tabs, None, shared, color, machine)
 }
 
-/// [`run`], opening on the tab at `first` in `tabs`, as `vtium config
-/// new-frit` opens on the Looks tab's form.
+/// [`run`], opening on the tab at `first` in `tabs` where it names one,
+/// as `vtium config new-frit` opens on the Looks tab's form, and where
+/// [`app::App::new`] opens otherwise.
 pub fn run_on(
     tabs: Vec<BoxTab>,
-    first: usize,
+    first: Option<usize>,
     shared: Shared,
     color: bool,
     machine: &mut dyn live::machine::Machine,
@@ -93,7 +94,9 @@ pub fn run_on(
         let mut tty = port::tty::Tty::open()?;
         let size = port::Port::size(&mut tty);
         let mut app = app::App::new(tabs, shared, size, color);
-        app.go_to_tab(first);
+        if let Some(first) = first {
+            app.go_to_tab(first);
+        }
         port::drive_on(&mut tty, machine, app)?
     };
     if let Some(line) = left.line {

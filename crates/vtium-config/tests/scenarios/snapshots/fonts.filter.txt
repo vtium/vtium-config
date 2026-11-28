@@ -1,4 +1,4 @@
-== map machine, 100×30: fonts.filter (keys: Enter)
+== map machine, 100×30: fonts.filter (keys: 1 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found                       
@@ -60,7 +60,7 @@ b...............................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
-== map machine, 80×25: fonts.filter (keys: Enter)
+== map machine, 80×25: fonts.filter (keys: 1 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found               
@@ -112,7 +112,7 @@ b...............................................................................
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
-== large machine, 100×30: fonts.filter (keys: Enter)
+== large machine, 100×30: fonts.filter (keys: 1 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3002 fonts · 902 active │ 3000 fonts found                    
@@ -174,7 +174,7 @@ b.rrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
-== large machine, 80×25: fonts.filter (keys: Enter)
+== large machine, 80×25: fonts.filter (keys: 1 Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3002 fonts · 902 active │ 3000 fonts found            

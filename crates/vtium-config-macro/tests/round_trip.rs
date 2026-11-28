@@ -58,10 +58,15 @@ fn step(rng: &mut Rng) -> Step {
     loop {
         let s = match rng.below(11) {
             0 => {
+                // A right-hand flag may be set with its modifier released,
+                // which names no key and writes nothing.
                 let mods = Mods {
                     ctrl: rng.below(2) == 0,
                     alt: rng.below(2) == 0,
                     shift: rng.below(3) == 0,
+                    right_ctrl: rng.below(3) == 0,
+                    right_alt: rng.below(3) == 0,
+                    right_shift: rng.below(3) == 0,
                 };
                 let count = Count::new(1 + rng.below(COUNT_MAX as usize) as u8).unwrap();
                 KeyStep::new(
@@ -146,6 +151,9 @@ const PIECES: &[&str] = &[
     "Ctrl+",
     "Alt+",
     "Shift+",
+    "RCtrl+",
+    "LAlt+",
+    "RShift+",
     "S",
     "#",
     " ",

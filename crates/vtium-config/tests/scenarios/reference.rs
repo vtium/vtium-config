@@ -168,7 +168,9 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     if means("Quits vtium-config at once") {
         return Some(Expect::Quits { at_once: true });
     }
-    if matches!(key, "q" | "Ctrl-C") && means("Saves the changes") {
+    if matches!(key, "q" | "Ctrl-C")
+        && (means("Saves the changes") || means("Quits vtium-config once"))
+    {
         return Some(Expect::Quits { at_once: false });
     }
     if means("Does nothing") {

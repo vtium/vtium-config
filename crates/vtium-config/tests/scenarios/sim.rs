@@ -79,7 +79,7 @@ impl Machine {
     /// The shared state at start, with what `vtium check-config` finds in
     /// the open configuration, as the loop records it after its first
     /// check.
-    fn shared(self) -> Shared {
+    pub fn shared(self) -> Shared {
         let mut shared = match self {
             Machine::Map => fixture::padnoir::shared(),
             Machine::Large => fixture::large::shared(),
@@ -175,6 +175,9 @@ pub struct Sim {
     pub mouse: bool,
     /// The TUI exited, with this status.
     pub exited: Option<u8>,
+    /// Save answers as on a macro's scratch copy, where it installs the
+    /// document as it stands, in place of the stand-in privileged step.
+    pub scratch_copy: bool,
 }
 
 /// The most effects one key may cause before the walk calls it a loop.
@@ -190,7 +193,19 @@ impl Sim {
     /// [`Sim::start`], drawn in color where `color` holds and without it,
     /// as under `NO_COLOR`, where it does not.
     pub fn start_in(term: Term, machine: Machine, cols: u16, rows: u16, color: bool) -> Sim {
-        let shared = machine.shared();
+        Sim::start_on(term, machine, machine.shared(), cols, rows, color)
+    }
+
+    /// [`Sim::start_in`] with `shared` in place of `machine`'s own, as a
+    /// macro's test starts from the fixture with its change saved.
+    pub fn start_on(
+        term: Term,
+        machine: Machine,
+        shared: Shared,
+        cols: u16,
+        rows: u16,
+        color: bool,
+    ) -> Sim {
         let installed = shared.document().installed().clone();
         let size = Size::grid(cols, rows);
         let app = App::new(tabs(color), shared, size, color);
@@ -206,6 +221,7 @@ impl Sim {
             console_font: START_FONT.to_owned(),
             mouse: true,
             exited: None,
+            scratch_copy: false,
         };
         // the loop hands the App the screen's size before anything else,
         // and the stand-in terminal answers the questions at start
@@ -297,6 +313,14 @@ impl Sim {
         }
     }
 
+    /// Hands the TUI `event`, as a macro's player hands it a step, and
+    /// answers everything it causes.
+    pub fn hand(&mut self, event: Event) -> Did {
+        let mut did = Did::default();
+        self.event(event, &mut did);
+        did
+    }
+
     fn event(&mut self, event: Event, did: &mut Did) {
         let out = self.app.event(event);
         self.answer(out, did);
@@ -348,7 +372,15 @@ impl Sim {
                 Effect::Install(plan) => {
                     did.effects.push("install".into());
                     self.bench.saves = self.bench.saves.saturating_add(1);
-                    let installed = installed_after(&self.bench.installed, &plan);
+                    let installed = if self.scratch_copy {
+                        let content = self.app.shared().document().content();
+                        vtium_config_tui::player::scratch::would_install(
+                            &self.bench.installed,
+                            content,
+                        )
+                    } else {
+                        installed_after(&self.bench.installed, &plan)
+                    };
                     self.bench.installed = installed.clone();
                     Event::Save(Came::Saved(Ok(Saved {
                         installed,

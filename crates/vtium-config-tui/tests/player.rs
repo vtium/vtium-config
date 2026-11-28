@@ -348,7 +348,22 @@ impl Loop for StandIn {
         self.did.borrow_mut().push(format!("save {name}"));
         Err("the stand-in saves nothing".to_owned())
     }
+
+    /// Hands `before` the command the real step would run, with a bundle's
+    /// folder of its own, then saves as the stand-in does.
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+    ) -> Result<Saved, String> {
+        before(&format!("sudo vtium-config apply {BUNDLE}"))?;
+        self.save(name, plan)
+    }
 }
+
+/// The install bundle's folder the stand-in machine names.
+const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
 
 /// A log that records each line, or refuses every line.
 struct Logged {
@@ -587,10 +602,29 @@ fn a_click_on_a_greyed_item_presses_its_letter_and_the_menu_shows_why() {
 
 #[test]
 fn a_key_the_tui_cannot_get_from_a_terminal_is_refused_before_the_first_step() {
-    // Alt+[ opens a control sequence: the format's parser refuses it
-    let err = parse("Alt+N\nAlt+[\n").expect_err("Alt+[ refused");
-    assert_eq!(err.line(), 2);
-    assert!(err.message().contains("ESC ["), "{}", err.message());
+    // Alt+[ parses, and the TUI's decoder reads its ESC [ as the start of
+    // a control sequence, which is no key
+    let m = parse("Alt+N\nAlt+[\n").expect("it parses");
+    let refused = Player::new(&m, Options::new("nav.vtmacro", Pace::Off)).err();
+    let refused = refused.expect("the player refuses it");
+    assert_eq!(refused.status, 2);
+    assert_eq!(
+        refused.why,
+        "nav.vtmacro:2: Alt+[ cannot be pressed: a terminal sends it as ESC [, which the TUI reads as no key."
+    );
+    // The decoder reads ESC and ], P, _ or O at the end of a read as an
+    // Alt chord, so these play, from either side
+    for chord in [
+        "Alt+]",
+        "Alt+Shift+P",
+        "Alt+Shift+_",
+        "Alt+Shift+O",
+        "RAlt+]",
+    ] {
+        let m = parse(&format!("{chord}\n")).expect("it parses");
+        let played = Player::new(&m, Options::new("ok.vtmacro", Pace::Off));
+        assert!(played.is_ok(), "{chord}");
+    }
     // Alt+Escape parses, and the TUI's decoder reads its bytes as two keys
     let m = parse("Alt+N\nAlt+Escape\n").expect("it parses");
     let refused = Player::new(&m, Options::new("nav.vtmacro", Pace::Off)).err();
@@ -630,6 +664,32 @@ fn a_live_run_needs_set_live_and_the_flag_both() {
                 .to_owned()
         ))
     );
+}
+
+/// A run on a scratch copy tells the live console so, and Try live then
+/// says what it would try and sends nothing; a live run does not.
+#[test]
+fn a_scratch_run_tells_try_live_that_it_plays_on_a_scratch_copy() {
+    let m = parse("Alt+N\n").expect("it parses");
+    let mut player = Player::new(&m, Options::new("s.vtmacro", Pace::Off)).expect("a player");
+    let mut app = App::new(tabs(), saved(Machine::Map), Size::grid(100, 30), false);
+    assert!(!app.live().scratch, "no macro plays yet");
+    player.start(&mut app).expect("a scratch run starts");
+    assert!(
+        app.live().scratch,
+        "a scratch run sets the live console's scratch"
+    );
+    let live = parse("Set Live\nAlt+N\n").expect("it parses");
+    let mut flagged = Options::new("l.vtmacro", Pace::Off);
+    flagged.live = true;
+    flagged.log = Some(Box::new(Logged {
+        did: Rc::default(),
+        refuse: false,
+    }));
+    let mut player = Player::new(&live, flagged).expect("a live player");
+    let mut app = App::new(tabs(), saved(Machine::Map), Size::grid(100, 30), false);
+    player.start(&mut app).expect("a live run starts");
+    assert!(!app.live().scratch, "a live run's Try live acts");
 }
 
 #[test]
@@ -686,8 +746,9 @@ fn a_live_run_logs_each_real_command_before_it_runs_it() {
         );
         passed(&run, machine.name());
         let name = machine.shared().document().name().to_owned();
+        // the line names the bundle's folder the step made
         let line = format!(
-            "live macro cullet-11-live.vtmacro line 13 runs: sudo vtium-config apply, saving {name} to /etc/vtium/vtium.conf"
+            "live macro cullet-11-live.vtmacro line 13 runs: sudo vtium-config apply {BUNDLE}"
         );
         assert_eq!(
             *did.borrow(),

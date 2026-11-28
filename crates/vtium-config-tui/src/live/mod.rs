@@ -81,6 +81,9 @@ pub struct State {
     pub text_area: Option<TextArea>,
     /// The grid at each question of the text area still due, oldest first.
     text_area_asked: VecDeque<(usize, usize)>,
+    /// A macro plays on a scratch copy, which changes nothing outside it:
+    /// Try live says what it would try, and sends nothing to the console.
+    pub scratch: bool,
 }
 
 /// The answers to the questions at start, until DA1's reply settles what
