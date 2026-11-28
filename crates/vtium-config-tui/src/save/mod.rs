@@ -534,9 +534,74 @@ pub mod words {
     /// The message after Revert on the screen for a file changed on disk.
     pub const REVERTED: &str = "Reverted to the file on disk. [Ctrl+Z] brings your changes back.";
 
-    /// The last line of the review: where the change takes effect.
-    pub const TAKES_EFFECT: &str =
-        "Each terminal uses the change at its next login. sudo asks for your password once.";
+    /// What a save changes, for the review's lines on when it takes
+    /// effect.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct Parts {
+        /// vtium.conf's text differs from the installed file's.
+        pub conf: bool,
+        /// The save writes or removes a font set.
+        pub font_sets: bool,
+        /// The save writes or removes a color scheme.
+        pub schemes: bool,
+        /// The save activates or deactivates a resource: the batch file.
+        pub batch: bool,
+        /// The save writes the system's vtium.conf, which the vtium on
+        /// each VT reads, through sudo.
+        pub system: bool,
+    }
+
+    /// The review's last lines: when each part of the change takes
+    /// effect, a line each, the longest 75 characters, so each fits the
+    /// sheet at 80 columns.
+    ///
+    /// References:
+    /// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and
+    ///   after an install of the system's file vtium-config offers to
+    ///   start vtium on the VTs the file names and restart it where it
+    ///   runs. vtium-config-core's `vts` decides the offer, and
+    ///   `drafts::Ready::restarts` makes it for vtium.conf, a font set or
+    ///   a color scheme, which vtium also reads when it starts.
+    /// - ADR-1205 D4, its note of 2026-11-19: an activation or a
+    ///   deactivation takes effect at the next login, with no restart.
+    pub fn takes_effect(parts: Parts) -> Vec<String> {
+        let mut out = Vec::new();
+        let read: Vec<&str> = [
+            (parts.conf, "vtium.conf"),
+            (parts.font_sets, "font sets"),
+            (parts.schemes, "color schemes"),
+        ]
+        .into_iter()
+        .filter_map(|(changed, what)| changed.then_some(what))
+        .collect();
+        let read = match read.as_slice() {
+            [] => None,
+            [one] => Some((*one).to_owned()),
+            [a, b] => Some(format!("{a} and {b}")),
+            [first @ .., last] => Some(format!("{}, and {last}", first.join(", "))),
+        };
+        if let Some(read) = &read {
+            out.push(format!("vtium reads {read} when it starts."));
+        }
+        if parts.system {
+            if read.is_some() {
+                out.push(
+                    "After saving, vtium-config offers to restart vtium where it runs.".to_owned(),
+                );
+            }
+            if parts.batch {
+                out.push(
+                    "What it activates or deactivates takes effect at the next login.".to_owned(),
+                );
+            }
+            out.push("sudo asks for your password once.".to_owned());
+        } else {
+            out.push(
+                "The vtium on each VT does not read this folder, so nothing restarts.".to_owned(),
+            );
+        }
+        out
+    }
 
     /// `n` changes, as the review's title row counts them.
     pub fn changes(n: usize) -> String {
