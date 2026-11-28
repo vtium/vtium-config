@@ -1,17 +1,17 @@
 == map machine, 100×30: any.menu.file (keys: Alt-F)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │oard no rule names types into the active terminal               
+│ New…                             │oard no rule names types into the active terminal               
 │ Open                           › │ALS                                  INPUTS                     
 ├──────────────────────────────────┤─────────────────────────┐                                      
 │ Undo · nothing to undo  Ctrl+Z   │                         │◄┄┄┄┄┄┄┄┄┄┄roaming inputs             
 │ Redo · nothing to redo  Ctrl+Y   │ big · every VT          │                                      
 ├──────────────────────────────────┤─────────────────────────┘                                      
 │ Save…                   Ctrl+S   │                                                                
-│ Show changes                 v   │─────────────────────────┐           ┌────────────────────────┐ 
+│ Show changes                     │─────────────────────────┐           ┌────────────────────────┐ 
 │ Edit as text…                    │l                        │◄─┬────────│ pci-0:3.3              │ 
 ├──────────────────────────────────┤ult look · every VT      │  ┆        │ not connected          │ 
-│ Revert to saved…             r   │─────────────────────────┘  ┆        └────────────────────────┘ 
+│ Revert to saved…                 │─────────────────────────┘  ┆        └────────────────────────┘ 
 │ History                        › │                            └┄┄┄┄┄┄┄┄roaming inputs             
 ├──────────────────────────────────┤                                                                
 │ Quit                         q   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
@@ -63,17 +63,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == map machine, 80×25: any.menu.file (keys: Alt-F)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                         n   │oard no rule names types into the active t… 
+│ New…                             │oard no rule names types into the active t… 
 │ Open                           › │                             INPUTS         
 ├──────────────────────────────────┤───────────────────┐                        
 │ Undo · nothing to undo  Ctrl+Z   │                   │◄┄┄┄┄┄┄┄┄roaming inputs 
 │ Redo · nothing to redo  Ctrl+Y   │ every VT          │                        
 ├──────────────────────────────────┤───────────────────┘                        
 │ Save…                   Ctrl+S   │                                            
-│ Show changes                 v   │───────────────────┐         ┌────────────┐ 
+│ Show changes                     │───────────────────┐         ┌────────────┐ 
 │ Edit as text…                    │                   │◄─┬──────│ pci-0:3.3  │ 
 ├──────────────────────────────────┤ok · every VT      │  ┆      │ not conne… │ 
-│ Revert to saved…             r   │───────────────────┘  ┆      └────────────┘ 
+│ Revert to saved…                 │───────────────────┘  ┆      └────────────┘ 
 │ History                        › │                      └┄┄┄┄┄┄roaming inputs 
 ├──────────────────────────────────┤                                            
 │ Quit                         q   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
@@ -115,17 +115,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == large machine, 100×30: any.menu.file (keys: Alt-F)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │oard no rule names types into the active terminal               
+│ New…                             │oard no rule names types into the active terminal               
 │ Open                           › │ALS                                  INPUTS                     
 ├──────────────────────────────────┤─────────────────────────┐           ┌────────────────────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   │                         │◄─┬────────│ Keyboard 00            │ 
 │ Redo · nothing to redo  Ctrl+Y   │ card0 · every VT        │  │        │ USB 1.1                │ 
 ├──────────────────────────────────┤─────────────────────────┘  │        └────────────────────────┘ 
 │ Save…                   Ctrl+S   │                            │        ┌────────────────────────┐ 
-│ Show changes                 v   │                            ├────────│ Keyboard 10            │ 
+│ Show changes                     │                            ├────────│ Keyboard 10            │ 
 │ Edit as text…                    │                            │        │ USB 2.3                │ 
 ├──────────────────────────────────┤                            │        └────────────────────────┘ 
-│ Revert to saved…             r   │                            │        ┌────────────────────────┐ 
+│ Revert to saved…                 │                            │        ┌────────────────────────┐ 
 │ History                        › │                            ├────────│ Keyboard 20            │ 
 ├──────────────────────────────────┤                            │        │ USB 3.5                │ 
 │ Quit                         q   │                            │        └────────────────────────┘ 
@@ -177,17 +177,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == large machine, 80×25: any.menu.file (keys: Alt-F)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                         n   │oard no rule names types into the active t… 
+│ New…                             │oard no rule names types into the active t… 
 │ Open                           › │                             INPUTS         
 ├──────────────────────────────────┤───────────────────┐         ┌────────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   │                   │◄─┬──────│ Keyboard … │ 
 │ Redo · nothing to redo  Ctrl+Y   │ · every VT        │  │      │ USB 1.1    │ 
 ├──────────────────────────────────┤───────────────────┘  │      └────────────┘ 
 │ Save…                   Ctrl+S   │                      │      ┌────────────┐ 
-│ Show changes                 v   │                      ├──────│ Keyboard … │ 
+│ Show changes                     │                      ├──────│ Keyboard … │ 
 │ Edit as text…                    │                      │      │ USB 2.3    │ 
 ├──────────────────────────────────┤                      │      └────────────┘ 
-│ Revert to saved…             r   │                      │      ┌────────────┐ 
+│ Revert to saved…                 │                      │      ┌────────────┐ 
 │ History                        › │                      ├──────│ Keyboard … │ 
 ├──────────────────────────────────┤                      │      │ USB 3.5    │ 
 │ Quit                         q   │                      │      └────────────┘ 

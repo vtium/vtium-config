@@ -1,17 +1,17 @@
 == map machine, 100×30: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │┌──────────────────────────────┐e active terminal               
+│ New…                             │┌──────────────────────────────┐e active terminal               
 │ Open                           › ││   spare                      │     INPUTS                     
 ├──────────────────────────────────┤│ ✓ workstation                │                                
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤┄┄┄┄┄roaming inputs             
 │ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │                                
 ├──────────────────────────────────┤└──────────────────────────────┘                                
 │ Save…                   Ctrl+S   │                                                                
-│ Show changes                 v   │─────────────────────────┐           ┌────────────────────────┐ 
+│ Show changes                     │─────────────────────────┐           ┌────────────────────────┐ 
 │ Edit as text…                    │l                        │◄─┬────────│ pci-0:3.3              │ 
 ├──────────────────────────────────┤ult look · every VT      │  ┆        │ not connected          │ 
-│ Revert to saved…             r   │─────────────────────────┘  ┆        └────────────────────────┘ 
+│ Revert to saved…                 │─────────────────────────┘  ┆        └────────────────────────┘ 
 │ History                        › │                            └┄┄┄┄┄┄┄┄roaming inputs             
 ├──────────────────────────────────┤                                                                
 │ Quit                         q   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
@@ -63,17 +63,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == map machine, 80×25: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                         n   │┌──────────────────────────────┐e active t… 
+│ New…                             │┌──────────────────────────────┐e active t… 
 │ Open                           › ││   spare                      │UTS         
 ├──────────────────────────────────┤│ ✓ workstation                │            
 │ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤ming inputs 
 │ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │            
 ├──────────────────────────────────┤└──────────────────────────────┘            
 │ Save…                   Ctrl+S   │                                            
-│ Show changes                 v   │───────────────────┐         ┌────────────┐ 
+│ Show changes                     │───────────────────┐         ┌────────────┐ 
 │ Edit as text…                    │                   │◄─┬──────│ pci-0:3.3  │ 
 ├──────────────────────────────────┤ok · every VT      │  ┆      │ not conne… │ 
-│ Revert to saved…             r   │───────────────────┘  ┆      └────────────┘ 
+│ Revert to saved…                 │───────────────────┘  ┆      └────────────┘ 
 │ History                        › │                      └┄┄┄┄┄┄roaming inputs 
 ├──────────────────────────────────┤                                            
 │ Quit                         q   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
@@ -115,17 +115,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == large machine, 100×30: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │┌──────────────────────────────┐e active terminal               
+│ New…                             │┌──────────────────────────────┐e active terminal               
 │ Open                           › ││ ✓ lab                        │     INPUTS                     
 ├──────────────────────────────────┤│   lab-01                     │     ┌────────────────────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │─────│ Keyboard 00            │ 
 │ Redo · nothing to redo  Ctrl+Y   ││   lab-03                     │     │ USB 1.1                │ 
 ├──────────────────────────────────┤│   lab-04                     │     └────────────────────────┘ 
 │ Save…                   Ctrl+S   ││   lab-05                     │     ┌────────────────────────┐ 
-│ Show changes                 v   ││   lab-06                     │─────│ Keyboard 10            │ 
+│ Show changes                     ││   lab-06                     │─────│ Keyboard 10            │ 
 │ Edit as text…                    ││   lab-07                     │     │ USB 2.3                │ 
 ├──────────────────────────────────┤│   lab-08                     │     └────────────────────────┘ 
-│ Revert to saved…             r   ││   lab-09                     │     ┌────────────────────────┐ 
+│ Revert to saved…                 ││   lab-09                     │     ┌────────────────────────┐ 
 │ History                        › ││   lab-10                     │─────│ Keyboard 20            │ 
 ├──────────────────────────────────┤│   lab-11                     │     │ USB 3.5                │ 
 │ Quit                         q   │├──────────────────────────────┤     └────────────────────────┘ 
@@ -177,17 +177,17 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == large machine, 80×25: any.menu.file.open (keys: Alt-F o)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                         n   │┌──────────────────────────────┐e active t… 
+│ New…                             │┌──────────────────────────────┐e active t… 
 │ Open                           › ││ ✓ lab                        │UTS         
 ├──────────────────────────────────┤│   lab-01                     │──────────┐ 
 │ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │eyboard … │ 
 │ Redo · nothing to redo  Ctrl+Y   ││   lab-03                     │SB 1.1    │ 
 ├──────────────────────────────────┤│   lab-04                     │──────────┘ 
 │ Save…                   Ctrl+S   ││   lab-05                     │──────────┐ 
-│ Show changes                 v   ││   lab-06                     │eyboard … │ 
+│ Show changes                     ││   lab-06                     │eyboard … │ 
 │ Edit as text…                    ││   lab-07                     │SB 2.3    │ 
 ├──────────────────────────────────┤│   lab-08                     │──────────┘ 
-│ Revert to saved…             r   ││   lab-09                     │──────────┐ 
+│ Revert to saved…                 ││   lab-09                     │──────────┐ 
 │ History                        › ││   lab-10                     │eyboard … │ 
 ├──────────────────────────────────┤│   lab-11                     │SB 3.5    │ 
 │ Quit                         q   │├──────────────────────────────┤──────────┘ 
