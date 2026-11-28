@@ -1,6 +1,6 @@
 # The walk of vtium-config's rebuilt TUI
 
-These tests drive the rebuilt TUI by script and check how it responds after every key. The TUI here is vtium-config-tui's App with the six tab crates' tabs, as the binary builds them. The tests drive `App::event` directly, with no terminal and no pty. The old TUI's walk in `tests/scenarios/` stays beside this one until the binary switches, and then this folder takes its place.
+These tests drive the rebuilt TUI by script and check how it responds after every key. The TUI here is vtium-config-tui's App with the six tab crates' tabs, as the binary builds them. The tests drive `App::event` directly, with no terminal and no pty.
 
 `sim.rs` holds the stand-ins. A stand-in terminal answers the questions at start, each font switch and each query, as a vtium console, a vtium console with `allow-font-ops` off, or another terminal. A stand-in machine answers Save, the editor, Read devices again and the install of a system font. Each runs on one of vtium-config-core's two fixtures: the screen map's machine, or the large machine. The App cannot be cloned, because it holds its tabs as trait objects. So the walk reaches a state again by starting a new TUI and pressing the keys that reach it.
 
