@@ -197,6 +197,21 @@ impl App {
         effects
     }
 
+    /// The loop has drawn a frame. A tab places its preview in the viewer
+    /// it was last drawn in, so a tab that a key opened previews nowhere
+    /// until this frame lays it out: its preview is asked for now, without
+    /// waiting for another key. `None` where the preview and the line
+    /// beside it stay as they were, so the frame on the screen is current;
+    /// otherwise the effects, after which the loop draws again.
+    pub fn drawn(&mut self) -> Option<Vec<Effect>> {
+        if self.leaving.is_some() {
+            return None;
+        }
+        let line = self.shared.pictures.line.clone();
+        let effects = self.preview();
+        (!effects.is_empty() || self.shared.pictures.line != line).then_some(effects)
+    }
+
     fn handle(&mut self, event: Event) -> Vec<Effect> {
         if let Some(status) = self.leaving {
             return match event {

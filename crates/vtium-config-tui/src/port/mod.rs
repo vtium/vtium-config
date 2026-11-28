@@ -376,6 +376,12 @@ pub fn drive_with(
             }
         }
         port.write(&painter.frame(&app)?)?;
+        // a tab the last key opened is laid out by this frame, and only
+        // now knows where its preview goes
+        if let Some(effects) = app.drawn() {
+            queue.extend(effects);
+            continue;
+        }
         // the check runs once the person pauses, and never on each key
         if app.check_due() && !port.pending(CHECK_QUIET)? {
             let document = app.shared().document().clone();
