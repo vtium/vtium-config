@@ -691,6 +691,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 | Enter | choose | On the look's name, lets you type a new name. |
 | Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. |
+| f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems list: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | t | try live | Tries this look on this console for 10 seconds. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
@@ -776,6 +777,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
+| f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems list: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1240,6 +1242,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | Key | Shown as | What it does |
 |---|---|---|
 | Enter | change | Lets you type the highlighted key's value, or shows its allowed values as a list. |
+| f | Fix | Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems list: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take. |
 | ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
 | Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them. |
