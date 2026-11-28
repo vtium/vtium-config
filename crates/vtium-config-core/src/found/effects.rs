@@ -8,9 +8,15 @@
 //! its settings and whether this build of vtium draws it. The color
 //! filters are built. Every spatial filter is planned, since vtium draws
 //! no spatial filter yet: [`Built::Planned`] names the slice of the frame
-//! filters' plan that brings it. A vtlook that names a spatial filter
+//! filters' plan that brings it. A vtlook that names one of the planned
+//! filters vtium declares reads, and vtium draws it without the planned
+//! filter. A vtlook that names a spatial filter vtium does not declare
 //! does not read, and vtium draws the built-in vtlook in its place, so its
 //! error stays beside the list.
+//!
+//! [`known`] lists every filter vtium declares, built or planned, for the
+//! Effects tab's group of filters, so a planned filter shows there before
+//! any vtlook names it.
 //!
 //! References:
 //! - ADR-1205 D3: where the Effects tab finds color maps and shaders, and that one in the person's own folder is listed as not usable.
@@ -18,10 +24,11 @@
 //! - ADR-1304 D8: the first filters, color and spatial.
 //! - ADR-1304 D13: the slices that build the spatial layer (4), curvature (5) and Ghostty's dialect (11).
 //! - ADR-1304 D15, its note of 2026-11-24: a shader is `NAME.vtshader`, or a Ghostty shader's `NAME.glsl`, in the package's or the administrator's shader folder.
+//! - ADR-1304 D3, its note of 2026-11-28: a planned filter reads in a vtlook and does nothing until its slice builds it.
 
 use std::path::{Path, PathBuf};
 
-use vtium_render::filter::Layer;
+use vtium_render::filter::{Declaration, Layer};
 use vtium_settings::vtlook::{self, DEFAULT, SUFFIX};
 
 use crate::batch::{Places as UsePlaces, Use};
@@ -71,6 +78,27 @@ pub const PLANNED: [(&str, u8); 5] = [
 /// filter [`PLANNED`] does not name.
 pub const SPATIAL_SLICE: u8 = 4;
 
+/// A filter vtium declares: its declaration, and whether vtium draws it or
+/// plans it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Known {
+    pub declaration: &'static Declaration,
+    pub built: Built,
+}
+
+/// Every filter vtium declares: the color filters it builds, then the
+/// spatial filters it plans, each in its list's order.
+pub fn known() -> Vec<Known> {
+    vtium_render::filter::COLOR
+        .iter()
+        .chain(vtium_render::filter::PLANNED)
+        .map(|d| Known {
+            declaration: d,
+            built: built(d.layer, d.name),
+        })
+        .collect()
+}
+
 /// One filter of a vtlook.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Filter {
@@ -118,8 +146,9 @@ pub struct Shader {
     pub dialect: Dialect,
 }
 
-/// What the Effects tab lists: the vtlooks, No filter first, then the
-/// presets, then the administrator's; the color maps; and the shaders.
+/// What the Effects tab lists from the machine: the vtlooks, No filter
+/// first, then the presets, then the administrator's; the color maps; and
+/// the shaders. The tab's group of filters comes from [`known`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Effects {
     pub vtlooks: Vec<Vtlook>,
@@ -163,11 +192,19 @@ pub enum Group {
     Vtlooks,
     ColorMaps,
     Shaders,
+    /// The filters vtium declares, built and planned.
+    Filters,
 }
 
 impl Group {
     /// Every group, in the order of the list of filters.
-    pub const ALL: [Group; 4] = [Group::All, Group::Vtlooks, Group::ColorMaps, Group::Shaders];
+    pub const ALL: [Group; 5] = [
+        Group::All,
+        Group::Vtlooks,
+        Group::ColorMaps,
+        Group::Shaders,
+        Group::Filters,
+    ];
 }
 
 /// The folders the effects are found in.
@@ -376,8 +413,20 @@ fn read_vtlook(name: &str, dir: &Path, looks: &Path, trust: &vtium_settings::Tru
     match vtlook::read_text(name, &file, &bytes) {
         Ok(look) => {
             out.files = crate::batch::named_files(&look, looks);
-            let read = look.color.iter().chain(&look.spatial);
-            for (filter, read) in out.filters.iter_mut().zip(read) {
+            // each section's filter as the reader read it, by its layer
+            // and name, which a vtlook that reads names once
+            let read: Vec<&vtlook::Filter> = look
+                .color
+                .iter()
+                .chain(&look.spatial)
+                .chain(&look.planned)
+                .collect();
+            for filter in &mut out.filters {
+                let Some(read) = read.iter().find(|r| {
+                    r.declaration.layer == filter.layer && r.declaration.name == filter.name
+                }) else {
+                    continue;
+                };
                 filter.settings = read
                     .values
                     .iter()

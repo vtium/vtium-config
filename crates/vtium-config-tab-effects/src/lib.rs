@@ -11,14 +11,18 @@
 )]
 //! vtium-config-tab-effects: the Effects tab of vtium-config's TUI.
 //!
-//! The tab lists the effects a look can use, in three groups of one list:
+//! The tab lists the effects a look can use, in four groups of one list:
 //! the vtlooks, No filter first, then the presets, then the
-//! administrator's; the color maps; and the shaders. Beside the list sits
+//! administrator's; the color maps; the shaders; and the filters vtium
+//! declares, the color filters it builds and the spatial filters it plans,
+//! which show though no vtlook names them. Beside the list sits
 //! the highlighted vtlook's filter chain, left to right in the order vtium
 //! runs it, with a line for each filter's settings under it and the
 //! picture of the sample screen through it after them. On a color map or
-//! a shader the same place shows the facts its detail lists. A filter
-//! vtium does not build yet is marked planned, in words.
+//! a shader the same place shows the facts its detail lists, and on a
+//! filter its settings and the vtlooks that name it. A filter vtium does
+//! not build yet is marked planned, in words: a vtlook can name it, and
+//! vtium reads it and does nothing with it yet.
 //!
 //! The filter line above the list opens the list of groups in the list
 //! box, Enter on an item opens its detail, which changes nothing, and
@@ -44,6 +48,8 @@
 //! - ADR-1403 D11, "Search, on ?": the Effects list matches its items'
 //!   names.
 //! - ADR-1304 D13: the slices the planned filters wait for.
+//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
+//!   tab before vtium builds them.
 
 pub mod chain;
 pub mod detail;
@@ -256,7 +262,7 @@ impl Effects {
         }
         let side = Panes::of(self.seen.get()).side;
         let item = self.highlighted(shared);
-        if matches!(item, Some(Item::Shader(_))) {
+        if matches!(item, Some(Item::Shader(_) | Item::Filter(_))) {
             return None;
         }
         if item.is_none() && self.highlight.is_some() {
@@ -452,8 +458,8 @@ impl Tab<Shared, Action, Command> for Effects {
         }
     }
 
-    /// Every vtlook, color map and shader, for Find: its name, what it is,
-    /// and its marks, by its place in the list of every group.
+    /// Every vtlook, color map, shader and filter, for Find: its name,
+    /// what it is, and its marks, by its place in the list of every group.
     fn find_items(&self, shared: &Shared) -> Vec<FindItem> {
         let effects = &shared.found.effects;
         list::items(effects, Group::All)
@@ -467,6 +473,9 @@ impl Tab<Shared, Action, Command> for Effects {
                         .map_or_else(String::new, |v| words::find_vtlook(v.from)),
                     Item::Map(_) => words::FIND_MAP.to_owned(),
                     Item::Shader(_) => words::FIND_SHADER.to_owned(),
+                    Item::Filter(_) => list::known(item).map_or_else(String::new, |k| {
+                        words::find_filter(k.declaration.layer, list::planned_slice(&k).is_none())
+                    }),
                 };
                 FindItem {
                     name: list::name(effects, item),
@@ -507,7 +516,7 @@ impl Tab<Shared, Action, Command> for Effects {
     /// the console's terminal's look where it names one, else the
     /// document's, the console's or the first built-in font, with the place inside
     /// the picture's frame in the viewer last drawn. The place is `None`
-    /// where the tab draws no frame: on a shader, on a search that matches
+    /// where the tab draws no frame: on a shader or a filter, on a search that matches
     /// nothing, with the list of groups or a detail open, or where the
     /// pane has too few rows. Nothing is applied on the filter line, on a
     /// search that matches nothing, or with a level open.
@@ -524,7 +533,7 @@ impl Tab<Shared, Action, Command> for Effects {
                     .shaders
                     .get(i)
                     .map_or(Applied::Nothing, |s| Applied::Shader(&s.resource)),
-                None => Applied::Nothing,
+                Some(Item::Filter(_)) | None => Applied::Nothing,
             }
         } else {
             Applied::Nothing

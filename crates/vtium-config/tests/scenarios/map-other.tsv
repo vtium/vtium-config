@@ -3141,7 +3141,7 @@ other effects(=Show:)	Click tab	other looks(Looks)
 other effects(=Show:)	Ctrl-C	other left	exit 0
 other effects(=Show:)	Ctrl-F	other any.find	
 other effects(=Show:)	Down	other effects(vtlooks)	
-other effects(=Show:)	End	other effects(Color)	
+other effects(=Show:)	End	other effects(Filters)	
 other effects(=Show:)	Enter	other effects.filter(=Show:)	
 other effects(=Show:)	F1	other any.about	
 other effects(=Show:)	F10	other any.menu.file(item 0)	
@@ -3171,7 +3171,7 @@ other effects(=Show:) +unsaved	Ctrl-C	other left	exit 0
 other effects(=Show:) +unsaved	Ctrl-F	other any.find +unsaved	
 other effects(=Show:) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other effects(=Show:) +unsaved	Down	other effects(vtlooks) +unsaved	
-other effects(=Show:) +unsaved	End	other effects(Color) +unsaved	
+other effects(=Show:) +unsaved	End	other effects(Filters) +unsaved	
 other effects(=Show:) +unsaved	Enter	other effects.filter(=Show:) +unsaved	
 other effects(=Show:) +unsaved	F1	other any.about +unsaved	
 other effects(=Show:) +unsaved	F10	other any.menu.file(item 0) +unsaved	
@@ -3201,7 +3201,7 @@ other effects(=Show:; undo)	Ctrl-C	other left	exit 0
 other effects(=Show:; undo)	Ctrl-F	other any.find(undo)	
 other effects(=Show:; undo)	Ctrl-Z	other effects(=Show:) +unsaved	change
 other effects(=Show:; undo)	Down	other effects(vtlooks; undo)	
-other effects(=Show:; undo)	End	other effects(Color; undo)	
+other effects(=Show:; undo)	End	other effects(Filters; undo)	
 other effects(=Show:; undo)	Enter	other effects.filter(=Show:; undo)	
 other effects(=Show:; undo)	F1	other any.about(undo)	
 other effects(=Show:; undo)	F10	other any.menu.file(item 0; undo)	
@@ -3233,7 +3233,7 @@ other effects(=Show:; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other effects(=Show:; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other effects(=Show:; undo) +unsaved	Ctrl-Z	other effects(=Show:) +unsaved	change
 other effects(=Show:; undo) +unsaved	Down	other effects(vtlooks; undo) +unsaved	
-other effects(=Show:; undo) +unsaved	End	other effects(Color; undo) +unsaved	
+other effects(=Show:; undo) +unsaved	End	other effects(Filters; undo) +unsaved	
 other effects(=Show:; undo) +unsaved	Enter	other effects.filter(=Show:; undo) +unsaved	
 other effects(=Show:; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other effects(=Show:; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
@@ -3242,119 +3242,252 @@ other effects(=Show:; undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsave
 other effects(=Show:; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other effects(=Show:; undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
 other effects(=Show:; undo) +unsaved	q	other left	exit 0
-other effects(Color)	.	other any.menu.actions(item 0)	
-other effects(Color)	1	other fonts(=Show:)	
-other effects(Color)	3	other looks(Looks)	
-other effects(Color)	4	other flow	
-other effects(Color)	5	other settings(Settings)	
-other effects(Color)	6	other help(Help)	
-other effects(Color)	?	other any.search	
-other effects(Color)	Alt-A	other any.menu.actions(item 1)	
-other effects(Color)	Alt-F	other any.menu.file(item 0)	
-other effects(Color)	Alt-H	other help(Help)	
-other effects(Color)	Alt-L	other looks(Looks)	
-other effects(Color)	Alt-N	other fonts(=Show:)	
-other effects(Color)	Alt-O	other flow	
-other effects(Color)	Alt-P	other any.problems	
-other effects(Color)	Alt-S	other settings(Settings)	
-other effects(Color)	Click File	other any.menu.file(item 0)	
-other effects(Color)	Click tab	other looks(Looks)	
-other effects(Color)	Ctrl-C	other left	exit 0
-other effects(Color)	Ctrl-F	other any.find	
-other effects(Color)	Enter	other effects.effect	
-other effects(Color)	F1	other any.about	
-other effects(Color)	F10	other any.menu.file(item 0)	
-other effects(Color)	Home	other effects(=Show:)	
-other effects(Color)	Shift-Tab	other fonts(=Show:)	
-other effects(Color)	Shrink	other any.too-small	
-other effects(Color)	Tab	other looks(Looks)	
-other effects(Color)	q	other left	exit 0
-other effects(Color) +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other effects(Color) +unsaved	1	other fonts(=Show:) +unsaved	
-other effects(Color) +unsaved	3	other looks(Looks) +unsaved	
-other effects(Color) +unsaved	4	other flow(DISPLAYS) +unsaved	
-other effects(Color) +unsaved	5	other settings(Settings) +unsaved	
-other effects(Color) +unsaved	6	other help(Help) +unsaved	
-other effects(Color) +unsaved	?	other any.search +unsaved	
-other effects(Color) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
-other effects(Color) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
-other effects(Color) +unsaved	Alt-H	other help(Help) +unsaved	
-other effects(Color) +unsaved	Alt-L	other looks(Looks) +unsaved	
-other effects(Color) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
-other effects(Color) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
-other effects(Color) +unsaved	Alt-P	other any.problems +unsaved	
-other effects(Color) +unsaved	Alt-S	other settings(Settings) +unsaved	
-other effects(Color) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
-other effects(Color) +unsaved	Click tab	other looks(Looks) +unsaved	
-other effects(Color) +unsaved	Ctrl-C	other left	exit 0
-other effects(Color) +unsaved	Ctrl-F	other any.find +unsaved	
-other effects(Color) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other effects(Color) +unsaved	Enter	other effects.effect +unsaved	
-other effects(Color) +unsaved	F1	other any.about +unsaved	
-other effects(Color) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other effects(Color) +unsaved	Home	other effects(=Show:) +unsaved	
-other effects(Color) +unsaved	Shift-Tab	other fonts(=Show:) +unsaved	
-other effects(Color) +unsaved	Shrink	other any.too-small +unsaved	
-other effects(Color) +unsaved	Tab	other looks(Looks) +unsaved	
-other effects(Color) +unsaved	q	other left	exit 0
-other effects(Color; undo)	.	other any.menu.actions(item 0; undo)	
-other effects(Color; undo)	1	other fonts(=Show:; undo)	
-other effects(Color; undo)	3	other looks(Looks; undo)	
-other effects(Color; undo)	4	other flow(undo)	
-other effects(Color; undo)	5	other settings(Settings; undo)	
-other effects(Color; undo)	6	other help(Help; undo)	
-other effects(Color; undo)	?	other any.search(undo)	
-other effects(Color; undo)	Alt-A	other any.menu.actions(item 1; undo)	
-other effects(Color; undo)	Alt-F	other any.menu.file(item 0; undo)	
-other effects(Color; undo)	Alt-H	other help(Help; undo)	
-other effects(Color; undo)	Alt-L	other looks(Looks; undo)	
-other effects(Color; undo)	Alt-N	other fonts(=Show:; undo)	
-other effects(Color; undo)	Alt-O	other flow(undo)	
-other effects(Color; undo)	Alt-P	other any.problems(undo)	
-other effects(Color; undo)	Alt-S	other settings(Settings; undo)	
-other effects(Color; undo)	Click File	other any.menu.file(item 0; undo)	
-other effects(Color; undo)	Click tab	other looks(Looks; undo)	
-other effects(Color; undo)	Ctrl-C	other left	exit 0
-other effects(Color; undo)	Ctrl-F	other any.find(undo)	
-other effects(Color; undo)	Ctrl-Z	other effects(Color) +unsaved	change
-other effects(Color; undo)	Enter	other effects.effect(undo)	
-other effects(Color; undo)	F1	other any.about(undo)	
-other effects(Color; undo)	F10	other any.menu.file(item 0; undo)	
-other effects(Color; undo)	Home	other effects(=Show:; undo)	
-other effects(Color; undo)	Shift-Tab	other fonts(=Show:; undo)	
-other effects(Color; undo)	Shrink	other any.too-small(undo)	
-other effects(Color; undo)	Tab	other looks(Looks; undo)	
-other effects(Color; undo)	q	other left	exit 0
-other effects(Color; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other effects(Color; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
-other effects(Color; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other effects(Color; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
-other effects(Color; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
-other effects(Color; undo) +unsaved	6	other help(Help; undo) +unsaved	
-other effects(Color; undo) +unsaved	?	other any.search(undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
-other effects(Color; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
-other effects(Color; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
-other effects(Color; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other effects(Color; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
-other effects(Color; undo) +unsaved	Ctrl-C	other left	exit 0
-other effects(Color; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other effects(Color; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
-other effects(Color; undo) +unsaved	Ctrl-Z	other effects(Color) +unsaved	change
-other effects(Color; undo) +unsaved	Enter	other effects.effect(undo) +unsaved	
-other effects(Color; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other effects(Color; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other effects(Color; undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
-other effects(Color; undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsaved	
-other effects(Color; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other effects(Color; undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
-other effects(Color; undo) +unsaved	q	other left	exit 0
+other effects(Filters)	.	other any.menu.actions(item 0)	
+other effects(Filters)	1	other fonts(=Show:)	
+other effects(Filters)	3	other looks(Looks)	
+other effects(Filters)	4	other flow	
+other effects(Filters)	5	other settings(Settings)	
+other effects(Filters)	6	other help(Help)	
+other effects(Filters)	?	other any.search	
+other effects(Filters)	Alt-A	other any.menu.actions(item 1)	
+other effects(Filters)	Alt-F	other any.menu.file(item 0)	
+other effects(Filters)	Alt-H	other help(Help)	
+other effects(Filters)	Alt-L	other looks(Looks)	
+other effects(Filters)	Alt-N	other fonts(=Show:)	
+other effects(Filters)	Alt-O	other flow	
+other effects(Filters)	Alt-P	other any.problems	
+other effects(Filters)	Alt-S	other settings(Settings)	
+other effects(Filters)	Click File	other any.menu.file(item 0)	
+other effects(Filters)	Click row	other effects(Show:)	
+other effects(Filters)	Click tab	other looks(Looks)	
+other effects(Filters)	Ctrl-C	other left	exit 0
+other effects(Filters)	Ctrl-F	other any.find	
+other effects(Filters)	Enter	other effects.effect	
+other effects(Filters)	F1	other any.about	
+other effects(Filters)	F10	other any.menu.file(item 0)	
+other effects(Filters)	Home	other effects(=Show:)	
+other effects(Filters)	Shift-Tab	other fonts(=Show:)	
+other effects(Filters)	Shrink	other any.too-small	
+other effects(Filters)	Tab	other looks(Looks)	
+other effects(Filters)	q	other left	exit 0
+other effects(Filters) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other effects(Filters) +unsaved	1	other fonts(=Show:) +unsaved	
+other effects(Filters) +unsaved	3	other looks(Looks) +unsaved	
+other effects(Filters) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other effects(Filters) +unsaved	5	other settings(Settings) +unsaved	
+other effects(Filters) +unsaved	6	other help(Help) +unsaved	
+other effects(Filters) +unsaved	?	other any.search +unsaved	
+other effects(Filters) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
+other effects(Filters) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other effects(Filters) +unsaved	Alt-H	other help(Help) +unsaved	
+other effects(Filters) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other effects(Filters) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other effects(Filters) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other effects(Filters) +unsaved	Alt-P	other any.problems +unsaved	
+other effects(Filters) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other effects(Filters) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other effects(Filters) +unsaved	Click row	other effects(Show:) +unsaved	
+other effects(Filters) +unsaved	Click tab	other looks(Looks) +unsaved	
+other effects(Filters) +unsaved	Ctrl-C	other left	exit 0
+other effects(Filters) +unsaved	Ctrl-F	other any.find +unsaved	
+other effects(Filters) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other effects(Filters) +unsaved	Enter	other effects.effect +unsaved	
+other effects(Filters) +unsaved	F1	other any.about +unsaved	
+other effects(Filters) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other effects(Filters) +unsaved	Home	other effects(=Show:) +unsaved	
+other effects(Filters) +unsaved	Shift-Tab	other fonts(=Show:) +unsaved	
+other effects(Filters) +unsaved	Shrink	other any.too-small +unsaved	
+other effects(Filters) +unsaved	Tab	other looks(Looks) +unsaved	
+other effects(Filters) +unsaved	q	other left	exit 0
+other effects(Filters; undo)	.	other any.menu.actions(item 0; undo)	
+other effects(Filters; undo)	1	other fonts(=Show:; undo)	
+other effects(Filters; undo)	3	other looks(Looks; undo)	
+other effects(Filters; undo)	4	other flow(undo)	
+other effects(Filters; undo)	5	other settings(Settings; undo)	
+other effects(Filters; undo)	6	other help(Help; undo)	
+other effects(Filters; undo)	?	other any.search(undo)	
+other effects(Filters; undo)	Alt-A	other any.menu.actions(item 1; undo)	
+other effects(Filters; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other effects(Filters; undo)	Alt-H	other help(Help; undo)	
+other effects(Filters; undo)	Alt-L	other looks(Looks; undo)	
+other effects(Filters; undo)	Alt-N	other fonts(=Show:; undo)	
+other effects(Filters; undo)	Alt-O	other flow(undo)	
+other effects(Filters; undo)	Alt-P	other any.problems(undo)	
+other effects(Filters; undo)	Alt-S	other settings(Settings; undo)	
+other effects(Filters; undo)	Click File	other any.menu.file(item 0; undo)	
+other effects(Filters; undo)	Click row	other effects(Show:; undo)	
+other effects(Filters; undo)	Click tab	other looks(Looks; undo)	
+other effects(Filters; undo)	Ctrl-C	other left	exit 0
+other effects(Filters; undo)	Ctrl-F	other any.find(undo)	
+other effects(Filters; undo)	Ctrl-Z	other effects(Filters) +unsaved	change
+other effects(Filters; undo)	Enter	other effects.effect(undo)	
+other effects(Filters; undo)	F1	other any.about(undo)	
+other effects(Filters; undo)	F10	other any.menu.file(item 0; undo)	
+other effects(Filters; undo)	Home	other effects(=Show:; undo)	
+other effects(Filters; undo)	Shift-Tab	other fonts(=Show:; undo)	
+other effects(Filters; undo)	Shrink	other any.too-small(undo)	
+other effects(Filters; undo)	Tab	other looks(Looks; undo)	
+other effects(Filters; undo)	q	other left	exit 0
+other effects(Filters; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other effects(Filters; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
+other effects(Filters; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other effects(Filters; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other effects(Filters; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other effects(Filters; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other effects(Filters; undo) +unsaved	?	other any.search(undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other effects(Filters; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other effects(Filters; undo) +unsaved	Click row	other effects(Show:; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Ctrl-C	other left	exit 0
+other effects(Filters; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other effects(Filters; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other effects(Filters; undo) +unsaved	Ctrl-Z	other effects(Filters) +unsaved	change
+other effects(Filters; undo) +unsaved	Enter	other effects.effect(undo) +unsaved	
+other effects(Filters; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other effects(Filters; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsaved	
+other effects(Filters; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other effects(Filters; undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
+other effects(Filters; undo) +unsaved	q	other left	exit 0
+other effects(Show:)	.	other any.menu.actions(item 0)	
+other effects(Show:)	1	other fonts(=Show:)	
+other effects(Show:)	3	other looks(Looks)	
+other effects(Show:)	4	other flow	
+other effects(Show:)	5	other settings(Settings)	
+other effects(Show:)	6	other help(Help)	
+other effects(Show:)	?	other any.search	
+other effects(Show:)	Alt-A	other any.menu.actions(item 1)	
+other effects(Show:)	Alt-F	other any.menu.file(item 0)	
+other effects(Show:)	Alt-H	other help(Help)	
+other effects(Show:)	Alt-L	other looks(Looks)	
+other effects(Show:)	Alt-N	other fonts(=Show:)	
+other effects(Show:)	Alt-O	other flow	
+other effects(Show:)	Alt-P	other any.problems	
+other effects(Show:)	Alt-S	other settings(Settings)	
+other effects(Show:)	Click File	other any.menu.file(item 0)	
+other effects(Show:)	Click row	other effects.effect	
+other effects(Show:)	Click tab	other looks(Looks)	
+other effects(Show:)	Ctrl-C	other left	exit 0
+other effects(Show:)	Ctrl-F	other any.find	
+other effects(Show:)	End	other effects(Filters)	
+other effects(Show:)	Enter	other effects.effect	
+other effects(Show:)	F1	other any.about	
+other effects(Show:)	F10	other any.menu.file(item 0)	
+other effects(Show:)	Home	other effects(=Show:)	
+other effects(Show:)	PgUp	other effects(vtlooks)	
+other effects(Show:)	Shift-Tab	other fonts(=Show:)	
+other effects(Show:)	Shrink	other any.too-small	
+other effects(Show:)	Tab	other looks(Looks)	
+other effects(Show:)	Up	other effects(vtlooks)	
+other effects(Show:)	q	other left	exit 0
+other effects(Show:) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other effects(Show:) +unsaved	1	other fonts(=Show:) +unsaved	
+other effects(Show:) +unsaved	3	other looks(Looks) +unsaved	
+other effects(Show:) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other effects(Show:) +unsaved	5	other settings(Settings) +unsaved	
+other effects(Show:) +unsaved	6	other help(Help) +unsaved	
+other effects(Show:) +unsaved	?	other any.search +unsaved	
+other effects(Show:) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
+other effects(Show:) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other effects(Show:) +unsaved	Alt-H	other help(Help) +unsaved	
+other effects(Show:) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other effects(Show:) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other effects(Show:) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other effects(Show:) +unsaved	Alt-P	other any.problems +unsaved	
+other effects(Show:) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other effects(Show:) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other effects(Show:) +unsaved	Click row	other effects.effect +unsaved	
+other effects(Show:) +unsaved	Click tab	other looks(Looks) +unsaved	
+other effects(Show:) +unsaved	Ctrl-C	other left	exit 0
+other effects(Show:) +unsaved	Ctrl-F	other any.find +unsaved	
+other effects(Show:) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other effects(Show:) +unsaved	End	other effects(Filters) +unsaved	
+other effects(Show:) +unsaved	Enter	other effects.effect +unsaved	
+other effects(Show:) +unsaved	F1	other any.about +unsaved	
+other effects(Show:) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other effects(Show:) +unsaved	Home	other effects(=Show:) +unsaved	
+other effects(Show:) +unsaved	PgUp	other effects(vtlooks) +unsaved	
+other effects(Show:) +unsaved	Shift-Tab	other fonts(=Show:) +unsaved	
+other effects(Show:) +unsaved	Shrink	other any.too-small +unsaved	
+other effects(Show:) +unsaved	Tab	other looks(Looks) +unsaved	
+other effects(Show:) +unsaved	Up	other effects(vtlooks) +unsaved	
+other effects(Show:) +unsaved	q	other left	exit 0
+other effects(Show:; undo)	.	other any.menu.actions(item 0; undo)	
+other effects(Show:; undo)	1	other fonts(=Show:; undo)	
+other effects(Show:; undo)	3	other looks(Looks; undo)	
+other effects(Show:; undo)	4	other flow(undo)	
+other effects(Show:; undo)	5	other settings(Settings; undo)	
+other effects(Show:; undo)	6	other help(Help; undo)	
+other effects(Show:; undo)	?	other any.search(undo)	
+other effects(Show:; undo)	Alt-A	other any.menu.actions(item 1; undo)	
+other effects(Show:; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other effects(Show:; undo)	Alt-H	other help(Help; undo)	
+other effects(Show:; undo)	Alt-L	other looks(Looks; undo)	
+other effects(Show:; undo)	Alt-N	other fonts(=Show:; undo)	
+other effects(Show:; undo)	Alt-O	other flow(undo)	
+other effects(Show:; undo)	Alt-P	other any.problems(undo)	
+other effects(Show:; undo)	Alt-S	other settings(Settings; undo)	
+other effects(Show:; undo)	Click File	other any.menu.file(item 0; undo)	
+other effects(Show:; undo)	Click row	other effects.effect(undo)	
+other effects(Show:; undo)	Click tab	other looks(Looks; undo)	
+other effects(Show:; undo)	Ctrl-C	other left	exit 0
+other effects(Show:; undo)	Ctrl-F	other any.find(undo)	
+other effects(Show:; undo)	Ctrl-Z	other effects(Show:) +unsaved	change
+other effects(Show:; undo)	End	other effects(Filters; undo)	
+other effects(Show:; undo)	Enter	other effects.effect(undo)	
+other effects(Show:; undo)	F1	other any.about(undo)	
+other effects(Show:; undo)	F10	other any.menu.file(item 0; undo)	
+other effects(Show:; undo)	Home	other effects(=Show:; undo)	
+other effects(Show:; undo)	PgUp	other effects(vtlooks; undo)	
+other effects(Show:; undo)	Shift-Tab	other fonts(=Show:; undo)	
+other effects(Show:; undo)	Shrink	other any.too-small(undo)	
+other effects(Show:; undo)	Tab	other looks(Looks; undo)	
+other effects(Show:; undo)	Up	other effects(vtlooks; undo)	
+other effects(Show:; undo)	q	other left	exit 0
+other effects(Show:; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other effects(Show:; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
+other effects(Show:; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other effects(Show:; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other effects(Show:; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other effects(Show:; undo) +unsaved	?	other any.search(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Click row	other effects.effect(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Ctrl-C	other left	exit 0
+other effects(Show:; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other effects(Show:; undo) +unsaved	Ctrl-Z	other effects(Show:) +unsaved	change
+other effects(Show:; undo) +unsaved	End	other effects(Filters; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Enter	other effects.effect(undo) +unsaved	
+other effects(Show:; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other effects(Show:; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
+other effects(Show:; undo) +unsaved	PgUp	other effects(vtlooks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other effects(Show:; undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	Up	other effects(vtlooks; undo) +unsaved	
+other effects(Show:; undo) +unsaved	q	other left	exit 0
 other effects(vtlooks)	.	other any.menu.actions(item 0)	
 other effects(vtlooks)	1	other fonts(=Show:)	
 other effects(vtlooks)	3	other looks(Looks)	
@@ -3374,11 +3507,13 @@ other effects(vtlooks)	Click File	other any.menu.file(item 0)
 other effects(vtlooks)	Click tab	other looks(Looks)	
 other effects(vtlooks)	Ctrl-C	other left	exit 0
 other effects(vtlooks)	Ctrl-F	other any.find	
-other effects(vtlooks)	End	other effects(Color)	
+other effects(vtlooks)	Down	other effects(Show:)	
+other effects(vtlooks)	End	other effects(Filters)	
 other effects(vtlooks)	Enter	other effects.effect	
 other effects(vtlooks)	F1	other any.about	
 other effects(vtlooks)	F10	other any.menu.file(item 0)	
 other effects(vtlooks)	Home	other effects(=Show:)	
+other effects(vtlooks)	PgDn	other effects(Show:)	
 other effects(vtlooks)	PgUp	other effects(=Show:)	
 other effects(vtlooks)	Shift-Tab	other fonts(=Show:)	
 other effects(vtlooks)	Shrink	other any.too-small	
@@ -3405,11 +3540,13 @@ other effects(vtlooks) +unsaved	Click tab	other looks(Looks) +unsaved
 other effects(vtlooks) +unsaved	Ctrl-C	other left	exit 0
 other effects(vtlooks) +unsaved	Ctrl-F	other any.find +unsaved	
 other effects(vtlooks) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other effects(vtlooks) +unsaved	End	other effects(Color) +unsaved	
+other effects(vtlooks) +unsaved	Down	other effects(Show:) +unsaved	
+other effects(vtlooks) +unsaved	End	other effects(Filters) +unsaved	
 other effects(vtlooks) +unsaved	Enter	other effects.effect +unsaved	
 other effects(vtlooks) +unsaved	F1	other any.about +unsaved	
 other effects(vtlooks) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other effects(vtlooks) +unsaved	Home	other effects(=Show:) +unsaved	
+other effects(vtlooks) +unsaved	PgDn	other effects(Show:) +unsaved	
 other effects(vtlooks) +unsaved	PgUp	other effects(=Show:) +unsaved	
 other effects(vtlooks) +unsaved	Shift-Tab	other fonts(=Show:) +unsaved	
 other effects(vtlooks) +unsaved	Shrink	other any.too-small +unsaved	
@@ -3436,11 +3573,13 @@ other effects(vtlooks; undo)	Click tab	other looks(Looks; undo)
 other effects(vtlooks; undo)	Ctrl-C	other left	exit 0
 other effects(vtlooks; undo)	Ctrl-F	other any.find(undo)	
 other effects(vtlooks; undo)	Ctrl-Z	other effects(vtlooks) +unsaved	change
-other effects(vtlooks; undo)	End	other effects(Color; undo)	
+other effects(vtlooks; undo)	Down	other effects(Show:; undo)	
+other effects(vtlooks; undo)	End	other effects(Filters; undo)	
 other effects(vtlooks; undo)	Enter	other effects.effect(undo)	
 other effects(vtlooks; undo)	F1	other any.about(undo)	
 other effects(vtlooks; undo)	F10	other any.menu.file(item 0; undo)	
 other effects(vtlooks; undo)	Home	other effects(=Show:; undo)	
+other effects(vtlooks; undo)	PgDn	other effects(Show:; undo)	
 other effects(vtlooks; undo)	PgUp	other effects(=Show:; undo)	
 other effects(vtlooks; undo)	Shift-Tab	other fonts(=Show:; undo)	
 other effects(vtlooks; undo)	Shrink	other any.too-small(undo)	
@@ -3469,11 +3608,13 @@ other effects(vtlooks; undo) +unsaved	Ctrl-C	other left	exit 0
 other effects(vtlooks; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other effects(vtlooks; undo) +unsaved	Ctrl-Z	other effects(vtlooks) +unsaved	change
-other effects(vtlooks; undo) +unsaved	End	other effects(Color; undo) +unsaved	
+other effects(vtlooks; undo) +unsaved	Down	other effects(Show:; undo) +unsaved	
+other effects(vtlooks; undo) +unsaved	End	other effects(Filters; undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	Enter	other effects.effect(undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
+other effects(vtlooks; undo) +unsaved	PgDn	other effects(Show:; undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	PgUp	other effects(=Show:; undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsaved	
 other effects(vtlooks; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	

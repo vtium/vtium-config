@@ -14,17 +14,17 @@
   loose.cube not active · trust │ │                                                               │
   mine.cube  your own           │ │                                                               │
  Shaders  none installed        │ │                                                               │
-                                │ │                                                               │
-                                │ │                                                               │
-                                │ │                                                               │
-                                │ └───────────────────────────────────────────────────────────────┘
-                                │
-                                │
-                                │
-                                │
-                                │
-                                │
-                                │
+ Filters                        │ │                                                               │
+  gamma       color, built      │ │                                                               │
+  contrast    color, built      │ │                                                               │
+  tint        color, built      │ └───────────────────────────────────────────────────────────────┘
+  color-blind color, built      │
+  cube        color, built      │
+  scanlines   spatial, planned  │
+  sharpen     spatial, planned  │
+  mask        spatial, planned  │
+  curvature   spatial, planned  │
+  crt         spatial, planned  │
                                 │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit

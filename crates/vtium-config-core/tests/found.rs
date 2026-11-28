@@ -62,7 +62,11 @@ fn machine(root: &Path) -> Places {
     put(&presets.join("green.vtlook"), tint);
     put(
         &presets.join("film.vtlook"),
-        "version = 1\n[color gamma]\ngamma = 1.2\n[spatial scanlines]\nperiod = 3\n[spatial bloom]\n",
+        "version = 1\n[spatial scanlines]\nperiod = 3\n[color gamma]\ngamma = 1.2\n",
+    );
+    put(
+        &looks.join("bloom.vtlook"),
+        "version = 1\n[spatial bloom]\n",
     );
     put(&looks.join("green.vtlook"), "version = 1\n[color glow]\n");
     put(
@@ -295,10 +299,47 @@ fn each_resource_says_where_its_activation_comes_from() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+// Every filter vtium declares is known to the Effects tab, built or
+// planned, though no vtlook names it: the color filters built, then the
+// planned spatial filters, each with the slice that builds it.
+#[test]
+fn every_declared_filter_is_known_built_or_planned() {
+    let known: Vec<(&str, Layer, Built)> = effects::known()
+        .iter()
+        .map(|k| (k.declaration.name, k.declaration.layer, k.built))
+        .collect();
+    let planned = |slice| Built::Planned { slice };
+    assert_eq!(
+        known,
+        [
+            ("gamma", Layer::Color, Built::Built),
+            ("contrast", Layer::Color, Built::Built),
+            ("tint", Layer::Color, Built::Built),
+            ("color-blind", Layer::Color, Built::Built),
+            ("cube", Layer::Color, Built::Built),
+            ("scanlines", Layer::Spatial, planned(4)),
+            ("sharpen", Layer::Spatial, planned(4)),
+            ("mask", Layer::Spatial, planned(4)),
+            ("curvature", Layer::Spatial, planned(5)),
+            ("crt", Layer::Spatial, planned(11)),
+        ]
+    );
+    // the plan's slices name exactly the planned filters vtium declares
+    let slices: Vec<&str> = effects::PLANNED.iter().map(|(n, _)| *n).collect();
+    let declared: Vec<&str> = vtium_render::filter::PLANNED
+        .iter()
+        .map(|d| d.name)
+        .collect();
+    assert_eq!(slices, declared);
+}
+
 // The vtlooks come No filter first, then the presets, then the
 // administrator's, one of which hides the preset of its name; each lists
 // its filters, with a color filter built, a spatial filter planned for its
-// slice of the plan, and a filter no plan names unknown; the color maps
+// slice of the plan, and a color filter no plan names unknown. A vtlook
+// that names a planned filter reads, with every setting of each filter
+// whatever the order of its layers, and one that names a spatial filter
+// vtium does not declare does not read; the color maps
 // leave out a folder named like one; and a packaged shader that the
 // administrator's folder also holds is hidden, as a Ghostty shader is
 // behind a vtium shader of its name
@@ -318,8 +359,9 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
         [
             ("default", From::BuiltIn, false, true),
             ("amber", From::Preset, false, true),
-            ("film", From::Preset, false, false),
+            ("film", From::Preset, false, true),
             ("green", From::Preset, true, true),
+            ("bloom", From::Administrator, false, false),
             ("green", From::Administrator, false, false),
             ("sepia", From::Administrator, false, true),
         ]
@@ -341,18 +383,21 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
     assert_eq!(
         filters("film", From::Preset),
         [
-            (Layer::Color, "gamma".to_owned(), Built::Built),
             (
                 Layer::Spatial,
                 "scanlines".to_owned(),
                 Built::Planned { slice: 4 }
             ),
-            (
-                Layer::Spatial,
-                "bloom".to_owned(),
-                Built::Planned { slice: 4 }
-            ),
+            (Layer::Color, "gamma".to_owned(), Built::Built),
         ]
+    );
+    assert_eq!(
+        filters("bloom", From::Administrator),
+        [(
+            Layer::Spatial,
+            "bloom".to_owned(),
+            Built::Planned { slice: 4 }
+        )]
     );
     assert_eq!(
         filters("green", From::Administrator),
@@ -376,15 +421,22 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
             pair("floor", "0")
         ]]
     );
-    let film = found.effects.vtlook("film");
-    let scanlines = film
-        .and_then(|v| v.filters.get(1))
-        .map(|f| f.settings.clone());
-    assert_eq!(scanlines, Some(vec![pair("period", "3")]));
-    let said = film.map(|v| v.reads.clone());
-    let film_file = places.effects.presets.join("film.vtlook");
+    let film: Vec<Vec<(String, String)>> = found
+        .effects
+        .vtlook("film")
+        .map(|v| v.filters.iter().map(|f| f.settings.clone()).collect())
+        .unwrap_or_default();
+    assert_eq!(
+        film,
+        [
+            vec![pair("period", "3"), pair("strength", "0.3")],
+            vec![pair("gamma", "1.2")]
+        ]
+    );
+    let said = found.effects.vtlook("bloom").map(|v| v.reads.clone());
+    let bloom_file = places.effects.looks.join("bloom.vtlook");
     assert!(
-        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:", film_file.display())) && e.contains("no spatial filters")),
+        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:2:", bloom_file.display())) && e.ends_with("needs scanlines, sharpen, mask, curvature or crt")),
         "{said:?}"
     );
     assert_eq!(
@@ -650,7 +702,7 @@ mod fixtures {
             .flat_map(|v| &v.filters)
             .filter(|f| matches!(f.built, Built::Planned { .. }))
             .count();
-        assert_eq!(planned, LARGE_VTLOOKS / 5);
+        assert_eq!(planned, LARGE_VTLOOKS / 5 + LARGE_VTLOOKS / 25);
         assert!(elapsed < std::time::Duration::from_secs(1), "{elapsed:?}");
     }
 }
