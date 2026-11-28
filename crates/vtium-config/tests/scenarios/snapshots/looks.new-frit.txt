@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Add  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find  [?] Search  [q] Quit 
+ [Esc] Back  [Enter] Add  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr.bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.............bbbrrrrrr
 == map machine, 80×25: looks.new-frit (keys: 3 Down n)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────

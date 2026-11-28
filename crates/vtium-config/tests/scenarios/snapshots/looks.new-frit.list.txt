@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find             [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................bbbrrrrrr
 == map machine, 80×25: looks.new-frit.list (keys: 3 Down r n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [.] More         [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
 == large machine, 100×30: any.question.confirm (keys: 3 Down r n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────

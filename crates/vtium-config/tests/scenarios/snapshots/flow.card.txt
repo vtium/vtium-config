@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [F1] Help  [.] More          [q] Quit 
+ [Enter] Set  [e] Revise this path  [Esc] Back, keep changes  [F1] Help  [Ctrl+F] Find     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
 == map machine, 80×25: flow.card (keys: 4 Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find  [?] Search                              [q] Quit 
+ [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find                                          [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr.............................bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........................................bbbrrrrrr
 == large machine, 80×25: flow.info (keys: 4 Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find  [?] Search          [q] Quit 
+ [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find                      [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr.........bbbrrrrrr
+.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................bbbrrrrrr

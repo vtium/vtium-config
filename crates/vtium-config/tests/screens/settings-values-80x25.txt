@@ -22,4 +22,4 @@
                           │   cluster-width          double             default
   cluster-width: how many character cells a syllable takes when it has a spaci…
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [F1] Help  [Ctrl+F] Find        [q] Quit
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit

@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [F1] Help  [Ctrl+F] Find                            [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...........................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == map machine, 80×25: looks.new-frit.list (keys: 3 Down n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [F1] Help  [Ctrl+F] Find        [q] Quit 
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
 == large machine, 100×30: looks.look (keys: 3 Down n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
