@@ -8,6 +8,9 @@
 //! vtium-config-core's fixtures, in a stand-in vtium console that switches
 //! fonts. Every effect a key causes is answered at once, as the loop
 //! answers it, so the screen is the one the TUI rests on after the keys.
+//! A frame is drawn once the TUI has started, before the first key, as
+//! the loop draws one, because a tab reads what its panes cut from the
+//! viewer it was last drawn in.
 //! The test draws the screen with ratatui's TestBackend, and checks that
 //! the bytes the TUI sends for the same frame draw the same text in
 //! vtium-term.
@@ -161,8 +164,10 @@ impl Bench {
             installed,
             exited: false,
         };
-        // the loop hands the App the screen's size before anything else
+        // the loop hands the App the screen's size before anything else,
+        // and draws the first frame before it reads a key
         bench.event(Event::Resize(size));
+        bench.screen();
         bench
     }
 
@@ -823,4 +828,18 @@ fn the_goldens_on_disk_are_the_tables_goldens() {
         stray.is_empty(),
         "provisional.tsv names no such golden: {stray:?}"
     );
+}
+
+/// F1 on the Fonts tab's filter line, whose pane cuts none of its lines,
+/// opens the keys of Fonts at both sizes. The tab works out what its pane
+/// cut from the viewer it was last drawn in, so this holds only where a
+/// frame is drawn before the first key, as the binary's loop draws one.
+#[test]
+fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
+    for (cols, rows) in SIZES {
+        let mut bench = Bench::start(Start::Map, cols, rows);
+        bench.keys("F1");
+        let screen = bench.screen();
+        assert!(screen.contains("Keys of Fonts"), "{cols}×{rows}:\n{screen}");
+    }
 }

@@ -2,30 +2,30 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                    workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a font, a color map, a shader, a color scheme file or a pointe… │ 
- │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
- │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
- │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
+ │ [Space]    Activate         On a font, a color map, a shader, a color scheme file or a pointer │ 
+ │                             theme, activates it, or deactivates it when it is active. A        │ 
+ │                             pointer theme is activated by its folder, with every file in it.   │ 
+ │                             Deactivating asks first when a look uses it. On the built-in font  │ 
+ │                             or a built-in color scheme, does nothing. On a vtlook or a filter  │ 
+ │                             line, says why it does nothing there.                              │ 
+ │ [A]        Activate missing Activates the fonts the configuration uses that are installed and  │ 
+ │                             trusted but not active, as one change, which Undo takes back and   │ 
+ │                             Save makes real. Says what it activated.                           │ 
+ │ [?]        Search           Opens the search row, which filters the list on this screen as you │ 
+ │                             type.                                                              │ 
+ │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens  │ 
+ │                             its detail: its files, what it covers, its sizes, its trust mark   │ 
+ │                             and the looks that use it. On Activate missing fonts, activates    │ 
+ │                             them as [A] does.                                                  │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k] │ 
+ │                             keeps it. A font that root has not installed, activated and        │ 
+ │                             trusted cannot be tried, and [t] says why.                         │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 
  │ [5]        Go to tab        Goes straight to the Settings tab.                                 │ 
  │ [6]        Go to tab        Goes straight to the Help tab.                                     │ 
- │ [.]        More             Opens the buttons the action bar has no room for as a small menu.… │ 
- │ [Up]       Move             Moves to the item above.                                           │ 
- │ [Down]     Move             Moves to the item below.                                           │ 
- │ [Home]     First            Goes to the first item.                                            │ 
- │ [End]      Last             Goes to the last item.                                             │ 
- │ [PgUp]     Page up          Moves up by a page.                                                │ 
- │ [PgDn]     Page down        Moves down by a page.                                              │ 
- │ [p]        Preview          Switches the preview between the sample characters and the pictur… │ 
- │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is underlined: Fonts, Effec… │ 
- │                                                                                                │ 
- │ Everywhere                                                                                     │ 
- │ [F10]      Menu             Opens the menu bar on the File menu.                               │ 
- │ [Alt+F]    File             Opens the File menu, which holds what you do with the configurati… │ 
- │ [Alt+A]    Actions          Opens the Actions menu, which holds what acts at once on this mac… │ 
+ │ [.]        More             Opens the buttons the action bar has no room for as a small menu.  │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
@@ -53,7 +53,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-...bbbbbbbbbb.......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,25 +64,25 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a font, a color map, a shader, a color sch… │ 
- │ [A]        Activate missing Activates the fonts the configuration uses th… │ 
- │ [?]        Search           Opens the search row, which filters the list … │ 
- │ [Enter]    Open             On the filter line, shows the filters as a li… │ 
- │ [t]        Try live         Tries the highlighted font on this console fo… │ 
- │ [2]        Go to tab        Goes straight to the Effects tab.              │ 
- │ [3]        Go to tab        Goes straight to the Looks tab.                │ 
- │ [4]        Go to tab        Goes straight to the Flow tab.                 │ 
- │ [5]        Go to tab        Goes straight to the Settings tab.             │ 
- │ [6]        Go to tab        Goes straight to the Help tab.                 │ 
- │ [.]        More             Opens the buttons the action bar has no room … │ 
- │ [Up]       Move             Moves to the item above.                       │ 
- │ [Down]     Move             Moves to the item below.                       │ 
- │ [Home]     First            Goes to the first item.                        │ 
- │ [End]      Last             Goes to the last item.                         │ 
- │ [PgUp]     Page up          Moves up by a page.                            │ 
- │ [PgDn]     Page down        Moves down by a page.                          │ 
- │ [p]        Preview          Switches the preview between the sample chara… │ 
- │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is unde… │ 
+ │ [Space]    Activate         On a font, a color map, a shader, a color      │ 
+ │                             scheme file or a pointer theme, activates it,  │ 
+ │                             or deactivates it when it is active. A pointer │ 
+ │                             theme is activated by its folder, with every   │ 
+ │                             file in it. Deactivating asks first when a     │ 
+ │                             look uses it. On the built-in font or a        │ 
+ │                             built-in color scheme, does nothing. On a      │ 
+ │                             vtlook or a filter line, says why it does      │ 
+ │                             nothing there.                                 │ 
+ │ [A]        Activate missing Activates the fonts the configuration uses     │ 
+ │                             that are installed and trusted but not active, │ 
+ │                             as one change, which Undo takes back and Save  │ 
+ │                             makes real. Says what it activated.            │ 
+ │ [?]        Search           Opens the search row, which filters the list   │ 
+ │                             on this screen as you type.                    │ 
+ │ [Enter]    Open             On the filter line, shows the filters as a     │ 
+ │                             list. On a font, opens its detail: its files,  │ 
+ │                             what it covers, its sizes, its trust mark and  │ 
+ │                             the looks that use it. On Activate missing     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 
@@ -116,30 +116,30 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a font, a color map, a shader, a color scheme file or a pointe… │ 
- │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
- │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
- │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
+ │ [Space]    Activate         On a font, a color map, a shader, a color scheme file or a pointer │ 
+ │                             theme, activates it, or deactivates it when it is active. A        │ 
+ │                             pointer theme is activated by its folder, with every file in it.   │ 
+ │                             Deactivating asks first when a look uses it. On the built-in font  │ 
+ │                             or a built-in color scheme, does nothing. On a vtlook or a filter  │ 
+ │                             line, says why it does nothing there.                              │ 
+ │ [A]        Activate missing Activates the fonts the configuration uses that are installed and  │ 
+ │                             trusted but not active, as one change, which Undo takes back and   │ 
+ │                             Save makes real. Says what it activated.                           │ 
+ │ [?]        Search           Opens the search row, which filters the list on this screen as you │ 
+ │                             type.                                                              │ 
+ │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens  │ 
+ │                             its detail: its files, what it covers, its sizes, its trust mark   │ 
+ │                             and the looks that use it. On Activate missing fonts, activates    │ 
+ │                             them as [A] does.                                                  │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k] │ 
+ │                             keeps it. A font that root has not installed, activated and        │ 
+ │                             trusted cannot be tried, and [t] says why.                         │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 
  │ [5]        Go to tab        Goes straight to the Settings tab.                                 │ 
  │ [6]        Go to tab        Goes straight to the Help tab.                                     │ 
- │ [.]        More             Opens the buttons the action bar has no room for as a small menu.… │ 
- │ [Up]       Move             Moves to the item above.                                           │ 
- │ [Down]     Move             Moves to the item below.                                           │ 
- │ [Home]     First            Goes to the first item.                                            │ 
- │ [End]      Last             Goes to the last item.                                             │ 
- │ [PgUp]     Page up          Moves up by a page.                                                │ 
- │ [PgDn]     Page down        Moves down by a page.                                              │ 
- │ [p]        Preview          Switches the preview between the sample characters and the pictur… │ 
- │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is underlined: Fonts, Effec… │ 
- │                                                                                                │ 
- │ Everywhere                                                                                     │ 
- │ [F10]      Menu             Opens the menu bar on the File menu.                               │ 
- │ [Alt+F]    File             Opens the File menu, which holds what you do with the configurati… │ 
- │ [Alt+A]    Actions          Opens the Actions menu, which holds what acts at once on this mac… │ 
+ │ [.]        More             Opens the buttons the action bar has no room for as a small menu.  │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
@@ -167,7 +167,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-...bbbbbbbbbb.......................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -178,25 +178,25 @@
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐ 
- │ [Space]    Activate         On a font, a color map, a shader, a color sch… │ 
- │ [A]        Activate missing Activates the fonts the configuration uses th… │ 
- │ [?]        Search           Opens the search row, which filters the list … │ 
- │ [Enter]    Open             On the filter line, shows the filters as a li… │ 
- │ [t]        Try live         Tries the highlighted font on this console fo… │ 
- │ [2]        Go to tab        Goes straight to the Effects tab.              │ 
- │ [3]        Go to tab        Goes straight to the Looks tab.                │ 
- │ [4]        Go to tab        Goes straight to the Flow tab.                 │ 
- │ [5]        Go to tab        Goes straight to the Settings tab.             │ 
- │ [6]        Go to tab        Goes straight to the Help tab.                 │ 
- │ [.]        More             Opens the buttons the action bar has no room … │ 
- │ [Up]       Move             Moves to the item above.                       │ 
- │ [Down]     Move             Moves to the item below.                       │ 
- │ [Home]     First            Goes to the first item.                        │ 
- │ [End]      Last             Goes to the last item.                         │ 
- │ [PgUp]     Page up          Moves up by a page.                            │ 
- │ [PgDn]     Page down        Moves down by a page.                          │ 
- │ [p]        Preview          Switches the preview between the sample chara… │ 
- │ [Alt+N]    Go to tab        Goes straight to the tab whose letter is unde… │ 
+ │ [Space]    Activate         On a font, a color map, a shader, a color      │ 
+ │                             scheme file or a pointer theme, activates it,  │ 
+ │                             or deactivates it when it is active. A pointer │ 
+ │                             theme is activated by its folder, with every   │ 
+ │                             file in it. Deactivating asks first when a     │ 
+ │                             look uses it. On the built-in font or a        │ 
+ │                             built-in color scheme, does nothing. On a      │ 
+ │                             vtlook or a filter line, says why it does      │ 
+ │                             nothing there.                                 │ 
+ │ [A]        Activate missing Activates the fonts the configuration uses     │ 
+ │                             that are installed and trusted but not active, │ 
+ │                             as one change, which Undo takes back and Save  │ 
+ │                             makes real. Says what it activated.            │ 
+ │ [?]        Search           Opens the search row, which filters the list   │ 
+ │                             on this screen as you type.                    │ 
+ │ [Enter]    Open             On the filter line, shows the filters as a     │ 
+ │                             list. On a font, opens its detail: its files,  │ 
+ │                             what it covers, its sizes, its trust mark and  │ 
+ │                             the looks that use it. On Activate missing     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 

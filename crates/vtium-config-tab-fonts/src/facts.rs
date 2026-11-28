@@ -8,6 +8,11 @@
 //! and F1 opens the facts uncut. The same lines serve the pane and F1, so
 //! the two never disagree.
 //!
+//! The line beside the preview follows the facts after a blank row,
+//! wrapped to the pane, as the catalog's Fonts screens draw it: what the
+//! picture shows, or where this terminal shows no pictures, what the font
+//! is at the size. F1 opens its full text after the facts.
+//!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet: the facts
 //!   beside the list, and moving through the fonts shows each one's
@@ -18,6 +23,7 @@
 //!   list activates a package's font.
 //! - crates/AGENTS.md, "Strings on screen", rule 7: one line where a
 //!   paragraph was, the rest behind F1.
+//! - ADR-1201 D4: the line beside the picture of the console.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -264,6 +270,31 @@ pub fn text(line: &FactLine) -> String {
 /// Whether any of `lines` is wider than `cells`, so the pane cuts it.
 pub fn cut(lines: &[FactLine], cells: usize) -> bool {
     lines.iter().any(|l| canvas::cells(&text(l)) > cells)
+}
+
+/// The line beside the preview, `caption`, wrapped to `rect`'s width,
+/// after `lines` and a blank row, as far as the pane's rows reach.
+pub fn draw_caption(caption: &str, lines: &[FactLine], buf: &mut Buffer, rect: Rect, color: bool) {
+    let style = Role::Row.style(color).cell();
+    let first = lines.len().saturating_add(1);
+    for (i, part) in canvas::wrap(caption, usize::from(rect.width), usize::MAX)
+        .iter()
+        .enumerate()
+    {
+        let Ok(dy) = u16::try_from(first.saturating_add(i)) else {
+            break;
+        };
+        if dy >= rect.height {
+            break;
+        }
+        buf.set_stringn(
+            rect.x,
+            rect.y.saturating_add(dy),
+            part,
+            usize::from(rect.width),
+            style,
+        );
+    }
 }
 
 /// Draws `lines` in `rect`, each cut at the pane's right edge.

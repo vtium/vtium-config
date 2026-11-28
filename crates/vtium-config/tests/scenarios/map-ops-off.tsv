@@ -6681,7 +6681,6 @@ ops-off looks.look.typing(new-look; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.look.typing(new-look; undo) +unsaved	Enter	ops-off looks.look(new-look; undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Esc	ops-off looks.look(new-look; undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off looks.new-frit(New)	.	ops-off any.menu.actions(item 0)	
 ops-off looks.new-frit(New)	Click button	ops-off looks(^Color)	
 ops-off looks.new-frit(New)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit(New)	Ctrl-F	ops-off any.find	
@@ -6690,7 +6689,6 @@ ops-off looks.new-frit(New)	Esc	ops-off looks(^Color)
 ops-off looks.new-frit(New)	F1	ops-off any.about	
 ops-off looks.new-frit(New)	Shrink	ops-off any.too-small	
 ops-off looks.new-frit(New)	q	ops-off left	exit 0
-ops-off looks.new-frit(New) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.new-frit(New) +unsaved	Click button	ops-off looks(^Color) +unsaved	
 ops-off looks.new-frit(New) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit(New) +unsaved	Ctrl-F	ops-off any.find +unsaved	

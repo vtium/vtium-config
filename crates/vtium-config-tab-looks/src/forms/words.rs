@@ -163,6 +163,10 @@ pub const TYPE_FONT: &str = "Type a family, such as JetBrains Mono, or a font se
 pub const TYPE_NAME: &str =
     "Type the font set's name: letters, digits, '.', '_', '+' or '-', up to 64 of them.";
 
+/// The action bar's label for Enter on the name, which Enter lets the
+/// person type.
+pub const ENTER_ON_NAME: &str = "Type name";
+
 /// Why the form cannot add the font set.
 pub const NEEDS_TEXT: &str = "A font set needs a text font. [Enter] on Text font lists them.";
 

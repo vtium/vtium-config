@@ -37,6 +37,7 @@ use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::ui::{Action, Change as UiChange, Command, Shared};
 use vtium_config_widgets::canvas;
+use vtium_config_widgets::contract::Row;
 use vtium_config_widgets::list_box::{self, ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
@@ -56,6 +57,11 @@ const NODE_LIST: &str = "looks.new-frit.list";
 const NODE_TYPING: &str = "looks.new-frit.typing";
 /// The search row while the person types in a list box's search.
 const NODE_SEARCH: &str = "any.search";
+/// Enter's row on the name and the last row: it types the name, or adds
+/// the font set.
+const ROW_ENTER: &str = "enter.layer.new-frit";
+/// Enter's row on a role: it opens the role's list.
+const ROW_LIST: &str = "list.system-fonts";
 
 /// The columns of a row's label, the longest label and two blanks.
 const LABEL: usize = 19;
@@ -543,6 +549,32 @@ impl Form {
             FormOpen::List { .. } => NODE_LIST,
             FormOpen::Typing { .. } => NODE_TYPING,
             FormOpen::Nothing => NODE,
+        }
+    }
+
+    /// The action bar's buttons out of `rows`, the node's, with Enter
+    /// named once, by what it does on the highlighted row: the row that
+    /// opens a role's list on a role, and the other on the name and the
+    /// last row.
+    pub fn bar(&self, rows: Vec<&'static Row>) -> Vec<&'static Row> {
+        if self.open != FormOpen::Nothing {
+            return rows;
+        }
+        let other = match self.field() {
+            Some(Field::Name) | None => ROW_LIST,
+            Some(_) => ROW_ENTER,
+        };
+        rows.into_iter().filter(|r| r.id != other).collect()
+    }
+
+    /// The label Enter's button takes in place of its row's: on the name,
+    /// which Enter lets the person type, since the row's own says what
+    /// Enter does on the last row.
+    pub fn bar_labels(&self) -> Vec<(&'static str, String)> {
+        if self.open == FormOpen::Nothing && self.field() == Some(Field::Name) {
+            vec![(ROW_ENTER, words::ENTER_ON_NAME.to_owned())]
+        } else {
+            Vec::new()
         }
     }
 

@@ -713,3 +713,35 @@ fn the_form_s_keys_read_no_folder() {
         assert_eq!(found::scans(), before);
     }
 }
+
+/// The form's bar names Enter once, by what Enter does on the highlighted
+/// row: Choose on a role, which opens its list, a label of its own on the
+/// name, which Enter lets the person type, and Add on the last row.
+#[test]
+fn the_form_s_bar_names_enter_once_by_what_it_does_on_the_row() {
+    for (machine, build) in machines() {
+        let shared = build();
+        let mut tab = form_open(&shared);
+        let enter = |tab: &Looks| -> Vec<String> {
+            let labels = tab.bar_labels(&shared);
+            tab.bar(&shared)
+                .into_iter()
+                .filter(|r| r.bar_key == "Enter")
+                .map(|r| {
+                    labels
+                        .iter()
+                        .find(|(id, _)| *id == r.id)
+                        .map_or_else(|| r.label.to_owned(), |(_, l)| l.clone())
+                })
+                .collect()
+        };
+        for field in [Field::Text, Field::Box, Field::Scripts, Field::Fallback] {
+            to_field(&mut tab, &shared, field);
+            assert_eq!(enter(&tab), ["choose"], "{machine}, on {field:?}");
+        }
+        to_field(&mut tab, &shared, Field::Name);
+        assert_eq!(enter(&tab), ["Type name"], "{machine}, on the name");
+        act(&mut tab, &shared, "end.layer.new-frit");
+        assert_eq!(enter(&tab), ["add"], "{machine}, on the last row");
+    }
+}

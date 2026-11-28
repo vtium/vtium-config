@@ -692,28 +692,29 @@ impl App {
         let top = self.nav.sheets().last();
         let tab = self.tabs.get(self.nav.tab());
         let more = self.shared.message.as_ref().and_then(|m| m.more.clone());
+        // the sheet's lines fit inside its box in the viewer
+        let width = view::layout(self)
+            .frame
+            .regions()
+            .viewer
+            .width
+            .saturating_sub(ABOUT_MARGIN);
+        let cols = usize::from(width);
         let about = if let Some(more) = more {
-            sheets::About::text(sheets::about::MESSAGE, &more)
+            sheets::About::text(sheets::about::MESSAGE, &more, cols)
         } else if let Some(sheet) = top {
             match sheet.full_text() {
-                Some((title, text)) => sheets::About::text(title, &text),
-                None => sheets::About::keys(&sheet.title(), under),
+                Some((title, text)) => sheets::About::text(title, &text, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols),
             }
         } else {
             let name = tab.map_or("", |t| t.name());
-            // the sheet's lines fit inside its box in the viewer
-            let width = view::layout(self)
-                .frame
-                .regions()
-                .viewer
-                .width
-                .saturating_sub(ABOUT_MARGIN);
             let topic = || self.tabs.iter().find_map(|t| t.keys_help(under, width));
             match tab.and_then(|t| t.full_text(&self.shared)) {
-                Some(text) => sheets::About::text(name, &text),
+                Some(text) => sheets::About::text(name, &text, cols),
                 None => match topic() {
                     Some(lines) => sheets::About::topic(name, lines),
-                    None => sheets::About::keys(name, under),
+                    None => sheets::About::keys(name, under, cols),
                 },
             }
         };
