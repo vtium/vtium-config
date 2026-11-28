@@ -1,12 +1,13 @@
 //! The compiled tables: the generator that writes `src/contract/text.rs`
-//! from ADR-1403's two tables and the overlay under `contract/`, and the
-//! answers the `contract` module gives from them.
+//! from ADR-1403's two tables, and the answers the `contract` module gives
+//! from them.
 //!
 //! References:
 //! - ADR-1206 D3: the tables are compiled into vtium-config-widgets, and
 //!   the action bar reads its buttons and their keys from them.
 //! - ADR-1403 D11, "The keys and nodes these add" and "How the tables
-//!   carry this section": the rows and nodes the overlay holds.
+//!   carry this section": the rows and nodes the tables gain, the rows and
+//!   nodes that go, and the tree's `search` column.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -16,10 +17,6 @@ use vtium_config_widgets::contract;
 
 const KEYS: &str = "docs/architecture/platform/ADR-1403-keys.tsv";
 const TREE: &str = "docs/architecture/platform/ADR-1403-tree.tsv";
-const D11_KEYS: &str = "crates/vtium-config-widgets/contract/d11-keys.tsv";
-const D11_TREE: &str = "crates/vtium-config-widgets/contract/d11-tree.tsv";
-const D11_GONE: &str = "crates/vtium-config-widgets/contract/d11-gone.tsv";
-const D11_SEARCH: &str = "crates/vtium-config-widgets/contract/d11-search.tsv";
 const TEXT: &str = "crates/vtium-config-widgets/src/contract/text.rs";
 
 /// A row of a TSV, as its columns by name.
@@ -53,14 +50,10 @@ fn col<'a>(cells: &'a Cells, name: &str) -> &'a str {
     cells.get(name).map_or("", String::as_str)
 }
 
-/// The six files the tables are made from.
+/// The two files the tables are made from.
 struct Sources {
     keys: String,
     tree: String,
-    d11_keys: String,
-    d11_tree: String,
-    d11_gone: String,
-    d11_search: String,
 }
 
 impl Sources {
@@ -68,74 +61,35 @@ impl Sources {
         Ok(Self {
             keys: read_file(KEYS)?,
             tree: read_file(TREE)?,
-            d11_keys: read_file(D11_KEYS)?,
-            d11_tree: read_file(D11_TREE)?,
-            d11_gone: read_file(D11_GONE)?,
-            d11_search: read_file(D11_SEARCH)?,
         })
     }
 }
 
-/// Rows in their table's order, where a row of `over` replaces the row
-/// with its id and the rest of `over` follow, and the ids in `gone` are
-/// taken out.
-fn merge(base: Vec<Cells>, over: Vec<Cells>, gone: &BTreeSet<String>) -> Vec<Cells> {
-    let mut over: Vec<Option<Cells>> = over.into_iter().map(Some).collect();
-    let mut out = Vec::new();
-    for row in base {
-        let id = col(&row, "id").to_owned();
-        let replaced = over
-            .iter_mut()
-            .find(|o| o.as_ref().is_some_and(|o| col(o, "id") == id))
-            .and_then(Option::take);
-        out.push(replaced.unwrap_or(row));
-    }
-    out.extend(over.into_iter().flatten());
-    out.retain(|r| !gone.contains(col(r, "id")));
-    out
-}
-
-/// The merged tables, checked: unique ids, and every row a node names
-/// present.
+/// The tables, checked: unique ids, and every row a node names present.
 struct Tables {
     rows: Vec<Cells>,
     nodes: Vec<Cells>,
-    search: BTreeMap<String, String>,
 }
 
 impl Tables {
     fn of(s: &Sources) -> Result<Self, String> {
-        let gone = parse(&s.d11_gone);
-        let gone_of = |kind: &str| -> BTreeSet<String> {
-            gone.iter()
-                .filter(|g| col(g, "kind") == kind)
-                .map(|g| col(g, "id").to_owned())
-                .collect()
-        };
-        let rows = merge(parse(&s.keys), parse(&s.d11_keys), &gone_of("row"));
-        let nodes = merge(parse(&s.tree), parse(&s.d11_tree), &gone_of("node"));
+        let rows = parse(&s.keys);
+        let nodes = parse(&s.tree);
         let mut ids = BTreeSet::new();
         for r in rows.iter().chain(&nodes) {
             if !ids.insert(col(r, "id")) {
                 return Err(format!("two rows or nodes have the id {}", col(r, "id")));
             }
         }
-        let search = parse(&s.d11_search)
-            .iter()
-            .map(|r| (col(r, "id").to_owned(), col(r, "search").to_owned()))
-            .collect::<BTreeMap<_, _>>();
-        for id in search.keys() {
-            if !nodes.iter().any(|n| col(n, "id") == id) {
-                return Err(format!(
-                    "the search column names {id}, which the tree lacks"
-                ));
-            }
-        }
-        Ok(Self {
-            rows,
-            nodes,
-            search,
-        })
+        Ok(Self { rows, nodes })
+    }
+
+    /// The fields the node's `search` column names; none for `-`.
+    fn search(node: &Cells) -> Vec<&str> {
+        col(node, "search")
+            .split(", ")
+            .filter(|f| !f.is_empty() && *f != "-")
+            .collect()
     }
 
     /// The index of each row a node's `keys` column names, in its order.
@@ -166,9 +120,9 @@ fn lit(s: &str) -> String {
 /// The text of `src/contract/text.rs`.
 fn text(t: &Tables) -> Result<String, String> {
     let mut out = String::from(
-        "//! Generated from ADR-1403's interface tree and key table, with the\n\
-         //! overlay under `contract/`, by the test `the_compiled_tables_match_the_tsvs`\n\
-         //! in `tests/contract.rs`. Do not edit it by hand.\n\n\
+        "//! Generated from ADR-1403's interface tree and key table by the test\n\
+         //! `the_compiled_tables_match_the_tsvs` in `tests/contract.rs`. Do not\n\
+         //! edit it by hand.\n\n\
          use super::{Node, Row};\n\n\
          /// Every row of the key table, in the table's order.\n\
          #[rustfmt::skip]\n\
@@ -198,11 +152,7 @@ fn text(t: &Tables) -> Result<String, String> {
     );
     for n in &t.nodes {
         let id = col(n, "id");
-        let search: Vec<String> = t
-            .search
-            .get(id)
-            .map(|s| s.split(", ").filter(|f| !f.is_empty()).map(lit).collect())
-            .unwrap_or_default();
+        let search: Vec<String> = Tables::search(n).into_iter().map(lit).collect();
         let rows: Vec<String> = t.indexes(n)?.iter().map(usize::to_string).collect();
         let _ = writeln!(
             out,
@@ -219,7 +169,7 @@ fn text(t: &Tables) -> Result<String, String> {
     Ok(out)
 }
 
-/// The generator: `text.rs` holds what the six files give, and
+/// The generator: `text.rs` holds what the two tables give, and
 /// `VTIUM_CONFIG_BLESS=1` writes it when it does not.
 #[test]
 fn the_compiled_tables_match_the_tsvs() -> Result<(), String> {
@@ -234,119 +184,115 @@ fn the_compiled_tables_match_the_tsvs() -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "{TEXT} differs from what ADR-1403's tables and the overlay give; rerun with VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test contract to write it again"
+        "{TEXT} differs from what ADR-1403's tables give; rerun with VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test contract to write it again"
     ))
 }
 
-/// A node that names a row the merged key table lacks is an error, so a
-/// row dropped from the overlay cannot vanish from a node silently.
+/// A node that names a row the key table lacks is an error, so a row
+/// taken out of the table cannot vanish from a node silently.
 #[test]
 fn a_node_naming_a_missing_row_is_refused() -> Result<(), String> {
     let s = Sources {
         keys: "id\tkey\tstate\tmeans\tstatus\tnote\tdecided\tissue\tlabel\tpage\n\
                q.x\tq\tview\tQuits.\tsupported\t\t\t\tQuit\t\n"
             .to_owned(),
-        tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\n\
-               x\t-\ta node\t-\t-\tq.x, gone.x\tsupported\t\t\n"
+        tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\tsearch\n\
+               x\t-\ta node\t-\t-\tq.x, gone.x\tsupported\t\t\t-\n"
             .to_owned(),
-        d11_keys: "id\tkey\tstate\tmeans\tstatus\tnote\tdecided\tissue\tlabel\tpage\n\
-                   gone.x\tg\tview\tGoes.\tsupported\t\t\t\tGo\t\n"
-            .to_owned(),
-        d11_tree: "id\n".to_owned(),
-        d11_gone: "kind\tid\nrow\tgone.x\n".to_owned(),
-        d11_search: "id\tsearch\n".to_owned(),
     };
     let t = Tables::of(&s)?;
     assert!(text(&t).is_err_and(|e| e.contains("gone.x")));
     Ok(())
 }
 
-/// The overlay replaces a row and a node by id, keeps the tables' order,
-/// adds its own after them, and takes out what `d11-gone.tsv` names.
+/// The generator keeps the tables' order, writes a node's rows in the
+/// order of its `keys` column, writes a chord in the bar's form, and reads
+/// the fields of the tree's `search` column, where `-` names none.
 #[test]
-fn the_overlay_replaces_adds_and_takes_out() -> Result<(), String> {
+fn the_generator_writes_each_node_s_rows_in_order_and_its_search_column() -> Result<(), String> {
     let head = "id\tkey\tstate\tmeans\tstatus\tnote\tdecided\tissue\tlabel\tpage\n";
     let s = Sources {
         keys: format!(
-            "{head}a.x\ta\tview\tOld.\tplanned\t\t\t\tA\t\nb.x\tb\tview\tB.\tsupported\t\t\t\tB\t\n"
+            "{head}a.x\ta\tview\tA.\tsupported\t\t\t\tA\t\nc.x\tCtrl-c\tview\tC.\tsupported\t\t\t\tC\t\n"
         ),
-        tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\n\
-               x\t-\tx\t-\t-\ta.x, b.x\tsupported\t\t\n\
-               y\t-\ty\t-\t-\tb.x\tsupported\t\t\n"
+        tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\tsearch\n\
+               x\t-\tx\t-\t-\tc.x, a.x\tsupported\t\t\tname, file\n\
+               y\t-\ty\t-\t-\ta.x\tsupported\t\t\t-\n"
             .to_owned(),
-        d11_keys: format!(
-            "{head}c.x\tCtrl-c\tview\tC.\tsupported\t\t\t\tC\t\na.x\ta\tview\tNew.\tsupported\t\t\t\tA\t\n"
-        ),
-        d11_tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\n\
-                   x\t-\tx\t-\t-\tc.x, a.x\tsupported\t\t\n"
-            .to_owned(),
-        d11_gone: "kind\tid\nrow\tb.x\nnode\ty\n".to_owned(),
-        d11_search: "id\tsearch\nx\tname, file\n".to_owned(),
     };
     let t = Tables::of(&s)?;
-    let ids: Vec<&str> = t.rows.iter().map(|r| col(r, "id")).collect();
-    assert_eq!(ids, ["a.x", "c.x"]);
-    assert_eq!(t.rows.first().map(|r| col(r, "means")), Some("New."));
-    assert_eq!(t.nodes.len(), 1);
     let out = text(&t)?;
     assert!(out.contains(r#"bar_key: "Ctrl+C""#), "{out}");
     assert!(
-        out.contains(r#"search: &["name", "file"], rows: &[1, 0]"#),
+        out.contains(r#"id: "x", parent: "-", what: "x", supported: true, search: &["name", "file"], rows: &[1, 0]"#),
         "{out}"
     );
+    assert!(out.contains(r#"search: &[], rows: &[0]"#), "{out}");
     Ok(())
 }
 
 // What the compiled tables answer. These read the committed `text.rs`
 // through the crate, so they check what the TUI compiles in.
 
-/// The rows of `d11-gone.tsv` and its nodes are not in the tables, and no
-/// node names a row that went.
+/// The rows and nodes that ADR-1403 D11 takes out of the tables.
+const GONE_ROWS: [&str; 28] = [
+    "s.view",
+    "s.view.fonts",
+    "i.view",
+    "action.layer",
+    "y.question.quit",
+    "n.question.quit",
+    "q.layer.file-view",
+    "q.layer.restore",
+    "s.layer.file-view",
+    "i.layer.file-view",
+    "j.layer.file-view",
+    "k.layer.file-view",
+    "down.layer.file-view",
+    "up.layer.file-view",
+    "h.layer.file-view",
+    "l.layer.file-view",
+    "left.layer.file-view",
+    "right.layer.file-view",
+    "g.layer.file-view",
+    "shift-g.layer.file-view",
+    "home.layer.file-view",
+    "end.layer.file-view",
+    "ctrl-d.layer.file-view",
+    "ctrl-u.layer.file-view",
+    "pgdn.layer.file-view",
+    "pgup.layer.file-view",
+    "enter.layer.restore",
+    "key-line.layer.file-view",
+];
+const GONE_NODES: [&str; 3] = ["flow.file", "flow.restore", "any.question.quit"];
+
+/// The rows and nodes D11 takes out are not in the tables, no node names
+/// a row that went, and no row is about the file view or Restore's list.
 #[test]
-fn the_rows_and_nodes_that_go_are_absent() -> Result<(), String> {
-    let gone = parse(&read_file(D11_GONE)?);
-    assert!(!gone.is_empty());
-    for g in &gone {
-        let id = col(g, "id");
-        match col(g, "kind") {
-            "row" => assert!(contract::row(id).is_none(), "the row {id} is still there"),
-            "node" => assert!(contract::node(id).is_none(), "the node {id} is still there"),
-            kind => return Err(format!("d11-gone.tsv has a kind {kind}")),
-        }
+fn the_rows_and_nodes_that_go_are_absent() {
+    for id in GONE_ROWS {
+        assert!(contract::row(id).is_none(), "the row {id} is still there");
+    }
+    for id in GONE_NODES {
+        assert!(contract::node(id).is_none(), "the node {id} is still there");
+        assert!(
+            !contract::nodes().iter().any(|n| n.parent == id),
+            "a node's parent is {id}"
+        );
     }
     for n in contract::nodes() {
         for r in n.rows() {
+            assert!(!GONE_ROWS.contains(&r.id), "{} names {}", n.id, r.id);
             assert!(
-                !gone.iter().any(|g| col(g, "id") == r.id),
-                "{} names {}",
+                !matches!(r.state, "layer:file-view" | "layer:restore"),
+                "{} names {} in the state {}",
                 n.id,
-                r.id
+                r.id,
+                r.state
             );
         }
     }
-    Ok(())
-}
-
-/// Every row and node of the overlay is in the tables as the overlay
-/// writes it, and every node of the overlay names its rows in its order.
-#[test]
-fn every_row_and_node_of_the_overlay_is_compiled_in() -> Result<(), String> {
-    for r in parse(&read_file(D11_KEYS)?) {
-        let id = col(&r, "id");
-        let got = contract::row(id).ok_or(format!("no row {id}"))?;
-        assert_eq!(got.means, col(&r, "means"), "{id}");
-        assert_eq!(got.label, col(&r, "label"), "{id}");
-        assert!(got.supported, "{id}");
-    }
-    for n in parse(&read_file(D11_TREE)?) {
-        let id = col(&n, "id");
-        let got = contract::node(id).ok_or(format!("no node {id}"))?;
-        let want: Vec<&str> = col(&n, "keys").split(", ").filter(|k| *k != "-").collect();
-        let have: Vec<&str> = got.rows().map(|r| r.id).collect();
-        assert_eq!(have, want, "{id}");
-        assert_eq!(got.what, col(&n, "node"), "{id}");
-    }
-    Ok(())
 }
 
 /// The labelled rows of the nodes D11 adds and rewrites, in their order of

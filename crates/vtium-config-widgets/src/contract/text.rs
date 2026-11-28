@@ -1,6 +1,6 @@
-//! Generated from ADR-1403's interface tree and key table, with the
-//! overlay under `contract/`, by the test `the_compiled_tables_match_the_tsvs`
-//! in `tests/contract.rs`. Do not edit it by hand.
+//! Generated from ADR-1403's interface tree and key table by the test
+//! `the_compiled_tables_match_the_tsvs` in `tests/contract.rs`. Do not
+//! edit it by hand.
 
 use super::{Node, Row};
 

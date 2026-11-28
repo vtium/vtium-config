@@ -1,7 +1,7 @@
 //! What each topic says. A tab's topic gives every labelled row of its
 //! nodes, which these tests read from the TSV files themselves, ADR-1403's
-//! two tables and the overlay under vtium-config-widgets' `contract/`, so
-//! a row the tables gain or lose fails here until the tab's topics follow.
+//! two tables, so a row the tables gain or lose fails here until the tab's
+//! topics follow.
 //!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Help bullet: the topics, and a
@@ -43,42 +43,19 @@ fn tsv(path: &str) -> Vec<BTreeMap<String, String>> {
         .collect()
 }
 
-/// A table with the overlay's rows put in place by id, and the ids that go
-/// taken out.
-fn merged(
-    base: &str,
-    over: &str,
-    gone: &BTreeSet<String>,
-) -> BTreeMap<String, BTreeMap<String, String>> {
-    let mut out: BTreeMap<String, BTreeMap<String, String>> = tsv(base)
+/// A table's rows by their ids.
+fn by_id(path: &str) -> BTreeMap<String, BTreeMap<String, String>> {
+    tsv(path)
         .into_iter()
-        .chain(tsv(over))
         .map(|r| (r["id"].clone(), r))
-        .collect();
-    out.retain(|id, _| !gone.contains(id));
-    out
+        .collect()
 }
 
 /// The labelled rows of each node, as the TSV files give them: each id in
 /// the node's `keys` column whose row is supported and has a label.
 fn labelled_from_the_tables() -> BTreeMap<String, BTreeSet<String>> {
-    let gone = tsv("crates/vtium-config-widgets/contract/d11-gone.tsv");
-    let gone_of = |kind: &str| -> BTreeSet<String> {
-        gone.iter()
-            .filter(|g| g["kind"] == kind)
-            .map(|g| g["id"].clone())
-            .collect()
-    };
-    let rows = merged(
-        "docs/architecture/platform/ADR-1403-keys.tsv",
-        "crates/vtium-config-widgets/contract/d11-keys.tsv",
-        &gone_of("row"),
-    );
-    let nodes = merged(
-        "docs/architecture/platform/ADR-1403-tree.tsv",
-        "crates/vtium-config-widgets/contract/d11-tree.tsv",
-        &gone_of("node"),
-    );
+    let rows = by_id("docs/architecture/platform/ADR-1403-keys.tsv");
+    let nodes = by_id("docs/architecture/platform/ADR-1403-tree.tsv");
     nodes
         .into_iter()
         .map(|(id, node)| {
