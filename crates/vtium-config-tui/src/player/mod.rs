@@ -32,6 +32,7 @@
 
 pub mod debug;
 pub mod encode;
+pub mod fix;
 pub mod headless;
 pub mod label;
 pub mod scratch;

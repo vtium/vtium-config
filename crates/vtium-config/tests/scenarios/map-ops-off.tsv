@@ -147,24 +147,32 @@ ops-off any.filter +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved
 ops-off any.filter +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off any.filter +unsaved	Click button	ops-off any.search +unsaved	
 ops-off any.filter +unsaved	Click outside	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	Click outside	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Click row	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	Click row	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.filter +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off any.filter +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
 ops-off any.filter +unsaved	Ctrl-Y	ops-off any.filter(undo) +unsaved	change
 ops-off any.filter +unsaved	Down	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	Down	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	End	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	End	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Enter	ops-off effects.filter(=Show:) +unsaved	
+ops-off any.filter +unsaved	Enter	ops-off looks.look(big) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off effects(=Show:) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off fonts(=Show:) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off help(Help) +unsaved	
-ops-off any.filter +unsaved	Esc	ops-off looks-resources(Color) +unsaved	
+ops-off any.filter +unsaved	Esc	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off settings.section(Text) +unsaved	
 ops-off any.filter +unsaved	F1	ops-off any.about +unsaved	
 ops-off any.filter +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
 ops-off any.filter +unsaved	Home	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	Home	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	PgDn	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	PgDn	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	PgUp	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	PgUp	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved	
 ops-off any.filter +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved	
 ops-off any.filter +unsaved	Shift-Tab	ops-off help(Help) +unsaved	
@@ -176,8 +184,15 @@ ops-off any.filter +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved
 ops-off any.filter +unsaved	Tab	ops-off fonts(=Show:) +unsaved	
 ops-off any.filter +unsaved	Tab	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	Up	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	Up	ops-off looks(Looks) +unsaved	
+ops-off any.filter +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off any.filter +unsaved	o	ops-off effects(=Show:) +unsaved	
+ops-off any.filter +unsaved	o	ops-off looks(Looks) +unsaved	
+ops-off any.filter +unsaved	p	ops-off looks(Looks) +unsaved	
 ops-off any.filter +unsaved	q	ops-off left	exit 0
+ops-off any.filter +unsaved	r	ops-off any.question.confirm(yes r.view.looks) +unsaved	
+ops-off any.filter +unsaved	t	ops-off looks(Looks) +unsaved	
+ops-off any.filter +unsaved	w	ops-off any.question.confirm(yes window-ops.view.looks) +unsaved	
 ops-off any.filter(undo)	1	ops-off fonts(=Show:; undo)	
 ops-off any.filter(undo)	2	ops-off effects(=Show:; undo)	
 ops-off any.filter(undo)	3	ops-off looks(Looks; undo)	
@@ -2635,10 +2650,10 @@ ops-off any.problems	Esc	ops-off flow(DISPLAYS)
 ops-off any.problems	F1	ops-off any.about	
 ops-off any.problems	Shrink	ops-off any.too-small	
 ops-off any.problems	q	ops-off left	exit 0
-ops-off any.problems +unsaved	Click button	ops-off any.changes +unsaved	
+ops-off any.problems +unsaved	Click button	ops-off any.filter +unsaved	
 ops-off any.problems +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.problems +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off any.problems +unsaved	Enter	ops-off any.changes +unsaved	
+ops-off any.problems +unsaved	Enter	ops-off any.filter +unsaved	
 ops-off any.problems +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.problems +unsaved	F1	ops-off any.about +unsaved	
 ops-off any.problems +unsaved	Shrink	ops-off any.too-small +unsaved	

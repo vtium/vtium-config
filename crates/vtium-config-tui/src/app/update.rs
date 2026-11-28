@@ -797,6 +797,23 @@ impl App {
         }
     }
 
+    /// Readies `fix` for the loop to play: every sheet and level open over
+    /// the tab closes, so the fix's macro starts from a tab with nothing
+    /// open, as every macro of the fixes table does. A fix whose macro
+    /// cannot be made says why on the message row and closes nothing.
+    ///
+    /// References:
+    /// - ADR-1208 D11: a fix plays as a macro in the open session.
+    fn fix(&mut self, fix: vtium_config_core::fixes::Fix) {
+        if let Err(why) = fix.to_macro() {
+            self.shared.say(why);
+            return;
+        }
+        let (tab, len) = (self.nav.tab(), self.tabs.len());
+        self.nav.go_clear(tab, len);
+        self.fix = Some(fix);
+    }
+
     /// Carries out what a sheet asked for.
     fn sheet(&mut self, act: Act) -> Vec<Effect> {
         match act {
@@ -821,14 +838,8 @@ impl App {
                 Vec::new()
             }
             Act::Shell(action) => self.shell(action),
-            Act::Activate(n) => {
-                if let Some(fonts) = self.tab_at("fonts") {
-                    self.nav.go_clear(fonts, self.tabs.len());
-                    self.nav.ask(
-                        vtium_config_core::fontuse::activate::words::question(n),
-                        Action::of("shift-a.view.fonts"),
-                    );
-                }
+            Act::Fix(fix) => {
+                self.fix(fix);
                 Vec::new()
             }
             Act::Open(name) => {

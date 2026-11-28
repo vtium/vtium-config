@@ -120,6 +120,9 @@ pub struct App {
     /// The document as it stood when the loop last checked it, whether or
     /// not the check could run, so a document is checked once.
     checked: Option<vtium_config_core::document::Document>,
+    /// The fix that `[f] Fix` asked for, which the loop plays next as a
+    /// macro in this session.
+    fix: Option<vtium_config_core::fixes::Fix>,
 }
 
 impl App {
@@ -141,6 +144,7 @@ impl App {
             leaving: None,
             live: crate::live::State::default(),
             macro_mode: None,
+            fix: None,
             handed: None,
             checked: None,
         }
@@ -157,6 +161,12 @@ impl App {
         // on a scratch copy, Try live says what it would try and sends
         // nothing to the console (ADR-1208 D5)
         self.live.scratch = mode == Some(Mode::ScratchCopy);
+    }
+
+    /// The fix `[f] Fix` asked for, which the loop then plays: taking it
+    /// leaves none.
+    pub fn take_fix(&mut self) -> Option<vtium_config_core::fixes::Fix> {
+        self.fix.take()
     }
 
     /// What a macro's run makes of the document, `None` while no macro

@@ -292,7 +292,8 @@ e.layer.changes	e	layer:changes	Opens the configuration in your editor, and chec
 ctrl-s.layer.changes	Ctrl-S	layer:changes	Opens Save's review.	supported		ADR-1403 D11	#479	Save	
 scroll.layer.changes	Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U	layer:changes	Scrolls, as the file view's keys do.	supported		ADR-1403 D11	#479	move	
 move.layer.problems	Up, Down, PgUp, PgDn, Home, End	layer:problems	Moves through the problems.	supported		ADR-1403 D11	#479	move	
-enter.layer.problems	Enter, Click on a problem	layer:problems	Goes to the place of the problem: its tab and item, or its line of vtium.conf in Show changes' whole file, so you can fix it. On the line of fonts that are not active, asks whether to activate them, counting them.	supported		ADR-1403 D11	#479	Go to	
+f.layer.problems	f	layer:problems	Plays the problem's fix from the fixes table: a macro that goes to the problem's place and, where vtium-config can resolve the problem itself, makes the change as one change, which Undo takes back and Save makes real. A fix that only goes to the place says what to do there, and a fix that cannot run says why.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
+enter.layer.problems	Enter, Click on a problem	layer:problems	Plays the problem's fix, as [f] does.	supported		ADR-1403 D11	#479	-	
 esc.layer.problems	Esc	layer:problems	Closes the list.	supported		ADR-1403 D11	#479	Close	
 click-row.layer.settings-section	Click on a row of a list	layer:settings-section	Highlights the key. A click on the highlighted key acts as [Enter] does.	supported		ADR-1403 D11	#479	-	
 char.layer.new	any letter	layer:new	On the name, types the character. On a starting point, does nothing.	supported		ADR-1403 D11	#479	type	

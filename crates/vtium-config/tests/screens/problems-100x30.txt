@@ -27,4 +27,4 @@
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [q] Quit
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit

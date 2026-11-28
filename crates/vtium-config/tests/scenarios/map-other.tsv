@@ -147,24 +147,32 @@ other any.filter +unsaved	Alt-F	other any.menu.file(item 0) +unsaved
 other any.filter +unsaved	Alt-P	other any.problems +unsaved	
 other any.filter +unsaved	Click button	other any.search +unsaved	
 other any.filter +unsaved	Click outside	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Click outside	other looks(Looks) +unsaved	
 other any.filter +unsaved	Click row	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Click row	other looks(Looks) +unsaved	
 other any.filter +unsaved	Ctrl-C	other left	exit 0
 other any.filter +unsaved	Ctrl-F	other any.find +unsaved	
 other any.filter +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other any.filter +unsaved	Ctrl-Y	other any.filter(undo) +unsaved	change
 other any.filter +unsaved	Down	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Down	other looks(Looks) +unsaved	
 other any.filter +unsaved	End	other effects(=Show:) +unsaved	
+other any.filter +unsaved	End	other looks(Looks) +unsaved	
 other any.filter +unsaved	Enter	other effects.filter(=Show:) +unsaved	
+other any.filter +unsaved	Enter	other looks.look(big) +unsaved	
 other any.filter +unsaved	Esc	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Esc	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Esc	other help(Help) +unsaved	
-other any.filter +unsaved	Esc	other looks-resources(Color) +unsaved	
+other any.filter +unsaved	Esc	other looks(Looks) +unsaved	
 other any.filter +unsaved	Esc	other settings.section(Text) +unsaved	
 other any.filter +unsaved	F1	other any.about +unsaved	
 other any.filter +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other any.filter +unsaved	Home	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Home	other looks(Looks) +unsaved	
 other any.filter +unsaved	PgDn	other effects(=Show:) +unsaved	
+other any.filter +unsaved	PgDn	other looks(Looks) +unsaved	
 other any.filter +unsaved	PgUp	other effects(=Show:) +unsaved	
+other any.filter +unsaved	PgUp	other looks(Looks) +unsaved	
 other any.filter +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Shift-Tab	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Shift-Tab	other help(Help) +unsaved	
@@ -176,8 +184,15 @@ other any.filter +unsaved	Tab	other flow(DISPLAYS) +unsaved
 other any.filter +unsaved	Tab	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Tab	other looks(Looks) +unsaved	
 other any.filter +unsaved	Up	other effects(=Show:) +unsaved	
+other any.filter +unsaved	Up	other looks(Looks) +unsaved	
+other any.filter +unsaved	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter +unsaved	o	other effects(=Show:) +unsaved	
+other any.filter +unsaved	o	other looks(Looks) +unsaved	
+other any.filter +unsaved	p	other looks(Looks) +unsaved	
 other any.filter +unsaved	q	other left	exit 0
+other any.filter +unsaved	r	other any.question.confirm(yes r.view.looks) +unsaved	
+other any.filter +unsaved	t	other looks(Looks) +unsaved	
+other any.filter +unsaved	w	other any.question.confirm(yes window-ops.view.looks) +unsaved	
 other any.filter(undo)	1	other fonts(=Show:; undo)	
 other any.filter(undo)	2	other effects(=Show:; undo)	
 other any.filter(undo)	3	other looks(Looks; undo)	
@@ -2635,10 +2650,10 @@ other any.problems	Esc	other flow(DISPLAYS)
 other any.problems	F1	other any.about	
 other any.problems	Shrink	other any.too-small	
 other any.problems	q	other left	exit 0
-other any.problems +unsaved	Click button	other any.changes +unsaved	
+other any.problems +unsaved	Click button	other any.filter +unsaved	
 other any.problems +unsaved	Ctrl-C	other left	exit 0
 other any.problems +unsaved	Ctrl-F	other any.find +unsaved	
-other any.problems +unsaved	Enter	other any.changes +unsaved	
+other any.problems +unsaved	Enter	other any.filter +unsaved	
 other any.problems +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.problems +unsaved	F1	other any.about +unsaved	
 other any.problems +unsaved	Shrink	other any.too-small +unsaved	

@@ -1,0 +1,4 @@
+# A font in the person's own fonts folder: its detail in the Fonts tab
+# installs it as a system font, which needs the password.
+Alt+N
+Expect At fonts

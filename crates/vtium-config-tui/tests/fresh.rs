@@ -1,9 +1,10 @@
 //! Activate missing on a fresh machine leaves no problem: vtium and
 //! vtium-fonts just installed, with no vtium.conf and no batch.conf. A
 //! person picks one of the font sets the console packages install, opens
-//! the Problems list with Alt+P, presses Enter on its line of fonts that
-//! are not active, and answers `y`. The check runs again once the change
-//! is made, as the loop runs it when the person pauses. The Problems list
+//! the Problems list with Alt+P, and presses Enter on its line of fonts
+//! that are not active, which plays the line's fix, Activate missing, as
+//! the loop plays it. The check runs again once the change is made, as
+//! the loop runs it when the person pauses. The Problems list
 //! then holds no problem, and Save's review lets Save run.
 //!
 //! The Fonts tab here stands in for the real one through the `Tab` trait
@@ -14,12 +15,18 @@
 //! the system holds.
 //!
 //! References:
-//! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the Problems list's line, its question, and the line leaving the list once the fonts are active.
+//! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the Problems list's line, and the line leaving the list once the fonts are active.
+//! - ADR-1403 D11, "Problems and their fixes": Enter on a line plays its fix.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the batch the fonts are judged by holds the document's changes.
 
 #![expect(clippy::expect_used, reason = "a test fails by panicking")]
 
 mod common;
+
+use vtium_config_core::fixes::{Fix, Kind};
+use vtium_config_tui::player::fix::Playing;
+use vtium_config_tui::player::{Outcome, Pace};
+use vtium_config_tui::port::{Next, Source};
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
@@ -94,6 +101,22 @@ fn check(app: &mut App) {
     });
 }
 
+/// Plays `fix` against `app` until it ends, as the loop plays it once the
+/// TUI rests.
+fn play(app: &mut App, fix: Fix) {
+    let mut playing = Playing::new(fix, Pace::Off).expect("the fix's macro");
+    for _ in 0..100 {
+        match playing.rested(app) {
+            Next::Event(event) => {
+                app.event(event);
+            }
+            Next::Pause(_) => {}
+            Next::Idle | Next::Leave(_) => break,
+        }
+    }
+    assert_eq!(*playing.outcome(), Outcome::Passed);
+}
+
 /// The problems of the open document, as the Problems list and Save's
 /// review gather them, each as its place and its line.
 fn problems(app: &App) -> Vec<String> {
@@ -116,8 +139,10 @@ fn activate_missing_from_the_problems_list_leaves_a_fresh_install_with_no_proble
                 .map(|p| p.line);
             assert_eq!(first, Some(words::problem(waiting.len())), "{set}");
             press(&mut app, plain(Code::Enter));
-            assert_eq!(app.node(), "any.question.confirm", "{set}");
-            press(&mut app, Key::char('y'));
+            let fix = app.take_fix().expect("the line's fix");
+            assert_eq!(fix, Fix::new(Kind::FontsNotActive), "{set}");
+            play(&mut app, fix);
+            assert_eq!(app.node(), "fonts", "{set}");
             let activated: Vec<_> = app
                 .shared()
                 .document()

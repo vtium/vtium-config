@@ -82,9 +82,9 @@ pub enum Act {
     /// The shell acts on this row, as File › Show changes for a line of
     /// vtium.conf.
     Shell(Action),
-    /// Goes to the Fonts tab and asks whether to activate the `n` fonts
-    /// the configuration uses that are not active.
-    Activate(usize),
+    /// Plays a problem's fix: its macro from the fixes table, in the open
+    /// session, once every sheet and level open over the tab closes.
+    Fix(vtium_config_core::fixes::Fix),
     /// Opens the configuration of this name, keeping the one open.
     Open(String),
     /// Renames the configuration `from` to `to`.
