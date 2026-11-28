@@ -92,6 +92,26 @@ pub trait Machine {
         Err(crate::save::words::NO_MACHINE.to_owned())
     }
 
+    /// Saves the configuration `name` as [`Machine::save`] does, and hands
+    /// `before` each real command the save runs, exactly as it runs it and
+    /// before it runs it. `Err` from `before` stops the save there: that
+    /// command does not run, and the save fails with the reason. A
+    /// machine that cannot name its commands hands `before` one line that
+    /// names the save and the file it writes, before it saves.
+    ///
+    /// References:
+    /// - ADR-1208 D5, "A live run says what it does": each real command is
+    ///   logged before it runs, and one that cannot be logged does not run.
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        before(&crate::player::words::save_command(name))?;
+        self.save(name, plan)
+    }
+
     /// Runs the person's editor on a copy of `text`, the configuration
     /// `name`'s vtium.conf, on the terminal the loop has handed back, then
     /// checks the copy. `Err` says why the editor did not run. A machine
@@ -285,7 +305,16 @@ impl Machine for System {
     }
 
     fn save(&mut self, name: &str, plan: &Plan) -> Result<crate::save::Saved, String> {
-        crate::save::privileged::save(&self.paths, name, plan)
+        self.save_logged(name, plan, &mut |_| Ok(()))
+    }
+
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        crate::save::privileged::save(&self.paths, name, plan, before)
     }
 
     fn edit(&mut self, name: &str, text: &str) -> Result<crate::editor::Edited, String> {

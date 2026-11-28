@@ -348,7 +348,22 @@ impl Loop for StandIn {
         self.did.borrow_mut().push(format!("save {name}"));
         Err("the stand-in saves nothing".to_owned())
     }
+
+    /// Hands `before` the command the real step would run, with a bundle's
+    /// folder of its own, then saves as the stand-in does.
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+    ) -> Result<Saved, String> {
+        before(&format!("sudo vtium-config apply {BUNDLE}"))?;
+        self.save(name, plan)
+    }
 }
+
+/// The install bundle's folder the stand-in machine names.
+const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
 
 /// A log that records each line, or refuses every line.
 struct Logged {
@@ -705,8 +720,9 @@ fn a_live_run_logs_each_real_command_before_it_runs_it() {
         );
         passed(&run, machine.name());
         let name = machine.shared().document().name().to_owned();
+        // the line names the bundle's folder the step made
         let line = format!(
-            "live macro cullet-11-live.vtmacro line 13 runs: sudo vtium-config apply, saving {name} to /etc/vtium/vtium.conf"
+            "live macro cullet-11-live.vtmacro line 13 runs: sudo vtium-config apply {BUNDLE}"
         );
         assert_eq!(
             *did.borrow(),
