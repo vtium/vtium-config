@@ -91,12 +91,12 @@ impl RefState {
     }
 
     /// The reference at its start in `term`: the screen map's machine
-    /// opens on the Fonts tab.
+    /// opens on the Flow tab.
     fn start(term: Term) -> RefState {
         RefState {
             term,
-            node: "fonts".to_owned(),
-            tab: "fonts".to_owned(),
+            node: "flow".to_owned(),
+            tab: "flow".to_owned(),
             under: Vec::new(),
             left: false,
         }

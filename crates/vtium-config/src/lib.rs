@@ -20,12 +20,16 @@
 //! draws a frit's glyphs at a cell and sends them in the glyph chunk
 //! format, under the seccomp filters of [`seccomp`]; [`child`] is the parser's child process. [`switch`]
 //! switches the running console among the frits. [`cli`] is the command
-//! line, and [`banner`] the art it opens with at a terminal.
+//! line, and [`banner`] the art it opens with at a terminal. [`macros`]
+//! plays a macro in the TUI, `vtium config tui --macro FILE`, and
+//! [`journal`] writes the line a live run logs before each real command.
 
 pub mod cli;
 pub mod display;
 pub mod helper;
+pub mod journal;
 pub mod kitty;
+pub mod macros;
 pub mod preview;
 #[cfg(test)]
 mod scratch;

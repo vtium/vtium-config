@@ -306,20 +306,20 @@ pub fn drive_with(
                     }
                     // sudo asks for the password on the terminal, so Save's
                     // privileged step runs while the TUI steps aside, and
-                    // the next frame is drawn whole
+                    // the next frame is drawn whole. The step hands each
+                    // command to the source as it runs it, once the install
+                    // bundle it names is built, and a command the source
+                    // refuses does not run.
                     Effect::Install(plan) => {
                         let name = app.shared().document().name().to_owned();
-                        let command = crate::player::words::save_command(&name);
-                        if let Some(Err(why)) =
-                            source.as_deref_mut().map(|s| s.before_real(&command))
-                        {
-                            queue.extend(app.event(Event::Save(Came::Saved(Err(why)))));
-                            continue;
-                        }
                         port.write(&painter.frame(&app)?)?;
                         let mut done = Err(String::new());
                         port.step_aside(&mut || {
-                            done = machine.save(&name, &plan);
+                            let mut before = |command: &str| match source.as_deref_mut() {
+                                Some(s) => s.before_real(command),
+                                None => Ok(()),
+                            };
+                            done = machine.save_logged(&name, &plan, &mut before);
                             Ok(())
                         })?;
                         port.write(&painter.forget()?)?;

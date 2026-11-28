@@ -122,6 +122,19 @@ impl Machine for Helper {
         self.system.save(name, plan)
     }
 
+    /// Saves as [`Machine::save`] does, handing `before` each command the
+    /// privileged step runs, with the install bundle's real folder, so a
+    /// live run logs the command exactly as it runs (ADR-1208 D5).
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+    ) -> Result<vtium_config_tui::save::Saved, String> {
+        self.tools.forget();
+        self.system.save_logged(name, plan, before)
+    }
+
     fn edit(&mut self, name: &str, text: &str) -> Result<vtium_config_tui::editor::Edited, String> {
         self.system.edit(name, text)
     }

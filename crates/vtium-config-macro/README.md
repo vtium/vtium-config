@@ -12,11 +12,13 @@ Expect "always active"
 Expect Saved
 ```
 
-`parse` reads a macro file's text into a `Macro`, which keeps every line as a `Step`, comments and blank lines included. So the step at index `i` is on line `i + 1`. It stops at the first line that does not parse and returns an `Error` that names the line and says what the line should hold, as in `line 3: Clik is not a step. A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.` `Parser` reads the same lines one at a time, for a macro that arrives on standard input. Its `read` takes one line from a reader and never reads more than a line may hold. So a stream is bounded by its step count and its line length, not by a file's size. A `Macro` writes canonical text that parses back into the same `Macro`. The canonical line puts one space between words and writes the modifiers as Ctrl, Alt, Shift. It writes `Escape` for `Esc`, leaves out a count of 1, and writes a pause in whole seconds where it can. It uses double quotes unless the text holds one, then single quotes, then backticks.
+`parse` reads a macro file's text into a `Macro`, which keeps every line as a `Step`, comments and blank lines included. So the step at index `i` is on line `i + 1`. It stops at the first line that does not parse and returns an `Error` that names the line and says what the line should hold, as in `line 3: Clik is not a step. A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.` `Parser` reads the same lines one at a time, for a macro that arrives on standard input. Its `read` takes one line from a reader and never reads more than a line may hold. So a stream is bounded by its step count and its line length, not by a file's size. A `Macro` writes canonical text that parses back into the same `Macro`. The canonical line puts one space between words and writes the modifiers in the order Ctrl, Alt, Shift, with `R` before a right-hand one. It writes `Escape` for `Esc`, leaves out a count of 1, and writes a pause in whole seconds where it can. It uses double quotes unless the text holds one, then single quotes, then backticks.
 
 `KeyPath` holds the keys a player pressed from the start of a run and writes them as `Alt+N Down Down Space`. `failure_name` names a failure as the scenario tests name one, `vtium 80×25: Up Up Enter`, and `failure_report` writes the report of a failed step with its keys from the start. `KeyPath::to_macro` turns the keys into a macro that plays them again.
 
-The crate knows nothing of the TUI. Its keys are names and characters with a set of modifiers, and the player in vtium-config turns them into the TUI's own key type. A key step takes a chord as a terminal sends it. Ctrl+I, Ctrl+M, Ctrl+H and Ctrl+[ send the bytes of Tab, Enter, Backspace and Escape, so they parse as those keys. Alt and `[`, `]`, `_` or a capital `P` send ESC and a byte that opens a control sequence or a control string. No terminal sends those as a key, so they fail to parse with that reason. The player still runs every key through the TUI's own reader. A macro may come over ssh from another machine, so the crate treats its input as untrusted. It forbids unsafe code and depends on Rust's standard library alone. It denies the lints that find a panic: unchecked arithmetic, lossy casts, unchecked indexing, and `unwrap`, `expect`, `panic!`, `unreachable!` and `todo!`.
+A macro can press any Ctrl or Alt chord and every other key, Esc included. Each modifier means the left-hand key unless the macro writes `RCtrl`, `RAlt` or `RShift` for the right-hand one, and `LCtrl`, `LAlt` and `LShift` name the left-hand key outright. A `Mods` keeps each modifier's side. A terminal sends the same bytes for a chord from either side, so the side matters only where an input path can tell the sides apart.
+
+The crate knows nothing of the TUI. Its keys are names and characters with a set of modifiers, and the player in vtium-config turns them into the TUI's own key type. A key step takes a chord as a terminal sends it. Ctrl+I, Ctrl+M, Ctrl+H and Ctrl+[ send the bytes of Tab, Enter, Backspace and Escape, so they parse as those keys, from either Ctrl. The crate refuses no chord for its bytes. The player runs every key through the TUI's own reader and refuses a key that the reader cannot make from the bytes. Alt+[ is one, because its ESC [ starts a control sequence. A macro may come over ssh from another machine, so the crate treats its input as untrusted. It forbids unsafe code and depends on Rust's standard library alone. It denies the lints that find a panic: unchecked arithmetic, lossy casts, unchecked indexing, and `unwrap`, `expect`, `panic!`, `unreachable!` and `todo!`.
 
 ## Rules the crate sets where the record leaves them open
 
@@ -28,14 +30,16 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 - A place after `Expect At` is lowercase words of letters, digits, `-` and `_`, joined by dots.
 - A line may have spaces and tabs around its words and a carriage return before its newline, and the first line may start with a byte-order mark.
 - A key is kept as the macro wrote it, so `Shift+a` and `A` are different steps, and the player decides what each one types. The chords that share a byte with another key are the exception above. `#` alone is a comment and never a key, so a macro types `#` with `Type "#"`.
-- The chords refused at parse time are those of the record's list and every spelling of the same bytes, such as `Alt+P` and `Alt+_`. Other chords, such as `Ctrl+Alt+X`, are left to the player, which knows the TUI's reader.
+- A chord holds each modifier once, on one side, so `RCtrl+Ctrl+S` and `LAlt+RAlt+N` fail to parse, as `Ctrl+Ctrl+S` does. `LCtrl+S` parses as `Ctrl+S`, and the canonical text writes it that way.
+- A modifier spelled with the wrong capitals, such as `Rctrl`, fails to parse, and the message gives the right spelling.
+- A right-hand flag in a `Mods` counts only while its modifier is held, so a set with `right_alt` and no `alt` equals the same set without it.
 
 ## Files
 
 | Path | What it is |
 |---|---|
 | `src/lib.rs` | The bounds, the types of a macro and its steps, and `Macro`, with its check that the steps write text that parses back. |
-| `src/chord.rs` | Which chords a key step may press, by the bytes a terminal sends for them, and `Unpressable`. |
+| `src/chord.rs` | The key a chord presses, by the bytes a terminal sends for it, and `Unpressable`, the refusal of a bare `#`. |
 | `src/parse.rs` | `parse`, `parse_bytes`, `Parser` and `Error`: the text of a macro to its steps, the bounded reader of a stream, and the messages of each error. |
 | `src/write.rs` | The canonical text of a key, a step and a macro. |
 | `src/path.rs` | `KeyPath`, `failure_name` and `failure_report`. |
@@ -44,7 +48,7 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 | `tests/examples.rs` | Both example macros of ADR-1208, step for step. |
 | `tests/round_trip.rs` | Generated macros and generated texts, each of which writes canonical text that parses back the same. |
 | `tests/path.rs` | The key path, the failure's name and its report. |
-| `tests/chords.rs` | The chords taken as another key, and the chords refused with their reason. |
+| `tests/chords.rs` | The chords taken as another key, the Ctrl and Alt chords that parse as written, and the sides of the modifiers. |
 | `tests/stream.rs` | A stream's bounds, and its reader against a file's steps. |
 | `fuzz/` | The fuzz target `parse`, which reads any bytes as a macro. Its README says how to run it. |
 
@@ -64,7 +68,7 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 `cargo test -p vtium-config-macro` runs the crate's tests.
 
 References:
-- ADR-1208 D1 and D2: the format, its grammar, its limits and its two example macros.
-- ADR-1208 D3: a key as a terminal sends it, and the chords no terminal sends as a key.
+- ADR-1208 D1 and D2: the format, its grammar, the modifiers and their sides, its limits and its two example macros.
+- ADR-1208 D3: a key as a terminal sends it, and the player's refusal of a key the TUI's reader cannot make.
 - ADR-1208 D6: the failure report and the keys from the start.
 - ADR-1208 D7: the crate of the format, its round trip and its fuzz target.

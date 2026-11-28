@@ -757,6 +757,79 @@ fn the_countdown_of_the_trial() {
     );
 }
 
+/// The trial's sheet is as wide as its longer line needs, so each of its
+/// two lines stays whole on one row, at the size the TUI is designed for
+/// and at the smallest it supports. It sits at the viewer's right edge,
+/// above the message row, so the left of the screen stays in sight.
+#[test]
+fn the_trial_s_sheet_holds_its_two_lines_at_100_by_30_and_80_by_25() {
+    for machine in Machine::BOTH {
+        for size in SIZES {
+            let (mut app, _) = app_in(machine, size, false);
+            started(&mut app, Terminal::Vtium);
+            keys(&mut app, &["Alt-L", "t"]);
+            let rows = common::rows(&draw(&app));
+            let what = format!("{} at {}×{}", machine.name(), size.0, size.1);
+            let screen = rows.join("\n");
+            let top = rows
+                .iter()
+                .position(|r| r.contains("┌ Try live"))
+                .unwrap_or_else(|| panic!("{what}: no sheet:\n{screen}"));
+            let row: Vec<char> = rows[top].chars().collect();
+            let left = row.iter().position(|&c| c == '┌').expect("its corner");
+            let right = row.iter().rposition(|&c| c == '┐').expect("its corner");
+            let inside = |r: usize| -> String {
+                rows[r]
+                    .chars()
+                    .skip(left + 2)
+                    .take(right - left - 3)
+                    .collect::<String>()
+            };
+            // the look the stand-in Looks tab highlights first
+            let look = if machine == Machine::Map {
+                "big"
+            } else {
+                "card0"
+            };
+            let lines = [
+                format!("Trying {look} (proof) on this console: 10 s left."),
+                "[k] keeps it for this session; any other key, or the end, puts it back."
+                    .to_owned(),
+            ];
+            for (i, line) in lines.iter().enumerate() {
+                assert_eq!(inside(top + 1 + i).trim_end(), line, "{what}:\n{screen}");
+            }
+            let widest = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0);
+            assert_eq!(
+                right - left + 1,
+                widest + 4,
+                "{what}: the sheet's width\n{screen}"
+            );
+            assert_eq!(
+                right,
+                usize::from(size.0) - 1,
+                "{what}: the right edge\n{screen}"
+            );
+            assert!(rows[top + 3].contains('└'), "{what}: two lines\n{screen}");
+            // the action bar's rule, then the message row above it, stay
+            // below the sheet
+            assert!(
+                top + 3 < usize::from(size.1) - 3,
+                "{what}: above the message row\n{screen}"
+            );
+            // the sheet keeps its place while the seconds count down
+            app.event(Event::Timeout);
+            let rows = common::rows(&draw(&app));
+            assert!(rows[top + 1].contains("9 s left."), "{what}");
+            assert_eq!(
+                rows[top].chars().position(|c| c == '┌'),
+                Some(left),
+                "{what}"
+            );
+        }
+    }
+}
+
 #[test]
 fn the_font_kept_for_the_session() {
     screens(

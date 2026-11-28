@@ -1,0 +1,25 @@
+# ADR-1208 D2's first macro, on the test fixtures: the record's look
+# "console" and its font set cullet-mono are not on these machines, so
+# the macro opens the first look, picks the next font set, tiny5, and
+# the next size, 12 pt, then saves. The font set's list box is reached
+# with Down, since a Click finds no item of an open list box. A test never runs live, so this copy has no Set
+# Live line. The look's card has no Ctrl+S row in the key table, so
+# Escape goes back to the looks before Save. Ctrl+S opens Save's review,
+# and Ctrl+S on it saves.
+Alt+L
+Expect At looks
+Enter
+Click "Font set"
+Enter
+Down
+Enter
+Click "Size"
+Enter
+Down
+Enter
+Expect "tiny5"
+Expect "12 pt"
+Escape
+Ctrl+S
+Ctrl+S
+Expect Saved

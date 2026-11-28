@@ -164,6 +164,9 @@ impl Bench {
             installed,
             exited: false,
         };
+        // the TUI opens on the Flow tab, and the goldens' keys are written
+        // from the Fonts tab, the first in the top row
+        bench.app.go_to_tab(0);
         // the loop hands the App the screen's size before anything else,
         // and draws the first frame before it reads a key
         bench.event(Event::Resize(size));

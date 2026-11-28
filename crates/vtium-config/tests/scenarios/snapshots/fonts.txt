@@ -1,4 +1,4 @@
-== map machine, 100×30: fonts (keys: )
+== map machine, 100×30: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found                       
@@ -60,7 +60,7 @@ bbbbbbbbbbbbbb..................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
-== map machine, 80×25: fonts (keys: )
+== map machine, 80×25: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found               
@@ -112,7 +112,7 @@ bbbbbbbbbbbbbb..................................................................
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
-== large machine, 100×30: fonts (keys: )
+== large machine, 100×30: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3002 fonts · 902 active │ 3000 fonts found                    
@@ -174,7 +174,7 @@ bbbbbbbbbbbbb...................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
-== large machine, 80×25: fonts (keys: )
+== large machine, 80×25: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3002 fonts · 902 active │ 3000 fonts found            

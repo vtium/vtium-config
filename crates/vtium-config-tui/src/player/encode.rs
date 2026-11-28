@@ -9,11 +9,17 @@
 //! capital, so `Alt+L` sends `ESC l` and `Alt+Shift+L` sends `ESC L`. A
 //! character with no modifier is the character as the macro wrote it.
 //!
+//! A modifier on the right sends the same bytes as the one on the left,
+//! because a terminal's bytes do not tell the sides apart. The key keeps
+//! its side up to this point, so an input path that can tell the sides
+//! apart can take it from here.
+//!
 //! References:
 //! - ADR-1208 D3, "A key reaches the TUI as a terminal sends it": the
 //!   bytes of a vtium console, the TUI's decoder, and the refusal at
 //!   parse.
-//! - ADR-1208 D2: a letter after a modifier names the key.
+//! - ADR-1208 D2: a letter after a modifier names the key, and a modifier
+//!   is the left-hand key unless the macro names the right.
 
 use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods as MacroMods};
 use vtium_config_widgets::keys::{Button, Code, Decoder, Event, Key, Mods, Mouse};
@@ -143,7 +149,9 @@ fn char_keysym(c: char) -> u32 {
     }
 }
 
-/// The key a host reports to vtium-term for `press`.
+/// The key a host reports to vtium-term for `press`. vtium-term's
+/// modifiers have no side, so a right-hand modifier reports as the
+/// left-hand one.
 fn term_key(press: KeyPress) -> TermKey {
     let mods = term_mods(press.mods);
     match press.key {
@@ -249,6 +257,7 @@ pub fn press_of(key: &Key) -> Option<KeyPress> {
             ctrl: key.mods.contains(Mods::CTRL),
             alt: key.mods.contains(Mods::ALT),
             shift: key.mods.contains(Mods::SHIFT),
+            ..MacroMods::NONE
         },
         key: named,
     })
@@ -309,6 +318,31 @@ mod tests {
         assert_eq!(e.key(press("Ctrl+S")).unwrap(), Key::ctrl('s'));
         assert_eq!(e.key(press("q")).unwrap(), Key::char('q'));
         assert_eq!(e.key(press("A")).unwrap(), Key::char('A'));
+    }
+
+    #[test]
+    fn a_right_hand_modifier_sends_the_bytes_of_the_left_hand_chord() {
+        let mut e = Encoder::new();
+        for (right, left) in [
+            ("RCtrl+S", "Ctrl+S"),
+            ("RAlt+N", "Alt+N"),
+            ("RShift+Tab", "Shift+Tab"),
+            ("RCtrl+RAlt+X", "Ctrl+Alt+X"),
+            ("RAlt+RShift+L", "Alt+Shift+L"),
+            ("RCtrl+Up", "Ctrl+Up"),
+            ("Ctrl+RShift+F5", "Ctrl+Shift+F5"),
+        ] {
+            let (r, l) = (press(right), press(left));
+            assert_ne!(r, l, "{right} keeps its side");
+            assert!(!e.bytes(l).is_empty(), "{left}");
+            assert_eq!(e.bytes(r), e.bytes(l), "{right}");
+            assert_eq!(e.key(r), e.key(l), "{right}");
+        }
+        // A refusal names the key as the macro wrote it, side and all.
+        assert_eq!(
+            e.key(press("RAlt+Escape")).unwrap_err(),
+            "RAlt+Escape cannot be pressed: a terminal sends it as ESC ESC, which the TUI reads as 2 inputs, Esc then Esc."
+        );
     }
 
     #[test]

@@ -400,9 +400,23 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         command: Command::Tui,
-        forms: &[form("tui", "open the full-screen tool")],
-        detail: "Opens the full-screen tool, where you set up the console's displays, keyboards, fonts and settings, and preview fonts live on a vtium console. It runs as you, never as root, asks for sudo when it installs, and needs a terminal on both standard input and standard output.",
-        example: "vtium-config tui",
+        forms: &[
+            form("tui", "open the full-screen tool"),
+            form(
+                "tui --macro FILE [--macro-debug DIR]",
+                "play the keys and checks in FILE in the full-screen tool, on a scratch copy",
+            ),
+            form(
+                "tui --macro -",
+                "play the steps that arrive on standard input, each as it comes",
+            ),
+            form(
+                "tui --macro FILE --live",
+                "play FILE on the real configuration and run its real commands",
+            ),
+        ],
+        detail: "Opens the full-screen tool, where you set up the console's displays, keyboards, fonts and settings, and preview fonts live on a vtium console. It runs as you, never as root, asks for sudo when it installs, and needs a terminal on both standard input and standard output. --macro plays a macro, a .vtmacro file of keys and checks, one step a line, and any key you press stops it. A macro plays on a scratch copy of your draft, so its Save and its actions only say what they would do. With no terminal, as under ssh without one, the macro plays without a screen and prints each step's result. --macro-debug writes the screen after each step into the new folder DIR. --live plays on the real configuration and runs the real commands, Save and the actions included, and the macro must also start with Set Live. A live run logs each real command in the system journal before it runs it. allow-macro-live in /etc/vtium/vtium.conf can turn live runs off. The exit status is 0 when every step passed, 1 when a step failed or the run was refused, and 2 when the macro does not parse.",
+        example: "vtium-config tui --macro cullet-11.vtmacro",
     },
     Topic {
         command: Command::RemoveFrit,
