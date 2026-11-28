@@ -30,6 +30,8 @@ flowchart LR
     looks_font_set["looks.font-set"]
     looks_palette["looks.palette"]
     looks_pointer["looks.pointer"]
+    looks_scheme_name["looks.scheme-name"]
+    looks_scheme_edit["looks.scheme-edit"]
     looks_new_frit["looks.new-frit"]
     looks_new_frit_typing["looks.new-frit.typing"]
     looks_new_frit_list["looks.new-frit.list"]
@@ -92,6 +94,8 @@ flowchart LR
     looks --> looks_font_set
     looks_resources --> looks_palette
     looks_resources --> looks_pointer
+    looks_resources --> looks_scheme_name
+    looks_resources --> looks_scheme_edit
     looks --> looks_new_frit
     looks_new_frit --> looks_new_frit_typing
     looks_new_frit --> looks_new_frit_list
@@ -568,7 +572,7 @@ The folded list of the inputs that are neither keyboards nor pointers.
 
 ## `looks`
 
-The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set or color scheme. This node is the list while a look or a font set is highlighted.
+The Looks tab: the looks, the font sets, the color schemes and the installed pointer themes, as four groups of one list, with a preview of the highlighted look, font set, color scheme or pointer theme. This node is the list while a look or a font set is highlighted.
 
 **Open it:** Tab from effects, Shift-Tab from flow; 3 from any tab with nothing open.
 
@@ -620,9 +624,9 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 
 ## `looks-resources`
 
-The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it, and [n], [r], [t] and [p], which act on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
+The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it. On a color scheme, [n], [c], [e], [F2] and [r] make a new scheme, copy it, edit it, rename it and remove it, and [t] and [p], which act on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
 
-**Open it:** Up, Down, Home, End, PgUp or PgDn in looks onto a color scheme or a pointer theme.
+**Open it:** Up, Down, Home, End, PgUp or PgDn in looks onto a color scheme or a pointer theme; Esc from looks.scheme-name or looks.scheme-edit, and Enter on a name typed for New, Copy or Rename.
 
 **Leave it:** The same keys onto a look or a font set go to looks; Tab to flow, Shift-Tab to effects; a digit to another tab.
 
@@ -630,6 +634,11 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 |---|---|---|
 | Space | activate | On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
+| n | New | On a color scheme, lets you type the name of a new color scheme of your own, which starts from the colors of legacy, vtium's default scheme. [Enter] makes it, active, as one change, and [Esc] makes nothing. On a pointer theme, does nothing. |
+| c | Copy | On a color scheme, built in, shipped or your own, lets you type the name of a copy of it, with a name offered that no scheme has. [Enter] makes the copy, active, as one change. On a scheme that does not read, says why it cannot be copied. On a pointer theme, does nothing. |
+| e | Edit | On a color scheme of your own, opens its editor, which shows its 16 colors, foreground, background, cursor and selection, each with its swatch. On a built-in or shipped scheme, first lets you type the name of a copy, as [c] does, and opens the editor on the copy, so a shipped scheme is never edited in place. On a pointer theme, does nothing. |
+| F2 | Rename | On a color scheme of your own, lets you type its new name. [Enter] renames it as one change: the scheme goes under its new name with its activation, and each line of vtium.conf that named the old name names the new one. A name that a color scheme cannot have, or that a scheme has already, is refused with the reason. On a built-in or shipped scheme, says why it cannot be renamed. On a pointer theme, does nothing. |
+| r | Remove | On a color scheme of your own, asks once whether to remove it, naming the looks that use it. [y] removes it as one change, and each line of vtium.conf that named it goes back to vtium.conf's scheme. On a scheme the configuration removes at the next save, takes the mark back. On a built-in or shipped scheme, says why it cannot be removed. On a pointer theme, does nothing. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
@@ -643,7 +652,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
-| n, r, t, p | - | Does nothing here, because these keys act on a look or a font set. |
+| t, p | - | Does nothing here, because these keys act on a look or a font set. |
 | o | - | Does nothing here. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
@@ -824,6 +833,52 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `looks.scheme-name`
+
+A color scheme's name being typed: for a new scheme of your own, for a copy of the highlighted scheme, or for a scheme of your own renamed. The list stays at the left, and the right shows the name, the scheme the colors come from and those colors, and for a rename the lines of vtium.conf that follow the new name.
+
+**Open it:** N, c or F2 on a color scheme; e on a built-in or shipped one.
+
+**Leave it:** Enter makes the change as one change and goes to looks-resources, or after e to looks.scheme-edit; a refused name stays typed and the message line says why; Esc to looks-resources, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| q | - | Types the letter q. |
+| Esc | cancel | Cancels what you typed and goes back. |
+| Tab | - | Does nothing while you type. |
+| Shift-Tab | - | Does nothing while you type. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Enter | keep | Keeps the value you typed. |
+| Backspace | delete | Deletes the character before the cursor. |
+| any letter | type | Types the letter. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
+
+## `looks.scheme-edit`
+
+The editor of a color scheme of your own, planned: today a placeholder screen marked planned that shows the scheme's 16 colors, foreground, background, cursor and selection read-only, each with its swatch.
+
+**Open it:** E on a color scheme of your own; Enter on the name of the copy that e makes of a built-in or shipped scheme.
+
+**Leave it:** Esc to looks-resources, with the scheme highlighted.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Esc | back | Goes back, with the same item highlighted. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
