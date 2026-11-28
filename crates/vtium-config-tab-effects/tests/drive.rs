@@ -1,8 +1,9 @@
 //! The Effects tab driven through its `Tab` methods on the screen map's
 //! machine and on the large machine: every row of the tab's nodes in the
 //! key table, the moves and the scrolling of 200 vtlooks, the search, the
-//! list of groups, the detail, Space and the question before a
-//! deactivation, the clicks, F1, Find, and the preview's source and place.
+//! list of groups, the group of filters with the planned ones, the detail,
+//! Space and the question before a deactivation, the clicks, F1, Find, and
+//! the preview's source and place.
 //!
 //! References:
 //! - ADR-1206 D2: update returns commands, which the shell applies.
@@ -10,6 +11,8 @@
 //!   `effects.effect`, and the rows the D11 overlay gives them.
 //! - ADR-1205 D1, D8: Space activates or deactivates, and asks first when
 //!   a look uses the resource.
+//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
+//!   tab, and a vtlook that names one reads.
 
 mod common;
 
@@ -17,7 +20,7 @@ use common::{SIZES, Searching, act, click, machines, repeat, rows_of, screen, sc
 use vtium_config_core::batch::Change as BatchChange;
 use vtium_config_core::document::{Change as DocChange, Edit};
 use vtium_config_core::fixture;
-use vtium_config_core::found::effects::Group;
+use vtium_config_core::found::effects::{self, Group};
 use vtium_config_core::preview::{Applied, Previewed, Shows};
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
 use vtium_config_tab_effects::Effects;
@@ -145,7 +148,10 @@ fn the_large_machine_s_list_scrolls_to_its_last_item_and_back() {
             screen(&tab, &shared, w, h, true);
             assert!(seen(&tab), "the highlighted item left the window");
         }
-        assert!(text.contains("Shader shader-11.glsl"), "{text}");
+        assert!(
+            text.contains("spatial filter · planned, slice 11"),
+            "{text}"
+        );
         act(&mut tab, &shared, "pgup.view");
         act(&mut tab, &shared, "home.view");
         assert_eq!(tab.highlighted(&shared), None);
@@ -282,7 +288,8 @@ fn the_list_of_groups_shows_one_group() {
 #[test]
 fn the_detail_scrolls_under_its_title_and_esc_goes_back_to_the_same_item() {
     let shared = fixture::large::shared();
-    let mut tab = on(&shared, "look-004");
+    // forty vtlooks name scanlines, so its detail is longer than a screen
+    let mut tab = on(&shared, "scanlines");
     act(&mut tab, &shared, "enter.view.effects");
     let first = rows_of(&screen(&tab, &shared, 80, 25, true));
     repeat(&mut tab, &shared, "down.layer.detail", 50);
@@ -293,10 +300,107 @@ fn the_detail_scrolls_under_its_title_and_esc_goes_back_to_the_same_item() {
     assert_eq!(rows_of(&screen(&tab, &shared, 80, 25, true)), first);
     act(&mut tab, &shared, "esc.layer");
     assert_eq!(tab.node(), "effects");
-    assert_eq!(
-        tab.highlighted(&shared),
-        Some(Item::Vtlook(index_of(&tab, &shared, "look-004")))
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    assert!(
+        first.iter().any(|r| r.contains("Filter scanlines")),
+        "{first:#?}"
     );
+}
+
+// The group of filters lists every filter vtium declares, though no
+// vtlook of the screen map's machine names a spatial one: the color
+// filters built, then the planned spatial filters, each marked in words.
+// Beside the list, a planned filter says that vtium reads it and does
+// nothing yet, in one line at 80 columns, with its settings and defaults;
+// its detail and F1 give the rest, and Space and Find say what it is.
+#[test]
+fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
+    let shared = fixture::padnoir::shared();
+    let mut tab = Effects::new(false);
+    screen(&tab, &shared, 80, 25, false);
+    act(&mut tab, &shared, "enter.view.effects");
+    repeat(&mut tab, &shared, "down.layer.list", 4);
+    act(&mut tab, &shared, "enter.layer.list");
+    assert_eq!(tab.group(), Group::Filters);
+    let names: Vec<String> = list::items(&shared.found.effects, Group::Filters)
+        .into_iter()
+        .map(|i| list::name(&shared.found.effects, i))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "gamma",
+            "contrast",
+            "tint",
+            "color-blind",
+            "cube",
+            "scanlines",
+            "sharpen",
+            "mask",
+            "curvature",
+            "crt"
+        ]
+    );
+    let text = rows_of(&screen(&tab, &shared, 80, 25, false));
+    let row = |name: &str| {
+        text.iter()
+            .find(|r| r.starts_with(&format!("  {name} ")))
+            .cloned()
+            .unwrap_or_else(|| panic!("no row {name}\n{}", text.join("\n")))
+    };
+    assert!(row("gamma").contains("color, built"), "{}", row("gamma"));
+    assert!(
+        row("curvature").contains("spatial, planned"),
+        "{}",
+        row("curvature")
+    );
+    repeat(&mut tab, &shared, "down.view", 6);
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
+    for said in [
+        "Show: Filters ▾",
+        "scanlines  spatial filter · planned, slice 4",
+        "planned: vtium reads it and does nothing yet",
+        "period     3",
+        "in no vtlook",
+    ] {
+        assert!(all.contains(said), "{said:?}\n{all}");
+    }
+    let Some(f1) = tab.full_text(&shared) else {
+        panic!("no full text");
+    };
+    assert!(
+        f1.contains("strength   0.3      number, 0 to 1: how much each line darkens"),
+        "{f1}"
+    );
+    let made = act(&mut tab, &shared, "space.view.resources");
+    assert!(
+        matches!(made.as_slice(), [Command::Change(Change::Say(m))] if m.line.contains("A filter needs no activating")),
+        "{made:?}"
+    );
+    act(&mut tab, &shared, "enter.view.effects");
+    assert_eq!(tab.node(), "effects.effect");
+    let detail = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
+    for said in [
+        "Filter scanlines",
+        "spatial: runs on the GPU path only, before the turn",
+        "does nothing with it until ADR-1304 slice 4 builds it",
+        "vtlooks that name it",
+    ] {
+        assert!(detail.contains(said), "{said:?}\n{detail}");
+    }
+    let find = tab.find_items(&shared);
+    let crt = find.iter().find(|i| i.name == "crt");
+    assert_eq!(
+        crt.and_then(|i| i.description.clone()).as_deref(),
+        Some("spatial filter, planned")
+    );
+    // no picture: the filters' group previews nothing
+    act(&mut tab, &shared, "esc.layer");
+    assert!(matches!(
+        previewed(&tab, &shared).shows,
+        Shows::Effect(Applied::Nothing)
+    ));
 }
 
 #[test]
@@ -441,7 +545,10 @@ fn find_lists_every_effect_and_its_enter_highlights_one() {
         let items = tab.find_items(&shared);
         assert_eq!(
             items.len(),
-            effects.vtlooks.len() + effects.maps.len() + effects.shaders.len(),
+            effects.vtlooks.len()
+                + effects.maps.len()
+                + effects.shaders.len()
+                + effects::known().len(),
             "{machine}"
         );
         assert!(items.iter().all(|i| i.place == "Effects"));
@@ -544,7 +651,11 @@ fn a_planned_filter_is_marked_planned_without_color() {
         .iter()
         .find(|r| r.starts_with("  look-004 "))
         .unwrap_or_else(|| panic!("no row\n{}", text.join("\n")));
-    assert!(row.contains("planned"), "{row}");
+    // a vtlook that names a planned filter reads, so it has no error; one
+    // that also names a spatial filter vtium does not declare has both
+    assert!(row.contains("planned") && !row.contains("error"), "{row}");
+    let broken = Item::Vtlook(index_of(&tab, &shared, "look-024"));
+    assert_eq!(list::marks(&shared, broken).0, "preset, planned, error");
     let all = text.join("\n");
     assert!(all.contains("scanlines (planned)"), "{all}");
     assert!(all.contains("planned, ADR-1304 slice 4"), "{all}");

@@ -9,6 +9,7 @@
 //!   a paragraph was, and each key in brackets.
 
 use vtium_config_core::found::effects::{Dialect, From, SPATIAL_SLICE};
+use vtium_render::filter::{Given, Kind, Layer};
 
 /// The tab's name on the top row.
 pub const EFFECTS: &str = "Effects";
@@ -18,19 +19,21 @@ pub const EFFECTS: &str = "Effects";
 pub const VTLOOKS: &str = "vtlooks";
 pub const COLOR_MAPS: &str = "Color maps";
 pub const SHADERS: &str = "Shaders";
+pub const FILTERS: &str = "Filters";
 
 /// The choices of the list of groups, in the order of
 /// `vtium_config_core::found::effects::Group::ALL`.
-pub const GROUP_CHOICES: [&str; 4] = [
+pub const GROUP_CHOICES: [&str; 5] = [
     "All effects",
     "vtlooks (look files)",
     "Color maps",
     "Shaders",
+    "Filters, built and planned",
 ];
 
 /// The groups as the filter line names them, in the order of
 /// `vtium_config_core::found::effects::Group::ALL`.
-pub const GROUP_SHORT: [&str; 4] = ["All", "vtlooks", "Color maps", "Shaders"];
+pub const GROUP_SHORT: [&str; 5] = ["All", "vtlooks", "Color maps", "Shaders", "Filters"];
 
 /// The filter line, which names the groups the list shows.
 pub fn show(groups: &str) -> String {
@@ -163,6 +166,95 @@ pub const SAMPLE_PLAIN: &str = "the sample screen, with no filter";
 pub const VTLOOK: &str = "vtlook";
 pub const COLOR_MAP: &str = "Color map";
 pub const SHADER: &str = "Shader";
+pub const FILTER: &str = "Filter";
+
+/// A filter's marks in the list: its layer, and whether vtium draws it.
+pub fn filter_marks(layer: Layer, built: bool) -> String {
+    format!("{}, {}", layer.word(), if built { BUILT } else { PLANNED })
+}
+
+/// The mark of a filter vtium draws.
+pub const BUILT: &str = "built";
+
+/// A filter's kind and state, after its name beside the list: as
+/// "spatial filter · planned, slice 4".
+pub fn filter_kind(layer: Layer, planned: Option<u8>) -> String {
+    match planned {
+        Some(slice) => format!("{} filter · {}", layer.word(), planned_short(slice)),
+        None => format!("{} filter · {BUILT}", layer.word()),
+    }
+}
+
+/// A planned filter's mark with the slice of ADR-1304 that builds it.
+fn planned_short(slice: u8) -> String {
+    format!("{PLANNED}, slice {slice}")
+}
+
+/// What vtium does with a filter, in one line beside the list.
+pub const DOES_PLANNED: &str = "planned: vtium reads it and does nothing yet";
+pub const DOES_BUILT: &str = "built: vtium draws it on the CPU and the GPU";
+
+/// What vtium does with a filter, whole, in its detail.
+pub fn does_whole(planned: Option<u8>) -> String {
+    match planned {
+        Some(slice) => format!(
+            "planned: a vtlook can name it, and vtium reads its settings and does nothing with it until ADR-1304 slice {slice} builds it"
+        ),
+        None => "built: vtium draws it".to_owned(),
+    }
+}
+
+/// Where a filter's layer runs, in its detail.
+pub const fn layer_runs(layer: Layer) -> &'static str {
+    match layer {
+        Layer::Color => "color: runs on both paths, after the turn",
+        Layer::Spatial => "spatial: runs on the GPU path only, before the turn",
+    }
+}
+
+/// The vtlooks that name a filter.
+pub fn in_vtlooks(names: &[String]) -> String {
+    if names.is_empty() {
+        "in no vtlook".to_owned()
+    } else {
+        format!("in vtlooks {}", names.join(", "))
+    }
+}
+
+/// A filter's parameter: its kind and range, as in "integer, 2 to 8".
+pub fn param_kind(kind: Kind) -> String {
+    match kind {
+        Kind::Number { min, max } => format!("number, {min} to {max}"),
+        Kind::Integer { min, max } => format!("integer, {min} to {max}"),
+        Kind::Color => "color, r,g,b".to_owned(),
+        Kind::Choice(words) => words.join(", "),
+        Kind::Switch => "yes or no".to_owned(),
+        Kind::File(suffixes) => format!("a {} file", suffixes.join(" or ")),
+    }
+}
+
+/// A parameter's default as a vtlook writes it, or "none" where it has
+/// none and a vtlook that names the filter must set it.
+pub fn param_default(default: Option<Given>) -> String {
+    match default {
+        None => "none".to_owned(),
+        Some(Given::Number(n)) => n.to_string(),
+        Some(Given::Integer(n)) => n.to_string(),
+        Some(Given::Color([r, g, b])) => format!("{r},{g},{b}"),
+        Some(Given::Choice(w)) => w.to_owned(),
+        Some(Given::Switch(b)) => if b { "yes" } else { "no" }.to_owned(),
+    }
+}
+
+/// A filter with no parameter.
+pub const NO_PARAMS: &str = "no settings";
+
+/// A filter's detail's headings and labels.
+pub const D_LAYER: &str = "Layer";
+pub const D_DOES: &str = "Does";
+pub const D_SETTINGS: &str = "Settings, with their defaults";
+pub const D_NAMED: &str = "vtlooks that name it";
+pub const D_NONE: &str = "none";
 
 /// A shader's dialect, beside it and in its detail.
 pub fn dialect(dialect: Dialect) -> String {
@@ -260,6 +352,10 @@ pub const SPACE_ON_FILTER: &str =
 pub const SPACE_ON_VTLOOK: &str =
     "A vtlook needs no activating: a look uses one by naming it on the look's card.";
 
+/// Space on a filter, which is part of vtium.
+pub const SPACE_ON_KNOWN: &str =
+    "A filter needs no activating: a vtlook uses one by naming it in a section.";
+
 /// Space on a resource in the person's own folder.
 pub fn space_own(kind: &str, path: &str) -> (String, String) {
     (
@@ -312,3 +408,12 @@ pub fn find_vtlook(from: From) -> String {
 }
 pub const FIND_MAP: &str = "color map";
 pub const FIND_SHADER: &str = "shader";
+
+/// What Find says a filter is: as "spatial filter, planned".
+pub fn find_filter(layer: Layer, built: bool) -> String {
+    format!(
+        "{} filter, {}",
+        layer.word(),
+        if built { BUILT } else { PLANNED }
+    )
+}

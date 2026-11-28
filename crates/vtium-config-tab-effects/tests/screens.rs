@@ -1,9 +1,9 @@
 //! The Effects tab's screens, each drawn at 100×30 and 80×25 on the
 //! screen map's machine and on the large machine: the list on its filter
 //! line, a vtlook's chain beside the list, a color map's facts, a shader's
-//! facts, the list of groups in the list box, a vtlook's detail, a
-//! vtlook that does not read, a color map's detail, a shader's detail, and
-//! the search. Every screen is checked for rows of the terminal's width,
+//! facts, a planned filter's facts, the list of groups in the list box, a
+//! vtlook's detail, a vtlook that does not read, a color map's detail, a
+//! filter's detail, and the search. Every screen is checked for rows of the terminal's width,
 //! for what it must still show at 80×25, and for the same text without
 //! color, where the highlight stays in reverse video and each mark is a
 //! word.
@@ -19,6 +19,8 @@
 //!   catalog's Effects screens.
 //! - ADR-1206 D10: 100×30, 80×25, `NO_COLOR` and a monochrome console,
 //!   on the screen map's machine and a large one.
+//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
+//!   tab and do nothing until vtium builds them.
 
 mod common;
 
@@ -97,7 +99,7 @@ fn check_search_screen(
 }
 
 #[test]
-fn the_list_opens_on_its_filter_line_with_the_three_groups() {
+fn the_list_opens_on_its_filter_line_with_its_groups() {
     check_screen(
         "effects-list",
         &[
@@ -117,7 +119,7 @@ fn the_list_opens_on_its_filter_line_with_the_three_groups() {
                     "the sample screen, with no filter",
                 ],
             ),
-            ("large", &["of 253"]),
+            ("large", &["of 263"]),
         ],
         |tab, shared, _, w, h| {
             screen(tab, shared, w, h, true);
@@ -198,6 +200,7 @@ fn the_filter_line_opens_the_groups_in_the_list_box() {
                 "vtlooks (look files)",
                 "Color maps",
                 "Shaders",
+                "Filters, built and planned",
             ],
         )],
         |tab, shared, _, w, h| {
@@ -278,7 +281,10 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
                     "color-blind or cube",
                 ],
             ),
-            ("large", &["vtlook look-014", "this build of vtium has no"]),
+            (
+                "large",
+                &["vtlook look-024", "found bloom", "curvature or crt"],
+            ),
         ],
         |tab, shared, machine, w, h| {
             screen(tab, shared, w, h, true);
@@ -288,7 +294,7 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
                     .iter()
                     .position(|i| i.name == "green" && i.fact.contains("error"))
             } else {
-                items.iter().position(|i| i.name == "look-014")
+                items.iter().position(|i| i.name == "look-024")
             };
             repeat(tab, shared, "down.view", at.unwrap_or(0) + 1);
             act(tab, shared, "enter.view.effects");
@@ -345,11 +351,63 @@ fn a_shader_waits_for_the_spatial_layer_as_planned() {
         ],
         |tab, shared, machine, w, h| {
             if machine == "map" {
-                screen(tab, shared, w, h, true);
-                act(tab, shared, "end.view");
+                // the last color map, with the empty group of shaders under it
+                highlight(tab, shared, "mine.cube", w, h);
             } else {
                 highlight(tab, shared, "shader-03.glsl", w, h);
             }
+        },
+    );
+}
+
+// A planned filter shows in the group of filters though no vtlook of the
+// screen map's machine names it, and its one line says, at 80 columns,
+// that vtium reads it and does nothing yet.
+#[test]
+fn a_planned_filter_s_facts_say_it_does_nothing_yet() {
+    check_screen(
+        "effects-filter",
+        &[
+            (
+                "*",
+                &[
+                    "Filters",
+                    "scanlines  spatial filter · planned, slice 4",
+                    "Darkens the last row of every period rows",
+                    "planned: vtium reads it and does nothing yet",
+                    "period     3",
+                ],
+            ),
+            ("map", &["in no vtlook"]),
+            ("large", &["in vtlooks look-004"]),
+        ],
+        |tab, shared, _, w, h| {
+            highlight(tab, shared, "scanlines", w, h);
+        },
+    );
+}
+
+#[test]
+fn a_filter_s_detail_gives_its_settings_and_the_vtlooks_that_name_it() {
+    check_screen(
+        "effects-detail-filter",
+        &[
+            (
+                "*",
+                &[
+                    "Filter mask",
+                    "spatial: runs on the GPU path only",
+                    "Settings, with their defaults",
+                    "grille",
+                    "vtlooks that name it",
+                ],
+            ),
+            ("map", &["none"]),
+        ],
+        |tab, shared, _, w, h| {
+            highlight(tab, shared, "mask", w, h);
+            act(tab, shared, "enter.view.effects");
+            assert_eq!(tab.node(), "effects.effect");
         },
     );
 }
