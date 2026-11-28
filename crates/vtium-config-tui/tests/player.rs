@@ -288,13 +288,13 @@ impl Tab<Shared, Action, Command> for Fonts {
                 self.at = self.at.saturating_sub(1);
                 Vec::new()
             }
-            "space.view.resources" if self.at == 1 => {
+            "space.view.fonts" if self.at == 1 => {
                 vec![Command::Change(Change::Say(Message {
                     line: "The built-in font is always active, so nothing changes.".to_owned(),
                     more: None,
                 }))]
             }
-            "space.view.resources" => vec![Looks::set(shared, "font-active", "toggled")],
+            "space.view.fonts" => vec![Looks::set(shared, "font-active", "toggled")],
             _ => Vec::new(),
         }
     }

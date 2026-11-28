@@ -26,7 +26,7 @@ mod common;
 
 use common::{
     SIZES, act, check_rows, check_without_color, every_state, machines, open_search, rows_of,
-    screen, search_type, snapshot, snapshot_text,
+    screen, search_type, snapshot, snapshot_text, walk_all,
 };
 use vtium_config_core::ui::{Action, Shared};
 use vtium_config_tab_fonts::Fonts;
@@ -106,7 +106,8 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
         "fonts-list",
         &[
             "Show: All fonts ▾",
-            "System fonts",
+            "▾ Monospace",
+            "▾ DejaVu Sans Mono",
             "DejaVuSansMono.ttf",
             "● active",
             "DejaVu Sans Mono Regular",
@@ -135,8 +136,16 @@ fn each_of_the_five_states_shows_its_mark_in_words() {
         true,
         |tab, shared, w, h| {
             every_state(shared);
-            let name = pick(shared, "ter-u16n.otb", "Family0005-Regular.ttf");
-            go_to(tab, shared, name, w, h);
+            // each state's family shows, closed, with its mark
+            for (map, large) in [
+                ("NotoColorEmoji.ttf", "Local-0013.ttf"),
+                ("Mine-Regular.ttf", "Mine-0002.ttf"),
+                ("DejaVuSansMono.ttf", "Family0004-Regular.ttf"),
+                ("ter-u16n.otb", "Family0005-Regular.ttf"),
+            ] {
+                go_to(tab, shared, pick(shared, map, large), w, h);
+                act(tab, shared, "left.view.fonts");
+            }
         },
     );
 }
@@ -191,6 +200,7 @@ fn a_filter_keeps_the_fonts_that_pass_it_and_counts_them() {
             act(tab, shared, "down.view");
             act(tab, shared, "down.view");
             act(tab, shared, "down.view");
+            act(tab, shared, "right.view.fonts");
         },
     );
 }
@@ -284,8 +294,8 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
 fn without_color_each_of_the_five_states_is_its_word() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     every_state(&mut shared);
-    let tab = Fonts::new(false);
-    let rows = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    let mut tab = Fonts::new(false);
+    let rows = walk_all(&mut tab, &shared, 100, 30);
     for word in [
         "● active",
         "○ not active",

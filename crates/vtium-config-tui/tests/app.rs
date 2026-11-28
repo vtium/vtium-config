@@ -181,7 +181,7 @@ fn letters_layer_menu_actions_choose_their_items_and_a_greyed_one_does_nothing()
 fn enter_layer_menu_chooses_the_highlighted_item() {
     let (mut app, fonts, _) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char(' '));
-    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.resources"));
+    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
     let before = count(&app);
     press(&mut app, alt('f'));
     press(&mut app, plain(Code::Down));
@@ -263,7 +263,7 @@ fn click_button_any_does_what_the_button_s_key_does() {
     let (mut app, fonts, _) = common::app(Machine::Map, MAP);
     let (x, y) = locate(&app, "[Space] Activate");
     click(&mut app, x + 9, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.resources"));
+    assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
     let (x, y) = locate(&app, "[?] Search");
     click(&mut app, x, y);
     assert_eq!(app.node(), "any.search");

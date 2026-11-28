@@ -3,18 +3,18 @@
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
 │ New…                             │       7 fonts · 4 active │ 5 fonts found                       
 │ Open                           › │nts: 1 missing            │                                     
-├──────────────────────────────────┤                          │ A filter other than All fonts       
-│ Undo · nothing to undo  Ctrl+Z   │ active                   │ leaves out each font the font       
-│ Redo · nothing to redo  Ctrl+Y   │ not active               │ helper has not described.           
-├──────────────────────────────────┤ not active · fails trust │                                     
-│ Save…                   Ctrl+S   │                          │ [Enter] lists the filters           
-│ Show changes                     │ active                   │                                     
-│ Edit as text…                    │ always active            │                                     
-├──────────────────────────────────┤ always active            │                                     
+├──────────────────────────────────┤fonts · 2 active          │ A filter other than All fonts       
+│ Undo · nothing to undo  Ctrl+Z   │font · 0 active           │ leaves out each font the font       
+│ Redo · nothing to redo  Ctrl+Y   │fonts · 2 active          │ helper has not described.           
+├──────────────────────────────────┤fonts · 2 active          │                                     
+│ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters           
+│ Show changes                     │font · 0 active           │                                     
+│ Edit as text…                    │font · 0 active           │                                     
+├──────────────────────────────────┤font set names it         │                                     
 │ Revert to saved…                 │┌──────────────────────┐  │                                     
 │ History                        › ││ 2026-11-27 09:00     │  │                                     
 ├──────────────────────────────────┤└──────────────────────┘  │                                     
-│ Quit                         q   │ missing · big            │                                     
+│ Quit                         q   │                          │                                     
 └──────────────────────────────────┘                          │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
@@ -65,14 +65,14 @@ rXrrrrrr.B..........rrrXrrr.B........B........B...B.........B...................
 ┌──────────────────────────────────┐────────────────────────────────────────────
 │ New…                             │ts · 4 active │ 5 fonts found               
 │ Open                           › │nts: 1 missing│                             
-├──────────────────────────────────┤              │ A filter other than All     
-│ Undo · nothing to undo  Ctrl+Z   │              │ fonts leaves out each font  
-│ Redo · nothing to redo  Ctrl+Y   │tive          │ the font helper has not     
-├──────────────────────────────────┤tive · trust  │ described.                  
-│ Save…                   Ctrl+S   │              │                             
-│ Show changes                     │              │ [Enter] lists the filters   
+├──────────────────────────────────┤2 active      │ A filter other than All     
+│ Undo · nothing to undo  Ctrl+Z   │ active       │ fonts leaves out each font  
+│ Redo · nothing to redo  Ctrl+Y   │2 active      │ the font helper has not     
+├──────────────────────────────────┤2 active      │ described.                  
+│ Save…                   Ctrl+S   │2 active      │                             
+│ Show changes                     │ active       │ [Enter] lists the filters   
 │ Edit as text…                    │ active       │                             
-├──────────────────────────────────┤ active       │                             
+├──────────────────────────────────┤ names it     │                             
 │ Revert to saved…                 │┌──────────────────────┐                    
 │ History                        › ││ 2026-11-27 09:00     │                    
 ├──────────────────────────────────┤└──────────────────────┘                    
@@ -125,12 +125,12 @@ rXrrrrrr.B..........rrrXrrr.B........B........B...B.........B...................
 │ Show changes                     ││ 2026-11-01 23:00     │  │                                     
 │ Edit as text…                    ││ 2026-11-01 22:00     │  │                                     
 ├──────────────────────────────────┤│ 2026-11-01 21:00     │  │                                     
-│ Revert to saved…                 ││ 2026-11-01 20:00     │t │                                     
+│ Revert to saved…                 ││ 2026-11-01 20:00     │  │                                     
 │ History                        › ││ 2026-11-01 19:00     │  │                                     
 ├──────────────────────────────────┤│ 2026-11-01 18:00     │  │                                     
 │ Quit                         q   ││ 2026-11-01 17:00     │  │                                     
 └──────────────────────────────────┘│ 2026-11-01 16:00     │  │                                     
-   Family0018-Regular.ttf color    ○│ 2026-11-01 15:00     │  │                                     
+                                    │ 2026-11-01 15:00     │  │                                     
 ┌ sample characters ────────────────│ 2026-11-01 14:00     │┐ │                                     
 │                                   │ 2026-11-01 13:00     ││ │                                     
 │                                   │ 2026-11-01 12:00     ││ │                                     

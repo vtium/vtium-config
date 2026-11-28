@@ -137,8 +137,12 @@ pub const SEEDS: [&[&str]; 8] = [
     &["3", "Down", "Down", "Down", "Down", "Down", "Down"],
     // the new font set form's Name line, whose Enter types it
     &["3", "Down", "n", "End", "Up"],
-    // the detail of a font in the person's own folders
-    &["End", "Up", "Enter"],
+    // the detail of a font in the person's own folders: Sans serif opened,
+    // then the family Mine and its one style
+    &[
+        "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Right", "Down", "Right", "Right",
+        "Enter",
+    ],
     // the values of allow-window-ops, whose yes asks first
     &["Ctrl-F", "w", "i", "n", "d", "o", "w", "Enter", "Enter"],
     // NEW PATH's terminal box, whose Enter opens its card

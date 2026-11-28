@@ -297,17 +297,22 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 
 /// The labelled rows whose button the records show only while it can act:
 /// Activate missing, while the configuration uses a font that is
-/// installed and trusted but not active, and Install as a system font, on
-/// a font from the person's own folders.
+/// installed and trusted but not active; Space in the Fonts tab, on a
+/// family or a font but not on bitmap, outline, a class or the filter
+/// line; and Install as a system font, on a font from the person's own
+/// folders.
 ///
 /// References:
 /// - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 ///   the Fonts tab's bar shows `[A] Activate missing (3)` while there is
 ///   such a font.
+/// - ADR-1205 D2: Space acts on a family or a single style, and the
+///   action bar does not offer it on bitmap, outline or a class.
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
 ///   folders asks before it installs it as a system font.
-const CONDITIONAL: [&str; 3] = [
+const CONDITIONAL: [&str; 4] = [
     "shift-a.view.fonts",
+    "space.view.fonts",
     "shift-a.layer.look",
     "enter.layer.font",
 ];

@@ -165,10 +165,7 @@ fn the_key_line_and_the_bar_come_from_the_contract_for_the_tab_s_node() {
     assert_eq!(ids(tab.key_line()), ids(contract::labelled("fonts")));
     let s = shared();
     assert_eq!(ids(tab.bar(&s)), ids(contract::buttons("fonts")));
-    assert_eq!(
-        tab.bar(&s).first().map(|r| r.id),
-        Some("space.view.resources")
-    );
+    assert_eq!(tab.bar(&s).first().map(|r| r.id), Some("space.view.fonts"));
 }
 
 #[test]

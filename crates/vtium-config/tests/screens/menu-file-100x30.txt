@@ -2,18 +2,18 @@
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
 │ New…                             │       7 fonts · 4 active │ 5 fonts found
 │ Open                           › │nts: 1 missing            │
-├──────────────────────────────────┤                          │ A filter other than All fonts
-│ Undo · nothing to undo  Ctrl+Z   │ active                   │ leaves out each font the font
-│ Redo · nothing to redo  Ctrl+Y   │ not active               │ helper has not described.
-├──────────────────────────────────┤ not active · fails trust │
-│ Save…                   Ctrl+S   │                          │ [Enter] lists the filters
-│ Show changes                     │ active                   │
-│ Edit as text…                    │ always active            │
-├──────────────────────────────────┤ always active            │
-│ Revert to saved…                 │                          │
-│ History                        › │ot usable yet             │
+├──────────────────────────────────┤fonts · 2 active          │ A filter other than All fonts
+│ Undo · nothing to undo  Ctrl+Z   │font · 0 active           │ leaves out each font the font
+│ Redo · nothing to redo  Ctrl+Y   │fonts · 2 active          │ helper has not described.
+├──────────────────────────────────┤fonts · 2 active          │
+│ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters
+│ Show changes                     │font · 0 active           │
+│ Edit as text…                    │font · 0 active           │
+├──────────────────────────────────┤font set names it         │
+│ Revert to saved…                 │missing · big             │
+│ History                        › │                          │
 ├──────────────────────────────────┤                          │
-│ Quit                         q   │ missing · big            │
+│ Quit                         q   │                          │
 └──────────────────────────────────┘                          │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │

@@ -111,7 +111,7 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
                 assert_eq!(tab.node(), node, "{machine}: {node} did not open");
                 let made = tab.update(&shared, Action::of(row.id));
                 let changes = edits(&made);
-                let allowed = matches!(row.id, "space.view.resources" | "shift-a.view.fonts");
+                let allowed = matches!(row.id, "space.view.fonts" | "shift-a.view.fonts");
                 assert!(
                     changes.is_empty() || allowed,
                     "{machine}: {} on {node} changed the document: {changes:?}",
@@ -129,7 +129,7 @@ fn space_activates_a_font_that_is_not_active_as_one_change() {
     every_state(&mut shared);
     let mut tab = Fonts::new(true);
     go_to(&mut tab, &shared, "ter-u16n.otb");
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(
         edits(&made),
         [Edit::Active {
@@ -153,7 +153,7 @@ fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_f
     // the document deactivates DejaVu, so Space takes the document's own
     // change back, to what the batch file holds
     go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(
         edits(&made),
         [Edit::Active {
@@ -164,7 +164,7 @@ fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_f
     apply(&mut shared, made);
     screen(&tab, &shared, 100, 30, true);
     // DejaVu is active again, and the look big uses it, so Space asks
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     let [Command::Request(Request::Ask { question, then })] = made.as_slice() else {
         panic!("{made:?}");
     };
@@ -193,7 +193,7 @@ fn space_says_why_it_cannot_change_a_font_of_your_own_one_that_fails_trust_or_on
         ("JetBrains Mono", "is not installed"),
     ] {
         go_to(&mut tab, &shared, name);
-        let made = act(&mut tab, &shared, "space.view.resources");
+        let made = act(&mut tab, &shared, "space.view.fonts");
         assert!(edits(&made).is_empty(), "{name}: {made:?}");
         let line = said(&made).unwrap_or_default();
         assert!(line.contains(word), "{name}: {line}");
@@ -201,7 +201,7 @@ fn space_says_why_it_cannot_change_a_font_of_your_own_one_that_fails_trust_or_on
     let mut shared = map();
     let mut tab = Fonts::new(true);
     screen(&tab, &shared, 100, 30, true);
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
     shared.message = None;
 }
@@ -315,7 +315,7 @@ fn space_s_button_says_deactivate_only_on_an_active_font_file() {
     let space = |tab: &Fonts, shared: &Shared| {
         tab.bar_labels(shared)
             .into_iter()
-            .find(|(id, _)| *id == "space.view.resources")
+            .find(|(id, _)| *id == "space.view.fonts")
             .map(|(_, label)| label)
     };
     go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
@@ -408,9 +408,10 @@ fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
     act(&mut tab, &shared, "enter.layer.list");
     assert_eq!(tab.filter(), Filter::Bitmap);
     assert_eq!(tab.node(), "fonts");
+    // only bitmap fonts' nodes show
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-    assert!(rows.contains("ter-u16n.otb"), "{rows}");
-    assert!(!rows.contains("DejaVuSansMono.ttf"), "{rows}");
+    assert!(rows.contains("OpenType bitmaps"), "{rows}");
+    assert!(!rows.contains("Outline"), "{rows}");
     // Esc closes the box and leaves the filter
     act(&mut tab, &shared, "enter.view.fonts");
     act(&mut tab, &shared, "esc.layer.list");
@@ -449,8 +450,12 @@ fn the_search_matches_a_font_s_family_and_its_file_name() {
     // a kept filter's Esc reaches the shell's search, which clears it
     search_key(&mut tab, &shared, &mut search, Key::plain(Code::Escape));
     assert!(tab.filtered_by().is_none());
+    // the list shows every group again, with Terminus's nodes left open
+    // so the highlight stays on it
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-    assert!(rows.contains("DejaVu"), "{rows}");
+    assert!(rows.contains("Monospace"), "{rows}");
+    assert_eq!(tab.sel(), Sel::Item(Item::File(1)));
+    assert!(rows.contains("Regular 8×16  ter-u16n.otb"), "{rows}");
 }
 
 #[test]
@@ -465,8 +470,13 @@ fn a_kept_filter_moves_the_highlight_among_the_matches_and_resumes_on_it() {
     assert!(matches.len() > 2, "{matches:?}");
     let first = tab.highlighted();
     assert_eq!(first, matches.first().copied());
-    // the list's own keys reach the tab while the filter is kept
+    // the list's own keys reach the tab while the filter is kept, and the
+    // highlight passes the families' rows on its way to the next match
     act(&mut tab, &shared, "down.view");
+    while tab.highlighted().is_none() {
+        assert!(matches!(tab.sel(), Sel::Node(_)), "{:?}", tab.sel());
+        act(&mut tab, &shared, "down.view");
+    }
     let moved = tab.highlighted();
     assert_ne!(moved, first);
     assert!(moved.is_some_and(|at| matches.contains(&at)), "{moved:?}");
@@ -528,6 +538,9 @@ fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
 fn clicks_land_on_the_places_the_tab_returns() {
     let shared = map();
     let mut tab = Fonts::new(true);
+    // Find opens the nodes over the font, so its row shows
+    go_to(&mut tab, &shared, "ter-u16n.otb");
+    act(&mut tab, &shared, "home.view");
     let drawn = rows_of(&screen(&tab, &shared, 100, 30, true));
     let places = tab.places(&shared);
     let Some(&(rect, sel)) = places
@@ -547,9 +560,7 @@ fn clicks_land_on_the_places_the_tab_returns() {
     assert_eq!(tab.node(), "fonts.font");
     act(&mut tab, &shared, "esc.layer");
     // the filters' list box takes a click on a choice
-    act(&mut tab, &shared, "up.view");
-    act(&mut tab, &shared, "up.view");
-    act(&mut tab, &shared, "up.view");
+    act(&mut tab, &shared, "home.view");
     act(&mut tab, &shared, "enter.view.fonts");
     screen(&tab, &shared, 100, 30, true);
     let Some(boxed) = tab.places(&shared).filters else {
@@ -588,7 +599,10 @@ fn f1_opens_the_facts_the_pane_cut_and_find_lists_every_font() {
         let items = tab.find_items(&shared);
         assert_eq!(items.len(), tab.known(&shared).items.len(), "{machine}");
         assert!(items.iter().all(|i| i.place.starts_with("Fonts › ")));
-        let Some(first) = items.iter().find(|i| i.name.ends_with(".ttf")) else {
+        let Some(first) = items
+            .iter()
+            .find(|i| i.name.ends_with(".ttf") && !i.name.starts_with("Mine"))
+        else {
             panic!("{machine}: no .ttf");
         };
         assert!(
@@ -693,12 +707,16 @@ fn a_change_to_a_font_no_look_uses_shows_on_its_row() {
     let mut tab = Fonts::new(true);
     // nothing activates ter-u16n.otb, and no look uses it
     go_to(&mut tab, &shared, "ter-u16n.otb");
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     apply(&mut shared, made);
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     let row = rows
         .iter()
-        .find(|r| r.starts_with("   ter-u16n.otb"))
+        .find(|r| {
+            r.split('│')
+                .next()
+                .is_some_and(|l| l.contains("ter-u16n.otb"))
+        })
         .cloned();
     assert!(
         row.as_deref().is_some_and(|r| r.contains("● active")),
@@ -707,12 +725,16 @@ fn a_change_to_a_font_no_look_uses_shows_on_its_row() {
     // vtium-fonts's list activates cullet-mono.otf, and the document turns
     // it off
     go_to(&mut tab, &shared, "cullet-mono.otf");
-    let made = act(&mut tab, &shared, "space.view.resources");
+    let made = act(&mut tab, &shared, "space.view.fonts");
     apply(&mut shared, made);
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
     let row = rows
         .iter()
-        .find(|r| r.starts_with("   cullet-mono.otf"))
+        .find(|r| {
+            r.split('│')
+                .next()
+                .is_some_and(|l| l.contains("cullet-mono.otf"))
+        })
         .cloned();
     assert!(
         row.as_deref()
