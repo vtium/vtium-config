@@ -61,14 +61,12 @@ fn at(n: &str) -> Step {
 }
 
 const ALT: Mods = Mods {
-    ctrl: false,
     alt: true,
-    shift: false,
+    ..Mods::NONE
 };
 const CTRL: Mods = Mods {
     ctrl: true,
-    alt: false,
-    shift: false,
+    ..Mods::NONE
 };
 
 #[test]

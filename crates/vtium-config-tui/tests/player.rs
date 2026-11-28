@@ -587,10 +587,29 @@ fn a_click_on_a_greyed_item_presses_its_letter_and_the_menu_shows_why() {
 
 #[test]
 fn a_key_the_tui_cannot_get_from_a_terminal_is_refused_before_the_first_step() {
-    // Alt+[ opens a control sequence: the format's parser refuses it
-    let err = parse("Alt+N\nAlt+[\n").expect_err("Alt+[ refused");
-    assert_eq!(err.line(), 2);
-    assert!(err.message().contains("ESC ["), "{}", err.message());
+    // Alt+[ parses, and the TUI's decoder reads its ESC [ as the start of
+    // a control sequence, which is no key
+    let m = parse("Alt+N\nAlt+[\n").expect("it parses");
+    let refused = Player::new(&m, Options::new("nav.vtmacro", Pace::Off)).err();
+    let refused = refused.expect("the player refuses it");
+    assert_eq!(refused.status, 2);
+    assert_eq!(
+        refused.why,
+        "nav.vtmacro:2: Alt+[ cannot be pressed: a terminal sends it as ESC [, which the TUI reads as no key."
+    );
+    // The decoder reads ESC and ], P, _ or O at the end of a read as an
+    // Alt chord, so these play, from either side
+    for chord in [
+        "Alt+]",
+        "Alt+Shift+P",
+        "Alt+Shift+_",
+        "Alt+Shift+O",
+        "RAlt+]",
+    ] {
+        let m = parse(&format!("{chord}\n")).expect("it parses");
+        let played = Player::new(&m, Options::new("ok.vtmacro", Pace::Off));
+        assert!(played.is_ok(), "{chord}");
+    }
     // Alt+Escape parses, and the TUI's decoder reads its bytes as two keys
     let m = parse("Alt+N\nAlt+Escape\n").expect("it parses");
     let refused = Player::new(&m, Options::new("nav.vtmacro", Pace::Off)).err();
