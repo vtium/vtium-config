@@ -16,6 +16,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
+use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
@@ -127,16 +128,14 @@ impl About {
         }
     }
 
-    /// The sheet's box in `viewer`: wide enough for its longest line,
-    /// within the viewer less a column at each side.
+    /// The sheet's box in `viewer`: wide enough for the cells of its
+    /// longest line, within the viewer less a column at each side.
     pub fn area(&self, viewer: Rect) -> Rect {
         let longest = self
             .lines
             .iter()
-            .map(|(l, _)| l.chars().count())
-            .chain(std::iter::once(
-                self.title.chars().count().saturating_add(6),
-            ))
+            .map(|(l, _)| cells(l))
+            .chain(std::iter::once(cells(&self.title).saturating_add(6)))
             .max()
             .unwrap_or(0);
         let width = u16::try_from(longest.saturating_add(4))
@@ -177,6 +176,16 @@ fn key_line(key: &str, label: &str, means: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_box_is_as_wide_as_the_cells_of_its_longest_line() {
+        let viewer = Rect::new(0, 2, 100, 26);
+        let wide = About::text("Wide", "中文字典中文字典中文字典");
+        let plain = About::text("Wide", "abcdefghijkl");
+        // twelve characters of two cells each, and the border's four
+        assert_eq!(wide.area(viewer).width, 28);
+        assert_eq!(plain.area(viewer).width, 16);
+    }
 
     #[test]
     fn the_keys_of_a_screen_come_before_the_keys_that_work_everywhere() {

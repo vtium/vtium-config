@@ -474,7 +474,7 @@ const KNOWN: [(&str, &str); 3] = [
     ),
     (
         "கொ",
-        "the Settings key cluster-width's help holds கொ, which the buffer draws in two cells and unicode-width measures as one, so F1's sheet and Find's match of it read a column short of the screen",
+        "the Settings key cluster-width's help holds கொ, which the buffer draws in two cells as it draws 中; sim::rows joins every cell's symbol, the blank of the hidden second cell too, so F1's sheet and Find's match of it read a column longer than the screen; sim::rows is to step past the cells a symbol covers",
     ),
     (
         "offers the row question.layer.list",
