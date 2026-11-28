@@ -395,6 +395,15 @@ impl App {
                     return Vec::new();
                 };
                 let commands = tab.update(&self.shared, action);
+                // a pick that shows another list, as another group in the
+                // Effects tab, leaves the search nothing to filter, so it
+                // closes, and the tab lists every item of the new list
+                let list = tab.searchable().map(|l| l.count());
+                if let (Some(search), Some(count)) = (self.nav.search(), list)
+                    && search.count() != count
+                {
+                    self.nav.close_search();
+                }
                 self.apply(commands)
             }
             Step::Shell(action) => self.shell(action),
@@ -652,7 +661,11 @@ impl App {
         }
         let question = words::system_font_question(&ready.source.display().to_string());
         self.live.font = Some(ready);
-        self.nav.ask(question, Action::of(live::INSTALL_FONT));
+        self.nav.ask_on(
+            "any.question.system-font",
+            question,
+            Action::of(live::INSTALL_FONT),
+        );
     }
 
     /// The install of a system font ended: on success the fonts are read

@@ -451,7 +451,7 @@ pub fn locate(app: &App, needle: &str) -> (u16, u16) {
 }
 
 /// The old key type that an action carries, for a mouse press at the
-/// viewer's cell `col`, `row`.
+/// screen's cell `col`, `row`.
 pub fn viewer_click(col: usize, row: usize) -> Carries {
     Carries::Key(input::Key::Mouse(input::Mouse {
         button: input::Button::Press(0),

@@ -291,6 +291,30 @@ fn the_bar_shows_the_labels_the_tab_gives_its_buttons() {
 }
 
 #[test]
+fn the_bar_shows_search_only_where_the_node_names_search_fields() {
+    let (mut app, _) = app();
+    let search = |app: &App| {
+        view::layout(app)
+            .bar
+            .buttons
+            .iter()
+            .any(|b| b.action.is_some_and(|a| a.starts_with("question.")))
+    };
+    assert_eq!(app.node(), "fonts");
+    assert!(search(&app), "Fonts searches its fonts");
+    // F1's help and the Problems list name no fields, so ? does nothing
+    for (key, node) in [
+        (plain(Code::F(1)), "any.about"),
+        (Key::alt('p'), "any.problems"),
+    ] {
+        press(&mut app, key);
+        assert_eq!(app.node(), node);
+        assert!(!search(&app), "{node} shows [?] Search: {}", text(&app));
+        press(&mut app, plain(Code::Escape));
+    }
+}
+
+#[test]
 fn a_list_box_s_own_search_shows_in_the_search_row() {
     let (mut app, _) = app();
     assert!(!text(&app).contains("? uni"), "Fonts has no list box open");

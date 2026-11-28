@@ -384,6 +384,144 @@ fn the_searchable_tabs_and_the_tree_s_search_fields_agree() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// The `?` search opens on the item the tab highlights: after the arrows
+/// move the highlight in each tab that offers the search, the screen
+/// highlights the same item before `?` and after it, on both machines.
+///
+/// References:
+/// - ADR-1206 D3: the search opens with the highlight on the item the
+///   list highlights.
+#[test]
+fn the_search_opens_on_the_item_the_tab_highlights() {
+    let mut failures = Vec::new();
+    for machine in sim::Machine::BOTH {
+        for keys in [
+            &["Down", "Down"][..],
+            &["Alt-E", "Down", "Down"][..],
+            &["Alt-L", "Down", "Down"][..],
+            &["Alt-S", "Enter", "Down", "Down"][..],
+            &["Alt-H", "Down", "Down"][..],
+        ] {
+            let mut sim = Sim::reach((Term::Vtium, machine, 100, 30), keys);
+            let before = lit_row(&sim.draw());
+            sim.press(explore::press_of("?"));
+            let after = lit_row(&sim.draw());
+            let node = sim.app.node();
+            if node != "any.search" || before.is_none() || before != after {
+                failures.push(format!(
+                    "{} {keys:?} ?: on {node}, the highlighted row {before:?} became {after:?}",
+                    machine.name()
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// A click in the viewer lands on what it hits: in the Effects and Looks
+/// lists, a click on an item's name highlights that item, under a filter
+/// the `?` search keeps too.
+///
+/// References:
+/// - ADR-1403 D11, "The mouse": a click on a list's row picks it.
+#[test]
+fn a_click_in_the_viewer_lands_on_what_it_hits() {
+    use vtium_config_tui::app::Event;
+    use vtium_config_widgets::keys::{Button, Mouse};
+    for (keys, name) in [
+        (&["Alt-E"][..], "sepia"),
+        (&["Alt-L"][..], "big"),
+        (&["Alt-E", "?", "a", "Enter"][..], "sepia"),
+    ] {
+        let mut sim = Sim::reach((Term::Vtium, sim::Machine::Map, 100, 30), &[]);
+        for k in keys {
+            sim.press(explore::press_of(k));
+            let _ = sim.draw();
+        }
+        let screen = sim.screen();
+        let Some((row, col)) = screen
+            .iter()
+            .enumerate()
+            .find_map(|(y, r)| r.find(&format!(" {name} ")).map(|x| (y, x + 1)))
+        else {
+            panic!("{name} is on the screen: {screen:#?}");
+        };
+        let click = Mouse {
+            button: Button::Press(0),
+            col,
+            row,
+        };
+        let _ = sim.app.event(Event::Mouse(click));
+        assert_eq!(
+            lit_row(&sim.draw()).as_deref(),
+            Some(name),
+            "{keys:?}: a click on {name} at {col},{row}"
+        );
+    }
+}
+
+/// A pick in the Effects tab's list of groups, made while the `?` search
+/// keeps a filter, shows another list: the shell closes its search row
+/// then, so the row and the tab's list agree. A click reaches the list
+/// under a kept filter as a key does.
+///
+/// References:
+/// - ADR-1206 D3, "One search component": the navigation state holds the
+///   search, and each tab keeps the indexes that match.
+#[test]
+fn a_pick_that_changes_the_list_closes_the_search_over_it() {
+    use vtium_config_tui::app::Event;
+    use vtium_config_widgets::keys::{Button, Mouse};
+    let mut sim = Sim::reach((Term::Vtium, sim::Machine::Map, 100, 30), &[]);
+    let press = |sim: &mut Sim, keys: &[&str]| {
+        for k in keys {
+            sim.press(explore::press_of(k));
+            let _ = sim.draw();
+        }
+    };
+    press(&mut sim, &["Alt-E", "?", "a", "Enter"]);
+    assert_eq!(sim.app.node(), "any.filter");
+    // a click on the filter line, Show:, highlights it
+    let click = Mouse {
+        button: Button::Press(0),
+        col: 3,
+        row: 2,
+    };
+    let _ = sim.app.event(Event::Mouse(click));
+    let _ = sim.draw();
+    press(&mut sim, &["Enter"]);
+    let tab = |sim: &Sim| sim.app.tabs().get(sim.app.nav().tab()).map(|t| t.node());
+    assert_eq!(tab(&sim), Some("effects.filter"), "{:#?}", sim.screen());
+    press(&mut sim, &["Down", "Down", "Enter"]);
+    let screen = sim.screen();
+    assert!(sim.app.nav().search().is_none(), "{screen:#?}");
+    assert_eq!(sim.app.node(), "effects");
+    assert!(
+        !screen.iter().any(|r| r.contains("^start")),
+        "the search row closed: {screen:#?}"
+    );
+}
+
+/// The first word of the first row of the viewer that holds a letter in
+/// reverse video, which is how a list highlights its item. The word names
+/// the item, and leaves out a count of matches the search adds beside a
+/// Help topic.
+fn lit_row(buf: &ratatui_core::buffer::Buffer) -> Option<String> {
+    use ratatui_core::style::Modifier;
+    let a = buf.area;
+    (a.y.saturating_add(1)..a.bottom().saturating_sub(1)).find_map(|y| {
+        let cells: Vec<_> = (a.x..a.right()).filter_map(|x| buf.cell((x, y))).collect();
+        let lit: String = cells
+            .iter()
+            .filter(|c| c.modifier.contains(Modifier::REVERSED))
+            .map(|c| c.symbol())
+            .collect();
+        lit.chars()
+            .any(char::is_alphanumeric)
+            .then(|| lit.split_whitespace().next().unwrap_or_default().to_owned())
+    })
+}
+
 /// Every item of the File and Actions menus is routed over every tab: it
 /// has a row of the key table, or is greyed out with the reason it cannot
 /// act there, the shell acts on that row or hands it to the tab, and no

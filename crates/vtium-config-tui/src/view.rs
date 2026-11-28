@@ -347,8 +347,25 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
 /// The action bar on `node`: the open tab's own bar, with the labels the
 /// tab gives its buttons, while nothing of the shell is open over it,
 /// otherwise the node's buttons, with Undo only while there is a step to
-/// undo and Redo only while there is one to redo.
+/// undo and Redo only while there is one to redo. `[?] Search` shows only
+/// where the node names the fields the search matches, since `?` does
+/// nothing elsewhere.
+///
+/// References:
+/// - ADR-1403 D11, "Search, on ?": only a screen that offers the search
+///   shows `[?] Search`.
 fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
+    let mut bar = buttons_of(app, node, tab_node);
+    if contract::search(node).is_empty() {
+        bar.buttons
+            .retain(|b| !matches!(b.action, Some("question.view" | "question.layer")));
+    }
+    bar
+}
+
+/// The buttons of the action bar on `node`, as the sheet on top, the open
+/// tab or the tables give them.
+fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     // a sheet on top names its own buttons
     if let Some(sheet) = app.nav().sheets().last().filter(|s| s.node() == node) {
         return sheet.bar();

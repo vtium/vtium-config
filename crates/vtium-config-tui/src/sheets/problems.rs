@@ -31,6 +31,7 @@ use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::activate::words as activate;
 use vtium_config_core::ui::shared::Finding;
 use vtium_config_core::ui::{Action, Shared};
+use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
@@ -330,7 +331,7 @@ impl Problems {
         let place_w = self
             .problems
             .iter()
-            .map(|p| p.place.chars().count())
+            .map(|p| cells(&p.place))
             .max()
             .unwrap_or(0)
             .min(PLACE_COLUMNS);
@@ -353,7 +354,9 @@ impl Problems {
                 } else {
                     Role::Warning
                 };
-                out.push((format!("   {place:<place_w$}  {}", p.line), role, Some(i)));
+                // the places line up by the cells they take on the screen
+                let pad = " ".repeat(place_w.saturating_sub(cells(&place)));
+                out.push((format!("   {place}{pad}  {}", p.line), role, Some(i)));
             }
         }
         out.push((words::ORDER.to_owned(), Role::Dim, None));
@@ -448,6 +451,28 @@ mod tests {
             more: None,
             goes: Goes::Item { tab, item: None },
         }
+    }
+
+    #[test]
+    fn the_problems_line_up_by_the_cells_their_places_take() {
+        let list = Problems::new(vec![
+            problem(false, "fonts", "x"),
+            problem(false, "looks", "y"),
+        ]);
+        let mut list = list;
+        if let Some(p) = list.problems.get_mut(0) {
+            p.place = "中文".to_owned();
+        }
+        if let Some(p) = list.problems.get_mut(1) {
+            p.place = "abcd".to_owned();
+        }
+        let at = |line: &str| {
+            list.shown()
+                .iter()
+                .find_map(|(l, _, _)| l.strip_suffix(line).map(cells))
+        };
+        assert_eq!(at("  x"), Some(7));
+        assert_eq!(at("  y"), Some(7));
     }
 
     #[test]

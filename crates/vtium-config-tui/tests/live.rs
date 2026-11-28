@@ -622,6 +622,7 @@ fn actions_install_as_a_system_font_asks_with_the_command_then_installs_through_
         question.as_deref(),
         Some("Install Mine-Regular.ttf as a system font?")
     );
+    assert_eq!(app.node(), "any.question.system-font");
     let screen = text(&app);
     for line in [
         "Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:",

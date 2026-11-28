@@ -325,14 +325,11 @@ fn bar_row(buf: &mut Buffer, area: Rect, y: u16, role: Role, color: bool) {
     }
 }
 
-/// `text` cut to `width` characters, ending with `…` where it was cut.
+/// `text` cut to `width` cells of the screen, ending with `…` where it was
+/// cut. A character of two cells, such as 中 or the syllable கொ, counts
+/// two, and a vowel sign stays with its letter, as the screen draws them.
 pub(crate) fn cut(text: &str, width: usize) -> String {
-    if text.chars().count() <= width {
-        return text.to_owned();
-    }
-    let mut out: String = text.chars().take(width.saturating_sub(1)).collect();
-    out.push('…');
-    out
+    vtium_config_widgets::canvas::fit(text, width)
 }
 
 #[cfg(test)]
@@ -352,5 +349,15 @@ mod tests {
     fn a_long_line_is_cut_with_an_ellipsis() {
         assert_eq!(cut("abc", 3), "abc");
         assert_eq!(cut("abcdef", 4), "abc…");
+    }
+
+    #[test]
+    fn a_line_is_cut_by_the_cells_the_screen_gives_it() {
+        // each of these characters takes two cells
+        assert_eq!(cut("中文字典", 5), "中文…");
+        // a vowel sign stays with its letter: கொ is க with the sign ொ, in
+        // two cells
+        assert_eq!(cut("கொகொகொ", 4), "கொ…");
+        assert_eq!(cut("கொகொ", 4), "கொகொ");
     }
 }

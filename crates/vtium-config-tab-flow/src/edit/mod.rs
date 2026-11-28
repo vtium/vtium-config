@@ -133,8 +133,9 @@ pub enum Typed {
 }
 
 /// Acts on `action` for the value `text` being typed, which holds at most
-/// `max` characters. A control character never goes in, since vtium.conf
-/// holds a value on one line.
+/// `max` characters. A `q` goes in as any letter does, since the key table
+/// gives it a row of its own only so that it does not quit. A control
+/// character never goes in, since vtium.conf holds a value on one line.
 pub fn typing(text: &mut String, action: &Action, max: usize) -> Typed {
     match action.row {
         "enter.typing" => Typed::Keep,
@@ -143,7 +144,7 @@ pub fn typing(text: &mut String, action: &Action, max: usize) -> Typed {
             text.pop();
             Typed::Edited
         }
-        "char.typing" => match &action.carries {
+        "char.typing" | "q.typing" => match &action.carries {
             Carries::Key(Key::Char(c)) if !c.is_control() && text.chars().count() < max => {
                 text.push(*c);
                 Typed::Edited

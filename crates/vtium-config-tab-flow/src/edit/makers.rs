@@ -17,7 +17,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_core::ui::{Action, Change, Command, Request};
+use vtium_config_core::ui::{Action, Change, Command};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::roles::Role;
 
@@ -392,12 +392,11 @@ impl FlowTab {
                     })
                     .collect();
                 let name = plan::new_name_besides(&model.flow, &model.doc, &made);
-                let mut out =
+                let out =
                     self.make_part(model, Piece::Terminal(name.clone()), name, maker.from_new);
                 if maker.from_new {
                     let card = Card::new(Obj::New(Slot::Terminal), &self.state.new, model);
                     self.level = Level::Card(Box::new(card));
-                    out.push(Command::Request(Request::Open("flow.new-card")));
                 }
                 out
             }

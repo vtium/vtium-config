@@ -409,9 +409,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 12] = [
-    ("flow.detail.typing", FLOW_LEVELS),
-    ("flow.card.typing", FLOW_LEVELS),
+const WAITING: [(&str, &str); 9] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -419,7 +417,6 @@ const WAITING: [(&str, &str); 12] = [
         "any.question.deactivate",
         "the screen map's machine has no resource that a look uses and that can be deactivated",
     ),
-    ("any.question.system-font", ASKED_AS_CONFIRM),
     ("any.question.window-ops", ASKED_AS_CONFIRM),
     ("any.save.changed", CHANGED_ON_DISK),
     ("any.save.settle", CHANGED_ON_DISK),
@@ -433,11 +430,11 @@ const WAITING: [(&str, &str); 12] = [
     ),
 ];
 
-/// Why the Flow tab's typed and listed levels wait.
-const FLOW_LEVELS: &str = "the Flow tab opens it without a request to the shell, so the shell never has it open (see KNOWN)";
+/// Why three of the Flow tab's levels wait.
+const FLOW_LEVELS: &str = "the abstract state does not tell the line of a card or a maker that opens it from the lines that do not, and no seed reaches that line";
 
-/// Why two questions of their own wait.
-const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question as any.question.confirm, this one included";
+/// Why a tab's question of its own waits.
+const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question a tab asks as any.question.confirm, this one included";
 
 /// Why Save's screens for a file changed on disk wait.
 const CHANGED_ON_DISK: &str = "the stand-in machine keeps the installed file the configuration was made from, so Save never finds it changed on disk";
@@ -469,22 +466,18 @@ pub fn unreached(reached: &BTreeSet<&str>) -> Vec<String> {
 /// card that owns their files: each by a part of its failure's text and
 /// the reason it stays. The walk stays green while each shows, and fails
 /// once one no longer does, so the entry comes out with the fix.
-const KNOWN: [(&str, &str); 4] = [
+const KNOWN: [(&str, &str); 3] = [
     (
         "the TUI is in any.new, which is no node of the interface tree",
         "File › New…'s sheet in vtium-config-tui's src/sheets/new.rs names the node any.new, which the tree and the overlay of ADR-1403 D11 lack",
     ),
     (
-        "the Flow tab says it is on",
-        "vtium-config-tab-flow moves between a detail and its choices, and into a label or a name being typed, with no Request::Open or Close, so the shell looks each key up in the wrong node and q quits while a name is typed",
-    ),
-    (
         "கொ",
-        "the Settings key cluster-width's help holds கொ, which the buffer draws in two cells and unicode-width measures as one, so F1's sheet and Find's match of it read a column short of the screen",
+        "the Settings key cluster-width's help holds கொ, which the buffer draws in two cells as it draws 中; sim::rows joins every cell's symbol, the blank of the hidden second cell too, so F1's sheet and Find's match of it read a column longer than the screen; sim::rows is to step past the cells a symbol covers",
     ),
     (
-        "offers the row question.layer",
-        "the action bar shows [?] Search on levels whose node names no search fields, and on list boxes with no more choices than they show, where ? does nothing; ADR-1403 D11 says only a screen that offers the search shows it",
+        "offers the row question.layer.list",
+        "the Looks and Settings tabs' bars show [?] Search on a list box with no more choices than it shows, where ? does nothing; ADR-1403 D11 says only a screen that offers the search shows it, and the tab, which knows the box's choices and place, leaves the button out",
     ),
 ];
 
