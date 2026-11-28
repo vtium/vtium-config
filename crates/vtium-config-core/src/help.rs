@@ -523,7 +523,7 @@ pub const EXIT_STATUS: [(u8, &str); 7] = [
     (2, "The command line is wrong."),
     (
         3,
-        "install did not install the draft, because the installed vtium.conf changed after the draft was made. update brings that change into the draft, and install --overwrite installs the draft over it.",
+        "install did not install the draft, because the installed vtium.conf changed after the draft was made. update brings that change into the draft, install --overwrite installs the draft over it, and revert starts the draft again from the installed file.",
     ),
     (4, "sudo refused to run apply."),
     (5, "A file could not be read or written."),
