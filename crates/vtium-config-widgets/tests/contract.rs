@@ -461,7 +461,7 @@ fn bare_keys(text: &str) -> Vec<String> {
     let mut depth = 0usize;
     let mut word = String::new();
     let mut before = String::new();
-    let mut check = |word: &str, before: &str, out: &mut Vec<String>| {
+    let check = |word: &str, before: &str, out: &mut Vec<String>| {
         let chord = ["Ctrl-", "Ctrl+", "Alt-", "Alt+"]
             .iter()
             .any(|m| word.strip_prefix(m).is_some_and(|k| k.chars().count() == 1));
@@ -564,5 +564,36 @@ fn the_clicks_and_the_new_sheet_the_cards_found_missing_have_rows() -> Result<()
         .map(|r| r.bar_key)
         .collect();
     assert_eq!(bar, ["Enter", "Esc", "Ctrl+C"]);
+    Ok(())
+}
+
+/// ADR-1201's views table gives the tabs in the top row's order with their
+/// Alt letters, as the key table's digits and Alt letters reach them.
+///
+/// References:
+/// - ADR-1403 D11, "Alt letters": each tab's letter.
+/// - ADR-1201 D3: the views table and its order.
+#[test]
+fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
+    let mut tabs: Vec<Cells> = parse(&read_file("docs/architecture/font/ADR-1201-views.tsv")?)
+        .into_iter()
+        .filter(|v| col(v, "order") != "-")
+        .collect();
+    let views: Vec<&str> = tabs.iter().map(|v| col(v, "view")).collect();
+    assert_eq!(
+        views,
+        ["Fonts", "Effects", "Looks", "Flow", "Settings", "Help"]
+    );
+    tabs.sort_by_key(|v| col(v, "order").parse::<usize>().unwrap_or(usize::MAX));
+    let letters = contract::row("alt-tab.view").ok_or("no row alt-tab.view")?;
+    let alt: Vec<String> = letters.key.split(", ").map(contract::bar_form).collect();
+    assert_eq!(tabs.len(), alt.len());
+    for (i, (tab, alt)) in tabs.iter().zip(&alt).enumerate() {
+        let digit = format!("{}.view", i + 1);
+        let row = contract::row(&digit).ok_or(format!("no row {digit}"))?;
+        let view = col(tab, "view");
+        assert_eq!(row.means, format!("Goes straight to the {view} tab."));
+        assert_eq!(col(tab, "letter"), alt, "{view}");
+    }
     Ok(())
 }
