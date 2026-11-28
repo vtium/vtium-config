@@ -12,11 +12,18 @@
 //! Find's items and in the tab's highlight. A section's keys are a run of
 //! that list.
 //!
+//! Changed settings follows the sections in the left pane, below a
+//! divider, as the number after the last section's. Its keys are the
+//! changed ones of the flat list, in the list's order.
+//!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Settings bullet: the sections
 //!   at the left, and the highlighted section's keys at the right.
 //! - ADR-1201 D3, the Settings bullet: the sections, then their groups of
 //!   keys.
+//! - ADR-1403 D11, "The tabs' layouts", the Settings bullet's note of
+//!   2026-11-28: Changed settings, the settings part of the changes not
+//!   saved.
 
 use std::ops::Range;
 
@@ -104,6 +111,21 @@ impl Table {
     pub fn section(&self, at: usize) -> Option<&Section> {
         self.sections.get(at)
     }
+
+    /// The number Changed settings has in the list of sections: the one
+    /// after the last section, below the divider.
+    pub fn changed_section(&self) -> usize {
+        self.sections.len()
+    }
+
+    /// The title the left pane shows for the section numbered `at`, or for
+    /// Changed settings.
+    pub fn title(&self, at: usize) -> Option<&'static str> {
+        match self.section(at) {
+            Some(s) => Some(s.title),
+            None => (at == self.changed_section()).then_some(words::CHANGED_SETTINGS),
+        }
+    }
 }
 
 impl Default for Table {
@@ -121,7 +143,7 @@ pub struct Value {
     /// Whether the configuration leaves the key at vtium's default.
     pub default: bool,
     /// Whether the configuration gives the key another value than the
-    /// installed file, a change not saved.
+    /// installed file gives it, a change not saved.
     pub changed: bool,
 }
 
@@ -151,20 +173,54 @@ impl Value {
 /// The value `document` gives `key`, read from its vtium.conf as
 /// `vtium config get` reads it, and compared with the installed file's.
 pub fn value(key: &'static Key, document: &Document) -> Value {
-    let now = value_text(key, Some(document.text()));
-    let installed = value_text(key, document.installed().text.as_deref());
-    let changed = now != installed;
-    let (text, set) = now;
-    let text = if set && text.is_empty() && key.kind == Kind::KeyBinding {
-        words::NO_KEY.to_owned()
-    } else {
-        text
-    };
+    let (text, set) = value_text(key, Some(document.text()));
+    let (installed, _) = value_text(key, document.installed().text.as_deref());
+    // the values, not whether each file writes the key's line: a key the
+    // loaded file left out and the configuration sets to its default has
+    // the value it had
+    let changed = text != installed;
     Value {
-        text,
+        text: shown_text(key, text, set),
         default: !set,
         changed,
     }
+}
+
+/// The value `key` had in the configuration as it was loaded, the
+/// installed file, as the keys' pane shows a value.
+pub fn was(key: &'static Key, document: &Document) -> String {
+    let (text, set) = value_text(key, document.installed().text.as_deref());
+    shown_text(key, text, set)
+}
+
+/// A value as the keys' pane shows it: `none` for a key binding set to
+/// bind no key, and the value itself otherwise.
+fn shown_text(key: &'static Key, text: String, set: bool) -> String {
+    if set && text.is_empty() && key.kind == Kind::KeyBinding {
+        words::NO_KEY.to_owned()
+    } else {
+        text
+    }
+}
+
+/// The keys whose value `document` changes from the configuration as it
+/// was loaded, the installed file, by their numbers in the flat list and
+/// in its order: what Changed settings lists. The list compares each
+/// key's value now with its value in the loaded file, not with vtium's
+/// default, so a key the loaded file set to another value than the default
+/// is not listed until the document changes it.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Settings bullet: Changed
+///   settings is the settings part of the changes not saved.
+pub fn changed(table: &Table, document: &Document) -> Vec<usize> {
+    (0..table.entries.len())
+        .filter(|&at| {
+            table
+                .entry(at)
+                .is_some_and(|e| value(e.key, document).changed)
+        })
+        .collect()
 }
 
 /// How the left pane marks the highlighted section.
@@ -177,23 +233,39 @@ pub enum Mark {
     Open,
 }
 
-/// One row of the left pane: the section's number and the count it shows.
+/// One entry of the left pane: the section's number, or Changed
+/// settings', and the count it shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Shown {
     pub section: usize,
     pub count: usize,
 }
 
+/// The rows of the left pane for the entries `shown`: each entry, with the
+/// divider before Changed settings, numbered `changed`, where a section
+/// stands above it. `None` is the divider.
+pub fn rows_of(shown: &[Shown], changed: usize) -> Vec<Option<Shown>> {
+    let mut out = Vec::with_capacity(shown.len().saturating_add(1));
+    for s in shown {
+        if s.section == changed && !out.is_empty() {
+            out.push(None);
+        }
+        out.push(Some(*s));
+    }
+    out
+}
+
 /// The rows the left pane's sections start on, below the title and a
 /// blank row.
 pub const FIRST_ROW: u16 = 2;
 
-/// What the left pane shows: `shown`'s sections from `offset`, each with
-/// its count, the highlighted one marked as `highlight` says, and `title`
-/// after `Settings` while the search filters, as `matching *bright`.
+/// What the left pane shows: `rows` from `offset`, each section with its
+/// count and the divider as a rule, the highlighted one marked as
+/// `highlight` says, and `title` after `Settings` while the search
+/// filters, as `matching *bright`.
 pub struct Pane<'a> {
     pub table: &'a Table,
-    pub shown: &'a [Shown],
+    pub rows: &'a [Option<Shown>],
     pub highlight: Option<(usize, Mark)>,
     pub offset: usize,
     pub title: Option<&'a str>,
@@ -221,16 +293,22 @@ impl Pane<'_> {
         // columns and a blank after it
         let name_cells = width.saturating_sub(8);
         let line_cells = width.saturating_sub(1);
-        for (i, s) in self.shown.iter().skip(self.offset).enumerate() {
+        for (i, shown) in self.rows.iter().skip(self.offset).enumerate() {
             let Ok(dy) = u16::try_from(i) else { break };
             let y = rect.y.saturating_add(FIRST_ROW).saturating_add(dy);
             if y >= rect.bottom() {
                 break;
             }
-            let Some(section) = self.table.section(s.section) else {
+            let Some(s) = shown else {
+                // the divider, from under the names to the count's end
+                let rule = format!("  {}", "─".repeat(line_cells.saturating_sub(3)));
+                put(buf, rect.x.saturating_add(1), y, &rule, dim, rect);
                 continue;
             };
-            let name = canvas::fit(section.title, name_cells);
+            let Some(title) = self.table.title(s.section) else {
+                continue;
+            };
+            let name = canvas::fit(title, name_cells);
             let line = format!("  {name:<name_cells$}{:>3} ", s.count);
             let line = canvas::fit(&line, line_cells);
             let style = match self.highlight {
@@ -244,7 +322,7 @@ impl Pane<'_> {
     }
 }
 
-/// How many sections the left pane in `rect` shows at once.
+/// How many rows of sections the left pane in `rect` shows at once.
 pub fn rows(rect: Rect) -> usize {
     usize::from(rect.height.saturating_sub(FIRST_ROW))
 }

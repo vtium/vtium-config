@@ -13,8 +13,8 @@
    Power and blanking  5  │   font-hinting           unset              default
    Images             12  │   font-line-spacing      unset              default
    Running vtium       5  │ Box drawing and block characters
-                          │   glyph-source           unset              default
-                          │   glyph-source-box       unset              default
+   ────────────────────── │   glyph-source           unset              default
+   Changed settings    0  │   glyph-source-box       unset              default
                           │   glyph-source-block     unset              default
                           │   glyph-source-braille   unset              default
                           │   glyph-source-sextants  unset              default
