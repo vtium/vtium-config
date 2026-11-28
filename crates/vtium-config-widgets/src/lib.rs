@@ -14,11 +14,8 @@
 //! [`backend`] is the Backend through which ratatui draws, which turns
 //! ratatui's cells into the bytes the TUI's loop writes. [`canvas`] holds
 //! the rows of styled text a screen is written in and the helpers that fit
-//! text to them, [`color`] their colors, [`listbox`] the shared list, and
-//! [`input`] the decoder of what the terminal sends.
-//!
-//! vtium-config re-exports each of those modules in its `tui` module, so
-//! `vtium_config::tui::canvas` and the rest keep their paths.
+//! text to them, [`color`] their colors, and [`input`] the decoder of what
+//! the terminal sends.
 //!
 //! The rebuilt TUI joins its shell and its six tabs through this crate's
 //! seams. [`tab`] holds the `Tab` trait every tab implements and the small
@@ -36,7 +33,6 @@ pub mod frame;
 pub mod input;
 pub mod keys;
 pub mod list_box;
-pub mod listbox;
 pub mod menu;
 pub mod roles;
 pub mod search;
