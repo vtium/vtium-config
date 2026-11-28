@@ -679,7 +679,11 @@ impl App {
         }
         let question = words::system_font_question(&ready.source.display().to_string());
         self.live.font = Some(ready);
-        self.nav.ask(question, Action::of(live::INSTALL_FONT));
+        self.nav.ask_on(
+            "any.question.system-font",
+            question,
+            Action::of(live::INSTALL_FONT),
+        );
     }
 
     /// The install of a system font ended: on success the fonts are read

@@ -409,7 +409,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 10] = [
+const WAITING: [(&str, &str); 9] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -417,7 +417,6 @@ const WAITING: [(&str, &str); 10] = [
         "any.question.deactivate",
         "the screen map's machine has no resource that a look uses and that can be deactivated",
     ),
-    ("any.question.system-font", ASKED_AS_CONFIRM),
     ("any.question.window-ops", ASKED_AS_CONFIRM),
     ("any.save.changed", CHANGED_ON_DISK),
     ("any.save.settle", CHANGED_ON_DISK),
@@ -434,8 +433,8 @@ const WAITING: [(&str, &str); 10] = [
 /// Why three of the Flow tab's levels wait.
 const FLOW_LEVELS: &str = "the abstract state does not tell the line of a card or a maker that opens it from the lines that do not, and no seed reaches that line";
 
-/// Why two questions of their own wait.
-const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question as any.question.confirm, this one included";
+/// Why a tab's question of its own waits.
+const ASKED_AS_CONFIRM: &str = "vtium-config-core's Request::Ask names no node, so the shell asks every question a tab asks as any.question.confirm, this one included";
 
 /// Why Save's screens for a file changed on disk wait.
 const CHANGED_ON_DISK: &str = "the stand-in machine keeps the installed file the configuration was made from, so Save never finds it changed on disk";
