@@ -78,7 +78,23 @@ enum Start {
         conf: &'static str,
         devices: fn() -> Vec<Identity>,
     },
+    /// The screen map's machine after someone edits the installed
+    /// vtium.conf by hand while the document holds its change not saved:
+    /// [`HAND_EDIT`] above its `version = 1`.
+    HandEdited,
+    /// A fresh machine, vtium and vtium-fonts just installed, with the
+    /// configuration of the how-to guide's scenarios installed and open:
+    /// one look, my-look, which the terminal console uses.
+    FreshLook,
 }
+
+/// The line someone adds to the installed vtium.conf by hand in
+/// [`Start::HandEdited`].
+const HAND_EDIT: &str = "dpms-timeout=300";
+
+/// The configuration of [`Start::FreshLook`], which the how-to guide's
+/// scenarios start from too.
+const MY_LOOK: &str = include_str!("../../../docs/scenarios/my-look.conf");
 
 impl Start {
     /// The shared state at start. On a fixture's machine, it holds what
@@ -86,7 +102,7 @@ impl Start {
     /// records it after its first check.
     fn shared(self) -> Shared {
         match self {
-            Start::Map | Start::Refusing => {
+            Start::Map | Start::Refusing | Start::HandEdited => {
                 let mut shared = fixture::padnoir::shared();
                 fixture::padnoir::checked(&mut shared);
                 shared
@@ -94,6 +110,26 @@ impl Start {
             Start::Large => {
                 let mut shared = fixture::large::shared();
                 fixture::large::checked(&mut shared);
+                shared
+            }
+            Start::FreshLook => {
+                let mut shared = fixture::fresh::shared();
+                let content = Content {
+                    text: MY_LOOK.to_owned(),
+                    base: Base::of(Some(MY_LOOK)),
+                    ..Content::default()
+                };
+                let installed = Installed {
+                    text: Some(MY_LOOK.to_owned()),
+                    frits: fixture::fresh::frits(),
+                    schemes: Default::default(),
+                };
+                let name = fixture::fresh::NAME;
+                let desk = InMemory::new().with_draft(name, content.clone());
+                shared.documents =
+                    Documents::new(Document::new(name, content, installed), Box::new(desk));
+                shared.read_fonts(fixture::fresh::reads());
+                fixture::fresh::checked(&mut shared);
                 shared
             }
             Start::Conf {
@@ -155,7 +191,12 @@ impl Bench {
         let shared = start.shared();
         let takes = start.takes();
         let present = shared.present.clone();
-        let installed = shared.document().installed().clone();
+        let mut installed = shared.document().installed().clone();
+        if matches!(start, Start::HandEdited) {
+            let text = installed.text.take().unwrap_or_default();
+            installed.text =
+                Some(text.replacen("version = 1\n", &format!("{HAND_EDIT}\nversion = 1\n"), 1));
+        }
         let size = Size::grid(cols, rows);
         let mut bench = Bench {
             app: App::new(tabs(), shared, size, true),
@@ -468,7 +509,7 @@ const FONTS_DEJAVU_T_K: &str = "Down*6 Right Down*2 Right Right t k";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 51] = [
+const SCREENS: [Script; 53] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
@@ -615,6 +656,12 @@ const SCREENS: [Script; 51] = [
         "any.history.view",
     ),
     ("save", Start::Map, "Ctrl-S", "any.save"),
+    (
+        "save-changed",
+        Start::HandEdited,
+        "Ctrl-S",
+        "any.save.changed",
+    ),
     ("problems", Start::Map, "Alt-P", "any.problems"),
     ("changes", Start::Map, "4 Alt-F c", "any.changes"),
     ("find", Start::Map, "Ctrl-F", "any.find"),
@@ -622,6 +669,14 @@ const SCREENS: [Script; 51] = [
     ("search-filter", Start::Map, "? Enter", "any.filter"),
     ("about", Start::Map, "F1", "any.about"),
     ("new-configuration", Start::Map, "4 Alt-F n", "any.new"),
+    // a look's card on a fresh machine, its font set just changed to
+    // jetbrains-mono, whose fonts are not active
+    (
+        "fresh-look-fix",
+        Start::FreshLook,
+        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter Enter",
+        "looks.look",
+    ),
     // the large machine
     ("large-fonts", Start::Large, "", "fonts"),
     ("large-flow", Start::Large, "4", "flow"),
