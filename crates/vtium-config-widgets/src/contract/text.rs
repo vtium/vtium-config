@@ -371,5 +371,5 @@ pub(super) static NODES: &[Node] = &[
     Node { id: "any.changes", parent: "any", what: "Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks with line numbers, or the whole file", supported: true, search: &[], rows: &[283, 284, 285, 8, 286, 262, 1, 17, 23, 34, 192, 199, 206, 226, 215] },
     Node { id: "any.editor", parent: "any", what: "Edit as text: your editor runs on a copy of the configuration while the TUI steps aside", supported: true, search: &[], rows: &[] },
     Node { id: "any.question.edit-again", parent: "any", what: "The question after your editor left problems in the configuration: edit it again?", supported: true, search: &[], rows: &[38, 13, 35, 3, 19, 25, 40, 186] },
-    Node { id: "any.new", parent: "any", what: "File › New…: the new configuration's name, and where it starts, from what is saved or from vtium's defaults", supported: true, search: &[], rows: &[294, 293, 295, 291, 292, 34, 296] },
+    Node { id: "any.new", parent: "any", what: "File › New…: the new configuration's name, and where it starts, from what is saved or from vtium's defaults", supported: true, search: &[], rows: &[294, 293, 295, 291, 292, 193, 200, 34, 296] },
 ];

@@ -1874,5 +1874,7 @@ File › New…: the new configuration's name, and where it starts, from what is
 | Esc | Cancel | Closes the sheet and makes nothing. |
 | any letter | type | On the name, types the character. On a starting point, does nothing. |
 | Backspace | - | On the name, deletes the character before the cursor. On a starting point, does nothing. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | any other key | - | Does nothing while the sheet is open. |

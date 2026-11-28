@@ -58,6 +58,7 @@ use ratatui_core::terminal::Frame;
 use vtium_config_core::fontuse::Used;
 use vtium_config_core::preview::{Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
@@ -276,6 +277,24 @@ impl Looks {
 impl Tab<Shared, Action, Command> for Looks {
     fn name(&self) -> &'static str {
         words::LOOKS
+    }
+
+    /// The node's buttons, less `[?] Search` while a list box shows every
+    /// choice its line has, where `?` does nothing.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
+    ///   search shows `[?] Search`.
+    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
+        let mut rows = contract::buttons(self.node());
+        let searches = self
+            .places(shared)
+            .list
+            .is_some_and(|l| l.search.is_some());
+        if !searches {
+            rows.retain(|r| r.id != "question.layer.list");
+        }
+        rows
     }
 
     fn letter(&self) -> char {
