@@ -571,19 +571,30 @@ fn large_effects() -> Effects {
             filter(false, "gamma", &[("gamma", "1.2")], Built::Built),
             tint("255,176,0"),
         ];
-        let mut reads = Ok(());
+        // every fifth names a planned filter, which reads, and every
+        // twenty-fifth a spatial filter vtium does not declare, which does
+        // not
+        let mut bloom = false;
         if n % 5 == 4 {
             filters.push(filter(
                 true,
                 "scanlines",
-                &[("period", "3")],
+                &[("period", "3"), ("strength", "0.3")],
                 Built::Planned { slice: 4 },
             ));
-            reads = Err(format!(
-                "/etc/vtium/looks/{name}.vtlook:6: spatial filter 1 of 1, scanlines: checking: found scanlines, but this build of vtium has no spatial filters"
+        }
+        if n % 25 == 24 {
+            filters.push(filter(true, "bloom", &[], Built::Planned { slice: 4 }));
+            bloom = true;
+        }
+        let mut look = vtlook(&name, from, filters, Ok(()), &[]);
+        if bloom {
+            let file = look.file.clone().unwrap_or_default();
+            look.reads = Err(format!(
+                "{}:9: spatial filter 2 of 2, bloom: checking: found bloom, needs scanlines, sharpen, mask, curvature or crt",
+                file.display()
             ));
         }
-        let mut look = vtlook(&name, from, filters, reads, &[]);
         look.hidden = from == From::Preset && n % 10 == 0;
         vtlooks.push(look);
     }
