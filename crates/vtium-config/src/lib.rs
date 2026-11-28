@@ -24,11 +24,12 @@
 
 pub mod cli;
 pub mod display;
+pub mod helper;
 pub mod kitty;
 pub mod preview;
 #[cfg(test)]
 mod scratch;
-pub mod tui;
+pub mod start;
 
 // The font helper's modules, which vtium-font-helper holds, at the paths
 // they had in this crate.

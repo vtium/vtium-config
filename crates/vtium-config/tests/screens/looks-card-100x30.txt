@@ -1,21 +1,18 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft workstation · 1 change · no problems                              text preview · t: try live
-----------------------------------------------------------------------------------------------------
-   Name           proof
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ big                                                                      used by the terminal desk
+
+   Name           big
    Font set       proof
-   Size           automatic, from vtium.conf. vtium-config offers its usual sizes, because it found
-                  no font file for the text font JetBrains Mono.
+   Size           11 pt
    Color scheme   legacy, from vtium.conf
-   vtlook         sepia
+   vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- Enter on a line shows its choices or lets you type the name, and Left and Right step through the
- choices. Esc keeps the changes for Save.
- Its fonts, by role:
- Text: the font family JetBrains Mono, not on this machine
- Box drawing: vtium's own lines, unless the text font has them all
- What it still misses:
- Text: the font family JetBrains Mono is not on this machine: no such family.
+ A size applies when vtium starts again.
+
+ Fonts by role                                                                     ○ not all active
+   Text           JetBrains Mono                                 ✗ missing  [Enter] says why
 
 
 
@@ -26,5 +23,8 @@
 
 
 
-----------------------------------------------------------------------------------------------------
- ↑↓ move  ←→ change  Enter choose  Esc back, keep changes  q quit  . more 1/2
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [t] Try live  [.] More            [q] Quit

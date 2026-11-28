@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft mine · no changes · no problems                                   text preview · t: try live
-----------------------------------------------------------------------------------------------------
- Show: All fonts
- System fonts
-   DejaVuSansMono.ttf  DejaVu Sans Mono Regular, active, trusted
-   ter-u16n.otb        Terminus Regular, not active, trusted
-   NotoColorEmoji.ttf  Noto Color Emoji Regular, not active, fails the trust rule, duplicate
-
- vtium's own fonts
-   cullet-mono.otf     Cullet Mono Regular, active, trusted
-
- Your own fonts, which vtium cannot use until you install them as system fonts
-   Mine-Regular.ttf    Mine Regular, not usable
-
- Space activates or deactivates the highlighted font. Enter opens a font's detail, or the filters
- on the filter line.
- This terminal does not support images, so here is a written description instead. With this font
- and size, each character cell is 8x16 pixels, the console will be 80x30 characters, and the font
- can display 40 of the 51 characters in the preview. Superscripts and subscripts are this font's
- own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the
- edges stay sharp.
-
-
-
- The console keeps DejaVuSansMono.ttf until you quit vtium-config. To keep this font after that,
- make a font set from it in the Looks tab, choose the font set on a look's card, then press s to
- save and i to install.
-----------------------------------------------------------------------------------------------------
- ↑↓ move  Space activate  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                         7 fonts · 4 active │ DejaVu Sans Mono Regular
+ ○ not all active · workstation's fonts: 1 missing            │
+ System fonts                                                 │ file    DejaVuSansMono.ttf
+   DejaVuSansMono.ttf     outline  ● active                   │ folder  /usr/share/fonts/TTF
+   ter-u16n.otb           bitmap   ○ not active               │ kind    outline, monospaced, box d…
+   NotoColorEmoji.ttf     color    ○ not active · fails trust │ covers  Latin, Greek, Cyrillic
+ vtium's own fonts                                            │ sizes   any
+   cullet-mono.otf        outline  ● active                   │ state   ● active
+   unifont                bitmap   ● always active            │ trust   trusted
+   unscii-8               bitmap   ● always active            │ set by  batch.conf lists it.
+ Your own fonts                                               │ used by no look
+   Mine-Regular.ttf       outline  not usable yet             │
+ Not installed  a font set names it                           │
+   JetBrains Mono                  ✗ missing · big            │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+ The console keeps DejaVuSansMono.ttf until you quit. To keep it after, choose it and save.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit

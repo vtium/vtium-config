@@ -10,15 +10,15 @@
 //! `source=` takes, a family alone being `font:FAMILY`, as `new` takes it.
 //! Each is drawn at `--size POINTS`, else vtium.conf's `font-size` where
 //! it is set and not automatic, else [`POINTS`], at the density
-//! [`crate::tui::density`] gives.
+//! [`crate::helper::density`] gives.
 
 use std::fs::OpenOptions;
 use std::io::{IsTerminal, Write};
 use std::path::Path;
 
+use crate::places::Paths;
 use crate::serve::FritText;
 use crate::specimen::{PICTURE_MAX, Sample, Summary, pixel_height};
-use crate::tui::Paths;
 use vtium_config_widgets::input::Reply;
 
 /// The size a font is previewed at when nothing names one.
@@ -34,7 +34,7 @@ const IMAGE_BASE: u32 = 12_010;
 /// fails when there is none.
 fn frit_for(paths: &Paths, font: &str) -> Result<FritText, String> {
     if crate::frit::RESERVED.contains(&font) {
-        return crate::tui::frit_text(Path::new(""), font);
+        return crate::helper::frit_text(Path::new(""), font);
     }
     if crate::frit::valid_name(font) {
         let frits = paths.frits.as_ref().map_err(Clone::clone)?;
@@ -67,7 +67,7 @@ fn draws_pictures() -> bool {
     };
     let query = format!(
         "\x1b_Gi={},s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\",
-        crate::tui::model::QUERY_ID
+        vtium_config_tui::live::queue::QUERY_ID
     );
     crate::switch::Raw::new(&tty)
         .and_then(|_raw| {
@@ -88,7 +88,12 @@ pub fn summary_text(s: &Summary) -> String {
     let script = s
         .script
         .as_ref()
-        .map(|made| format!("\t{}", crate::tui::words::script_caption(made)))
+        .map(|made| {
+            format!(
+                "\t{}",
+                vtium_config_core::preview::words::script_caption(made)
+            )
+        })
         .unwrap_or_default();
     format!(
         "character cell {}x{}{grid}\tcan display {} of the preview's {} characters{script}",
@@ -131,7 +136,7 @@ pub fn command(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut d
         );
         return 2;
     }
-    let conf = match crate::tui::read_conf(&paths.configdir.join("vtium.conf")) {
+    let conf = match crate::places::read_conf(&paths.configdir.join("vtium.conf")) {
         Ok(conf) => conf,
         Err(why) => {
             let _ = writeln!(err, "vtium-config: {why}");
@@ -145,11 +150,11 @@ pub fn command(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut d
         .filter(|s| *s > 0);
     let points = size.or(configured).unwrap_or(POINTS);
     let displays = crate::display::displays(&paths.sys);
-    let (dpi, _) = crate::tui::density(conf.as_deref(), &displays);
+    let (dpi, _) = crate::helper::density(conf.as_deref(), &displays);
     let display = displays.first().map(|d| d.runs_at(conf.as_deref()));
     let height = pixel_height(points, dpi);
     let pictures = std::io::stdout().is_terminal() && draws_pictures();
-    let locale = crate::tui::locale();
+    let locale = crate::helper::locale();
     let mut status = 0;
     for (n, font) in fonts.iter().enumerate() {
         let sample = frit_for(paths, font)

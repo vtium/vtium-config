@@ -7,6 +7,7 @@
 //! - ADR-1206 D2: the model's four parts, the message, and one update.
 //! - ADR-1206 D9: the shell holds the tabs as trait objects.
 
+mod answers;
 pub mod update;
 
 use vtium_config_core::ui::Shared;
@@ -87,6 +88,11 @@ pub enum Event {
     /// What the walk of the fonts in use reads on this machine, which the
     /// loop read at start and again on Read devices again.
     FontReads(vtium_config_core::ui::shared::FontReads),
+    /// What the previews read of the machine for the open document, which
+    /// the loop read at start, on Read devices again and after each check.
+    Facts(vtium_config_core::preview::Machine),
+    /// An answer of the font helper to one of its steps.
+    Helped(crate::live::helper::Helped),
 }
 
 /// The TUI's model.
@@ -149,6 +155,13 @@ impl App {
         &self.nav
     }
 
+    /// Goes to the tab at `index` in the top row's order, where the TUI
+    /// opens on another tab than the first; an index past the last tab
+    /// changes nothing.
+    pub fn go_to_tab(&mut self, index: usize) {
+        self.nav.go_to(index, self.tabs.len());
+    }
+
     /// The tabs, in the top row's order.
     pub fn tabs(&self) -> &[BoxTab] {
         &self.tabs
@@ -193,14 +206,15 @@ impl App {
     }
 
     /// The facts the previews read: this terminal's grid and cell, whether
-    /// it draws color, and what the shared state holds of the machine.
+    /// it draws color, a vtium console's text area, and what the shared
+    /// state holds of the machine.
     pub fn facts(&self) -> vtium_config_core::preview::Facts {
         vtium_config_core::preview::Facts::of(
             &self.shared.machine,
             (usize::from(self.size.cols), usize::from(self.size.rows)),
             self.size.cell_px,
             self.color,
-            None,
+            self.live.text_area,
         )
     }
 

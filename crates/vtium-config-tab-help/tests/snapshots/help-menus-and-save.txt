@@ -11,7 +11,7 @@
   Help               │   [?]          Opens the search row, which filters the list on this screen   
   Menus and Save     │                as you type.                                                  
   Mouse              │   [Ctrl+S]     Opens Save's review of what saving changes in                 
-  Commands           │                /etc/vtium/vtium.conf. Ctrl-S there saves.                    
+  Commands           │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.                  
   About              │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing  
                      │                to undo, says so.                                             
                      │   [q]          Quits vtium-config at once. The draft keeps every change, and 
@@ -23,7 +23,7 @@
                      │   [4]          Goes straight to the Flow tab.                                
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
-                     │   [Ctrl+C]     Quits vtium-config at once, as q does, and puts back the      
+                     │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
                      │                console's font. The draft keeps every change.                 
                      │   [.]          Opens the buttons the action bar has no room for as a small   
                      │                menu. Does nothing where every button fits.                   
@@ -75,7 +75,7 @@
   Mouse           │   [?]          Opens the search row, which filters the list 
   Commands        │                on this screen as you type.                  
   About           │   [Ctrl+S]     Opens Save's review of what saving changes   
-                  │                in /etc/vtium/vtium.conf. Ctrl-S there       
+                  │                in /etc/vtium/vtium.conf. [Ctrl+S] there     
                   │                saves.                                       
                   │   [Ctrl+Z]     Undoes the last change, and says what it     
                   │                undid. With nothing to undo, says so.        
@@ -125,7 +125,7 @@
   Help               │   [?]          Opens the search row, which filters the list on this screen   
   Menus and Save     │                as you type.                                                  
   Mouse              │   [Ctrl+S]     Opens Save's review of what saving changes in                 
-  Commands           │                /etc/vtium/vtium.conf. Ctrl-S there saves.                    
+  Commands           │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.                  
   About              │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing  
                      │                to undo, says so.                                             
                      │   [q]          Quits vtium-config at once. The draft keeps every change, and 
@@ -137,7 +137,7 @@
                      │   [4]          Goes straight to the Flow tab.                                
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
-                     │   [Ctrl+C]     Quits vtium-config at once, as q does, and puts back the      
+                     │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
                      │                console's font. The draft keeps every change.                 
                      │   [.]          Opens the buttons the action bar has no room for as a small   
                      │                menu. Does nothing where every button fits.                   
@@ -189,7 +189,7 @@
   Mouse           │   [?]          Opens the search row, which filters the list 
   Commands        │                on this screen as you type.                  
   About           │   [Ctrl+S]     Opens Save's review of what saving changes   
-                  │                in /etc/vtium/vtium.conf. Ctrl-S there       
+                  │                in /etc/vtium/vtium.conf. [Ctrl+S] there     
                   │                saves.                                       
                   │   [Ctrl+Z]     Undoes the last change, and says what it     
                   │                undid. With nothing to undo, says so.        

@@ -58,15 +58,15 @@ impl Options {
     }
 
     /// Where the TUI and `apply` read and write, as the options name them.
-    fn paths(&self) -> crate::tui::Paths {
+    fn paths(&self) -> crate::places::Paths {
         let configdir = self.configdir.clone().unwrap_or_else(default_configdir);
-        crate::tui::Paths {
+        crate::places::Paths {
             frits: self
                 .frits
                 .clone()
                 .map_or_else(|| crate::switch::frits_dir(&configdir), Ok),
             configdir,
-            drafts: crate::tui::default_drafts(),
+            drafts: crate::places::default_drafts(),
             sudo: self
                 .sudo
                 .clone()
@@ -148,7 +148,7 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             Some(option) => Some(format!(
                 "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
             )),
-            None if a == crate::tui::port::UNBLOCK_ARG => Some(format!(
+            None if a == vtium_config_tui::port::signals::UNBLOCK_ARG => Some(format!(
                 "{a} cannot be used as root: it is an internal step of the full-screen tool, which runs as your user"
             )),
             None => None,
@@ -296,10 +296,10 @@ impl Cli<'_> {
             }
             Command::NewFrit if rest.is_empty() => {
                 if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() {
-                    crate::tui::run(
+                    crate::start::run(
                         &o.paths(),
                         o.devices(),
-                        crate::tui::model::View::New,
+                        crate::start::Start::NewFrit,
                         self.err,
                     )
                 } else {
@@ -333,12 +333,7 @@ impl Cli<'_> {
             ),
             Command::Tui if !rest.is_empty() => self.usage("tui takes no argument"),
             Command::Tui if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() => {
-                crate::tui::run(
-                    &o.paths(),
-                    o.devices(),
-                    crate::tui::model::View::Flow,
-                    self.err,
-                )
+                crate::start::run(&o.paths(), o.devices(), crate::start::Start::Tabs, self.err)
             }
             Command::Tui => self.usage("tui needs a terminal"),
             // the flow's commands are dispatched above

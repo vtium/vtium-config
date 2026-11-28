@@ -23,6 +23,7 @@ use std::sync::{Mutex, Once};
 use std::time::{Duration, Instant};
 
 use rustix::termios::{OptionalActions, QueueSelector, Termios, tcflush, tcgetattr, tcsetattr};
+use vtium_platform::calloop::ping::{Ping, make_ping};
 use vtium_platform::event_loop::{Loop, Signal};
 
 use super::wake::{Wake, Woken, now, wait_on, watch_input};
@@ -42,6 +43,9 @@ pub struct Tty {
     /// What came while the loop asked whether input was pending, which
     /// the next wait hands over first.
     held: Vec<Wake>,
+    /// What wakes the wait once an answer of the font helper is in the
+    /// loop's inbox.
+    ping: Ping,
     /// The port's entry in [`RESTORE`].
     id: u64,
 }
@@ -113,6 +117,11 @@ impl Tty {
         // after a step aside without being stopped
         events.on_signal(Signal::SIGTTOU, |_: &mut Woken| {})?;
         watch_input(&events, rustix::io::fcntl_dupfd_cloexec(&input, 0)?)?;
+        let (ping, pinged) = make_ping()?;
+        events
+            .handle()
+            .insert_source(pinged, |(), (), w: &mut Woken| w.wakes.push(Wake::Helped))
+            .map_err(|e| io::Error::other(e.to_string()))?;
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
         let back = Restore {
             id,
@@ -139,6 +148,7 @@ impl Tty {
             deadline: None,
             step: None,
             held: Vec::new(),
+            ping,
             id,
         };
         tty.write(ENTER)?;
@@ -220,13 +230,29 @@ impl Port for Tty {
     }
 
     fn pending(&mut self, within: Duration) -> io::Result<bool> {
-        if !self.held.is_empty() {
+        if self.held.iter().any(|w| *w != Wake::Helped) {
             return Ok(true);
         }
-        let mut woken = Woken::default();
-        self.events.dispatch(Some(within), &mut woken)?;
-        self.held = woken.wakes;
-        Ok(!self.held.is_empty())
+        // an answer of the font helper is not the person going on, so the
+        // wait goes on to its end past one
+        let end = now().checked_add(within);
+        loop {
+            let left = end.map(|e| e.saturating_duration_since(now()));
+            let mut woken = Woken::default();
+            self.events.dispatch(left, &mut woken)?;
+            self.held.extend(woken.wakes);
+            if self.held.iter().any(|w| *w != Wake::Helped) {
+                return Ok(true);
+            }
+            if left.is_none_or(|l| l.is_zero()) {
+                return Ok(false);
+            }
+        }
+    }
+
+    fn waker(&mut self) -> Option<crate::live::helper::Waker> {
+        let ping = self.ping.clone();
+        Some(std::sync::Arc::new(move || ping.ping()))
     }
 
     fn step_aside(&mut self, aside: &mut dyn FnMut() -> io::Result<()>) -> io::Result<()> {
@@ -234,6 +260,11 @@ impl Port for Tty {
         tcsetattr(&self.input, OptionalActions::Now, &self.saved)?;
         let done = aside();
         tcsetattr(&self.input, OptionalActions::Now, &self.raw)?;
+        // the interrupts the person typed at the program that held the
+        // terminal reached the TUI too, which drops them
+        let mut woken = Woken::default();
+        self.events.dispatch(Some(Duration::ZERO), &mut woken)?;
+        self.held.extend(super::wake::after_aside(woken.wakes));
         self.write(ENTER)?;
         done
     }

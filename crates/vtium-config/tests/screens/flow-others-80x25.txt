@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Flow › other inputs
+
+ OTHER INPUTS   neither keyboards nor pointers, so none types into a terminal
+   Power Button    no rule names it
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit

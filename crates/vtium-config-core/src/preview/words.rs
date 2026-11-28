@@ -314,3 +314,116 @@ pub fn effect_failed(what: &str, error: &str) -> Message {
         ),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ADR-1202 D14: the caption under the line of superscripts and
+    // subscripts says how the font makes them, each way in words of its
+    // own, and names the font a script-source= line gives
+    // covers: sgr.script
+    #[test]
+    fn the_script_caption_names_each_way() {
+        let cases = [
+            (
+                Made::Outline,
+                "Superscripts and subscripts are drawn from this font's outlines at two thirds of its size.",
+            ),
+            (
+                Made::Color,
+                "Superscripts and subscripts in color are this font's color images, scaled smoothly to two thirds of their size.",
+            ),
+            (
+                Made::Multiple {
+                    normal: 2,
+                    small: 1,
+                },
+                "Superscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+            ),
+            (
+                Made::Multiple {
+                    normal: 4,
+                    small: 3,
+                },
+                "Superscripts and subscripts come from this font at 3 times its size, a smaller size than its other characters, which are drawn at 4 times its size.",
+            ),
+            (
+                Made::Height {
+                    height: 8,
+                    multiple: 1,
+                },
+                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.",
+            ),
+            (
+                Made::Height {
+                    height: 8,
+                    multiple: 2,
+                },
+                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file, drawn at 2 times that size.",
+            ),
+            (
+                Made::Named {
+                    spelling: "kbd:ter-112n".to_owned(),
+                    height: 12,
+                    multiple: 1,
+                },
+                "Superscripts and subscripts come from ter-112n at 12 pixels, a smaller size of this font that the font set names.",
+            ),
+            (
+                Made::Named {
+                    spelling: "file:/usr/share/fonts/small/ter-u12n.psf.gz".to_owned(),
+                    height: 12,
+                    multiple: 2,
+                },
+                "Superscripts and subscripts come from ter-u12n.psf.gz at 12 pixels, a smaller size of this font that the font set names, drawn at 2 times that size.",
+            ),
+            (
+                Made::Scaled,
+                "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.",
+            ),
+        ];
+        for (made, want) in cases {
+            assert_eq!(script_caption(&made), want, "{made:?}");
+        }
+    }
+
+    // ADR-1202 D14: the line beside the detailed specimen, and the line in
+    // place of a picture where the terminal shows none, say how the font
+    // makes its superscripts and subscripts after what it covers; with no
+    // superscript the font draws, they say nothing of them
+    // covers: sgr.script
+    #[test]
+    fn the_font_captions_say_how_the_font_makes_superscripts() {
+        let mut summary = Summary {
+            cell: Cell {
+                width: 8,
+                height: 16,
+            },
+            grid: None,
+            covered: 40,
+            of: 51,
+            script: Some(Made::Height {
+                height: 8,
+                multiple: 1,
+            }),
+        };
+        let says = "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.";
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let text = no_pictures(Some(&Ok(summary.clone())));
+        for m in [&detail, &text] {
+            let more = m.more.as_deref().unwrap_or_default();
+            assert!(more.contains(says), "{more}");
+            let covers = more.find("40 of the 51").unwrap_or(usize::MAX);
+            assert!(covers < more.find(says).unwrap_or(0), "{more}");
+        }
+        summary.script = None;
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let text = no_pictures(Some(&Ok(summary)));
+        for m in [&detail, &text] {
+            assert!(!m.line.contains("Superscripts"), "{}", m.line);
+            let more = m.more.as_deref().unwrap_or_default();
+            assert!(!more.contains("Superscripts"), "{more}");
+        }
+    }
+}

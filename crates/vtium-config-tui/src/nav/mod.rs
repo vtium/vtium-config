@@ -491,8 +491,8 @@ impl Nav {
 
     /// Acts on a click at `at`, which the frame's `places` and the open
     /// menu's `menu` say what it hits. A click in the viewer goes to the
-    /// open tab as its row of a click, with the cell counted from the
-    /// viewer's top left corner.
+    /// open tab as its row of a click, with the screen's cell, which the
+    /// tab lays out against the viewer it was drawn in.
     pub fn click(
         &mut self,
         at: Position,
@@ -549,27 +549,42 @@ impl Nav {
                 Some(id) => self.press(id, here),
                 None => Step::Nothing,
             },
-            None => self.viewer_click(at, places, node),
+            None => {
+                // a click reaches the list under a kept filter, as a key does
+                let under = (node == "any.filter").then(|| self.tab_node(here.tabs));
+                self.viewer_click(at, places, node, under)
+            }
         }
     }
 
-    fn viewer_click(&mut self, at: Position, places: &Places, node: &'static str) -> Step {
+    /// A click in the viewer, which goes to the open tab as the first row
+    /// of a click that `node` hands the tab, or else `under`'s.
+    fn viewer_click(
+        &mut self,
+        at: Position,
+        places: &Places,
+        node: &'static str,
+        under: Option<&'static str>,
+    ) -> Step {
         let viewer = places.regions.viewer;
         if !viewer.contains(at) {
             return Step::Nothing;
         }
-        let row = contract::node(node).and_then(|n| {
-            n.rows()
-                .filter(|r| r.supported && r.key.starts_with("Click"))
-                .find(|r| crate::app::update::route(r.id) == crate::app::update::Route::Tab)
-        });
+        let click_row = |id: &str| {
+            contract::node(id).and_then(|n| {
+                n.rows()
+                    .filter(|r| r.supported && r.key.starts_with("Click"))
+                    .find(|r| crate::app::update::route(r.id) == crate::app::update::Route::Tab)
+            })
+        };
+        let row = click_row(node).or_else(|| under.and_then(click_row));
         match row {
             Some(row) => Step::Tab(Action::key(
                 row.id,
                 input::Key::Mouse(input::Mouse {
                     button: input::Button::Press(0),
-                    col: usize::from(at.x.saturating_sub(viewer.x)),
-                    row: usize::from(at.y.saturating_sub(viewer.y)),
+                    col: usize::from(at.x),
+                    row: usize::from(at.y),
                 }),
             )),
             None => Step::Nothing,

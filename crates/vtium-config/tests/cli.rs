@@ -165,7 +165,7 @@ fn as_root_every_path_and_program_option_is_refused() {
             None
         );
     }
-    let unblock = vtium_config::tui::port::UNBLOCK_ARG;
+    let unblock = vtium_config_tui::port::signals::UNBLOCK_ARG;
     assert!(root_refusal(0, &args(&[unblock, "/bin/sh"])).is_some());
     assert_eq!(root_refusal(1000, &args(&[unblock, "/bin/sh"])), None);
     // the one command sudo runs, and the other commands, pass

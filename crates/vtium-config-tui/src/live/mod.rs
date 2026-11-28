@@ -3,11 +3,15 @@
 //! given back when the TUI leaves.
 //!
 //! At start the TUI asks the terminal what it is ([`start`]): XTVERSION,
-//! the OSC 50 query and kitty's graphics query, with DA1 last. The answers
-//! settle whether this terminal is a vtium console that switches its font
-//! for vtium-config, one with `allow-font-ops` off, or another terminal.
-//! The wait for them is at most one second. [`queue`] is the queue of
-//! askers that hands each reply to whoever asked.
+//! the OSC 50 query, kitty's graphics query and XTWINOPS 14, the text area
+//! in pixels, with DA1 last. The answers settle whether this terminal is a
+//! vtium console that switches its font for vtium-config, one with
+//! `allow-font-ops` off, or another terminal. The wait for them is at most
+//! one second. A vtium console's text area is kept with the grid it held,
+//! and asked again after each resize ([`resized`]), since a display that
+//! comes or goes resizes the console; the previews count a picture's grid
+//! from it. [`queue`] is the queue of askers that hands each reply to
+//! whoever asked.
 //!
 //! The console shows the font in [`Console::want`] once no other switch is
 //! in flight ([`follow`]), so at most one switch is outstanding. A reply
@@ -28,7 +32,10 @@
 //!   time, and a reply naming another font as the console's refusal.
 //! - ADR-1206 D2: a reply goes to the live console's module, and the
 //!   module returns effects.
+//! - ADR-1201 D4, "Sizes, live on a vtium console": the text area that
+//!   sizes the grid a size gives on the console.
 
+pub mod helper;
 pub mod leave;
 pub mod machine;
 pub mod queue;
@@ -36,8 +43,10 @@ pub mod sheet;
 pub mod trial;
 pub mod words;
 
+use std::collections::VecDeque;
 use std::time::Duration;
 
+use vtium_config_core::preview::TextArea;
 use vtium_config_core::ui::{Asker, Console, Effect, Live, Query, Shared};
 use vtium_config_widgets::keys::Reply;
 
@@ -65,6 +74,13 @@ pub struct State {
     pub leaving: Option<u8>,
     /// The font file readied as a system font, which the install copies.
     pub font: Option<machine::Ready>,
+    /// A vtium console's text area, as it answered last, with the grid it
+    /// held when vtium-config asked. Another terminal's text area is its
+    /// window's, which says nothing of the console's displays, so it is
+    /// not kept.
+    pub text_area: Option<TextArea>,
+    /// The grid at each question of the text area still due, oldest first.
+    text_area_asked: VecDeque<(usize, usize)>,
 }
 
 /// The answers to the questions at start, until DA1's reply settles what
@@ -74,6 +90,7 @@ struct Answers {
     version: Option<String>,
     font: Option<String>,
     graphics: bool,
+    text_area: Option<(u32, u32)>,
 }
 
 /// The bytes of one font switch to `name`: `OSC 50 ; NAME ST`, then the
@@ -84,19 +101,39 @@ fn switch(asker: Asker, name: &str) -> Batch {
         .ask(Query::Font)
 }
 
-/// Asks the terminal what it is, once: the requests at start and the wait
-/// for their answers.
-pub fn start(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
+/// Asks the terminal what it is, once, on a screen of `grid` cells: the
+/// requests at start and the wait for their answers.
+pub fn start(shared: &mut Shared, state: &mut State, grid: (usize, usize)) -> Vec<Effect> {
     if state.started {
         return Vec::new();
     }
     state.started = true;
+    state.text_area_asked.push_back(grid);
     let batch = Batch::new(Asker::Start)
         .ask(Query::Version)
         .ask(Query::Font)
-        .ask(Query::Graphics);
+        .ask(Query::Graphics)
+        .ask(Query::TextArea);
     let bytes = queue::send(&mut shared.askers, batch);
     vec![Effect::Write(bytes), Effect::Wait(WAIT)]
+}
+
+/// The screen is now `grid` cells: the requests at start, the first time,
+/// and after that a vtium console's text area again, while no trial runs
+/// and the TUI is not leaving.
+pub fn resized(shared: &mut Shared, state: &mut State, grid: (usize, usize)) -> Vec<Effect> {
+    if !state.started {
+        return start(shared, state, grid);
+    }
+    if !matches!(shared.console.live, Live::On | Live::OpsOff)
+        || state.trial.is_some()
+        || state.leaving.is_some()
+    {
+        return Vec::new();
+    }
+    state.text_area_asked.push_back(grid);
+    let batch = Batch::new(Asker::TextArea).ask(Query::TextArea);
+    vec![Effect::Write(queue::send(&mut shared.askers, batch))]
 }
 
 /// A reply from the terminal, which the queue hands to whoever asked. Once
@@ -114,9 +151,10 @@ pub fn reply(shared: &mut Shared, state: &mut State, reply: Reply) -> Vec<Effect
                     shared.console.shown_font = Some(name);
                 }
             }
+            Asker::TextArea => text_area_answer(state, &answer),
             // no part of the TUI asks these yet, so their replies settle
             // the queue and go no further
-            Asker::TextArea | Asker::Tab(_) => {}
+            Asker::Tab(_) => {}
         }
     }
     if let Some(status) = state.leaving
@@ -138,8 +176,30 @@ fn start_answer(console: &mut Console, state: &mut State, answer: Answer) {
         Answer::Reply(Reply::Version(v)) => state.answers.version = Some(v),
         Answer::Reply(Reply::Font(f)) => state.answers.font = Some(f),
         Answer::Reply(Reply::Graphics(ok)) => state.answers.graphics |= ok,
+        Answer::Reply(Reply::TextArea(px)) => state.answers.text_area = Some(px),
         Answer::Reply(Reply::Attributes) => decide(console, state),
-        Answer::Reply(Reply::TextArea(_)) | Answer::Unanswered(_) => {}
+        Answer::Unanswered(_) => {}
+    }
+}
+
+/// What a question of the text area after a resize hears back: the text
+/// area, kept with the grid the console held when vtium-config asked, or
+/// that the console left it unanswered, which keeps the text area known
+/// before.
+fn text_area_answer(state: &mut State, answer: &Answer) {
+    match answer {
+        Answer::Reply(Reply::TextArea(pixels)) => {
+            if let Some(grid) = state.text_area_asked.pop_front() {
+                state.text_area = Some(TextArea {
+                    pixels: *pixels,
+                    grid,
+                });
+            }
+        }
+        Answer::Unanswered(Query::TextArea) => {
+            state.text_area_asked.pop_front();
+        }
+        _ => {}
     }
 }
 
@@ -152,6 +212,12 @@ fn decide(console: &mut Console, state: &mut State) {
         .version
         .as_deref()
         .is_some_and(|v| v.starts_with("vtium("));
+    let grid = state.text_area_asked.pop_front();
+    state.text_area = answers
+        .text_area
+        .filter(|_| vtium)
+        .zip(grid)
+        .map(|(pixels, grid)| TextArea { pixels, grid });
     console.version = answers.version;
     console.graphics = answers.graphics;
     console.live = match (vtium, answers.font) {
@@ -245,7 +311,7 @@ mod tests {
     fn on_vtium(font: &str) -> (Shared, State) {
         let mut shared = shared();
         let mut state = State::default();
-        start(&mut shared, &mut state);
+        start(&mut shared, &mut state, (80, 25));
         reply(
             &mut shared,
             &mut state,
@@ -260,18 +326,18 @@ mod tests {
     fn the_questions_at_start_go_once_and_wait_a_second() {
         let mut shared = shared();
         let mut state = State::default();
-        let out = start(&mut shared, &mut state);
+        let out = start(&mut shared, &mut state, (80, 25));
         assert_eq!(
             out,
             [
                 Effect::Write(
-                    b"\x1b[>q\x1b]50;?\x1b\\\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[c"
+                    b"\x1b[>q\x1b]50;?\x1b\\\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[14t\x1b[c"
                         .to_vec()
                 ),
                 Effect::Wait(WAIT)
             ]
         );
-        assert!(start(&mut shared, &mut state).is_empty());
+        assert!(start(&mut shared, &mut state, (80, 25)).is_empty());
     }
 
     #[test]
@@ -282,7 +348,7 @@ mod tests {
         // a vtium console with allow-font-ops off answers XTVERSION and DA1
         let mut shared = super::tests::shared();
         let mut state = State::default();
-        start(&mut shared, &mut state);
+        start(&mut shared, &mut state, (80, 25));
         reply(
             &mut shared,
             &mut state,
@@ -294,13 +360,13 @@ mod tests {
         // another terminal answers DA1 alone
         let mut shared = super::tests::shared();
         let mut state = State::default();
-        start(&mut shared, &mut state);
+        start(&mut shared, &mut state, (80, 25));
         reply(&mut shared, &mut state, Reply::Attributes);
         assert_eq!(shared.console.live, Live::NotVtium);
         // a terminal that answers nothing is settled by the deadline
         let mut shared = super::tests::shared();
         let mut state = State::default();
-        start(&mut shared, &mut state);
+        start(&mut shared, &mut state, (80, 25));
         assert!(timeout(&mut shared, &mut state).is_empty());
         assert_eq!(shared.console.live, Live::NotVtium);
         assert!(!shared.askers.awaiting());
@@ -345,5 +411,46 @@ mod tests {
         reply(&mut shared, &mut state, Reply::Attributes);
         shared.console.want = Some("tiny5".into());
         assert!(follow(&mut shared).is_empty());
+    }
+
+    /// A vtium console's text area comes with the requests at start, and
+    /// vtium-config asks again after a resize, so a display that came or
+    /// went changes the grid a picture counts. Another terminal's text
+    /// area is its window's, which vtium-config does not keep.
+    #[test]
+    fn the_text_area_comes_at_start_and_again_after_a_resize() {
+        let start_on = |version: &str| {
+            let mut shared = shared();
+            let mut state = State::default();
+            start(&mut shared, &mut state, (80, 25));
+            for answer in [
+                Reply::Version(version.into()),
+                Reply::Font("unifont".into()),
+                Reply::TextArea((640, 400)),
+                Reply::Attributes,
+            ] {
+                reply(&mut shared, &mut state, answer);
+            }
+            (shared, state)
+        };
+        let (mut other, mut other_state) = start_on("xterm(390)");
+        assert_eq!(other_state.text_area, None);
+        assert!(
+            resized(&mut other, &mut other_state, (100, 30)).is_empty(),
+            "another terminal is not asked again"
+        );
+        let area = |pixels, grid| Some(TextArea { pixels, grid });
+        let (mut shared, mut state) = start_on("vtium(test)");
+        assert_eq!(state.text_area, area((640, 400), (80, 25)));
+        let asked = resized(&mut shared, &mut state, (100, 30));
+        assert_eq!(asked, [Effect::Write(b"\x1b[14t\x1b[c".to_vec())]);
+        reply(&mut shared, &mut state, Reply::TextArea((800, 480)));
+        reply(&mut shared, &mut state, Reply::Attributes);
+        assert_eq!(state.text_area, area((800, 480), (100, 30)));
+        assert!(!shared.askers.awaiting());
+        // a console that leaves the question unanswered keeps the last
+        resized(&mut shared, &mut state, (90, 30));
+        reply(&mut shared, &mut state, Reply::Attributes);
+        assert_eq!(state.text_area, area((800, 480), (100, 30)));
     }
 }

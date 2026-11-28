@@ -5,14 +5,9 @@
 //! says cannot drift apart.
 //!
 //! The tables are two TSV files beside ADR-1403, `ADR-1403-tree.tsv` and
-//! `ADR-1403-keys.tsv`. The rows and nodes that the rebuilt TUI adds wait
-//! in an overlay under `crates/vtium-config-widgets/contract/` until the
-//! binary switches to the rebuilt TUI, because the old TUI still runs
-//! against the two tables as they stand. The overlay's `d11-keys.tsv` and
-//! `d11-tree.tsv` add rows and nodes or replace them by id, `d11-gone.tsv`
-//! takes rows and nodes out, and `d11-search.tsv` gives the tree its
-//! `search` column. The test `the_compiled_tables_match_the_tsvs` in
-//! `tests/contract.rs` reads all six files and writes `text.rs`, and fails
+//! `ADR-1403-keys.tsv`; the tree's `search` column names the fields a
+//! node's `?` search matches. The test `the_compiled_tables_match_the_tsvs`
+//! in `tests/contract.rs` reads both files and writes `text.rs`, and fails
 //! when `text.rs` differs from what it writes.
 //! `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config-widgets --test contract`
 //! writes `text.rs` again.

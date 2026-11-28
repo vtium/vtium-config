@@ -211,7 +211,14 @@ fn the_answers_at_start_say_what_the_terminal_is() {
     let mut app = app(Machine::Map, MAP);
     app.event(Event::Resize(app.size()));
     assert!(app.awaiting());
-    assert!(app.event(Event::Timeout).is_empty());
+    // the end of the wait writes nothing more to the terminal, and asks
+    // the font helper about the fonts found now that the terminal is known
+    let out = app.event(Event::Timeout);
+    assert!(
+        out.iter()
+            .all(|e| matches!(e, Effect::Sources(_) | Effect::Describe(_))),
+        "{out:?}"
+    );
     assert_eq!(app.shared().console.live, Live::NotVtium);
     assert!(!app.awaiting());
 }
@@ -615,6 +622,7 @@ fn actions_install_as_a_system_font_asks_with_the_command_then_installs_through_
         question.as_deref(),
         Some("Install Mine-Regular.ttf as a system font?")
     );
+    assert_eq!(app.node(), "any.question.system-font");
     let screen = text(&app);
     for line in [
         "Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:",
