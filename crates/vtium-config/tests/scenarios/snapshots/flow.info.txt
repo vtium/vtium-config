@@ -1,4 +1,4 @@
-== map machine, 100×30: flow.info (keys: 4 Enter)
+== map machine, 100×30: flow.info (keys: 4 Click row)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › All displays                                                                                
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........................................bbbrrrrrr
-== map machine, 80×25: flow.info (keys: 4 Enter)
+== map machine, 80×25: flow.info (keys: 4 Click row)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › All displays                                                            
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................bbbrrrrrr
-== large machine, 100×30: flow.info (keys: 4 Enter)
+== large machine, 100×30: flow.info (keys: 4 Click row)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › DP-1                                                                                        
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........................................bbbrrrrrr
-== large machine, 80×25: flow.info (keys: 4 Enter)
+== large machine, 80×25: flow.info (keys: 4 Click row)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Flow › DP-1                                                                    
