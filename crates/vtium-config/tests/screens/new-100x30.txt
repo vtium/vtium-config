@@ -27,4 +27,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Add  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find              [q] Quit
+ [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit
