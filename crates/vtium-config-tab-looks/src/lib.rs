@@ -214,6 +214,12 @@ impl Looks {
         self.form.as_ref()
     }
 
+    /// Opens the new font set's form, empty, as `n` on a font set does:
+    /// `vtium config new-frit` with nothing after it opens the TUI here.
+    pub fn open_new_frit(&mut self) {
+        self.form = Some(forms::new_frit::Form::default());
+    }
+
     /// The look card open over the list, if one is.
     pub fn card(&self) -> Option<&Card> {
         match &self.open {

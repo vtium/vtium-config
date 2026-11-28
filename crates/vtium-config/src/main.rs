@@ -29,11 +29,6 @@ fn main() -> ExitCode {
         eprintln!("vtium-config: {why}");
         return ExitCode::from(2);
     }
-    if let Some((first, rest)) = args.split_first()
-        && first == vtium_config::tui::port::UNBLOCK_ARG
-    {
-        return ExitCode::from(vtium_config::tui::port::run_with_signals(rest));
-    }
     let status = vtium_config::cli::run(&args, &mut std::io::stdout(), &mut std::io::stderr());
     ExitCode::from(status)
 }

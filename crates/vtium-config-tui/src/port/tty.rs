@@ -260,6 +260,11 @@ impl Port for Tty {
         tcsetattr(&self.input, OptionalActions::Now, &self.saved)?;
         let done = aside();
         tcsetattr(&self.input, OptionalActions::Now, &self.raw)?;
+        // the interrupts the person typed at the program that held the
+        // terminal reached the TUI too, which drops them
+        let mut woken = Woken::default();
+        self.events.dispatch(Some(Duration::ZERO), &mut woken)?;
+        self.held.extend(super::wake::after_aside(woken.wakes));
         self.write(ENTER)?;
         done
     }

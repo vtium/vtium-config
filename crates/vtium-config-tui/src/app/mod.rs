@@ -155,6 +155,13 @@ impl App {
         &self.nav
     }
 
+    /// Goes to the tab at `index` in the top row's order, where the TUI
+    /// opens on another tab than the first; an index past the last tab
+    /// changes nothing.
+    pub fn go_to_tab(&mut self, index: usize) {
+        self.nav.go_to(index, self.tabs.len());
+    }
+
     /// The tabs, in the top row's order.
     pub fn tabs(&self) -> &[BoxTab] {
         &self.tabs
