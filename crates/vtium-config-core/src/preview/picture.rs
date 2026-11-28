@@ -154,6 +154,11 @@ pub struct Pictures {
     /// The font helper's summary of a font at a height, for a terminal
     /// that shows no pictures, or why the size cannot be used.
     pub summary: Option<(String, u32, Result<Summary, String>)>,
+    /// The line beside the open tab's preview as it stands, with the full
+    /// text behind it, which the tab draws beside its picture. The shell
+    /// sets it from [`Preview::line`] after each step, and keeps it while
+    /// a sheet, a menu or a question covers the tab.
+    pub line: Option<Message>,
 }
 
 impl Pictures {

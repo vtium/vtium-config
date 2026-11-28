@@ -42,10 +42,6 @@ n.question	n	question	Answers no. Nothing changes.	supported		ADR-1403 D7	#412	n
 other.question	any other key	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 s.view.help	s	view:help	Does nothing here.	supported	Help's tab bar shows no action	ADR-1403 D7		-	
 i.view.help	i	view:help	Does nothing here.	supported		ADR-1403 D7	#412	-	
-r.view.flow	r	view:flow	Opens File › Revert to saved…, which asks, then reloads the configuration from what is saved.	supported		ADR-1403 D7, D11	#479	Revert to saved…	
-n.view.flow	n	view:flow	Opens File › New…, which starts a new configuration from what is saved or from vtium's defaults.	supported		ADR-1403 D7, D11	#479	New…	
-v.view.flow	v	view:flow	Opens File › Show changes: the configuration's changes against what is saved.	supported		ADR-1403 D7, D11	#479	Show changes	
-o.view.flow	o	view:flow	Opens File › History ›: the versions installed before, newest first.	supported		ADR-1201 D3; ADR-1403 D7, D11	#479	History	
 r.view.looks	r	view:looks	On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back.	supported		ADR-1201 D3; ADR-1403 D10	#379	remove	
 n.view.looks	n	view:looks	Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set.	supported		ADR-1201 D3; ADR-1205 D1; ADR-1403 D10	#379	new	1
 t.view.looks	t	view:looks	Tries the highlighted look or font set on this console for 10 seconds.	supported	today t tries the look's font set alone; the look's size, color scheme, and vtlook take effect when vtium starts with them	ADR-1201 D4; ADR-1403 D10	#379	try live	1

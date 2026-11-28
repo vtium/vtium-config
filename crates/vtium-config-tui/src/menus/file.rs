@@ -1,9 +1,8 @@
 //! The File menu: what a person does with the configuration as a
 //! document. Undo and Redo name the step they would take, and are greyed
 //! out with "nothing to undo" or "nothing to redo" where there is none.
-//! The shortcuts `n`, `v`, `r` and `o` show only where the open screen's
-//! rows give them, which is the Flow tab, since on the Looks tab `n` and
-//! `r` make and remove a look. With nothing changed since the last save,
+//! New…, Show changes and Revert to saved… have no shortcut: no tab's
+//! letter acts on the document. With nothing changed since the last save,
 //! Show changes and Revert to saved are greyed out with their reasons.
 //!
 //! References:
@@ -13,12 +12,16 @@
 //!   item with nothing to act on.
 //! - ADR-1403 D11, "One flow for every change": History lists the versions
 //!   installed before, newest first, and its sheet opens on Enter.
+//! - ADR-1403 D11, "The keys that change": the Flow tab's old letters went,
+//!   so only the File menu's keys act on the document.
 
 use vtium_config_core::ui::Action;
 use vtium_config_widgets::menu::Item;
 
 use super::{Choice, Context, Line, NOT_BUILT, Submenu, Then};
-use crate::nav::levels;
+
+/// The action of File › New….
+pub const NEW: &str = "file.new";
 
 /// Undo with nothing to undo.
 pub const NOTHING_TO_UNDO: &str = "nothing to undo";
@@ -56,7 +59,7 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         if unchanged { item.greyed(why) } else { item }
     };
     vec![
-        acting(cx, Item::new("New…").letter('n'), "n.view.flow"),
+        acting(Item::new("New…").letter('n'), NEW),
         Line::Choice(Choice {
             item: Item::new("Open").letter('o').submenu(),
             then: Then::Sub(Submenu::Open),
@@ -67,7 +70,6 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         Line::Separator,
         save_item(cx),
         acting(
-            cx,
             unless(Item::new("Show changes").letter('c'), NO_CHANGES),
             crate::changes::OPEN,
         ),
@@ -77,7 +79,6 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         )),
         Line::Separator,
         acting(
-            cx,
             unless(
                 Item::new("Revert to saved…").letter('r'),
                 crate::revert::words::NOTHING_TO_DROP,
@@ -174,13 +175,8 @@ pub fn history(cx: &Context<'_>) -> Vec<Line> {
         .collect()
 }
 
-/// An item whose shortcut shows only where the open screen lists the row
-/// that the shortcut is, such as `n` for New on the Flow tab.
-fn acting(cx: &Context<'_>, item: Item, row: &'static str) -> Line {
-    let item = match levels::listed(cx.node, row) {
-        Some(r) => item.shortcut(r.bar_key),
-        None => item,
-    };
+/// An item that hands update the action `row`.
+fn acting(item: Item, row: &'static str) -> Line {
     Line::Choice(Choice::acting(item, row))
 }
 
@@ -224,6 +220,43 @@ fn civil(days: u64) -> (u64, u64, u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[expect(
+        clippy::expect_used,
+        clippy::panic,
+        reason = "a test fails by panicking"
+    )]
+    fn over_the_flow_tab_new_show_changes_and_revert_show_no_shortcut_and_act() {
+        // the screen map's machine opens with changes not saved, so Show
+        // changes and Revert to saved have something to act on
+        let shared = vtium_config_core::fixture::padnoir::shared();
+        let cx = Context {
+            shared: &shared,
+            node: "flow",
+        };
+        let items: Vec<Choice> = lines(&cx)
+            .iter()
+            .filter_map(|l| l.choice().cloned())
+            .collect();
+        for label in ["New…", "Show changes", "Revert to saved…"] {
+            let choice = items
+                .iter()
+                .find(|c| c.item.label == label)
+                .expect("the item");
+            assert_eq!(choice.item.shortcut, None, "{label} has no shortcut");
+            assert!(choice.acts(), "{label} acts: {:?}", choice.item.greyed);
+            let Then::Act(action) = &choice.then else {
+                panic!("{label} acts on a row");
+            };
+            assert!(
+                vtium_config_widgets::contract::row(action.row)
+                    .is_none_or(|r| r.state != "view:flow"),
+                "{label} acts by no row of the Flow view: {}",
+                action.row
+            );
+        }
+    }
 
     #[test]
     fn a_time_is_written_as_its_date_and_minute() {

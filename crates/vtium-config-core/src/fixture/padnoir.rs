@@ -98,7 +98,14 @@ pub fn shared() -> Shared {
             when: VERSION_WHEN,
             text: VERSION.to_owned(),
         });
-    let mut shared = super::machine(NAME, DRAFT, INSTALLED, frits(), desk, present());
+    let mut shared = super::machine(
+        NAME,
+        super::made_from(DRAFT, INSTALLED),
+        Some(INSTALLED),
+        frits(),
+        desk,
+        present(),
+    );
     shared.found = super::found::padnoir();
     let reads = super::reads(&shared.found);
     shared.read_fonts(reads);

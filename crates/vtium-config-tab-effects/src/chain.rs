@@ -1,9 +1,10 @@
 //! What sits beside the list: the highlighted vtlook's filter chain, read
 //! left to right in the order vtium runs it, with one line for each filter
-//! and its settings under it; or the facts a color map's or a shader's
-//! detail lists. A filter vtium does not build yet is marked planned with
-//! the slice of ADR-1304 that builds it, in words, so the mark shows where
-//! no color does.
+//! and its settings under it; the facts a color map's or a shader's detail
+//! lists; or a filter's layer, what it does, whether vtium draws it, its
+//! settings with their defaults, and the vtlooks that name it. A filter
+//! vtium does not build yet is marked planned with the slice of ADR-1304
+//! that builds it, in words, so the mark shows where no color does.
 //!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Effects bullet: the chain
@@ -12,9 +13,11 @@
 //! - ADR-1304 D1 and D8: the two layers, the spatial filters before the
 //!   turn and the color filters after it.
 //! - ADR-1304 D13: the slices that build the spatial layer.
+//! - ADR-1304 D3, its note of 2026-11-28: a planned filter reads in a
+//!   vtlook and does nothing until vtium builds it.
 
 use vtium_config_core::found::Resource;
-use vtium_config_core::found::effects::{Built, Filter, From, Vtlook};
+use vtium_config_core::found::effects::{Built, Filter, From, Known, Vtlook};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -40,7 +43,52 @@ pub fn lines(shared: &Shared, item: Option<Item>, width: usize) -> Vec<Spans> {
         Some(it @ (Item::Map(_) | Item::Shader(_))) => {
             list::resource(effects, it).map_or_else(Vec::new, |r| resource(shared, it, r))
         }
+        Some(it @ Item::Filter(_)) => list::known(it).map_or_else(Vec::new, |k| known(shared, &k)),
     }
+}
+
+/// A filter's pane: its name, layer and state; what it does; whether
+/// vtium draws it; a line for each setting with its default; and the
+/// vtlooks that name it.
+fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
+    let d = k.declaration;
+    let planned = list::planned_slice(k);
+    let (state, role) = match planned {
+        Some(_) => (words::DOES_PLANNED, Role::Dim),
+        None => (words::DOES_BUILT, Role::Row),
+    };
+    let mut out = vec![
+        vec![
+            (d.name.to_owned(), Role::Heading),
+            (
+                format!("  {}", words::filter_kind(d.layer, planned)),
+                Role::Dim,
+            ),
+        ],
+        Vec::new(),
+        vec![(d.help.to_owned(), Role::Row)],
+        vec![(state.to_owned(), role)],
+        Vec::new(),
+    ];
+    if d.params.is_empty() {
+        out.push(vec![(words::NO_PARAMS.to_owned(), Role::Dim)]);
+    }
+    for p in d.params {
+        out.push(vec![
+            (
+                format!("{:<10} {:<8} ", p.name, words::param_default(p.default)),
+                Role::Row,
+            ),
+            (
+                format!("{}: {}", words::param_kind(p.kind), p.help),
+                Role::Dim,
+            ),
+        ]);
+    }
+    out.push(Vec::new());
+    let naming = list::naming(&shared.found.effects, k);
+    out.push(vec![(words::in_vtlooks(&naming), Role::Row)]);
+    out
 }
 
 /// The name a vtlook shows: No filter for the built-in one.

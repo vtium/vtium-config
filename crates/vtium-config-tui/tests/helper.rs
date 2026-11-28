@@ -306,6 +306,44 @@ fn a_terminal_that_shows_no_pictures_gets_the_summary_s_line() {
     }
 }
 
+/// The line beside the preview, which the open tab draws, follows each
+/// step of the pictures, and stays as it was while a sheet covers the tab.
+#[test]
+fn the_line_beside_the_preview_follows_each_step_and_stays_under_a_sheet() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30), false);
+        let effects = press(&mut app, plain(Code::Down));
+        assert_eq!(
+            app.shared().pictures.line.as_ref().map(|l| l.line.as_str()),
+            Some("This terminal shows no pictures."),
+            "{}: the line before the summary comes",
+            machine.name()
+        );
+        let [Effect::Summary { font, height }] = effects.as_slice() else {
+            panic!("the preview asks for the summary: {effects:?}");
+        };
+        let summary = Summary {
+            cell: CELL,
+            grid: Some((80, 30)),
+            covered: 40,
+            of: 51,
+            script: None,
+        };
+        app.event(Event::Helped(Helped::Summarized {
+            font: font.clone(),
+            height: *height,
+            summary: Ok(summary),
+        }));
+        let said = app.shared().pictures.line.clone().expect("a line");
+        assert!(said.line.contains("80×30 characters"), "{said:?}");
+        press(&mut app, plain(Code::F(1)));
+        assert_eq!(app.node(), "any.about");
+        assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
+        press(&mut app, plain(Code::Escape));
+        assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
+    }
+}
+
 #[test]
 fn the_descriptions_of_the_fonts_found_reach_the_fonts_tab() {
     for (machine, fonts) in [
@@ -480,6 +518,128 @@ fn the_loop_goes_on_reading_keys_while_a_picture_is_drawn() {
         common::at(&port.written, shows).is_some(),
         "the picture is shown"
     );
+}
+
+/// A Fonts tab that previews nothing.
+struct Still;
+
+impl Tab<Shared, Action, Command> for Still {
+    fn name(&self) -> &'static str {
+        "Fonts"
+    }
+    fn letter(&self) -> char {
+        'n'
+    }
+    fn node(&self) -> &'static str {
+        "fonts"
+    }
+    fn draw(&self, _shared: &Shared, _frame: &mut Frame<'_>, _area: Rect) {}
+    fn update(&mut self, _shared: &Shared, _action: Action) -> Vec<Command> {
+        Vec::new()
+    }
+}
+
+/// An Effects tab that places its preview in the viewer it was last drawn
+/// in, as the six tabs do, so before its first frame it previews nowhere.
+struct Placing {
+    viewer: std::cell::Cell<Option<Rect>>,
+}
+
+impl Tab<Shared, Action, Command> for Placing {
+    fn name(&self) -> &'static str {
+        "Effects"
+    }
+    fn letter(&self) -> char {
+        'e'
+    }
+    fn node(&self) -> &'static str {
+        "effects"
+    }
+    fn draw(&self, _shared: &Shared, _frame: &mut Frame<'_>, area: Rect) {
+        self.viewer.set(Some(area));
+    }
+    fn update(&mut self, _shared: &Shared, _action: Action) -> Vec<Command> {
+        Vec::new()
+    }
+    fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
+        Some(Previewed {
+            font: Some("unifont".to_owned()),
+            shows: Shows::Font { detail: false },
+            in_document: None,
+            place: self
+                .viewer
+                .get()
+                .map(|v| Place::new(v.x, v.y, v.width / 2, v.height / 2)),
+        })
+    }
+}
+
+/// A machine that records each summary the loop asks of the font helper.
+struct Summaries {
+    asked: Rc<RefCell<Vec<(String, u32)>>>,
+}
+
+impl Desk for Summaries {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+    fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
+        Err("no".to_owned())
+    }
+    fn install_font(&mut self) -> Result<(), String> {
+        Err("no".to_owned())
+    }
+    fn summary(&mut self, font: String, height: u32, _back: &Back) {
+        self.asked.borrow_mut().push((font, height));
+    }
+}
+
+/// The App over a Fonts tab that previews nothing and an Effects tab
+/// that places its preview where it was last drawn, in another terminal
+/// that shows no pictures.
+fn placing_app() -> App {
+    let mut shared = Machine::Map.shared();
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let tabs: Vec<BoxTab> = vec![
+        Box::new(Still),
+        Box::new(Placing {
+            viewer: std::cell::Cell::new(None),
+        }),
+    ];
+    App::new(tabs, shared, Size::grid(100, 30), true)
+}
+
+/// A tab is laid out by the frame the loop draws after the key that opened
+/// it, so the loop asks for its preview once that frame is drawn, before
+/// the next key or any other event comes.
+#[test]
+fn the_loop_asks_for_a_tab_s_preview_once_the_frame_after_the_key_lays_it_out() {
+    let mut app = placing_app();
+    app.event(Event::Resize(Size::grid(100, 30)));
+    let opened = press(&mut app, plain(Code::Char('2')));
+    assert_eq!(app.node(), "effects");
+    assert!(
+        !opened.iter().any(|e| matches!(e, Effect::Summary { .. })),
+        "before its first frame the tab previews nowhere: {opened:?}"
+    );
+    let asked = Rc::default();
+    let mut machine = Summaries {
+        asked: Rc::clone(&asked),
+    };
+    // the key that opens the tab, then the end of the run, whose own
+    // event asks for nothing before the loop leaves
+    let mut port = Keys {
+        wakes: VecDeque::from([Some(vec![Wake::Bytes(b"2".to_vec())])]),
+        held: Rc::default(),
+        log: Rc::default(),
+        before: None,
+        written: Vec::new(),
+    };
+    port::drive_on(&mut port, &mut machine, placing_app()).expect("the loop runs");
+    let asked = asked.borrow();
+    assert_eq!(asked.len(), 1, "{asked:?}");
+    assert_eq!(asked.first().map(|(f, _)| f.as_str()), Some("unifont"));
 }
 
 #[test]

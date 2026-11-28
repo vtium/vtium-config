@@ -1,11 +1,14 @@
-//! The detail that Enter opens on a vtlook, a color map or a shader,
-//! which changes nothing. A vtlook's gives its file, whether it reads or
-//! its error whole, its filters by layer in order with their settings, the
-//! color maps it names and where each stands, and the looks that use it.
-//! A color map's or a shader's gives its file, its state, its trust check
-//! and the looks that use it. What ADR-1304 does not build yet, the
-//! requirements and the displays a vtlook applies to, shows as planned.
-//! The title stays on the first row while the lines under it scroll.
+//! The detail that Enter opens on a vtlook, a color map, a shader or a
+//! filter, which changes nothing. A vtlook's gives its file, whether it
+//! reads or its error whole, its filters by layer in order with their
+//! settings, the color maps it names and where each stands, and the looks
+//! that use it. A color map's or a shader's gives its file, its state, its
+//! trust check and the looks that use it. A filter's gives its layer, what
+//! it does, whether vtium draws it or plans it, each setting with its
+//! kind, range and default, and the vtlooks that name it. What ADR-1304
+//! does not build yet, the requirements and the displays a vtlook applies
+//! to, shows as planned. The title stays on the first row while the lines
+//! under it scroll.
 //!
 //! References:
 //! - ADR-1403 D10, the node `effects.effect`: a read-only detail, Up and
@@ -14,11 +17,13 @@
 //!   vtlook, and the report names the line, the layer, the filter and the
 //!   range it needed.
 //! - ADR-1304 D7 and D11: the requirements and the displays, slice 7.
+//! - ADR-1304 D3, its note of 2026-11-28: a planned filter reads in a
+//!   vtlook and does nothing until vtium builds it.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::found::Resource;
-use vtium_config_core::found::effects::{Built, From, Vtlook};
+use vtium_config_core::found::effects::{Built, From, Known, Vtlook};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
@@ -41,6 +46,7 @@ pub fn lines(shared: &Shared, item: Item, width: usize) -> Vec<Spans> {
         Item::Map(_) | Item::Shader(_) => {
             list::resource(effects, item).map_or_else(Vec::new, |r| resource(shared, item, r))
         }
+        Item::Filter(_) => list::known(item).map_or_else(Vec::new, |k| known(shared, &k)),
     };
     let mut out = Vec::new();
     for line in raw {
@@ -227,6 +233,65 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
             Role::Row,
         ));
         out.push(labelled(words::D_RUNS, words::shader_runs(), Role::Dim));
+    }
+    out
+}
+
+/// A filter's detail.
+fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
+    let d = k.declaration;
+    let planned = list::planned_slice(k);
+    let naming = list::naming(&shared.found.effects, k);
+    let mut out = vec![
+        vec![
+            (format!(" {} {}", words::FILTER, d.name), Role::Heading),
+            (
+                format!("   {}", words::filter_kind(d.layer, planned)),
+                Role::Row,
+            ),
+            (format!("   {}", words::in_vtlooks(&naming)), Role::Dim),
+        ],
+        Vec::new(),
+        labelled(
+            words::D_LAYER,
+            words::layer_runs(d.layer).to_owned(),
+            Role::Row,
+        ),
+        labelled(words::D_DOES, d.help.to_owned(), Role::Row),
+        labelled(
+            words::D_STATE,
+            words::does_whole(planned),
+            if planned.is_some() {
+                Role::Dim
+            } else {
+                Role::Active
+            },
+        ),
+        Vec::new(),
+        vec![(format!(" {}", words::D_SETTINGS), Role::Row)],
+    ];
+    if d.params.is_empty() {
+        out.push(vec![(format!("   {}", words::NO_PARAMS), Role::Dim)]);
+    }
+    for p in d.params {
+        out.push(vec![
+            (
+                format!("   {:<10} {:<8} ", p.name, words::param_default(p.default)),
+                Role::Row,
+            ),
+            (
+                format!("{}: {}", words::param_kind(p.kind), p.help),
+                Role::Dim,
+            ),
+        ]);
+    }
+    out.push(Vec::new());
+    out.push(vec![(format!(" {}", words::D_NAMED), Role::Row)]);
+    if naming.is_empty() {
+        out.push(vec![(format!("   {}", words::D_NONE), Role::Dim)]);
+    }
+    for name in naming {
+        out.push(vec![(format!("   {name}"), Role::Row)]);
     }
     out
 }

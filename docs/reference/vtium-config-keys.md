@@ -175,10 +175,6 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
-| r | Revert to saved… | Opens File › Revert to saved…, which asks, then reloads the configuration from what is saved. |
-| n | New… | Opens File › New…, which starts a new configuration from what is saved or from vtium's defaults. |
-| v | Show changes | Opens File › Show changes: the configuration's changes against what is saved. |
-| o | History | Opens File › History ›: the versions installed before, newest first. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the box above. |
@@ -1321,7 +1317,7 @@ What opens over any view: questions, the live trial and the screen below the min
 
 A question before an action: Install, Revert, Restore, New, or deleting a look.
 
-**Open it:** I, r, n, or Enter on Restore's list.
+**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, or r on a look or a font set in looks.
 
 **Leave it:** Y acts; Esc and Ctrl-C go back without acting; every other key, n included, does nothing.
 

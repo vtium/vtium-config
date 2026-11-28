@@ -8,6 +8,9 @@
 //! vtium-config-core's fixtures, in a stand-in vtium console that switches
 //! fonts. Every effect a key causes is answered at once, as the loop
 //! answers it, so the screen is the one the TUI rests on after the keys.
+//! A frame is drawn once the TUI has started, before the first key, as
+//! the loop draws one, because a tab reads what its panes cut from the
+//! viewer it was last drawn in.
 //! The test draws the screen with ratatui's TestBackend, and checks that
 //! the bytes the TUI sends for the same frame draw the same text in
 //! vtium-term.
@@ -161,8 +164,10 @@ impl Bench {
             installed,
             exited: false,
         };
-        // the loop hands the App the screen's size before anything else
+        // the loop hands the App the screen's size before anything else,
+        // and draws the first frame before it reads a key
         bench.event(Event::Resize(size));
+        bench.screen();
         bench
     }
 
@@ -564,29 +569,34 @@ const SCREENS: [Script; 51] = [
         "Alt-F o Up Enter r",
         "any.menu.file.manage.typing",
     ),
-    ("menu-history", Start::Map, "4 o", "any.menu.file.history"),
+    (
+        "menu-history",
+        Start::Map,
+        "4 Alt-F h",
+        "any.menu.file.history",
+    ),
     ("menu-actions", Start::Map, ".", "any.menu.actions"),
     // the sheets over every tab
     (
         "history-version",
         Start::Map,
-        "4 o Enter",
+        "4 Alt-F h Enter",
         "any.history.version",
     ),
     (
         "history-changes",
         Start::Map,
-        "4 o Enter v",
+        "4 Alt-F h Enter v",
         "any.history.view",
     ),
     ("save", Start::Map, "Ctrl-S", "any.save"),
     ("problems", Start::Map, "Alt-P", "any.problems"),
-    ("changes", Start::Map, "4 v", "any.changes"),
+    ("changes", Start::Map, "4 Alt-F c", "any.changes"),
     ("find", Start::Map, "Ctrl-F", "any.find"),
     ("search", Start::Map, "?", "any.search"),
     ("search-filter", Start::Map, "? Enter", "any.filter"),
     ("about", Start::Map, "F1", "any.about"),
-    ("new-configuration", Start::Map, "4 n", "any.new"),
+    ("new-configuration", Start::Map, "4 Alt-F n", "any.new"),
     // the large machine
     ("large-fonts", Start::Large, "", "fonts"),
     ("large-flow", Start::Large, "4", "flow"),
@@ -595,7 +605,7 @@ const SCREENS: [Script; 51] = [
     (
         "large-history",
         Start::Large,
-        "4 o",
+        "4 Alt-F h",
         "any.menu.file.history",
     ),
 ];
@@ -818,4 +828,18 @@ fn the_goldens_on_disk_are_the_tables_goldens() {
         stray.is_empty(),
         "provisional.tsv names no such golden: {stray:?}"
     );
+}
+
+/// F1 on the Fonts tab's filter line, whose pane cuts none of its lines,
+/// opens the keys of Fonts at both sizes. The tab works out what its pane
+/// cut from the viewer it was last drawn in, so this holds only where a
+/// frame is drawn before the first key, as the binary's loop draws one.
+#[test]
+fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
+    for (cols, rows) in SIZES {
+        let mut bench = Bench::start(Start::Map, cols, rows);
+        bench.keys("F1");
+        let screen = bench.screen();
+        assert!(screen.contains("Keys of Fonts"), "{cols}×{rows}:\n{screen}");
+    }
 }

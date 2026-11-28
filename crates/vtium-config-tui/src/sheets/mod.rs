@@ -163,7 +163,7 @@ impl Sheet {
             Sheet::Problems(_) => problems::TITLE.into(),
             Sheet::New(_) => new::TITLE.into(),
             Sheet::Manage(_) => manage::TITLE.into(),
-            Sheet::Save(_) => crate::save::TITLE.into(),
+            Sheet::Save(s) => s.title().into(),
             Sheet::Changes(c) => c.title().0.into(),
             Sheet::Version(v) => v.title().into(),
         }
@@ -204,7 +204,7 @@ impl Sheet {
             Sheet::Problems(p) => Placed::sheet(p.area(viewer), problems::TITLE),
             Sheet::New(n) => Placed::sheet(n.area(viewer), new::TITLE),
             Sheet::Manage(m) => Placed::sheet(m.area(viewer), manage::TITLE),
-            Sheet::Save(s) => Placed::sheet(s.area(viewer), crate::save::TITLE),
+            Sheet::Save(s) => Placed::sheet(s.area(viewer), &s.title()),
             Sheet::Changes(_) => Placed::rows(viewer),
             Sheet::Version(v) => Placed::sheet(v.area(viewer), &v.title()),
         }

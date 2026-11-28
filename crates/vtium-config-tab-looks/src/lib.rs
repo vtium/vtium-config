@@ -280,7 +280,8 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 
     /// The node's buttons, less `[?] Search` while a list box shows every
-    /// choice its line has, where `?` does nothing.
+    /// choice its line has, where `?` does nothing, and with Enter named
+    /// once on the new font set's form.
     ///
     /// References:
     /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
@@ -291,7 +292,19 @@ impl Tab<Shared, Action, Command> for Looks {
         if !searches {
             rows.retain(|r| r.id != "question.layer.list");
         }
-        rows
+        match &self.form {
+            Some(form) => form.bar(rows),
+            None => rows,
+        }
+    }
+
+    /// Enter's label on the new font set's form, where it differs from
+    /// its row's.
+    fn bar_labels(&self, _shared: &Shared) -> Vec<(&'static str, String)> {
+        self.form
+            .as_ref()
+            .map(|f| f.bar_labels())
+            .unwrap_or_default()
     }
 
     fn letter(&self) -> char {

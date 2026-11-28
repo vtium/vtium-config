@@ -82,18 +82,16 @@ pub enum Route {
     /// Save's keys: the review, the screen for a file changed on disk, and
     /// settling the lines both sides changed.
     Save(crate::save::Press),
-    /// File › Show changes, `v` in the Flow tab, or a click on the count
-    /// not saved; carrying a line of vtium.conf, the whole file at it.
+    /// File › Show changes, or a click on the count not saved; carrying a
+    /// line of vtium.conf, the whole file at it.
     Changes,
     /// File › Edit as text…, `e` in Show changes, or a yes to edit again:
     /// the loop runs the person's editor.
     Edit,
-    /// File › Revert to saved…, or `r` in the Flow tab: asks first.
+    /// File › Revert to saved…: asks first.
     Revert,
     /// The yes to Revert's question.
     Reverted,
-    /// `o` in the Flow tab: File open on History's submenu.
-    HistoryMenu,
     /// An entry of File › History ›: the version's sheet.
     Version,
     /// View changes on the version's sheet.
@@ -117,13 +115,11 @@ pub fn route(id: &str) -> Route {
         actions::READ_DEVICES => Route::Devices,
         actions::SYSTEM_FONT => Route::SystemFont,
         live::INSTALL_FONT => Route::InstallFont,
-        // the Flow view's letters for the File menu's items
-        "n.view.flow" => Route::New,
+        menus::file::NEW => Route::New,
         crate::revert::OPEN => Route::Revert,
         crate::revert::YES => Route::Reverted,
         // the count not saved opens Show changes too
         crate::changes::OPEN | "click-facts.view" => Route::Changes,
-        crate::history::MENU => Route::HistoryMenu,
         crate::history::PICK => Route::Version,
         crate::history::VIEW => Route::ViewVersion,
         crate::history::USE => Route::UseVersion,
@@ -199,6 +195,21 @@ impl App {
             effects.extend(self.preview());
         }
         effects
+    }
+
+    /// The loop has drawn a frame. A tab places its preview in the viewer
+    /// it was last drawn in, so a tab that a key opened previews nowhere
+    /// until this frame lays it out: its preview is asked for now, without
+    /// waiting for another key. `None` where the preview and the line
+    /// beside it stay as they were, so the frame on the screen is current;
+    /// otherwise the effects, after which the loop draws again.
+    pub fn drawn(&mut self) -> Option<Vec<Effect>> {
+        if self.leaving.is_some() {
+            return None;
+        }
+        let line = self.shared.pictures.line.clone();
+        let effects = self.preview();
+        (!effects.is_empty() || self.shared.pictures.line != line).then_some(effects)
     }
 
     fn handle(&mut self, event: Event) -> Vec<Effect> {
@@ -489,10 +500,6 @@ impl App {
                 self.document_change(change, said);
                 Vec::new()
             }
-            Route::HistoryMenu => {
-                self.history_menu();
-                Vec::new()
-            }
             Route::Version => {
                 self.version(&action);
                 Vec::new()
@@ -700,28 +707,29 @@ impl App {
         let top = self.nav.sheets().last();
         let tab = self.tabs.get(self.nav.tab());
         let more = self.shared.message.as_ref().and_then(|m| m.more.clone());
+        // the sheet's lines fit inside its box in the viewer
+        let width = view::layout(self)
+            .frame
+            .regions()
+            .viewer
+            .width
+            .saturating_sub(ABOUT_MARGIN);
+        let cols = usize::from(width);
         let about = if let Some(more) = more {
-            sheets::About::text(sheets::about::MESSAGE, &more)
+            sheets::About::text(sheets::about::MESSAGE, &more, cols)
         } else if let Some(sheet) = top {
             match sheet.full_text() {
-                Some((title, text)) => sheets::About::text(title, &text),
-                None => sheets::About::keys(&sheet.title(), under),
+                Some((title, text)) => sheets::About::text(title, &text, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols),
             }
         } else {
             let name = tab.map_or("", |t| t.name());
-            // the sheet's lines fit inside its box in the viewer
-            let width = view::layout(self)
-                .frame
-                .regions()
-                .viewer
-                .width
-                .saturating_sub(ABOUT_MARGIN);
             let topic = || self.tabs.iter().find_map(|t| t.keys_help(under, width));
             match tab.and_then(|t| t.full_text(&self.shared)) {
-                Some(text) => sheets::About::text(name, &text),
+                Some(text) => sheets::About::text(name, &text, cols),
                 None => match topic() {
                     Some(lines) => sheets::About::topic(name, lines),
-                    None => sheets::About::keys(name, under),
+                    None => sheets::About::keys(name, under, cols),
                 },
             }
         };
@@ -904,18 +912,6 @@ impl App {
                 }
             }
         }
-    }
-
-    /// `o` in the Flow tab: File open on History's submenu.
-    fn history_menu(&mut self) {
-        let tab_node = self.nav.tab_node(&self.tabs);
-        let cx = menus::Context {
-            shared: &self.shared,
-            node: tab_node,
-        };
-        let lines = menus::file::lines(&cx);
-        let open = crate::history::menu(&lines, &|which| menus::submenu(which, &cx));
-        self.nav.show_menu(open);
     }
 
     /// File › History ›'s entry that `action` carries, by its place among

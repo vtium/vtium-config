@@ -22,7 +22,8 @@
 //! stands for it. The walk reads no font folder: the document holds its
 //! font sets, the scan holds the fonts, and only a set's layers and a kbd
 //! name are looked up on disk, so a screen walks again after each change
-//! and never on a keypress.
+//! and never on a keypress. [`checked::answered`] says which lines of the
+//! console's check on fonts the walk answers.
 //!
 //! References:
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the function, what it walks, the five states, and Activate missing.
@@ -30,6 +31,7 @@
 //! - ADR-1204 D5: layers, read from the `layers/` folder of the font sets' directory and put in place.
 
 pub mod activate;
+pub mod checked;
 pub mod states;
 
 use std::collections::BTreeMap;
@@ -91,6 +93,21 @@ pub struct Font {
 }
 
 impl Font {
+    /// Whether the font set draws without the font by design: no file of
+    /// it is installed, and only layers name it. A layer adds optional
+    /// fonts to a set, such as its icons, its emoji or a script, which
+    /// come from packages the person may not have installed. Such a font
+    /// still shows as missing wherever a screen lists it, but it counts as
+    /// no gap: no mark, no count, and no problem.
+    ///
+    /// References:
+    /// - ADR-1204 D8, "A set finds its optional sources": a set works without an optional font, and vtium-config names the font that completes it.
+    pub fn optional_absent(&self) -> bool {
+        self.state == State::Missing
+            && !self.users.is_empty()
+            && self.users.iter().all(|u| u.layer.is_some())
+    }
+
     /// The font's file name, or how the font set names it where no file
     /// is installed, as a list shows the font.
     pub fn name(&self) -> String {
@@ -126,10 +143,11 @@ impl Used {
         walk.used
     }
 
-    /// How many of the fonts are in each state but active.
+    /// How many of the fonts are in each state but active, less those the
+    /// font sets draw without by design ([`Font::optional_absent`]).
     pub fn counts(&self) -> Counts {
         let mut counts = Counts::default();
-        for font in &self.fonts {
+        for font in self.fonts.iter().filter(|f| !f.optional_absent()) {
             let n = match font.state {
                 State::Active => continue,
                 State::NotActive => &mut counts.not_active,

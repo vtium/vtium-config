@@ -1,16 +1,16 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │oard no rule names types into the active terminal
+│ New…                             │oard no rule names types into the active terminal
 │ Open                           › │ALS                                  INPUTS
 ├──────────────────────────────────┤─────────────────────────┐
 │ Undo · nothing to undo  Ctrl+Z   │                         │◄┄┄┄┄┄┄┄┄┄┄roaming inputs
 │ Redo · nothing to redo  Ctrl+Y   │ big · every VT          │
 ├──────────────────────────────────┤─────────────────────────┘
 │ Save…                   Ctrl+S   │
-│ Show changes                 v   │─────────────────────────┐           ┌────────────────────────┐
+│ Show changes                     │─────────────────────────┐           ┌────────────────────────┐
 │ Edit as text…                    │l                        │◄─┬────────│ pci-0:3.3              │
 ├──────────────────────────────────┤ult look · every VT      │  ┆        │ not connected          │
-│ Revert to saved…             r   │┌──────────────────────┐─┘  ┆        └────────────────────────┘
+│ Revert to saved…                 │┌──────────────────────┐─┘  ┆        └────────────────────────┘
 │ History                        › ││ 2026-11-27 09:00     │    └┄┄┄┄┄┄┄┄roaming inputs
 ├──────────────────────────────────┤└──────────────────────┘
 │ Quit                         q   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐

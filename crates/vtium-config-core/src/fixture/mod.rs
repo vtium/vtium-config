@@ -5,12 +5,16 @@
 //! a configuration with one change not saved. [`large`] is a machine with
 //! ten graphics cards' worth of displays and inputs, many configurations
 //! and a long installed history, on which every list must scroll and stay
-//! readable. Building either twice gives the same state.
+//! readable. [`fresh`] is a machine where vtium and vtium-fonts were just
+//! installed, with no vtium.conf and no batch.conf, whose font sets and
+//! layers are the catalog in the source tree, read from there. Building
+//! any of them twice gives the same state.
 //!
 //! References:
 //! - ADR-1206 D10, "Tests at both ends": each card that rebuilds a tab tests its screens with the screen map's fixture and with a large fixture of many displays, inputs and fonts.
 
 pub mod found;
+pub mod fresh;
 pub mod large;
 pub mod padnoir;
 
@@ -72,30 +76,35 @@ fn reads(found: &crate::found::Found) -> FontReads {
 }
 
 /// The shared state of a machine whose installed vtium.conf is
-/// `installed`, with the installed font sets `frits`, where the
-/// configuration `name` is open and holds `text`, on the desk `desk`, with
-/// the devices `present`.
+/// `installed`, `None` where none is installed, with the installed font
+/// sets `frits`, where the configuration `name` is open and holds
+/// `content`, on the desk `desk`, with the devices `present`.
 fn machine(
     name: &str,
-    text: &str,
-    installed: &str,
+    content: Content,
+    installed: Option<&str>,
     frits: std::collections::BTreeMap<String, Vec<u8>>,
     desk: InMemory,
     present: crate::flowmodel::Present,
 ) -> Shared {
-    let content = Content {
-        text: text.to_owned(),
-        base: Base::of(Some(installed)),
-        ..Content::default()
-    };
     let desk = desk.with_draft(name, content.clone());
     let document = Document::new(
         name,
         content,
         Installed {
-            text: Some(installed.to_owned()),
+            text: installed.map(str::to_owned),
             frits,
         },
     );
     Shared::new(Documents::new(document, Box::new(desk)), present)
+}
+
+/// The content of a draft that holds `text` and was made from the
+/// installed vtium.conf `installed`.
+fn made_from(text: &str, installed: &str) -> Content {
+    Content {
+        text: text.to_owned(),
+        base: Base::of(Some(installed)),
+        ..Content::default()
+    }
 }

@@ -12,8 +12,8 @@
    unscii-8                 ● always active       │ set by  batch.conf lists i…
  Your own fonts                                   │ used by no look
    Mine-Regular.ttf         not usable yet        │
- Not installed  a font set names it               │
-┌ sample characters ────────────────────────────┐ │
+ Not installed  a font set names it               │ This terminal shows no
+┌ sample characters ────────────────────────────┐ │ pictures.
 │                                               │ │
 │                                               │ │
 │                                               │ │
