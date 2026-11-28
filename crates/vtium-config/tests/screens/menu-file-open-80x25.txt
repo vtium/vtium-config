@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+┌──────────────────────────────────┐────────────────────────────────────────────
+│ New…                             │┌──────────────────────────────┐
+│ Open                           › ││   spare                      │
+├──────────────────────────────────┤│ ✓ workstation                │han All
+│ Undo · nothing to undo  Ctrl+Z   │├──────────────────────────────┤ each font
+│ Redo · nothing to redo  Ctrl+Y   ││   Manage configurations…     │has not
+├──────────────────────────────────┤└──────────────────────────────┘
+│ Save…                   Ctrl+S   │              │
+│ Show changes                     │              │ [Enter] lists the filters
+│ Edit as text…                    │ active       │
+├──────────────────────────────────┤ active       │
+│ Revert to saved…                 │              │
+│ History                        › │le yet        │
+├──────────────────────────────────┤              │
+│ Quit                         q   │────────────┐ │
+└──────────────────────────────────┘            │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Enter] Pick                                             [q] Quit

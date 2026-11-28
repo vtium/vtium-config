@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help                      Save  Install
- draft workstation · 1 change · no problems          text preview · t: try live
---------------------------------------------------------------------------------
- Show: All fonts
- System fonts
-   DejaVuSansMono.ttf  DejaVu Sans Mono Regular, active, trusted
-   ter-u16n.otb        Terminus Regular, not active, trusted
-   NotoColorEmoji.ttf  Noto Color Emoji Regular, not active, fails the trust
-                       rule, duplicate
-
- vtium's own fonts
-   cullet-mono.otf     Cullet Mono Regular, active, trusted
-
- Your own fonts, which vtium cannot use until you install them as system fonts
-   Mine-Regular.ttf    Mine Regular, not usable
-
- Space activates or deactivates the highlighted font. Enter opens a font's
- detail, or the filters on the filter line.
-
-
-
-
-
---------------------------------------------------------------------------------
- ↑↓ move  Space activate  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found
+ ○ not all active · workstation's fonts: 1 missing│
+ System fonts                                     │ A filter other than All
+   DejaVuSansMono.ttf       ● active              │ fonts leaves out each font
+   ter-u16n.otb             ○ not active          │ the font helper has not
+   NotoColorEmoji.ttf       ○ not active · trust  │ described.
+ vtium's own fonts                                │
+   cullet-mono.otf          ● active              │ [Enter] lists the filters
+   unifont                  ● always active       │
+   unscii-8                 ● always active       │
+ Your own fonts                                   │
+   Mine-Regular.ttf         not usable yet        │
+ Not installed  a font set names it               │
+┌ sample characters ────────────────────────────┐ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Activate  [?] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit

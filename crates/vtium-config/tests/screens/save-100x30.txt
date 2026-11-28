@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  1 change · fonts unchanged                                                                      │
+│                                                                                                  │
+│  @@ [look big]                                                                                   │
+│      3  [look big]                                                                               │
+│      4  font-name = proof                                                                        │
+│      5 +font-size = 11                                                                           │
+│                                                                                                  │
+│  1 warning (saving still works):                                                                 │
+│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no font of that name is… │
+│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│                                                                                                  │
+│  Each terminal uses the change at its next login. sudo asks for your password once.              │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
