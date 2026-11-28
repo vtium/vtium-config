@@ -239,6 +239,22 @@ pub fn user(look: Option<&str>) -> String {
 pub const SAMPLE_TITLE: &str = "as the console draws it";
 pub const PICTURE_TITLE: &str = "picture of the console";
 
+/// The title of a pointer theme's box of its pointers, drawn at `size`
+/// pixels.
+pub fn pointers_title(size: u32) -> String {
+    format!("its pointers at {size} px")
+}
+
+/// Each shape a pointer theme's box names where this terminal shows no
+/// pictures, after the shape's word: where the console shows it.
+pub const POINTER_SHAPES: [&str; 5] = [
+    "the usual pointer",
+    "over text you can select",
+    "over a link or a button",
+    "while a program is busy",
+    "over an edge you can drag sideways",
+];
+
 /// The title of a color scheme's box of colors.
 pub fn colors_title(title: &str) -> String {
     format!("{}'s colors", title.trim_start_matches("Color scheme "))

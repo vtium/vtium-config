@@ -161,6 +161,14 @@ fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: Rect) {
                         scheme_box(&d, buf, rect, color);
                     }
                 }
+                Item::Pointer(at) => {
+                    if let Some(r) = shared.found.pointers.get(*at)
+                        && let Some(rect) = panes.preview
+                    {
+                        pointers_box(shared, &r.path, buf, rect, color);
+                    }
+                    caption(shared, None, buf, &panes, color);
+                }
                 _ => {}
             }
         }
@@ -213,6 +221,36 @@ fn caption_text(tab: &Looks, shared: &Shared) -> Option<String> {
         Some(more) => Some(more.clone()),
         None => (canvas::cells(&line.line) > width).then(|| line.line.clone()),
     }
+}
+
+/// A pointer theme's box: the place the picture of its pointers goes,
+/// which the shell draws there, or where this terminal shows no
+/// pictures, a line for each of its pointers that names the shape and
+/// where the console shows it.
+fn pointers_box(
+    shared: &Shared,
+    theme: &std::path::Path,
+    buf: &mut Buffer,
+    rect: Rect,
+    color: bool,
+) {
+    let size = preview::pointers::size(shared, shared.machine.dpi, theme);
+    let lines = if shared.console.graphics {
+        Vec::new()
+    } else {
+        vtium_config_core::specimen::pointers::SHAPES
+            .iter()
+            .zip(words::POINTER_SHAPES)
+            .map(|((_, shape), where_)| {
+                let text = format!(" {shape:<8}{where_}");
+                vec![canvas::span(
+                    text,
+                    vtium_config_widgets::color::Style::PLAIN,
+                )]
+            })
+            .collect()
+    };
+    draw::preview(buf, rect, &words::pointers_title(size), lines, color);
 }
 
 /// A color scheme's box: its 16 colors, as many to a row as the box

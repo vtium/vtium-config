@@ -493,8 +493,18 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
         tab.preview(&shared)
             .is_some_and(|p| matches!(p.shows, Shows::Font { detail: false }))
     );
-    go_to(&mut tab, &shared, |i| matches!(i, Item::Pointer(_)));
+    // a color scheme shows its colors, and a pointer theme previews its
+    // pointers
+    go_to(&mut tab, &shared, |i| matches!(i, Item::Scheme(_)));
     assert!(tab.preview(&shared).is_none());
+    go_to(&mut tab, &shared, |i| matches!(i, Item::Pointer(_)));
+    let p = tab.preview(&shared).unwrap_or_else(|| panic!("no preview"));
+    assert!(
+        matches!(p.shows, Shows::Pointers { theme } if theme == std::path::Path::new("/usr/share/vtium/pointers.svg")),
+        "{:?}",
+        p.shows
+    );
+    assert!(p.font.is_none() && p.place.is_some());
 }
 
 #[test]

@@ -59,6 +59,14 @@ pub enum Effect {
     /// Summarizes the specimen of the font set `font` at `height` pixels,
     /// for a terminal that shows no pictures.
     Summary { font: String, height: u32 },
+    /// Draws the card of the pointer theme at `theme`, an SVG pointer
+    /// file or a cursor theme's folder: its pointers at `size` pixels, in
+    /// at most `max` pixels.
+    Pointers {
+        theme: PathBuf,
+        size: u32,
+        max: (u32, u32),
+    },
     /// Asks the font helper which sources each of these font sets lacks.
     Sources(Vec<String>),
     /// Asks the font helper what each of these font files is.

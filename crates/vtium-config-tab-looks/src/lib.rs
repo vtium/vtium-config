@@ -16,8 +16,8 @@
 //! sits the highlighted look's card, a summary of its font set, size,
 //! color scheme, vtlook, pointer theme and fonts, above the preview of
 //! how the console draws it. On a font set, a color scheme or a pointer
-//! theme, the same place shows the facts its detail lists. Enter opens a
-//! look's card to edit it, and each line of the card opens its choices in
+//! theme, the same place shows the facts its detail lists, and under a
+//! pointer theme's, a picture of its pointers. Enter opens a look's card to edit it, and each line of the card opens its choices in
 //! the list box under the line. A look whose fonts are not all active
 //! says so in its row and on its card, which offers `[A] Activate`.
 //!
@@ -435,12 +435,22 @@ impl Tab<Shared, Action, Command> for Looks {
 
     /// The highlighted look's font set at its size, or the highlighted
     /// font set at vtium.conf's size, as a picture of the console where
-    /// `p` turned it on, while the list is the screen. Nothing on a color
-    /// scheme or a pointer theme, and while a card, a detail or the form
-    /// fills the viewer.
+    /// `p` turned it on, or the highlighted pointer theme's pointers,
+    /// while the list is the screen. Nothing on a color scheme, and while
+    /// a card, a detail or the form fills the viewer.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
         if !matches!(self.open, Open::Nothing) || self.form.is_some() {
             return None;
+        }
+        let place = draw::Panes::of(self.seen.get()).place();
+        if let Some(Item::Pointer(at)) = self.highlighted(shared) {
+            let theme = &shared.found.pointers.get(at)?.path;
+            return Some(Previewed {
+                font: None,
+                shows: Shows::Pointers { theme },
+                in_document: None,
+                place,
+            });
         }
         let text = shared.document().text();
         let size = |s: Option<String>| {
@@ -470,7 +480,7 @@ impl Tab<Shared, Action, Command> for Looks {
             font,
             shows,
             in_document,
-            place: draw::Panes::of(self.seen.get()).place(),
+            place,
         })
     }
 }

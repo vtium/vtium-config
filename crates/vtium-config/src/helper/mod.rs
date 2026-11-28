@@ -161,6 +161,10 @@ impl Machine for Helper {
         self.tools.summary(font, height, self.display, back);
     }
 
+    fn pointers(&mut self, theme: PathBuf, size: u32, max: (u32, u32), back: &Back) {
+        self.tools.pointers(theme, size, max, back);
+    }
+
     fn sources(&mut self, fonts: Vec<String>, back: &Back) {
         self.tools.sources(fonts, back);
     }

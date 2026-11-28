@@ -383,7 +383,8 @@ impl Sim {
                 | Effect::ScreenPicture(_)
                 | Effect::Summary { .. }
                 | Effect::Sources(_)
-                | Effect::Describe(_) => continue,
+                | Effect::Describe(_)
+                | Effect::Pointers { .. } => continue,
             };
             queue.extend(self.app.event(event));
         }

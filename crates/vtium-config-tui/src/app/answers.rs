@@ -50,6 +50,13 @@ impl App {
             } => {
                 self.answered(|p, preview, place| p.detailed(preview, place, font, height, result))
             }
+            Helped::Pointers {
+                theme,
+                size,
+                result,
+            } => {
+                self.answered(|p, preview, place| p.pointered(preview, place, theme, size, result))
+            }
             Helped::Summarized {
                 font,
                 height,

@@ -17,8 +17,9 @@
 //!
 //! In a vtium console that vtium-config can switch, the Fonts and Looks
 //! tabs preview as the console's own text, so a font tried with `t` shows
-//! there; the Effects tab and a font file still preview as pictures, since
-//! the console's text can show neither. Where this terminal shows no
+//! there; the Effects tab, a font file and a pointer theme's card still
+//! preview as pictures, since the console's text can show none of them
+//! ([`pointers`] holds the card). Where this terminal shows no
 //! pictures, the preview is a line that describes the font at its size.
 //!
 //! References:
@@ -31,6 +32,7 @@ pub mod console;
 pub mod kitty;
 pub mod picture;
 pub mod place;
+pub mod pointers;
 pub mod words;
 
 use std::path::Path;
@@ -42,6 +44,7 @@ use crate::ui::{Console, Live, Message, Shared};
 
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
+pub use pointers::Pointers;
 /// The character cell a font helper's answer names, which the shell's
 /// events carry without a dependency on the font crate of their own.
 pub use vtium_font::Cell;
@@ -227,6 +230,9 @@ pub enum Shows<'a> {
     /// At the document's size on the sample screen, drawn through the
     /// effect.
     Effect(Applied<'a>),
+    /// The pointers of the pointer theme at `theme`, at the console's
+    /// pointer size.
+    Pointers { theme: &'a Path },
 }
 
 impl Previewed<'_> {
@@ -237,6 +243,7 @@ impl Previewed<'_> {
             Shows::Font { detail } => Source::Font { font, detail },
             Shows::Size { points } => Source::Size { font, points },
             Shows::Effect(effect) => Source::Effect { font, effect },
+            Shows::Pointers { theme } => Source::Pointers { theme },
         }
     }
 
@@ -266,6 +273,9 @@ pub enum Source<'a> {
         font: Option<&'a str>,
         effect: Applied<'a>,
     },
+    /// The pointers of the pointer theme at `theme`: an SVG pointer file,
+    /// or a cursor theme's folder.
+    Pointers { theme: &'a Path },
 }
 
 /// The item the Effects tab highlights, as its preview applies it.
@@ -522,22 +532,23 @@ impl<'a> Preview<'a> {
             Source::Font { font, .. } | Source::Size { font, .. } | Source::Effect { font, .. } => {
                 font
             }
-            Source::Nothing => None,
+            Source::Nothing | Source::Pointers { .. } => None,
         }
     }
 
     /// Whether the grid is below the smallest vtium-config runs in.
-    fn too_small(&self) -> bool {
+    pub(super) fn too_small(&self) -> bool {
         self.facts.grid.0 < MIN_GRID.0 || self.facts.grid.1 < MIN_GRID.1
     }
 
     /// Whether the tab previews as a picture in a vtium console as well,
     /// where the other tabs preview as the console's own text: the
     /// Effects tab does, since the console's text cannot show an effect,
-    /// and so does a font file, which the console cannot draw its own text
-    /// in.
+    /// and so do a font file, which the console cannot draw its own text
+    /// in, and a pointer theme's card.
     pub fn pictured_in_console(&self) -> bool {
-        matches!(self.source, Source::Effect { .. }) || self.font().is_some_and(is_file)
+        matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
+            || self.font().is_some_and(is_file)
     }
 
     /// Whether the preview is the console's own text: in a vtium console
@@ -584,7 +595,7 @@ impl<'a> Preview<'a> {
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),
             }),
-            Source::Nothing => None,
+            Source::Nothing | Source::Pointers { .. } => None,
         }
     }
 
@@ -594,8 +605,10 @@ impl<'a> Preview<'a> {
     /// pictures, the font helper's description of the font at its size.
     /// `pictures` holds what was asked and what came.
     pub fn line(&self, pictures: &Pictures) -> Option<Message> {
-        if let Source::Effect { effect, .. } = self.source {
-            return self.effect_line(effect, pictures);
+        match self.source {
+            Source::Effect { effect, .. } => return self.effect_line(effect, pictures),
+            Source::Pointers { .. } => return self.pointers_line(pictures),
+            Source::Nothing | Source::Font { .. } | Source::Size { .. } => {}
         }
         if self.in_console() && !self.too_small() {
             return match (self.source, self.in_document) {
@@ -612,7 +625,7 @@ impl<'a> Preview<'a> {
                     line: words::CONSOLE_SIZE_CAPTION.to_owned(),
                     more: None,
                 }),
-                (Source::Effect { .. } | Source::Nothing, _) => None,
+                (Source::Effect { .. } | Source::Pointers { .. } | Source::Nothing, _) => None,
             };
         }
         let wanted = self.wanted()?;
