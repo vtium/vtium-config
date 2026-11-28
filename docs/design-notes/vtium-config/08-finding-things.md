@@ -6,89 +6,91 @@ vtium-config has four ways to find something. `?` filters the list on screen, Ct
 
 ## `?` filters a list
 
-`?` opens one row stacked on the action bar, so the viewer gives up a single row and nothing covers the list. The entry sits at the left after the `?` prompt, and the syntax help sits at the right, with the fields this list matches. The patterns ignore case: `^mono` keeps what starts with "mono", `$vga` what ends with "vga", and `*nerd` or plain `nerd` what holds "nerd" anywhere. Enter keeps the filter and returns to the list, and Esc, or Backspace on an empty entry, closes the row and clears it.
+`?` opens one row stacked on the action bar, so the viewer gives up a single row and nothing covers the list. The entry sits at the left after the `?` prompt. The syntax help sits at the right, and ends with the fields this list matches. The patterns ignore case: `^mono` keeps what starts with "mono", `$vga` what ends with "vga", and `*mono` or plain `mono` what holds "mono" anywhere. Enter keeps the filter and returns to the list, and Esc, or Backspace on an empty entry, closes the row and clears it.
+
+On the Fonts tab the search matches a font's family and its file name. The tab lists the fonts as a tree, and while the search filters it, every branch over a match opens. Here the person types `*mono`, and the two monospaced outline fonts and the font that a font set names but no file provides stay.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching ^mono                  2 of 9 fonts │ Monoid Regular
-                                                                  │
- System fonts                                                     │ file    Monoid-Regular.ttf
-   Monoid-Regular.ttf        outline  ○ not active                │ folder  /usr/share/fonts/TTF
-   mononoki-Regular.ttf      outline  ○ not active                │ kind    outline, monospaced
- ┌ picture of the console ──────────────────────────────────────┐ │ covers  Latin, Greek, Cyrillic
- │ user@padnoir:~/notes$ ls -l                                  │ │ sizes   any
- │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                    │ │ state   ○ not active
- │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                  │ │         trusted
- │ user@padnoir:~/notes$ colors                                 │ │ used by no look
- │ red green yellow blue magenta cyan white                     │ │
- │ Bold text and italic text beside plain.                      │ │
- │ ┌──────────┬─────────┐                                       │ │
- │ │ plan.txt │ 1.8 KiB │                                       │ │
- │ └──────────┴─────────┘                                       │ │
- │ café naïve Ångström Straße žluťoučký                         │ │
- │ → ← ↑ ↓ ● ○ ✓ ✗ … ─│┌┐└┘ ▀▄█▌▐░▒▓                            │ │
- │                                                              │ │
- │                                                              │ │
- │                                                              │ │
- │                                                              │ │
- │                                                              │ │
- │                                                              │ │
- │                                                              │ │
- └──────────────────────────────────────────────────────────────┘ │
- ? ^mono▏                     matches family and file name · ^start  $end  *anywhere · case ignored
+ Show: All fonts ▾ · matching *mono              2 of 7 fonts │ Cullet Mono Regular
+ ○ not all active · Activate missing fonts (1)                │
+ ▾ Outline                        2 fonts · 2 active          │ file    cullet-mono.otf
+   ▾ Monospace                    2 fonts · 2 active          │ folder  /usr/share/vtium/fonts
+     ▾ Cullet Mono                ● active · My-Look · Regula…│ kind    outline, monospaced, box d…
+       Regular  cullet-mono.otf   ● active                    │ covers  Latin, Greek, Cyrillic
+     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ sizes   any
+       Regular  DejaVuSansMono.t… ● active                    │ state   ● active
+ ▾ Not installed                  a font set names it         │ trust   trusted
+   Symbols Nerd Font Mono         ✗ missing · My-Look         │ set by  the vtium-fonts package ac…
+                                                              │ used by My-Look, Evening
+                                                              │
+                                                              │ This terminal shows no pictures.
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+ ? *mono_                                     ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 6, `Monoid-Regular.ttf  outline  ○ not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular  cullet-mono.otf  ● active`, the first match, whose facts the right pane shows.*
 
 When nothing matches, the list says so in one line and says how to go on.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga                   0 of 9 fonts │
-                                                                  │
- No font's family or file name ends with “vga”.                   │
- [Backspace] edits the pattern; [Esc] clears it.                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
-                                                                  │
- ? $vga▏                      matches family and file name · ^start  $end  *anywhere · case ignored
+ Show: All fonts ▾ · matching $vga               0 of 7 fonts │ 5 fonts found
+ ○ not all active · Activate missing fonts (1)                │
+ No font's family or file name matches $vga.                  │ A filter other than All fonts
+ [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font
+                                                              │ helper has not described.
+                                                              │
+                                                              │ [Enter] lists the filters
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+ ? $vga_                                      ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-In Settings the search matches each key and its description, so a setting is found by what it does as well as by its name. `*bright` finds `display-depth`, whose description says that displays are told apart "never by their brightness". The sections without a match leave the left pane while the search is open.
+In Settings the search matches each key and its description, so a setting is found by what it does as well as by its name. `*bright` finds `display-depth`, whose description tells displays apart "by their brightness". The foot shows the key's help and the words that matched. The sections without a match leave the left pane while the search is open, and the Changed settings section below its divider goes with them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright       │ Displays                                       1 of 12 settings
+ Settings matching *bright       │ Displays                                        1 of 12 settings
                                  │
    Displays                   1  │ Display colors and density
-                                 │   display-depth        unset              default
+                                 │   display-depth      auto                    default
                                  │
                                  │
                                  │
@@ -109,73 +111,77 @@ In Settings the search matches each key and its description, so a setting is fou
                                  │
                                  │
                                  │
-  display-depth: how many colors or shades each display can show · “…never by their brightness”
- ? *bright▏                    matches key and description · ^start  $end  *anywhere · case ignored
+  display-depth: how many colors or shades each display can show. · “…by their brightness…”
+ ? *bright_                               ^start  $end  *anywhere · case ignored · key, description
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 6, `display-depth  unset  default`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, and row 6, `display-depth  auto  default`.*
 
-Only the screens that declare the search answer `?`. They are the Fonts list, the Effects list, the Looks tab's lists, Settings, Help, and a list box with more choices than it shows. Elsewhere `?` does nothing, so the Flow page stays uncluttered.
+The Fonts, Effects, Looks, Settings and Help tabs answer `?`, and so does a list box with more choices than it shows. On the Flow page `?` does nothing, so the page stays uncluttered.
 
 ## Ctrl+F finds anything
 
-Ctrl+F opens Find, the same row with the prompt `Find` and the same patterns. Find searches every tab: the settings by key and description, the fonts, font sets, looks, color schemes and effects by name, and the Flow page's parts by name and label. Its matches take the rows above the search row, in the tabs' order, each with where it lives. The person types `*term`.
+Ctrl+F opens Find, the same row with the prompt `Find` and the same patterns. Find searches every tab. It matches the settings by key and description, the fonts, font sets, looks, color schemes and effects by name, and the Flow page's parts by name and label. Its matches take the rows above the search row, each with where it lives, and the line above the prompt counts them. The person types `^term`, and Down moves the highlight from the Terminus font to the setting `term`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by its connector ┃         │ look My-Look · VT 1          │            │ keyboard · by name     │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- ┌──────────────────┐         ┌──────────────────────────────┐            ┌────────────────────────┐
- │ eDP-1            │────────►│ work                         │◄───────────│ AT Translated Set 2 k… │
- │ by its connector │         │ look Evening · VT 2          │            │ keyboard · by name     │
- └──────────────────┘         └──────────────────────────────┘            └────────────────────────┘
- 1 keyboard and 2 pointers are in no path yet.
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
-────────────────────────────────────────────────────────────────────────────────────────────────────
-  ter-u16n.otb    Fonts                            Terminus Regular · bitmap · ○ not active
-  term            Settings › Session and terminal  The value of TERM that programs see.
-  font-name       Settings › Fonts and text        … or else the font set terminus …
-  program-blank   Settings › Power and blanking    … as setterm --blank does …
+ ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
+ ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
+ ┃ by its connector ┃         │ look My-Look · VT 1          │  ┆        │ id 0001:0001           │
+ ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
 
- 4 found among the settings, fonts, font sets, looks, color schemes, effects and parts
- Find *term▏                                                 ^start  $end  *anywhere · case ignored
+ ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
+ │ eDP-1            │────────►│ work                         │◄─┬────────│ AT Translated Set 2 k… │
+ │ by its connector │         │ look Evening · VT 2          │  ┆        │ id 0001:0001           │
+ └──────────────────┘         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
+
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go  [↑↓] Match  [Esc] Close                                           [F10] Menu  [q] Quit
+ ter-u16n.otb           Fonts › Bitmap › OpenType bitma… ○ not active
+ term                   Settings › Session and terminal  xterm-vtium, default
+
+
+
+
+ 2 found in Fonts, Effects, Looks, Flow, Settings and Help
+ Find ^term_                                                 ^start  $end  *anywhere · case ignored
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Go  [Esc] Close                                                              [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 23, `term  Settings › Session and terminal  The value of TERM that programs see.`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and row 22, `term  Settings › Session and terminal  xterm-vtium, default`.*
 
 Enter goes to the highlighted item, here the key `term` in Settings, as if the person had moved there. Esc closes Find and leaves the screen as it was.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Session and terminal                                10 settings
+ Settings                        │ Session and terminal                                 10 settings
                                  │
    Fonts and text            24  │ The console's command
-   Colors                    22  │   login                unset              default
-   Keyboard and mouse        18  │   oneshot              unset              default
+   Colors                    22  │   login             unset                   default
+   Keyboard and mouse        18  │   oneshot           off                     default
    Key bindings              18  │ The console's terminal type
-   Session and terminal      10  │   term                 unset              default
-   Consoles and the VT        4  │   reset-env            unset              default
-   On-screen display and no… 10  │   backspace-delete     unset              default
+   Session and terminal      10  │   term              xterm-vtium             default
+   Consoles and the VT        4  │   reset-env         on                      default
+   On-screen display and no… 10  │   backspace-delete  on                      default
    Displays                  12  │ Scrollback
-   Power and blanking         5  │   sb-size              unset              default
-   Images                    12  │   sb-size-cap          unset              default
-   Running vtium              4  │   sb-memory            unset              default
+   Power and blanking         5  │   sb-size           1000                    default
+   Images                    12  │   sb-size-cap       unset                   default
+   Running vtium              5  │   sb-memory         5373952                 default
+   ───────────────────────────── │ Bell
+   Changed settings           0  │   bell              off                     default
+                                 │ Synchronized updates
+                                 │   sync-timeout      200                     default
                                  │
                                  │
                                  │
@@ -184,131 +190,127 @@ Enter goes to the highlighted item, here the key `term` in Settings, as if the p
                                  │
                                  │
                                  │
-                                 │
-                                 │
-                                 │
-                                 │
-  term: the value of TERM that programs on the console see.
+  term: the value of `TERM` that programs on the console see.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit
+ [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [Ctrl+F] Find  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 9, `term  unset  default`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, and row 9, `term  xterm-vtium  default`.*
 
 ## F1 explains what is highlighted
 
-A line that the screen cuts to fit opens in full on F1, as a setting's help does in [chapter 7](07-settings.md), and so does a message that ends with `[F1]`. Where nothing more specific is highlighted, F1 opens the Help tab on the topic of the screen the person is on. The topic lists every key of that screen, then the keys that work everywhere. Here F1 was pressed on the Looks tab.
+F1 opens help for the highlighted line in a sheet over the screen. A line that the screen cuts to fit opens in full, and so does a message that ends with `[F1]`. On a setting, F1 opens the key's whole help, as [chapter 7](07-settings.md) shows, and on a box of the Flow page it says what the box is. Where nothing more specific is highlighted, F1 lists every key of the screen. Here the person presses F1 on the Fonts tab's filter line, and the sheet lists the Fonts tab's keys. Esc closes it.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  Each look, font set, color scheme and pointer theme, with a preview.
-                     │
-  Fonts              │   [↑] [↓] [PgUp] [PgDn] [Home] [End]  move
-  Effects            │   [Enter]  edit a look, open a detail    [n]      new look or font set
-  Looks              │   [r]      remove a look, mark a set     [t]      try live for 10 s
-  Flow               │   [w]      let programs resize the grid  [p]      picture or sample
-  Settings           │   [Space]  activate a scheme or theme    [A]      activate missing fonts
-  Menus and Save     │   [?]      search the list
-  Mouse              │
-  Commands           │ Everywhere
-  About              │   [F10]     menu bar          [Alt+F]   File       [Alt+A]   Actions
-                     │   [Ctrl+S]  Save…             [Ctrl+Z]  Undo       [Ctrl+Y]  Redo
-                     │   [Ctrl+F]  find anything     [F1]      help       [Alt+P]   Problems
-                     │   [Esc]     back, close       [q]       quit
-                     │   [Alt+N] Fonts  [Alt+E] Effects  [Alt+L] Looks  [Alt+O] Flow
-                     │   [Alt+S] Settings  [Alt+H] Help  [1] to [6] a tab
-                     │   [Tab] [Shift+Tab]  the next tab, the one before
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+ ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐
+ │ The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or   │
+ │ outline, the class, the family and its styles, each font with its active mark and trust mark,  │
+ │ with a preview of the highlighted font                                                         │
+ │                                                                                                │
+ │   [Space]  On a family, activates every file of it that passes the trust rule, or deactivates  │
+ │            them where they are all active, as one change. On a style, activates its file, or   │
+ │            deactivates it where it is active. Deactivating asks first when a look uses it. On  │
+ │            bitmap or outline and on a class, does nothing, since a whole group is too wide to  │
+ │            activate, and the action bar does not offer it there.                               │
+ │   [A]      Activates the fonts the configuration uses that are installed and trusted but not   │
+ │            active, as one change, which Undo takes back and Save makes real. Says what it      │
+ │            activated.                                                                          │
+ │   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class or a │
+ │            family, opens it to show what is in it, or closes it where it is open. On a style   │
+ │            or another font, opens its detail: its files, what it covers, its sizes, its trust  │
+┌│            mark and the looks that use it. On Activate missing fonts, activates them as [A]    │
+││            does.                                                                               │
+││   [Right]  Opens the highlighted bitmap or outline, class or family, and on an open one moves  │
+││            to its first row.                                                                   │
+││   [Left]   Closes the highlighted bitmap or outline, class or family where it is open, else    │
+││            the one the highlighted row is in, and moves to it.                                 │
+││   [t]      Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font │
+││            that root has not installed, activated and trusted cannot be tried, and [t] says    │
+││            why.                                                                                │
+└└────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 7, `Looks`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
 ## The Help tab
 
-Alt+H opens Help. The topics sit at the left, the six tabs first, and the right shows the highlighted topic, so the page needs no long scroll. Each tab's topic says what the tab does and lists its keys. The Fonts topic also lists the marks a font carries everywhere.
+Alt+H opens Help. The topics sit at the left, the six tabs first, and the right shows the highlighted topic. A tab's topic says what the tab shows, then lists each of its keys with what the key does, then the keys that work everywhere. A topic longer than the pane shows which of its lines are in view, and PgUp and PgDn scroll it.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  The fonts on this system, each with its mark, and a picture.
+ Help                │ Fonts  lines 1 to 24 of 44  [PgUp] [PgDn]
                      │
-  Fonts              │   [Space]   activates the highlighted font, or deactivates it; asks first
-  Effects            │             when a look uses it
-  Looks              │   [A]       activates every font the configuration uses that is not active
-  Flow               │   [Enter]   opens a font's full detail, or the filters on the filter line
-  Settings           │   [t]       tries the highlighted font on this console for 10 seconds
-  Menus and Save     │   [?]       searches the list by family and file name
-  Mouse              │
-  Commands           │ Marks, the same wherever a font appears
-  About              │   ● active           vtium draws with it
-                     │   ○ not active       installed and trusted, waiting for [Space] or [A]
-                     │   ✗ missing          no file of it is installed and passes the trust rule
-                     │   N fonts not active in a look's or the configuration's own row
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+  Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
+  Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
+  Looks              │ with its active mark and trust mark, with a preview of the highlighted font
+  Flow               │
+  Settings           │   [Space]  On a family, activates every file of it that passes the trust
+  Help               │            rule, or deactivates them where they are all active, as one
+  Menus and Save     │            change. On a style, activates its file, or deactivates it where
+  Mouse              │            it is active. Deactivating asks first when a look uses it. On
+  Commands           │            bitmap or outline and on a class, does nothing, since a whole
+  About              │            group is too wide to activate, and the action bar does not offer
+                     │            it there.
+                     │   [A]      Activates the fonts the configuration uses that are installed and
+                     │            trusted but not active, as one change, which Undo takes back and
+                     │            Save makes real. Says what it activated.
+                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
+                     │            outline, a class or a family, opens it to show what is in it, or
+                     │            closes it where it is open. On a style or another font, opens its
+                     │            detail: its files, what it covers, its sizes, its trust mark and
+                     │            the looks that use it. On Activate missing fonts, activates them
+                     │            as [A] does.
+                     │   [Right]  Opens the highlighted bitmap or outline, class or family, and on
+                     │            an open one moves to its first row.
+                     │   [Left]   Closes the highlighted bitmap or outline, class or family where
+                     │            it is open, else the one the highlighted row is in, and moves to
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 5, `Fonts`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts`.*
 
-Menus and Save lists the menus, Save, Undo and Redo, F1, Find, the search and the tabs' keys.
+Menus and Save lists what the File and Actions menus hold. Then come the keys that work on every tab: Save, Undo and Redo, quitting, the tabs' keys, the menus, Problems, F1 and Find.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save
+ Help                │ Menus and Save  lines 1 to 24 of 42  [PgUp] [PgDn]
                      │
-  Fonts              │   [F10]      opens the menu bar; [Alt+F] opens File and [Alt+A] Actions
-  Effects            │   [Ctrl+S]   Save: shows the review of the changes, then writes /etc
-  Looks              │              through sudo once
-  Flow               │   [Ctrl+Z]   Undo takes back the last change; [Ctrl+Y] Redo puts it back
-  Settings           │   [Alt+P]    opens the Problems list, as a click on the count at the top
-  Menus and Save     │   [F1]       help on the highlighted line, or this screen's topic here
-  Mouse              │   [Ctrl+F]   finds a setting, font, look, color scheme, effect or part
-  Commands           │   [?]        searches the list, on the screens that offer it
-  About              │
-                     │ Tabs
-                     │   [Alt+N] Fonts  [Alt+E] Effects  [Alt+L] Looks  [Alt+O] Flow
-                     │   [Alt+S] Settings  [Alt+H] Help
-                     │   [1] to [6] go straight to a tab; [Tab] and [Shift+Tab] go to the next
-                     │   and the one before
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+  Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Edit as text,
+  Effects            │ Revert to saved, History and Quit, with each item's letter and shortcut
+  Looks              │ The Actions menu: Try live, Read devices again, and Install as a system
+  Flow               │ font, each greyed out with its reason where it cannot run
+  Settings           │
+  Help               │   [?]          Opens the search row, which filters the list on this screen
+  Menus and Save     │                as you type.
+  Mouse              │   [Ctrl+S]     Opens Save's review of what saving changes in
+  Commands           │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.
+  About              │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing
+                     │                to undo, says so.
+                     │   [q]          Quits vtium-config at once. The draft keeps every change, and
+                     │                vtium-config opens them again next time.
+                     │   [Tab]        Moves to the next view.
+                     │   [Shift+Tab]  Moves to the view before.
+                     │   [2]          Goes straight to the Effects tab.
+                     │   [3]          Goes straight to the Looks tab.
+                     │   [4]          Goes straight to the Flow tab.
+                     │   [5]          Goes straight to the Settings tab.
+                     │   [6]          Goes straight to the Help tab.
+                     │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the
+                     │                console's font. The draft keeps every change.
+                     │   [.]          Opens the buttons the action bar has no room for as a small
+                     │                menu. Does nothing where every button fits.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 10, `Menus and Save`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 11, `Menus and Save`.*
 
 Mouse says what a click does, and how to select text to copy while vtium-config has the mouse.
 
@@ -316,123 +318,87 @@ Mouse says what a click does, and how to select text to copy while vtium-config 
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ Mouse
-                     │   A click picks a menu, a tab, an item or a row, presses a button, and
-  Fonts              │   closes a menu or a sheet. A click on a count at the top right opens
-  Effects            │   Show changes or the Problems list.
-  Looks              │   To select text to copy while vtium-config has the mouse, hold Shift
-  Flow               │   and drag.
-  Settings           │
-  Menus and Save     │
-  Mouse              │
-  Commands           │
-  About              │
                      │
+  Fonts              │   Click on a menu's name
+  Effects            │     Opens that menu.
+  Looks              │   Click on a tab's name
+  Flow               │     Goes to that tab.
+  Settings           │   Click on a row of a list
+  Help               │     Highlights the row. A click on the highlighted row opens it, as [Enter]
+  Menus and Save     │     does.
+  Mouse              │   Click on a button of the action bar
+  Commands           │     Does what the button's key does.
+  About              │   Click on the top row's counts
+                     │     A click on the problems count opens the Problems list, and a click on
+                     │     the count not saved opens Show changes.
+                     │   Click on a menu item
+                     │     Chooses the item.
+                     │   Click outside the menu
+                     │     Closes the menu.
+                     │   Click on a choice
+                     │     Picks the choice. A click on the choice already picked keeps it, as
+                     │     [Enter] does.
                      │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+                     │ To select text to copy while vtium-config has the mouse, hold [Shift] and
+                     │ drag.
                      │
                      │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 12, `Commands`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 12, `Mouse`.*
 
-Commands lists the commands, which work from a shell in a terminal of any size.
+Commands lists the commands, which work from a shell in a terminal of any size, each with its options and one line on what it does. Among them are the options that play a macro, which [chapter 11](11-macros.md) uses.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  Each works from a shell, in a terminal of any size:
+ Help                │ Commands  lines 1 to 24 of 102  [PgUp] [PgDn]
                      │
-  Fonts              │   vtium-config flow      diff       install    get        set
-  Effects            │   vtium-config revert    new        rule       head       look
-  Looks              │   vtium-config draft     history    restore    library    edit
-  Flow               │   vtium-config fonts     check      new-frit   remove-frit
-  Settings           │
-  Menus and Save     │
-  Mouse              │
-  Commands           │
-  About              │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 12, `Commands`.*
-
-About shows vtium-config's name, version and logo, as `vtium-config --help about` prints them.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │
-                     │     ▄▀▀▄ ▀█▀ ▀█▀ █  █ █▄ ▄█
-  Fonts              │     █  █  █   █  █  █ █ ▀ █
-  Effects            │      ▀▀   ▀  ▀▀▀  ▀▀  ▀   ▀
+  Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config
+  Effects            │ COMMAND.
   Looks              │
-  Flow               │ vtium-config 0.1.0-alpha.13
-  Settings           │ vtium-config sets up the vtium console: its fonts and frits, its
-  Menus and Save     │ settings and heads, checked before they are saved.
-  Mouse              │
-  Commands           │
-  About              │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
-                     │
+  Flow               │   flow [--json]             show how the draft connects displays and input
+  Settings           │                             devices
+  Help               │   diff                      show how the draft differs from the installed
+  Menus and Save     │                             vtium.conf
+  Mouse              │   install [--force] [--overwrite]
+  Commands           │                             check the draft and install it as
+  About              │                             /etc/vtium/vtium.conf
+                     │   get KEY                   show a setting's value in the draft
+                     │   set KEY VALUE             change a setting in the draft
+                     │   set --unset KEY           put a setting back to its default
+                     │   revert [--dry-run]        throw away the draft's changes
+                     │   new [--dry-run]           start the draft over from the defaults
+                     │   rule add [--before N] 'KIND MATCH -> TARGET'
+                     │                             add a rule
+                     │   rule set N 'KIND MATCH -> TARGET'
+                     │                             replace rule N
+                     │   rule set N [--selector S] [--target T]
+                     │                             change what rule N matches or where it sends
+                     │   rule move N --before M | --last
+                     │                             move rule N
+                     │   rule rm N                 remove rule N
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Topic  [?] Search                                                        [F10] Menu  [q] Quit
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 13, `About`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 13, `Commands`.*
 
-Help declares the search too. It matches each topic's name and lines, and keeps the lines that match under their topic.
+About shows vtium-config's name and version, and what it sets up.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  2 lines match
+ Help                │ About
                      │
-  Fonts              │   [Space]   activates the highlighted font, or deactivates it; asks first
-  Effects            │   [A]       activates every font the configuration uses that is not active
-  Looks              │
+  Fonts              │ vtium-config 0.1.0-alpha.12
+  Effects            │ vtium-config sets up the vtium console: its fonts and frits, its settings
+  Looks              │ and heads, checked before they are saved.
   Flow               │
   Settings           │
+  Help               │
   Menus and Save     │
   Mouse              │
   Commands           │
@@ -451,11 +417,47 @@ Help declares the search too. It matches each topic's name and lines, and keeps 
                      │
                      │
                      │
- ? *activ▏                          matches topic and line · ^start  $end  *anywhere · case ignored
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
+```
+
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 14, `About`.*
+
+Help answers `?` too. The search matches each topic's lines, and the left pane keeps the topics that match, each with how many of its lines match. The right pane shows the matching lines of the highlighted topic.
+
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Help                │ Fonts  5 lines match
+                     │
+  Fonts            5 │ The Fonts tab: a line of filters, then the fonts found on this system as a
+  Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font
+  Looks            4 │ with its active mark and trust mark, with a preview of the highlighted font
+  Commands         4 │   [Space]  On a family, activates every file of it that passes the trust
+                     │            rule, or deactivates them where they are all active, as one
+                     │            change. On a style, activates its file, or deactivates it where
+                     │            it is active. Deactivating asks first when a look uses it. On
+                     │            bitmap or outline and on a class, does nothing, since a whole
+                     │            group is too wide to activate, and the action bar does not offer
+                     │            it there.
+                     │   [A]      Activates the fonts the configuration uses that are installed and
+                     │            trusted but not active, as one change, which Undo takes back and
+                     │            Save makes real. Says what it activated.
+                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
+                     │            outline, a class or a family, opens it to show what is in it, or
+                     │            closes it where it is open. On a style or another font, opens its
+                     │            detail: its files, what it covers, its sizes, its trust mark and
+                     │            the looks that use it. On Activate missing fonts, activates them
+                     │            as [A] does.
+                     │   [t]      Tries the highlighted font on this console for 10 seconds, and
+                     │            [k] keeps it. A font that root has not installed, activated and
+                     │            trusted cannot be tried, and [t] says why.
+                     │
+ ? *activ_                                           ^start  $end  *anywhere · case ignored · topic
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, row 5, `Fonts`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 5, `Fonts  5`.*
 
 Where it leaves you: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions.
