@@ -77,6 +77,8 @@ history-changes-100x30	a version installed before, against the open configuratio
 history-changes-80x25	a version installed before, against the open configuration, at 80×25; provisional until the maintainer accepts the new TUI's layout
 save-100x30	Save's review of the one change not saved, at 100×30; provisional until the maintainer accepts the new TUI's layout
 save-80x25	Save's review of the one change not saved, at 80×25; provisional until the maintainer accepts the new TUI's layout
+save-changed-100x30	Save's screen when the installed vtium.conf changed on disk: someone added dpms-timeout=300 by hand while the document held its change, with Update, Overwrite and Revert, at 100×30; provisional until the maintainer accepts the new TUI's layout
+save-changed-80x25	Save's screen when the installed vtium.conf changed on disk: someone added dpms-timeout=300 by hand while the document held its change, with Update, Overwrite and Revert, at 80×25; provisional until the maintainer accepts the new TUI's layout
 problems-100x30	the Problems list, with the one problem that vtium check-config finds, at 100×30; provisional until the maintainer accepts the new TUI's layout
 problems-80x25	the Problems list, with the one problem that vtium check-config finds, at 80×25; provisional until the maintainer accepts the new TUI's layout
 changes-100x30	the changes not saved, against the installed vtium.conf, at 100×30; provisional until the maintainer accepts the new TUI's layout
@@ -91,6 +93,8 @@ about-100x30	the sheet [F1] opens over the Fonts tab, about the highlighted filt
 about-80x25	the sheet [F1] opens over the Fonts tab, about the highlighted filter line, at 80×25; provisional until the maintainer accepts the new TUI's layout
 new-configuration-100x30	the form for a new configuration, at 100×30; provisional until the maintainer accepts the new TUI's layout
 new-configuration-80x25	the form for a new configuration, at 80×25; provisional until the maintainer accepts the new TUI's layout
+fresh-look-fix-100x30	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 100×30; provisional until the maintainer accepts the new TUI's layout
+fresh-look-fix-80x25	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 80×25; provisional until the maintainer accepts the new TUI's layout
 large-fonts-100x30	the Fonts tab on the large machine, with 3,000 fonts, at 100×30; provisional until the maintainer accepts the new TUI's layout
 large-fonts-80x25	the Fonts tab on the large machine, with 3,000 fonts, at 80×25; provisional until the maintainer accepts the new TUI's layout
 large-flow-100x30	the Flow tab on the large machine, with forty displays and sixty inputs, at 100×30; provisional until the maintainer accepts the new TUI's layout
