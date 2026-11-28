@@ -413,6 +413,15 @@ impl App {
                     return Vec::new();
                 };
                 let commands = tab.update(&self.shared, action);
+                // a pick that shows another list, as another group in the
+                // Effects tab, leaves the search nothing to filter, so it
+                // closes, and the tab lists every item of the new list
+                let list = tab.searchable().map(|l| l.count());
+                if let (Some(search), Some(count)) = (self.nav.search(), list)
+                    && search.count() != count
+                {
+                    self.nav.close_search();
+                }
                 self.apply(commands)
             }
             Step::Shell(action) => self.shell(action),

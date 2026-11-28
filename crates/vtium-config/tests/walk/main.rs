@@ -460,6 +460,48 @@ fn a_click_in_the_viewer_lands_on_what_it_hits() {
     }
 }
 
+/// A pick in the Effects tab's list of groups, made while the `?` search
+/// keeps a filter, shows another list: the shell closes its search row
+/// then, so the row and the tab's list agree. A click reaches the list
+/// under a kept filter as a key does.
+///
+/// References:
+/// - ADR-1206 D3, "One search component": the navigation state holds the
+///   search, and each tab keeps the indexes that match.
+#[test]
+fn a_pick_that_changes_the_list_closes_the_search_over_it() {
+    use vtium_config_tui::app::Event;
+    use vtium_config_widgets::keys::{Button, Mouse};
+    let mut sim = Sim::reach((Term::Vtium, sim::Machine::Map, 100, 30), &[]);
+    let mut press = |sim: &mut Sim, keys: &[&str]| {
+        for k in keys {
+            sim.press(explore::press_of(k));
+            let _ = sim.draw();
+        }
+    };
+    press(&mut sim, &["Alt-E", "?", "a", "Enter"]);
+    assert_eq!(sim.app.node(), "any.filter");
+    // a click on the filter line, Show:, highlights it
+    let click = Mouse {
+        button: Button::Press(0),
+        col: 3,
+        row: 2,
+    };
+    let _ = sim.app.event(Event::Mouse(click));
+    let _ = sim.draw();
+    press(&mut sim, &["Enter"]);
+    let tab = |sim: &Sim| sim.app.tabs().get(sim.app.nav().tab()).map(|t| t.node());
+    assert_eq!(tab(&sim), Some("effects.filter"), "{:#?}", sim.screen());
+    press(&mut sim, &["Down", "Down", "Enter"]);
+    let screen = sim.screen();
+    assert!(sim.app.nav().search().is_none(), "{screen:#?}");
+    assert_eq!(sim.app.node(), "effects");
+    assert!(
+        !screen.iter().any(|r| r.contains("^start")),
+        "the search row closed: {screen:#?}"
+    );
+}
+
 /// The first word of the first row of the viewer that holds a letter in
 /// reverse video, which is how a list highlights its item. The word names
 /// the item, and leaves out a count of matches the search adds beside a
