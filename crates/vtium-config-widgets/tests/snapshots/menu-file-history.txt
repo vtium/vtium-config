@@ -1,18 +1,18 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 35 not saved · 3 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                 n   │                                                        
+│ New…                                     │                                                        
 │ Open                                   › │                                                        
 ├──────────────────────────────────────────┤                                                        
 │ Undo font-size = 11 in My-Look  Ctrl+Z   │                                                        
 │ Redo · nothing to redo          Ctrl+Y   │                                                        
 ├──────────────────────────────────────────┤                                                        
 │ Save…                           Ctrl+S   │                                                        
-│ Show changes                         v   │                                                        
+│ Show changes                             │                                                        
 │ Edit as text…                            │                                                        
 ├──────────────────────────────────────────┤                                                        
-│ Revert to saved…                     r   │┌───────────────────────────────────────┐               
-│ History                              o › ││ 2026-11-12 08:53   saved by aaron     │               
+│ Revert to saved…                         │┌───────────────────────────────────────┐               
+│ History                                › ││ 2026-11-12 08:53   saved by aaron     │               
 ├──────────────────────────────────────────┤│ 2026-11-04 17:10   saved by aaron     │               
 │ Quit                                 q   ││ 2026-10-30 21:42   saved by aaron     │               
 └──────────────────────────────────────────┘└───────────────────────────────────────┘               
@@ -63,14 +63,14 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 35 · 3 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────
-│ New…                                 n   │                                    
+│ New…                                     │                                    
 │ Open                                   › │                                    
 ├──────────────────────────────────────────┤                                    
 │ Undo font-size = 11 in My-Look  Ctrl+Z   │                                    
 │ Redo · nothing to redo          Ctrl+Y   │                                    
 ├──────────────────────────────────────────┤                                    
 │ Save…                           Ctrl+S   │                                    
-│ Show changes                         v   │                                    
+│ Show changes                             │                                    
 │ Edit as text…                            │                                    
 ├──────────────────────────────────────────┤                                    
 │ Revert to saved…                     ┌───────────────────────────────────────┐

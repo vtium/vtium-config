@@ -31,7 +31,8 @@ use vtium_config_core::vts;
 
 use super::Saved;
 
-/// Where Save writes, as the TUI names it.
+/// The system's vtium.conf, where Save writes unless `--configdir` names
+/// another directory; `Shared::installs` holds the file of the session.
 pub const TARGET: &str = "/etc/vtium/vtium.conf";
 
 /// What is installed now on this machine: vtium.conf and the font sets.

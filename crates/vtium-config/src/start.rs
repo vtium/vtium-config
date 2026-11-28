@@ -59,8 +59,8 @@ pub fn first_tab(start: Start) -> usize {
 }
 
 /// The shared state at start: the current draft opened as the document,
-/// the devices present, the resources found on this machine, and the
-/// previews' facts that `helper` reads.
+/// the vtium.conf a save writes, the devices present, the resources found
+/// on this machine, and the previews' facts that `helper` reads.
 fn shared(
     paths: &Paths,
     devices: &crate::flowcli::Devices,
@@ -79,6 +79,8 @@ fn shared(
         Documents::new(document, Box::new(OnDisk::new(store))),
         present,
     );
+    // under --configdir, Save writes that directory's vtium.conf and says so
+    shared.installs.target = session.installed_path();
     let euid = crate::batch::rule_user(&paths.targets(), &paths.sudo);
     shared.found = Found::find(Places::system(Some(&conf), euid));
     shared.machine = helper.machine_facts(&conf);

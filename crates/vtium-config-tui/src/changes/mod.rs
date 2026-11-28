@@ -50,10 +50,10 @@ use draw::Shown;
 /// The installed file Show changes compares the document against.
 pub const INSTALLED: &str = "/etc/vtium/vtium.conf";
 
-/// The row that opens Show changes: `v` in the Flow tab, which File ›
-/// Show changes and a click on the count not saved also take. Carrying a
-/// line of vtium.conf, it opens the whole file at that line.
-pub const OPEN: &str = "v.view.flow";
+/// The action of File › Show changes, which the Problems list also hands
+/// over for a line of vtium.conf. Carrying a line, it opens the whole file
+/// at that line.
+pub const OPEN: &str = "file.changes";
 
 /// What the screen compares.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -1,17 +1,17 @@
 == history-none at 100×30
  File ▾  Actions ▾ │ Flow  Looks                                           workstation ● 1 not saved
 ┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
-│ New…                         n   │                                                                
+│ New…                             │                                                                
 │ Open                           › │                                                                
 ├──────────────────────────────────┤                                                                
 │ Undo · nothing to undo  Ctrl+Z   │                                                                
 │ Redo · nothing to redo  Ctrl+Y   │                                                                
 ├──────────────────────────────────┤                                                                
 │ Save…                   Ctrl+S   │                                                                
-│ Show changes                 v   │                                                                
+│ Show changes                     │                                                                
 │ Edit as text…                    │                                                                
 ├──────────────────────────────────┤                                                                
-│ Revert to saved…             r   │┌───────────────────────────────────────────────────┐           
+│ Revert to saved…                 │┌───────────────────────────────────────────────────┐           
 │ History                        › ││ No earlier version · no save replaced one yet     │           
 ├──────────────────────────────────┤└───────────────────────────────────────────────────┘           
 │ Quit                         q   │                                                                
@@ -63,14 +63,14 @@ rXrrrrrr.B..........rrrXrr.B....................................................
 == history-none at 80×25
  File ▾  Actions ▾ │ Flow  Looks                       workstation ● 1 not saved
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                         n   │                                            
+│ New…                             │                                            
 │ Open                           › │                                            
 ├──────────────────────────────────┤                                            
 │ Undo · nothing to undo  Ctrl+Z   │                                            
 │ Redo · nothing to redo  Ctrl+Y   │                                            
 ├──────────────────────────────────┤                                            
 │ Save…                   Ctrl+S   │                                            
-│ Show changes                 v   │                                            
+│ Show changes                     │                                            
 │ Edit as text…                    │                                            
 ├──────────────────────────────────┤                                            
 │ Revert to saved…         ┌───────────────────────────────────────────────────┐

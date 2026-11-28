@@ -564,29 +564,34 @@ const SCREENS: [Script; 51] = [
         "Alt-F o Up Enter r",
         "any.menu.file.manage.typing",
     ),
-    ("menu-history", Start::Map, "4 o", "any.menu.file.history"),
+    (
+        "menu-history",
+        Start::Map,
+        "4 Alt-F h",
+        "any.menu.file.history",
+    ),
     ("menu-actions", Start::Map, ".", "any.menu.actions"),
     // the sheets over every tab
     (
         "history-version",
         Start::Map,
-        "4 o Enter",
+        "4 Alt-F h Enter",
         "any.history.version",
     ),
     (
         "history-changes",
         Start::Map,
-        "4 o Enter v",
+        "4 Alt-F h Enter v",
         "any.history.view",
     ),
     ("save", Start::Map, "Ctrl-S", "any.save"),
     ("problems", Start::Map, "Alt-P", "any.problems"),
-    ("changes", Start::Map, "4 v", "any.changes"),
+    ("changes", Start::Map, "4 Alt-F c", "any.changes"),
     ("find", Start::Map, "Ctrl-F", "any.find"),
     ("search", Start::Map, "?", "any.search"),
     ("search-filter", Start::Map, "? Enter", "any.filter"),
     ("about", Start::Map, "F1", "any.about"),
-    ("new-configuration", Start::Map, "4 n", "any.new"),
+    ("new-configuration", Start::Map, "4 Alt-F n", "any.new"),
     // the large machine
     ("large-fonts", Start::Large, "", "fonts"),
     ("large-flow", Start::Large, "4", "flow"),
@@ -595,7 +600,7 @@ const SCREENS: [Script; 51] = [
     (
         "large-history",
         Start::Large,
-        "4 o",
+        "4 Alt-F h",
         "any.menu.file.history",
     ),
 ];
