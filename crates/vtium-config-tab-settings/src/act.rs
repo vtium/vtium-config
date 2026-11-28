@@ -32,6 +32,7 @@ const FAR: isize = isize::MAX / 2;
 
 /// Acts on `action` and returns the commands it makes.
 pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Vec<Command> {
+    mend(tab);
     if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
         go_to(tab, *at);
         return Vec::new();
@@ -43,6 +44,20 @@ pub fn update(tab: &mut Settings, shared: &Shared, action: Action) -> Vec<Comman
     };
     tab.settle();
     out
+}
+
+/// On Changed settings, puts the highlight on the key the view shows lit
+/// after a change set the highlighted key back to its loaded value, so it
+/// left the list; and goes back to the list of sections once no key is
+/// left to highlight.
+fn mend(tab: &mut Settings) {
+    if !tab.on_changed() || tab.focus != Focus::Keys || tab.open != Open::Nothing {
+        return;
+    }
+    match tab.lit_key() {
+        Some(at) => tab.key = at,
+        None => tab.focus = Focus::Sections,
+    }
 }
 
 /// The verb of a row's id, its first part, as `up` in `up.view`.
@@ -147,8 +162,8 @@ fn browse(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> 
 fn enter(tab: &mut Settings, shared: &Shared) -> Vec<Command> {
     match tab.focus {
         Focus::Sections => {
-            if let Some(s) = tab.table.section(tab.section) {
-                tab.key = s.keys.start;
+            if let Some(&first) = tab.kept_keys().first() {
+                tab.key = first;
                 tab.focus = Focus::Keys;
             }
         }
@@ -178,15 +193,30 @@ fn back(tab: &mut Settings) {
 
 /// Moves the highlight `by` rows in the pane that has the focus, among
 /// the keys the filter keeps where it is kept, and stops at the ends.
+///
+/// Changed settings follows the last section, and its keys are the
+/// changed ones the filter, where there is one, keeps.
 fn step(tab: &mut Settings, by: isize) {
+    if tab.on_changed() && tab.focus == Focus::Keys {
+        let kept = tab.changed_matches();
+        let at = kept.iter().position(|&k| k == tab.key).unwrap_or(0);
+        let last = kept.len().saturating_sub(1);
+        if let Some(&next) = kept.get(at.saturating_add_signed(by).min(last)) {
+            tab.key = next;
+            if let Some(filter) = tab.filter.as_mut() {
+                filter.highlight(next);
+            }
+        }
+        return;
+    }
     if let Some(filter) = tab.filter.as_mut() {
         filter.step(by);
-        follow(tab);
+        follow(tab, by < 0);
         return;
     }
     match tab.focus {
         Focus::Sections => {
-            let last = tab.table.sections.len().saturating_sub(1);
+            let last = tab.table.changed_section();
             tab.section = tab.section.saturating_add_signed(by).min(last);
             tab.right_offset = 0;
         }
@@ -201,11 +231,28 @@ fn step(tab: &mut Settings, by: isize) {
 }
 
 /// The highlight follows the filter's, with the section of the key it
-/// stands on.
-pub fn follow(tab: &mut Settings) {
+/// stands on. On Changed settings it stays there while the filter keeps a
+/// changed key, on the one nearest the filter's highlight: the next, or
+/// with `back` the one before, where the filter's highlight moved up.
+pub fn follow(tab: &mut Settings, back: bool) {
     let Some(at) = tab.filter.as_ref().and_then(Search::highlighted) else {
         return;
     };
+    if tab.on_changed() {
+        let kept = tab.changed_matches();
+        let after = kept.iter().find(|&&k| k >= at);
+        let before = kept.iter().rev().find(|&&k| k <= at);
+        let near = if back {
+            before.or(after)
+        } else {
+            after.or(before)
+        };
+        if let Some(&k) = near {
+            tab.key = k;
+            tab.focus = Focus::Keys;
+            return;
+        }
+    }
     tab.key = at;
     tab.focus = Focus::Keys;
     if let Some(e) = tab.table.entry(at) {
@@ -224,17 +271,12 @@ fn clicked(tab: &mut Settings, shared: &Shared, at: Position) -> Vec<Command> {
         tab.focus = Focus::Sections;
         tab.section = section;
         tab.right_offset = 0;
-        if let Some(filter) = tab.filter.as_mut() {
-            // with a filter kept, the section's first match takes the
-            // highlight
-            if let Some(first) = tab
-                .table
-                .section(section)
-                .and_then(|s| s.keys.clone().find(|&k| filter.is_match(k)))
-            {
-                filter.highlight(first);
-                follow(tab);
-            }
+        // with a filter kept, the section's first match takes the
+        // highlight
+        let first = tab.kept_keys().first().copied();
+        if let (Some(filter), Some(first)) = (tab.filter.as_mut(), first) {
+            filter.highlight(first);
+            follow(tab, false);
         }
         return Vec::new();
     }

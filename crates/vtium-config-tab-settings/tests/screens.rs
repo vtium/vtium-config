@@ -21,9 +21,11 @@
 mod common;
 
 use common::{
-    SIZES, act, check_rows, check_without_color, machines, open_search, repeat, rows_of, screen,
-    screen_searching, search_type, snapshot, snapshot_text, type_in,
+    Machine, SIZES, act, check_rows, check_without_color, fresh, large_changed, machines,
+    open_search, padnoir_changed, repeat, rows_of, screen, screen_searching, search_type, snapshot,
+    snapshot_text, type_in,
 };
+use vtium_config_core::fixture;
 use vtium_config_core::ui::{Change, Command, Shared};
 use vtium_config_tab_settings::Settings;
 use vtium_config_widgets::search::Search;
@@ -56,8 +58,18 @@ fn check_screen(
     must: &[&str],
     set: impl Fn(&mut Settings, &mut Shared, u16, u16) -> Option<Search>,
 ) {
+    check_screen_on(name, &machines(), must, set);
+}
+
+/// [`check_screen`] on the machines `on`.
+fn check_screen_on(
+    name: &str,
+    on: &[Machine],
+    must: &[&str],
+    set: impl Fn(&mut Settings, &mut Shared, u16, u16) -> Option<Search>,
+) {
     let mut text = String::new();
-    for (machine, build) in machines() {
+    for &(machine, build) in on {
         for (w, h) in SIZES {
             let mut shared = build();
             let mut tab = Settings::new(true);
@@ -185,6 +197,104 @@ fn the_search_for_bright_keeps_display_depth_by_its_description() {
             screen(tab, shared, w, h, true);
             let mut search = Some(open_search(tab));
             search_type(tab, shared, &mut search, "*bright");
+            search
+        },
+    );
+}
+
+/// The machines with settings changed and not saved: the screen map's and
+/// the large one.
+const CHANGED: [Machine; 2] = [("map", padnoir_changed), ("large", large_changed)];
+
+/// Goes to Changed settings on the list of sections.
+fn go_to_changed(tab: &mut Settings, shared: &Shared, w: u16, h: u16) {
+    screen(tab, shared, w, h, true);
+    act(tab, shared, "end.view");
+    screen(tab, shared, w, h, true);
+}
+
+#[test]
+fn changed_settings_lists_each_changed_key_with_its_section_and_both_values() {
+    check_screen_on(
+        "settings-changed-list",
+        &CHANGED,
+        &[
+            "Changed settings",
+            "4 settings",
+            "Fonts and text",
+            "Key bindings",
+            "Displays",
+            "glyph-source",
+            "unset",
+            "→ auto",
+            "→ none",
+            "→ on",
+        ],
+        |tab, shared, w, h| {
+            go_to_changed(tab, shared, w, h);
+            None
+        },
+    );
+}
+
+#[test]
+fn a_changed_key_takes_the_highlight_with_its_line_at_the_foot() {
+    check_screen_on(
+        "settings-changed-key",
+        &CHANGED,
+        &["blink: ", "Changed settings", "→ off"],
+        |tab, shared, w, h| {
+            go_to_changed(tab, shared, w, h);
+            act(tab, shared, "enter.view.settings");
+            act(tab, shared, "down.layer.settings-section");
+            None
+        },
+    );
+}
+
+#[test]
+fn a_changed_key_s_values_open_in_the_list_box_under_its_row() {
+    check_screen_on(
+        "settings-changed-values",
+        &CHANGED,
+        &["unset (default)", "sprites", "auto"],
+        |tab, shared, w, h| {
+            go_to_changed(tab, shared, w, h);
+            act(tab, shared, "enter.view.settings");
+            act(tab, shared, "enter.layer.settings-section");
+            None
+        },
+    );
+}
+
+#[test]
+fn with_no_setting_changed_the_list_says_so() {
+    check_screen_on(
+        "settings-changed-none",
+        &[("fresh", fresh), ("map", fixture::padnoir::shared)],
+        &["Changed settings", "0 settings", "No setting has changed"],
+        |tab, shared, w, h| {
+            go_to_changed(tab, shared, w, h);
+            None
+        },
+    );
+}
+
+#[test]
+fn the_search_on_changed_settings_keeps_the_changed_keys_it_matches() {
+    check_screen_on(
+        "settings-changed-search",
+        &CHANGED,
+        &[
+            "matching *glyph",
+            "1 of 4 settings",
+            "glyph-source",
+            "? *glyph",
+        ],
+        |tab, shared, w, h| {
+            go_to_changed(tab, shared, w, h);
+            let mut search = Some(open_search(tab));
+            search_type(tab, shared, &mut search, "*glyph");
             search
         },
     );

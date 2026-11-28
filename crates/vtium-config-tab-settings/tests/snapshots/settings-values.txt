@@ -14,8 +14,8 @@
    Power and blanking         5  │   font-hinting           unset                   default         
    Images                    12  │   font-line-spacing      unset                   default         
    Running vtium              5  │ Box drawing and block characters                                 
-                                 │   glyph-source           unset                   default         
-                                 │   glyph-source-box     ┌───────────────────┐     default         
+   ───────────────────────────── │   glyph-source           unset                   default         
+   Changed settings           0  │   glyph-source-box     ┌───────────────────┐     default         
                                  │   glyph-source-block   │ ● unset (default) │     default         
                                  │   glyph-source-braille │ ○ font            │     default         
                                  │   glyph-source-sextants│ ○ sprites         │     default         
@@ -76,8 +76,8 @@
    Power and blanking  5  │   font-hinting           unset              default 
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
-                          │   glyph-source           unset              default 
-                          │   glyph-source-box     ┌───────────────────┐default 
+   ────────────────────── │   glyph-source           unset              default 
+   Changed settings    0  │   glyph-source-box     ┌───────────────────┐default 
                           │   glyph-source-block   │ ● unset (default) │default 
                           │   glyph-source-braille │ ○ font            │default 
                           │   glyph-source-sextants│ ○ sprites         │default 
@@ -128,8 +128,8 @@
    Power and blanking         5  │   font-hinting           unset                   default         
    Images                    12  │   font-line-spacing      unset                   default         
    Running vtium              5  │ Box drawing and block characters                                 
-                                 │   glyph-source           unset                   default         
-                                 │   glyph-source-box     ┌───────────────────┐     default         
+   ───────────────────────────── │   glyph-source           unset                   default         
+   Changed settings           0  │   glyph-source-box     ┌───────────────────┐     default         
                                  │   glyph-source-block   │ ● unset (default) │     default         
                                  │   glyph-source-braille │ ○ font            │     default         
                                  │   glyph-source-sextants│ ○ sprites         │     default         
@@ -190,8 +190,8 @@
    Power and blanking  5  │   font-hinting           unset              default 
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
-                          │   glyph-source           unset              default 
-                          │   glyph-source-box     ┌───────────────────┐default 
+   ────────────────────── │   glyph-source           unset              default 
+   Changed settings    0  │   glyph-source-box     ┌───────────────────┐default 
                           │   glyph-source-block   │ ● unset (default) │default 
                           │   glyph-source-braille │ ○ font            │default 
                           │   glyph-source-sextants│ ○ sprites         │default 

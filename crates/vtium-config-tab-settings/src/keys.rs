@@ -1,7 +1,8 @@
 //! The right pane, which holds the highlighted section's keys in their
-//! headed groups, each key with its value and its mark, and what the tab
-//! says about one key: the one line along the foot, the whole help that F1
-//! opens, and the item Find lists.
+//! headed groups, each key with its value and its mark, or Changed
+//! settings' keys under their sections' titles, each with its loaded value
+//! and its value now; and what the tab says about one key: the one line
+//! along the foot, the whole help that F1 opens, and the item Find lists.
 //!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Settings bullet: each key with
@@ -64,6 +65,26 @@ pub fn lines(table: &Table, section: usize, filter: Option<&Search>) -> Vec<Line
     out
 }
 
+/// The rows of Changed settings: each changed key of `changed`, in the
+/// flat list's order, under its section's title. Where `filter` is open or
+/// kept, only the keys it matches, and only the sections that keep one.
+pub fn changed_lines(table: &Table, changed: &[usize], filter: Option<&Search>) -> Vec<Line> {
+    let mut out = Vec::new();
+    let mut section = None;
+    for &at in changed {
+        let Some(e) = table.entry(at) else { continue };
+        if filter.is_some_and(|f| !f.is_match(at)) {
+            continue;
+        }
+        if section != Some(e.section) {
+            section = Some(e.section);
+            out.extend(table.section(e.section).map(|s| Line::Group(s.title)));
+        }
+        out.push(Line::Key(at));
+    }
+    out
+}
+
 /// How many rows of keys the right pane in `rect` shows at once.
 pub fn rows(rect: Rect) -> usize {
     usize::from(rect.height.saturating_sub(FIRST_ROW))
@@ -102,6 +123,10 @@ pub struct Pane<'a> {
     pub typing: Option<&'a str>,
     /// How many keys the section holds, and how many the search keeps.
     pub matching: Option<usize>,
+    /// The changed keys, where the pane shows Changed settings: each row
+    /// then holds the value the key had when the configuration was loaded
+    /// and its value now.
+    pub changed: Option<&'a [usize]>,
 }
 
 /// The columns of a key's row: its name, its value and its mark, each
@@ -117,17 +142,18 @@ impl Pane<'_> {
     /// wide as its longest name, and the value column as wide as the rest
     /// allows, at most 24 cells.
     pub fn columns(&self, rect: Rect) -> Columns {
-        let longest = self
-            .table
-            .section(self.section)
-            .map(|s| {
-                s.keys
-                    .clone()
-                    .filter_map(|at| self.table.entry(at))
-                    .map(|e| e.key.name.len())
-                    .max()
-                    .unwrap_or(0)
-            })
+        let keys: Vec<usize> = match self.changed {
+            Some(changed) => changed.to_vec(),
+            None => self
+                .table
+                .section(self.section)
+                .map_or_else(Vec::new, |s| s.keys.clone().collect()),
+        };
+        let longest = keys
+            .iter()
+            .filter_map(|&at| self.table.entry(at))
+            .map(|e| e.key.name.len())
+            .max()
             .unwrap_or(0);
         let name = longest.saturating_add(2).min(NAME_MAX);
         let room = usize::from(rect.width)
@@ -165,10 +191,16 @@ impl Pane<'_> {
         let heading = Role::Heading.style(color).cell();
         let dim = Role::Dim.style(color).cell();
         let row = Role::Row.style(color).cell();
-        let section = self.table.section(self.section)?;
+        let (title, total) = match self.changed {
+            Some(changed) => (words::CHANGED_SETTINGS, changed.len()),
+            None => {
+                let section = self.table.section(self.section)?;
+                (section.title, section.keys.len())
+            }
+        };
         let count = match self.matching {
-            Some(n) => words::matching_count(n, section.keys.len()),
-            None => words::settings_count(section.keys.len()),
+            Some(n) => words::matching_count(n, total),
+            None => words::settings_count(total),
         };
         let count_x = rect
             .right()
@@ -178,14 +210,24 @@ impl Pane<'_> {
             buf,
             rect.x,
             rect.y,
-            &canvas::fit(section.title, title_cells),
+            &canvas::fit(title, title_cells),
             heading,
             rect,
         );
         put(buf, count_x, rect.y, &count, dim, rect);
         if self.lines.is_empty() {
-            let y = rect.y.saturating_add(FIRST_ROW);
-            put(buf, rect.x, y, words::NO_MATCH, dim, rect);
+            let empty = match (self.changed, self.matching) {
+                (Some(_), None) => words::NO_CHANGE,
+                _ => words::NO_MATCH,
+            };
+            let first = rect.y.saturating_add(FIRST_ROW);
+            for (i, line) in canvas::wrap(empty, usize::from(rect.width), rows(rect).max(1))
+                .iter()
+                .enumerate()
+            {
+                let y = first.saturating_add(u16::try_from(i).unwrap_or(u16::MAX));
+                put(buf, rect.x, y, line, dim, rect);
+            }
             return None;
         }
         let columns = self.columns(rect);
@@ -227,7 +269,10 @@ impl Pane<'_> {
                         style,
                         place,
                     );
-                    if !lit && let Some(mark) = self.mark_of(entry.key) {
+                    if !lit
+                        && self.changed.is_none()
+                        && let Some(mark) = self.mark_of(entry.key)
+                    {
                         let x = rect
                             .x
                             .saturating_add(column(2 + columns.name + columns.value));
@@ -267,6 +312,18 @@ impl Pane<'_> {
                     .x
                     .saturating_add(column(2 + columns.name + canvas::cells(&shown)));
                 (format!("  {name}{shown}_"), Some(at))
+            }
+            None if self.changed.is_some() => {
+                // `was → now`, the two halves of the room after the name
+                let room = usize::from(rect.width)
+                    .saturating_sub(2)
+                    .saturating_sub(columns.name);
+                let arrow = canvas::cells(words::BECOMES);
+                let half = (room.saturating_sub(arrow) / 2).min(VALUE_MAX);
+                let was = canvas::fit(&sections::was(key, self.document), half.saturating_sub(1));
+                let now = sections::value(key, self.document).text;
+                let now = canvas::fit(&now, room.saturating_sub(half).saturating_sub(arrow));
+                (format!("  {name}{was:<half$}{}{now}", words::BECOMES), None)
             }
             None => {
                 let value = sections::value(key, self.document);

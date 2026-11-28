@@ -13,8 +13,8 @@
    Power and blanking         5  │   missing                box                     default
    Images                    12  │ Blinking
    Running vtium              5  │   blink                  on                      default
-                                 │   blink-text             partial                 default
-                                 │   blink-decorations      off                     default
+   ───────────────────────────── │   blink-text             partial                 default
+   Changed settings           0  │   blink-decorations      off                     default
                                  │ Font switching by programs
                                  │   allow-font-ops         on                      default
                                  │ Text area size set by programs
