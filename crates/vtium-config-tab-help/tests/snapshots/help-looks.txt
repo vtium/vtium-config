@@ -1,12 +1,12 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 39  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
-  Looks              │ highlighted look, font set or color scheme. This node is the list while a    
-  Flow               │ look or a font set is highlighted                                            
+  Looks              │ highlighted look, font set, color scheme or pointer theme. This node is the  
+  Flow               │ list while a look or a font set is highlighted                               
   Settings           │                                                                              
   Help               │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
   Menus and Save     │            pointer theme, opens its detail.                                  
@@ -63,13 +63,13 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 51  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 90  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
-  Looks           │ list, with a preview of the highlighted look, font set or   
-  Flow            │ color scheme. This node is the list while a look or a font  
-  Settings        │ set is highlighted                                          
+  Looks           │ list, with a preview of the highlighted look, font set,     
+  Flow            │ color scheme or pointer theme. This node is the list while  
+  Settings        │ a look or a font set is highlighted                         
   Help            │                                                             
   Menus and Save  │   [Enter]  On a look, opens its card. On a font set, a      
   Mouse           │            color scheme or a pointer theme, opens its       
@@ -115,12 +115,12 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 39  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
-  Looks              │ highlighted look, font set or color scheme. This node is the list while a    
-  Flow               │ look or a font set is highlighted                                            
+  Looks              │ highlighted look, font set, color scheme or pointer theme. This node is the  
+  Flow               │ list while a look or a font set is highlighted                               
   Settings           │                                                                              
   Help               │   [Enter]  On a look, opens its card. On a font set, a color scheme or a     
   Menus and Save     │            pointer theme, opens its detail.                                  
@@ -177,13 +177,13 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 51  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 90  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
-  Looks           │ list, with a preview of the highlighted look, font set or   
-  Flow            │ color scheme. This node is the list while a look or a font  
-  Settings        │ set is highlighted                                          
+  Looks           │ list, with a preview of the highlighted look, font set,     
+  Flow            │ color scheme or pointer theme. This node is the list while  
+  Settings        │ a look or a font set is highlighted                         
   Help            │                                                             
   Menus and Save  │   [Enter]  On a look, opens its card. On a font set, a      
   Mouse           │            color scheme or a pointer theme, opens its       
