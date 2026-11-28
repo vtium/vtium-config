@@ -169,6 +169,7 @@ pub fn shared() -> Shared {
         present(),
     );
     shared.found = super::found::large();
+    super::install_schemes(&mut shared);
     let reads = super::reads(&shared.found);
     shared.read_fonts(reads);
     shared

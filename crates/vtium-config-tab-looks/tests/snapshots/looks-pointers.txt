@@ -11,21 +11,21 @@
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
-   vga                            │                                                                 
-   nord                           │                                                                 
-   solarized                      │                                                                 
-   solarized-black                │                                                                 
-   solarized-white                │                                                                 
-   soft-black                     │                                                                 
-   base16-dark                    │                                                                 
-   base16-light                   │                                                                 
-   paper                          │                                                                 
-   dusk                           │                                                                 
-   loose                          │                                                                 
-   broken                         │                                                                 
- Pointer themes                   │                                                                 
-   vtium's own pictures           │                                                                 
-   Adwaita                        │                                                                 
+   vga                            │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   nord                           │ │ arrow   the usual pointer                                   │ 
+   solarized                      │ │ text    over text you can select                            │ 
+   solarized-black                │ │ hand    over a link or a button                             │ 
+   solarized-white                │ │ wait    while a program is busy                             │ 
+   soft-black                     │ │ resize  over an edge you can drag sideways                  │ 
+   base16-dark                    │ │                                                             │ 
+   base16-light                   │ │                                                             │ 
+   paper                          │ │                                                             │ 
+   dusk                           │ │                                                             │ 
+   loose                          │ │                                                             │ 
+   broken                         │ │                                                             │ 
+ Pointer themes                   │ │                                                             │ 
+   vtium's own pictures           │ │                                                             │ 
+   Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
    stray                          │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
@@ -73,16 +73,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    vga                    │                                                     
    nord                   │                                                     
    solarized              │                                                     
-   solarized-black        │                                                     
-   solarized-white        │                                                     
-   soft-black             │                                                     
-   base16-dark            │                                                     
-   base16-light           │                                                     
-   paper                  │                                                     
-   dusk                   │                                                     
-   loose                  │                                                     
-   broken                 │                                                     
- Pointer themes           │                                                     
+   solarized-black        │ ┌ its pointers at 16 px ──────────────────────────┐ 
+   solarized-white        │ │ arrow   the usual pointer                       │ 
+   soft-black             │ │ text    over text you can select                │ 
+   base16-dark            │ │ hand    over a link or a button                 │ 
+   base16-light           │ │ wait    while a program is busy                 │ 
+   paper                  │ │ resize  over an edge you can drag sideways      │ 
+   dusk                   │ │                                                 │ 
+   loose                  │ │                                                 │ 
+   broken                 │ │                                                 │ 
+ Pointer themes           │ └─────────────────────────────────────────────────┘ 
    vtium's own pictures   │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
@@ -125,21 +125,21 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    own-13                         │                                                                 
    own-14                         │                                                                 
    own-15                         │                                                                 
-   own-16                         │                                                                 
-   own-17                         │                                                                 
-   scheme-18                      │                                                                 
-   own-19                         │                                                                 
-   own-20                         │                                                                 
-   own-21                         │                                                                 
-   own-22                         │                                                                 
-   own-23                         │                                                                 
-   scheme-24                      │                                                                 
-   own-25                         │                                                                 
-   own-26                         │                                                                 
-   own-27                         │                                                                 
-   own-28                         │                                                                 
-   own-29                         │                                                                 
- Pointer themes                   │                                                                 
+   own-16                         │ ┌ its pointers at 16 px ──────────────────────────────────────┐ 
+   own-17                         │ │ arrow   the usual pointer                                   │ 
+   scheme-18                      │ │ text    over text you can select                            │ 
+   own-19                         │ │ hand    over a link or a button                             │ 
+   own-20                         │ │ wait    while a program is busy                             │ 
+   own-21                         │ │ resize  over an edge you can drag sideways                  │ 
+   own-22                         │ │                                                             │ 
+   own-23                         │ │                                                             │ 
+   scheme-24                      │ │                                                             │ 
+   own-25                         │ │                                                             │ 
+   own-26                         │ │                                                             │ 
+   own-27                         │ │                                                             │ 
+   own-28                         │ │                                                             │ 
+   own-29                         │ │                                                             │ 
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘ 
    Theme-00                       │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
@@ -187,16 +187,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    scheme-18              │                                                     
    own-19                 │                                                     
    own-20                 │                                                     
-   own-21                 │                                                     
-   own-22                 │                                                     
-   own-23                 │                                                     
-   scheme-24              │                                                     
-   own-25                 │                                                     
-   own-26                 │                                                     
-   own-27                 │                                                     
-   own-28                 │                                                     
-   own-29                 │                                                     
- Pointer themes           │                                                     
+   own-21                 │ ┌ its pointers at 16 px ──────────────────────────┐ 
+   own-22                 │ │ arrow   the usual pointer                       │ 
+   own-23                 │ │ text    over text you can select                │ 
+   scheme-24              │ │ hand    over a link or a button                 │ 
+   own-25                 │ │ wait    while a program is busy                 │ 
+   own-26                 │ │ resize  over an edge you can drag sideways      │ 
+   own-27                 │ │                                                 │ 
+   own-28                 │ │                                                 │ 
+   own-29                 │ │                                                 │ 
+ Pointer themes           │ └─────────────────────────────────────────────────┘ 
    Theme-00               │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 

@@ -14,7 +14,8 @@
 //!
 //! The font helper's steps are here too: a font's character cell, a
 //! picture of the console, the detailed specimen, the summary for a
-//! terminal that shows no pictures, the sources each font set lacks, and
+//! terminal that shows no pictures, a pointer theme's card of its
+//! pointers, the sources each font set lacks, and
 //! the descriptions of font files. Each step hands its answer back through
 //! a [`Back`], from a thread of its own where it takes long, so the loop
 //! goes on reading keys. A machine with no font helper, as [`Nowhere`] and
@@ -181,6 +182,14 @@ pub trait Machine {
     /// [`Helped::Summarized`]. A machine with no font helper answers
     /// [`Helped::Nothing`].
     fn summary(&mut self, _font: String, _height: u32, back: &Back) {
+        back.send(Helped::Nothing);
+    }
+
+    /// Asks the font helper for the card of the pointer theme at `theme`:
+    /// its pointers at `size` pixels in at most `max` pixels, which comes
+    /// back as [`Helped::Pointers`]. A machine with no font helper answers
+    /// [`Helped::Nothing`].
+    fn pointers(&mut self, _theme: PathBuf, _size: u32, _max: (u32, u32), back: &Back) {
         back.send(Helped::Nothing);
     }
 

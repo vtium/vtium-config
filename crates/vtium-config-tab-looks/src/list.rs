@@ -7,8 +7,10 @@
 //! active, so the gap shows before the console draws without them. The
 //! font sets are the installed ones and those the document adds; one the
 //! document removes keeps its row with the word that says so. The color
-//! schemes are the built-in ones, then the scheme files found, and the
-//! pointer themes are those found. Every item is read from the document
+//! schemes are the built-in ones, then the scheme files found, then the
+//! schemes of the person's own that only the document adds, and each one
+//! the document adds, changes or removes says so in its row. The pointer
+//! themes are those found. Every item is read from the document
 //! and from the resources found when vtium-config started, so moving
 //! through the list reads no folder.
 //!
@@ -92,12 +94,15 @@ pub fn users(text: &str, name: &str) -> Vec<String> {
 }
 
 /// A color scheme of the list.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Scheme {
     /// A scheme built into vtium, by its name.
     BuiltIn(&'static str),
     /// A scheme file, by its place among the files found.
     File(usize),
+    /// A scheme of the person's own that only the document adds, by its
+    /// name, which Save installs.
+    Added(String),
 }
 
 /// One item of the list.
@@ -144,7 +149,9 @@ impl Item {
     /// The item's name as its row and the search show it.
     pub fn name(&self, shared: &Shared) -> String {
         match self {
-            Item::Look(name) | Item::FontSet(name) => name.clone(),
+            Item::Look(name) | Item::FontSet(name) | Item::Scheme(Scheme::Added(name)) => {
+                name.clone()
+            }
             Item::NoLooks => words::NO_LOOKS.to_owned(),
             Item::Scheme(Scheme::BuiltIn(name)) => (*name).to_owned(),
             Item::Scheme(Scheme::File(at)) => shared
@@ -213,6 +220,11 @@ pub fn items(shared: &Shared) -> Vec<Item> {
                     .is_some_and(|f| !f.resource.hidden)
             })
             .map(|at| Item::Scheme(Scheme::File(at))),
+    );
+    out.extend(
+        crate::schemes::added(shared)
+            .into_iter()
+            .map(|n| Item::Scheme(Scheme::Added(n))),
     );
     out.extend((0..shared.found.pointers.len()).map(Item::Pointer));
     out
@@ -291,6 +303,7 @@ impl Pane<'_> {
                     let mark = match item {
                         Item::Look(name) => (self.marks)(name),
                         Item::FontSet(name) => font_set_mark(self.shared, name),
+                        Item::Scheme(s) => crate::schemes::mark(self.shared, s).map(str::to_owned),
                         _ => None,
                     };
                     if let Some(mark) = mark {

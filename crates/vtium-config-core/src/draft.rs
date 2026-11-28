@@ -1,5 +1,6 @@
 //! What a save changes (ADR-1201 D5): the files of the configuration it
-//! writes, each with its text before and after, the frits it removes, and
+//! writes, each with its text before and after, the frits and color
+//! schemes it removes, and
 //! the lines that differ, which the TUI's save view and the commands show
 //! before anything is written.
 
@@ -16,10 +17,11 @@ pub struct FileEdit {
     pub new: String,
 }
 
-/// A frit a save removes.
+/// A frit or a color scheme a save removes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Removal {
-    /// The installed frit, such as `/etc/vtium/fonts/old.vtfrit`.
+    /// The installed file, such as `/etc/vtium/fonts/old.vtfrit` or
+    /// `/etc/vtium/palettes/old.palette`.
     pub path: PathBuf,
     /// Its bytes as they were read, so `apply` refuses the removal when the
     /// frit changed since.
@@ -29,7 +31,8 @@ pub struct Removal {
 /// Everything one save changes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
-    /// The files it writes: frits, vtium.conf and the head file.
+    /// The files it writes: color schemes, frits, the batch file and
+    /// vtium.conf.
     pub files: Vec<FileEdit>,
     pub removals: Vec<Removal>,
     /// Whether the install accepts a vtium.conf that wires no complete
@@ -52,11 +55,23 @@ impl Plan {
 
     /// How many font sets the save writes or removes.
     pub fn font_sets(&self) -> usize {
+        self.count_ending("vtfrit")
+    }
+
+    /// How many color schemes the save writes or removes.
+    pub fn schemes(&self) -> usize {
+        self.count_ending("palette")
+    }
+
+    /// How many files whose names end in `.EXTENSION` the save writes or
+    /// removes.
+    fn count_ending(&self, extension: &str) -> usize {
+        let ends = |path: &Path| path.extension().is_some_and(|e| e == extension);
         self.files
             .iter()
-            .filter(|f| f.path.extension().is_some_and(|e| e == "vtfrit"))
+            .filter(|f| ends(&f.path))
             .count()
-            .saturating_add(self.removals.len())
+            .saturating_add(self.removals.iter().filter(|r| ends(&r.path)).count())
     }
 
     /// Whether the save writes the batch file, the list of active

@@ -37,8 +37,16 @@ pub const POINTER_OWN: &str = "vtium's own pictures";
 /// A font set the document removes, which Save removes.
 pub const REMOVED_AT_SAVE: &str = "removed at the next save";
 
-/// A font set only the document adds.
+/// A font set or a color scheme only the document adds.
 pub const NEW_NOT_SAVED: &str = "new, not saved";
+
+/// A color scheme of the person's own whose colors the document changes.
+pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
+
+/// Where in a palette file the strict reader stops, and why.
+pub fn on_line(line: usize, why: &str) -> String {
+    format!("line {line}: {why}")
+}
 
 /// The card's lines' labels.
 pub const LINE_NAME: &str = "Name";
@@ -238,6 +246,22 @@ pub fn user(look: Option<&str>) -> String {
 /// The preview's titles.
 pub const SAMPLE_TITLE: &str = "as the console draws it";
 pub const PICTURE_TITLE: &str = "picture of the console";
+
+/// The title of a pointer theme's box of its pointers, drawn at `size`
+/// pixels.
+pub fn pointers_title(size: u32) -> String {
+    format!("its pointers at {size} px")
+}
+
+/// Each shape a pointer theme's box names where this terminal shows no
+/// pictures, after the shape's word: where the console shows it.
+pub const POINTER_SHAPES: [&str; 5] = [
+    "the usual pointer",
+    "over text you can select",
+    "over a link or a button",
+    "while a program is busy",
+    "over an edge you can drag sideways",
+];
 
 /// The title of a color scheme's box of colors.
 pub fn colors_title(title: &str) -> String {

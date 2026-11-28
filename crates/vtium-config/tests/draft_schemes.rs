@@ -1,0 +1,417 @@
+//! A draft's color scheme changes: the folder beside the draft that keeps
+//! the schemes it adds, replaces and removes, and the install that writes
+//! them into the palette folder. The binary runs against a fixture whose
+//! configuration directory stands in for `/etc/vtium`, so the install runs
+//! `apply` as the user and writes the fixture's `etc/palettes`. The
+//! stand-in `vtium` passes every vtium.conf. The tests put each change in
+//! the folder as the TUI's document keeps it there.
+//!
+//! References:
+//! - ADR-1205 D10, "Where palette files live": the administrator's palette folder, the name rule and the strict reader.
+//! - ADR-1403 D8, "A draft's font set changes": the folder beside the draft and what install does with it, which the scheme folder copies.
+
+#[path = "common/home.rs"]
+mod home;
+use vtium_testscript as script;
+
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+use vtium_config::apply::{Targets, write_draft};
+use vtium_config::draft::{FileEdit, Plan};
+
+const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// The stand-in console: `check-config` passes every file.
+const CHECKER: &str = "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\nexit 0\n";
+
+const INSTALLED: &str = "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n[look evening]\npalette = dusk\n";
+
+/// The installed scheme dusk, which the look evening names.
+const DUSK: &str = "background = #101010\nforeground = #e0e0e0\n";
+
+/// An installed scheme nothing names.
+const OLD: &str = "background = #000000\n";
+
+/// A scheme of the person's own that vtium reads.
+const MINE: &str = "palette = 0=#000000\npalette = 1=#aa0000\nbackground = #202020\n";
+
+/// A scheme whose second line vtium cannot read: a color past 255.
+const BROKEN: &str = "background = #202020\npalette = 300=#ffffff\n";
+
+struct Fixture {
+    root: PathBuf,
+}
+
+struct Ran {
+    status: i32,
+    out: String,
+    err: String,
+}
+
+/// The fixture `name`: vtium.conf installed, and with `palettes` the
+/// palette folder holding dusk and old; without it, no palette folder.
+fn fixture(name: &str, palettes: bool) -> Fixture {
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("draft-schemes")
+        .join(name);
+    if root.exists() {
+        let _ = std::fs::set_permissions(
+            root.join("etc/palettes"),
+            std::fs::Permissions::from_mode(0o755),
+        );
+        std::fs::remove_dir_all(&root).expect("a fresh fixture");
+    }
+    for dir in ["etc/fonts", "home", "sys", "udev/data", "run", "bundles"] {
+        std::fs::create_dir_all(root.join(dir)).expect("the fixture");
+    }
+    std::fs::set_permissions(root.join("run"), std::fs::Permissions::from_mode(0o700))
+        .expect("the runtime folder's mode");
+    std::fs::write(root.join("etc/vtium.conf"), INSTALLED).expect("vtium.conf");
+    if palettes {
+        std::fs::create_dir(root.join("etc/palettes")).expect("the palette folder");
+        std::fs::write(root.join("etc/palettes/dusk.palette"), DUSK).expect("a scheme");
+        std::fs::write(root.join("etc/palettes/old.palette"), OLD).expect("a scheme");
+    }
+    script::executable(&root.join("vtium"), CHECKER);
+    Fixture { root }
+}
+
+impl Fixture {
+    fn path(&self, p: &str) -> PathBuf {
+        self.root.join(p)
+    }
+
+    fn targets(&self) -> Targets {
+        Targets {
+            configdir: self.path("etc"),
+            frits: Ok(self.path("etc/fonts")),
+            vtium: self.path("vtium").into(),
+        }
+    }
+
+    fn run(&self, args: &[&str]) -> Ran {
+        let mut c: Command = home::command(BIN);
+        c.args(self.targets().options())
+            .arg("--sys")
+            .arg(self.path("sys"))
+            .arg("--udev-data")
+            .arg(self.path("udev/data"))
+            .args(args)
+            .env("HOME", self.path("home"))
+            .env("XDG_CONFIG_HOME", self.path("home/config"))
+            .env("XDG_STATE_HOME", self.path("home/state"))
+            .env("XDG_RUNTIME_DIR", self.path("run"))
+            .stdin(Stdio::null());
+        let o = c.output().expect("the binary runs");
+        let root = self.root.to_str().expect("a path");
+        Ran {
+            status: o.status.code().unwrap_or(-1),
+            out: String::from_utf8_lossy(&o.stdout).replace(root, "ROOT"),
+            err: String::from_utf8_lossy(&o.stderr).replace(root, "ROOT"),
+        }
+    }
+
+    fn ok(&self, args: &[&str]) -> Ran {
+        let ran = self.run(args);
+        assert_eq!(ran.status, 0, "{args:?}\n{}{}", ran.out, ran.err);
+        ran
+    }
+
+    /// The draft `desk`, made from the installed file and made current.
+    fn desk(&self) {
+        self.ok(&["draft", "new", "desk"]);
+    }
+
+    /// The draft desk's color scheme folder.
+    fn folder(&self) -> PathBuf {
+        self.path("home/config/vtium/drafts/desk.palettes")
+    }
+
+    /// Puts `file` with `text` in the draft desk's color scheme folder, as
+    /// the document keeps a change there.
+    fn keep(&self, file: &str, text: &str) {
+        std::fs::create_dir_all(self.folder()).expect("the folder");
+        std::fs::write(self.folder().join(file), text).expect("a change");
+    }
+
+    /// What the draft desk's color scheme folder holds, by name, sorted.
+    fn held(&self) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(self.folder())
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        names.sort();
+        names
+    }
+
+    fn read(&self, p: &str) -> Option<String> {
+        std::fs::read_to_string(self.path(p)).ok()
+    }
+
+    fn mode(&self, p: &str) -> u32 {
+        std::fs::metadata(self.path(p))
+            .expect(p)
+            .permissions()
+            .mode()
+            & 0o7777
+    }
+
+    /// `apply DIR` on a bundle of `plan`, as the install hands it over.
+    fn apply(&self, plan: &Plan) -> Ran {
+        let bundle = write_draft(&self.path("bundles"), plan, &self.targets()).expect("a bundle");
+        self.run(&["apply", bundle.to_str().expect("a path")])
+    }
+}
+
+/// A new scheme goes into the palette folder, which the install makes
+/// with mode 0755 when it is missing, as a file of mode 0644, before the
+/// batch file that activates it in the same install. The draft's folder
+/// then holds nothing.
+#[test]
+fn a_new_scheme_installs_in_a_folder_made_for_it_and_is_activated_with_it() {
+    let f = fixture("new", false);
+    f.desk();
+    f.keep("mine.palette", MINE);
+    // the document's change that activates the new scheme in the same save
+    let mine = f.path("etc/palettes/mine.palette");
+    std::fs::write(
+        f.path("home/config/vtium/drafts/desk.batch"),
+        format!("activate {}\n", mine.display()),
+    )
+    .expect("the draft's changes to the active resources");
+    let install = f.ok(&["install"]);
+    let at = |line: &str| {
+        install
+            .out
+            .lines()
+            .position(|l| l == line)
+            .unwrap_or_else(|| panic!("no line {line:?} in\n{}{}", install.out, install.err))
+    };
+    assert!(
+        at("wrote\tROOT/etc/palettes/mine.palette") < at("wrote\tROOT/etc/batch.conf"),
+        "{}",
+        install.out
+    );
+    assert_eq!(f.read("etc/palettes/mine.palette").as_deref(), Some(MINE));
+    assert_eq!(f.mode("etc/palettes"), 0o755);
+    assert_eq!(f.mode("etc/palettes/mine.palette"), 0o644);
+    assert!(
+        f.read("etc/batch.conf")
+            .unwrap_or_default()
+            .lines()
+            .any(|l| l == mine.to_str().expect("a path")),
+        "{:?}",
+        f.read("etc/batch.conf")
+    );
+    assert_eq!(
+        f.held(),
+        Vec::<String>::new(),
+        "the install leaves no change"
+    );
+}
+
+/// A replaced scheme and a removed one each keep the file they replace as
+/// `NAME.bak`, which vtium never reads as a scheme.
+#[test]
+fn install_replaces_and_removes_schemes_and_keeps_the_old_files() {
+    let f = fixture("replace", true);
+    f.desk();
+    f.keep("dusk.palette", MINE);
+    f.keep("old.removed", "");
+    let install = f.ok(&["install"]);
+    assert!(
+        install
+            .out
+            .contains("wrote\tROOT/etc/palettes/dusk.palette\n"),
+        "{}",
+        install.out
+    );
+    assert!(
+        install
+            .out
+            .contains("removed\tROOT/etc/palettes/old.palette\n"),
+        "{}",
+        install.out
+    );
+    assert_eq!(f.read("etc/palettes/dusk.palette").as_deref(), Some(MINE));
+    assert_eq!(
+        f.read("etc/palettes/dusk.palette.bak").as_deref(),
+        Some(DUSK)
+    );
+    assert_eq!(f.read("etc/palettes/old.palette"), None);
+    assert_eq!(f.read("etc/palettes/old.palette.bak").as_deref(), Some(OLD));
+    assert_eq!(f.held(), Vec::<String>::new());
+}
+
+/// A scheme the strict reader refuses keeps the draft from installing,
+/// and the message names the scheme and the line; nothing is written.
+#[test]
+fn install_refuses_a_scheme_vtium_cannot_read() {
+    let f = fixture("broken", true);
+    f.desk();
+    f.keep("mine.palette", BROKEN);
+    let ran = f.run(&["install"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out.contains(
+            "The color scheme mine is not installed, because vtium cannot read its line 2: The color number"
+        ),
+        "{}{}",
+        ran.out,
+        ran.err
+    );
+    // the install's own check refuses the draft before the privileged step
+    assert!(
+        ran.err.contains(
+            "nothing installed: draft desk holds a color scheme change that cannot be installed."
+        ),
+        "{}{}",
+        ran.out,
+        ran.err
+    );
+    assert!(!f.path("etc/palettes/mine.palette").exists());
+    assert_eq!(f.held(), ["mine.palette"], "the draft keeps the change");
+}
+
+/// The privileged step reads each scheme with the strict reader itself,
+/// so a bundle made by hand cannot install a scheme vtium would not read,
+/// and it makes no palette folder for it.
+#[test]
+fn apply_refuses_a_bundle_whose_scheme_vtium_cannot_read() {
+    let f = fixture("apply-broken", false);
+    let plan = Plan {
+        files: vec![FileEdit {
+            path: f.path("etc/palettes/mine.palette"),
+            old: None,
+            new: BROKEN.to_owned(),
+        }],
+        ..Plan::default()
+    };
+    let ran = f.apply(&plan);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.err.contains(
+            "The color scheme mine is not installed, because vtium cannot read its line 2: "
+        ),
+        "{}{}",
+        ran.out,
+        ran.err
+    );
+    assert!(!f.path("etc/palettes").exists(), "no folder is made");
+    let fine = Plan {
+        files: vec![FileEdit {
+            path: f.path("etc/palettes/mine.palette"),
+            old: None,
+            new: MINE.to_owned(),
+        }],
+        ..Plan::default()
+    };
+    let ran = f.apply(&fine);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(f.read("etc/palettes/mine.palette").as_deref(), Some(MINE));
+}
+
+/// A scheme a look cannot name, one with a built-in scheme's name, is no
+/// change the draft's folder can hold, and a bundle that writes one is
+/// refused whole.
+#[test]
+fn a_scheme_with_a_built_in_scheme_s_name_is_refused() {
+    let f = fixture("built-in", true);
+    f.desk();
+    f.keep("nord.palette", MINE);
+    let ran = f.run(&["install"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out.contains(
+            "ROOT/home/config/vtium/drafts/desk.palettes/nord.palette: this file is not a color scheme change"
+        ),
+        "{}{}",
+        ran.out,
+        ran.err
+    );
+    assert!(!f.path("etc/palettes/nord.palette").exists());
+    let plan = Plan {
+        files: vec![FileEdit {
+            path: f.path("etc/palettes/nord.palette"),
+            old: None,
+            new: MINE.to_owned(),
+        }],
+        ..Plan::default()
+    };
+    let bundle = write_draft(&f.path("bundles"), &plan, &f.targets());
+    assert!(bundle.is_err(), "no bundle holds a built-in scheme's name");
+}
+
+/// A scheme that vtium.conf still names is not removed, by the install's
+/// own check and by the privileged step's.
+#[test]
+fn install_refuses_to_remove_a_scheme_a_look_names() {
+    let f = fixture("named", true);
+    f.desk();
+    f.keep("dusk.removed", "");
+    let ran = f.run(&["install"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    let named = "The color scheme dusk is not removed, because `palette` in `[look evening]`, vtium.conf line 8, uses it.";
+    assert!(ran.out.contains(named), "{}{}", ran.out, ran.err);
+    let plan = Plan {
+        removals: vec![vtium_config::draft::Removal {
+            path: f.path("etc/palettes/dusk.palette"),
+            old: DUSK.as_bytes().to_vec(),
+        }],
+        ..Plan::default()
+    };
+    let ran = f.apply(&plan);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(ran.err.contains(named), "{}{}", ran.out, ran.err);
+    assert_eq!(f.read("etc/palettes/dusk.palette").as_deref(), Some(DUSK));
+}
+
+/// The privileged step checks the palette folder with the console's walk
+/// and installs nothing in one that other users can write.
+#[test]
+fn install_refuses_a_palette_folder_others_can_write() {
+    let f = fixture("writable", true);
+    f.desk();
+    f.keep("mine.palette", MINE);
+    let palettes = f.path("etc/palettes");
+    std::fs::set_permissions(&palettes, std::fs::Permissions::from_mode(0o777)).expect("the mode");
+    let ran = f.run(&["install"]);
+    std::fs::set_permissions(&palettes, std::fs::Permissions::from_mode(0o755)).expect("the mode");
+    assert_ne!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        format!("{}{}", ran.out, ran.err).contains(
+            "vtium reads no color scheme in ROOT/etc/palettes, so the install writes none there"
+        ),
+        "{}{}",
+        ran.out,
+        ran.err
+    );
+    assert!(
+        !palettes.join("mine.palette").exists(),
+        "nothing is installed"
+    );
+    assert_eq!(f.held(), ["mine.palette"]);
+}
+
+/// `revert` drops the folder, `draft new --from` copies it, and `draft rm`
+/// removes it with the draft.
+#[test]
+fn revert_copy_and_rm_carry_the_scheme_folder_with_the_draft() {
+    let f = fixture("carry", true);
+    f.desk();
+    f.keep("mine.palette", MINE);
+    f.ok(&["draft", "new", "copy", "--from", "desk"]);
+    let copied = f.path("home/config/vtium/drafts/copy.palettes/mine.palette");
+    assert_eq!(std::fs::read_to_string(&copied).ok().as_deref(), Some(MINE));
+    f.ok(&["draft", "rm", "copy"]);
+    assert!(!f.path("home/config/vtium/drafts/copy.palettes").exists());
+    f.ok(&["draft", "switch", "desk"]);
+    f.ok(&["revert"]);
+    assert!(!f.folder().exists());
+}
