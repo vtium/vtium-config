@@ -65,7 +65,7 @@ pgdn.layer.list	PgDn	layer:list	Moves down by a page.	supported	the Flow view's 
 enter.layer.list	Enter	layer:list	Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead.	supported	the Flow view's picker does this today	ADR-1403 D7, D11	#479	pick	1
 esc.layer.list	Esc	layer:list	Closes the list without picking.	supported	the Flow view's picker does this today	ADR-1403 D7		back	1
 list.settings-values	Enter	layer:settings-section	Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now.	supported		ADR-1403 D7		-	
-enter.view.settings	Enter	view:settings	Opens the highlighted section, with its keys in titled groups.	supported		ADR-1201 D3		open	1
+enter.view.settings	Enter	view:settings	Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed.	supported		ADR-1201 D3		open	1
 enter.layer.settings-section	Enter	layer:settings-section	Lets you type the highlighted key's value, or shows its allowed values as a list.	supported		ADR-1201 D3		change	1
 esc.layer.settings-section	Esc	layer:settings-section	Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them.	supported	the label read back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 list.flow-card	Enter	layer:flow-card	Shows the card's displays, devices or VTs as a list inside the card.	planned	today a card joins them with commas across rows	ADR-1403 D7	#453	choose	
