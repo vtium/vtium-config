@@ -13,8 +13,8 @@
    Power and blanking  5  │ Font switching by programs
    Images             12  │   allow-font-ops         on                 default
    Running vtium       5  │ Text area size set by programs
-                          │   allow-window-ops       off                default
-                          │ The display handed to a graphical program
+   ────────────────────── │   allow-window-ops       off                default
+   Changed settings    0  │ The display handed to a graphical program
                           │   allow-display-ops    ┌────────────────────┐efault
                           │ Right-to-left text     │ ● double (default) │
                           │   text-direction       │ ○ single           │efault

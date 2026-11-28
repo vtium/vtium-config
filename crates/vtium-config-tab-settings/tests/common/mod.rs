@@ -25,9 +25,10 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use ratatui_core::style::{Color, Modifier};
 use ratatui_core::terminal::Terminal;
+use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
 use vtium_config_core::fixture;
-use vtium_config_core::ui::{Action, Command, Shared};
-use vtium_config_tab_settings::Settings;
+use vtium_config_core::ui::{Action, Change, Command, Shared};
+use vtium_config_tab_settings::{Settings, value};
 use vtium_config_widgets::backend::console_width;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract;
@@ -46,6 +47,59 @@ pub fn machines() -> [Machine; 2] {
         ("map", fixture::padnoir::shared),
         ("large", fixture::large::shared),
     ]
+}
+
+/// The settings the tests change, and the value each is given: two in
+/// Fonts and text, a key binding that then binds no key, and one in
+/// Displays.
+pub const CHANGES: [(&str, &str); 4] = [
+    ("glyph-source", "auto"),
+    ("blink", "off"),
+    ("key-zoom-in", ""),
+    ("hwaccel", "on"),
+];
+
+/// Makes each of [`CHANGES`] on `shared` as one change, as the shell's one
+/// change function does, so the open configuration differs from the one
+/// loaded in those settings.
+pub fn change_settings(shared: &mut Shared) {
+    for (name, v) in CHANGES {
+        let key = vtium_settings::keys::find(name).expect("a key the tests change");
+        let Command::Change(Change::Document(change)) = value::set(key, Some(v.to_owned())) else {
+            panic!("setting {name} is not a change");
+        };
+        assert!(shared.change(change).is_ok(), "{name} = {v:?} was refused");
+    }
+}
+
+/// The screen map's machine with [`CHANGES`] made and not saved.
+pub fn padnoir_changed() -> Shared {
+    let mut shared = fixture::padnoir::shared();
+    change_settings(&mut shared);
+    shared
+}
+
+/// The large machine with [`CHANGES`] made and not saved.
+pub fn large_changed() -> Shared {
+    let mut shared = fixture::large::shared();
+    change_settings(&mut shared);
+    shared
+}
+
+/// A fresh machine: no vtium.conf installed, and the configuration open
+/// with nothing in it, so no setting has changed since it was loaded.
+pub fn fresh() -> Shared {
+    let content = Content {
+        text: String::new(),
+        base: Base::of(None),
+        ..Content::default()
+    };
+    let desk = InMemory::new().with_draft("fresh", content.clone());
+    let document = Document::new("fresh", content, Installed::default());
+    Shared::new(
+        Documents::new(document, Box::new(desk)),
+        fixture::padnoir::present(),
+    )
 }
 
 /// The two sizes every screen is drawn at.

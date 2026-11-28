@@ -1184,7 +1184,7 @@ A vtlook's, a color map's or a shader's detail, read-only. A vtlook's shows its 
 
 ## `settings`
 
-The Settings view: the sections of vtium.conf's keys, as the shared list.
+The Settings view: the sections of vtium.conf's keys, as the shared list, then below a divider Changed settings, the keys whose values differ from the configuration as it was loaded.
 
 **Open it:** Tab from the tab before it, Shift-Tab from the tab after it, in the views table's order.
 
@@ -1192,7 +1192,7 @@ The Settings view: the sections of vtium.conf's keys, as the shared list.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter | open | Opens the highlighted section, with its keys in titled groups. |
+| Enter | open | Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
@@ -1231,9 +1231,9 @@ The Settings view: the sections of vtium.conf's keys, as the shared list.
 
 ## `settings.section`
 
-One section: its groups as headed blocks, with their keys beneath.
+One section: its groups as headed blocks, with their keys beneath. In Changed settings, each changed key under its section's title, with the value it had when the configuration was loaded and its value now.
 
-**Open it:** Enter on a section.
+**Open it:** Enter on a section, or on Changed settings while a setting has changed.
 
 **Leave it:** Esc to settings.
 

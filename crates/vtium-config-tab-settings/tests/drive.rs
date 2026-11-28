@@ -469,7 +469,8 @@ fn clicks_land_on_the_places_the_tab_returns() {
         let mut tab = Settings::new(true);
         screen(&tab, &shared, 80, 25, true);
         let places = tab.places(&shared);
-        assert_eq!(places.sections.len(), tab.table().sections.len());
+        // every section, then Changed settings
+        assert_eq!(places.sections.len(), tab.table().sections.len() + 1);
         // a section that holds a switch, whose list box the clicks open
         let switch = tab
             .table()

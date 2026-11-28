@@ -9,6 +9,20 @@
 /// The tab's name on the top row, and the title over the sections.
 pub const SETTINGS: &str = "Settings";
 
+/// The entry below the sections that lists the changed settings.
+pub const CHANGED_SETTINGS: &str = "Changed settings";
+
+/// What Changed settings holds, along the foot while it is highlighted.
+pub const CHANGED_ABOUT: &str = "The settings whose values differ from the configuration as it was loaded, each with its section, the value it had then and its value now.";
+
+/// Changed settings while no setting differs from the configuration as it
+/// was loaded.
+pub const NO_CHANGE: &str = "No setting has changed since the configuration was loaded.";
+
+/// Between a changed setting's value when the configuration was loaded and
+/// its value now.
+pub const BECOMES: &str = "→ ";
+
 /// The mark beside a value the open configuration changes from the
 /// installed file.
 pub const CHANGED: &str = "changed";

@@ -21,6 +21,11 @@
 //! viewer's foot, and F1 opens its whole help. `?` filters the keys by
 //! their names and descriptions, so a setting is found by what it does.
 //!
+//! Below a divider after the last section, Changed settings lists every
+//! key whose value differs from the configuration as it was loaded, the
+//! installed file, each under its section's title with its loaded value
+//! and its value now. Its keys act as in their own sections.
+//!
 //! The tab draws only into the viewer the frame gives it and reads the
 //! shared state only. A change to a value is one command, which the
 //! shell's one change function makes and records as one step that Undo
@@ -38,6 +43,8 @@
 //!   panes, the key's description along the foot, and F1's whole help.
 //! - ADR-1403 D11, "Search, on ?": Settings matches a key and its
 //!   description.
+//! - ADR-1403 D11, "The tabs' layouts", the Settings bullet's note of
+//!   2026-11-28: Changed settings below a divider.
 
 pub mod keys;
 pub mod layout;
@@ -48,13 +55,14 @@ pub mod words;
 mod act;
 
 use std::borrow::Cow;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
+use vtium_config_core::document::Document;
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract::{self, Row};
@@ -120,6 +128,23 @@ pub struct Settings {
     /// The viewer the tab was last drawn in, which a click and a page's
     /// step are read against, so they act on what the person saw.
     seen: Cell<Rect>,
+    /// The search's highlight when the tab was last handed it, so the
+    /// tab knows which way Up or Down in the search row moved it.
+    search_at: Option<usize>,
+    /// The keys Changed settings lists, worked out again only when the
+    /// configuration's text or the installed file's differs from the one
+    /// they were worked out from.
+    changed: RefCell<Changed>,
+}
+
+/// The changed keys, with the texts they were worked out from.
+#[derive(Debug, Default)]
+struct Changed {
+    text: String,
+    installed: Option<String>,
+    keys: Vec<usize>,
+    /// Whether `keys` was ever worked out.
+    known: bool,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -149,7 +174,64 @@ impl Settings {
             open: Open::Nothing,
             filter: None,
             seen: Cell::new(Rect::default()),
+            search_at: None,
+            changed: RefCell::new(Changed::default()),
         }
+    }
+
+    /// Works the changed keys out again where `document`'s text or its
+    /// installed file differs from the one they were worked out from. Each
+    /// of the tab's ways in that is handed the shared state calls this
+    /// first, so the rest reads [`Settings::changed_keys`].
+    fn refresh(&self, document: &Document) {
+        let installed = document.installed().text.as_deref();
+        let Ok(mut c) = self.changed.try_borrow_mut() else {
+            return;
+        };
+        if c.known && c.text == document.text() && c.installed.as_deref() == installed {
+            return;
+        }
+        *c = Changed {
+            text: document.text().to_owned(),
+            installed: installed.map(str::to_owned),
+            keys: sections::changed(&self.table, document),
+            known: true,
+        };
+    }
+
+    /// The keys Changed settings lists, as last worked out.
+    fn changed_keys(&self) -> Vec<usize> {
+        self.changed
+            .try_borrow()
+            .map_or_else(|_| Vec::new(), |c| c.keys.clone())
+    }
+
+    /// The changed keys that the filter, where there is one, keeps.
+    fn changed_matches(&self) -> Vec<usize> {
+        let mut keys = self.changed_keys();
+        if let Some(f) = &self.filter {
+            keys.retain(|&k| f.is_match(k));
+        }
+        keys
+    }
+
+    /// Whether Changed settings is the highlighted entry.
+    fn on_changed(&self) -> bool {
+        self.section == self.table.changed_section()
+    }
+
+    /// The keys of the highlighted entry that the filter, where there is
+    /// one, keeps: a section's, or Changed settings'.
+    fn kept_keys(&self) -> Vec<usize> {
+        if self.on_changed() {
+            return self.changed_matches();
+        }
+        self.table.section(self.section).map_or_else(Vec::new, |s| {
+            s.keys
+                .clone()
+                .filter(|&k| self.filter.as_ref().is_none_or(|f| f.is_match(k)))
+                .collect()
+        })
     }
 
     /// The sections and their keys.
@@ -172,7 +254,14 @@ impl Settings {
     /// The sections the left pane shows, each with its count: every
     /// section, or while the search filters, those that keep a key, each
     /// with how many it keeps.
+    ///
+    /// Changed settings comes last, with how many keys it lists or keeps,
+    /// and shows while the search filters only where it keeps a key.
     fn shown(&self) -> Vec<Shown> {
+        let changed = Shown {
+            section: self.table.changed_section(),
+            count: self.changed_matches().len(),
+        };
         self.table
             .sections
             .iter()
@@ -184,27 +273,58 @@ impl Settings {
                     None => s.keys.len(),
                 },
             })
+            .chain(std::iter::once(changed))
             .filter(|s| self.filter.is_none() || s.count > 0)
             .collect()
     }
 
+    /// The left pane's rows: the entries [`Settings::shown`] gives, with
+    /// the divider before Changed settings.
+    fn left_rows(&self) -> Vec<Option<Shown>> {
+        sections::rows_of(&self.shown(), self.table.changed_section())
+    }
+
     /// The rows of the right pane for the highlighted section.
     fn lines(&self) -> Vec<Line> {
-        keys::lines(&self.table, self.section, self.filter.as_ref())
+        if self.on_changed() {
+            keys::changed_lines(&self.table, &self.changed_keys(), self.filter.as_ref())
+        } else {
+            keys::lines(&self.table, self.section, self.filter.as_ref())
+        }
     }
 
     /// The highlighted key while the keys have the focus, and while the
     /// filter, where there is one, matches something.
+    ///
+    /// On Changed settings, a key set back to its loaded value leaves the
+    /// list, and the highlight stands on the next key the list keeps, or
+    /// the last where none follows; on an empty list, on nothing.
     fn lit_key(&self) -> Option<usize> {
+        if self.focus != Focus::Keys {
+            return None;
+        }
+        if self.on_changed() {
+            let kept = self.changed_matches();
+            return kept
+                .iter()
+                .find(|&&k| k >= self.key)
+                .or(kept.last())
+                .copied();
+        }
         let matched = self
             .filter
             .as_ref()
             .is_none_or(|f| f.highlighted().is_some());
-        (self.focus == Focus::Keys && matched).then_some(self.key)
+        matched.then_some(self.key)
     }
 
     /// The right pane as it shows on `shared`.
-    fn right_pane<'a>(&'a self, shared: &'a Shared, lines: &'a [Line]) -> keys::Pane<'a> {
+    fn right_pane<'a>(
+        &'a self,
+        shared: &'a Shared,
+        lines: &'a [Line],
+        changed: &'a [usize],
+    ) -> keys::Pane<'a> {
         let rows = keys::rows(Panes::of(self.seen.get()).right);
         keys::Pane {
             table: &self.table,
@@ -217,20 +337,17 @@ impl Settings {
                 Open::Typing(text) => Some(text.as_str()),
                 _ => None,
             },
-            matching: self.filter.as_ref().map(|f| {
-                self.table
-                    .section(self.section)
-                    .map_or(0, |s| s.keys.clone().filter(|&k| f.is_match(k)).count())
-            }),
+            matching: self.filter.as_ref().map(|_| self.kept_keys().len()),
+            changed: self.on_changed().then_some(changed),
         }
     }
 
     /// The first section the left pane shows, so the highlighted one does.
-    fn left_settled(&self, shown: &[Shown]) -> usize {
+    fn left_settled(&self, shown: &[Option<Shown>]) -> usize {
         let rows = sections::rows(Panes::of(self.seen.get()).left).max(1);
         let at = shown
             .iter()
-            .position(|s| s.section == self.section)
+            .position(|s| s.is_some_and(|s| s.section == self.section))
             .unwrap_or(0);
         let mut offset = self.left_offset;
         if at < offset {
@@ -244,7 +361,7 @@ impl Settings {
     /// Takes the offsets the view would draw from as the tab's own, after
     /// the highlight moved.
     fn settle(&mut self) {
-        let shown = self.shown();
+        let shown = self.left_rows();
         self.left_offset = self.left_settled(&shown);
         let lines = self.lines();
         let rows = keys::rows(Panes::of(self.seen.get()).right);
@@ -256,7 +373,8 @@ impl Settings {
     fn list_rect(&self, shared: &Shared, values: &Values) -> Rect {
         let panes = Panes::of(self.seen.get());
         let lines = self.lines();
-        let pane = self.right_pane(shared, &lines);
+        let changed = self.changed_keys();
+        let pane = self.right_pane(shared, &lines, &changed);
         let line = pane
             .places(panes.right)
             .into_iter()
@@ -276,8 +394,9 @@ impl Settings {
     /// Where each part of the tab is drawn on `shared`, in the viewer last
     /// drawn.
     pub fn places(&self, shared: &Shared) -> Places {
+        self.refresh(shared.document());
         let panes = Panes::of(self.seen.get());
-        let shown = self.shown();
+        let shown = self.left_rows();
         let offset = self.left_settled(&shown);
         let sections = shown
             .iter()
@@ -285,6 +404,7 @@ impl Settings {
             .take(sections::rows(panes.left))
             .enumerate()
             .filter_map(|(i, s)| {
+                let s = (*s)?;
                 let dy = u16::try_from(i).ok()?;
                 let y = panes
                     .left
@@ -295,7 +415,10 @@ impl Settings {
             })
             .collect();
         let lines = self.lines();
-        let keys = self.right_pane(shared, &lines).places(panes.right);
+        let changed = self.changed_keys();
+        let keys = self
+            .right_pane(shared, &lines, &changed)
+            .places(panes.right);
         let list = match &self.open {
             Open::Values { list, values } => {
                 Some(list.places(values, self.list_rect(shared, values)))
@@ -321,10 +444,15 @@ impl Settings {
             (_, Focus::Keys) => self.lit_key().map_or(String::new(), |at| {
                 keys::foot(&self.table, at, self.filter.as_ref(), cells)
             }),
-            (_, Focus::Sections) => self
-                .table
-                .section(self.section)
-                .map_or(String::new(), |s| s.about.to_owned()),
+            (_, Focus::Sections) => self.about().unwrap_or_default().to_owned(),
+        }
+    }
+
+    /// What the highlighted section covers, or Changed settings.
+    fn about(&self) -> Option<&'static str> {
+        match self.table.section(self.section) {
+            Some(s) => Some(s.about),
+            None => self.on_changed().then_some(words::CHANGED_ABOUT),
         }
     }
 
@@ -377,20 +505,21 @@ impl Tab<Shared, Action, Command> for Settings {
 
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         self.seen.set(area);
+        self.refresh(shared.document());
         let panes = Panes::of(area);
         let color = self.color;
         let buf = frame.buffer_mut();
-        let shown = self.shown();
+        let shown = self.left_rows();
         let entry = self.filter.as_ref().map(|f| words::matching(f.entry()));
         let mark = match self.focus {
             Focus::Sections => Mark::Focus,
             Focus::Keys => Mark::Open,
         };
+        let lit = shown.iter().flatten().any(|s| s.section == self.section);
         sections::Pane {
             table: &self.table,
-            shown: &shown,
-            highlight: (self.filter.is_none() || shown.iter().any(|s| s.section == self.section))
-                .then_some((self.section, mark)),
+            rows: &shown,
+            highlight: (self.filter.is_none() || lit).then_some((self.section, mark)),
             offset: self.left_settled(&shown),
             title: entry.as_deref(),
         }
@@ -400,8 +529,9 @@ impl Tab<Shared, Action, Command> for Settings {
             .border_style(Role::Row.style(color).cell())
             .render(panes.rule, buf);
         let lines = self.lines();
+        let changed = self.changed_keys();
         let cursor = self
-            .right_pane(shared, &lines)
+            .right_pane(shared, &lines, &changed)
             .draw(buf, panes.right, color);
         let foot = canvas::fit(&self.foot(), self.foot_cells());
         sections::put(
@@ -422,6 +552,7 @@ impl Tab<Shared, Action, Command> for Settings {
     }
 
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.refresh(shared.document());
         act::update(self, shared, action)
     }
 
@@ -429,13 +560,15 @@ impl Tab<Shared, Action, Command> for Settings {
     /// on a section, its description where the foot cut it. Nothing while
     /// a value is typed, where F1 does nothing.
     fn full_text(&self, shared: &Shared) -> Option<String> {
+        self.refresh(shared.document());
         match (&self.open, self.focus) {
             (Open::Typing(_), _) => None,
             (_, Focus::Keys) => keys::full_help(&self.table, self.lit_key()?, shared.document()),
             (_, Focus::Sections) => {
-                let s = self.table.section(self.section)?;
-                (canvas::cells(s.about) > self.foot_cells())
-                    .then(|| format!("{}\n\n{}", words::place(&[s.title]), s.about))
+                let title = self.table.title(self.section)?;
+                let about = self.about()?;
+                (canvas::cells(about) > self.foot_cells())
+                    .then(|| format!("{}\n\n{about}", words::place(&[title])))
             }
         }
     }
@@ -464,9 +597,17 @@ impl Tab<Shared, Action, Command> for Settings {
     /// Keeps the copy of the shell's search, and the highlight follows
     /// its highlighted key into the key's section. `None` clears the
     /// filter, and every section and key shows again.
-    fn filtered(&mut self, _shared: &Shared, search: Option<&Search>) {
+    ///
+    /// On Changed settings, the highlight stays there while a changed key
+    /// matches, on the changed key nearest the search's highlight in the
+    /// way it moved.
+    fn filtered(&mut self, shared: &Shared, search: Option<&Search>) {
+        self.refresh(shared.document());
         self.filter = search.cloned();
-        act::follow(self);
+        let at = search.and_then(Search::highlighted);
+        let back = matches!((self.search_at, at), (Some(was), Some(now)) if now < was);
+        self.search_at = at;
+        act::follow(self, back);
         self.settle();
     }
 }
@@ -495,10 +636,12 @@ impl Searchable for Settings {
     }
 
     /// The highlighted key, or on the list of sections the highlighted
-    /// section's first key.
+    /// section's first key, or Changed settings' first.
     fn highlighted(&self) -> Option<usize> {
         match self.focus {
+            Focus::Keys if self.on_changed() => self.lit_key(),
             Focus::Keys => Some(self.key),
+            Focus::Sections if self.on_changed() => self.changed_keys().first().copied(),
             Focus::Sections => self.table.section(self.section).map(|s| s.keys.start),
         }
     }

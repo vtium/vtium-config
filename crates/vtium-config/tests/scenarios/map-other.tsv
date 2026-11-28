@@ -7582,6 +7582,7 @@ other settings(Settings)	Click row	other settings.section(Font)
 other settings(Settings)	Click tab	other looks(Looks)	
 other settings(Settings)	Ctrl-C	other left	exit 0
 other settings(Settings)	Ctrl-F	other any.find	
+other settings(Settings)	End	other settings(^The)	
 other settings(Settings)	Enter	other settings.section(Font)	
 other settings(Settings)	F1	other any.about	
 other settings(Settings)	F10	other any.menu.file(item 0)	
@@ -7611,6 +7612,7 @@ other settings(Settings) +unsaved	Click tab	other looks(Looks) +unsaved
 other settings(Settings) +unsaved	Ctrl-C	other left	exit 0
 other settings(Settings) +unsaved	Ctrl-F	other any.find +unsaved	
 other settings(Settings) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other settings(Settings) +unsaved	End	other settings(^The) +unsaved	
 other settings(Settings) +unsaved	Enter	other settings.section(Font) +unsaved	
 other settings(Settings) +unsaved	F1	other any.about +unsaved	
 other settings(Settings) +unsaved	F10	other any.menu.file(item 0) +unsaved	
@@ -7640,6 +7642,7 @@ other settings(Settings; undo)	Click tab	other looks(Looks; undo)
 other settings(Settings; undo)	Ctrl-C	other left	exit 0
 other settings(Settings; undo)	Ctrl-F	other any.find(undo)	
 other settings(Settings; undo)	Ctrl-Z	other settings(Settings) +unsaved	change
+other settings(Settings; undo)	End	other settings(^The; undo)	
 other settings(Settings; undo)	Enter	other settings.section(Font; undo)	
 other settings(Settings; undo)	F1	other any.about(undo)	
 other settings(Settings; undo)	F10	other any.menu.file(item 0; undo)	
@@ -7671,6 +7674,7 @@ other settings(Settings; undo) +unsaved	Ctrl-C	other left	exit 0
 other settings(Settings; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other settings(Settings; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other settings(Settings; undo) +unsaved	Ctrl-Z	other settings(Settings) +unsaved	change
+other settings(Settings; undo) +unsaved	End	other settings(^The; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Enter	other settings.section(Font; undo) +unsaved	
 other settings(Settings; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other settings(Settings; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
@@ -7678,6 +7682,127 @@ other settings(Settings; undo) +unsaved	Shift-Tab	other flow(DISPLAYS; undo) +un
 other settings(Settings; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings(Settings; undo) +unsaved	Tab	other help(Help; undo) +unsaved	
 other settings(Settings; undo) +unsaved	q	other left	exit 0
+other settings(^The)	.	other any.menu.actions(item 0)	
+other settings(^The)	1	other fonts(=Show:)	
+other settings(^The)	2	other effects(=Show:)	
+other settings(^The)	3	other looks(Looks)	
+other settings(^The)	4	other flow(DISPLAYS)	
+other settings(^The)	6	other help(Help)	
+other settings(^The)	?	other any.search	
+other settings(^The)	Alt-A	other any.menu.actions(item 1)	
+other settings(^The)	Alt-E	other effects(=Show:)	
+other settings(^The)	Alt-F	other any.menu.file(item 0)	
+other settings(^The)	Alt-H	other help(Help)	
+other settings(^The)	Alt-L	other looks(Looks)	
+other settings(^The)	Alt-N	other fonts(=Show:)	
+other settings(^The)	Alt-O	other flow(DISPLAYS)	
+other settings(^The)	Alt-P	other any.problems	
+other settings(^The)	Click File	other any.menu.file(item 0)	
+other settings(^The)	Click row	other settings(Settings)	
+other settings(^The)	Click tab	other looks(Looks)	
+other settings(^The)	Ctrl-C	other left	exit 0
+other settings(^The)	Ctrl-F	other any.find	
+other settings(^The)	F1	other any.about	
+other settings(^The)	F10	other any.menu.file(item 0)	
+other settings(^The)	Home	other settings(Settings)	
+other settings(^The)	PgUp	other settings(Settings)	
+other settings(^The)	Shift-Tab	other flow(DISPLAYS)	
+other settings(^The)	Shrink	other any.too-small	
+other settings(^The)	Tab	other help(Help)	
+other settings(^The)	Up	other settings(Settings)	
+other settings(^The)	q	other left	exit 0
+other settings(^The) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other settings(^The) +unsaved	1	other fonts(=Show:) +unsaved	
+other settings(^The) +unsaved	2	other effects(=Show:) +unsaved	
+other settings(^The) +unsaved	3	other looks(Looks) +unsaved	
+other settings(^The) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other settings(^The) +unsaved	6	other help(Help) +unsaved	
+other settings(^The) +unsaved	?	other any.search +unsaved	
+other settings(^The) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
+other settings(^The) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other settings(^The) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other settings(^The) +unsaved	Alt-H	other help(Help) +unsaved	
+other settings(^The) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other settings(^The) +unsaved	Alt-N	other fonts(=Show:) +unsaved	
+other settings(^The) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other settings(^The) +unsaved	Alt-P	other any.problems +unsaved	
+other settings(^The) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other settings(^The) +unsaved	Click row	other settings(Settings) +unsaved	
+other settings(^The) +unsaved	Click tab	other looks(Looks) +unsaved	
+other settings(^The) +unsaved	Ctrl-C	other left	exit 0
+other settings(^The) +unsaved	Ctrl-F	other any.find +unsaved	
+other settings(^The) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other settings(^The) +unsaved	F1	other any.about +unsaved	
+other settings(^The) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other settings(^The) +unsaved	Home	other settings(Settings) +unsaved	
+other settings(^The) +unsaved	PgUp	other settings(Settings) +unsaved	
+other settings(^The) +unsaved	Shift-Tab	other flow(DISPLAYS) +unsaved	
+other settings(^The) +unsaved	Shrink	other any.too-small +unsaved	
+other settings(^The) +unsaved	Tab	other help(Help) +unsaved	
+other settings(^The) +unsaved	Up	other settings(Settings) +unsaved	
+other settings(^The) +unsaved	q	other left	exit 0
+other settings(^The; undo)	.	other any.menu.actions(item 0; undo)	
+other settings(^The; undo)	1	other fonts(=Show:; undo)	
+other settings(^The; undo)	2	other effects(=Show:; undo)	
+other settings(^The; undo)	3	other looks(Looks; undo)	
+other settings(^The; undo)	4	other flow(DISPLAYS; undo)	
+other settings(^The; undo)	6	other help(Help; undo)	
+other settings(^The; undo)	?	other any.search(undo)	
+other settings(^The; undo)	Alt-A	other any.menu.actions(item 1; undo)	
+other settings(^The; undo)	Alt-E	other effects(=Show:; undo)	
+other settings(^The; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other settings(^The; undo)	Alt-H	other help(Help; undo)	
+other settings(^The; undo)	Alt-L	other looks(Looks; undo)	
+other settings(^The; undo)	Alt-N	other fonts(=Show:; undo)	
+other settings(^The; undo)	Alt-O	other flow(DISPLAYS; undo)	
+other settings(^The; undo)	Alt-P	other any.problems(undo)	
+other settings(^The; undo)	Click File	other any.menu.file(item 0; undo)	
+other settings(^The; undo)	Click row	other settings(Settings; undo)	
+other settings(^The; undo)	Click tab	other looks(Looks; undo)	
+other settings(^The; undo)	Ctrl-C	other left	exit 0
+other settings(^The; undo)	Ctrl-F	other any.find(undo)	
+other settings(^The; undo)	Ctrl-Z	other settings(^The) +unsaved	change
+other settings(^The; undo)	F1	other any.about(undo)	
+other settings(^The; undo)	F10	other any.menu.file(item 0; undo)	
+other settings(^The; undo)	Home	other settings(Settings; undo)	
+other settings(^The; undo)	PgUp	other settings(Settings; undo)	
+other settings(^The; undo)	Shift-Tab	other flow(DISPLAYS; undo)	
+other settings(^The; undo)	Shrink	other any.too-small(undo)	
+other settings(^The; undo)	Tab	other help(Help; undo)	
+other settings(^The; undo)	Up	other settings(Settings; undo)	
+other settings(^The; undo)	q	other left	exit 0
+other settings(^The; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other settings(^The; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
+other settings(^The; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other settings(^The; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other settings(^The; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other settings(^The; undo) +unsaved	?	other any.search(undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other settings(^The; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other settings(^The; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other settings(^The; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
+other settings(^The; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other settings(^The; undo) +unsaved	Ctrl-C	other left	exit 0
+other settings(^The; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other settings(^The; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other settings(^The; undo) +unsaved	Ctrl-Z	other settings(^The) +unsaved	change
+other settings(^The; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other settings(^The; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other settings(^The; undo) +unsaved	Home	other settings(Settings; undo) +unsaved	
+other settings(^The; undo) +unsaved	PgUp	other settings(Settings; undo) +unsaved	
+other settings(^The; undo) +unsaved	Shift-Tab	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other settings(^The; undo) +unsaved	Tab	other help(Help; undo) +unsaved	
+other settings(^The; undo) +unsaved	Up	other settings(Settings; undo) +unsaved	
+other settings(^The; undo) +unsaved	q	other left	exit 0
 other settings.section(Blinking) +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other settings.section(Blinking) +unsaved	?	other any.search +unsaved	
 other settings.section(Blinking) +unsaved	Click button	other settings.section.list(Blinking) +unsaved	
