@@ -12,8 +12,12 @@
 //! in the open document as it stands, and the fonts the document uses. A
 //! font that fails the trust rule gets a warning line of its own with the
 //! reason behind F1. A font that is missing gets none here, since the check
-//! names each missing font itself. Until the check has judged the document
-//! as it stands, the list says so in place of "No problems".
+//! names each missing font itself. The list leaves out the check's lines
+//! that the walk of the fonts in use answers: a font the document activates,
+//! which the check calls not active until Save, and a font that only a
+//! layer names and that is not installed, which the set draws without.
+//! Until the check has judged the document as it stands, the list says so
+//! in place of "No problems".
 //!
 //! References:
 //! - ADR-1403 D11, "The frame": the list, its order, and Enter going to
@@ -24,11 +28,14 @@
 //! - ADR-1403 D11, "Fonts that cannot be activated": a font that fails
 //!   the trust rule gets a warning line with its reason, and Enter goes to
 //!   the Fonts tab.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the
+//!   batch the fonts are judged by holds the document's changes.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::activate::words as activate;
+use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::ui::shared::Finding;
 use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::canvas::cells;
@@ -174,17 +181,22 @@ fn checked(finding: Finding) -> Problem {
 }
 
 /// The problems of the open document that the shared state holds: what
-/// the check found in the document as it stands, the line of fonts the
+/// the check found in the document as it stands, less the lines on fonts
+/// that the walk of the fonts in use answers, then the line of fonts the
 /// document uses that are not active, and each font that fails the trust
-/// rule.
+/// rule. The check judges fonts against the batch the system holds, so
+/// it calls a font the document activates not active until Save, and it
+/// warns of a font that only a layer names and that is not installed;
+/// neither is a problem of the configuration's.
 pub fn gather(shared: &Shared) -> Vec<Problem> {
+    let used = shared.fonts_used();
     let mut out: Vec<Problem> = shared
         .findings()
         .unwrap_or_default()
         .into_iter()
+        .filter(|f| !answered(&used, &f.text))
         .map(checked)
         .collect();
-    let used = shared.fonts_used();
     let n = used.to_activate().len();
     if n > 0 {
         out.push(inactive_fonts(n));
