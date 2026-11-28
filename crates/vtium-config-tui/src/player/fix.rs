@@ -15,7 +15,7 @@
 //! References:
 //! - ADR-1208 D11: a fix plays as a macro in the open session, on the open
 //!   document, and stops before Save.
-//! - ADR-1403 D11, "Problems": what a fix says once it played.
+//! - ADR-1403 D11, "Problems and their fixes": what a fix says once it played.
 
 use vtium_config_core::fixes::{Fix, words};
 use vtium_config_core::ui::Message;

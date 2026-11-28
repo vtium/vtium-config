@@ -23,7 +23,7 @@
 //!
 //! References:
 //! - ADR-1403 D11, "The frame": the list and its order.
-//! - ADR-1403 D11, "Problems": `[f] Fix` and Enter play the problem's fix,
+//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` and Enter play the problem's fix,
 //!   which goes to the place and makes the change where it can.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the fix of those fonts is Activate missing.
