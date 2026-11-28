@@ -1,4 +1,4 @@
-== map machine, 100×30: flow.card (keys: 4 Down Enter)
+== map machine, 100×30: flow.card (keys: Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › panel                                                                                       
@@ -60,7 +60,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbrrrrrr
-== map machine, 80×25: flow.card (keys: 4 Down Enter)
+== map machine, 80×25: flow.card (keys: Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › panel                                                                   
@@ -112,7 +112,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbrrrrrr..........................bbbrrrrrr
-== large machine, 100×30: flow.info (keys: 4 Down Enter)
+== large machine, 100×30: flow.info (keys: Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › DP-2                                                                                        
@@ -174,7 +174,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........................................bbbrrrrrr
-== large machine, 80×25: flow.info (keys: 4 Down Enter)
+== large machine, 80×25: flow.info (keys: Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Flow › DP-2                                                                    

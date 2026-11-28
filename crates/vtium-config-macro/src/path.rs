@@ -41,8 +41,7 @@ impl KeyPath {
     /// [`KeyStep::new`] takes it.
     ///
     /// A path longer than a macro holds is an error, which names the line
-    /// that would pass the bound, and so is a chord that no terminal can
-    /// send as a key, on the line it would take.
+    /// that would pass the bound.
     pub fn to_macro(&self) -> Result<Macro, Error> {
         let mut steps = Vec::new();
         let mut keys = self.keys.iter().peekable();
@@ -59,10 +58,6 @@ impl KeyPath {
                     for _ in 0..n {
                         steps.push(Step::Type(Text("#".to_owned())));
                     }
-                }
-                Err(u) => {
-                    let line = steps.len().saturating_add(1);
-                    return Err(Error::new(line, u.message(&key.to_string())));
                 }
             }
         }

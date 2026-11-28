@@ -17,15 +17,17 @@
 //!
 //! The crate knows nothing of the TUI. Its keys are names with modifiers,
 //! and the player in vtium-config turns them into the TUI's own key type,
-//! refusing a key the TUI cannot read. The crate already takes a key as a
-//! terminal sends it: Ctrl+I is Tab, and a chord that no terminal can
-//! send as a key, such as Alt+[, does not parse. A macro may come over ssh
+//! refusing a key the TUI cannot read. A key step may press any Ctrl or
+//! Alt chord, and each modifier is the left-hand key unless the macro
+//! writes `RCtrl`, `RAlt` or `RShift`. The crate takes a key as a terminal
+//! sends it, so Ctrl+I is Tab. A macro may come over ssh
 //! from another machine, so the parser treats its input as untrusted: it
 //! never panics, and it holds every bound in [`bounds`].
 //!
 //! References:
 //! - ADR-1208 D1: a macro as a short text file of steps, and its limits.
-//! - ADR-1208 D2: the grammar and the two example macros.
+//! - ADR-1208 D2: the grammar, the modifiers and their sides, and the two
+//!   example macros.
 //! - ADR-1208 D3: a key as a terminal sends it.
 //! - ADR-1208 D6: the key path that names a failure.
 //! - ADR-1208 D7: the format's crate, with no dependency beyond std.
@@ -214,13 +216,35 @@ impl Character {
     }
 }
 
-/// The modifiers held while a key is pressed. The canonical text writes
-/// them in the order Ctrl, Alt, Shift.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+/// The side of the keyboard a modifier key is on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Side {
+    /// The left-hand key, which a modifier means unless the macro names
+    /// the side.
+    Left,
+    /// The right-hand key, as in `RCtrl`.
+    Right,
+}
+
+/// The modifiers held while a key is pressed, each on its side. The
+/// canonical text writes them in the order Ctrl, Alt, Shift, writes a
+/// left-hand modifier plainly and puts `R` before a right-hand one, as in
+/// `RCtrl+Alt+S`.
+///
+/// `ctrl`, `alt` and `shift` say which modifiers are held. A `right_`
+/// flag says that its held modifier is the right-hand key, and counts
+/// only while that modifier is held: a set with `right_alt` and no `alt`
+/// equals the same set without `right_alt`. A terminal sends the same
+/// bytes for a chord from either side, so the side matters only where an
+/// input path can tell the sides apart.
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Mods {
     pub ctrl: bool,
     pub alt: bool,
     pub shift: bool,
+    pub right_ctrl: bool,
+    pub right_alt: bool,
+    pub right_shift: bool,
 }
 
 impl Mods {
@@ -229,11 +253,69 @@ impl Mods {
         ctrl: false,
         alt: false,
         shift: false,
+        right_ctrl: false,
+        right_alt: false,
+        right_shift: false,
     };
 
     /// Whether no modifier is held.
     pub fn is_empty(self) -> bool {
-        self == Mods::NONE
+        !self.ctrl && !self.alt && !self.shift
+    }
+
+    /// The side of the held Ctrl, or `None` when Ctrl is not held.
+    pub fn ctrl_side(self) -> Option<Side> {
+        side(self.ctrl, self.right_ctrl)
+    }
+
+    /// The side of the held Alt, or `None` when Alt is not held.
+    pub fn alt_side(self) -> Option<Side> {
+        side(self.alt, self.right_alt)
+    }
+
+    /// The side of the held Shift, or `None` when Shift is not held.
+    pub fn shift_side(self) -> Option<Side> {
+        side(self.shift, self.right_shift)
+    }
+
+    /// The same modifiers, each on the left: the chord as a terminal that
+    /// cannot tell the sides apart sees it.
+    pub fn on_the_left(self) -> Mods {
+        Mods {
+            ctrl: self.ctrl,
+            alt: self.alt,
+            shift: self.shift,
+            ..Mods::NONE
+        }
+    }
+
+    /// The held modifiers and their sides, the part of the set that
+    /// equality and hashing compare.
+    fn held(self) -> [Option<Side>; 3] {
+        [self.ctrl_side(), self.alt_side(), self.shift_side()]
+    }
+}
+
+/// The side of a modifier that is held or not, from its right-hand flag.
+fn side(held: bool, right: bool) -> Option<Side> {
+    match (held, right) {
+        (false, _) => None,
+        (true, false) => Some(Side::Left),
+        (true, true) => Some(Side::Right),
+    }
+}
+
+impl PartialEq for Mods {
+    fn eq(&self, other: &Mods) -> bool {
+        self.held() == other.held()
+    }
+}
+
+impl Eq for Mods {}
+
+impl std::hash::Hash for Mods {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.held().hash(state);
     }
 }
 
@@ -290,11 +372,10 @@ pub struct KeyStep {
 impl KeyStep {
     /// The step that presses the key as a terminal sends it. Ctrl+I,
     /// Ctrl+M, Ctrl+H and Ctrl+[ send the bytes of Tab, Enter, Backspace
-    /// and Escape, so the step presses those keys. Alt and `[`, `]`, `_` or
-    /// a capital `P` open a control sequence or a control string, which no
-    /// terminal sends as a key, so those are refused. `#` with no modifier
-    /// is refused too, because a line that starts with `#` is a comment: a
-    /// macro types it with `Type "#"` instead.
+    /// and Escape, with Ctrl on either side, so the step presses those
+    /// keys. Every other chord is pressed as written. Only `#` with no
+    /// modifier is refused, because a line that starts with `#` is a
+    /// comment: a macro types it with `Type "#"` instead.
     pub fn new(press: KeyPress, count: Count) -> Result<KeyStep, Unpressable> {
         chord::as_sent(press).map(|press| KeyStep { press, count })
     }

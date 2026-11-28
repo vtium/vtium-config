@@ -591,6 +591,15 @@ impl Loop for Folder {
     }
 
     fn save(&mut self, name: &str, plan: &Plan) -> Result<Saved, String> {
+        self.save_logged(name, plan, &mut |_| Ok(()))
+    }
+
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: privileged::Before<'_>,
+    ) -> Result<Saved, String> {
         let targets = self.paths.targets();
         let helper = self.paths.helper.clone();
         let mut ran = Vec::new();
@@ -614,7 +623,8 @@ impl Loop for Folder {
             store: self.store.clone(),
             paths: &self.paths,
         };
-        let done = privileged::step(&session, name, plan, &mut run, &mut ask, &mut said);
+        let done =
+            privileged::step_logged(&session, name, plan, &mut run, &mut ask, before, &mut said);
         self.ran.extend(ran);
         let said = String::from_utf8_lossy(&said).into_owned();
         done.map(|installed| Saved { installed, said })
@@ -718,4 +728,177 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
         said.starts_with(&format!("vtium-config is saving {name} to ")),
         "{said}"
     );
+}
+
+/// The folder `test`'s document with the person's change, and the App
+/// over it, on the Looks tab of the test's own.
+fn changed(test: &str) -> (Paths, Store, App) {
+    let (paths, store) = folder(test);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+    documents
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let app = App::new(tabs, shared, Size::grid(100, 30), false);
+    (paths, store, app)
+}
+
+/// What a step did, in order: each command handed to `before`, with
+/// whether the folder it names last was there then, and each command run.
+type Did = std::rc::Rc<std::cell::RefCell<Vec<String>>>;
+
+/// The command `argv` as a save shows it.
+fn shown(argv: &[OsString]) -> String {
+    vtium_config_core::vts::shown(argv)
+}
+
+/// Whether the last word of `command`, the install bundle's folder, is
+/// there.
+fn bundle_there(command: &str) -> bool {
+    command
+        .rsplit(' ')
+        .next()
+        .is_some_and(|dir| std::path::Path::new(dir).is_dir())
+}
+
+/// The step hands its exact command to `before` once the install bundle
+/// is built, so the line a live run logs names the bundle's folder, and
+/// before the command runs.
+#[test]
+fn the_step_hands_its_command_to_before_once_the_bundle_is_built() {
+    let (paths, store, app) = changed("before");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let did = Did::default();
+    let mut run = |argv: &[OsString]| -> std::io::Result<(bool, String)> {
+        did.borrow_mut().push(format!("run {}", shown(argv)));
+        Ok((true, String::new()))
+    };
+    let mut before = |command: &str| -> Result<(), String> {
+        did.borrow_mut()
+            .push(format!("before {command} {}", bundle_there(command)));
+        Ok(())
+    };
+    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
+    let mut said = Vec::new();
+    privileged::step_logged(
+        &session,
+        &name,
+        &Plan::default(),
+        &mut run,
+        &mut ask,
+        &mut before,
+        &mut said,
+    )
+    .expect("saved");
+    let did = did.borrow();
+    let [first, second] = did.as_slice() else {
+        panic!("one command, handed to before then run: {did:?}");
+    };
+    let command = second.strip_prefix("run ").expect("the command ran");
+    assert!(command.contains(" apply "), "{command}");
+    assert_eq!(first, &format!("before {command} true"));
+}
+
+/// A command that `before` refuses does not run, and the step fails with
+/// the refusal's reason; the installed file stays as it was.
+#[test]
+fn a_command_before_refuses_does_not_run_and_the_step_fails_with_why() {
+    let (paths, store, app) = changed("refused");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let mut before = |_: &str| -> Result<(), String> { Err("the journal is gone".to_owned()) };
+    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
+    let mut said = Vec::new();
+    let done = privileged::step_logged(
+        &session,
+        &name,
+        &Plan::default(),
+        &mut run,
+        &mut ask,
+        &mut before,
+        &mut said,
+    );
+    assert_eq!(done, Err("the journal is gone".to_owned()));
+    assert_eq!(ran, 0, "nothing reached sudo");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, BASE);
+}
+
+/// A second source of events that plays nothing and records each real
+/// command the loop hands it, as a live run's log does.
+struct Logs {
+    did: Did,
+}
+
+impl port::Source for Logs {
+    fn rested(&mut self, _app: &App) -> port::Next {
+        port::Next::Idle
+    }
+
+    fn stop(&mut self) -> Option<vtium_config_core::ui::Message> {
+        None
+    }
+
+    fn before_real(&mut self, command: &str) -> Result<(), String> {
+        self.did
+            .borrow_mut()
+            .push(format!("log {command} {}", bundle_there(command)));
+        Ok(())
+    }
+
+    fn left(&mut self, _app: &App, status: u8) -> u8 {
+        status
+    }
+}
+
+/// The loop hands the source the command Save runs, as the step runs it:
+/// `sudo vtium-config apply DIR` with the install bundle's real folder,
+/// logged once the bundle is built and before the command runs.
+#[test]
+fn a_live_save_logs_the_command_with_the_bundle_s_folder_before_it_runs() {
+    let (paths, store, app) = changed("logged");
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, and its Ctrl+S saves
+    let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"), wake(b"\x13")]);
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let did = Did::default();
+    let mut logs = Logs {
+        did: std::rc::Rc::clone(&did),
+    };
+    port::drive_with(&mut script, &mut machine, app, Some(&mut logs)).expect("the loop");
+    let [apply] = machine.ran.as_slice() else {
+        panic!("one command ran: {:?}", machine.ran);
+    };
+    assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
+    assert_eq!(*did.borrow(), vec![format!("log {} true", shown(apply))]);
+    let session = Session {
+        store,
+        paths: &paths,
+    };
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, MINE);
 }

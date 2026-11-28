@@ -127,8 +127,8 @@ impl Options {
 
 /// Why vtium-config, run with the effective uid `euid`, refuses
 /// `args`: a path or program option of [`VALUE_OPTIONS`], the step that releases the
-/// TUI's signals and runs another program, `tui` or `new-frit` with
-/// nothing after it, which open the TUI, or a command that runs as the
+/// TUI's signals and runs another program, `tui` with or without a macro
+/// to play and `new-frit` with nothing after it, which open the TUI, or a command that runs as the
 /// user: `check`, `fonts`, `preview` and `new-frit --from`, which read files the user names or
 /// start the glyph helper, which refuses root, or `report --save` in any
 /// form, since root's report writes no file; `None` when it takes them.
@@ -155,10 +155,11 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
         }
     });
     // the TUI runs as the user from start to end (ADR-1201 D5); `tui` opens
-    // it, and `new-frit` alone opens it too
+    // it, with or without a macro to play, and `new-frit` alone opens it too
     let tui = parse_args(args)
         .is_ok_and(|o| match o.words.as_slice() {
             [w] => w == "tui" || w == "new-frit",
+            [w, ..] => w == "tui",
             _ => false,
         })
         .then(|| "do not run this as root. Run vtium config as yourself; it asks for sudo when it installs.".to_owned());
@@ -331,11 +332,19 @@ impl Cli<'_> {
                 self.out,
                 self.err,
             ),
-            Command::Tui if !rest.is_empty() => self.usage("tui takes no argument"),
+            // `tui --macro FILE` plays a macro, on the controlling terminal
+            // or with none at all
+            Command::Tui if !rest.is_empty() => match crate::macros::parse(rest) {
+                Ok(Some(asked)) => {
+                    crate::macros::run(&asked, &o.paths(), &o.devices(), self.out, self.err)
+                }
+                Ok(None) => self.usage("tui takes no argument"),
+                Err(why) => self.usage(&why),
+            },
             Command::Tui if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() => {
                 crate::start::run(&o.paths(), o.devices(), crate::start::Start::Tabs, self.err)
             }
-            Command::Tui => self.usage("tui needs a terminal"),
+            Command::Tui => self.usage("tui needs a terminal, or --macro FILE to play with none"),
             // the flow's commands are dispatched above
             _ => self.usage("this command works on the draft"),
         }
@@ -437,6 +446,29 @@ mod tests {
         }
         assert_eq!(
             root_refusal(1000, &args(&["--root", "/tmp/x", "report"])),
+            None
+        );
+    }
+
+    /// Root never plays a macro: `tui` with a macro to play opens the TUI
+    /// as `tui` alone does, and the TUI runs as the user.
+    #[test]
+    fn root_plays_no_macro() {
+        let args = |w: &[&str]| w.iter().map(OsString::from).collect::<Vec<_>>();
+        for refused in [
+            &["tui", "--macro", "m.vtmacro"][..],
+            &["tui", "--macro", "-"],
+            &["tui", "--macro", "m.vtmacro", "--live"],
+        ] {
+            let why =
+                root_refusal(0, &args(refused)).unwrap_or_else(|| panic!("root takes {refused:?}"));
+            assert!(
+                why.contains("do not run this as root"),
+                "{refused:?}: {why}"
+            );
+        }
+        assert_eq!(
+            root_refusal(1000, &args(&["tui", "--macro", "m.vtmacro"])),
             None
         );
     }
