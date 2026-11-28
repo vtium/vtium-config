@@ -347,13 +347,16 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
 /// The action bar on `node`: the open tab's own bar, with the labels the
 /// tab gives its buttons, while nothing of the shell is open over it,
 /// otherwise the node's buttons, with Undo only while there is a step to
-/// undo and Redo only while there is one to redo. `[?] Search` shows only
+/// undo, Redo only while there is one to redo, and `[f] Fix` only while
+/// the open tab's screen shows a problem. `[?] Search` shows only
 /// where the node names the fields the search matches, since `?` does
 /// nothing elsewhere.
 ///
 /// References:
 /// - ADR-1403 D11, "Search, on ?": only a screen that offers the search
 ///   shows `[?] Search`.
+/// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
+///   while it shows a problem.
 fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     let mut bar = buttons_of(app, node, tab_node);
     if contract::search(node).is_empty() {
@@ -378,9 +381,13 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     };
     let history = shared.documents.history();
     let (undo, redo) = (history.to_undo().is_some(), history.to_redo().is_some());
+    // `[f] Fix` shows only while the tab's screen shows a problem
+    let fix = tab.is_some() && app.fix_here().is_some();
     let mut bar = Bar::from_rows(rows.into_iter().filter(|r| {
         let id = r.id;
-        !(id.starts_with("ctrl-z.") && !undo || id.starts_with("ctrl-y.") && !redo)
+        !(id.starts_with("ctrl-z.") && !undo
+            || id.starts_with("ctrl-y.") && !redo
+            || vtium_config_widgets::tab::FIX_ROWS.contains(&id) && !fix)
     }));
     for (row, label) in tab.map(|t| t.bar_labels(shared)).unwrap_or_default() {
         if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {

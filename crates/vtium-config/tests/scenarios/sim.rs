@@ -331,7 +331,9 @@ impl Sim {
     }
 
     /// Plays the fix `[f] Fix` asked for, as the port's loop plays it once
-    /// the TUI rests, and answers everything it causes.
+    /// the TUI rests, and answers everything it causes. The screen is drawn
+    /// after each step, as the loop draws it after each turn, since a tab
+    /// reads what it lists when it is drawn.
     fn play_fix(&mut self, did: &mut Did) {
         let Some(fix) = self.app.take_fix() else {
             return;
@@ -344,7 +346,10 @@ impl Sim {
                 return;
             }
             match playing.rested(&self.app) {
-                Next::Event(event) => self.event(event, did),
+                Next::Event(event) => {
+                    self.event(event, did);
+                    let _ = self.draw();
+                }
                 Next::Pause(_) => {}
                 Next::Idle | Next::Leave(_) => return,
             }

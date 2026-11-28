@@ -1,5 +1,6 @@
 //! The fonts each look uses and where each stands, the rows of a card's
-//! "Fonts by role", what a look still misses, and Activate for one look.
+//! "Fonts by role", what a look still misses, Activate for one look, and
+//! the fix of the problem a look's card or a font set's detail shows.
 //!
 //! vtium-config-core's walk lists every font file a font set of the
 //! document would draw, each with its state and the looks that use it, so
@@ -19,7 +20,14 @@
 //! and Save makes real. A font turned off on purpose stays off, and a
 //! font that fails the trust rule or is missing is never activated.
 //!
+//! The fix of a card's or a detail's problem is a row of vtium-config-core's
+//! fixes table, which the shell plays as the Problems list plays its
+//! lines' fixes. Fonts that are not active come first, since their fix
+//! makes the change; a font that is not installed or fails the trust rule
+//! has a fix that goes to its place.
+//!
 //! References:
+//! - ADR-1403 D11, "Problems and their fixes": a look's card and a font set's detail offer `[f] Fix` while they show a problem.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, the five states, and Activate missing.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the marks and their roles, a look's own mark and its card's `[A] Activate`.
 //! - ADR-1205 D8: a look's card says what it still misses, by role.
@@ -28,6 +36,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_core::batch::{Folders, Start, View};
 use vtium_config_core::document::Content;
+use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::fontuse::{self, Activated, Counts, Font, Machine, State, Used, User};
 use vtium_config_core::ui::{Change as UiChange, Command, Shared};
 use vtium_config_widgets::roles::Role;
@@ -237,6 +246,55 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
         out.push(words::MISSES_NOTHING.to_owned());
     }
     out
+}
+
+/// The fix of the problem `look`'s card shows, which `[f] Fix` plays:
+/// Activate on the card while a font of the look is installed and trusted
+/// but not active, else the fix of a font that is not installed, which
+/// goes to the look's font set `set`, else that of a font that fails the
+/// trust rule. `None` where the look's fonts show no problem.
+pub fn look_fix(used: &Used, look: &str, set: Option<&str>) -> Option<Fix> {
+    fix_of(
+        &roles(used, look),
+        Fix::with(Kind::LookFontsNotActive, look),
+        set,
+    )
+}
+
+/// The fix of the problem the font set `set`'s detail shows, as
+/// [`look_fix`] gives a look's, where the fix of fonts that are not active
+/// is the Fonts tab's Activate missing.
+pub fn set_fix(used: &Used, set: &str) -> Option<Fix> {
+    fix_of(
+        &set_roles(used, set),
+        Fix::new(Kind::FontsNotActive),
+        Some(set),
+    )
+}
+
+/// The fix of the first problem among the fonts of `rows`, in the order a
+/// fix takes them: fonts it can activate, whose fix is `activate`; a font
+/// that is not installed, whose fix goes to the font set `set`; and a font
+/// that fails the trust rule, in the person's own folders or elsewhere. A
+/// font turned off on purpose is no problem, so it has no fix.
+fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
+    let states: Vec<&State> = rows
+        .iter()
+        .flat_map(|r| r.files.iter().map(|f| &f.state))
+        .collect();
+    if states.iter().any(|s| matches!(s, State::NotActive)) {
+        return Some(activate);
+    }
+    if let Some(set) = set
+        && states.iter().any(|s| matches!(s, State::Missing))
+    {
+        return Some(Fix::with(Kind::FontMissing, set));
+    }
+    states.iter().find_map(|s| match s {
+        State::FailsTrust { own: true, .. } => Some(Fix::new(Kind::FontOwnFolder)),
+        State::FailsTrust { own: false, .. } => Some(Fix::new(Kind::FontFailsTrust)),
+        _ => None,
+    })
 }
 
 /// What Activate on `look`'s card does: the change that activates its

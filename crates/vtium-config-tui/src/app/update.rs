@@ -72,6 +72,9 @@ pub enum Route {
     Find,
     /// Alt+P, or a click on the problems count: the Problems list.
     Problems,
+    /// `[f] Fix` on a screen that shows a problem: the fix the open tab
+    /// answers for it plays.
+    Fix,
     /// File › New….
     New,
     /// File › Open ›'s entry, or Manage configurations….
@@ -126,6 +129,7 @@ pub fn route(id: &str) -> Route {
         "e.layer.changes" | crate::editor::AGAIN => Route::Edit,
         "enter.layer.menu.open" => Route::Open,
         "alt-p.view" => Route::Problems,
+        _ if vtium_config_widgets::tab::FIX_ROWS.contains(&id) => Route::Fix,
         crate::sheets::manage::DELETE => Route::Delete,
         "q.typing" => Route::Tab,
         "ctrl-s.layer.save" => Route::Save(Press::Save),
@@ -362,7 +366,7 @@ impl App {
 
     /// Lays the screen out as the view draws it, then hands the navigation
     /// module its state and what it reads.
-    fn navigate(
+    pub(super) fn navigate(
         &mut self,
         act: impl FnOnce(&mut crate::nav::Nav, &Here<'_>, &view::Layout) -> Step,
     ) -> Step {
@@ -396,7 +400,7 @@ impl App {
     }
 
     /// Carries out what the navigation module answered.
-    fn follow(&mut self, step: Step) -> Vec<Effect> {
+    pub(super) fn follow(&mut self, step: Step) -> Vec<Effect> {
         match step {
             Step::Nothing => Vec::new(),
             // the question before a system font is the shell's own
@@ -457,6 +461,7 @@ impl App {
                 self.find();
                 Vec::new()
             }
+            Route::Fix => self.fix_shown(),
             Route::Problems => {
                 self.nav
                     .open_sheet(Sheet::Problems(sheets::Problems::of(&self.shared)));
@@ -797,23 +802,6 @@ impl App {
         }
     }
 
-    /// Readies `fix` for the loop to play: every sheet and level open over
-    /// the tab closes, so the fix's macro starts from a tab with nothing
-    /// open, as every macro of the fixes table does. A fix whose macro
-    /// cannot be made says why on the message row and closes nothing.
-    ///
-    /// References:
-    /// - ADR-1208 D11: a fix plays as a macro in the open session.
-    fn fix(&mut self, fix: vtium_config_core::fixes::Fix) {
-        if let Err(why) = fix.to_macro() {
-            self.shared.say(why);
-            return;
-        }
-        let (tab, len) = (self.nav.tab(), self.tabs.len());
-        self.nav.go_clear(tab, len);
-        self.fix = Some(fix);
-    }
-
     /// Carries out what a sheet asked for.
     fn sheet(&mut self, act: Act) -> Vec<Effect> {
         match act {
@@ -838,10 +826,7 @@ impl App {
                 Vec::new()
             }
             Act::Shell(action) => self.shell(action),
-            Act::Fix(fix) => {
-                self.fix(fix);
-                Vec::new()
-            }
+            Act::Fix(fix) => self.fix(fix),
             Act::Open(name) => {
                 match sheets::open::open(&mut self.shared, &name) {
                     Ok(said) => {
@@ -943,7 +928,7 @@ impl App {
 
 /// The tab's own node that `node` belongs to: `node` itself where it is a
 /// tab's, else the first of its parents in the interface tree that is.
-fn tab_of(node: &'static str) -> &'static str {
+pub(super) fn tab_of(node: &'static str) -> &'static str {
     let mut at = node;
     // the tree is a few levels deep, and the bound keeps a cycle finite
     for _ in 0..TREE_DEPTH {
@@ -956,4 +941,4 @@ fn tab_of(node: &'static str) -> &'static str {
 }
 
 /// More levels than the interface tree has under a tab.
-const TREE_DEPTH: usize = 8;
+pub(super) const TREE_DEPTH: usize = 8;

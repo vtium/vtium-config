@@ -39,7 +39,7 @@ use vtium_config_widgets::frame::{Bar, Count, Facts, FrameLayout, Options, TabNa
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::keys::Key as SearchKey;
 use vtium_config_widgets::search::{self, Outcome, Search};
-use vtium_config_widgets::tab::Tab;
+use vtium_config_widgets::tab::{FIX_ROWS, Tab};
 
 /// A machine's name in the snapshots, and what builds its shared state.
 pub type Machine = (&'static str, fn() -> Shared);
@@ -177,7 +177,7 @@ pub fn screen_searching(
     };
     let bar = match shell {
         Some(s) if s.typing() => Bar::from_rows(contract::buttons("any.search")),
-        _ => Bar::from_rows(tab.bar(shared)),
+        _ => Bar::from_rows(offered(tab, shared)),
     };
     let row = tab.search().or(shell);
     let options = Options {
@@ -195,6 +195,15 @@ pub fn screen_searching(
     });
     assert!(drawn.is_ok(), "the screen did not draw");
     terminal.backend().buffer().clone()
+}
+
+/// The tab's buttons as the shell's action bar offers them: `[f] Fix`
+/// only while the tab answers a fix for the problem its screen shows.
+pub fn offered(tab: &Looks, shared: &Shared) -> Vec<&'static contract::Row> {
+    let fix = tab.fix(shared).is_some();
+    let mut rows = tab.bar(shared);
+    rows.retain(|r| fix || !FIX_ROWS.contains(&r.id));
+    rows
 }
 
 /// The text of each row of `buf`. A cell that a wide character covers, by

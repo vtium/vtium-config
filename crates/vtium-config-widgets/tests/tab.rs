@@ -14,7 +14,7 @@ use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::Key;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
-use vtium_config_widgets::tab::{Choices, Haystack, Previews, Searchable, Tab};
+use vtium_config_widgets::tab::{Choices, Fixes, Haystack, Previews, Searchable, Tab};
 
 /// The shared state a test tab reads.
 struct Shared {
@@ -24,6 +24,11 @@ struct Shared {
 /// A test tab previews a font by its family.
 impl Previews for Shared {
     type Preview<'a> = &'a str;
+}
+
+/// A test tab's fix is the name of what it fixes.
+impl Fixes for Shared {
+    type Fix = &'static str;
 }
 
 /// An action, and the command a test tab returns for it.
@@ -85,6 +90,7 @@ fn a_tab_with_only_the_required_methods_answers_every_default_empty() {
     assert!(tab.bar_labels(&s).is_empty());
     assert_eq!(tab.preview(&s), None);
     assert_eq!(tab.keys_help("fonts", 80), None);
+    assert_eq!(tab.fix(&s), None);
 }
 
 #[test]

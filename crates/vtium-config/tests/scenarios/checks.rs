@@ -300,9 +300,10 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 /// installed and trusted but not active; Space in the Fonts tab, on a
 /// family or a font but not on bitmap, outline, a class or the filter
 /// line; Install as a system font, on a font from the person's own
-/// folders; and a color scheme's New, Copy, Edit, Rename and Remove, on a
+/// folders; a color scheme's New, Copy, Edit, Rename and Remove, on a
 /// color scheme and not on a pointer theme, which shares the Looks tab's
-/// node with the schemes.
+/// node with the schemes; and Fix on a look's card, a font set's detail
+/// and a setting's row, while the screen shows a problem.
 ///
 /// References:
 /// - ADR-1403 D11, "Fonts the configuration uses but has not activated":
@@ -314,7 +315,9 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   folders asks before it installs it as a system font.
 /// - ADR-1403's key table, the rows of `view:resources`: a color scheme's
 ///   keys do nothing on a pointer theme.
-const CONDITIONAL: [&str; 9] = [
+/// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
+///   while it shows a problem.
+const CONDITIONAL: [&str; 12] = [
     "shift-a.view.fonts",
     "space.view.fonts",
     "shift-a.layer.look",
@@ -324,6 +327,9 @@ const CONDITIONAL: [&str; 9] = [
     "e.view.resources",
     "f2.view.resources",
     "r.view.resources",
+    "f.layer.look",
+    "f.layer.font-set",
+    "f.layer.settings-section",
 ];
 
 /// The rows whose action is Revert to saved, which ask before they drop

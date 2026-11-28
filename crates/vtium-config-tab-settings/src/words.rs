@@ -30,6 +30,9 @@ pub const CHANGED: &str = "changed";
 /// The mark beside a value the configuration leaves at vtium's default.
 pub const DEFAULT: &str = "default";
 
+/// The mark beside a value vtium cannot take, which `[f] Fix` goes to.
+pub const PROBLEM: &str = "problem";
+
 /// A key binding that binds no key.
 pub const NO_KEY: &str = "none";
 

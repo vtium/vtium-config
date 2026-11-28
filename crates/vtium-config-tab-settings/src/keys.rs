@@ -8,6 +8,8 @@
 //! - ADR-1403 D11, "The tabs' layouts", the Settings bullet: each key with
 //!   its value and whether it is changed, and its one-line description at
 //!   the foot.
+//! - ADR-1403 D11, "Problems and their fixes": a key whose value vtium
+//!   cannot take shows a problem on its row.
 //! - ADR-1403 D11, "F1, help for what is highlighted": F1 on a key opens
 //!   its whole help, with its default and its value now.
 //! - ADR-1206 D4: Find asks each tab for its items, each with its name,
@@ -22,6 +24,7 @@ use vtium_config_widgets::search::{Search, matcher};
 use vtium_config_widgets::tab::FindItem;
 use vtium_settings::keys::{Default as KeyDefault, Key, Kind};
 
+use crate::problems::{self, Problem};
 use crate::sections::{self, FIRST_ROW, Table, put};
 use crate::words;
 
@@ -127,6 +130,9 @@ pub struct Pane<'a> {
     /// then holds the value the key had when the configuration was loaded
     /// and its value now.
     pub changed: Option<&'a [usize]>,
+    /// The keys whose value vtium cannot take, whose rows the mark
+    /// `problem` sets apart.
+    pub problems: &'a [Problem],
 }
 
 /// The columns of a key's row: its name, its value and its mark, each
@@ -276,7 +282,11 @@ impl Pane<'_> {
                         let x = rect
                             .x
                             .saturating_add(column(2 + columns.name + columns.value));
-                        let style = if mark == words::CHANGED { heading } else { dim };
+                        let style = match mark {
+                            words::CHANGED => heading,
+                            words::PROBLEM => Role::Warning.style(color).cell(),
+                            _ => dim,
+                        };
                         put(buf, x, y, mark, style, rect);
                     }
                     if let Some(c) = at_cursor {
@@ -329,14 +339,18 @@ impl Pane<'_> {
                 let value = sections::value(key, self.document);
                 let text = canvas::fit(&value.text, columns.value.saturating_sub(1));
                 let text = format!("{text:<w$}", w = columns.value);
-                let mark = value.mark().unwrap_or("");
+                let mark = self.mark_of(key).unwrap_or("");
                 (format!("  {name}{text}{mark}"), None)
             }
         }
     }
 
-    /// The mark beside the key's value, drawn in its own role.
+    /// The mark beside the key's value, drawn in its own role: `problem`
+    /// where vtium cannot take the value, else `changed` or `default`.
     fn mark_of(&self, key: &'static Key) -> Option<&'static str> {
+        if problems::find(self.problems, key.name).is_some() {
+            return Some(words::PROBLEM);
+        }
         sections::value(key, self.document).mark()
     }
 }
