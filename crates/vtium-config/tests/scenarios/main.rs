@@ -588,7 +588,7 @@ fn every_file_and_actions_item_is_routed() {
 /// after each transition into a question or into typing, every key; and
 /// after every transition, the keys that leave, `q` and Ctrl-C. It runs at
 /// the end of a card that changes the TUI, in a release build:
-/// `cargo test --release -p vtium-config --test walk -- --ignored`.
+/// `cargo test --release -p vtium-config --test scenarios -- --ignored`.
 #[test]
 #[ignore = "the 1-switch run needs a release build; it runs at the end of a card"]
 fn every_pair_of_keys_through_questions_typing_and_leaving_keeps_the_rules() {

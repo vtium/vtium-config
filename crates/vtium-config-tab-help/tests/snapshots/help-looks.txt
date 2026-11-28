@@ -20,9 +20,9 @@
                      │            characters and the picture of the console. On a font set that     
                      │            vtium cannot read, also says that the font set has no preview.    
                      │   [w]      Asks whether to let programs resize the console's grid while the  
-                     │            draft leaves allow-window-ops off. y turns allow-window-ops on in 
-                     │            the draft, and any other answer changes nothing. When the draft   
-                     │            already turns it on, w asks nothing and says so.                  
+                     │            draft leaves allow-window-ops off. [y] turns allow-window-ops on  
+                     │            in the draft, and any other answer changes nothing. When the      
+                     │            draft already turns it on, [w] asks nothing and says so.          
                      │   [Up]     Moves to the item above.                                          
                      │   [Down]   Moves to the item below.                                          
                      │   [Home]   Goes to the first item.                                           
@@ -134,9 +134,9 @@
                      │            characters and the picture of the console. On a font set that     
                      │            vtium cannot read, also says that the font set has no preview.    
                      │   [w]      Asks whether to let programs resize the console's grid while the  
-                     │            draft leaves allow-window-ops off. y turns allow-window-ops on in 
-                     │            the draft, and any other answer changes nothing. When the draft   
-                     │            already turns it on, w asks nothing and says so.                  
+                     │            draft leaves allow-window-ops off. [y] turns allow-window-ops on  
+                     │            in the draft, and any other answer changes nothing. When the      
+                     │            draft already turns it on, [w] asks nothing and says so.          
                      │   [Up]     Moves to the item above.                                          
                      │   [Down]   Moves to the item below.                                          
                      │   [Home]   Goes to the first item.                                           

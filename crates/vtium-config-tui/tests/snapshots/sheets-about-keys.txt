@@ -6,7 +6,7 @@
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and k … │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 
@@ -120,7 +120,7 @@
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and… │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as yo… │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On a font, opens… │ 
- │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and k … │ 
+ │ [t]        Try live         Tries the highlighted font on this console for 10 seconds, and [k… │ 
  │ [2]        Go to tab        Goes straight to the Effects tab.                                  │ 
  │ [3]        Go to tab        Goes straight to the Looks tab.                                    │ 
  │ [4]        Go to tab        Goes straight to the Flow tab.                                     │ 

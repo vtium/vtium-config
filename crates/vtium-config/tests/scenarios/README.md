@@ -15,7 +15,7 @@ In every abstract state it reaches, the explorer tries every key of a fixed alph
 The map is committed here, one file for each kind of terminal: `map-vtium.tsv`, `map-ops-off.tsv` and `map-other.tsv`. Each line is a transition: the state before, the key, the state after, and what the key caused. `change` is a change to the configuration, `install` is Save's privileged step, and `exit 0` is leaving. A key that leaves the state as it was and causes nothing has no line. The test fails when the explored map differs from the committed files, and names the lines that went and came. To write the map again after a change that moves it on purpose, run:
 
 ```sh
-VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test walk every_key
+VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios every_key
 ```
 
 ## The checks after every key
@@ -64,7 +64,7 @@ A failure names the scenario that shows it: the kind of terminal, the grid and t
 Each node's four screens are a text snapshot under `snapshots/`, each followed by the grid of its attributes without color. The snapshots are goldens, provisional until the maintainer accepts the layout. To write them again, run:
 
 ```sh
-VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test walk every_screen
+VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios every_screen
 ```
 
 ## The two runs
@@ -74,7 +74,7 @@ VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test walk every_screen
 `every_pair_of_keys_through_questions_typing_and_leaving_keeps_the_rules` is the 1-switch run. It tries every key after each transition into a question or into typing, and `q` and Ctrl-C after every transition. It needs a release build to run in seconds, so it runs at the end of a card that changes the TUI:
 
 ```sh
-cargo test --release -p vtium-config --test walk -- --ignored
+cargo test --release -p vtium-config --test scenarios -- --ignored
 ```
 
 References:

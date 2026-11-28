@@ -5,7 +5,7 @@
 //! screens, each followed by the grid of the attributes its cells keep
 //! without color. They are goldens, provisional until the maintainer
 //! accepts the layout, and `VTIUM_CONFIG_BLESS=1 cargo test -p
-//! vtium-config --test walk screens` writes them again under
+//! vtium-config --test scenarios screens` writes them again under
 //! `tests/scenarios/snapshots/`.
 //!
 //! The test also checks each screen: every row is the screen's width;

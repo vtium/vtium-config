@@ -598,11 +598,15 @@ fn every_row_of_each_node_acts_or_does_nothing_and_only_a_pick_changes_the_docum
                 }
                 screen(&tab, &shared, 80, 25, true);
                 assert_eq!(tab.node(), node);
+                // a list box that shows every choice offers no search,
+                // so its bar leaves [?] Search out (ADR-1403 D11)
+                let searches = tab.places(&shared).list.is_some_and(|l| l.search.is_some());
                 assert_eq!(
                     tab.bar(&shared).iter().map(|r| r.id).collect::<Vec<_>>(),
                     contract::buttons(node)
                         .iter()
                         .map(|r| r.id)
+                        .filter(|id| searches || *id != "question.layer.list")
                         .collect::<Vec<_>>()
                 );
                 for action in [Action::of(row), Action::key(row, Key::Char('a'))] {

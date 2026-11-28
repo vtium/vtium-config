@@ -8,7 +8,7 @@
   Looks              │   Click on a tab's name                                                      
   Flow               │     Goes to that tab.                                                        
   Settings           │   Click on a row of a list                                                   
-  Help               │     Highlights the row. A click on the highlighted row opens it, as Enter    
+  Help               │     Highlights the row. A click on the highlighted row opens it, as [Enter]  
   Menus and Save     │     does.                                                                    
   Mouse              │   Click on a button of the action bar                                        
   Commands           │     Does what the button's key does.                                         
@@ -21,7 +21,7 @@
                      │     Closes the menu.                                                         
                      │   Click on a choice                                                          
                      │     Picks the choice. A click on the choice already picked keeps it, as      
-                     │     Enter does.                                                              
+                     │     [Enter] does.                                                            
                      │                                                                              
                      │ To select text to copy while vtium-config has the mouse, hold [Shift] and    
                      │ drag.                                                                        
@@ -71,7 +71,7 @@
   Flow            │     Goes to that tab.                                       
   Settings        │   Click on a row of a list                                  
   Help            │     Highlights the row. A click on the highlighted row      
-  Menus and Save  │     opens it, as Enter does.                                
+  Menus and Save  │     opens it, as [Enter] does.                              
   Mouse           │   Click on a button of the action bar                       
   Commands        │     Does what the button's key does.                        
   About           │   Click on the top row's counts                             
@@ -83,7 +83,7 @@
                   │     Closes the menu.                                        
                   │   Click on a choice                                         
                   │     Picks the choice. A click on the choice already picked  
-                  │     keeps it, as Enter does.                                
+                  │     keeps it, as [Enter] does.                              
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -122,7 +122,7 @@
   Looks              │   Click on a tab's name                                                      
   Flow               │     Goes to that tab.                                                        
   Settings           │   Click on a row of a list                                                   
-  Help               │     Highlights the row. A click on the highlighted row opens it, as Enter    
+  Help               │     Highlights the row. A click on the highlighted row opens it, as [Enter]  
   Menus and Save     │     does.                                                                    
   Mouse              │   Click on a button of the action bar                                        
   Commands           │     Does what the button's key does.                                         
@@ -135,7 +135,7 @@
                      │     Closes the menu.                                                         
                      │   Click on a choice                                                          
                      │     Picks the choice. A click on the choice already picked keeps it, as      
-                     │     Enter does.                                                              
+                     │     [Enter] does.                                                            
                      │                                                                              
                      │ To select text to copy while vtium-config has the mouse, hold [Shift] and    
                      │ drag.                                                                        
@@ -185,7 +185,7 @@
   Flow            │     Goes to that tab.                                       
   Settings        │   Click on a row of a list                                  
   Help            │     Highlights the row. A click on the highlighted row      
-  Menus and Save  │     opens it, as Enter does.                                
+  Menus and Save  │     opens it, as [Enter] does.                              
   Mouse           │   Click on a button of the action bar                       
   Commands        │     Does what the button's key does.                        
   About           │   Click on the top row's counts                             
@@ -197,7 +197,7 @@
                   │     Closes the menu.                                        
                   │   Click on a choice                                         
                   │     Picks the choice. A click on the choice already picked  
-                  │     keeps it, as Enter does.                                
+                  │     keeps it, as [Enter] does.                              
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
