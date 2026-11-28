@@ -146,12 +146,17 @@ impl App {
         }
     }
 
-    /// Says on the top row that a macro plays on a scratch copy, or live.
+    /// Says on the top row that a macro plays on a scratch copy, or live,
+    /// and tells the live console whether Try live may act.
     ///
     /// References:
-    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row.
+    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row, and Try live
+    ///   that shows what it would try on a scratch copy.
     pub fn set_macro_mode(&mut self, mode: Option<Mode>) {
         self.macro_mode = mode;
+        // on a scratch copy, Try live says what it would try and sends
+        // nothing to the console (ADR-1208 D5)
+        self.live.scratch = mode == Some(Mode::ScratchCopy);
     }
 
     /// What a macro's run makes of the document, `None` while no macro

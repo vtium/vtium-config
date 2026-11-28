@@ -666,6 +666,32 @@ fn a_live_run_needs_set_live_and_the_flag_both() {
     );
 }
 
+/// A run on a scratch copy tells the live console so, and Try live then
+/// says what it would try and sends nothing; a live run does not.
+#[test]
+fn a_scratch_run_tells_try_live_that_it_plays_on_a_scratch_copy() {
+    let m = parse("Alt+N\n").expect("it parses");
+    let mut player = Player::new(&m, Options::new("s.vtmacro", Pace::Off)).expect("a player");
+    let mut app = App::new(tabs(), saved(Machine::Map), Size::grid(100, 30), false);
+    assert!(!app.live().scratch, "no macro plays yet");
+    player.start(&mut app).expect("a scratch run starts");
+    assert!(
+        app.live().scratch,
+        "a scratch run sets the live console's scratch"
+    );
+    let live = parse("Set Live\nAlt+N\n").expect("it parses");
+    let mut flagged = Options::new("l.vtmacro", Pace::Off);
+    flagged.live = true;
+    flagged.log = Some(Box::new(Logged {
+        did: Rc::default(),
+        refuse: false,
+    }));
+    let mut player = Player::new(&live, flagged).expect("a live player");
+    let mut app = App::new(tabs(), saved(Machine::Map), Size::grid(100, 30), false);
+    player.start(&mut app).expect("a live run starts");
+    assert!(!app.live().scratch, "a live run's Try live acts");
+}
+
 #[test]
 fn a_live_run_refuses_a_document_with_changes_not_saved() {
     let did = Did::default();
