@@ -1,537 +1,434 @@
 # History and several configurations
 
-Where this chapter starts: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions: 11:00, 10:20 and 10:05 on 2026-11-28, and 2026-11-12 08:53.
+Where this chapter starts: nothing has changed since the save of 2026-11-28 11:30: `padnoir · 4 problems`. History lists four versions, each at the time a save replaced it: 11:30, 11:00, 10:20 and 09:40 on 2026-11-28.
 
 ## History
 
-File › History › lists the versions that saves replaced, newest first. The version saved now is not in the list, since Revert to saved goes back to it. Each entry says who wrote it: the person's saves through vtium-config, root's hand edit of 10:05, and the file that was installed on 2026-11-12.
+File › History › lists the versions that saves replaced, newest first. Each entry is the time a save replaced that version, so the file saved at 10:20 is listed at 11:00, when the save of [chapter 5](05-looks-and-effects.md) replaced it. The version installed now is not in the list, since Revert to saved goes back to it.
+
+The person wants to see how far padnoir has come since 10:20, before Evening and work existed. File › History opens on the newest entry, and Down moves to 11:00.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │le names types into the active terminal
-│ Open                                     › │                           INPUTS
-├────────────────────────────────────────────┤───────────────┐            ┌────────────────────────┐
-│ Undo · nothing to undo            Ctrl+Z   │               │◄───────────│ AT Translated Set 2 k… │
-│ Redo · nothing to redo            Ctrl+Y   │ VT 1          │            │ keyboard · by name     │
-├────────────────────────────────────────────┤───────────────┘            └────────────────────────┘
-│ Save… · nothing to save           Ctrl+S   │───────────────┐            ┌────────────────────────┐
-│ Show changes · none                        │               │◄───────────│ AT Translated Set 2 k… │
-│ Edit as text…                              │ VT 2          │            │ keyboard · by name     │
-├────────────────────────────────────────────┤───────────────┘            └────────────────────────┘
-│ Revert to saved… · nothing to drop         │┌──────────────────────────────────────────┐
-│ History                                  › ││ 2026-11-28 11:00   saved by user         │─────────
-├────────────────────────────────────────────┤│ 2026-11-28 10:20   saved by user         │
-│ Quit                                   q   ││ 2026-11-28 10:05   edited by root        │═════════╗
-└────────────────────────────────────────────┘│ 2026-11-12 08:53   saved by root         │         ║
- ║ Choose… [Enter]  ║         ║ new: terminal-├──────────────────────────────────────────┤]        ║
- ╚══════════════════╝         ╚═══════════════│ Picking one shows it first.              │═════════╝
- ─────────────────────────────────────────────└──────────────────────────────────────────┘─────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
+┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
+│ New…                                         │ names types into the active terminal
+│ Open                                       › │                         INPUTS
+├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
+│ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ Laptop keys            │
+│ Redo · nothing to redo              Ctrl+Y   │T 1          │  ┆        │ AT Translated Set 2 k… │
+├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
+│ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ Show changes · none                          │
+│ Edit as text…                                │─────────────┐           ┌────────────────────────┐
+├──────────────────────────────────────────────┤             │◄─┬────────│ Laptop keys            │
+│ Revert to saved… · nothing to drop           │┌──────────────────────┐ │ AT Translated Set 2 k… │
+│ History                                    › ││ 2026-11-28 11:30     │ └────────────────────────┘
+├──────────────────────────────────────────────┤│ 2026-11-28 11:00     │┄roaming inputs
+│ Quit                                     q   ││ 2026-11-28 10:20     │
+└──────────────────────────────────────────────┘│ 2026-11-28 09:40     │ ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal └──────────────────────┘┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [→] Submenu  [Esc] Close                                                 [F10] Close
+ [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, the Flow tab, row 14, `History  ›`, row 15, `2026-11-28 10:20  saved by user`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
 
-The person wants to see how far padnoir has come since 10:20, before Evening and work existed. Picking that version opens a sheet that counts nothing and asks nothing. `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet.
+Picking that entry opens a sheet that counts nothing and asks nothing. It says how long the version was installed: `Installed until 2026-11-28 11:00, when a save of padnoir replaced it.` `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps History's words, View changes and Use this version.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by its connector ┃         │ look My-Look · VT 1          │            │ keyboard · by name     │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- ┌────┌ The version of 2026-11-28 10:20 ────────────────────────────────────────────────── × ┐─────┐
- │ eDP│ Saved by user on 2026-11-28 10:20.                                                   │2 k… │
- │ by │                                                                                      │     │
- └────│ [v] View changes       what it would change in the open document, read-only          │─────┘
- 1 key│ [a] Use this version   loads it as one change; [Ctrl+Z] takes it back                │
- ─────└──────────────────────────────────────────────────────────────────────────────────────┘─────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
+ ┏━━━━━┌ The version of 2026-11-28 11:00 ──────────────────────────────────────────────── × ┐─────┐
+ ┃ eDP-│ Installed until 2026-11-28 11:00, when a save of padnoir replaced it.              │     │
+ ┃ by i│                                                                                    │2 k… │
+ ┗━━━━━│ [v] View changes       what it would change in the open document, read-only        │─────┘
+       │ [a] Use this version   loads it as one change; [Ctrl+Z] takes it back              │
+       └────────────────────────────────────────────────────────────────────────────────────┘
+ ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
+ │ eDP-1            │────────►│ work                         │◄─┬────────│ Laptop keys            │
+ │ by its connector │         │ look Evening · VT 2          │  ┆        │ AT Translated Set 2 k… │
+ └──────────────────┘         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
 
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [v] View changes  [a] Use this version  [Esc] Close
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-View changes shows the version against the open document in Show changes' form, read-only. A red line would leave the document and a green one would come in, so the person sees that using the version drops Evening and work and brings terminus back. `w` toggles the whole file, and nothing here edits.
+View changes shows the version against the open document in Show changes' form, read-only. A red line would leave the document and a green one would come in. Here every changed line is red, so using the version drops Evening, work and both terminals' VTs. The rest of the list, below the screen's edge, takes out the keyboard's label Laptop keys. `w` toggles the whole file, nothing here edits, and Esc goes back to the version's sheet.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Version 2026-11-28 10:20  against the open document, read-only         ✓ Changes only  Whole file
+ Version 2026-11-28 11:00  against the open document, read-only   ✓ Changes only    Whole file
 
  @@ [look Evening]
-   18 -[look Evening]
-   19 -palette = nord
-   20 -font-size = 12
-   21 -font-name = cullet-mono
-   22 -vtlook = night
+   7 -[look Evening]
+   7 -vtlook = sepia
+   7 -palette = nord
+   7 -font-name = cullet-mono
+   7 -
 
  @@ [head console]
-     24  [head console]
-     25  look = My-Look
-   26 -vt = 1
+     7  [head console]
+     8  look = My-Look
+   9 -vt = 1
 
  @@ [head work]
-   28 -[head work]
-   29 -look = Evening
-   30 -vt = 2
+   9 -[head work]
+   9 -look = Evening
+   9 -vt = 2
 
-                                                          … 1 more hunk: [PgDn], or [w] Whole file
- Font sets
-     +terminus, which the open document removes
-
-
-
-
+ @@ [rules]
+     9  [rules]
+    10  display connector:pci-0000:00:02.0/eDP-1 -> console
+  11 -display connector:pci-0000:00:02.0/eDP-1 -> work
+    11  input id:0001:0001 -> console
+  12 -input id:0001:0001 -> work
+                                                                           lines 1 to 23 of 29
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Whole file  [a] Use this version  [Esc] Back                              [F10] Menu  [q] Quit
+ [w] Whole file  [Esc] Back                                                           [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red and the `+` row green.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red.*
 
-`[a]` loads the version into the document as one change. No question comes first, because Ctrl+Z takes the change back and nothing is lost. The Flow page now shows the one path of 10:20, and the top row counts the change.
+`[a]` loads the version into the document as one change. No question comes first, because Ctrl+Z takes the change back and nothing is lost. The Flow page now shows the one path of 10:20, and the top row counts 13 lines that differ from the installed file.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by its connector ┃         │ look My-Look · every VT      │            │ keyboard · by name     │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- 1 keyboard and 2 pointers are in no path yet.
+ ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
+ ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
+ ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
+ ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
+
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal console │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- KEYBOARDS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Keyboard                ║  │ AT Translated Set 2…    │  │ ThinkPad Extra Buttons  │
- ║ Add keyboard… [Enter]   ║  │ in the terminal console │  │ in no path              │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- Using the version of 2026-11-28 10:20: one change, not saved. [Ctrl+Z] takes it back.
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ Using the version of 2026-11-28 11:00: one change, not saved. [Ctrl+Z] takes it back.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+Z] Undo  [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save        [F10] Menu  [q] Quit
+ [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The person leaves the version in padnoir for now, to decide later.
+The person leaves the version in padnoir for now, to decide later. A version holds only vtium.conf, so using it changes no font set and no active font.
 
 ## A second and a third configuration
 
 The person also keeps configurations that padnoir does not install. kiosk-test is for a kiosk machine at work, and travel is a copy of padnoir to try changes on. A configuration is a whole vtium.conf, so one built on padnoir can be copied to another machine and installed there.
 
-File › New… asks for a name and where the new configuration starts: from what is saved, or from vtium's defaults. The person names it kiosk-test and starts from vtium's defaults. The configuration that was open keeps its change, so New never asks whether to throw it away.
+File › New… asks for a name and where the new configuration starts: from what is saved, or from vtium's defaults. The name starts as the machine's host name, made different from every configuration kept, and the person replaces it with kiosk-test. Down moves to the starting point, and the person picks vtium's defaults. The configuration that was open keeps its changes, so New never asks whether to throw them away.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ ┌ New configuration ────────────────────────────────────────────────────────────────────── × ┐… │
- ┃ │ Name     kiosk-test_                                                                       │  │
- ┗━│                                                                                            │──┘
- ┌─│ Start   ○ from what is saved, /etc/vtium/vtium.conf                                        │──┐
- │ │         ● from vtium's defaults: every setting at its default and one look, named default  │… │
- │ │                                                                                            │  │
- └─│ padnoir keeps its 1 change, not saved; File › Open brings it back.                         │──┘
- 1 └────────────────────────────────────────────────────────────────────────────────────────────┘
+ C┌ New configuration ──────────────────────────────────────────────────────────────────────── × ┐
+ D│ Name    kiosk-test                                                                           │
+ ┏│                                                                                              │┐
+ ┃│ Start   ○ from what is saved, /etc/vtium/vtium.conf                                          ││
+ ┃│         ● from vtium's defaults: every setting at its default and one look, named default    ││
+ ┗│                                                                                              │┘
+  │ padnoir keeps its 13 changes, not saved; File › Open brings them back.                       │
+  └──────────────────────────────────────────────────────────────────────────────────────────────┘
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Make  [↑↓] Field  [Esc] Cancel                                               [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 7, `kiosk-test_`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, and `● from vtium's defaults` in the sheet.*
 
-From vtium's defaults, kiosk-test holds one look named default and every setting at its default. Its Flow page draws vtium's built-in default: every display shows the console, and every input types into it. Its changes count against the installed file, as every configuration's do, so the top row counts two.
+Enter makes kiosk-test and opens it. From vtium's defaults, it holds vtium-config's short header, `version = 1` and one look named default, with every setting at its default. Its changes count against the installed file, as every configuration's do, so the top row counts 33. Its Flow page has no path yet, and NEW PATH offers a terminal named console.
+
+vtium-config writes a new configuration to its drafts folder with the configuration's first change. Until then, File › Open does not list it. So the person starts the kiosk's wiring at once: Enter on the display, All displays, and `[a]` adds the path to console. The rest of the wiring waits for the kiosk machine itself.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help            kiosk-test ● 2 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           kiosk-test ● 34 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- vtium's built-in default: all displays show the console, and every input types into it.
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐
- ┃ All displays     ┃━━━━━━━━▶│ console                      │◄┄┄┄┄┄┄┄┄┄┄┄roaming inputs
- ┃ every display, … ┃         │ default font set · every VT  │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘
+ ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+ │ All displays     │━━━━━━━━▶┃ console                      ┃
+ │ every display, … │         ┃ default look · every VT      ┃
+ └──────────────────┘         ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+                              ┌──────────────────────────────┐           ┌────────────────────────┐
+                              │ Nowhere                      │◄──────────│ All input devices      │
+                              │ displays off, inputs ignored │           │ keyboards, pointers a… │
+                              └──────────────────────────────┘           └────────────────────────┘
+ 2 keyboards and 1 pointer are in no path yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal console │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- KEYBOARDS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Keyboard                ║  │ AT Translated Set 2…    │  │ ThinkPad Extra Buttons  │
- ║ Add keyboard… [Enter]   ║  │ in the terminal console │  │ in no path              │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1                │
+ ║ Add display… [Enter] ║  │ in the terminal console │  │ in the terminal console │
+ Added the path of the terminal console.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The person wires the kiosk as in [chapter 6](06-flow.md). It gets a closed policy, the kiosk's display with the keyboards on one USB port, and an admin station on a second display and port. padnoir has none of those devices, so the check finds one problem, no complete path among the devices connected here. On the kiosk machine, or with `vtium check-config --no-devices`, which checks the rules alone, kiosk-test has none.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help kiosk-test ● 6 not saved · 1 proble
-────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy closed: vtium ignores a keyboard no rule names
- DISPLAYS                     TERMINALS                                  INPUTS
- ┌──────────────────┐         ┌──────────────────────────────┐            ┌────────────────────────┐
- │ DP-1             │────────►│ kiosk                        │◄───────────│ keyboards on USB 3.1   │
- │ KIOSK00001 · by… │         │ default look · every VT      │            │ every input on that p… │
- └──────────────────┘         └──────────────────────────────┘            └────────────────────────┘
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ HDMI-A-1         ┃━━━━━━━━▶│ admin                        │◄───────────│ keyboards on USB 3.2   │
- ┃ ADMIN00001 · by… ┃         │ default look · every VT      │            │ every input on that p… │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ DP-1                    │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal kiosk   │  │ in the terminal admin   │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
-
-Then the person makes travel from what is saved. A copy of the installed file holds no change, so its top row shows its name and its problems with no ●. One line says where kiosk-test's changes wait.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                 travel · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by its connector ┃         │ look My-Look · VT 1          │            │ keyboard · by name     │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- ┌──────────────────┐         ┌──────────────────────────────┐            ┌────────────────────────┐
- │ eDP-1            │────────►│ work                         │◄───────────│ AT Translated Set 2 k… │
- │ by its connector │         │ look Evening · VT 2          │            │ keyboard · by name     │
- └──────────────────┘         └──────────────────────────────┘            └────────────────────────┘
- 1 keyboard and 2 pointers are in no path yet.
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- Opened travel. kiosk-test keeps its 6 changes; File › Open brings it back.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
+Then the person makes travel from what is saved. A copy of the installed file holds no change, so its top row shows its name and its problems with no ●. The message row says where kiosk-test's changes wait: `Made travel. kiosk-test keeps its 34 changes, not saved.` On travel's Looks tab, the person gives My-Look 14 pt for the train, which writes travel's draft.
 
 ## Opening and managing configurations
 
-File › Open › lists the configurations, the open one checked, each with its state. Opening another needs no question, because the one left keeps its changes. The person opens padnoir again, where the version of 10:20 waits.
+File › Open › lists the configurations, the open one checked. Opening another needs no question, because the one left keeps its changes.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                 travel · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │┌────────────────────────────────────┐l
-│ Open                                     › ││   padnoir      ● 1 not saved       │
-├────────────────────────────────────────────┤│ ✓ travel       saved               │───────────────┐
-│ Undo · nothing to undo            Ctrl+Z   ││   kiosk-test   ● 6 not saved       │lated Set 2 k… │
-│ Redo · nothing to redo            Ctrl+Y   │├────────────────────────────────────┤ · by name     │
-├────────────────────────────────────────────┤│   New…                             │───────────────┘
-│ Save… · nothing to save           Ctrl+S   ││   Manage configurations…           │───────────────┐
-│ Show changes · none                        │└────────────────────────────────────┘lated Set 2 k… │
-│ Edit as text…                              │ VT 2          │            │ keyboard · by name     │
-├────────────────────────────────────────────┤───────────────┘            └────────────────────────┘
-│ Revert to saved… · nothing to drop         │
-│ History                                  › │─────────────────────────────────────────────────────
-├────────────────────────────────────────────┤n [a] adds the path.
-│ Quit                                   q   │═══════════════╗            ╔════════════════════════╗
-└────────────────────────────────────────────┘               ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
+┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
+│ New…                                     │┌──────────────────────────────┐by the terminal console
+│ Open                                   › ││   kiosk-test                 │
+├──────────────────────────────────────────┤│   padnoir                    │
+│ Undo font-size = 14 in My-Look  Ctrl+Z   ││ ✓ travel                     │
+│ Redo · nothing to redo          Ctrl+Y   │├──────────────────────────────┤
+├──────────────────────────────────────────┤│   Manage configurations…     │
+│ Save…                           Ctrl+S   │└──────────────────────────────┘m vtium.conf
+│ Show changes                             │       ○ 3 fonts not active
+│ Edit as text…                            │       [Enter] says which and why
+├──────────────────────────────────────────┤
+│ Revert to saved…                         │ console draws it ────────────────────────────────────┐
+│ History                                › │                                                      │
+├──────────────────────────────────────────┤                                                      │
+│ Quit                                 q   │                                                      │
+└──────────────────────────────────────────┘                                                      │
+   solarized-black                │ │                                                             │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │                                                             │
+   base16-dark                    │ │                                                             │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ │                                                             │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │ This terminal shows no pictures.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [→] Submenu  [Esc] Close                                                 [F10] Close
+ [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, N of New…, M of Manage configurations…, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, the Flow tab, row 4, `Open  ›`, row 5, `✓ travel  saved`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, the letters N, O, U, S, c, E, R, H and Q. In the submenu, Manage configurations… has its M marked. Redo is greyed out, so its letter is not marked. Highlighted: the Looks tab.*
 
-The submenu's last item, Manage configurations…, opens a sheet that renames and deletes them. Each configuration shows its state against the installed file, as `vtium config draft list` prints it. They live under `~/.config/vtium/drafts/`, and `/etc/vtium/vtium.conf` holds what is saved.
+The submenu's last item, Manage configurations…, opens a sheet that opens, renames and deletes them. Each configuration shows its state against the installed file, as `vtium config draft list` prints it. They live under `~/.config/vtium/drafts/`, and `/etc/vtium/vtium.conf` holds what is saved.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by it┌ Manage configurations ──────────────────────────────────────────────────────── × ┐me     │
- ┗━━━━━━│ padnoir       ● 1 not saved     open now                                         │───────┘
- ┌──────│ travel        saved                                                              │───────┐
- │ eDP-1│ kiosk-test    ● 6 not saved                                                      │t 2 k… │
- │ by it│                                                                                  │me     │
- └──────│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.  │───────┘
- 1 keybo└──────────────────────────────────────────────────────────────────────────────────┘
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
+ Looks ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐onsole
+   My-L│ kiosk-test     ● 34 not saved                                                      │
+   Even│ padnoir        ● 13 not saved                                                      │
+ Font s│ travel         ● 1 not saved      open now                                         │
+   brok│                                                                                    │
+   cull│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
+   lati│                                                                                    │
+   mins└────────────────────────────────────────────────────────────────────────────────────┘
+   proof                          │                [Enter] says which and why
+   tiny5                          │
+ Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+   legacy                         │ │                                                             │
+   vga                            │ │                                                             │
+   nord                           │ │                                                             │
+   solarized                      │ │                                                             │
+   solarized-black                │ │                                                             │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │                                                             │
+   base16-dark                    │ │                                                             │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ │                                                             │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │ This terminal shows no pictures.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close
+ [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More       [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 9, `travel  saved`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and the row `travel  ● 1 not saved  open now`.*
 
-padnoir is open, so Delete is greyed out on it, and one line says why. vtium-config always has a configuration open.
+travel is open, so `d` or Del on it only says why it stays: `travel is open, so it cannot be deleted; open another first.` vtium-config always has a configuration open. `r` types a new name in place. The person starts on travel-2026, then keeps travel with Esc.
+
+The kiosk work is done for today, and the person deletes kiosk-test. Delete asks once, on the message row, and names what is lost: the configuration's changes not saved and its font sets. It never touches `/etc`.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   travel ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by it┌ Manage configurations ──────────────────────────────────────────────────────── × ┐me     │
- ┗━━━━━━│ padnoir       ● 1 not saved     open now                                         │───────┘
- ┌──────│ travel        saved                                                              │───────┐
- │ eDP-1│ kiosk-test    ● 6 not saved                                                      │t 2 k… │
- │ by it│                                                                                  │me     │
- └──────│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.  │───────┘
- 1 keybo│ padnoir is open, so it cannot be deleted; open another first.                    │
- ───────└──────────────────────────────────────────────────────────────────────────────────┘───────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
+ Looks ┌ Manage configurations ────────────────────────────────────────────────────────── × ┐onsole
+   My-L│ kiosk-test     ● 34 not saved                                                      │
+   Even│ padnoir        ● 13 not saved                                                      │
+ Font s│ travel         ● 1 not saved      open now                                         │
+   brok│                                                                                    │
+   cull│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.    │
+   lati│                                                                                    │
+   mins└────────────────────────────────────────────────────────────────────────────────────┘
+   proof                          │                [Enter] says which and why
+   tiny5                          │
+ Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+   legacy                         │ │                                                             │
+   vga                            │ │                                                             │
+   nord                           │ │                                                             │
+   solarized                      │ │                                                             │
+   solarized-black                │ │                                                             │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │                                                             │
+   base16-dark                    │ │                                                             │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ └─────────────────────────────────────────────────────────────┘
+ Pointer themes                   │ This terminal shows no pictures.
+ Delete kiosk-test? Its 34 changes not saved and font sets are lost; /etc is untouched.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close
+ [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 8, `padnoir  ● 1 not saved  open now`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and the row `kiosk-test  ● 34 not saved`.*
 
-Rename types the new name in place. The person starts on travel-2026, then keeps travel with Esc.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by it┌ Manage configurations ──────────────────────────────────────────────────────── × ┐me     │
- ┗━━━━━━│ padnoir       ● 1 not saved     open now                                         │───────┘
- ┌──────│ travel-2026_                                                                     │───────┐
- │ eDP-1│ kiosk-test    ● 6 not saved                                                      │t 2 k… │
- │ by it│                                                                                  │me     │
- └──────│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.  │───────┘
- 1 keybo└──────────────────────────────────────────────────────────────────────────────────┘
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Cancel                                                           [Ctrl+C] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 9, `travel-2026_`.*
-
-The kiosk work is done for today, and the person deletes kiosk-test. Delete asks once and names what is lost: the configuration's text and its changes not saved. It never touches `/etc`.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
- DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by it┌ Manage configurations ──────────────────────────────────────────────────────── × ┐me     │
- ┗━━━━━━│ padnoir       ● 1 not saved     open now                                         │───────┘
- ┌──────│ travel        saved                                                              │───────┐
- │ eDP-1│ kiosk-test    ● 6 not saved                                                      │t 2 k… │
- │ by it│                                                                                  │me     │
- └──────│ They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.  │───────┘
- 1 keybo└──────────────────────────────────────────────────────────────────────────────────┘
- ───────────┌ Delete kiosk-test ──────────────────────────────────────────────────── × ┐───────────
- NEW PATH   │ Delete the configuration kiosk-test? Its text and its 6 changes not      │
- ╔══════════│ saved are lost, with ~/.config/vtium/drafts/kiosk-test.conf.             │═══════════╗
- ║ Display  │ /etc/vtium/vtium.conf stays as it is, and so do the other two.           │           ║
- ║ Choose… [└──────────────────────────────────────────────────────────────────────────┘er]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- PARTS
- DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in console and work     │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
-
- ↓ 3 more groups: KEYBOARDS, POINTERS, OTHER INPUTS
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Delete  [Esc] Cancel
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab, row 10, `kiosk-test  ● 6 not saved`.*
+`y` deletes it, and the sheet says `Deleted kiosk-test. /etc/vtium/vtium.conf is untouched.` Enter on padnoir opens it again, where the version of 10:20 waits, and the message row says that travel keeps its change.
 
 ## Deciding about the version
 
-Back in padnoir, Ctrl+S shows what saving the version of 10:20 would do: drop Evening and work, and bring terminus back. Saving it would keep the file it replaces in History, so even that could be brought back.
+Back in padnoir, Ctrl+S shows what saving the version of 10:20 would do: drop Evening, work and the label, and give console every VT again. Saving it would keep the file it replaces in History, so even that could be brought back.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 13 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf  the version of 2026-11-28 10:20, against what is saved
-
- @@ [look Evening]
-   18 -[look Evening]
-   19 -palette = nord
-   20 -font-size = 12
-   21 -font-name = cullet-mono
-   22 -vtlook = night
-
- @@ [head console]
-     24  [head console]
-     25  look = My-Look
-   26 -vt = 1
-
- @@ [head work]
-   28 -[head work]
-   29 -look = Evening
-   30 -vt = 2
-
-                                                          … 1 more hunk: [PgDn], or [w] Whole file
- Font sets
-     +terminus, which the open document removes
-
- Each terminal uses the change at its next login. sudo asks for your password once.
-
-
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  13 changes · fonts unchanged                                                                    │
+│                                                                                                  │
+│  @@ [look Evening]                                                                               │
+│      7 -[look Evening]                                                                           │
+│      7 -vtlook = sepia                                                                           │
+│      7 -palette = nord                                                                           │
+│      7 -font-name = cullet-mono                                                                  │
+│      7 -                                                                                         │
+│  @@ [head console]                                                                               │
+│      7  [head console]                                                                           │
+│      8  look = My-Look                                                                           │
+│      9 -vt = 1                                                                                   │
+│  @@ [head work]                                                                                  │
+│      9 -[head work]                                                                              │
+│      9 -look = Evening                                                                           │
+│      9 -vt = 2                                                                                   │
+│  @@ [rules]                                                                                      │
+│      9  [rules]                                                                                  │
+│     10  display connector:pci-0000:00:02.0/eDP-1 -> console                                      │
+│     11 -display connector:pci-0000:00:02.0/eDP-1 -> work                                         │
+│     11  input id:0001:0001 -> console                                                            │
+│     12 -input id:0001:0001 -> work                                                               │
+│     12  input class:mouse -> roaming                                                             │
+│     13  input class:touchpad -> roaming                                                          │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel                                   [F10] Menu  [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red and the `+` row green.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the `-` rows are red.*
 
-The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes the version back out. Each configuration keeps its own undo history while vtium-config runs, so switching to travel and kiosk-test and back left padnoir's history whole.
+The person keeps padnoir as it is saved. Esc closes the review, and Ctrl+Z takes the version back out. Each configuration keeps its own undo history while vtium-config runs, so switching to kiosk-test and travel and back left padnoir's history whole.
 
-Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with two terminals: `padnoir · 4 problems`. The person keeps two configurations, padnoir and travel, and History lists four versions.
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
+ DISPLAYS                     TERMINALS                                  INPUTS
+ ┌──────────────────┐         ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓           ┌────────────────────────┐
+ │ eDP-1            │━━━━━━━━▶┃ console                      ┃◀━┳━━━━━━━━│ Laptop keys            │
+ │ by its connector │         ┃ look My-Look · VT 1          ┃  ┇        │ AT Translated Set 2 k… │
+ └──────────────────┘         ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ┇        └────────────────────────┘
+                                                                ┗┅┅┅┅┅┅┅┅roaming inputs
+
+ ┌──────────────────┐         ┌──────────────────────────────┐           ┌────────────────────────┐
+ │ eDP-1            │────────►│ work                         │◄─┬────────│ Laptop keys            │
+ │ by its connector │         │ look Evening · VT 2          │  ┆        │ AT Translated Set 2 k… │
+ └──────────────────┘         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
+
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+ Undid the version of 2026-11-28 11:00:00 UTC. [Ctrl+Y] redoes it.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
+```
+
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
+
+Where it leaves you: padnoir is the file of 2026-11-28 11:30 again, with two terminals: `padnoir · 4 problems`. The person keeps two configurations, padnoir and travel, and travel holds one change not saved, My-Look at 14 pt. History lists four versions.
