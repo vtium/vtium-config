@@ -439,6 +439,9 @@ impl Tab<Shared, Action, Command> for Fonts {
             .render(panes.rule, buf);
         let lines = facts::lines(&known, shared, pane.sel, usize::from(panes.facts.width));
         facts::draw(&lines, buf, panes.facts, color);
+        if let Some(caption) = &shared.pictures.line {
+            facts::draw_caption(&caption.line, &lines, buf, panes.facts, color);
+        }
         if panes.picture.height > 2 {
             let title = if self.picture {
                 words::PICTURE
@@ -524,9 +527,10 @@ impl Tab<Shared, Action, Command> for Fonts {
         self.system_font(shared).ok()
     }
 
-    /// F1's text: the highlighted row's facts uncut, where the pane cut
-    /// one of them. Nothing in a detail, which cuts nothing, or in the
-    /// list box.
+    /// F1's text: the highlighted row's facts uncut, then the full text
+    /// of the line beside the preview, where the pane cut a fact or the
+    /// line has more than it shows. Nothing in a detail, which cuts
+    /// nothing, or in the list box.
     fn full_text(&self, shared: &Shared) -> Option<String> {
         if self.open != Open::Nothing {
             return None;
@@ -535,8 +539,20 @@ impl Tab<Shared, Action, Command> for Fonts {
         let sel = self.settled_sel(&known, shared);
         let width = usize::from(Panes::of(self.seen.get()).facts.width);
         let lines = facts::lines(&known, shared, sel, width);
-        facts::cut(&lines, width)
-            .then(|| lines.iter().map(facts::text).collect::<Vec<_>>().join("\n"))
+        let more = shared
+            .pictures
+            .line
+            .as_ref()
+            .and_then(|l| l.more.as_deref());
+        if !facts::cut(&lines, width) && more.is_none() {
+            return None;
+        }
+        let mut text = lines.iter().map(facts::text).collect::<Vec<_>>().join("\n");
+        if let Some(more) = more {
+            text.push_str("\n\n");
+            text.push_str(more);
+        }
+        Some(text)
     }
 
     /// Every font, for Find: its file's name and its family, its group,

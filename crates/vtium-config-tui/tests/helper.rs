@@ -306,6 +306,44 @@ fn a_terminal_that_shows_no_pictures_gets_the_summary_s_line() {
     }
 }
 
+/// The line beside the preview, which the open tab draws, follows each
+/// step of the pictures, and stays as it was while a sheet covers the tab.
+#[test]
+fn the_line_beside_the_preview_follows_each_step_and_stays_under_a_sheet() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30), false);
+        let effects = press(&mut app, plain(Code::Down));
+        assert_eq!(
+            app.shared().pictures.line.as_ref().map(|l| l.line.as_str()),
+            Some("This terminal shows no pictures."),
+            "{}: the line before the summary comes",
+            machine.name()
+        );
+        let [Effect::Summary { font, height }] = effects.as_slice() else {
+            panic!("the preview asks for the summary: {effects:?}");
+        };
+        let summary = Summary {
+            cell: CELL,
+            grid: Some((80, 30)),
+            covered: 40,
+            of: 51,
+            script: None,
+        };
+        app.event(Event::Helped(Helped::Summarized {
+            font: font.clone(),
+            height: *height,
+            summary: Ok(summary),
+        }));
+        let said = app.shared().pictures.line.clone().expect("a line");
+        assert!(said.line.contains("80×30 characters"), "{said:?}");
+        press(&mut app, plain(Code::F(1)));
+        assert_eq!(app.node(), "any.about");
+        assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
+        press(&mut app, plain(Code::Escape));
+        assert_eq!(app.shared().pictures.line.as_ref(), Some(&said));
+    }
+}
+
 #[test]
 fn the_descriptions_of_the_fonts_found_reach_the_fonts_tab() {
     for (machine, fonts) in [

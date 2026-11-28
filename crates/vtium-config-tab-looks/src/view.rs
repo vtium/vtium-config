@@ -125,14 +125,7 @@ fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: Rect) {
             if let Some(look) = list::look(shared.document().text(), name) {
                 side_card(shared, &look, &used, buf, panes.card, color);
                 look_preview(tab, shared, buf, &panes);
-                put(
-                    buf,
-                    panes.caption.x,
-                    panes.caption.y,
-                    words::SIZE_APPLIES,
-                    Role::Dim.style(color).cell(),
-                    panes.caption,
-                );
+                caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
             }
         }
         Item::NoLooks => {
@@ -159,7 +152,10 @@ fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: Rect) {
             };
             side_facts(&d, buf, panes.card, color);
             match item {
-                Item::FontSet(_) => look_preview(tab, shared, buf, &panes),
+                Item::FontSet(_) => {
+                    look_preview(tab, shared, buf, &panes);
+                    caption(shared, None, buf, &panes, color);
+                }
                 Item::Scheme(_) => {
                     if let Some(rect) = panes.preview {
                         scheme_box(&d, buf, rect, color);
@@ -191,6 +187,32 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes) {
             .collect(),
     };
     draw::preview(buf, rect, title, lines, tab.color);
+}
+
+/// The line under the preview's box: the line beside the preview, cut
+/// to the row with `…`, the rest of it behind F1; else `otherwise`.
+///
+/// References:
+/// - ADR-1201 D4: the line beside the picture of the console.
+fn caption(shared: &Shared, otherwise: Option<&str>, buf: &mut Buffer, panes: &Panes, color: bool) {
+    let line = shared.pictures.line.as_ref().map(|m| m.line.as_str());
+    let Some(text) = line.or(otherwise) else {
+        return;
+    };
+    let r = panes.caption;
+    let text = canvas::fit(text, usize::from(r.width));
+    put(buf, r.x, r.y, &text, Role::Dim.style(color).cell(), r);
+}
+
+/// The full text of the line beside the preview, where it has more than
+/// its row shows, for F1 after what is highlighted.
+fn caption_text(tab: &Looks, shared: &Shared) -> Option<String> {
+    let line = shared.pictures.line.as_ref()?;
+    let width = usize::from(draw::Panes::of(tab.seen.get()).caption.width);
+    match &line.more {
+        Some(more) => Some(more.clone()),
+        None => (canvas::cells(&line.line) > width).then(|| line.line.clone()),
+    }
 }
 
 /// A color scheme's box: its 16 colors, as many to a row as the box
@@ -688,11 +710,18 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
 pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
     let used = tab.used(shared);
     match &tab.open {
-        Open::Nothing => match tab.highlighted(shared)? {
-            Item::Look(name) => Some(look_text(shared, &name, &used)),
-            Item::NoLooks => Some(words::NO_LOOKS_NOTE.to_owned()),
-            item => resources::detail(shared, &item, &used).map(|d| d.text()),
-        },
+        Open::Nothing => {
+            let text = match tab.highlighted(shared)? {
+                Item::Look(name) => Some(look_text(shared, &name, &used)),
+                Item::NoLooks => Some(words::NO_LOOKS_NOTE.to_owned()),
+                item => resources::detail(shared, &item, &used).map(|d| d.text()),
+            };
+            match (text, caption_text(tab, shared)) {
+                (Some(text), Some(caption)) => Some(format!("{}\n\n{caption}", text.trim_end())),
+                (text, None) => text,
+                (None, caption) => caption,
+            }
+        }
         Open::Card(c) => match &c.open {
             CardOpen::Typing(_) => None,
             CardOpen::Missing { .. } => {

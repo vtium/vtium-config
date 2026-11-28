@@ -423,6 +423,19 @@ impl Tab<Shared, Action, Command> for Effects {
                 .title(format!(" {title} "))
                 .border_style(Role::Row.style(color).cell())
                 .render(rect, buf);
+            // the line beside the picture, on the row under its frame
+            let under = rect.bottom();
+            if let (Some(caption), true) = (&shared.pictures.line, under < panes.side.bottom()) {
+                let text =
+                    vtium_config_widgets::canvas::fit(&caption.line, usize::from(rect.width));
+                buf.set_stringn(
+                    rect.x,
+                    under,
+                    text,
+                    usize::from(rect.width),
+                    Role::Dim.style(color).cell(),
+                );
+            }
         }
         if let Open::Groups(list) = &self.open {
             let rect = self.groups_rect(list);
