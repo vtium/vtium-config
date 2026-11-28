@@ -127,13 +127,52 @@ fn modifiers_need_a_key_and_come_once_each() {
         "Ctrl+Alt+ has no key after its last +. Write a key after it, as in Ctrl+S."
     );
     assert_eq!(msg("Ctrl+Ctrl+S"), "Ctrl+Ctrl+S names Ctrl more than once.");
+    // A chord holds each modifier once, on one side.
+    for (line, name) in [
+        ("RCtrl+Ctrl+S", "Ctrl"),
+        ("Ctrl+RCtrl+S", "Ctrl"),
+        ("LCtrl+Ctrl+S", "Ctrl"),
+        ("RCtrl+RCtrl+S", "Ctrl"),
+        ("LAlt+RAlt+N", "Alt"),
+        ("Shift+Ctrl+RShift+Tab", "Shift"),
+    ] {
+        assert_eq!(
+            msg(line),
+            format!(
+                "{line} names {name} more than once. A chord holds {name} once, on the left or the right."
+            )
+        );
+    }
     assert_eq!(
         msg("Super+X"),
-        "Super is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S."
+        "Super is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S, and RCtrl, RAlt and RShift for the right-hand key."
+    );
+    // A modifier spelled with the wrong capitals.
+    for (word, right) in [
+        ("ctrl", "Ctrl"),
+        ("Rctrl", "RCtrl"),
+        ("rctrl", "RCtrl"),
+        ("LALT", "LAlt"),
+        ("rShift", "RShift"),
+    ] {
+        assert_eq!(
+            msg(&format!("{word}+X")),
+            format!(
+                "{word} is not a modifier. A modifier is written with its capitals, as in {right}."
+            )
+        );
+    }
+    assert_eq!(
+        msg("RCtrl"),
+        "RCtrl is a modifier and needs a key after it, as in Ctrl+S."
     );
     assert_eq!(
-        msg("ctrl+X"),
-        "ctrl is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S."
+        msg("RCtrl+"),
+        "RCtrl+ has no key after its last +. Write a key after it, as in Ctrl+S."
+    );
+    assert_eq!(
+        msg("rctrl"),
+        "rctrl is not a step. Steps and key names start with a capital letter, as in RCtrl."
     );
 }
 

@@ -16,7 +16,7 @@
 //!   tab. A greyed item is pressed all the same.
 //! - ADR-1208 D2: what each step does, and each `Expect`.
 
-use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, Step};
+use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, KeyStep, Step};
 use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
 
@@ -68,7 +68,7 @@ pub(super) type Begun = Result<Vec<Work>, String>;
 /// Live`, a comment and a blank line have no work here.
 pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder) -> Begun {
     match step {
-        Step::Key(k) => Ok((0..k.count().get()).map(|_| Work::Key(k.press())).collect()),
+        Step::Key(k) => Ok(pressed(*k)),
         Step::Type(text) => text
             .as_str()
             .chars()
@@ -89,6 +89,13 @@ pub(super) fn begin(app: &App, step: &Step, encoder: &mut super::encode::Encoder
             Ok(Vec::new())
         }
     }
+}
+
+/// The work of a key step: its key once for each press, with each
+/// modifier on the side the macro named. The encoder sends the same bytes
+/// for either side, and the key keeps its side up to there.
+fn pressed(k: KeyStep) -> Vec<Work> {
+    (0..k.count().get()).map(|_| Work::Key(k.press())).collect()
 }
 
 /// The key that types `c`: Space for a space, and the character itself
@@ -300,5 +307,37 @@ pub(super) fn mouse(input: Input) -> Option<Event> {
         Input::Mouse(m) => Some(Event::Mouse(m)),
         Input::Key(k) => Some(Event::Key(k)),
         Input::Reply(_) => None,
+    }
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "a test fails by panicking"
+)]
+mod tests {
+    use vtium_config_macro::{Side, parse};
+
+    use super::*;
+
+    #[test]
+    fn a_key_step_hands_on_its_key_with_the_side_of_each_modifier() {
+        let m = parse("RCtrl+Alt+RShift+S 2\n").unwrap();
+        let Some(Step::Key(k)) = m.steps().first() else {
+            panic!("a key step: {m:?}");
+        };
+        let work = pressed(*k);
+        assert_eq!(work.len(), 2);
+        for w in work {
+            let Work::Key(p) = w else {
+                panic!("a key: {w:?}");
+            };
+            let sides = (p.mods.ctrl_side(), p.mods.alt_side(), p.mods.shift_side());
+            assert_eq!(
+                sides,
+                (Some(Side::Right), Some(Side::Left), Some(Side::Right))
+            );
+        }
     }
 }

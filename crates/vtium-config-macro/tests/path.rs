@@ -17,9 +17,8 @@ fn ch(mods: Mods, c: char) -> KeyPress {
 }
 
 const ALT: Mods = Mods {
-    ctrl: false,
     alt: true,
-    shift: false,
+    ..Mods::NONE
 };
 
 fn path(keys: &[KeyPress]) -> KeyPath {
@@ -56,8 +55,7 @@ fn a_key_path_reads_back_from_its_text() {
         ch(
             Mods {
                 ctrl: true,
-                alt: false,
-                shift: false,
+                ..Mods::NONE
             },
             '+',
         ),

@@ -281,8 +281,25 @@ const VHS_STEPS: [&str; 9] = [
 /// The keys of VHS's tapes that macros do not have.
 const VHS_KEYS: [&str; 2] = ["Delete", "Insert"];
 
-/// The modifiers, in the order the canonical text writes them.
-const MODS: [&str; 3] = ["Ctrl", "Alt", "Shift"];
+/// A modifier a key takes, the modifier it holds, and whether it is the
+/// right-hand key. A plain `Ctrl`, `Alt` or `Shift` is the left-hand key,
+/// as `LCtrl`, `LAlt` and `LShift` are.
+const MODS: [(&str, &str, bool); 9] = [
+    ("Ctrl", "Ctrl", false),
+    ("Alt", "Alt", false),
+    ("Shift", "Shift", false),
+    ("LCtrl", "Ctrl", false),
+    ("LAlt", "Alt", false),
+    ("LShift", "Shift", false),
+    ("RCtrl", "Ctrl", true),
+    ("RAlt", "Alt", true),
+    ("RShift", "Shift", true),
+];
+
+/// The words of the modifiers.
+fn mod_words() -> impl Iterator<Item = &'static str> {
+    MODS.iter().map(|(word, _, _)| *word)
+}
 
 /// The first word of a line and the words after it.
 fn split_word(s: &str) -> (&str, &str) {
@@ -513,8 +530,8 @@ fn sleep(rest: &str) -> Result<Pause, String> {
 
 /// Why a word is not a key.
 pub(crate) enum KeyError {
-    /// The same modifier twice.
-    Twice(&'static str),
+    /// The same modifier twice, and whether a side was named either time.
+    Twice(&'static str, bool),
     /// Modifiers and no key after them.
     NoKey,
     /// A word before a `+` that is not a modifier.
@@ -532,14 +549,23 @@ impl KeyError {
     pub(crate) fn message(&self, word: &str) -> String {
         let w = shown(word);
         match self {
-            KeyError::Twice(m) => format!("{w} names {m} more than once."),
+            KeyError::Twice(m, false) => format!("{w} names {m} more than once."),
+            KeyError::Twice(m, true) => format!(
+                "{w} names {m} more than once. A chord holds {m} once, on the left or the right."
+            ),
             KeyError::NoKey => {
                 format!("{w} has no key after its last +. Write a key after it, as in Ctrl+S.")
             }
-            KeyError::NotModifier(m) => format!(
-                "{} is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S.",
-                shown(m)
-            ),
+            KeyError::NotModifier(m) => match mod_words().find(|w| w.eq_ignore_ascii_case(m)) {
+                Some(right) => format!(
+                    "{} is not a modifier. A modifier is written with its capitals, as in {right}.",
+                    shown(m)
+                ),
+                None => format!(
+                    "{} is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S, and RCtrl, RAlt and RShift for the right-hand key.",
+                    shown(m)
+                ),
+            },
             KeyError::Modifier => {
                 format!("{w} is a modifier and needs a key after it, as in Ctrl+S.")
             }
@@ -566,7 +592,7 @@ fn not_step(word: &str) -> String {
         .into_iter()
         .chain(Key::NAMED.iter().map(|(name, _)| *name))
         .chain(["Esc"])
-        .chain(MODS);
+        .chain(mod_words());
     match names
         .into_iter()
         .find(|name| name.eq_ignore_ascii_case(word))
@@ -578,26 +604,33 @@ fn not_step(word: &str) -> String {
     }
 }
 
-/// A key with its modifiers, as in `Alt+Shift+L`, `Enter` or `q`. The key
-/// after the last modifier is a key name or one character, so `Ctrl++` is
-/// Ctrl and `+`.
+/// A key with its modifiers, as in `Alt+Shift+L`, `RCtrl+S`, `Enter` or
+/// `q`. The key after the last modifier is a key name or one character, so
+/// `Ctrl++` is Ctrl and `+`. A chord holds each modifier once, on one side,
+/// so `RCtrl+Ctrl+S` names Ctrl twice.
 pub(crate) fn parse_key(word: &str) -> Result<KeyPress, KeyError> {
     let mut mods = Mods::NONE;
     let mut rest = word;
-    while let Some((name, after)) = MODS.iter().find_map(|m| {
-        rest.strip_prefix(m)
+    // Whether the macro wrote each modifier with its side, for the message
+    // about one written twice.
+    let mut sided = [false; 3];
+    while let Some((written, name, right, after)) = MODS.iter().find_map(|&(w, name, right)| {
+        rest.strip_prefix(w)
             .and_then(|r| r.strip_prefix('+'))
-            .map(|r| (*m, r))
+            .map(|r| (w, name, right, r))
     }) {
-        let held = match name {
-            "Ctrl" => &mut mods.ctrl,
-            "Alt" => &mut mods.alt,
-            _ => &mut mods.shift,
+        let [sided_ctrl, sided_alt, sided_shift] = &mut sided;
+        let (held, on_right, sided) = match name {
+            "Ctrl" => (&mut mods.ctrl, &mut mods.right_ctrl, sided_ctrl),
+            "Alt" => (&mut mods.alt, &mut mods.right_alt, sided_alt),
+            _ => (&mut mods.shift, &mut mods.right_shift, sided_shift),
         };
+        *sided |= written != name;
         if *held {
-            return Err(KeyError::Twice(name));
+            return Err(KeyError::Twice(name, *sided));
         }
         *held = true;
+        *on_right = right;
         rest = after;
     }
     if rest.is_empty() {
@@ -622,7 +655,7 @@ pub(crate) fn parse_key(word: &str) -> Result<KeyPress, KeyError> {
         return Err(KeyError::NotModifier(before.to_owned()));
     }
     if mods.is_empty() {
-        return Err(if MODS.contains(&rest) {
+        return Err(if mod_words().any(|w| w == rest) {
             KeyError::Modifier
         } else {
             KeyError::NotStep
