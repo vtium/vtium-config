@@ -10,16 +10,16 @@
    solarized              │
    solarized-black        │
    solarized-white        │
-   soft-black             │
-   base16-dark            │
-   base16-light           │
-   paper                  │
-   dusk                   │
-   loose                  │
-   broken                 │
- Pointer themes           │
-   vtium's own pictures   │
-   Adwaita                │
+   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐
+   base16-dark            │ │ arrow   the usual pointer                       │
+   base16-light           │ │ text    over text you can select                │
+   paper                  │ │ hand    over a link or a button                 │
+   dusk                   │ │ wait    while a program is busy                 │
+   loose                  │ │ resize  over an edge you can drag sideways      │
+   broken                 │ │                                                 │
+ Pointer themes           │ │                                                 │
+   vtium's own pictures   │ │                                                 │
+   Adwaita                │ └─────────────────────────────────────────────────┘
    stray                  │
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
