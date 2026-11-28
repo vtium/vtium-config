@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ ○ not all active · workstation's fonts: 1 missing            │
+ System fonts                                                 │ A filter other than All fonts
+   DejaVuSansMono.ttf     outline  ● active                   │ leaves out each font the font
+   ter-u16n.otb           bitmap   ○ not active               │ helper has not described.
+   NotoColorEmoji.ttf     color    ○ not active · fails trust │
+ vtium's own fonts                                            │ [Enter] lists the filters
+   cullet-mono.otf        outline  ● active                   │
+   unifont                bitmap   ● always active            │
+   unscii-8               bitmap   ● always active            │
+ Your own fonts                                               │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+ Find searches the names in Fonts, Effects, Looks, Flow, Settings and Help.
+ Find _                                                      ^start  $end  *anywhere · case ignored
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Go  [Esc] Close                                                              [Ctrl+C] Quit

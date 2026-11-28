@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft workstation · 1 change · no problems                      text preview · trial: Fonts, Looks
-----------------------------------------------------------------------------------------------------
- Settings › Fonts and text
-
- Font
-   font-name              unifont
-   font-frits             /etc/vtium/fonts (default)
-   font-paths             unset (default)
-   font-engine            unset (default)
-   font-ligatures         off (default)
-
- Font size and spacing
-   font-size              0 (default)
-   font-hinting           unset (default)
-   font-line-spacing      unset (default)
-
- Box drawing and block characters
-   glyph-source           unset (default)
-   glyph-source-box       unset (default)
-
- Press Enter to type a setting's value, or to pick it from a list when the setting takes a fixed
- set of values. Leave a typed value empty to use the default.
- The console's font. The value is the name of a font set (a frit file, `NAME.vtfrit` in
- `/etc/vtium/fonts`). It can also be the name of a kbd console font, or the absolute path of a font
- file, such as a PSF, BDF or TrueType font; vtium then uses that one font. When unset, vtium uses
- the font from vconsole.conf, or else the font set `terminus`. If vtium cannot find the font, it …
-
-----------------------------------------------------------------------------------------------------
- ↑↓ move  Enter change  Esc back, keep changes  q quit  . more 1/3
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Settings                        │ Fonts and text                                       24 settings
+                                 │
+   Fonts and text            24  │ Font
+   Colors                    22  │   font-name              unset                   default
+   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings              18  │   font-paths             unset                   default
+   Session and terminal      10  │   font-engine            unset                   default
+   Consoles and the VT        4  │   font-ligatures         off                     default
+   On-screen display and no… 10  │ Font size and spacing
+   Displays                  12  │   font-size              12
+   Power and blanking         5  │   font-hinting           unset                   default
+   Images                    12  │   font-line-spacing      unset                   default
+   Running vtium              5  │ Box drawing and block characters
+                                 │   glyph-source           unset                   default
+                                 │   glyph-source-box       unset                   default
+                                 │   glyph-source-block     unset                   default
+                                 │   glyph-source-braille   unset                   default
+                                 │   glyph-source-sextants  unset                   default
+                                 │   glyph-source-octants   unset                   default
+                                 │   glyph-source-legacy    unset                   default
+                                 │ Missing characters
+                                 │   missing                box                     default
+                                 │ Blinking
+                                 │   blink                  on                      default
+                                 │   blink-text             partial                 default
+  font-name: the console's font.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [Ctrl+F] Find  [q] Quit

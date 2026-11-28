@@ -1,6 +1,6 @@
 # Captures of vtium-config's TUI for the maintainer's review of its screen
 # goldens: each golden drawn as a PNG by vtium's own renderer, and the TUI
-# opened on the goldens' fixtures in the caller's terminal, inside a
+# opened on the goldens' machines in the caller's terminal, inside a
 # throwaway home (crates/vtium-config/README.md, "Reviewing the screens").
 [package]
 name = "vtium-tui-review"
@@ -18,8 +18,14 @@ workspace = true
 
 [dependencies]
 vtium-term.workspace = true
-# the TUI, its fixtures, its store and its drafts
+# the six tabs as the binary builds them
 vtium-config = { path = "../../crates/vtium-config" }
+# the shell the tabs run in, its loop on this terminal and its machine
+vtium-config-tui.workspace = true
+# the screen map's machine and the large machine the goldens draw
+vtium-config-core = { workspace = true, features = ["fixture"] }
+# whether the terminal is sent colors, as the binary decides it
+vtium-config-widgets.workspace = true
 # draws a byte stream through vtium-term and vtium-render in unifont
 vtium-tier2 = { path = "../tier2" }
 # writes the PNGs, as the specimens are written

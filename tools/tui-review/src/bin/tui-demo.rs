@@ -1,24 +1,23 @@
-//! Opens vtium-config's TUI in the caller's own terminal on the fixtures
+//! Opens vtium-config's TUI in the caller's own terminal on the machines
 //! its screen goldens draw, so the maintainer can move through the screens
 //! the goldens show:
 //!
 //! ```text
-//! tui-demo draft ROOT VTIUM-CONFIG
-//! tui-demo figure ROOT
+//! tui-demo draft ROOT
+//! tui-demo large ROOT
 //! ```
 //!
-//! `draft` runs the real binary VTIUM-CONFIG on the draft of the goldens
-//! named `draft-*`: their installed vtium.conf and the keyboard `kbd` at
-//! `pci-0:3.3`, which it lays out under ROOT as a sysfs tree and a udev
-//! database, with their stand-in console as the check. vtium.conf and the
-//! frits live under ROOT, so Install runs `vtium-config apply` as the user
-//! into ROOT and never asks for sudo, and the sudo vtium-config is given
-//! refuses to run.
-//!
-//! `figure` runs the TUI in this process on the flow of ADR-1403 D7's
-//! figure, which the goldens named `flow`, `card` and `route` draw. That
-//! flow is not read from a draft, so the view changes nothing, and Install
-//! says that the demo installs nothing.
+//! The TUI runs in this process, as the binary runs it: the six tabs that
+//! `vtium_config::start::tabs` builds, in vtium-config-tui's shell, on this
+//! terminal. `draft` opens it on the screen map's machine from
+//! vtium-config-core's fixtures, with the configuration workstation open
+//! as a draft with one change not saved. `large` opens it on the large
+//! machine, with forty displays, sixty inputs, twelve configurations and
+//! thirty versions. Each machine's drafts live on a desk kept in memory,
+//! so a change, a new configuration or a rename lasts until the TUI
+//! leaves. The demo has no font helper, so the previews show their
+//! written form, and Save, the install of a system font, Edit as text and
+//! the check say that the demo cannot run them.
 //!
 //! Both refuse to start unless ROOT is a fresh, empty directory named by
 //! its real path, neither the caller's home nor above it, and `HOME` and
@@ -28,17 +27,13 @@
 //! removes ROOT afterwards.
 
 use std::ffi::OsString;
-use std::io;
-use std::os::unix::fs::{PermissionsExt, symlink};
-use std::os::unix::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::ExitCode;
-use std::time::Duration;
 
-use vtium_config::tui::desk::Done;
-use vtium_config::tui::fixture;
-use vtium_config::tui::model::View;
-use vtium_config::tui::port::{Draw, Port, Step, Tools, Tty, Wake, drive};
+use vtium_config_core::fixture;
+use vtium_config_core::flowmodel::Present;
+use vtium_config_core::ui::Shared;
+use vtium_config_tui::live::machine::{Machine, Ready};
 
 /// The variables that name where the TUI keeps and reads the user's files.
 const HOMES: [&str; 5] = [
@@ -127,204 +122,90 @@ fn own_home(uid: u32) -> Option<PathBuf> {
     })
 }
 
-fn write(path: &Path, text: &[u8]) -> io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
+/// The machine the demo opens the TUI on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Fixture {
+    /// The screen map's machine, with workstation open as a draft.
+    Draft,
+    /// The large machine.
+    Large,
+}
+
+impl Fixture {
+    fn named(name: &str) -> Option<Fixture> {
+        match name {
+            "draft" => Some(Fixture::Draft),
+            "large" => Some(Fixture::Large),
+            _ => None,
+        }
     }
-    std::fs::write(path, text)
-}
 
-fn script(path: &Path, text: &str) -> io::Result<()> {
-    write(path, text.as_bytes())?;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
-}
-
-fn link(path: &Path, target: &str) -> io::Result<()> {
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
+    /// The shared state the TUI opens with: the fixture's machine, with
+    /// what `vtium check-config` finds in its open configuration.
+    fn shared(self) -> Shared {
+        let mut shared = match self {
+            Fixture::Draft => fixture::padnoir::shared(),
+            Fixture::Large => fixture::large::shared(),
+        };
+        match self {
+            Fixture::Draft => fixture::padnoir::checked(&mut shared),
+            Fixture::Large => fixture::large::checked(&mut shared),
+        }
+        shared
     }
-    symlink(target, path)
 }
 
-/// The goldens' keyboard under `root`: an input device named `kbd` in
-/// sysfs, as the kernel lists one, and udev's database entry that gives it
-/// the class keyboard and the path `pci-0:3.3`, with udev's control socket
-/// standing for a running udev daemon.
-fn keyboard(root: &Path) -> io::Result<()> {
-    let sys = root.join("sys");
-    let input = "devices/platform/demo/input/input3";
-    let dir = sys.join(input);
-    link(&dir.join("subsystem"), "../../../../../class/input")?;
-    for (name, value) in [
-        ("name", "kbd"),
-        ("capabilities/ev", "3"),
-        ("capabilities/key", "fffffffe"),
-    ] {
-        write(&dir.join(name), format!("{value}\n").as_bytes())?;
+/// The fixture's machine as the loop reads it: its devices, and no font
+/// to install.
+struct Demo(Present);
+
+/// Why the demo installs no font.
+const NO_FONT: &str = "The demo installs no font: it runs on a fixture's machine.";
+
+impl Machine for Demo {
+    fn devices(&mut self) -> Option<Present> {
+        Some(self.0.clone())
     }
-    let node = dir.join("event2");
-    write(&node.join("dev"), b"13:66\n")?;
-    write(
-        &node.join("uevent"),
-        b"MAJOR=13\nMINOR=66\nDEVNAME=input/event2\n",
-    )?;
-    link(&node.join("device"), "..")?;
-    link(&node.join("subsystem"), "../../../../../../class/input")?;
-    link(
-        &sys.join("class/input/event2"),
-        &format!("../../{input}/event2"),
-    )?;
-    link(&sys.join("class/input/input3"), &format!("../../{input}"))?;
-    std::fs::create_dir_all(sys.join("class/drm"))?;
-    write(
-        &root.join("udev/data/c13:66"),
-        b"I:1000\nE:ID_INPUT=1\nE:ID_INPUT_KEYBOARD=1\nE:ID_PATH=pci-0:3.3\nG:seat\n",
-    )?;
-    write(&root.join("udev/control"), b"")
+
+    fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
+        Err(NO_FONT.to_owned())
+    }
+
+    fn install_font(&mut self) -> Result<(), String> {
+        Err(NO_FONT.to_owned())
+    }
 }
 
-/// Lays the draft goldens' machine out under `root` and starts the TUI of
-/// `program` on it, as the draft `bench` of its installed vtium.conf.
-fn draft(root: &Path, program: &Path) -> Result<(), String> {
-    let at = |e: io::Error| format!("{}: {e}", root.display());
-    let etc = root.join("etc");
-    write(&etc.join("vtium.conf"), fixture::DRAFT.as_bytes()).map_err(at)?;
-    std::fs::create_dir_all(etc.join("fonts")).map_err(at)?;
-    script(&root.join("vtium"), fixture::CHECKER).map_err(at)?;
-    script(
-        &root.join("sudo"),
-        "#!/bin/sh\necho 'the demo never runs sudo' >&2\nexit 1\n",
+/// Runs the TUI on `fixture` in this terminal until the person quits, and
+/// returns its exit status.
+fn run(fixture: Fixture) -> Result<u8, String> {
+    let shared = fixture.shared();
+    let mut machine = Demo(shared.present.clone());
+    let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
+    let start = vtium_config::start::Start::Tabs;
+    vtium_config_tui::run_on(
+        vtium_config::start::tabs(color, start),
+        vtium_config::start::first_tab(start),
+        shared,
+        color,
+        &mut machine,
     )
-    .map_err(at)?;
-    keyboard(root).map_err(at)?;
-    let paths = vtium_config::tui::Paths {
-        configdir: etc.clone(),
-        frits: Ok(etc.join("fonts")),
-        drafts: vtium_config::tui::default_drafts(),
-        sudo: root.join("sudo").into(),
-        vtium: root.join("vtium").into(),
-        helper: vtium_config::specimen::Helper {
-            program: program.to_owned(),
-            options: Vec::new(),
-        },
-        sys: root.join("sys"),
-    };
-    let store = vtium_config::store::Store::locate(
-        rustix::process::geteuid().as_raw(),
-        |name| std::env::var_os(name),
-        |_| None,
-    )?;
-    vtium_config::drafts::Session {
-        store,
-        paths: &paths,
-    }
-    .make("bench", vtium_config::drafts::From::Installed)
-    .map_err(|f| f.text().to_string())?;
-    let args: [(&str, &Path); 6] = [
-        ("--configdir", &etc),
-        ("--frits", &etc.join("fonts")),
-        ("--vtium", &root.join("vtium")),
-        ("--sudo", &root.join("sudo")),
-        ("--sys", &root.join("sys")),
-        ("--udev-data", &root.join("udev/data")),
-    ];
-    let mut command = std::process::Command::new(program);
-    command.arg("--no-banner");
-    for (option, path) in args {
-        command.arg(option).arg(path);
-    }
-    // only returns when the binary did not start
-    Err(format!(
-        "{}: {}",
-        program.display(),
-        command.arg("tui").exec()
-    ))
-}
-
-/// The real terminal, but for installing: the figure's flow comes from no
-/// draft, so the demo has nothing to install and says so.
-struct Figure(Tty);
-
-impl Port for Figure {
-    fn size(&mut self) -> (usize, usize) {
-        self.0.size()
-    }
-
-    fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
-        self.0.write(bytes)
-    }
-
-    fn arm(&mut self, after: Duration) {
-        self.0.arm(after);
-    }
-
-    fn wait(&mut self) -> io::Result<Vec<Wake>> {
-        self.0.wait()
-    }
-
-    fn privileged(&mut self, _step: Step<'_>) -> Result<Done, String> {
-        Err(
-            "the demo of the figure's flow installs nothing; make tui-demo opens a draft that does"
-                .into(),
-        )
-    }
-
-    fn on_panic(&mut self, bytes: Vec<u8>) {
-        self.0.on_panic(bytes);
-    }
-
-    fn cell_px(&mut self) -> Option<(u32, u32)> {
-        self.0.cell_px()
-    }
-
-    fn draw(&mut self, ask: Draw) {
-        self.0.draw(ask);
-    }
-
-    fn sources(&mut self, fonts: Vec<String>) {
-        self.0.sources(fonts);
-    }
-
-    fn describe(&mut self, paths: Vec<std::path::PathBuf>) {
-        self.0.describe(paths);
-    }
-}
-
-/// Runs the TUI on the figure's flow in this terminal.
-fn figure() -> Result<u8, String> {
-    let none = "the demo draws no specimens";
-    let tools = Tools {
-        painter: std::sync::Arc::new(move |_| Err(none.to_owned())),
-        measurer: std::sync::Arc::new(move |_, _| Err(none.to_owned())),
-        detailer: std::sync::Arc::new(move |_, _, _, _| Err(none.to_owned())),
-        summarizer: std::sync::Arc::new(move |_, _| Err(none.to_owned())),
-        filterer: std::sync::Arc::new(move |_, _| {
-            vtium_config::specimen::Outcome::Failed(none.to_owned())
-        }),
-        finder: None,
-        describer: std::sync::Arc::new(move |paths, each| {
-            for _ in paths {
-                each(vtium_config::discover::Described::Unknown(none.to_owned()));
-            }
-        }),
-    };
-    let tty = Tty::open(tools).map_err(|e| format!("the terminal: {e}"))?;
-    let mut inputs = fixture::inputs();
-    inputs.view = View::Flow;
-    drive(&mut Figure(tty), inputs).map_err(|e| format!("the terminal: {e}"))
+    .map_err(|e| format!("the terminal: {e}"))
 }
 
 fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let usage = || {
-        eprintln!("usage: tui-demo draft ROOT VTIUM-CONFIG\n       tui-demo figure ROOT");
+        eprintln!("usage: tui-demo draft|large ROOT");
         ExitCode::from(2)
     };
-    let (mode, root, program) = match args.as_slice() {
-        [m, r, p] if m == "draft" => ("draft", PathBuf::from(r), Some(PathBuf::from(p))),
-        [m, r] if m == "figure" => ("figure", PathBuf::from(r), None),
-        _ => return usage(),
+    let [mode, root] = args.as_slice() else {
+        return usage();
     };
+    let Some(fixture) = mode.to_str().and_then(Fixture::named) else {
+        return usage();
+    };
+    let root = PathBuf::from(root);
     let as_root = rustix::process::geteuid().is_root();
     let home = own_home(rustix::process::getuid().as_raw());
     if let Some(why) = refusal(&root, &|n| std::env::var_os(n), home.as_deref(), as_root) {
@@ -337,11 +218,7 @@ fn main() -> ExitCode {
         eprintln!("tui-demo: {}: {e}", Path::new(&home).display());
         return ExitCode::FAILURE;
     }
-    let result = match (mode, program) {
-        ("draft", Some(program)) => draft(&root, &program).map(|()| 0),
-        _ => figure(),
-    };
-    match result {
+    match run(fixture) {
         Ok(status) => ExitCode::from(status),
         Err(why) => {
             eprintln!("tui-demo: {why}");
@@ -354,6 +231,7 @@ fn main() -> ExitCode {
 #[expect(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
+    use std::os::unix::fs::symlink;
 
     /// A fresh, empty directory of this test's own, which the test
     /// removes when it drops the guard, as it ends, whether it passes or
@@ -397,6 +275,18 @@ mod tests {
 
     fn refused(root: &Path, var: &dyn Fn(&str) -> Option<OsString>, home: &Path) -> bool {
         refusal(root, var, Some(home), false).is_some()
+    }
+
+    /// `draft` opens the screen map's machine on its configuration
+    /// workstation, and `large` the large machine on lab; no other name
+    /// opens a demo.
+    #[test]
+    fn each_fixture_opens_its_machine() {
+        let open =
+            |name: &str| Fixture::named(name).map(|f| f.shared().document().name().to_owned());
+        assert_eq!(open("draft").as_deref(), Some(fixture::padnoir::NAME));
+        assert_eq!(open("large").as_deref(), Some(fixture::large::NAME));
+        assert_eq!(open("figure"), None);
     }
 
     #[test]

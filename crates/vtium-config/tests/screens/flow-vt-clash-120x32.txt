@@ -1,21 +1,19 @@
- Fonts  Effects  Looks  Flow  Settings  Help                            v View file  s Save  i Install  r Revert  n New
- draft bench   All devices are in a path · no changes · no problems
- policy open: a keyboard that no rule names types into the active terminal
-
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                                                     vts
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
  ┌───────────────────────┐           ┌──────────────────────────────┐              ┌──────────────────────────────────┐
- │ All displays          │──────────►│ panel                        │◄─┬───────────│ kbd                              │
- │ Every display, conne… │           │ default font set · VT 4      │  ┆           │ pci-0:3.3                        │
+ │ All displays          │──────────►│ panel                        │◄─┬───────────│ pci-0:3.3                        │
+ │ every display, conne… │           │ default look · VT 4          │  ┆           │ not connected                    │
  └───────────────────────┘           └──────────────────────────────┘  ┆           └──────────────────────────────────┘
                                                                        └┄┄┄┄┄┄┄┄┄┄┄roaming inputs
 
                                      ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐              ┌──────────────────────────────────┐
  ROAMING                             ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄┄┄┄│ every keyboard                   │
- These inputs type into the active   ┆ Terminal on screen, followi… ┆              │ every input of that type         │
+ These inputs type into the active   ┆ the terminal on screen       ┆              │ every input of that type         │
  terminal.                           └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘              └──────────────────────────────────┘
-
+ Every connected device is in a path.
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display to make a path.
+ NEW PATH     Pick an input and a display, then [a] adds the path.
  ╔═════════════════╗                 ╔══════════════════════════════╗              ╔═════════════════╗
  ║ Display         ║                 ║ Terminal                     ║              ║ Input           ║
  ║ Choose… [Enter] ║                 ║ new: terminal-1              ║              ║ Choose… [Enter] ║
@@ -24,9 +22,11 @@
  ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━┓
- ║ Display              ║  ┃ All displays         ┃
- ║ Add display… [Enter] ║  ┃ in the terminal desk ┃
- ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━┛
- The display All displays is already in the terminal desk on VT 3. A display can be in one path for each VT.
- ↑↓←→ move  Space pick  Enter open  a add path  e revise  q quit  . more 1/5
+ ╔══════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━━━━┓  ┌──────────────────────┐  ┌──────────────────────┐
+ ║ Display              ║  ┃ DP-8                 ┃  │ HDMI-A-2             │  │ All displays         │
+ ║ Add display… [Enter] ║  ┃ in the terminal desk ┃  │ in the terminal desk │  │ in the terminal desk │
+ ╚══════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━━━━┛  └──────────────────────┘  └──────────────────────┘
+
+ DP-8 is already in the terminal desk on VT 3: one path for each VT.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [a] Add path  [e] Revise  [Esc] Clear  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit

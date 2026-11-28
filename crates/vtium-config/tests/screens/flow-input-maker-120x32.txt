@@ -1,22 +1,20 @@
- Fonts  Effects  Looks  Flow  Settings  Help                            v View file  s Save  i Install  r Revert  n New
- draft bench  ›  Input   All devices are in a path · no changes · no problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   workstation ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Flow › Input
 
- ADD AN INPUT
-   Which inputs should this include?
-
-   ○ No input                  Display only, with no keyboard or mouse
-   ○ All keyboards             Every keyboard, connected now or later
-   ○ All mice and touchpads    Mice, touchpads and trackballs
-   ○ All input devices         Keyboards, pointers and every other kind of input
-
+ ADD AN INPUT   Which inputs should this include?
+   ○ No input                 display only, no keyboard or mouse
+   ○ All keyboards            every keyboard, connected now or later
+   ○ All mice and touchpads   mice, touchpads, trackballs
+   ○ All input devices        keyboards, pointers and every other input
    OR CHOOSE BY
-   ○ USB port                  Devices plugged into one USB port
-   ○ This one device           One device by its serial number, in any port
-   ○ Model                     Every device of one make and model
-   ○ Bluetooth device          One paired Bluetooth device
-   ○ Device name               Devices that report a given name
-   ○ Device type               Touchscreens, tablets, joysticks and other kinds
-   ○ udev property             Devices with a given udev property (advanced)
+   ○ USB port                 devices plugged into one USB port
+   ○ This one device          one device by its serial number, in any port
+   ○ Model                    every device of one make and model
+   ○ Bluetooth device         one paired Bluetooth device
+   ○ Device name              devices that report a given name
+   ○ Device type              touchscreens, tablets, joysticks and other kinds
+   ○ udev property            devices with a given udev property (advanced)
 
 
 
@@ -29,4 +27,6 @@
 
 
 
- ↑↓ move  Enter choose  Esc back  q quit  . more 1/3
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [Enter] Choose  [F1] Help  [Ctrl+F] Find                                                          [q] Quit

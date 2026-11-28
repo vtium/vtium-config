@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Pointer theme Adwaita
+
+   Folder    /usr/share/icons/Adwaita
+             every file in it is active while the folder is
+   State     ○ not active · trusted
+   Used by   no look
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit

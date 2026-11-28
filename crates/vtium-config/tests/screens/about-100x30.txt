@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                 ┌ Fonts ───────────────── × ┐5 fonts found
+ ○ not all active · workstation's f│ 5 fonts found             │
+ System fonts                      │                           │A filter other than All fonts
+   DejaVuSansMono.ttf     outline  │ A filter                  │leaves out each font the font
+   ter-u16n.otb           bitmap   │ other                     │helper has not described.
+   NotoColorEmoji.ttf     color    │ than All                  │
+ vtium's own fonts                 │ fonts                     │[Enter] lists the filters
+   cullet-mono.otf        outline  │ leaves                    │
+   unifont                bitmap   │ out each                  │
+   unscii-8               bitmap   │ font the                  │
+ Your own fonts                    │ font                      │
+   Mine-Regular.ttf       outline  │ helper                    │
+ Not installed  a font set names it│ has not                   │
+   JetBrains Mono                  │ describe                  │
+                                   │ d.                        │
+                                   │                           │
+┌ sample characters ───────────────│ [Enter] lists the filters │
+│                                  └───────────────────────────┘
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit

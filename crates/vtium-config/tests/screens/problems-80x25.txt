@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+┌ Problems ───────────────────────────────────────────────────────────────── × ┐
+│ 1 problem  a warning: Save still works                                       │
+│  Stop Save   none                                                            │
+│  Warnings                                                                    │
+│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
+│ Problems that stop Save come first, then warnings, each group in tab order.  │
+└──────────────────────────────────────────────────────────────────────────────┘
+   cullet-mono.otf          ● active              │ [Enter] lists the filters
+   unifont                  ● always active       │
+   unscii-8                 ● always active       │
+ Your own fonts                                   │
+   Mine-Regular.ttf         not usable yet        │
+ Not installed  a font set names it               │
+┌ sample characters ────────────────────────────┐ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More        [q] Quit

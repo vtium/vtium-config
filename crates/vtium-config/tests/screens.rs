@@ -1,0 +1,821 @@
+//! The TUI's screen goldens: each screen of vtium-config's TUI that the
+//! maintainer reviews as a picture, reached by its keys from the start and
+//! written as text under `tests/screens/`, one file a screen at a size,
+//! such as `effects-80x25.txt`.
+//!
+//! Each screen runs the TUI that the binary runs, the six tabs in vtium-config-tui's
+//! App, over the screen map's machine or the large machine from
+//! vtium-config-core's fixtures, in a stand-in vtium console that switches
+//! fonts. Every effect a key causes is answered at once, as the loop
+//! answers it, so the screen is the one the TUI rests on after the keys.
+//! The test draws the screen with ratatui's TestBackend, and checks that
+//! the bytes the TUI sends for the same frame draw the same text in
+//! vtium-term.
+//!
+//! A golden that `provisional.tsv` lists judges nothing until the
+//! maintainer accepts its layout: the test names a drift and passes, and
+//! `VTIUM_CONFIG_BLESS=1` writes it again. A golden it does not list is
+//! settled, and a difference fails. With `VTIUM_CONFIG_SHOTS=DIR`, the test
+//! also writes each screen's bytes and text into DIR, which `make
+//! tui-shots` draws as PNGs through vtium's renderer.
+//!
+//! References:
+//! - ADR-1201 D8: the screen goldens judge nothing until the maintainer
+//!   reviews their layout.
+//! - ADR-1206 D10, "Designed for 100×30, usable at 80×25": each screen is
+//!   drawn at both sizes.
+//! - ADR-1206 D9: the binary builds the six tabs and hands them to the
+//!   shell, as this test does.
+
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+
+use ratatui_core::backend::TestBackend;
+use ratatui_core::terminal::Terminal;
+use vtium_config_core::apply::Placement;
+use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
+use vtium_config_core::fixture;
+use vtium_config_core::flowmodel::Present;
+use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_tui::BoxTab;
+use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::editor::Edited;
+use vtium_config_tui::live::machine::Ready;
+use vtium_config_tui::port::Painter;
+use vtium_config_tui::save::{Came, Saved};
+use vtium_config_widgets::keys::{Key, Reply};
+use vtium_settings::{Class, Edid, Identity};
+
+/// The font the stand-in console draws when the TUI starts.
+const START_FONT: &str = "unifont";
+
+/// The most effects one key may cause before the test calls it a loop.
+const CASCADE_MAX: usize = 256;
+
+/// Where a screen starts: the machine, its open configuration, and the
+/// console it runs in.
+#[derive(Clone, Copy, Debug)]
+enum Start {
+    /// The screen map's machine: two displays, a keyboard and a power
+    /// button, and the configuration workstation with one change not
+    /// saved, in a vtium console that takes each font it is sent.
+    Map,
+    /// The screen map's machine in a vtium console that refuses each font
+    /// it is sent, as it refuses one that root has not installed and
+    /// trusted.
+    Refusing,
+    /// The large machine: ten cards of four displays, sixty inputs,
+    /// twelve configurations and thirty versions.
+    Large,
+    /// The screen map's fonts and resources, with the configuration
+    /// `name` open, holding the installed vtium.conf `conf`, on a machine
+    /// whose devices are `devices`.
+    Conf {
+        name: &'static str,
+        conf: &'static str,
+        devices: fn() -> Vec<Identity>,
+    },
+}
+
+impl Start {
+    /// The shared state at start. On a fixture's machine, it holds what
+    /// `vtium check-config` finds in the open configuration, as the loop
+    /// records it after its first check.
+    fn shared(self) -> Shared {
+        match self {
+            Start::Map | Start::Refusing => {
+                let mut shared = fixture::padnoir::shared();
+                fixture::padnoir::checked(&mut shared);
+                shared
+            }
+            Start::Large => {
+                let mut shared = fixture::large::shared();
+                fixture::large::checked(&mut shared);
+                shared
+            }
+            Start::Conf {
+                name,
+                conf,
+                devices,
+            } => {
+                let mut shared = fixture::padnoir::shared();
+                let content = Content {
+                    text: conf.to_owned(),
+                    base: Base::of(Some(conf)),
+                    ..Content::default()
+                };
+                let installed = Installed {
+                    text: Some(conf.to_owned()),
+                    frits: fixture::padnoir::frits(),
+                };
+                let desk = InMemory::new().with_draft(name, content.clone());
+                shared.documents =
+                    Documents::new(Document::new(name, content, installed), Box::new(desk));
+                shared.present = Present {
+                    devices: devices(),
+                    udev: true,
+                };
+                shared
+            }
+        }
+    }
+
+    /// Whether the console takes a font it is sent.
+    fn takes(self) -> bool {
+        !matches!(self, Start::Refusing)
+    }
+}
+
+/// The six tabs, in the top row's order, as the binary builds them.
+fn tabs() -> Vec<BoxTab> {
+    vtium_config::start::tabs(true, vtium_config::start::Start::Tabs)
+}
+
+/// The TUI with a stand-in console and machine around it.
+struct Bench {
+    app: App,
+    /// The font the stand-in console draws.
+    font: String,
+    /// Whether the console takes a font the TUI asks it to switch to;
+    /// one that refuses keeps the font it draws.
+    takes: bool,
+    present: Present,
+    installed: Installed,
+    exited: bool,
+}
+
+impl Bench {
+    /// The TUI at its start at `cols` by `rows` over `shared`, in a vtium
+    /// console that takes each font where `takes` holds.
+    fn start(start: Start, cols: u16, rows: u16) -> Bench {
+        let shared = start.shared();
+        let takes = start.takes();
+        let present = shared.present.clone();
+        let installed = shared.document().installed().clone();
+        let size = Size::grid(cols, rows);
+        let mut bench = Bench {
+            app: App::new(tabs(), shared, size, true),
+            font: START_FONT.to_owned(),
+            takes,
+            present,
+            installed,
+            exited: false,
+        };
+        // the loop hands the App the screen's size before anything else
+        bench.event(Event::Resize(size));
+        bench
+    }
+
+    /// Presses the key `name`, written as the key table writes it, such
+    /// as `Ctrl-S`, `Down` or `q`, and answers everything it causes.
+    fn press(&mut self, name: &str) {
+        let key = Key::named(name).unwrap_or_else(|| panic!("no key is named {name}"));
+        assert!(!self.exited, "the TUI exited before {name}");
+        self.event(Event::Key(key));
+        // the wait for the console's reply ends once the TUI is leaving
+        if !self.exited && self.app.leaving().is_some() {
+            self.event(Event::Timeout);
+        }
+    }
+
+    /// Presses each key of `script`, the key table's names apart by
+    /// spaces, where `Down*15` presses Down fifteen times.
+    fn keys(&mut self, script: &str) {
+        for word in script.split_whitespace() {
+            let (name, times) = match word.split_once('*') {
+                Some((name, n)) => (name, n.parse().unwrap_or_else(|_| panic!("{word}"))),
+                None => (word, 1usize),
+            };
+            for _ in 0..times {
+                self.press(name);
+            }
+        }
+    }
+
+    fn event(&mut self, event: Event) {
+        let effects = self.app.event(event);
+        let mut queue: VecDeque<Effect> = effects.into();
+        let mut n = 0usize;
+        while let Some(effect) = queue.pop_front() {
+            n = n.saturating_add(1);
+            assert!(n < CASCADE_MAX, "one key caused {n} effects");
+            if self.exited {
+                break;
+            }
+            let event = match effect {
+                Effect::Write(bytes) => {
+                    for reply in self.console(&bytes) {
+                        queue.extend(self.app.event(Event::Reply(reply)));
+                    }
+                    continue;
+                }
+                Effect::Exit(_) => {
+                    self.exited = true;
+                    continue;
+                }
+                Effect::Desk(Op::Devices) => Event::Devices(Some(self.present.clone())),
+                Effect::Desk(Op::SystemFont(path)) => Event::FontReady(Ok(ready(&path))),
+                Effect::InstallFont => Event::FontInstalled(Ok(())),
+                Effect::Desk(Op::Prepare) => Event::Save(Came::Read(Ok(self.installed.clone()))),
+                Effect::Install(_) => Event::Save(Came::Saved(Ok(Saved {
+                    installed: self.installed.clone(),
+                    said: "vtium-config apply: installed.".into(),
+                }))),
+                Effect::Editor { text, .. } => Event::Edited(Ok(Edited {
+                    text,
+                    problems: Vec::new(),
+                    count: 0,
+                })),
+                // the check, the versions, the previews and the font
+                // helper's answers wait, as a loop with no font helper
+                // leaves them
+                _ => continue,
+            };
+            queue.extend(self.app.event(event));
+        }
+    }
+
+    /// The stand-in console reads `bytes` and answers the TUI's queries in
+    /// order: XTVERSION with vtium's name, DA1, and each OSC 50 query with
+    /// the font it draws. It takes each OSC 50 switch where it takes
+    /// fonts. It answers no kitty graphics query, so the previews show
+    /// their written form.
+    fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
+        let text = String::from_utf8_lossy(bytes);
+        let mut replies = Vec::new();
+        let mut rest = text.as_ref();
+        while let Some(at) = rest.find('\x1b') {
+            rest = &rest[at..];
+            if let Some(after) = rest.strip_prefix("\x1b[>q") {
+                replies.push(Reply::Version("vtium(0.1.0)".into()));
+                rest = after;
+            } else if let Some(after) = rest.strip_prefix("\x1b[c") {
+                replies.push(Reply::Attributes);
+                rest = after;
+            } else if let Some(osc) = rest.strip_prefix("\x1b]50;") {
+                let Some((name, after)) = osc.split_once("\x1b\\") else {
+                    break;
+                };
+                rest = after;
+                if name == "?" {
+                    replies.push(Reply::Font(self.font.clone()));
+                } else if self.takes {
+                    self.font = name.to_owned();
+                }
+            } else if let Some(apc) = rest.strip_prefix("\x1b_") {
+                rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
+            } else {
+                rest = &rest[1..];
+            }
+        }
+        replies
+    }
+
+    /// The screen as ratatui's TestBackend draws it, one line a row with
+    /// its trailing spaces cut, a wide character's second cell adding
+    /// nothing.
+    fn screen(&self) -> String {
+        let size = self.app.size();
+        let mut terminal = Terminal::new(TestBackend::new(size.cols, size.rows))
+            .unwrap_or_else(|e| panic!("a test terminal: {e}"));
+        terminal
+            .draw(|f| vtium_config_tui::view::draw(&self.app, f))
+            .unwrap_or_else(|e| panic!("a frame: {e}"));
+        let buf = terminal.backend().buffer();
+        let a = buf.area;
+        (a.y..a.bottom())
+            .map(|y| {
+                let row: String = (a.x..a.right())
+                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
+                    .collect();
+                format!("{}\n", row.trim_end())
+            })
+            .collect()
+    }
+
+    /// The bytes the TUI sends to show this screen on a terminal that
+    /// shows nothing yet: the alternate screen and the cursor hidden, as
+    /// the port enters, then the whole frame, as the TUI's own Backend
+    /// writes it.
+    fn bytes(&self) -> Vec<u8> {
+        let mut painter = Painter::new(true).unwrap_or_else(|e| panic!("a painter: {e}"));
+        let frame = painter
+            .frame(&self.app)
+            .unwrap_or_else(|e| panic!("a frame: {e}"));
+        [vtium_config_tui::port::ENTER, &frame].concat()
+    }
+}
+
+/// The font file `source` readied as a system font, as the machine's
+/// check finds it: a new file in the system's fonts folder.
+fn ready(source: &Path) -> Ready {
+    let file = source.file_name().map(PathBuf::from).unwrap_or_default();
+    let target = PathBuf::from("/usr/local/share/fonts").join(file);
+    Ready {
+        command: format!(
+            "sudo vtium-config apply {} {}",
+            source.display(),
+            target.display()
+        ),
+        source: source.to_owned(),
+        target,
+        placement: Placement::New,
+    }
+}
+
+/// The screen `bytes` leave in vtium-term at `cols` by `rows`, one line a
+/// row with its trailing spaces cut, as `make tui-shots` reads it.
+fn played(bytes: &[u8], cols: u16, rows: u16) -> String {
+    use vtium_term::{Glyph, Terminal};
+    let mut t = Terminal::new(usize::from(cols), usize::from(rows), 0);
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        let taken = t.input(rest);
+        t.take_replies();
+        if taken == 0 {
+            break;
+        }
+        rest = rest.get(taken..).unwrap_or_default();
+    }
+    let s = t.screen();
+    (0..s.rows())
+        .filter_map(|r| s.line(r))
+        .map(|line| {
+            let row: String = line
+                .cells()
+                .iter()
+                .map(|&c| match line.glyph(c) {
+                    Glyph::Char(ch) => ch.to_string(),
+                    Glyph::Cluster(s) => s.to_owned(),
+                    Glyph::Empty => " ".to_owned(),
+                })
+                .collect();
+            format!("{}\n", row.trim_end())
+        })
+        .collect()
+}
+
+/// A monitor whose EDID reads `maker`, `product` and `serial`, on the
+/// connector `connector`.
+fn monitor(maker: &str, product: u16, serial: &str, connector: &str) -> Identity {
+    let mut d = Identity::display();
+    d.edid = Some(Edid {
+        maker: maker.into(),
+        product,
+        serial: serial.into(),
+    });
+    d.connector = Some(connector.into());
+    d
+}
+
+/// An input of `class` named `name`, on the interface `port` of the USB
+/// controller that docs/heads.md's files name.
+fn plugged(class: Class, name: &str, port: &str) -> Identity {
+    let mut d = Identity::input().with_class(class);
+    d.name = Some(name.into());
+    d.path = Some(format!("pci-0000:15:00.0-usb-0:{port}"));
+    d
+}
+
+/// The screen map's devices.
+fn map_devices() -> Vec<Identity> {
+    fixture::padnoir::present().devices
+}
+
+/// The machine of docs/heads/kiosk-admin.conf: the kiosk's monitor and
+/// keyboard, and the operator's monitor and keyboard.
+fn kiosk_devices() -> Vec<Identity> {
+    vec![
+        monitor("AAA", 1, "KIOSK00001", "DP-1"),
+        monitor("BBB", 2, "ADMIN00001", "HDMI-A-1"),
+        plugged(Class::Keyboard, "kiosk keyboard", "3.1:1.0"),
+        plugged(Class::Keyboard, "operator keyboard", "3.2:1.0"),
+    ]
+}
+
+/// The machine of docs/heads/stations.conf: three monitors, and on each
+/// station's port a hub with its keyboard and mouse.
+fn stations_devices() -> Vec<Identity> {
+    let mut devices = Vec::new();
+    for (n, connector) in [(1, "DP-1"), (2, "DP-2"), (3, "HDMI-A-1")] {
+        devices.push(monitor("AAA", 1, &format!("MON000000{n}"), connector));
+        devices.push(plugged(
+            Class::Keyboard,
+            "keyboard",
+            &format!("3.{n}.1:1.0"),
+        ));
+        devices.push(plugged(Class::Mouse, "mouse", &format!("3.{n}.2:1.0")));
+    }
+    devices
+}
+
+/// vtium's built-in default: a vtium.conf with no section.
+const SHIPPED: Start = Start::Conf {
+    name: "shipped",
+    conf: "font-size=12\n",
+    devices: map_devices,
+};
+
+/// Two heads that share every display, desk on VT 3 and panel on VT 4.
+const SHARED_VTS: Start = Start::Conf {
+    name: "vts",
+    conf: "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\nvt = 3\n[head panel]\nvt = 4\n[rules]\ndisplay * -> desk\ndisplay * -> panel\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n",
+    devices: map_devices,
+};
+
+/// docs/heads/kiosk-admin.conf: a kiosk with an operator's head.
+const KIOSK_ADMIN: Start = Start::Conf {
+    name: "kiosk-admin",
+    conf: include_str!("../../../docs/heads/kiosk-admin.conf"),
+    devices: kiosk_devices,
+};
+
+/// docs/heads/stations.conf: three stations.
+const STATIONS: Start = Start::Conf {
+    name: "stations",
+    conf: include_str!("../../../docs/heads/stations.conf"),
+    devices: stations_devices,
+};
+
+/// One golden: its name without the size, where it starts, the keys
+/// that reach it from the start, and the node of the interface tree the
+/// keys reach.
+type Script = (&'static str, Start, &'static str, &'static str);
+
+/// The sizes most screens are drawn at: the one vtium-config is designed
+/// for, and the minimum.
+const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
+
+/// The screens drawn at [`SIZES`]: each tab and the screens under it,
+/// the menus, the sheets over every tab, and a few on the large machine.
+const SCREENS: [Script; 51] = [
+    // the Fonts tab
+    ("fonts", Start::Map, "", "fonts"),
+    ("fonts-list", Start::Map, "Down*2", "fonts"),
+    ("fonts-filter", Start::Map, "Enter", "fonts.filter"),
+    ("fonts-detail", Start::Map, "Down*4 Enter", "fonts.font"),
+    (
+        "fonts-system-font",
+        Start::Map,
+        "End Up Enter Enter",
+        "any.question.system-font",
+    ),
+    ("fonts-trial", Start::Map, "Down*2 t", "any.trial"),
+    ("fonts-trial-kept", Start::Map, "Down*2 t k", "fonts"),
+    ("fonts-trial-refused", Start::Refusing, "Down*2 t", "fonts"),
+    // the Effects tab
+    ("effects", Start::Map, "2", "effects"),
+    ("effects-amber", Start::Map, "2 Down*2", "effects"),
+    ("effects-filter", Start::Map, "2 Enter", "effects.filter"),
+    (
+        "effects-effect",
+        Start::Map,
+        "2 Down*2 Enter",
+        "effects.effect",
+    ),
+    // the Looks tab
+    ("looks", Start::Map, "3", "looks"),
+    ("looks-card", Start::Map, "3 Enter", "looks.look"),
+    (
+        "looks-card-name",
+        Start::Map,
+        "3 Enter Enter",
+        "looks.look.typing",
+    ),
+    (
+        "looks-card-list",
+        Start::Map,
+        "3 Enter Down Enter",
+        "looks.look.list",
+    ),
+    (
+        "looks-font-set",
+        Start::Map,
+        "3 Down*4 Enter",
+        "looks.font-set",
+    ),
+    ("looks-palettes", Start::Map, "3 Down*15", "looks-resources"),
+    (
+        "looks-palette",
+        Start::Map,
+        "3 Down*15 Enter",
+        "looks.palette",
+    ),
+    ("looks-pointers", Start::Map, "3 End Up", "looks-resources"),
+    (
+        "looks-pointer",
+        Start::Map,
+        "3 End Up Enter",
+        "looks.pointer",
+    ),
+    ("looks-remove", Start::Map, "3 r", "any.question.confirm"),
+    ("new", Start::Map, "3 Down n", "looks.new-frit"),
+    (
+        "new-list",
+        Start::Map,
+        "3 Down n Enter",
+        "looks.new-frit.list",
+    ),
+    (
+        "new-name",
+        Start::Map,
+        "3 Down n End Up Enter",
+        "looks.new-frit.typing",
+    ),
+    // the Settings tab
+    ("settings", Start::Map, "5", "settings"),
+    (
+        "settings-section",
+        Start::Map,
+        "5 Enter",
+        "settings.section",
+    ),
+    (
+        "settings-values",
+        Start::Map,
+        "5 Enter End Enter",
+        "settings.section.list",
+    ),
+    (
+        "settings-typing",
+        Start::Map,
+        "5 Enter Enter",
+        "settings.section.typing",
+    ),
+    // the Help tab
+    ("help", Start::Map, "6", "help"),
+    // the menus
+    ("menu-file", Start::Map, "Alt-F", "any.menu.file"),
+    (
+        "menu-file-open",
+        Start::Map,
+        "Alt-F o",
+        "any.menu.file.open",
+    ),
+    (
+        "manage",
+        Start::Map,
+        "Alt-F o Up Enter",
+        "any.menu.file.manage",
+    ),
+    (
+        "manage-rename",
+        Start::Map,
+        "Alt-F o Up Enter r",
+        "any.menu.file.manage.typing",
+    ),
+    ("menu-history", Start::Map, "4 o", "any.menu.file.history"),
+    ("menu-actions", Start::Map, ".", "any.menu.actions"),
+    // the sheets over every tab
+    (
+        "history-version",
+        Start::Map,
+        "4 o Enter",
+        "any.history.version",
+    ),
+    (
+        "history-changes",
+        Start::Map,
+        "4 o Enter v",
+        "any.history.view",
+    ),
+    ("save", Start::Map, "Ctrl-S", "any.save"),
+    ("problems", Start::Map, "Alt-P", "any.problems"),
+    ("changes", Start::Map, "4 v", "any.changes"),
+    ("find", Start::Map, "Ctrl-F", "any.find"),
+    ("search", Start::Map, "?", "any.search"),
+    ("search-filter", Start::Map, "? Enter", "any.filter"),
+    ("about", Start::Map, "F1", "any.about"),
+    ("new-configuration", Start::Map, "4 n", "any.new"),
+    // the large machine
+    ("large-fonts", Start::Large, "", "fonts"),
+    ("large-flow", Start::Large, "4", "flow"),
+    ("large-problems", Start::Large, "Alt-P", "any.problems"),
+    ("large-open", Start::Large, "Alt-F o", "any.menu.file.open"),
+    (
+        "large-history",
+        Start::Large,
+        "4 o",
+        "any.menu.file.history",
+    ),
+];
+
+/// The sizes the Flow tab's screens are drawn at: the minimum, and a
+/// screen wide enough for its three columns with room to spare.
+const FLOW_SIZES: [(u16, u16); 2] = [(120, 32), (80, 25)];
+
+/// The Flow tab's screens: its view on several configurations, and each
+/// screen under it.
+const FLOW: [Script; 22] = [
+    ("flow-default", SHIPPED, "4", "flow"),
+    ("flow-paths", Start::Map, "4", "flow"),
+    ("flow-new-path", Start::Map, "4 Down*7 Right Space", "flow"),
+    ("flow-info", Start::Map, "4 Enter", "flow.info"),
+    ("flow-part", Start::Map, "4 Down*4 Enter", "flow.detail"),
+    (
+        "flow-part-choices",
+        Start::Map,
+        "4 Down*4 Enter Down",
+        "flow.detail.choices",
+    ),
+    (
+        "flow-label",
+        Start::Map,
+        "4 Down*7 Right Enter Enter L e f t Space d e s k",
+        "flow.detail.typing",
+    ),
+    (
+        "flow-terminal-card",
+        Start::Map,
+        "4 Right Enter",
+        "flow.card",
+    ),
+    (
+        "flow-terminal-name",
+        Start::Map,
+        "4 Right Enter Enter",
+        "flow.card.typing",
+    ),
+    (
+        "flow-terminal-looks",
+        Start::Map,
+        "4 Right Enter Down Enter",
+        "flow.card.list",
+    ),
+    (
+        "flow-login",
+        Start::Map,
+        "4 Right Enter Down*4",
+        "flow.card",
+    ),
+    (
+        "flow-switch-on-enter",
+        Start::Map,
+        "4 Right Enter Down*6",
+        "flow.card",
+    ),
+    (
+        "flow-new-terminal",
+        Start::Map,
+        "4 Down*3 Enter Enter",
+        "flow.new-card",
+    ),
+    (
+        "flow-input-maker",
+        Start::Map,
+        "4 Down*7 Enter",
+        "flow.maker",
+    ),
+    (
+        "flow-picker",
+        Start::Map,
+        "4 Down*7 Enter Down*4 Enter",
+        "flow.maker.picker",
+    ),
+    (
+        "flow-picker-other",
+        Start::Map,
+        "4 Down*7 Enter Down*4 Enter End Enter",
+        "flow.maker.picker.typing",
+    ),
+    ("flow-others", Start::Map, "4 Down*8 Enter", "flow.others"),
+    ("flow-shared-vts", SHARED_VTS, "4", "flow"),
+    ("flow-vt-clash", SHARED_VTS, "4 Down*4 Space", "flow"),
+    ("flow-kiosk-admin", KIOSK_ADMIN, "4", "flow"),
+    ("flow-stations", STATIONS, "4", "flow"),
+    ("large-flow-info", Start::Large, "4 Enter", "flow.info"),
+];
+
+/// The screen below the minimum size, at one column and one row less.
+const TOO_SMALL: (Script, (u16, u16)) = (("too-small", Start::Map, "", "any.too-small"), (79, 24));
+
+/// Every golden the tables write, by its file's name without `.txt`,
+/// with its size and script.
+fn goldens() -> Vec<(String, (u16, u16), Script)> {
+    let mut all = Vec::new();
+    for (scripts, sizes) in [(&SCREENS[..], &SIZES), (&FLOW[..], &FLOW_SIZES)] {
+        for &script in scripts {
+            for &(cols, rows) in sizes {
+                all.push((format!("{}-{cols}x{rows}", script.0), (cols, rows), script));
+            }
+        }
+    }
+    let (script, (cols, rows)) = TOO_SMALL;
+    all.push((format!("{}-{cols}x{rows}", script.0), (cols, rows), script));
+    all
+}
+
+/// The directory of the goldens.
+fn dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/screens")
+}
+
+/// The provisional goldens' names, from `tests/screens/provisional.tsv`:
+/// the first field of each line that is not blank and not a comment.
+fn provisional() -> Vec<String> {
+    std::fs::read_to_string(dir().join("provisional.tsv"))
+        .unwrap_or_default()
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+        .filter_map(|l| l.split('\t').next().map(str::to_owned))
+        .collect()
+}
+
+/// The names of the golden files in `tests/screens/`, without `.txt`.
+fn committed() -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dir())
+        .map(|entries| {
+            entries
+                .filter_map(Result::ok)
+                .filter_map(|e| e.file_name().into_string().ok())
+                .filter_map(|n| n.strip_suffix(".txt").map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    names.sort();
+    names
+}
+
+/// Compares `screen` with the golden `name`. A settled golden fails on a
+/// difference; a provisional one names the drift and judges nothing, and
+/// `VTIUM_CONFIG_BLESS=1` writes it again. With `VTIUM_CONFIG_SHOTS=DIR`,
+/// it also writes `bytes` as `DIR/NAME.bytes` and the screen as
+/// `DIR/NAME.txt`, for `make tui-shots` to draw. Returns whether a
+/// settled golden differs.
+fn golden(name: &str, screen: &str, bytes: &[u8], provisional: &[String]) -> bool {
+    if let Some(shots) = std::env::var_os("VTIUM_CONFIG_SHOTS") {
+        let shots = PathBuf::from(shots);
+        std::fs::create_dir_all(&shots).expect("the shots' directory");
+        std::fs::write(shots.join(format!("{name}.bytes")), bytes).expect("the bytes");
+        std::fs::write(shots.join(format!("{name}.txt")), screen).expect("the screen");
+    }
+    let path = dir().join(format!("{name}.txt"));
+    let is_provisional = provisional.iter().any(|n| n == name);
+    if is_provisional && std::env::var_os("VTIUM_CONFIG_BLESS").is_some() {
+        std::fs::write(&path, screen).expect("the golden");
+        return false;
+    }
+    let want = std::fs::read_to_string(&path).unwrap_or_default();
+    if want == screen {
+        return false;
+    }
+    if is_provisional {
+        eprintln!("provisional golden {name} drifted; it judges nothing:\n{screen}");
+        return false;
+    }
+    eprintln!("{name} differs from its settled golden:\n{screen}");
+    true
+}
+
+/// Each golden's screen: its keys reach the node it names, the bytes the
+/// TUI sends for it draw the same text in vtium-term, and the screen is
+/// its golden, which judges once it is settled.
+#[test]
+fn each_screen_at_its_sizes() {
+    let provisional = provisional();
+    let mut failed = Vec::new();
+    for (name, (cols, rows), (_, start, keys, node)) in goldens() {
+        let mut bench = Bench::start(start, cols, rows);
+        bench.keys(keys);
+        assert_eq!(bench.app.node(), node, "{name}: the keys {keys:?}");
+        let screen = bench.screen();
+        assert_eq!(screen.lines().count(), usize::from(rows), "{name}");
+        let bytes = bench.bytes();
+        assert_eq!(
+            played(&bytes, cols, rows),
+            screen,
+            "{name}: the bytes do not draw the screen ratatui drew"
+        );
+        if golden(&name, &screen, &bytes, &provisional) {
+            failed.push(name);
+        }
+    }
+    assert!(failed.is_empty(), "settled goldens differ: {failed:?}");
+}
+
+/// The goldens on disk are the ones the tables write, and
+/// `provisional.tsv` names only goldens that are on disk, so a screen
+/// that is gone leaves no golden behind and no line of the list.
+#[test]
+fn the_goldens_on_disk_are_the_tables_goldens() {
+    let want: Vec<String> = goldens().into_iter().map(|(name, _, _)| name).collect();
+    let on_disk = committed();
+    let unwritten: Vec<&String> = on_disk.iter().filter(|n| !want.contains(n)).collect();
+    assert!(
+        unwritten.is_empty(),
+        "no script writes these goldens: {unwritten:?}"
+    );
+    let missing: Vec<&String> = want.iter().filter(|n| !on_disk.contains(n)).collect();
+    assert!(
+        missing.is_empty(),
+        "these goldens are not on disk: {missing:?}"
+    );
+    let stray: Vec<String> = provisional()
+        .into_iter()
+        .filter(|n| !on_disk.contains(n))
+        .collect();
+    assert!(
+        stray.is_empty(),
+        "provisional.tsv names no such golden: {stray:?}"
+    );
+}

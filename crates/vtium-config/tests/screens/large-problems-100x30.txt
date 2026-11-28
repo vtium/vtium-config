@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
+│ 10 problems  each a warning: Save still works                                                    │
+│  Stop Save   none                                                                                │
+│  Warnings                                                                                        │
+│    vtium.conf line 5   Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 8   Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 11  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 14  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 17  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 20  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 23  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│ Problems that stop Save come first, then warnings, each group in tab order.                      │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [q] Quit
