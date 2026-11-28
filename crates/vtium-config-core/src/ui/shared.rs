@@ -11,7 +11,8 @@
 //! It holds the half of the previews' facts that comes from the machine
 //! ([`crate::preview::Machine`]), and names the type a tab's preview is
 //! ([`Previews`]), so the shell asks the open tab what to preview through
-//! the `Tab` trait.
+//! the `Tab` trait, and the type a problem's fix is ([`Fixes`]), so the
+//! shell asks the open tab for the fix of the problem its screen shows.
 //!
 //! References:
 //! - ADR-1206 D2: the model's four parts, and what `shared` holds: the document and its changes not saved, the live console's state, the queue of askers, the pictures, the pending installs and the message line.
@@ -23,7 +24,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
-use vtium_config_widgets::tab::Previews;
+use vtium_config_widgets::tab::{Fixes, Previews};
 
 use crate::document::{self, Documents};
 use crate::drafts::Checked;
@@ -228,6 +229,12 @@ impl Shared {
 /// applies from the shared state.
 impl Previews for Shared {
     type Preview<'a> = crate::preview::Previewed<'a>;
+}
+
+/// A problem's fix, which a tab whose screen shows the problem answers, is
+/// a row of the fixes table with the item its macro needs.
+impl Fixes for Shared {
+    type Fix = crate::fixes::Fix;
 }
 
 /// What `vtium check-config` found in one state of the open document.

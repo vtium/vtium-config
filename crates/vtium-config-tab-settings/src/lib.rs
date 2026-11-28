@@ -18,7 +18,9 @@
 //! their keys without opening them. Enter moves into the keys, and Enter
 //! on a key opens its allowed values in the list box, or lets the person
 //! type its value. The highlighted key's first sentence sits along the
-//! viewer's foot, and F1 opens its whole help. `?` filters the keys by
+//! viewer's foot, and F1 opens its whole help. A key whose value vtium
+//! cannot take, as the check found it, is marked `problem`, the foot says
+//! the check's words, and `[f] Fix` plays the key's fix. `?` filters the keys by
 //! their names and descriptions, so a setting is found by what it does.
 //!
 //! Below a divider after the last section, Changed settings lists every
@@ -45,9 +47,12 @@
 //!   description.
 //! - ADR-1403 D11, "The tabs' layouts", the Settings bullet's note of
 //!   2026-11-28: Changed settings below a divider.
+//! - ADR-1403 D11, "Problems and their fixes": a setting's row that shows
+//!   a problem offers `[f] Fix`.
 
 pub mod keys;
 pub mod layout;
+pub mod problems;
 pub mod sections;
 pub mod value;
 pub mod words;
@@ -63,6 +68,7 @@ use ratatui_core::widgets::Widget;
 use ratatui_widgets::block::Block;
 use ratatui_widgets::borders::Borders;
 use vtium_config_core::document::Document;
+use vtium_config_core::fixes::Fix;
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract::{self, Row};
@@ -74,6 +80,7 @@ use vtium_settings::keys::{Key, Kind};
 
 use keys::Line;
 use layout::Panes;
+use problems::Problem;
 use sections::{Mark, Shown, Table};
 use value::Values;
 
@@ -318,12 +325,14 @@ impl Settings {
         matched.then_some(self.key)
     }
 
-    /// The right pane as it shows on `shared`.
+    /// The right pane as it shows on `shared`, with the rows of the keys
+    /// of `problems` marked.
     fn right_pane<'a>(
         &'a self,
         shared: &'a Shared,
         lines: &'a [Line],
         changed: &'a [usize],
+        problems: &'a [Problem],
     ) -> keys::Pane<'a> {
         let rows = keys::rows(Panes::of(self.seen.get()).right);
         keys::Pane {
@@ -339,6 +348,7 @@ impl Settings {
             },
             matching: self.filter.as_ref().map(|_| self.kept_keys().len()),
             changed: self.on_changed().then_some(changed),
+            problems,
         }
     }
 
@@ -374,7 +384,7 @@ impl Settings {
         let panes = Panes::of(self.seen.get());
         let lines = self.lines();
         let changed = self.changed_keys();
-        let pane = self.right_pane(shared, &lines, &changed);
+        let pane = self.right_pane(shared, &lines, &changed, &[]);
         let line = pane
             .places(panes.right)
             .into_iter()
@@ -417,7 +427,7 @@ impl Settings {
         let lines = self.lines();
         let changed = self.changed_keys();
         let keys = self
-            .right_pane(shared, &lines, &changed)
+            .right_pane(shared, &lines, &changed, &[])
             .places(panes.right);
         let list = match &self.open {
             Open::Values { list, values } => {
@@ -432,9 +442,11 @@ impl Settings {
         }
     }
 
-    /// The foot's line: what is typed, the highlighted key's first
-    /// sentence, or the highlighted section's description.
-    fn foot(&self) -> String {
+    /// The foot's line: what is typed, the check's words for the
+    /// highlighted key where its value is one of `problems`, the
+    /// highlighted key's first sentence, or the highlighted section's
+    /// description.
+    fn foot(&self, problems: &[Problem]) -> String {
         let cells = self.foot_cells();
         match (&self.open, self.focus) {
             (Open::Typing(_), _) => match self.table.entry(self.key).map(|e| e.key.kind) {
@@ -442,7 +454,14 @@ impl Settings {
                 _ => words::TYPING.to_owned(),
             },
             (_, Focus::Keys) => self.lit_key().map_or(String::new(), |at| {
-                keys::foot(&self.table, at, self.filter.as_ref(), cells)
+                let problem = self
+                    .table
+                    .entry(at)
+                    .and_then(|e| problems::find(problems, e.key.name));
+                match problem {
+                    Some(p) if !self.on_changed() => p.text.clone(),
+                    _ => keys::foot(&self.table, at, self.filter.as_ref(), cells),
+                }
             }),
             (_, Focus::Sections) => self.about().unwrap_or_default().to_owned(),
         }
@@ -530,10 +549,11 @@ impl Tab<Shared, Action, Command> for Settings {
             .render(panes.rule, buf);
         let lines = self.lines();
         let changed = self.changed_keys();
-        let cursor = self
-            .right_pane(shared, &lines, &changed)
-            .draw(buf, panes.right, color);
-        let foot = canvas::fit(&self.foot(), self.foot_cells());
+        let problems = problems::of(shared);
+        let cursor =
+            self.right_pane(shared, &lines, &changed, &problems)
+                .draw(buf, panes.right, color);
+        let foot = canvas::fit(&self.foot(&problems), self.foot_cells());
         sections::put(
             buf,
             panes.foot.x.saturating_add(2),
@@ -583,6 +603,17 @@ impl Tab<Shared, Action, Command> for Settings {
 
     fn searchable(&self) -> Option<&dyn Searchable> {
         Some(self)
+    }
+
+    /// The fix of the highlighted key's value where vtium cannot take it,
+    /// as its row shows: it goes to the key. Nothing on Changed settings,
+    /// whose rows show no mark, and while a value is open.
+    fn fix(&self, shared: &Shared) -> Option<Fix> {
+        if self.open != Open::Nothing || self.on_changed() {
+            return None;
+        }
+        let key = self.key()?;
+        problems::find(&problems::of(shared), key.name).map(Problem::fix)
     }
 
     /// The search of the list box of a key's values, while the box is

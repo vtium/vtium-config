@@ -10,7 +10,9 @@
 //! the type parameters `S`, `A` and `C`, because this crate sits below the
 //! crate that defines them. The shared state also names, through
 //! [`Previews`], the type a tab's preview is, so the shell asks the open
-//! tab what to preview through the trait as it asks everything else.
+//! tab what to preview through the trait as it asks everything else, and
+//! through [`Fixes`] the type a problem's fix is, so the shell asks the
+//! open tab for the fix of the problem its screen shows.
 //!
 //! The shell owns the `?` search. Its navigation state holds the one
 //! search component and draws its row, opened only where the node's
@@ -35,12 +37,16 @@
 //!   on a font of the person's own, and is greyed out elsewhere.
 //! - ADR-1201 D4: the Fonts, Looks and Effects tabs preview a font or an
 //!   effect as a picture of the console.
+//! - ADR-1403 D11, "Problems and their fixes": a look's card, a font set's
+//!   detail and a setting's row that show a problem offer `[f] Fix`.
 
 mod choices;
+mod fixes;
 mod previews;
 mod search;
 
 pub use choices::Choices;
+pub use fixes::{FIX_ROWS, Fixes};
 pub use previews::Previews;
 pub use search::{Haystack, Searchable};
 
@@ -53,7 +59,7 @@ use crate::roles::Role;
 /// What every tab of the TUI answers. `S` is the shared state every tab
 /// reads, `A` the action the navigation module hands the open tab, and `C`
 /// a command the tab's update returns.
-pub trait Tab<S: Previews, A, C> {
+pub trait Tab<S: Previews + Fixes, A, C> {
     /// The tab's name on the top row, such as `Fonts`.
     fn name(&self) -> &'static str;
 
@@ -166,6 +172,15 @@ pub trait Tab<S: Previews, A, C> {
     /// the system's fonts folder. A tab that highlights no such file
     /// answers `None`, and the menu greys the item out.
     fn own_font(&self, _shared: &S) -> Option<std::path::PathBuf> {
+        None
+    }
+
+    /// The fix of the problem the tab's screen shows on `shared`, such as
+    /// the fonts a look's card says are not active, which `[f] Fix` plays.
+    /// The action bar offers `[f] Fix` only while the tab answers one, and
+    /// the shell, not the tab, plays it, as the Problems list's line plays
+    /// its fix. A tab whose screen shows no problem answers `None`.
+    fn fix(&self, _shared: &S) -> Option<S::Fix> {
         None
     }
 }

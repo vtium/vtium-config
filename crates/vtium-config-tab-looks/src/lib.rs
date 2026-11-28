@@ -19,7 +19,9 @@
 //! theme, the same place shows the facts its detail lists, and under a
 //! pointer theme's, a picture of its pointers. Enter opens a look's card to edit it, and each line of the card opens its choices in
 //! the list box under the line. A look whose fonts are not all active
-//! says so in its row and on its card, which offers `[A] Activate`.
+//! says so in its row and on its card, which offers `[A] Activate`. A
+//! card or a font set's detail that shows a problem with its fonts offers
+//! `[f] Fix`, the fix of that problem from vtium-config-core's fixes table.
 //!
 //! The tab draws only into the viewer the frame gives it and reads the
 //! shared state only. Each change is one command, which the shell's one
@@ -39,6 +41,7 @@
 //! - ADR-1206 D2, D4: a tab's update returns commands, and its view draws from the shared state without changing it.
 //! - ADR-1403 D11, "The tabs' layouts", the Looks bullet: the card beside the list, above the preview.
 //! - ADR-1403 D11, "The list box", and "Fonts the configuration uses but has not activated".
+//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` where a problem shows.
 
 pub mod card;
 pub mod draw;
@@ -58,6 +61,7 @@ use std::cell::{Cell, Ref, RefCell};
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
+use vtium_config_core::fixes::Fix;
 use vtium_config_core::fontuse::Used;
 use vtium_config_core::preview::{Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
@@ -455,6 +459,28 @@ impl Tab<Shared, Action, Command> for Looks {
         }
         self.follow(shared);
         self.offset = view::settled_offset(self, shared, self.seen.get());
+    }
+
+    /// The fix of the problem the open look's card or font set's detail
+    /// shows: the look's or the set's fonts that are not active, that are
+    /// not installed or that fail the trust rule. Nothing while a line's
+    /// choices, the look's name or a form is open over the card or the list.
+    fn fix(&self, shared: &Shared) -> Option<Fix> {
+        if self.form.is_some() || self.scheme.is_some() {
+            return None;
+        }
+        match &self.open {
+            Open::Card(c) if matches!(c.open, CardOpen::Nothing | CardOpen::Missing { .. }) => {
+                let look = list::look(shared.document().text(), &c.name)?;
+                let set = card::font_set(shared, &look);
+                missing::look_fix(&self.used(shared), &c.name, set.as_deref())
+            }
+            Open::Detail {
+                item: Item::FontSet(name),
+                ..
+            } => missing::set_fix(&self.used(shared), name),
+            _ => None,
+        }
     }
 
     /// The highlighted look's font set at its size, or the highlighted

@@ -1,0 +1,295 @@
+//! `[f] Fix` where a problem shows, and a fix in the loop: a tab that
+//! answers the fix of the problem its screen shows gets `[f] Fix` on the
+//! action bar, and `f` readies that fix from the list it closes back to;
+//! the loop plays a fix ahead of the macro the command line plays, a key
+//! from the terminal stops the fix, and the macro then plays on; a fix
+//! whose step fails says why in one line, with the report behind F1.
+//!
+//! The tests run on two tabs of this file's own: Fonts, and Looks, whose
+//! card answers the fix it is given while it is open.
+//!
+//! References:
+//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` where a problem
+//!   shows, a fix that cannot run says why in one line.
+//! - ADR-1208 D11: a fix plays as a macro in the open session, ahead of
+//!   the command line's macro, and a key from the terminal stops it.
+
+#![expect(clippy::expect_used, reason = "a test fails by panicking")]
+
+mod common;
+
+use ratatui_core::layout::Rect;
+use ratatui_core::terminal::Frame;
+use vtium_config_core::fixes::{Fix, Kind, words};
+use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_macro::parse;
+use vtium_config_tui::BoxTab;
+use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::live::machine::Nowhere;
+use vtium_config_tui::player::fix::Playing;
+use vtium_config_tui::player::{Options, Outcome, Pace, Player};
+use vtium_config_tui::port::{self, Next, Port, Source, Wake};
+use vtium_config_widgets::keys::{Code, Key};
+use vtium_config_widgets::tab::Tab;
+
+use common::Machine;
+
+/// The Fonts tab, which lists nothing.
+struct Fonts;
+
+impl Tab<Shared, Action, Command> for Fonts {
+    fn name(&self) -> &'static str {
+        "Fonts"
+    }
+    fn letter(&self) -> char {
+        'n'
+    }
+    fn node(&self) -> &'static str {
+        "fonts"
+    }
+    fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        frame.buffer_mut().set_string(
+            area.x,
+            area.y,
+            "the fonts",
+            ratatui_core::style::Style::new(),
+        );
+    }
+    fn update(&mut self, _shared: &Shared, _action: Action) -> Vec<Command> {
+        Vec::new()
+    }
+}
+
+/// The Looks tab: a list, and a card that Enter opens and Esc closes,
+/// which shows a problem whose fix is `fix`, where it has one.
+struct Looks {
+    card: bool,
+    fix: Option<Fix>,
+}
+
+impl Tab<Shared, Action, Command> for Looks {
+    fn name(&self) -> &'static str {
+        "Looks"
+    }
+    fn letter(&self) -> char {
+        'l'
+    }
+    fn node(&self) -> &'static str {
+        if self.card { "looks.look" } else { "looks" }
+    }
+    fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        let text = if self.card { "the card" } else { "the looks" };
+        frame
+            .buffer_mut()
+            .set_string(area.x, area.y, text, ratatui_core::style::Style::new());
+    }
+    fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
+        match action.row {
+            "enter.view.looks" => self.card = true,
+            "esc.layer.look" => self.card = false,
+            _ => {}
+        }
+        Vec::new()
+    }
+    fn fix(&self, _shared: &Shared) -> Option<Fix> {
+        self.fix.clone().filter(|_| self.card)
+    }
+}
+
+/// The TUI on the screen map's machine, at 100×30, on the Looks tab,
+/// whose card's problem has the fix `fix`, where the card shows one; with
+/// the Fonts tab where `fonts`.
+fn app(fix: Option<Fix>, fonts: bool) -> App {
+    let mut tabs: Vec<BoxTab> = Vec::new();
+    if fonts {
+        tabs.push(Box::new(Fonts));
+    }
+    tabs.push(Box::new(Looks { card: false, fix }));
+    let mut app = App::new(tabs, Machine::Map.shared(), Size::grid(100, 30), false);
+    app.go_to_tab(usize::from(fonts));
+    app
+}
+
+fn press(app: &mut App, key: Key) {
+    app.event(Event::Key(key));
+}
+
+/// Whether the action bar offers `[f] Fix`.
+fn offers_fix(app: &App) -> bool {
+    vtium_config_tui::view::layout(app)
+        .bar
+        .buttons
+        .iter()
+        .any(|b| b.action == Some("f.layer.look"))
+}
+
+#[test]
+fn f_where_a_screen_shows_a_problem_readies_its_fix_from_the_list_and_the_bar_offers_it_only_there()
+{
+    let fix = Fix::new(Kind::FontFailsTrust);
+    let mut app = app(Some(fix.clone()), true);
+    assert!(!offers_fix(&app), "the list shows no problem");
+    press(&mut app, Key::char('f'));
+    assert_eq!(app.take_fix(), None, "f on the list does nothing");
+    press(&mut app, Key::plain(Code::Enter));
+    assert_eq!(app.node(), "looks.look");
+    assert!(offers_fix(&app), "the card shows a problem");
+    assert_eq!(app.fix_here(), Some(fix.clone()));
+    press(&mut app, Key::char('f'));
+    // the card closes, as Esc closes it, so the macro starts from the
+    // list, as every macro of the fixes table does
+    assert_eq!(app.node(), "looks");
+    assert_eq!(app.take_fix(), Some(fix));
+    assert_eq!(app.take_fix(), None, "taking the fix leaves none");
+}
+
+#[test]
+fn a_card_that_shows_no_problem_offers_no_fix_and_f_does_nothing_there() {
+    let mut app = app(None, true);
+    press(&mut app, Key::plain(Code::Enter));
+    assert_eq!(app.node(), "looks.look");
+    assert!(!offers_fix(&app));
+    press(&mut app, Key::char('f'));
+    assert_eq!(app.node(), "looks.look", "the card stays open");
+    assert_eq!(app.take_fix(), None);
+}
+
+#[test]
+fn a_fix_whose_macro_cannot_be_made_says_why_in_one_line_and_closes_nothing() {
+    // the look's font set missing needs the look's name, which this fix
+    // does not carry
+    let mut app = app(Some(Fix::new(Kind::LookFontSetMissing)), true);
+    press(&mut app, Key::plain(Code::Enter));
+    press(&mut app, Key::char('f'));
+    assert_eq!(app.node(), "looks.look", "the card stays open");
+    assert_eq!(app.take_fix(), None);
+    let said = app.shared().message.clone().expect("a line");
+    assert_eq!(said.line, words::NO_ITEM);
+}
+
+/// A macro of the command line, played without pauses.
+fn source(text: &str) -> Player {
+    let m = parse(text).expect("it parses");
+    Player::new(&m, Options::new("source.vtmacro", Pace::Off)).expect("a player")
+}
+
+#[test]
+fn the_loop_plays_a_fix_ahead_of_the_source_and_then_hands_the_source_its_turn() {
+    let mut app = app(Some(Fix::new(Kind::FontFailsTrust)), true);
+    // the source opens the card and asks for its fix; it then expects
+    // where the fix went and the line the fix said there, so the fix must
+    // have played to its end before the source's next step
+    let mut player =
+        source("Alt+L\nEnter\nf\nExpect At fonts\nExpect \"No automatic fix: the font's owner\"\n");
+    player.start(&mut app).expect("it starts");
+    let mut port = Paced::new(None);
+    port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
+    assert_eq!(player.outcome(), &Outcome::Passed);
+}
+
+/// A port that ends each wait the update starts, such as the one for
+/// this terminal's answers at start; hands over `wakes` at the first
+/// wait after that; answers each pause a source asks for; and then hangs
+/// up.
+struct Paced {
+    armed: bool,
+    wakes: Option<Vec<Wake>>,
+    step: bool,
+}
+
+impl Paced {
+    fn new(wakes: Option<Vec<Wake>>) -> Paced {
+        Paced {
+            armed: false,
+            wakes,
+            step: false,
+        }
+    }
+}
+
+impl Port for Paced {
+    fn size(&mut self) -> Size {
+        Size::grid(100, 30)
+    }
+    fn write(&mut self, _bytes: &[u8]) -> std::io::Result<()> {
+        Ok(())
+    }
+    fn arm(&mut self, _after: std::time::Duration) {
+        self.armed = true;
+    }
+    fn wait(&mut self) -> std::io::Result<Vec<Wake>> {
+        if std::mem::take(&mut self.armed) {
+            return Ok(vec![Wake::Timeout]);
+        }
+        if let Some(w) = self.wakes.take() {
+            return Ok(w);
+        }
+        if std::mem::take(&mut self.step) {
+            return Ok(vec![Wake::Step]);
+        }
+        Ok(vec![Wake::Signal(1)])
+    }
+    fn step_aside(
+        &mut self,
+        aside: &mut dyn FnMut() -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
+        aside()
+    }
+    fn arm_step(&mut self, _after: std::time::Duration) -> bool {
+        self.step = true;
+        true
+    }
+}
+
+#[test]
+fn a_key_from_the_terminal_stops_the_fix_and_the_source_plays_on() {
+    let mut app = app(Some(Fix::new(Kind::FontFailsTrust)), true);
+    // the fix plays at the visible pace, and during the pause after its
+    // first key, Alt+N, q comes from the terminal: q stops the fix before
+    // its Expect, the TUI does not quit on it, and the source then plays
+    // its own steps
+    let mut player = source(
+        "Alt+L\nEnter\nf\nExpect At fonts\nExpect \"A key from the terminal stopped the macro\"\n",
+    );
+    player.start(&mut app).expect("it starts");
+    let mut port = Paced::new(Some(vec![Wake::Bytes(b"q".to_vec())]));
+    port::drive_with(&mut port, &mut Nowhere, app, Some(&mut player)).expect("the loop");
+    assert_eq!(player.outcome(), &Outcome::Passed);
+}
+
+#[test]
+fn a_fix_whose_step_fails_in_the_session_says_why_in_one_line_with_the_report_behind_f1() {
+    // no Fonts tab: the fix's Alt+N goes nowhere, and its Expect At fonts
+    // fails on the Looks tab
+    let mut app = app(Some(Fix::new(Kind::FontFailsTrust)), false);
+    let mut playing =
+        Playing::new(Fix::new(Kind::FontFailsTrust), Pace::Off).expect("the fix's macro");
+    // the steps of the macro, and the line said at its end, bound the run
+    for _ in 0..16 {
+        match playing.rested(&app) {
+            Next::Event(event) => {
+                app.event(event);
+            }
+            Next::Idle => break,
+            other => panic!("a fix plays its steps and says its end: {other:?}"),
+        }
+    }
+    assert!(playing.over(), "the fix ended");
+    assert!(
+        matches!(playing.outcome(), Outcome::Failed { .. }),
+        "{:?}",
+        playing.outcome()
+    );
+    let said = app.shared().message.clone().expect("a line");
+    assert_eq!(said.line, words::failed("the TUI is at looks."));
+    let more = said.more.expect("the report behind F1");
+    assert!(
+        more.starts_with("font-fails-trust.vtmacro:4: Expect At fonts: the TUI is at looks."),
+        "{more}"
+    );
+    assert_eq!(
+        playing.rested(&app),
+        Next::Idle,
+        "a fix that ended says nothing more"
+    );
+}

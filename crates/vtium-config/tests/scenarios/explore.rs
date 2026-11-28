@@ -60,6 +60,7 @@ pub const ALPHABET: &[(&str, Press)] = &[
     ("c", Press::Key(Key::char('c'))),
     ("d", Press::Key(Key::char('d'))),
     ("e", Press::Key(Key::char('e'))),
+    ("f", Press::Key(Key::char('f'))),
     ("g", Press::Key(Key::char('g'))),
     ("G", Press::Key(Key::char('G'))),
     ("h", Press::Key(Key::char('h'))),

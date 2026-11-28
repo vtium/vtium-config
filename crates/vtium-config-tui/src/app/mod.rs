@@ -8,6 +8,7 @@
 //! - ADR-1206 D9: the shell holds the tabs as trait objects.
 
 mod answers;
+pub mod fix;
 pub mod update;
 
 use vtium_config_core::ui::Shared;

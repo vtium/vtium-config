@@ -36,7 +36,7 @@ use vtium_config_widgets::frame::{Bar, Count, Facts, FrameLayout, Options, TabNa
 use vtium_config_widgets::input::{Button, Key, Mouse};
 use vtium_config_widgets::keys;
 use vtium_config_widgets::search::{self, Outcome, Search};
-use vtium_config_widgets::tab::{Searchable, Tab};
+use vtium_config_widgets::tab::{FIX_ROWS, Searchable, Tab};
 
 /// A machine's name in the snapshots, and what builds its shared state.
 pub type Machine = (&'static str, fn() -> Shared);
@@ -215,6 +215,15 @@ pub fn search_type(tab: &mut Settings, shared: &Shared, search: &mut Option<Sear
     }
 }
 
+/// The tab's buttons as the shell's action bar offers them: `[f] Fix`
+/// only while the tab answers a fix for the problem its screen shows.
+pub fn offered(tab: &Settings, shared: &Shared) -> Vec<&'static contract::Row> {
+    let fix = tab.fix(shared).is_some();
+    let mut rows = tab.bar(shared);
+    rows.retain(|r| fix || !FIX_ROWS.contains(&r.id));
+    rows
+}
+
 /// The screen of `w`×`h` cells: the frame on the Settings tab, its action
 /// bar from the tab's node, and the tab drawn in the viewer, with the
 /// search row above the bar while the list box has a search.
@@ -249,7 +258,7 @@ pub fn screen_searching(
     let search = tab.search().or(shell);
     let bar = Bar::from_rows(match shell {
         Some(s) if s.typing() && tab.search().is_none() => contract::buttons("any.search"),
-        _ => tab.bar(shared),
+        _ => offered(tab, shared),
     });
     let options = Options {
         search_rows: u16::from(search.is_some()),
