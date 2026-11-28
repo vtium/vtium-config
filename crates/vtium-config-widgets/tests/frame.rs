@@ -191,6 +191,64 @@ fn the_top_row_names_a_saved_document_a_scratch_copy_and_a_live_run() {
     }
 }
 
+/// The facts at the right of `row`, after the last tab's name.
+fn facts_of(row: &str) -> &str {
+    row.rsplit_once("Help").map_or("", |(_, f)| f).trim()
+}
+
+/// Every word of the facts is a whole word of the forms the top row
+/// shortens through, at each width from below the minimum to past the
+/// design size, on the screen map's machine, the large machine and a
+/// sweep of names, modes and counts, several problems among them. Where a
+/// form does not fit, the row drops what is lowest whole, never a part of
+/// a word.
+///
+/// References:
+/// - ADR-1403 D11, "The frame": the order in which the facts shorten.
+#[test]
+fn the_top_row_never_cuts_a_word_of_its_facts() {
+    let mut facts = vec![map_facts(), large_facts()];
+    for name in ["kiosk-test", "threadripper-ten-gpus-lab-bench-07"] {
+        for mode in [None, Some(Mode::Live), Some(Mode::ScratchCopy)] {
+            for not_saved in [0, 6, 1284] {
+                for problems in [0, 2, 57] {
+                    facts.push(Facts {
+                        name,
+                        mode,
+                        not_saved: Count::opening(not_saved),
+                        problems: Count::opening(problems),
+                    });
+                }
+            }
+        }
+    }
+    for f in facts {
+        let words = [
+            f.name, "●", "·", "LIVE", "scratch", "copy", "not", "saved", "problem", "problems",
+        ];
+        for w in (60..=104).chain([120, 140]) {
+            let (row, _) = top_row(&top(f, 0), w);
+            // the facts stand after the tabs, which stay whole
+            let tabs = row.find(" Help").map(|at| at + " Help".len());
+            assert!(
+                tabs.is_some_and(|at| row
+                    .get(at..)
+                    .is_none_or(|r| r.is_empty() || r.starts_with(' '))),
+                "at {w} columns, {f:?}, the facts cover a tab: {row}"
+            );
+            let facts = facts_of(&row);
+            let cut = facts.split(' ').find(|word| {
+                !(word.is_empty() || words.contains(word) || word.parse::<usize>().is_ok())
+            });
+            assert_eq!(cut, None, "at {w} columns, {f:?}: {row}");
+        }
+    }
+    // at the minimum, the large machine keeps its live mark and its count
+    // of problems
+    let (row, _) = top_row(&top(large_facts(), 0), 80);
+    assert_eq!(facts_of(&row), "LIVE ● · 57 problems", "{row}");
+}
+
 #[test]
 fn a_count_that_cannot_be_opened_is_not_drawn() {
     let facts = Facts {

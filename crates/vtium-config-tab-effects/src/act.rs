@@ -277,12 +277,13 @@ fn say(line: impl Into<String>, more: Option<String>) -> Vec<Command> {
 }
 
 /// Space: on a color map or a shader, activates it or deactivates it,
-/// asking first when a look uses it; on a vtlook or the filter line, says
-/// why it does nothing there.
+/// asking first when a look uses it; on a vtlook, a filter or the filter
+/// line, says why it does nothing there.
 fn space(tab: &Effects, shared: &Shared) -> Vec<Command> {
     let item = match tab.highlighted(shared) {
         None => return say(words::SPACE_ON_FILTER, None),
         Some(Item::Vtlook(_)) => return say(words::SPACE_ON_VTLOOK, None),
+        Some(Item::Filter(_)) => return say(words::SPACE_ON_KNOWN, None),
         Some(item) => item,
     };
     let effects = &shared.found.effects;

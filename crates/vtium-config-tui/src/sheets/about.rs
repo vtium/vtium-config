@@ -8,6 +8,11 @@
 //! bar read. Up, Down, PgUp, PgDn, Home and End scroll it, and Esc closes
 //! it.
 //!
+//! The sheet is opened for the width its box can have in the viewer, and
+//! a line wider than that wraps between its words, under the line's own
+//! indent, so the sheet shows every word of the text whole. A key's line
+//! wraps what the key does under the column where that starts.
+//!
 //! References:
 //! - ADR-1403 D11, "F1, help for what is highlighted": the three things
 //!   F1 opens, in that order, and where it does nothing.
@@ -16,7 +21,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_widgets::canvas::cells;
+use vtium_config_widgets::canvas::{self, cells};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
@@ -55,12 +60,16 @@ pub struct About {
 }
 
 impl About {
-    /// The sheet of `text` under `title`, one line of the sheet for each
-    /// line of the text.
-    pub fn text(title: impl Into<String>, text: &str) -> About {
+    /// The sheet of `text` under `title`, `width` columns inside its box:
+    /// each line of the text, wrapped where it is wider.
+    pub fn text(title: impl Into<String>, text: &str, width: usize) -> About {
         About {
             title: title.into(),
-            lines: text.lines().map(|l| (l.to_owned(), Role::Row)).collect(),
+            lines: text
+                .lines()
+                .flat_map(|l| wrapped(l, width))
+                .map(|l| (l, Role::Row))
+                .collect(),
             top: 0,
         }
     }
@@ -77,20 +86,25 @@ impl About {
 
     /// The list of every key of the node `node`, which the screen called
     /// `screen` is, then the keys that work everywhere, where no tab gives
-    /// a topic for the screen.
-    pub fn keys(screen: &str, node: &str) -> About {
+    /// a topic for the screen, `width` columns inside its box.
+    pub fn keys(screen: &str, node: &str, width: usize) -> About {
         let mut lines = Vec::new();
         let own: Vec<_> = contract::labelled(node)
             .into_iter()
             .filter(|r| !EVERYWHERE.contains(&r.id) && r.bar_key != "Ctrl+C")
             .collect();
+        let key_lines = |row: &contract::Row| {
+            key_line(row.bar_key, row.label, row.means, width)
+                .into_iter()
+                .map(|l| (l, Role::Row))
+        };
         for row in &own {
-            lines.push((key_line(row.bar_key, row.label, row.means), Role::Row));
+            lines.extend(key_lines(row));
         }
         lines.push((String::new(), Role::Row));
         lines.push((EVERYWHERE_HEADING.to_owned(), Role::Heading));
         for row in EVERYWHERE.iter().filter_map(|id| contract::row(id)) {
-            lines.push((key_line(row.bar_key, row.label, row.means), Role::Row));
+            lines.extend(key_lines(row));
         }
         About {
             title: format!("Keys of {screen}"),
@@ -163,14 +177,46 @@ impl About {
 /// The step of PgUp and PgDn in the help.
 const PAGE: usize = 10;
 
-/// One key of F1's list: the key in brackets, its name, and what it does.
-fn key_line(key: &str, label: &str, means: &str) -> String {
+/// The columns before what a key does on its line of F1's list: the key
+/// in brackets and its name, each in its column.
+const MEANS_AT: usize = 28;
+
+/// One key of F1's list, `width` columns wide: the key in brackets, its
+/// name, and what it does, wrapped under its column.
+fn key_line(key: &str, label: &str, means: &str, width: usize) -> Vec<String> {
     let key = format!("[{key}]");
     let mut label = label.to_owned();
     if let Some(first) = label.get(..1) {
         label = format!("{}{}", first.to_uppercase(), label.get(1..).unwrap_or(""));
     }
-    format!("{key:<10} {label:<16} {means}")
+    let head = format!("{key:<10} {label:<16} ");
+    // a key and name wider than their columns push what the key does on
+    let at = cells(&head).max(MEANS_AT);
+    let room = width.saturating_sub(at).max(1);
+    canvas::wrap(means, room, usize::MAX)
+        .into_iter()
+        .enumerate()
+        .map(|(i, part)| {
+            let lead = if i == 0 { head.clone() } else { " ".repeat(at) };
+            format!("{lead:<at$}{part}")
+        })
+        .collect()
+}
+
+/// `line` as the lines of a sheet `width` columns wide: itself where it
+/// fits, else wrapped between its words, each part after the line's own
+/// indent.
+fn wrapped(line: &str, width: usize) -> Vec<String> {
+    if cells(line) <= width {
+        return vec![line.to_owned()];
+    }
+    let text = line.trim_start_matches(' ');
+    let indent = line.len().saturating_sub(text.len());
+    let room = width.saturating_sub(indent).max(1);
+    canvas::wrap(text, room, usize::MAX)
+        .into_iter()
+        .map(|part| format!("{:indent$}{part}", ""))
+        .collect()
 }
 
 #[cfg(test)]
@@ -180,8 +226,8 @@ mod tests {
     #[test]
     fn the_box_is_as_wide_as_the_cells_of_its_longest_line() {
         let viewer = Rect::new(0, 2, 100, 26);
-        let wide = About::text("Wide", "中文字典中文字典中文字典");
-        let plain = About::text("Wide", "abcdefghijkl");
+        let wide = About::text("Wide", "中文字典中文字典中文字典", 94);
+        let plain = About::text("Wide", "abcdefghijkl", 94);
         // twelve characters of two cells each, and the border's four
         assert_eq!(wide.area(viewer).width, 28);
         assert_eq!(plain.area(viewer).width, 16);
@@ -189,7 +235,7 @@ mod tests {
 
     #[test]
     fn the_keys_of_a_screen_come_before_the_keys_that_work_everywhere() {
-        let about = About::keys("Fonts", "fonts");
+        let about = About::keys("Fonts", "fonts", 94);
         let at = |needle: &str| {
             about
                 .lines

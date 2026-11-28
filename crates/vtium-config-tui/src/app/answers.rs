@@ -103,7 +103,9 @@ impl App {
     /// Runs `step` on the pictures with what the open tab previews and
     /// where, `None` where a sheet, a menu or a question covers the tab,
     /// the screen is too small, or the tab previews nothing; then turns
-    /// the answer into the loop's effects.
+    /// the answer into the loop's effects. The line beside the preview
+    /// follows the step, and stays as it was while the tab is covered,
+    /// since the tab still draws under what covers it.
     fn with_preview(
         &mut self,
         step: impl FnOnce(&mut Pictures, Option<(&Preview<'_>, Place)>) -> Answer,
@@ -122,11 +124,18 @@ impl App {
             .filter(|_| !covered)
             .and_then(|t| t.preview(&self.shared));
         let answer = match wanted.as_ref().and_then(|w| Some((w, w.place?))) {
-            Some((wanted, place)) => step(
-                &mut pictures,
-                Some((&wanted.on(&self.shared, &facts), place)),
-            ),
-            None => step(&mut pictures, None),
+            Some((wanted, place)) => {
+                let preview = wanted.on(&self.shared, &facts);
+                let answer = step(&mut pictures, Some((&preview, place)));
+                pictures.line = preview.line(&pictures);
+                answer
+            }
+            None => {
+                if !covered {
+                    pictures.line = None;
+                }
+                step(&mut pictures, None)
+            }
         };
         drop(wanted);
         self.shared.pictures = pictures;

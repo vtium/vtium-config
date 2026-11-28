@@ -20,7 +20,7 @@
 use ratatui_core::layout::Position;
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::{self, Edit};
-use vtium_config_core::fontuse::{Activated, State, activate::words as activate_words};
+use vtium_config_core::fontuse::{Activated, State};
 use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, Shared};
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
@@ -196,30 +196,10 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// with why behind F1. The message goes first, so a change the document
 /// refuses replaces it with the reason.
 pub fn activate_missing(known: &Known) -> Vec<Command> {
-    let activated = known.to_activate();
-    let done = Activated {
-        activated: activated.clone(),
-        turned_off: known.counts.turned_off,
-        cannot: known
-            .used
-            .fonts
-            .iter()
-            .filter_map(|f| Some((f.name(), f.state.reason()?.to_owned())))
-            .collect(),
-    };
+    let done = Activated::of(&known.used);
     let mut out = vec![Command::Change(Change::Say(done.message()))];
-    if !activated.is_empty() {
-        let edits = activated
-            .iter()
-            .map(|path| Edit::Active {
-                path: path.clone(),
-                change: Some(Batch::Activate),
-            })
-            .collect();
-        out.push(Command::Change(Change::Document(document::Change::new(
-            activate_words::step(activated.len()),
-            Edit::All(edits),
-        ))));
+    if let Some(change) = done.change() {
+        out.push(Command::Change(Change::Document(change)));
     }
     out
 }

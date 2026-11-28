@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────┐
+ Show: All ▾         1–15 of 19 │ ┌ the sample screen, with no filter ────────┐
                                 │ │                                           │
  vtlooks                        │ │                                           │
   No filter  built in           │ │                                           │
@@ -14,12 +14,12 @@
   loose.cube not active · trust │ └───────────────────────────────────────────┘
   mine.cube  your own           │
  Shaders  none installed        │
-                                │
-                                │
-                                │
-                                │
-                                │
-                                │
-                                │
+ Filters                        │
+  gamma       color, built      │
+  contrast    color, built      │
+  tint        color, built      │
+  color-blind color, built      │
+  cube        color, built      │
+  scanlines   spatial, planned  │
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit

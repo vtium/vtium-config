@@ -115,18 +115,19 @@ bbbbbbbbbbbbb...................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook look-014   preset   used by no look                                                         
+ vtlook look-024   preset   used by no look                                                         
                                                                                                     
-   File      /usr/share/vtium/looks/look-014.vtlook                                                 
+   File      /usr/share/vtium/looks/look-024.vtlook                                                 
    Reads     does not read: 1 error                                                                 
                                                                                                     
-   /etc/vtium/looks/look-014.vtlook:6: spatial filter 1 of 1, scanlines: checking: found scanlines, 
-   but this build of vtium has no spatial filters                                                   
+   /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom: checking: found bloom,   
+   needs scanlines, sharpen, mask, curvature or crt                                                 
                                                                                                     
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
  Spatial layer, in order                                                                            
-   1  scanlines  planned, ADR-1304 slice 4 · period 3                                               
+   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3                                
+   2  bloom      planned, ADR-1304 slice 4                                                          
  Color layer, in order                                                                              
    1  gamma      gamma 1.2                                                                          
    2  tint       color 255,176,0 · amount 1 · floor 0                                               
@@ -135,7 +136,6 @@ bbbbbbbbbbbbb...................................................................
  Displays   planned, ADR-1304 slice 7                                                               
                                                                                                     
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -177,19 +177,20 @@ bbbbbbbbbbbbbbbb................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- vtlook look-014   preset   used by no look                                     
+ vtlook look-024   preset   used by no look                                     
                                                                                 
-   File      /usr/share/vtium/looks/look-014.vtlook                             
+   File      /usr/share/vtium/looks/look-024.vtlook                             
    Reads     does not read: 1 error                                             
                                                                                 
-   /etc/vtium/looks/look-014.vtlook:6: spatial filter 1 of 1, scanlines:        
-   checking: found scanlines, but this build of vtium has no spatial filters    
+   /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom:      
+   checking: found bloom, needs scanlines, sharpen, mask, curvature or crt      
                                                                                 
  A head that names this vtlook draws the built-in vtlook instead, and its log   
  says where.                                                                    
                                                                                 
  Spatial layer, in order                                                        
-   1  scanlines  planned, ADR-1304 slice 4 · period 3                           
+   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3            
+   2  bloom      planned, ADR-1304 slice 4                                      
  Color layer, in order                                                          
    1  gamma      gamma 1.2                                                      
    2  tint       color 255,176,0 · amount 1 · floor 0                           
@@ -197,7 +198,6 @@ bbbbbbbbbbbbbbbb................................................................
  Requires   planned, ADR-1304 slice 7                                           
  Displays   planned, ADR-1304 slice 7                                           
                                                                                 
- To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More         [q] Quit 
 -- attributes without color --

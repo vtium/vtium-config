@@ -1,18 +1,18 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir ● 35 not saved · 3 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
-│ New…                                 n   │┌───────────────────────────────────┐                   
+│ New…                                     │┌───────────────────────────────────┐                   
 │ Open                                   › ││ ✓ padnoir      ● 35 not saved     │                   
 ├──────────────────────────────────────────┤│   travel       saved              │                   
 │ Undo font-size = 11 in My-Look  Ctrl+Z   ││   kiosk-test   ● 2 not saved      │                   
 │ Redo · nothing to redo          Ctrl+Y   │├───────────────────────────────────┤                   
 ├──────────────────────────────────────────┤│   New…                            │                   
 │ Save…                           Ctrl+S   ││   Manage configurations…          │                   
-│ Show changes                         v   │└───────────────────────────────────┘                   
+│ Show changes                             │└───────────────────────────────────┘                   
 │ Edit as text…                            │                                                        
 ├──────────────────────────────────────────┤                                                        
-│ Revert to saved…                     r   │                                                        
-│ History                              o › │                                                        
+│ Revert to saved…                         │                                                        
+│ History                                › │                                                        
 ├──────────────────────────────────────────┤                                                        
 │ Quit                                 q   │                                                        
 └──────────────────────────────────────────┘                                                        
@@ -63,18 +63,18 @@ rXrrrrrr.B.............B....B........B.....rrrXrr.B.........B...................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 35 · 3 problems
 ┌──────────────────────────────────────────┐────────────────────────────────────
-│ New…                                 n   ┌───────────────────────────────────┐
+│ New…                                     ┌───────────────────────────────────┐
 │ Open                                   › │ ✓ padnoir      ● 35 not saved     │
 ├──────────────────────────────────────────│   travel       saved              │
 │ Undo font-size = 11 in My-Look  Ctrl+Z   │   kiosk-test   ● 2 not saved      │
 │ Redo · nothing to redo          Ctrl+Y   ├───────────────────────────────────┤
 ├──────────────────────────────────────────│   New…                            │
 │ Save…                           Ctrl+S   │   Manage configurations…          │
-│ Show changes                         v   └───────────────────────────────────┘
+│ Show changes                             └───────────────────────────────────┘
 │ Edit as text…                            │                                    
 ├──────────────────────────────────────────┤                                    
-│ Revert to saved…                     r   │                                    
-│ History                              o › │                                    
+│ Revert to saved…                         │                                    
+│ History                                › │                                    
 ├──────────────────────────────────────────┤                                    
 │ Quit                                 q   │                                    
 └──────────────────────────────────────────┘                                    

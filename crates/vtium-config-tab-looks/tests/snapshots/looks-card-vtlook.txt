@@ -127,16 +127,16 @@
  A size applies w│ ○ look-001                 │                                                     
                  │ ○ look-002                 │                                                     
  Fonts by role   │ ○ look-003                 │                                    ○ not all active 
-   Text          │ ○ look-004, does not read  │                  ✗ missing  [Enter] says why        
+   Text          │ ○ look-004                 │                  ✗ missing  [Enter] says why        
                  │ ○ look-005                 │                                                     
                  │ ○ look-006                 │                                                     
                  │ ○ look-007                 │                                                     
                  │ ○ look-008                 │                                                     
-                 │ ○ look-009, does not read  │                                                     
+                 │ ○ look-009                 │                                                     
                  │ ○ look-011                 │                                                     
                  │ ○ look-012                 │                                                     
                  │ ○ look-013                 │                                                     
-                 │ ○ look-014, does not read  │                                                     
+                 │ ○ look-014                 │                                                     
                  │ ○ look-015                 │                                                     
                  │ ○ look-016                 │                                                     
                  │ ○ look-017                 │                                                     
@@ -189,12 +189,12 @@
  A size applies w│ ○ look-001                 │                                 
                  │ ○ look-002                 │                                 
  Fonts by role   │ ○ look-003                 │                ○ not all active 
-   Text          │ ○ look-004, does not read  │    ✗ missing  [Enter] says why  
+   Text          │ ○ look-004                 │    ✗ missing  [Enter] says why  
                  │ ○ look-005                 │                                 
                  │ ○ look-006                 │                                 
                  │ ○ look-007                 │                                 
                  │ ○ look-008                 │                                 
-                 │ ○ look-009, does not read  │                                 
+                 │ ○ look-009                 │                                 
                  │ ○ look-011                 │                                 
                  │ ○ look-012                 │                                 
                  └ ↓ 179 more ─────[?] Search─┘                                 

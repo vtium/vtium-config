@@ -5,7 +5,8 @@
 //! effects that come out.
 //!
 //! The stand-in tabs here answer what the sheets ask a tab: Fonts lists
-//! four fonts for Find and has a full text behind its second line for F1,
+//! four fonts for Find and has a full text behind its second and third
+//! lines for F1, the third's a paragraph wider than any screen,
 //! and Flow lists the machine's displays and inputs for Find, so the large
 //! machine's forty displays are searched as a Flow tab would offer them.
 //!
@@ -34,7 +35,8 @@ use vtium_config_widgets::tab::{FindItem, Tab};
 
 use common::{Log, Machine, SIZES, draw, keys, plain, press, text};
 
-/// The stand-in Fonts tab: four fonts, the second with a full text.
+/// The stand-in Fonts tab: four fonts, the second and third with a full
+/// text.
 struct Fonts {
     log: Log,
     highlight: usize,
@@ -49,6 +51,10 @@ const FONTS: [(&str, &str); 4] = [
 
 /// The full text behind the Fonts tab's second line.
 const FULL: &str = "Cullet Mono Regular, in /usr/share/fonts/vtium.\nIt covers Latin, Greek and Cyrillic, and box drawing.";
+
+/// The full text behind the Fonts tab's third line: a paragraph of one
+/// line, wider than the sheet at any size, and an indented one as wide.
+const PARAGRAPH: &str = "Unifont is always active: vtium builds it in, so the console can draw every character of the Basic Multilingual Plane even when no font file is installed at all.\n        It is a bitmap font of 8×16 and 16×16 pixel characters, drawn from its own glyphs at every size the console asks for, so it never looks blurred.";
 
 /// The longer half of a message whose line was cut.
 const MORE: &str =
@@ -100,7 +106,11 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     fn full_text(&self, _shared: &Shared) -> Option<String> {
-        (self.highlight == 1).then(|| FULL.to_owned())
+        match self.highlight {
+            1 => Some(FULL.to_owned()),
+            2 => Some(PARAGRAPH.to_owned()),
+            _ => None,
+        }
     }
 
     fn find_items(&self, _shared: &Shared) -> Vec<FindItem> {
@@ -345,13 +355,67 @@ fn f1_opens_the_full_text_behind_the_highlighted_line_else_every_key() {
     press(&mut app, plain(Code::F(1)));
     let screen = text(&app);
     assert!(screen.contains("Keys of Fonts"), "{screen}");
-    assert!(screen.contains("Everywhere"), "{screen}");
-    assert!(screen.contains("[Ctrl+F]"), "{screen}");
+    // the list wraps what each key does, so the keys that work everywhere
+    // come into view as it scrolls
+    let mut seen = screen;
+    for _ in 0..8 {
+        press(&mut app, plain(Code::PageDown));
+        seen.push_str(&text(&app));
+    }
+    assert!(seen.contains("Everywhere"), "{seen}");
+    assert!(seen.contains("[Ctrl+F]"), "{seen}");
     press(&mut app, plain(Code::Escape));
     assert_eq!(app.node(), "fonts", "Esc closes the help");
     press(&mut app, plain(Code::Down));
     press(&mut app, plain(Code::F(1)));
     assert!(text(&app).contains("It covers Latin, Greek and Cyrillic"));
+}
+
+#[test]
+fn f1_wraps_a_full_text_between_its_words_inside_its_box() {
+    for size in SIZES {
+        let (mut app, ..) = app_in(Machine::Map, size, false);
+        keys(&mut app, &["Down", "Down", "F1"]);
+        assert_eq!(app.node(), "any.about", "at {size:?}");
+        let screen = text(&app);
+        // the sheet's lines, from inside its borders
+        let lines: Vec<&str> = screen
+            .lines()
+            .filter_map(|row| {
+                let (_, rest) = row.split_once('│')?;
+                let (inside, _) = rest.rsplit_once('│')?;
+                Some(inside.trim())
+            })
+            .collect();
+        let words: Vec<&str> = lines.iter().flat_map(|l| l.split_whitespace()).collect();
+        let want: Vec<&str> = PARAGRAPH.split_whitespace().collect();
+        assert_eq!(
+            words, want,
+            "at {size:?}, every word whole and in order:\n{screen}"
+        );
+        assert!(
+            lines.len() >= 3,
+            "at {size:?}, the paragraph wraps:\n{screen}"
+        );
+        // each part of the indented line keeps its indent
+        let left = lines
+            .first()
+            .and_then(|l| screen.lines().find_map(|r| r.find(l)))
+            .expect("the first line");
+        let at = lines
+            .iter()
+            .position(|l| l.starts_with("It is a bitmap font"))
+            .expect("the indented line");
+        for part in lines.iter().skip(at).filter(|l| !l.is_empty()) {
+            let row = screen.lines().find(|r| r.contains(part)).expect("its row");
+            assert_eq!(
+                row.find(part).map(|x| x - left),
+                Some(8),
+                "at {size:?}: {row}"
+            );
+        }
+        assert!(lines.len() > at + 1, "at {size:?}, the indented line wraps");
+    }
 }
 
 #[test]
@@ -432,7 +496,10 @@ fn enter_on_a_problem_goes_to_its_place_and_on_fonts_offers_activate_missing() {
         goes: Goes::Line(32),
         ..problem(false, "flow", "vtium.conf line 32", "x")
     }]));
-    assert_eq!(line.key(&enter, row), Act::Shell(Action::of("v.view.flow")));
+    assert_eq!(
+        line.key(&enter, row),
+        Act::Shell(Action::of(vtium_config_tui::changes::OPEN))
+    );
 }
 
 #[test]

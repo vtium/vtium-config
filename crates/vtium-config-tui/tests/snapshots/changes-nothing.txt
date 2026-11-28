@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
+ Edit as text: 1 line removed, not saved. [Ctrl+Z] takes it back.                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                               [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
+ Edit as text: 1 line removed, not saved. [Ctrl+Z] takes it back.               
 ────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
+ Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] takes it back.                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                               [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
+ Edit as text: 1 line added, 1 removed, not saved. [Ctrl+Z] takes it back.      
 ────────────────────────────────────────────────────────────────────────────────
  [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save           [q] Quit 
 -- attributes without color --

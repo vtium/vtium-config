@@ -160,7 +160,14 @@ pub fn shared() -> Shared {
             text: format!("# version {number}\n{installed}"),
         });
     }
-    let mut shared = super::machine(NAME, &open, &installed, frits(), desk, present());
+    let mut shared = super::machine(
+        NAME,
+        super::made_from(&open, &installed),
+        Some(&installed),
+        frits(),
+        desk,
+        present(),
+    );
     shared.found = super::found::large();
     let reads = super::reads(&shared.found);
     shared.read_fonts(reads);

@@ -2,8 +2,8 @@
 //! document is the installed file again, font set changes and changes to
 //! the active fonts included. It asks first, in one line that counts what
 //! is lost, and the change is one step, so Ctrl+Z brings every dropped
-//! change back. `r` in the Flow tab opens it too. With nothing to drop, it
-//! asks nothing and says so, and the File menu greys the item out.
+//! change back. With nothing to drop, it asks nothing and says so, and the
+//! File menu greys the item out.
 //!
 //! The count and the change come from vtium-config-core's
 //! [`vtium_config_core::versions::revert`]; this module asks and routes.
@@ -17,9 +17,8 @@ use vtium_config_core::document::{Change, Document};
 use vtium_config_core::versions::revert::{self, Lost};
 use vtium_config_core::versions::words as said;
 
-/// The row that opens it: `r` in the Flow tab, which File › Revert to
-/// saved… also takes.
-pub const OPEN: &str = "r.view.flow";
+/// The action of File › Revert to saved…, which opens it.
+pub const OPEN: &str = "file.revert";
 
 /// The row a yes to its question hands the shell.
 pub const YES: &str = "y.question.revert";

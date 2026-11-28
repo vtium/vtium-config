@@ -4,8 +4,8 @@
 //! effects that come out. The editor's own path runs real scripts as the
 //! editor and as `vtium check-config`, under the test's own folder.
 //!
-//! The stand-in tabs here are a Flow tab, whose node gives the Flow view's
-//! `v`, `r` and `o`, and a Looks tab, each drawing one line.
+//! The stand-in tabs here are a Flow tab, with the Flow view's node, and a
+//! Looks tab, each drawing one line.
 //!
 //! The screens are kept as snapshots under `tests/snapshots/`, each with
 //! four screens: the screen map's machine and the large machine, each at
@@ -38,7 +38,7 @@ use vtium_config_widgets::tab::Tab;
 
 use common::{Machine, SIZES, click, draw, keys, locate, press, rows, text};
 
-/// The stand-in Flow tab: its node gives `v`, `r` and `o`.
+/// The stand-in Flow tab, with the Flow view's node.
 struct Flow;
 
 /// The stand-in Looks tab.
@@ -391,10 +391,9 @@ fn e_runs_the_editor_esc_goes_back_and_ctrl_s_acts_by_save_s_row() {
 }
 
 #[test]
-fn v_in_flow_and_a_click_on_the_count_not_saved_open_show_changes() {
+fn file_show_changes_and_a_click_on_the_count_not_saved_open_show_changes() {
     let mut app = app_in(Machine::Map, (100, 30), true);
-    keys(&mut app, &["v"]);
-    assert_eq!(app.node(), "any.changes");
+    show_changes(&mut app);
     keys(&mut app, &["Esc"]);
     let (x, y) = locate(&app, "1 not saved");
     click(&mut app, x, y);
@@ -825,7 +824,15 @@ fn show_changes_whole_file_at_both_sizes_with_both_fixtures() {
 fn show_changes_with_nothing_changed_at_both_sizes_with_both_fixtures() {
     screens(
         "changes-nothing",
-        &|app| keys_then(app, &["r", "y", "v"]),
+        // the editor, run from Show changes, puts back the installed text
+        &|app| {
+            keys_then(app, &["Alt-F", "c"]);
+            let installed = app.shared().document().installed().text.clone();
+            app.event(Event::Edited(Ok(Edited {
+                text: installed.unwrap_or_default(),
+                ..Edited::default()
+            })));
+        },
         &[words::NOTHING],
     );
 }

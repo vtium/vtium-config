@@ -3,8 +3,8 @@
 //! with its thirty versions, or a machine with no earlier version, and
 //! checks the state, the screen and the effects that come out.
 //!
-//! The stand-in tabs here are a Flow tab, whose node gives the Flow view's
-//! `r`, `v` and `o`, and a Looks tab, each drawing one line.
+//! The stand-in tabs here are a Flow tab, with the Flow view's node, and a
+//! Looks tab, each drawing one line.
 //!
 //! The screens are kept as snapshots under `tests/snapshots/`, each with
 //! four screens: the screen map's machine and the large machine, each at
@@ -31,7 +31,7 @@ use vtium_config_widgets::tab::Tab;
 
 use common::{Machine, SIZES, click, draw, keys, locate, rows, text};
 
-/// The stand-in Flow tab: its node gives `r`, `v` and `o`.
+/// The stand-in Flow tab, with the Flow view's node.
 struct Flow;
 
 /// The stand-in Looks tab.
@@ -178,9 +178,18 @@ fn with_no_earlier_version_history_holds_one_greyed_line() {
 }
 
 #[test]
-fn o_in_flow_opens_file_on_history_s_submenu() {
+fn r_n_v_and_o_in_flow_open_nothing_and_file_still_reaches_history() {
+    for letter in ["r", "n", "v", "o"] {
+        let mut app = app_in(Machine::Map, (100, 30), true);
+        let before = text(&app);
+        keys(&mut app, &[letter]);
+        assert_eq!(app.node(), "flow", "{letter} opens nothing");
+        assert!(app.nav().menu().is_none(), "{letter} opens no menu");
+        assert!(top(&app).is_none(), "{letter} opens no sheet");
+        assert_eq!(text(&app), before, "{letter} changes nothing on screen");
+    }
     let mut app = app_in(Machine::Map, (100, 30), true);
-    keys(&mut app, &["o"]);
+    keys(&mut app, &["Alt-F", "h"]);
     let open = app.nav().menu().expect("a menu");
     assert_eq!(open.which, Which::File);
     assert_eq!(app.node(), "any.menu.file.history");
@@ -305,10 +314,10 @@ fn revert_asks_first_counting_what_is_lost_and_is_one_step() {
 }
 
 #[test]
-fn r_in_flow_asks_and_esc_drops_nothing() {
+fn file_revert_asks_and_esc_drops_nothing() {
     let mut app = app_in(Machine::Map, (100, 30), true);
     let before = app.shared().document().content().clone();
-    keys(&mut app, &["r"]);
+    keys(&mut app, &["Alt-F", "r"]);
     assert_eq!(app.node(), "any.question.confirm");
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), "flow");
@@ -318,7 +327,7 @@ fn r_in_flow_asks_and_esc_drops_nothing() {
 #[test]
 fn with_nothing_to_drop_revert_says_so_and_the_menu_greys_it_out() {
     let mut app = app_in(Machine::Map, (100, 30), true);
-    keys(&mut app, &["r", "y"]);
+    keys(&mut app, &["Alt-F", "r", "y"]);
     keys(&mut app, &["Alt-F"]);
     let screen = text(&app);
     assert!(
@@ -326,12 +335,8 @@ fn with_nothing_to_drop_revert_says_so_and_the_menu_greys_it_out() {
         "{screen}"
     );
     assert!(screen.contains("Show changes · none"), "{screen}");
-    keys(&mut app, &["Esc", "r"]);
-    assert_eq!(app.node(), "flow", "nothing is asked");
-    assert_eq!(
-        message(&app).as_deref(),
-        Some(vtium_config_tui::revert::words::NOTHING)
-    );
+    keys(&mut app, &["r"]);
+    assert_ne!(app.node(), "any.question.confirm", "nothing is asked");
 }
 
 #[test]
@@ -340,7 +345,6 @@ fn the_routes_of_history_and_revert_are_the_shell_s() {
     assert_eq!(route(history::PICK), Route::Version);
     assert_eq!(route(history::VIEW), Route::ViewVersion);
     assert_eq!(route(history::USE), Route::UseVersion);
-    assert_eq!(route(history::MENU), Route::HistoryMenu);
     assert_eq!(route(vtium_config_tui::revert::OPEN), Route::Revert);
     assert_eq!(route(vtium_config_tui::revert::YES), Route::Reverted);
 }
@@ -428,7 +432,7 @@ fn revert_s_question_at_both_sizes_with_both_fixtures() {
     screens(
         "history-revert",
         &|app| {
-            keys(app, &["r"]);
+            keys(app, &["Alt-F", "r"]);
         },
         &["Drop every change since the last save?", "[y] Yes"],
     );

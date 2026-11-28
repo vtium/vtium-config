@@ -24,7 +24,7 @@ use common::*;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request, Shared};
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
-use vtium_config_tab_flow::{FILE_LETTERS, FlowTab, Level};
+use vtium_config_tab_flow::{FlowTab, Level};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::tab::Tab;
 
@@ -120,13 +120,6 @@ fn leak(s: &str) -> &'static str {
 /// What the row `row` of `node` returns.
 fn want(node: &str, row: &str) -> Want {
     match (node, row) {
-        // the File menu's letters: Revert to saved… and New… ask first,
-        // Show changes shows them, and History lists the versions
-        ("flow", "r.view.flow" | "n.view.flow") => {
-            Want::Request(Request::Open("any.question.confirm"))
-        }
-        ("flow", "v.view.flow") => Want::Request(Request::Open("any.changes")),
-        ("flow", "o.view.flow") => Want::Request(Request::Open("any.menu.file.history")),
         (
             "flow",
             "space.view.flow" | "esc.view.flow" | "t.view.flow" | "p.view.flow" | "a.view.flow"
@@ -193,9 +186,16 @@ fn the_tab_names_itself_and_takes_its_keys_from_the_key_table() {
     assert!(tab.searchable().is_none(), "Flow offers no ? search");
     assert!(contract::search("flow").is_empty());
     assert!(tab.menu_items(&shared).is_empty());
-    for (row, node) in FILE_LETTERS {
-        assert!(contract::row(row).is_some(), "{row} is in the key table");
-        assert!(contract::node(node).is_some(), "{node} is in the tree");
+}
+
+#[test]
+fn r_n_v_and_o_are_no_keys_of_the_flow_page() {
+    let flow = contract::node("flow").expect("the node");
+    for letter in ["r", "n", "v", "o"] {
+        assert!(
+            flow.rows().all(|r| r.key != letter),
+            "the File menu's items, not {letter}, act on the document"
+        );
     }
 }
 

@@ -1,9 +1,11 @@
-//! The list at the left: the filter line, then the vtlooks, the color maps
-//! and the shaders in their groups, each row with its name and its marks.
-//! It also holds what the tab knows of each item: its name, whether a
-//! resource is active once the document's draft is counted, and the looks
-//! that use it, and the choices of the list of groups that the filter line
-//! opens.
+//! The list at the left: the filter line, then the vtlooks, the color maps,
+//! the shaders and the filters in their groups, each row with its name and
+//! its marks. The filters are every one vtium declares, built or planned,
+//! so a planned filter shows before any vtlook names it. The list also
+//! holds what the tab knows of each item: its name, whether a resource is
+//! active once the document's draft is counted, the looks that use it, the
+//! vtlooks that name a filter, and the choices of the list of groups that
+//! the filter line opens.
 //!
 //! References:
 //! - ADR-1403 D10, the Effects tab: the filter line, one list in three
@@ -13,13 +15,15 @@
 //!   the left of the chain.
 //! - ADR-1205 D4: a resource the batch does not list, or that fails the
 //!   trust rule, counts as missing.
+//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
+//!   tab and do nothing until vtium builds them.
 
 use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::{Change as BatchChange, Through};
-use vtium_config_core::found::effects::{Built, Effects, From, Group};
+use vtium_config_core::found::effects::{self, Built, Effects, From, Group, Known};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -29,12 +33,13 @@ use vtium_config_widgets::tab::Choices;
 use crate::words;
 
 /// One item of the list: a vtlook, a color map or a shader, by its place
-/// in what was found.
+/// in what was found, or a filter, by its place in what vtium declares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Item {
     Vtlook(usize),
     Map(usize),
     Shader(usize),
+    Filter(usize),
 }
 
 impl Item {
@@ -44,8 +49,43 @@ impl Item {
             Item::Vtlook(_) => Group::Vtlooks,
             Item::Map(_) => Group::ColorMaps,
             Item::Shader(_) => Group::Shaders,
+            Item::Filter(_) => Group::Filters,
         }
     }
+}
+
+/// The filter `item` is, if it is one.
+pub fn known(item: Item) -> Option<Known> {
+    match item {
+        Item::Filter(i) => effects::known().get(i).copied(),
+        _ => None,
+    }
+}
+
+/// The slice of ADR-1304 that builds the filter `k`, `None` for one vtium
+/// draws.
+pub fn planned_slice(k: &Known) -> Option<u8> {
+    match k.built {
+        Built::Planned { slice } => Some(slice),
+        Built::Built | Built::Unknown => None,
+    }
+}
+
+/// The vtlooks that name the filter `k` in a section, each once, by the
+/// name the list gives it.
+pub fn naming(effects: &Effects, k: &Known) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for v in &effects.vtlooks {
+        let names = v
+            .filters
+            .iter()
+            .any(|f| f.layer == k.declaration.layer && f.name == k.declaration.name);
+        let name = canvas::printable(&v.name);
+        if names && !out.contains(&name) {
+            out.push(name);
+        }
+    }
+    out
 }
 
 /// Whether `group` shows when the list shows `shown`.
@@ -65,6 +105,9 @@ pub fn items(effects: &Effects, group: Group) -> Vec<Item> {
     if shows(group, Group::Shaders) {
         out.extend((0..effects.shaders.len()).map(Item::Shader));
     }
+    if shows(group, Group::Filters) {
+        out.extend((0..effects::known().len()).map(Item::Filter));
+    }
     out
 }
 
@@ -73,7 +116,7 @@ pub fn resource(effects: &Effects, item: Item) -> Option<&Resource> {
     match item {
         Item::Map(i) => effects.maps.get(i),
         Item::Shader(i) => effects.shaders.get(i).map(|s| &s.resource),
-        Item::Vtlook(_) => None,
+        Item::Vtlook(_) | Item::Filter(_) => None,
     }
 }
 
@@ -91,6 +134,7 @@ pub fn name(effects: &Effects, item: Item) -> String {
         Item::Map(_) | Item::Shader(_) => {
             resource(effects, item).map_or_else(String::new, |r| canvas::printable(&r.name()))
         }
+        Item::Filter(_) => known(item).map_or_else(String::new, |k| k.declaration.name.to_owned()),
     }
 }
 
@@ -168,8 +212,9 @@ pub fn resource_marks(shared: &Shared, r: &Resource) -> (String, Role) {
 }
 
 /// An item's marks in its row: a vtlook's origin, whether it is hidden,
-/// and whether it names a planned filter or does not read; a resource's
-/// as [`resource_marks`] gives them.
+/// whether it names a planned filter, and whether it does not read; a
+/// resource's as [`resource_marks`] gives them; a filter's layer, and
+/// whether vtium draws it or plans it.
 pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
     let effects = &shared.found.effects;
     match item {
@@ -187,7 +232,8 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
                 .any(|f| matches!(f.built, Built::Planned { .. }))
             {
                 parts.push(words::PLANNED);
-            } else if v.reads.is_err() {
+            }
+            if v.reads.is_err() {
                 parts.push(words::ERROR);
                 role = Role::Warning;
             }
@@ -195,6 +241,11 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
         }
         Item::Map(_) | Item::Shader(_) => resource(effects, item)
             .map_or((String::new(), Role::Dim), |r| resource_marks(shared, r)),
+        Item::Filter(_) => known(item).map_or((String::new(), Role::Dim), |k| {
+            let built = planned_slice(&k).is_none();
+            let role = if built { Role::Row } else { Role::Dim };
+            (words::filter_marks(k.declaration.layer, built), role)
+        }),
     }
 }
 
@@ -219,13 +270,19 @@ pub fn lines(
     effects: &Effects,
 ) -> Vec<Line> {
     let mut out = Vec::new();
-    for g in [Group::Vtlooks, Group::ColorMaps, Group::Shaders] {
+    for g in [
+        Group::Vtlooks,
+        Group::ColorMaps,
+        Group::Shaders,
+        Group::Filters,
+    ] {
         if !shows(group, g) {
             continue;
         }
         let total = match g {
             Group::Vtlooks => effects.vtlooks.len(),
             Group::ColorMaps => effects.maps.len(),
+            Group::Filters => effects::known().len(),
             _ => effects.shaders.len(),
         };
         let kept: Vec<Line> = shown
@@ -282,8 +339,9 @@ pub fn settled(lines: &[Line], at: Option<usize>, offset: usize, rows: usize) ->
 /// name is cut with `…`, and the pane beside the list gives it whole.
 pub const NAME_CELLS: usize = 12;
 
-/// The fewest cells the name's column takes, which No filter fills.
-const NAME_MIN: usize = 9;
+/// The fewest cells the name's column takes: No filter and a blank, so
+/// its marks stand apart from its name.
+const NAME_MIN: usize = 10;
 
 /// The cells before an item's name.
 const INDENT: usize = 2;
@@ -371,9 +429,11 @@ impl Pane<'_> {
         }
     }
 
-    /// The name column's cells: the longest name in the window, from
-    /// [`NAME_MIN`] to [`NAME_CELLS`].
-    fn name_cells(&self) -> usize {
+    /// The name column's cells for the items of `group`: the longest name
+    /// of that group in the window, from [`NAME_MIN`] to [`NAME_CELLS`].
+    /// Each group takes its own column, so a long filter's name leaves
+    /// room for a color map's marks.
+    fn name_cells(&self, group: Group) -> usize {
         let effects = &self.shared.found.effects;
         self.lines
             .iter()
@@ -381,6 +441,7 @@ impl Pane<'_> {
                 Line::Item(at) => self.shown.get(*at),
                 Line::Heading(..) => None,
             })
+            .filter(|i| i.group() == group)
             .map(|i| canvas::cells(&name(effects, *i)))
             .max()
             .unwrap_or(0)
@@ -393,6 +454,7 @@ impl Pane<'_> {
         let name = match g {
             Group::Vtlooks => words::VTLOOKS,
             Group::ColorMaps => words::COLOR_MAPS,
+            Group::Filters => words::FILTERS,
             _ => words::SHADERS,
         };
         let x = put(buf, area, 1, y, name, Role::Heading, color);
@@ -416,7 +478,7 @@ impl Pane<'_> {
         };
         let effects = &self.shared.found.effects;
         let width = usize::from(area.width).saturating_sub(1);
-        let cells = self.name_cells();
+        let cells = self.name_cells(item.group());
         let name = canvas::fit(&name(effects, item), cells);
         let (marks, role) = marks(self.shared, item);
         let lit = self.lit && self.highlight == Some(at);

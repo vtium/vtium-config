@@ -32,7 +32,8 @@
 //!   its view draws from the model without changing it.
 //! - ADR-1403 D7: the Flow view, its sections, its keys and its mouse.
 //! - ADR-1403 D11, "The frame" and "The keys that change": the page in the
-//!   viewer, and the draft's letters that open the File menu's items.
+//!   viewer, and the File menu, not the page's letters, for what acts on
+//!   the document.
 
 pub mod edit;
 pub mod info;
@@ -82,21 +83,6 @@ pub enum Level {
     /// A part maker, with its picker while one is open.
     Maker(Box<edit::makers::Maker>),
 }
-
-/// The letters the File menu's items keep on the Flow page, and the level
-/// each opens, as the interface tree names it: `r` and `n` ask first, `v`
-/// shows the changes, and `o` lists the versions installed before.
-///
-/// References:
-/// - ADR-1403 D11, "The keys that change": `r`, `n`, `v` and `o` keep
-///   working in the Flow view and open File › Revert to saved…, New…,
-///   Show changes and History ›.
-pub const FILE_LETTERS: [(&str, &str); 4] = [
-    ("r.view.flow", "any.question.confirm"),
-    ("n.view.flow", "any.question.confirm"),
-    ("v.view.flow", "any.changes"),
-    ("o.view.flow", "any.menu.file.history"),
-];
 
 /// The Flow tab: where the highlight is, NEW PATH, the level open, and
 /// whether it draws in color.
@@ -546,9 +532,6 @@ impl FlowTab {
                 self.state.go(layout, next, self.window());
             }
             return quiet;
-        }
-        if let Some((_, node)) = FILE_LETTERS.iter().find(|(row, _)| action.is(row)) {
-            return vec![Command::Request(Request::Open(node))];
         }
         match action.row {
             "pgup.view.flow" | "pgdn.view.flow" => {
