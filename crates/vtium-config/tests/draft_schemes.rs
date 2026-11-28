@@ -547,3 +547,67 @@ fn a_look_that_names_a_scheme_only_the_draft_adds_installs() {
             .contains("palette = mine")
     );
 }
+
+/// The command line counts a draft's color scheme changes as it counts
+/// its font set changes: `flow`'s first line counts them, `flow --json`
+/// lists each under `"schemes"` by its name, `diff` prints each under its
+/// path in the palette folder, and `revert --dry-run` says it would lose
+/// them. A scheme whose text is the installed one's is no change.
+///
+/// References:
+/// - ADR-1403 D8, "A draft's font set changes": flow, diff and flow --json, which count the color scheme changes too.
+#[test]
+fn flow_diff_and_flow_json_count_the_draft_s_color_schemes() {
+    let f = fixture("flow", true);
+    f.desk();
+    f.keep("mine.palette", MINE);
+    f.keep(
+        "dusk.palette",
+        "background = #101010\nforeground = #ffffff\n",
+    );
+    f.keep("old.removed", "");
+    // a scheme whose text is the installed scheme's is no change
+    f.keep("same.palette", OLD);
+    std::fs::write(f.path("etc/palettes/same.palette"), OLD).expect("a scheme");
+    let first = |f: &Fixture| {
+        f.ok(&["flow"])
+            .out
+            .lines()
+            .next()
+            .unwrap_or_default()
+            .to_owned()
+    };
+    assert!(
+        first(&f).starts_with("draft desk: 3 color scheme changes · "),
+        "{}",
+        first(&f)
+    );
+    let diff = f.ok(&["diff"]).out;
+    assert!(
+        diff.ends_with(concat!(
+            "--- ROOT/etc/palettes/dusk.palette\n+++ ROOT/etc/palettes/dusk.palette (after install)\n",
+            "@@ line 2\n-foreground = #e0e0e0\n+foreground = #ffffff\n",
+            "--- ROOT/etc/palettes/mine.palette\n+++ ROOT/etc/palettes/mine.palette (after install)\n",
+            "@@ line 1\n+palette = 0=#000000\n@@ line 2\n+palette = 1=#aa0000\n@@ line 3\n+background = #202020\n",
+            "--- ROOT/etc/palettes/old.palette\n+++ ROOT/etc/palettes/old.palette (after install)\n",
+            "@@ line 1\n-background = #000000\n",
+        )),
+        "{diff}"
+    );
+    let json = f.ok(&["flow", "--json"]).out;
+    assert!(
+        json.contains(concat!(
+            r#""frits":[],"schemes":[{"name":"dusk","change":"replace"},"#,
+            r#"{"name":"mine","change":"add"},{"name":"old","change":"remove"}],"#
+        )),
+        "{json}"
+    );
+    f.ok(&["set", "font-size", "14"]);
+    assert!(
+        first(&f).starts_with("draft desk: 1 line added, 1 removed, 3 color scheme changes · "),
+        "{}",
+        first(&f)
+    );
+    let lost = f.ok(&["revert", "--dry-run"]).out;
+    assert!(lost.contains(", and 3 color scheme changes"), "{lost}");
+}

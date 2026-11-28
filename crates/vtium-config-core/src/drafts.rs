@@ -536,12 +536,13 @@ impl Session<'_> {
     }
 
     /// How many changes wait beside the draft `name`: to the active
-    /// resources, and to its font sets.
-    pub fn beside(&self, name: &str) -> Result<(usize, usize), Fail> {
-        Ok((
-            self.store.batch_changes(name)?.len(),
-            self.frit_changes(name)?.0.len(),
-        ))
+    /// resources, to its font sets and to its color schemes.
+    pub fn beside(&self, name: &str) -> Result<Beside, Fail> {
+        Ok(Beside {
+            batch: self.store.batch_changes(name)?.len(),
+            frits: self.frit_changes(name)?.0.len(),
+            schemes: self.scheme_changes(name)?.len(),
+        })
     }
 
     /// The lines a command prints after it changes the draft `name`, whose
@@ -1100,6 +1101,38 @@ pub fn frit_count(n: usize) -> String {
     match n {
         1 => "1 font set change".to_owned(),
         n => format!("{n} font set changes"),
+    }
+}
+
+/// How many changes wait beside a draft, which its install makes besides
+/// writing vtium.conf ([`Session::beside`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Beside {
+    /// The changes to the active resources.
+    pub batch: usize,
+    /// The font set changes.
+    pub frits: usize,
+    /// The color scheme changes.
+    pub schemes: usize,
+}
+
+impl Beside {
+    /// Whether no change waits beside the draft.
+    pub const fn is_empty(&self) -> bool {
+        self.batch == 0 && self.frits == 0 && self.schemes == 0
+    }
+
+    /// Each kind of change that waits, counted in words, as in
+    /// `1 font set change`, in the order the state line gives them.
+    pub fn words(&self) -> Vec<String> {
+        [
+            (self.batch > 0).then(|| crate::batch::resource_changes(self.batch)),
+            (self.frits > 0).then(|| frit_count(self.frits)),
+            (self.schemes > 0).then(|| crate::schemes::count(self.schemes)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
     }
 }
 
