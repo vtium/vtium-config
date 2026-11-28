@@ -28,6 +28,7 @@
 //! - ADR-1206 D4, "What the frame replaces in layout.rs": a picture is placed inside the viewer's Rect.
 
 pub mod console;
+pub mod kitty;
 pub mod picture;
 pub mod place;
 pub mod words;
@@ -41,6 +42,9 @@ use crate::ui::{Console, Live, Message, Shared};
 
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
+/// The character cell a font helper's answer names, which the shell's
+/// events carry without a dependency on the font crate of their own.
+pub use vtium_font::Cell;
 
 /// The size in points a preview draws where the document sets none, or
 /// sets it automatic: `vtium-config preview`'s default.
