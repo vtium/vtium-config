@@ -11,7 +11,7 @@
 │                                                                                                  │
 │  1 warning (saving still works):                                                                 │
 │    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no font of that name is… │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
 │  After saving, vtium-config offers to restart vtium where it runs.                               │
@@ -73,7 +73,7 @@
 │                                                                              │
 │  1 warning (saving still works):                                             │
 │    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.             │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
 │  vtium reads vtium.conf when it starts.                                      │
 │  After saving, vtium-config offers to restart vtium where it runs.           │
@@ -135,7 +135,7 @@
 │    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no font of that name i… │
 │    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no font of that name i… │
 │    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
 │  After saving, vtium-config offers to restart vtium where it runs.                               │

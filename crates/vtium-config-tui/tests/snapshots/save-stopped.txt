@@ -13,7 +13,7 @@
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  1 warning (saving still works):                                                                 │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
 │  After saving, vtium-config offers to restart vtium where it runs.                               │
@@ -75,7 +75,7 @@
 │    Flow  line 9: palette = solarised needs a built-in palette                │
 │  1 warning (saving still works):                                             │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.             │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
 │  vtium reads vtium.conf when it starts.                                      │
 │  After saving, vtium-config offers to restart vtium where it runs.           │
@@ -128,7 +128,7 @@
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  1 warning (saving still works):                                                                 │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
 │  After saving, vtium-config offers to restart vtium where it runs.                               │
@@ -190,7 +190,7 @@
 │    Flow  line 9: palette = solarised needs a built-in palette                │
 │  1 warning (saving still works):                                             │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.             │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
 │  vtium reads vtium.conf when it starts.                                      │
 │  After saving, vtium-config offers to restart vtium where it runs.           │
