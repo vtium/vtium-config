@@ -171,6 +171,7 @@ pub fn tick(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 }
 
 #[cfg(test)]
+#[expect(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
     use vtium_config_core::ui::Live;

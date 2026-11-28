@@ -153,14 +153,14 @@ mod tests {
     /// no wider than the viewer.
     #[test]
     fn the_countdown_s_width_is_its_first_second_s() {
+        // "Trying My-Look-For-The-Big-Displays (cullet-mono) on this
+        // console: 10 s left." is 77 characters, and the borders take 4
         let what = "My-Look-For-The-Big-Displays (cullet-mono)";
-        let first = format!("Trying {what} on this console: 10 s left.");
-        let width = u16::try_from(first.chars().count() + 4).expect("a width");
-        assert_eq!(countdown_width(what, 100), width);
+        assert_eq!(countdown_width(what, 100), 81);
         assert_eq!(countdown_width(what, 80), 80);
-        // a short name takes the width of the line under it
-        let under = "[k] keeps it for this session; any other key, or the end, puts it back.";
-        let width = u16::try_from(under.chars().count() + 4).expect("a width");
-        assert_eq!(countdown_width("big (proof)", 100), width);
+        // a short name takes the width of the line under it, "[k] keeps
+        // it for this session; any other key, or the end, puts it back.",
+        // 71 characters
+        assert_eq!(countdown_width("big (proof)", 100), 75);
     }
 }

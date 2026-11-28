@@ -131,10 +131,6 @@ pub fn step(
 /// `before` refuses the first command, nothing is installed and the step
 /// fails with the refusal's reason. Returns what is installed after the
 /// save.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "step's arguments, and the one that each command goes through first"
-)]
 pub fn step_logged(
     session: &Session<'_>,
     name: &str,
