@@ -204,7 +204,8 @@ fn bar_node(sim: &Sim) -> &'static str {
 
 /// The action bar of the screen: every labelled row of the node, by the
 /// walk's own reading of the tables, is a button on the bar or behind
-/// More, Undo and Redo only while there is a step to take; every button it
+/// More, or shares the button of another row of its key, Undo and Redo
+/// only while there is a step to take; every button it
 /// shows is on the bottom row as `[key] label`; and `[.] More` shows
 /// exactly when buttons are left out. A sheet over a tab names its own
 /// buttons, and the screen below the minimum size has no bar.
@@ -254,8 +255,16 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
                 !CONDITIONAL.contains(&row.id.as_str())
             };
             // a tab may name the button its own way, as Deactivate on an
-            // active font, so the button's row counts as well as its label
-            let shown = ids.contains(row.id.as_str()) || labels.contains(&row.label.to_lowercase());
+            // active font, so the button's row counts as well as its label;
+            // and one key is one button, so where the node has two rows
+            // for a key, as the new font set's form has for Enter, the
+            // button of the other row shows the key
+            let one_key = t
+                .rows_of(n)
+                .any(|o| o.id != row.id && o.key == row.key && ids.contains(o.id.as_str()));
+            let shown = ids.contains(row.id.as_str())
+                || labels.contains(&row.label.to_lowercase())
+                || one_key;
             if step && !shown {
                 return Err(format!(
                     "the action bar of {node} leaves out the labelled row {} ([{}] {}), neither on the bar nor behind [.] More",
