@@ -24,6 +24,7 @@
 
 pub mod cli;
 pub mod display;
+pub mod helper;
 pub mod kitty;
 pub mod preview;
 #[cfg(test)]
