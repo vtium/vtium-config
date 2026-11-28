@@ -1,178 +1,178 @@
 # When the file changed on disk
 
-Where this chapter starts: the save of 2026-11-28 at 09:40 wrote `font-size = 11` into `/etc/vtium/vtium.conf`, and the console draws 11 pt: `padnoir · 4 problems`. History holds one version, the file of 2026-11-12 08:53.
+Where this chapter starts: the save of 2026-11-28 at 09:40 wrote `font-size = 11` into `/etc/vtium/vtium.conf`, and the console draws 11 pt: `padnoir · 4 problems`. History holds one version, the file of 2026-11-12 08:53, which reads 09:40, when the save replaced it.
 
 ## Two changes at once
 
-vtium-config is still open. At 10:05, in a shell on another VT, the person runs `sudoedit /etc/vtium/vtium.conf` and changes `osd = full` to `osd = minimal`, so that vtium's on-screen notices take less room. That edit happens outside vtium-config, and padnoir knows nothing of it yet.
+vtium-config is still open. At 10:05, in a shell on another VT, the person runs `sudoedit /etc/vtium/vtium.conf` and adds the line `osd = full` under `version = 1`. With it, vtium shows a line across the top of the screen after each console switch, naming the console. That edit happens outside vtium-config, and padnoir knows nothing of it yet.
 
-Back in vtium-config, 11 pt still looks small. The person opens My-Look's card again and picks 12 pt in the Size line's list box. The top row counts one change not saved, and Ctrl+S opens Save.
+Back in vtium-config, 11 pt still looks small. On the Looks tab, the person opens My-Look's card with Enter and picks 12 pt in the Size line's list box. The top row counts one change not saved, and Ctrl+S opens Save.
 
 ## The review shows the other change
 
-The installed file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's change of `osd` at line 8, then the person's change of `font-size` at line 15. A line says whether the two touch the same lines, and here they do not. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
+Save reads the installed file again before it shows anything, and that file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's added line 2, then the person's change of `font-size`. A line says whether the two touch the same lines, and here they do not. The top row now counts two changes, because padnoir differs from the file on disk in two places: it lacks root's line, and it holds 12 pt. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf
-
- The file changed on disk since you opened it. Its change, by root at 2026-11-28 10:05:
-      7  font-name = cullet-mono
-    8 -osd = full
-    8 +osd = minimal
- Your changes do not touch those lines.
-
- Your change: 1, as Show changes lists it.
-     13  [look My-Look]
-   15 -font-size = 11
-   15 +font-size = 12
-
-   [u] Update      bring the file's change into yours, then review again
-   [o] Overwrite   save yours as they are; the version they replace stays in History
-   [r] Revert      reload the file from disk and drop your changes
-
- When the installed file is missing, nothing can be overwritten, so this screen does not
- appear, and Save shows its review as usual.
-
-
-
-
-
-
-
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  The file changed on disk since you opened it. Its change:                                       │
+│  @@ settings                                                                                     │
+│      1  version = 1                                                                              │
+│      2 +osd = full                                                                               │
+│  Your changes do not touch those lines.                                                          │
+│                                                                                                  │
+│  Your change:                                                                                    │
+│  @@ [look My-Look]                                                                               │
+│      2  [look My-Look]                                                                           │
+│      3  font-name = cullet-mono                                                                  │
+│      4 -font-size = 11                                                                           │
+│      4 +font-size = 12                                                                           │
+│      5  palette = vga                                                                            │
+│                                                                                                  │
+│    [u] Update      bring the file's change into yours, then review again                         │
+│    [o] Overwrite   save yours; the version they replace stays in History                         │
+│    [r] Revert      reload the file from disk and drop your changes                               │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [u] Update  [o] Overwrite  [r] Revert  [w] Whole file  [Esc] Cancel           [F10] Menu  [q] Quit
+ [u] Update  [o] Overwrite  [r] Revert  [Esc] Cancel  [F1] Help  [Ctrl+F] Find             [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, the first line is amber, `-` rows red and `+` rows green.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, the `-` rows are red and the `+` rows green.*
 
 Four choices follow, each a button of the action bar:
 
 - `[u]` Update brings the file's change into the document. It merges three ways, from the file padnoir was made from, padnoir itself and the installed file, and then shows the review again.
-- `[o]` Overwrite saves the document as it is, over the file's change. The file it replaces stays in History, so File › History can bring it back.
-- `[r]` Revert asks first, then starts the document again from the installed file and drops the person's changes.
+- `[o]` Overwrite keeps the document as it is, over the file's change. It shows Save's review against the file on disk, where saving takes root's line out, and Ctrl+S there saves. The file it replaces stays in History, so File › History can bring it back.
+- `[r]` Revert asks first on the message row, counting what is lost, then starts the document again from the installed file and drops the person's changes.
 - Esc cancels and changes nothing.
 
-`[w]` means Whole file here as it does on every screen, so Overwrite takes `o`.
-
-The person presses `[u]`. The merge is one step of the undo history, so Ctrl+Z could take it back. The review shows again, against the installed file as root left it. Only the size differs from it now, so the review counts one change.
+The person presses `[u]`. The merge is one step of the undo history. The review shows again, against the installed file as root left it. Only the size differs from it now, so the review counts one change, and the top row does too. The line numbers have moved down by one, because root's line sits above My-Look.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf                                           1 change · fonts unchanged
-
- Updated: the file's change, osd = minimal, is in yours now, and nothing of yours was lost.
-
- @@ [look My-Look]
-     13  [look My-Look]
-     14  palette = vga
-   15 -font-size = 11
-   15 +font-size = 12
-     16  font-name = cullet-mono
-
- 4 warnings (saving still works): 1 font My-Look uses is not active, Noto Color Emoji fails
- the trust rule, the layer nerd-symbols names a font that is not installed, and 1 keyboard and
- 2 pointers are in no path. [Alt+P] lists them.
-
- Each terminal uses the change at its next login. sudo asks for your password once.
-
-
-
-
-
-
-
-
-
-
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  1 change · fonts unchanged                                                                      │
+│                                                                                                  │
+│  @@ [look My-Look]                                                                               │
+│      3  [look My-Look]                                                                           │
+│      4  font-name = cullet-mono                                                                  │
+│      5 -font-size = 11                                                                           │
+│      5 +font-size = 12                                                                           │
+│      6  palette = vga                                                                            │
+│                                                                                                  │
+│  2 warnings (saving still works):                                                                │
+│    Fonts  1 font the configuration uses is not active                                            │
+│    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)          │
+│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│                                                                                                  │
+│  Each terminal uses the change at its next login. sudo asks for your password once.              │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Alt+P] Problems  [Esc] Cancel                 [F10] Menu  [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, Updated is green and the warnings' heading amber.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, line 5's `-` row is red and its `+` row green.*
 
-Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. The person restarts vtium on VT 1, and the console draws 12 pt, with 11×24 cells and 174×45 characters.
+This review lists two warnings where the top row counts four. It was drawn before the check had judged the merged file, and it does not draw its list again when the check comes back. Esc and Ctrl+S open it again with all four.
 
-History keeps each file that a save replaced. This save replaced root's file of 10:05, so History now lists that file and the one of 2026-11-12. The version saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
+Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. The person restarts vtium on VT 1, and the console draws 12 pt.
+
+The undo history survives the save, so File's first step still names the merge: `Undo Update from the installed file`. History keeps each file that a save replaced, listed by when the save replaced it. This save replaced root's file, so History lists that file at 10:20, above the file of 2026-11-12 at 09:40. The file saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
+
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+┌───────────────────────────────────────────────┐───────────────────────────────────────────────────
+│ New…                                          │                      used by the terminal console
+│ Open                                        › │
+├───────────────────────────────────────────────┤  cullet-mono
+│ Undo Update from the installed file  Ctrl+Z   │  12 pt
+│ Redo · nothing to redo               Ctrl+Y   │  vga
+├───────────────────────────────────────────────┤  No filter
+│ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
+│ Show changes · none                           │  ○ 3 fonts not active
+│ Edit as text…                                 │  [Enter] says which and why
+├───────────────────────────────────────────────┤
+│ Revert to saved… · nothing to drop            │┌──────────────────────┐─────────────────────────┐
+│ History                                     › ││ 2026-11-28 10:20     │                         │
+├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │                         │
+│ Quit                                      q   │└──────────────────────┘                         │
+└───────────────────────────────────────────────┘                                                 │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │                                                             │
+   base16-dark                    │ │                                                             │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ │                                                             │
+ Pointer themes                   │ │                                                             │
+   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
+   Adwaita                        │ This terminal shows no pictures.
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Enter] Pick                                                                 [q] Quit
+```
+
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, U, E, H and Q. The greyed items' letters are not marked. Highlighted: the Looks tab, and `History  ›` in the menu.*
 
 ## When both sides changed the same line
 
-Had root also changed My-Look's size, say back to 10 pt, Update would list that line to settle, as a merge tool lists a conflict. The installed line sits above the person's. `[m]` keeps the person's line and `[i]` takes the installed one, one line at a time, and the count at the right says how many are settled. Save leaves the action bar until every line is settled, and Overwrite and Revert work as before.
+Had root also changed My-Look's size, say back to 10 pt, the review would say `Your changes and its change touch the same lines in 1 place.` Update then lists that place to settle, as a merge tool lists a conflict. The installed line sits above the person's, each with its own line number. `[m]` keeps the person's line and `[i]` takes the installed one, one place at a time, and the first line counts how many are settled. Esc cancels the update.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf
-
- The file changed on disk since you opened it, and 1 line changed on both sides.  0 of 1 settled
-
-     13  [look My-Look]
-     14  palette = vga
- installed  15  font-size = 10               by root at 2026-11-28 10:05
- mine       15  font-size = 12
-
- [m] keeps mine and [i] takes the installed line, one line at a time.
-
- Its other change does not touch yours, and comes into yours with it:
-    8 -osd = full
-    8 +osd = minimal
-
- Save appears once every line both sides changed is settled. Overwrite and Revert work as above.
-
-
-
-
-
-
-
-
-
-
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  Both sides changed the same lines in 1 place: 0 of 1 settled.                                   │
+│                                                                                                  │
+│  installed     5  font-size = 10                                                                 │
+│  mine          4  font-size = 12                                                                 │
+│                                                                                                  │
+│  [m] keeps mine and [i] takes the installed lines, one place at a time.                          │
+│  Save appears once every place is settled. [Esc] cancels the update.                             │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [m] Mine  [i] Installed  [o] Overwrite  [r] Revert  [Esc] Cancel              [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `installed  15  font-size = 10  by root at 2026-11-28 10:05`.*
-
-Once the last line is settled, Save comes back to the bar. It saves the person's lines with the file's other change in them, after one more review.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf
-
- The file changed on disk since you opened it, and 1 line changed on both sides.  1 of 1 settled
-
-     13  [look My-Look]
-     14  palette = vga
-   15  font-size = 12                     settled: mine
-
- [m] keeps mine and [i] takes the installed line, one line at a time.
-
- Its other change does not touch yours, and comes into yours with it:
-    8 -osd = full
-    8 +osd = minimal
-
- [Ctrl+S] saves your changes with the file's change in them, then review again.
-
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [m] Mine  [i] Installed  [o] Overwrite  [Esc] Cancel           [F10] Menu  [q] Quit
+ [m] Mine  [i] Installed  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                      [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*
 
-On the command line, `vtium config update` merges the installed file's change into the draft, and stops with a list of the lines that both sides changed. `vtium config install --overwrite` installs over the change. Both forms, and the `o` key, are calls that the steering session made for the maintainer's morning list.
+Once the last place is settled, here with `[m]`, Save's review shows again. Against the file on disk, it changes `font-size = 10` to `font-size = 12`, and root's `osd = full` stays in the file.
 
-Where it leaves you: the save of 2026-11-28 at 10:20 holds `osd = minimal` and My-Look at 12 pt, and the console draws 12 pt: `padnoir · 4 problems`. History lists two versions, the file root left at 10:05 and the file of 2026-11-12 08:53.
+On the command line, `vtium config update` merges the installed file's change into the draft, and stops with a list of the lines that both sides changed. `vtium config install --overwrite` installs over the change.
+
+Where it leaves you: the save of 2026-11-28 at 10:20 holds `osd = full` and My-Look at 12 pt, and the console draws 12 pt: `padnoir · 4 problems`. History lists two versions: root's file of 10:05, listed at 10:20, and the file of 2026-11-12 08:53, listed at 09:40.

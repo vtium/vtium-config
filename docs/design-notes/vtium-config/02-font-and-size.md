@@ -1,86 +1,88 @@
 # Choosing a font and its size
 
-Where this chapter starts: padnoir is open on the Settings tab, the same as the installed file: `padnoir · 4 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
+Where this chapter starts: padnoir is open on the Fonts tab, the same as the installed file: `padnoir · 4 problems`. My-Look draws cullet-mono at 10 pt, and History is empty.
 
 The person finds 10 pt small on padnoir's display and wants Cullet Mono one size larger. Before changing the size, they look at the fonts the machine has.
 
 ## Looking through the fonts
 
-Alt+N opens Fonts, and Enter on the filter line lists the filters. Each one keeps the fonts of a kind, such as the bitmap fonts or the fonts that cover one script. The line at the top says which part of the long list shows.
+The Fonts tab lists the fonts as a tree, which [chapter 1](01-first-run.md) introduced: bitmap or outline, then the class, then the family, then its styles. Enter or Right opens a node, and Left or Esc closes it again. The pane at the right describes the highlighted row without Enter.
+
+Space activates fonts or deactivates them, but only a family or a single style. The person highlights the Monospace class and presses Space, and the message line says why nothing happens. A class can hold hundreds of fonts, and a font set never needs every one of them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show                                                                       filters 1 to 18 of 36
-
-   ● All fonts
-   ○ Bitmap fonts
-   ○ Outline fonts
-   ○ Monospaced fonts
-   ○ Proportional fonts
-   ○ Nerd Fonts
-   ○ Powerline fonts
-   ○ Color emoji fonts
-   ○ Box-drawing fonts
-   ○ Fonts for Latin
-   ○ Fonts for Greek
-   ○ Fonts for Cyrillic
-   ○ Fonts for Armenian
-   ○ Fonts for Hebrew
-   ○ Fonts for Arabic
-   ○ Fonts for Devanagari
-   ○ Fonts for Bengali
-   ○ Fonts for Gurmukhi
-
- A filter other than All fonts leaves out each font the font helper has not described.
-
-
-
-
+ Show: All fonts ▾                         7 fonts · 4 active │ Monospace
+ ○ not all active · Activate missing fonts (1)                │
+ ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
+   ▸ OpenType bitmaps             1 font · 0 active           │ fonts   2 fonts · 2 active
+   ▸ Built into vtium             2 fonts · 2 active          │ has     2 families
+ ▾ Outline                        4 fonts · 2 active          │
+   ▸ Monospace                    2 fonts · 2 active          │ [Space] activates a family or one
+   ▸ Sans serif                   1 font · 0 active           │ style, not a whole group, so a font
+   ▸ Symbols and glyphs           1 font · 0 active           │ set never takes in every font of a
+ ▾ Not installed                  a font set names it         │ kind. [Enter] opens the group.
+   Symbols Nerd Font Mono         ✗ missing · My-Look         │
+                                                              │
+                                                              │
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+ [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Show these  [Esc] Back                                                [F10] Menu  [q] Quit
+ [A] Activate missing (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 8, `○ Monospaced fonts`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
 
-Enter on Monospaced fonts shows those fonts alone, and the count at the right counts what passes the filter. Moving through the list shows each font's facts beside it without Enter. cullet-mono.otf is one of vtium's own fonts, active and used by My-Look's text layer.
+Right opens Monospace, and Right again moves to its first family, Cullet Mono. The family's row shows its mark, the look that uses it and its styles. Cullet Mono is vtium's own font, active and used by My-Look. The pane says what Space would do here: deactivate the family's one file. Space on a family acts on every file of it that passes the trust rule. So a font set draws the family's real Bold and Italic instead of making them up. The person wants to keep Cullet Mono, so they leave it as it is.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Monospaced fonts ▾                      7 fonts · 4 active │ Cullet Mono Regular
- Activate missing fonts (1) · padnoir: 1 font not active          │
- System fonts                                                     │ file    cullet-mono.otf
-   DejaVuSansMono.ttf        outline  ● active                    │ folder  /usr/share/vtium/fonts
-   JetBrainsMono-Regular.ttf outline  ● active                    │ kind    outline, monospaced
-   Monoid-Regular.ttf        outline  ○ not active                │ covers  Latin, Greek, Cyrillic,
-   mononoki-Regular.ttf      outline  ○ not active                │         box drawing
-   ter-u16n.otb              bitmap   ○ not active · My-Look      │ sizes   any
- vtium's own fonts                                                │ state   ● active · trusted
-   cullet-mono.otf           outline  ● active                    │ used by My-Look's text
-   unifont                   bitmap   ● always active             │
- ┌ picture of the console ──────────────────────────────────────┐ │ 10 pt: 9×20 px cells,
- │ user@padnoir:~/notes$ ls -l                                  │ │ 213×54 characters
- │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                    │ │
- │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                  │ │
- │ user@padnoir:~/notes$ colors                                 │ │
- │ red green yellow blue magenta cyan white                     │ │
- │ Bold text and italic text beside plain.                      │ │
- │ ┌──────────┬─────────┐                                       │ │
- │ │ plan.txt │ 1.8 KiB │                                       │ │
- │ └──────────┴─────────┘                                       │ │
- │ café naïve Ångström Straße žluťoučký                         │ │
- │ → ← ↑ ↓ ● ○ ✓ ✗ … ─│┌┐└┘ ▀▄█▌▐░▒▓                            │ │
- │                                                              │ │
- └──────────────────────────────────────────────────────────────┘ │
-
+ Show: All fonts ▾                         7 fonts · 4 active │ Cullet Mono
+ ○ not all active · Activate missing fonts (1)                │
+ ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
+   ▸ OpenType bitmaps             1 font · 0 active           │ class   Monospace
+   ▸ Built into vtium             2 fonts · 2 active          │ styles  Regular
+ ▾ Outline                        4 fonts · 2 active          │ files   1 file
+   ▾ Monospace                    2 fonts · 2 active          │ state   ● active
+     ▸ Cullet Mono                ● active · My-Look · Regula…│ trust   trusted
+     ▸ DejaVu Sans Mono           ● active · Regular · 1 file │ used by My-Look
+   ▸ Sans serif                   1 font · 0 active           │
+   ▸ Symbols and glyphs           1 font · 0 active           │ [Space] deactivates its 1 font
+ ▾ Not installed                  a font set names it         │
+   Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
+                                                              │
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Space] Deactivate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 12, `cullet-mono.otf  outline  ● active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*
 
-Enter on a font opens its full detail. The person opens Noto Color Emoji, which My-Look's emoji layer names but which never draws. Its detail says why: the file belongs to user 1000, and the trust rule takes only a file that root owns in a folder nobody else can write. So the font counts as missing, and no key on this screen activates it.
+Enter on a style opens its full detail. Under Symbols and glyphs, the person opens Noto Color Emoji's one style, which My-Look's font set names but which never draws. Its detail says why: the file belongs to user 1000, and the trust rule takes only a file that root owns in a folder nobody else can write. So the font is not active, and no key on this screen activates it. The detail also notes that a package installed the same file under `/usr/share/fonts/noto`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -91,11 +93,11 @@ Enter on a font opens its full detail. The person opens Noto Color Emoji, which 
    Kind        OpenType, outline, proportional · belongs to color emoji
    Covers      3000 characters, and no script in full
    Sizes       any size, since it has outlines
-   State       ✗ missing: fails the trust rule
-   Trust       fails: the file belongs to user 1000, and only root may own it
-   Used by     My-Look's emoji layer
-
-
+   State       ○ not active · fails trust
+   Trust       fails: /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and
+               only root may own it.
+   Duplicate   a package installed the same file as /usr/share/fonts/noto/NotoColorEmoji.ttf
+   Used by     My-Look
 
  The trust rule: root owns the file and each folder above it, and nobody else can write them.
 
@@ -112,23 +114,24 @@ Enter on a font opens its full detail. The person opens Noto Color Emoji, which 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back                                                                    [F10] Menu  [q] Quit
+ [Esc] Back  [F1] Help  [Ctrl+F] Find                                                      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person also keeps a font of their own, MyMono, in `~/.local/share/fonts`. vtium reads only system fonts, so the detail says that MyMono is not usable yet, and Enter offers to install it as one.
+The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and it sits under Sans serif. vtium reads only system fonts, so the detail says that Mine is not usable yet, and Enter offers to install it as one.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- MyMono-Regular.ttf  MyMono Regular, version 2.37
+ Mine-Regular.ttf  Mine Regular, version 2.37
 
-   File        /home/user/.local/share/fonts/MyMono-Regular.ttf    your folder
+   File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
-   State       not usable yet: vtium uses only system fonts. Install it as one, then activate it.
+   State       not usable yet
+               vtium uses only system fonts. Install it as one, then activate it.
    Used by     no look
 
 
@@ -147,36 +150,33 @@ The person also keeps a font of their own, MyMono, in `~/.local/share/fonts`. vt
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Install as a system font…  [Esc] Back                                 [F10] Menu  [q] Quit
+ [Esc] Back  [Enter] Install as system font  [F1] Help  [Ctrl+F] Find                      [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Install as a system font is an action, so it acts at once and is no change to the document. The question shows the command it runs before it runs it. The person has no use for MyMono on the console today, so Esc cancels and nothing is copied.
+Install as a system font is an action, so it acts at once and is no change to the document. The question shows the command it runs before it runs it. The book's fixture machine installs nothing, so this screen is the screen golden `fonts-system-font-100x30` instead. It is drawn on the screen goldens' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and nothing is copied.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- MyMono-Regular.ttf  MyMono Regular, version 2.37
+ Mine-Regular.ttf  Mine Regular, version 2.37
 
-   File        /home/user/.local/share/fonts/MyMono-Regular.ttf    your folder
+   File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
-   State       not usable yet: vtium uses only system fonts. Install it as one, then activate it.
-   Used by     no look
-
-  ┌ Install as a system font ───────────────────────────────────────────────────────────────── × ┐
-  │ Copy MyMono-Regular.ttf to /usr/local/share/fonts/MyMono-Regular.ttf? vtium-config runs:     │
-  │                                                                                              │
-  │   sudo vtium-config apply /home/user/.config/vtium/drafts/padnoir-font-1                     │
-  │                                                                                              │
-  │ sudo asks for your password. This acts now: it is not a change that waits for Save.          │
-  └──────────────────────────────────────────────────────────────────────────────────────────────┘
-
-
+   State       not usable yet
+               vtium uses only system fonts. Install it as one, then activate it.
+   ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
+   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:       │
+   │                                                                                            │
+   │   sudo vtium-config apply /home/user/.local/share/fonts/Mine-Regular.ttf /usr/local/share/ │
+   │   fonts/Mine-Regular.ttf                                                                   │
+   │                                                                                            │
+   │ sudo asks for your password. This acts now: it is not a change that waits for Save.        │
+   └────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
 
@@ -185,36 +185,38 @@ Install as a system font is an action, so it acts at once and is no change to th
 
 
 
+
+ Install Mine-Regular.ttf as a system font?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Install  [Esc] Cancel
+ [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab. The screen golden `crates/vtium-config/tests/screens/fonts-system-font-100x30.txt`.*
 
 ## Changing My-Look's size
 
-Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card holds one choice. ◂ and ▸ step a line through its choices, and Enter opens them in a list box under the line. The marks under the card name each font of My-Look by its role, with its state. The Fonts line offers `[A] Activate` for the one font that is not active, and [chapter 10](10-problems-and-fonts.md) comes back to it.
+Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card holds one choice. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. The lines under the card name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate`, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[f] Fix` for the card's problem, and `[t] Try live`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                             used by the terminal console
+ My-Look                                                               used by the terminal console
 
    Name           My-Look
    Font set       cullet-mono
-   Size           10 pt                                                   ◂ ▸
+   Size           10 pt
    Color scheme   vga
    vtlook         No filter
-   Pointer theme  vtium's own pictures
+   Pointer theme  vtium's own pictures, from vtium.conf
 
- 10 pt on eDP-1: 9×20 px cells, 213×54 characters. A size applies when vtium starts again.
+ A size applies when vtium starts again.
 
- Fonts by role                                                   1 font not active · [A] Activate
-   Text           Cullet Mono Regular and Bold                   ● active
-   Box drawing    vtium's own lines, unless the text font has them all
-   Scripts        Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
+ Fonts by role                                                     1 font not active · [A] Activate
+   Text           Cullet Mono                                    ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+
 
 
 
@@ -225,33 +227,33 @@ Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card ho
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [◂▸] Change  [Enter] Choose  [Esc] Back  [Ctrl+S] Save  [.] More              [F10] Menu  [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [t] Try live  [.] More   [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  10 pt  ◂ ▸`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Enter on Font set opens its list box. It lists the font sets that are active, with ● at the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
+Down moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then the fonts built into vtium, with ● at the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                             used by the terminal console
+ My-Look                                                               used by the terminal console
 
    Name           My-Look
    Font set       cullet-mono
-   Size          ┌──────────────────────────────────────────┐             ◂ ▸
-   Color scheme  │ ○ the font set vtium.conf sets (unifont) │
-   vtlook        │ ● cullet-mono                            │
-   Pointer theme │ ○ jetbrains                              │
-                 │ ○ terminus                               │
- 10 pt on eDP-1: │ ○ unifont                                │lies when vtium starts again.
-                 └──────────────────────────────────────────┘
- Fonts by role                                                   1 font not active · [A] Activate
-   Text           Cullet Mono Regular and Bold                   ● active
-   Box drawing    vtium's own lines, unless the text font has them all
-   Scripts        Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
+   Size          ┌─────────────────────────┐
+   Color scheme  │ ○ none, from vtium.conf │
+   vtlook        │ ● cullet-mono           │
+   Pointer theme │ ○ minspec-16            │ vtium.conf
+                 │ ○ proof                 │
+ A size applies w│ ○ tiny5                 │
+                 │ ○ unifont, built in     │
+ Fonts by role   │ ○ unscii-8, built in    │                       1 font not active · [A] Activate
+   Text          └─────────────────────────┘                     ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+
 
 
 
@@ -262,70 +264,70 @@ Enter on Font set opens its list box. It lists the font sets that are active, wi
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Pick  [Enter] Keep  [Esc] Close
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 6, `Font set  cullet-mono`, row 11, `○ terminus`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `● cullet-mono`.*
 
-Enter on Size opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, and the foot of the box counts the rows below. The person moves down to 11 pt.
+Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An outline font offers vtium-config's usual sizes, from 6 pt to 32 pt. The person moves down to 11 pt.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                             used by the terminal console
+ My-Look                                                               used by the terminal console
 
    Name           My-Look
    Font set       cullet-mono
-   Size           10 pt                                                   ◂ ▸
+   Size           10 pt
    Color scheme  ┌──────────────────────────────┐
    vtlook        │ ○ automatic, from vtium.conf │
-   Pointer theme │ ○ 8 pt                       │
-                 │ ○ 9 pt                       │
- 10 pt on eDP-1: │ ● 10 pt                      │. A size applies when vtium starts again.
-                 │ ○ 11 pt                      │
- Fonts by role   │ ○ 12 pt                      │                1 font not active · [A] Activate
-   Text          └ ↓ 3 more ────────────────────┘                ● active
-   Box drawing    vtium's own lines, unless the text font has them all
-   Scripts        Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
-
-
-
-
-
-
-
+   Pointer theme │ ○ automatic                  │m.conf
+                 │ ○ 6 pt                       │
+ A size applies w│ ○ 7 pt                       │
+                 │ ○ 8 pt                       │
+ Fonts by role   │ ○ 9 pt                       │                  1 font not active · [A] Activate
+   Text          │ ● 10 pt                      │                ● active
+   Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates it
+   Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Enter
+   Text          │ ○ 13 pt                      │                ✗ missing  [Enter] says why
+                 │ ○ 14 pt                      │
+                 │ ○ 16 pt                      │
+                 │ ○ 18 pt                      │
+                 │ ○ 20 pt                      │
+                 │ ○ 24 pt                      │
+                 │ ○ 28 pt                      │
+                 │ ○ 32 pt                      │
+                 └──────────────────────────────┘
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [↑↓] Pick  [Enter] Keep  [Esc] Close
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  10 pt  ◂ ▸`, row 13, `○ 11 pt`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 16, `○ 11 pt`.*
 
-Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved, and the line under the card gives the cell and the grid at the new size. A size applies when vtium starts again on a VT.
+Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. A size applies when vtium starts again on a VT, so the console still draws 10 pt.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- My-Look                                                             used by the terminal console
+ My-Look                                                               used by the terminal console
 
    Name           My-Look
    Font set       cullet-mono
-   Size           11 pt                                                   ◂ ▸
+   Size           11 pt                                                                       ◂ ▸
    Color scheme   vga
    vtlook         No filter
-   Pointer theme  vtium's own pictures
+   Pointer theme  vtium's own pictures, from vtium.conf
 
- 11 pt on eDP-1: 10×22 px cells, 192×49 characters. A size applies when vtium starts again.
+ A size applies when vtium starts again.
 
- Fonts by role                                                   1 font not active · [A] Activate
-   Text           Cullet Mono Regular and Bold                   ● active
-   Box drawing    vtium's own lines, unless the text font has them all
-   Scripts        Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
+ Fonts by role                                                     1 font not active · [A] Activate
+   Text           Cullet Mono                                    ● active
+   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
+
 
 
 
@@ -336,389 +338,176 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [◂▸] Change  [Enter] Choose  [Esc] Back  [Ctrl+S] Save  [.] More              [F10] Menu  [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [t] Try live  [.] More   [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
 
-On a narrower screen the top row's facts get shorter, so that the menus and the tabs never move.
+Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● 1 · 4 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "4 problems" the Problems list.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- The top row at three widths
-
- 100 columns
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-
- 90 columns
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help          ● 1 · 4 problems
-
- 80 columns
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 4 problems
-
- On a narrow screen the name goes first, then the words, down to “● 1 · 4 problems”.
- Each count opens what it counts: “1 not saved” opens Show changes, “4 problems” the Problems list.
-
-
-
-
-
-
-
-
-
-
-
-
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
-                                                                               [F10] Menu  [q] Quit
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     ● 1 · 4 problems
+────────────────────────────────────────────────────────────────────────────────
+ Looks                    │ My-Look                used by the terminal console
+   My-Look · 3 fonts not… │
+ Font sets                │ Font set       cullet-mono
+   broken                 │ Size           11 pt
+   cullet-mono            │ Color scheme   vga
+   latin1                 │ vtlook         No filter
+   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.con
+   proof                  │ Fonts          ○ 3 fonts not active
+   tiny5                  │                [Enter] says which and why
+ Color schemes            │
+   legacy                 │ ┌ as the console draws it ────────────────────────┐
+   vga                    │ │user@desk:~/notes$ ls -l                         │
+   nord                   │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   solarized              │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
+   solarized-black        │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
+   solarized-white        │ │user@desk:~/notes$ colors                        │
+   soft-black             │ │red green yellow magenta cyan white              │
+   base16-dark            │ │grey red green yellow magenta cyan white         │
+   base16-light           │ │Bold text and italic text beside plain text.     │
+   paper                  │ └─────────────────────────────────────────────────┘
+   dusk                   │ The console draws this in its current font; a size…
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the Alt letters F, A, n, E, L, o, S, H in each of the four top rows. Highlighted: the Looks tab in each.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not…`. Drawn at 80×25.*
 
 ## Undo and Redo
 
-Alt+F opens File, and the menu names the change Undo would take back. Ctrl+Z works without the menu.
+On the list, Alt+F opens File, and the menu names the change Undo would take back. Ctrl+Z works without the menu.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │                       used by the terminal console
-│ Open                                     › │
-├────────────────────────────────────────────┤
-│ Undo font-size = 11 in My-Look    Ctrl+Z   │
-│ Redo · nothing to redo            Ctrl+Y   │                            ◂ ▸
-├────────────────────────────────────────────┤
-│ Save…                             Ctrl+S   │
-│ Show changes                               │
-│ Edit as text…                              │
-├────────────────────────────────────────────┤ers. A size applies when vtium starts again.
-│ Revert to saved…                           │
-│ History                                  › │                   1 font not active
-├────────────────────────────────────────────┤                   ● active
-│ Quit                                   q   │e text font has them all
-└────────────────────────────────────────────┘                   ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
-
-
-
-
-
-
-
-
-
+┌──────────────────────────────────────────┐────────────────────────────────────────────────────────
+│ New…                                     │                           used by the terminal console
+│ Open                                   › │
+├──────────────────────────────────────────┤       cullet-mono
+│ Undo font-size = 11 in My-Look  Ctrl+Z   │       11 pt
+│ Redo · nothing to redo          Ctrl+Y   │heme   vga
+├──────────────────────────────────────────┤       No filter
+│ Save…                           Ctrl+S   │theme  vtium's own pictures, from vtium.conf
+│ Show changes                             │       ○ 3 fonts not active
+│ Edit as text…                            │       [Enter] says which and why
+├──────────────────────────────────────────┤
+│ Revert to saved…                         │ console draws it ────────────────────────────────────┐
+│ History                                › │sk:~/notes$ ls -l                                     │
+├──────────────────────────────────────────┤r-x  2 user user 4096 Nov 10 09:12 drafts             │
+│ Quit                                 q   │r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+└──────────────────────────────────────────┘r-x  1 user user  512 Nov  9 17:40 build.sh           │
+   solarized-white                │ │user@desk:~/notes$ colors                                    │
+   soft-black                     │ │red green yellow magenta cyan white                          │
+   base16-dark                    │ │grey red green yellow magenta cyan white                     │
+   base16-light                   │ │Bold text and italic text beside plain text.                 │
+   paper                          │ │┌──────────┬──────────┐                                      │
+   dusk                           │ ││ name     │ size     │                                      │
+   loose                          │ │├──────────┼──────────┤                                      │
+   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
+ Pointer themes                   │ │└──────────┴──────────┘                                      │
+   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
+   Adwaita                        │ The console draws this in its current font; a size takes effec…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+Z] Undo  [◂▸] Change  [Enter] Choose  [Ctrl+S] Save      [F10] Menu  [q] Quit
+ [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, U of Undo font-size = 11 in My-Look, S of Save…, c of Show changes, E of Edit as text…, R of Revert to saved…, H of History, Q of Quit. Highlighted: the File menu, the Looks tab, row 6, `Undo font-size = 11 in My-Look  Ctrl+Z  │`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, U of Undo, S of Save… and c of Show changes. Also E of Edit as text…, R of Revert to saved…, H of History and Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
-Ctrl+Z takes the size back. The card shows 10 pt again, the top row loses its ●, and the message line says what Undo did. Redo now names the change it would put back, and the action bar offers `[Ctrl+Y] Redo`.
+Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list shows 10 pt again, the top row loses its ●, and the message line says what Undo did.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │                       used by the terminal console
-│ Open                                     › │
-├────────────────────────────────────────────┤
-│ Undo · nothing to undo            Ctrl+Z   │
-│ Redo font-size = 11 in My-Look    Ctrl+Y   │                            ◂ ▸
-├────────────────────────────────────────────┤
-│ Save… · nothing to save           Ctrl+S   │
-│ Show changes · none                        │
-│ Edit as text…                              │
-├────────────────────────────────────────────┤ers. A size applies when vtium starts again.
-│ Revert to saved… · nothing to drop         │
-│ History                                  › │                   1 font not active
-├────────────────────────────────────────────┤                   ● active
-│ Quit                                   q   │e text font has them all
-└────────────────────────────────────────────┘                   ✗ missing  [Enter] says why
-   Emoji          Noto Color Emoji                               ✗ missing · fails trust
-   Fallback       Terminus                                       ○ not active  [A] activates it
-
-
-
-
-
-
-
-
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Looks                            │ My-Look                            used by the terminal console
+   My-Look · 3 fonts not active   │
+ Font sets                        │ Font set       cullet-mono
+   broken                         │ Size           10 pt
+   cullet-mono                    │ Color scheme   vga
+   latin1                         │ vtlook         No filter
+   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
+   proof                          │ Fonts          ○ 3 fonts not active
+   tiny5                          │                [Enter] says which and why
+ Color schemes                    │
+   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
+   vga                            │ │user@desk:~/notes$ ls -l                                     │
+   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   solarized-white                │ │user@desk:~/notes$ colors                                    │
+   soft-black                     │ │red green yellow magenta cyan white                          │
+   base16-dark                    │ │grey red green yellow magenta cyan white                     │
+   base16-light                   │ │Bold text and italic text beside plain text.                 │
+   paper                          │ │┌──────────┬──────────┐                                      │
+   dusk                           │ ││ name     │ size     │                                      │
+   loose                          │ │├──────────┼──────────┤                                      │
+   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │ The console draws this in its current font; a size takes effec…
  Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+Y] Redo  [◂▸] Change  [Enter] Choose  [Ctrl+S] Save      [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, d of Redo font-size = 11 in My-Look, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, the Looks tab, row 7, `Redo font-size = 11 in My-Look  Ctrl+Y`, row 7, `◂ ▸`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not active`.*
 
-Ctrl+Y puts 11 pt back, and the top row counts one change not saved again. Undo reaches back as far as the last save, and no further.
+The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
-## Trying the look on the console
+## Trying a font on the console
 
-The person wants to see 11 pt before saving it. With My-Look highlighted in the Looks list, `t`, or Actions › Try live, draws the look on this console for 10 seconds. The countdown is a small sheet, so the preview stays in sight.
+The person wants to see the change on the console before saving it. With My-Look highlighted in the Looks list, `t`, or Actions › Try live, tries the look's font set on this console. A trial tries a font and never a size, because a size applies only when vtium starts again. The console already draws cullet-mono, so the message line says "The console already shows cullet-mono." and nothing changes.
+
+To see how a trial works, the person goes to Fonts, opens Monospace and DejaVu Sans Mono, highlights its Regular style and presses `t`. The console draws DejaVu Sans Mono for 10 seconds. The countdown is a small sheet, so the screen stays in sight.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                                    used by console
-   My-Look · 1 font not active    │
-   default                        │ Font set       cullet-mono
- Font sets                        │ Size           11 pt · 10×22 px cells, 192×49 characters
-   cullet-mono                    │ Color scheme   vga
-   jetbrains                      │ vtlook         No filter
-   terminus                       │ Pointer theme  vtium's own pictures
-   unifont                        │ Fonts          1 font not active · [A] Activate
- Color schemes                    │                2 missing: Enter on the card says why
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │ user@padnoir:~/notes$ ls -l                                 │
-   solarized                      │ │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                   │
-   dusk                           │ │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                 │
-   paper                          │ │ user@padnoir:~/notes$ colors                                │
- Pointer themes                   │ │ red green yellow blue magenta cyan white                    │
-   vtium's own                    │ │ Bold text and italic text beside plain.                     │
-   Adwaita                        │ │ ┌──────────┬─────────┐                                      │
-                        ┌ Try live ───────────────────────────────────────────────────────────── × ┐
-                        │ Trying My-Look (cullet-mono at 11 pt) on this console: 7 s left.         │
-                        │ [k] keeps it for this session; any other key, or the end, puts it back.  │
-                        └──────────────────────────────────────────────────────────────────────────┘
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ A size applies when vtium starts again.
-                                  │
-
+ Show: All fonts ▾                         7 fonts · 4 active │ DejaVu Sans Mono Regular
+ ○ not all active · Activate missing fonts (1)                │
+ ▾ Bitmap                         3 fonts · 2 active          │ file    DejaVuSansMono.ttf
+   ▸ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/TTF
+   ▸ Built into vtium             2 fonts · 2 active          │ kind    outline, monospaced, box d…
+ ▾ Outline                        4 fonts · 2 active          │ covers  Latin, Greek, Cyrillic
+   ▾ Monospace                    2 fonts · 2 active          │ sizes   any
+     ▸ Cullet Mono                ● active · My-Look · Regula…│ state   ● active
+     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ trust   trusted
+       Regular  DejaVuSansMono.t… ● active                    │ set by  batch.conf lists it.
+   ▾ Sans serif                   1 font · 0 active           │ used by no look
+     ▾ Mine                       not usable yet · Regular · …│
+       Regular  Mine-Regular.ttf  not usable yet              │ This terminal shows no pictures.
+   ▾ Symbols and glyphs           1 font · 0 active           │
+     ▾ Noto Color Emoji           ○ not active · fails trust …│
+       Regular  NotoColorEmoji.t… ○ not active · fails trust  │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                        ┌ Try live ───────────────────────────────────────────────────────────────┐
+│                        │ Trying DejaVuSansMono.ttf on this console: 10 s left.                   │
+│                        │ [k] keeps it for this session; any other key, or the end, puts it back. │
+│                        └─────────────────────────────────────────────────────────────────────────┘
+└───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [k] Keep                                                                  [any other key] Put back
+ [k] Keep  [any other key] Put back                                                   [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 12, `Regular  DejaVuSansMono.t…  ● active`.*
 
-`k` keeps the look on the console until vtium-config quits. A trial is a preview, never a change, so the document is as it was and the top row still counts one change.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                                    used by console
-   My-Look · 1 font not active    │
-   default                        │ Font set       cullet-mono
- Font sets                        │ Size           11 pt · 10×22 px cells, 192×49 characters
-   cullet-mono                    │ Color scheme   vga
-   jetbrains                      │ vtlook         No filter
-   terminus                       │ Pointer theme  vtium's own pictures
-   unifont                        │ Fonts          1 font not active · [A] Activate
- Color schemes                    │                2 missing: Enter on the card says why
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │ user@padnoir:~/notes$ ls -l                                 │
-   solarized                      │ │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                   │
-   dusk                           │ │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                 │
-   paper                          │ │ user@padnoir:~/notes$ colors                                │
- Pointer themes                   │ │ red green yellow blue magenta cyan white                    │
-   vtium's own                    │ │ Bold text and italic text beside plain.                     │
-   Adwaita                        │ │ ┌──────────┬─────────┐                                      │
-                                  │ │ │ plan.txt │ 1.8 KiB │                                      │
-                                  │ │ └──────────┴─────────┘                                      │
-                                  │ │ café naïve Ångström Straße žluťoučký                        │
-                                  │ │ → ← ↑ ↓ ● ○ ✓ ✗ … ─│┌┐└┘ ▀▄█▌▐░▒▓                           │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ A size applies when vtium starts again.
-                                  │
- The console keeps My-Look at 11 pt until you quit. To keep it after, save the change.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Edit  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font not active`.*
+`k` would keep the font on the console until vtium-config quits. The person presses Esc instead, and the message line says "The console shows cullet-mono again." A trial is a preview and never a change, so the document is as it was and the top row still counts one change.
 
 ### When Try live cannot run
 
-Try live needs a vtium console that takes the font, and padnoir's does. Other consoles say why they cannot, in one line, where the person looks for the action. On a font that the console will not take, the line names the font, and F1 opens the rest of the reason:
+Try live needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `t` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason. The Actions menu greys Try live out, with a short reason after a dot.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                             9 fonts · 4 active │ DejaVu Sans Mono Regular
- Activate missing fonts (1) · padnoir: 1 font not active          │
- System fonts                                                     │ file    DejaVuSansMono.ttf
-   DejaVuSansMono.ttf        outline  ● active                    │ folder  /usr/share/fonts/TTF
-   JetBrainsMono-Regular.ttf outline  ● active                    │ kind    outline, monospaced
-   Monoid-Regular.ttf        outline  ○ not active                │ covers  Latin, Greek, Cyrillic,
-   mononoki-Regular.ttf      outline  ○ not active                │         box drawing
-   NotoColorEmoji.ttf        color    ✗ missing · fails trust     │ sizes   any
-   ter-u16n.otb              bitmap   ○ not active · My-Look      │ state   ● active · trusted
- vtium's own fonts                                                │ used by no look
-   cullet-mono.otf           outline  ● active                    │
-   unifont                   bitmap   ● always active             │ 11 pt: 10×22 px cells,
- Your own fonts                                                   │ 192×49 characters
-   MyMono-Regular.ttf        outline  not usable yet              │
- Not installed  a font set names it                               │
-   Symbols Nerd Font Mono             ✗ missing · My-Look         │
- ┌ picture of the console ──────────────────────────────────────┐ │
- │ user@padnoir:~/notes$ ls -l                                  │ │
- │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                    │ │
- │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                  │ │
- │ user@padnoir:~/notes$ colors                                 │ │
- │ red green yellow blue magenta cyan white                     │ │
- │ Bold text and italic text beside plain.                      │ │
- │ ┌──────────┬─────────┐                                       │ │
- └──────────────────────────────────────────────────────────────┘ │
- The console refused DejaVuSansMono.ttf: it takes only trusted fonts root installed. [F1] says more.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 6, `DejaVuSansMono.ttf  outline  ● active`.*
-
-In a terminal that is not a vtium console, such as an ssh session from another machine, `t` says so once:
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                                    used by console
-   My-Look · 1 font not active    │
-   default                        │ Font set       cullet-mono
- Font sets                        │ Size           11 pt · 10×22 px cells, 192×49 characters
-   cullet-mono                    │ Color scheme   vga
-   jetbrains                      │ vtlook         No filter
-   terminus                       │ Pointer theme  vtium's own pictures
-   unifont                        │ Fonts          1 font not active · [A] Activate
- Color schemes                    │                2 missing: Enter on the card says why
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │ user@padnoir:~/notes$ ls -l                                 │
-   solarized                      │ │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                   │
-   dusk                           │ │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                 │
-   paper                          │ │ user@padnoir:~/notes$ colors                                │
- Pointer themes                   │ │ red green yellow blue magenta cyan white                    │
-   vtium's own                    │ │ Bold text and italic text beside plain.                     │
-   Adwaita                        │ │ ┌──────────┬─────────┐                                      │
-                                  │ │ │ plan.txt │ 1.8 KiB │                                      │
-                                  │ │ └──────────┴─────────┘                                      │
-                                  │ │ café naïve Ångström Straße žluťoučký                        │
-                                  │ │ → ← ↑ ↓ ● ○ ✓ ✗ … ─│┌┐└┘ ▀▄█▌▐░▒▓                           │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ A size applies when vtium starts again.
-                                  │
- Try live is off: this terminal is not a vtium console. You can still save fonts and looks.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Edit  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font not active`.*
-
-The Actions menu there greys Try live out with the same reason. On a font of the person's own, Install as a system font is live:
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-─────────┌──────────────────────────────────────────────┐───────────────────────────────────────────
- Show: Al│ Try live · not a vtium console           t   │4 active │ MyMono Regular
- ○ not al│ Read devices again                       d   │         │
- System f│ Install as a system font…                    │         │ file    MyMono-Regular.ttf
-   DejaVu└──────────────────────────────────────────────┘         │ folder  ~/.local/share/fonts
-   JetBrainsMono-Regular.ttf outline  ● active                    │ kind    outline, proportional
-   Monoid-Regular.ttf        outline  ○ not active                │ covers  Latin
-   mononoki-Regular.ttf      outline  ○ not active                │ state   not usable yet: vtium
-   NotoColorEmoji.ttf        color    ✗ missing · fails trust     │         uses only system fonts
-   ter-u16n.otb              bitmap   ○ not active · My-Look      │ used by no look
- vtium's own fonts                                                │
-   cullet-mono.otf           outline  ● active                    │
-   unifont                   bitmap   ● always active             │
- Your own fonts                                                   │
-   MyMono-Regular.ttf        outline  not usable yet              │
- Not installed  a font set names it                               │
-   Symbols Nerd Font Mono             ✗ missing · My-Look         │
- ┌ picture of the console ──────────────────────────────────────┐ │
- │ user@padnoir:~/notes$ ls -l                                  │ │
- │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                    │ │
- │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                  │ │
- │ user@padnoir:~/notes$ colors                                 │ │
- │ red green yellow blue magenta cyan white                     │ │
- │ Bold text and italic text beside plain.                      │ │
- │ ┌──────────┬─────────┐                                       │ │
- └──────────────────────────────────────────────────────────────┘ │
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [→] Submenu  [Esc] Close                                                 [F10] Close
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, R of Read devices again, I of Install as a system font…. Highlighted: the Actions menu, the Fonts tab, row 5, `Install as a system font…`, row 16, `MyMono-Regular.ttf  outline  not usable yet`.*
-
-In a vtium console whose `allow-font-ops` is off, the line names the setting that turns trials on, and what has to follow:
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ My-Look                                    used by console
-   My-Look · 1 font not active    │
-   default                        │ Font set       cullet-mono
- Font sets                        │ Size           11 pt · 10×22 px cells, 192×49 characters
-   cullet-mono                    │ Color scheme   vga
-   jetbrains                      │ vtlook         No filter
-   terminus                       │ Pointer theme  vtium's own pictures
-   unifont                        │ Fonts          1 font not active · [A] Activate
- Color schemes                    │                2 missing: Enter on the card says why
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │ user@padnoir:~/notes$ ls -l                                 │
-   solarized                      │ │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                   │
-   dusk                           │ │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                 │
-   paper                          │ │ user@padnoir:~/notes$ colors                                │
- Pointer themes                   │ │ red green yellow blue magenta cyan white                    │
-   vtium's own                    │ │ Bold text and italic text beside plain.                     │
-   Adwaita                        │ │ ┌──────────┬─────────┐                                      │
-                                  │ │ │ plan.txt │ 1.8 KiB │                                      │
-                                  │ │ └──────────┴─────────┘                                      │
-                                  │ │ café naïve Ångström Straße žluťoučký                        │
-                                  │ │ → ← ↑ ↓ ● ○ ✓ ✗ … ─│┌┐└┘ ▀▄█▌▐░▒▓                           │
-                                  │ └─────────────────────────────────────────────────────────────┘
-                                  │ A size applies when vtium starts again.
-                                  │
- Try live is off: allow-font-ops is off. Settings › Running vtium turns it on; save, restart.
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Edit  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font not active`.*
+- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Try live is off: this terminal is not a vtium console."
+- On a vtium console whose `allow-font-ops` is off, it reads "Try live is off: allow-font-ops is off. Settings › Running vtium turns it on."
+- On a font the console will not take, such as one activated since the person logged in, it reads "The console refused DejaVuSansMono.ttf: it takes only trusted system fonts. [F1] says more."
 
 ## Quitting
 
-`q` quits at once and asks nothing, because the draft already holds the change. One line on the shell says that the change waits. The look the trial kept leaves the console with vtium-config, so the console draws 10 pt again.
+`q` quits at once and asks nothing, because the draft already holds the change. One line on the shell says that the change waits:
 
-```text
-user@padnoir:~$ vtium config tui
-vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.
-user@padnoir:~$ _
+`vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.`
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-```
-
-*Marks: none. The shell after vtium-config has quit.*
-
-Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws 10 pt, and History is empty.
+Where it leaves you: vtium-config has quit, and padnoir holds one change not saved, `font-size = 11` in My-Look: `padnoir ● 1 not saved · 4 problems`. The console draws cullet-mono at 10 pt, and History is empty.
