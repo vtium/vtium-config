@@ -287,7 +287,7 @@ impl Problems {
                 tab,
                 action: item.map(|i| Action::item(GO, i)),
             },
-            Some(Goes::Line(_)) => Act::Shell(Action::of("v.view.flow")),
+            Some(Goes::Line(_)) => Act::Shell(Action::of(crate::changes::OPEN)),
             Some(Goes::Activate(n)) => Act::Activate(*n),
             Some(Goes::Nowhere) | None => Act::Stay,
         }

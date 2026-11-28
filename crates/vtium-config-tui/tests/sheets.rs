@@ -432,7 +432,10 @@ fn enter_on_a_problem_goes_to_its_place_and_on_fonts_offers_activate_missing() {
         goes: Goes::Line(32),
         ..problem(false, "flow", "vtium.conf line 32", "x")
     }]));
-    assert_eq!(line.key(&enter, row), Act::Shell(Action::of("v.view.flow")));
+    assert_eq!(
+        line.key(&enter, row),
+        Act::Shell(Action::of(vtium_config_tui::changes::OPEN))
+    );
 }
 
 #[test]

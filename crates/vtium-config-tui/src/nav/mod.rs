@@ -645,12 +645,6 @@ impl Nav {
         self.question = Some(Question { text, node, then });
     }
 
-    /// Opens the menu `open`, as `o` in the Flow tab opens File on its
-    /// History submenu.
-    pub fn show_menu(&mut self, open: Open) {
-        self.menu = Some(open);
-    }
-
     /// Goes to the tab at `index`.
     pub fn go_to(&mut self, index: usize, tabs: usize) {
         if index < tabs {

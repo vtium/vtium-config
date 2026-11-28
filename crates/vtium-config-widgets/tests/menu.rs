@@ -128,11 +128,11 @@ fn large() -> Fixture {
     }
 }
 
-/// The File menu as ADR-1403 D11's table gives it, on the Flow tab, where
-/// the draft's letters n, v, r and o show in the column of shortcuts.
+/// The File menu as ADR-1403 D11's table gives it: New…, Show changes,
+/// Revert to saved… and History have no shortcut.
 fn file_menu(f: &Fixture) -> Vec<Entry> {
     vec![
-        Entry::Item(Item::new("New…").letter('n').shortcut("n")),
+        Entry::Item(Item::new("New…").letter('n')),
         Entry::Item(Item::new("Open").letter('o').submenu()),
         Entry::Separator,
         Entry::Item(Item::new(&f.undo).letter('u').shortcut("Ctrl+Z")),
@@ -144,11 +144,11 @@ fn file_menu(f: &Fixture) -> Vec<Entry> {
         ),
         Entry::Separator,
         Entry::Item(Item::new("Save…").letter('s').shortcut("Ctrl+S")),
-        Entry::Item(Item::new("Show changes").letter('c').shortcut("v")),
+        Entry::Item(Item::new("Show changes").letter('c')),
         Entry::Item(Item::new("Edit as text…").letter('e')),
         Entry::Separator,
-        Entry::Item(Item::new("Revert to saved…").letter('r').shortcut("r")),
-        Entry::Item(Item::new("History").letter('h').shortcut("o").submenu()),
+        Entry::Item(Item::new("Revert to saved…").letter('r')),
+        Entry::Item(Item::new("History").letter('h').submenu()),
         Entry::Separator,
         Entry::Item(Item::new("Quit").letter('q').shortcut("q")),
     ]
