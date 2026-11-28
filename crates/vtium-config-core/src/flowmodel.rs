@@ -456,7 +456,7 @@ pub fn state_words(flow: &Flow, rule: &Rule) -> String {
 pub fn state_line(
     name: &str,
     state: &crate::drafts::State,
-    (batch, frits): (usize, usize),
+    beside: crate::drafts::Beside,
     problems: usize,
 ) -> String {
     let problems = match problems {
@@ -466,16 +466,12 @@ pub fn state_line(
     };
     // a draft is the same as installed only when its text is the
     // installed file's and nothing waits beside it
-    let beside = [
-        (batch > 0).then(|| crate::batch::resource_changes(batch)),
-        (frits > 0).then(|| crate::drafts::frit_count(frits)),
-    ];
     let words = std::iter::once(match state {
-        crate::drafts::State::Same if batch + frits > 0 => None,
+        crate::drafts::State::Same if !beside.is_empty() => None,
         state => Some(state.words()),
     })
-    .chain(beside)
     .flatten()
+    .chain(beside.words())
     .collect::<Vec<_>>()
     .join(", ");
     format!("draft {name}: {words} · {problems}")
@@ -614,18 +610,22 @@ fn state_kind(state: &RuleState) -> &'static str {
 /// fields. `problems` in the draft is the count the state line gives, and
 /// the top-level `problems` lists every line the check printed. Rules and
 /// the devices' `rule` are numbered from 1, as the commands take them.
-/// `frits` lists the draft's font set changes, `frits` here, each by its
-/// name with `add`, `replace` or `remove`.
+/// `frits` lists the draft's font set changes, `frits` here, and
+/// `schemes` its color scheme changes, `schemes` here, each by its name
+/// with `add`, `replace` or `remove`.
 ///
 /// References:
-/// - ADR-1403 D8, "A draft's font set changes": `flow --json` lists the changes under `"frits"`.
+/// - ADR-1403 D8, "A draft's font set changes": `flow --json` lists the changes under `"frits"`, and the color scheme changes under `"schemes"`.
 pub fn json(
     flow: &Flow,
     name: &str,
     state: &crate::drafts::State,
     checked: &crate::drafts::Checked,
     missing: &[String],
-    frits: &[crate::drafts::FritChange],
+    (frits, schemes): (
+        &[crate::drafts::FritChange],
+        &[crate::schemes::SchemeChange],
+    ),
 ) -> String {
     let problems = &checked.problems;
     let device = |d: &Device| {
@@ -685,16 +685,18 @@ pub fn json(
             .iter()
             .map(|(k, v)| format!("{{\"key\":{},\"value\":{}}}", quoted(k), quoted(v))),
     );
-    let frits = frits.iter().map(|f| {
+    let change = |name: &str, edit: crate::drafts::FritEdit| {
         format!(
             "{{\"name\":{},\"change\":{}}}",
-            quoted(&f.name),
-            quoted(f.edit().word())
+            quoted(name),
+            quoted(edit.word())
         )
-    });
+    };
+    let frits = frits.iter().map(|f| change(&f.name, f.edit()));
+    let schemes = schemes.iter().map(|s| change(&s.name, s.edit()));
     let (added, removed) = state.counts();
     format!(
-        "{{\"version\":1,\"draft\":{{\"name\":{},\"state\":{},\"added\":{added},\"removed\":{removed},\"problems\":{}}},\"policy\":{},\"base\":{{\"set\":{base},\"defaults\":{}}},\"displays\":{},\"rules\":{},\"heads\":{},\"looks\":{},\"frits\":{},\"inputs\":{},\"problems\":{},\"missing\":{}}}\n",
+        "{{\"version\":1,\"draft\":{{\"name\":{},\"state\":{},\"added\":{added},\"removed\":{removed},\"problems\":{}}},\"policy\":{},\"base\":{{\"set\":{base},\"defaults\":{}}},\"displays\":{},\"rules\":{},\"heads\":{},\"looks\":{},\"frits\":{},\"schemes\":{},\"inputs\":{},\"problems\":{},\"missing\":{}}}\n",
         quoted(name),
         quoted(state.kind()),
         checked.count(),
@@ -705,6 +707,7 @@ pub fn json(
         list(heads),
         list(looks),
         list(frits),
+        list(schemes),
         list(flow.inputs.iter().map(device)),
         list(problems.iter().map(|p| quoted(p))),
         list(missing.iter().map(|m| quoted(m))),

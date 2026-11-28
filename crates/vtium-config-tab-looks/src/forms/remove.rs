@@ -2,8 +2,8 @@
 //! removal at the next save, and `r` again takes the mark back, each as
 //! one change. `r` on a look asks first, naming the terminals that then
 //! take the default look, and only the yes deletes it. Space on an active
-//! color scheme file or pointer theme that a look uses asks first too,
-//! naming those looks, and only the yes deactivates it.
+//! color scheme or pointer theme that a look uses asks first too, naming
+//! those looks, and only the yes deactivates it.
 //!
 //! A question's yes comes back to the tab as the action the question
 //! named, carrying the item's place in the list, which a key press never
@@ -15,18 +15,14 @@
 //! - ADR-1205 D4: deactivating what a look uses names those looks first.
 //! - ADR-1206 D2: a question is a request, and its yes hands the tab the action it named.
 
-use std::path::{Path, PathBuf};
-
-use vtium_config_core::batch::{self, Change as Batch};
+use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
-use vtium_config_core::found::Resource;
 use vtium_config_core::ui::{
     Action, Carries, Change as UiChange, Command, Message, Request, Shared,
 };
 
 use super::words;
-use crate::card;
-use crate::list::{self, Item, Scheme};
+use crate::list::{self, Item};
 
 /// The row whose action, carrying the look's place, is the yes to the
 /// question of deleting it.
@@ -114,55 +110,16 @@ pub fn font_set(shared: &Shared, name: &str) -> Vec<Command> {
     vec![say(words::cannot_remove(name))]
 }
 
-/// The resource Space acts on for `item`: a color scheme file or a
-/// pointer theme.
-fn resource<'a>(shared: &'a Shared, item: &Item) -> Option<&'a Resource> {
-    match item {
-        Item::Scheme(Scheme::File(at)) => shared.found.palettes.files.get(*at).map(|f| &f.resource),
-        Item::Pointer(at) => shared.found.pointers.get(*at),
-        _ => None,
-    }
-}
-
-/// The looks that use the resource at `path`, `None` for vtium.conf's
-/// top level.
-fn users(shared: &Shared, path: &Path) -> Vec<Option<String>> {
-    let folders: Vec<&Path> = shared
-        .found
-        .palettes
-        .folders
-        .iter()
-        .map(PathBuf::as_path)
-        .collect();
-    let none = |_: &str| Vec::new();
-    batch::uses(
-        path,
-        shared.document().text(),
-        &batch::Places {
-            frits: None,
-            palettes: &folders,
-            vtlook: &none,
-        },
-    )
-    .into_iter()
-    .map(|u| u.look)
-    .collect()
-}
-
 /// Space on `item`, at `at` in the list, where it is an active resource
 /// vtium can use that a look uses: the question before it is
 /// deactivated. `None` for any other item, which Space acts on at once.
 pub fn ask_deactivate(shared: &Shared, item: &Item, at: usize) -> Option<Vec<Command>> {
-    let r = resource(shared, item)?;
-    if r.own || r.trust.is_err() || !card::active(shared, r) {
-        return None;
-    }
-    let looks = users(shared, &r.path);
-    if looks.is_empty() {
+    let t = crate::resources::target(shared, item)?;
+    if t.refused.is_some() || !t.active || t.users.is_empty() {
         return None;
     }
     Some(vec![Command::Request(Request::Ask {
-        question: words::deactivate_question(&item.name(shared), &looks),
+        question: words::deactivate_question(&item.name(shared), &t.users),
         then: Action::item(DEACTIVATE, at),
     })])
 }
@@ -174,20 +131,20 @@ pub fn deactivate(shared: &Shared, at: usize) -> Vec<Command> {
     let Some(item) = list::items(shared).into_iter().nth(at) else {
         return Vec::new();
     };
-    let Some(r) = resource(shared, &item) else {
+    let Some(t) = crate::resources::target(shared, &item) else {
         return Vec::new();
     };
-    if !card::active(shared, r) {
+    if !t.active {
         return Vec::new();
     }
-    let change_to = match shared.document().content().active.get(&r.path) {
+    let change_to = match shared.document().content().active.get(&t.path) {
         Some(Batch::Activate) => None,
         _ => Some(Batch::Deactivate),
     };
     vec![change(
         crate::words::deactivated(&item.name(shared)),
         Edit::Active {
-            path: r.path.clone(),
+            path: t.path,
             change: change_to,
         },
     )]

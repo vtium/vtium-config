@@ -241,11 +241,19 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     }
     let made = match &act {
         Naming::New => new_text(&name).map(|text| {
-            let edit = vtium_config_core::schemes::created(&name, &text, folder());
+            let edit = vtium_config_core::schemes::created(
+                &name,
+                &text,
+                shared.found.palettes.own_folder(),
+            );
             (words::scheme_made(&name), edit)
         }),
         Naming::Copy { from, .. } => copy_text(shared, from, &name).map(|text| {
-            let edit = vtium_config_core::schemes::created(&name, &text, folder());
+            let edit = vtium_config_core::schemes::created(
+                &name,
+                &text,
+                shared.found.palettes.own_folder(),
+            );
             (
                 words::scheme_copied(&schemes::name(shared, from), &name),
                 edit,
@@ -271,11 +279,6 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     vec![Command::Change(UiChange::Document(Change::new(
         change, edit,
     )))]
-}
-
-/// The administrator's palette folder, which a new scheme goes into.
-fn folder() -> &'static std::path::Path {
-    std::path::Path::new(vtium_settings::palette::PALETTES)
 }
 
 /// The text of the new scheme `name`: the colors of vtium's default
@@ -365,7 +368,11 @@ fn moved(shared: &Shared, old: &str, new: Option<&str>) -> Vec<ConfEdit> {
 /// away, and each line that named it moved; or why not.
 fn renamed(shared: &Shared, old: &str, new: &str) -> Result<Edit, String> {
     let text = schemes::own_text(shared, old).ok_or_else(|| words::not_text(old))?;
-    let mut edits = vec![vtium_config_core::schemes::created(new, &text, folder())];
+    let mut edits = vec![vtium_config_core::schemes::created(
+        new,
+        &text,
+        shared.found.palettes.own_folder(),
+    )];
     edits.extend(taken_away(shared, old));
     let conf = moved(shared, old, Some(new));
     if !conf.is_empty() {

@@ -155,6 +155,50 @@ fn the_review_lists_each_color_scheme_the_save_changes() {
     }
 }
 
+/// A new color scheme, which New activates in the same change, is listed
+/// under the color schemes the save activates, and the heading counts it
+/// as a change to the active color schemes, not to the active fonts.
+#[test]
+fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        let folder = shared.found.palettes.own_folder().to_path_buf();
+        shared
+            .change(Change::new(
+                "make the color scheme mine",
+                vtium_config_core::schemes::created("mine", "background = #202020\n", &folder),
+            ))
+            .expect("made");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(
+            head.ends_with(" · 1 color scheme change, 1 change to the active color schemes"),
+            "{head}"
+        );
+        assert!(
+            !lines
+                .iter()
+                .any(|l| l == " Fonts it activates or deactivates"),
+            "{lines:#?}"
+        );
+        let at = lines
+            .iter()
+            .position(|l| l == " Color schemes it activates or deactivates")
+            .unwrap_or_else(|| panic!("no activations in {lines:#?}"));
+        assert_eq!(
+            lines.get(at + 1),
+            Some(&format!(
+                "        +{}",
+                folder.join("mine.palette").display()
+            ))
+        );
+    }
+}
+
 #[test]
 fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
     let (mut app, _, _) = app(Machine::Map, (100, 30));

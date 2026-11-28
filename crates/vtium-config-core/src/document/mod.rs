@@ -186,6 +186,18 @@ pub struct Review {
 }
 
 impl Review {
+    /// The resources the save activates or deactivates, in two lists, each
+    /// in the order the changes were made: the color schemes' files
+    /// ([`crate::schemes::is_file`]), and every other resource's, the
+    /// fonts among them.
+    pub fn activations(&self) -> Activations<'_> {
+        let (schemes, others) = self
+            .active
+            .iter()
+            .partition(|(path, _)| crate::schemes::is_file(path));
+        Activations { others, schemes }
+    }
+
     /// How many changes saving makes: the count not saved.
     pub fn count(&self) -> usize {
         self.lines
@@ -194,6 +206,16 @@ impl Review {
             .saturating_add(self.schemes.len())
             .saturating_add(self.active.len())
     }
+}
+
+/// What [`Review::activations`] gives: the activations of color schemes,
+/// and of every other resource.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Activations<'a> {
+    /// The fonts and the other resources that are no color scheme.
+    pub others: Vec<&'a (PathBuf, batch::Change)>,
+    /// The color schemes.
+    pub schemes: Vec<&'a (PathBuf, batch::Change)>,
 }
 
 /// The open configuration: the draft's name, what it holds, and what is

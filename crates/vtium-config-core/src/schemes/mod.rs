@@ -64,6 +64,23 @@ pub fn folder(targets: &Targets) -> PathBuf {
     }
 }
 
+/// The folders vtium-config finds color schemes in for an install to
+/// `targets`, in the order vtium looks a name up: [`folder`], which the
+/// install writes and the installed schemes are read from, then the
+/// package's folder.
+pub fn folders(targets: &Targets) -> Vec<PathBuf> {
+    vec![folder(targets), PathBuf::from(palette::PACKAGE_PALETTES)]
+}
+
+/// Whether `path` is a color scheme's file, one named `NAME.palette`. Only
+/// a palette file has that ending, so the name alone tells it from a font
+/// or another resource, in whichever folder it is.
+pub fn is_file(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|n| n.ends_with(palette::SUFFIX))
+}
+
 /// The file of the scheme `scheme` in the folder `dir`.
 pub fn file(dir: &Path, scheme: &str) -> PathBuf {
     dir.join(format!("{scheme}{}", palette::SUFFIX))

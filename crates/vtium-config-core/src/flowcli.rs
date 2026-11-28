@@ -226,7 +226,8 @@ impl Command<'_, '_> {
         let missing = missing(&checked);
         let printed = if args.has("--json") {
             let (frits, _) = self.session.frit_changes(&name)?;
-            flowmodel::json(&flow, &name, &state, &checked, &missing, &frits)
+            let schemes = self.session.scheme_changes(&name)?;
+            flowmodel::json(&flow, &name, &state, &checked, &missing, (&frits, &schemes))
         } else {
             flowmodel::text(
                 &flow,
@@ -240,7 +241,7 @@ impl Command<'_, '_> {
 
     /// `diff`: the installed file to the draft, then the installed batch
     /// file to the one the draft's install writes, when the draft changes
-    /// the active resources.
+    /// the active resources, then each font set and color scheme change.
     ///
     /// References:
     /// - ADR-1403 D8: `diff` shows the changes that wait beside the draft too.
@@ -271,14 +272,19 @@ impl Command<'_, '_> {
             let _ = write!(self.out, "{shown}");
         }
         // each font set change, under the frit's path in the frits'
-        // directory: a new frit as added lines, a replaced one as its
-        // difference from the installed frit, a removed one as removed
-        // lines
+        // directory, then each color scheme change, under the scheme's path
+        // in the palette folder: a new file as added lines, a replaced one
+        // as its difference from the installed file, a removed one as
+        // removed lines
         let (frits, notes) = self.session.frit_changes(&name)?;
-        for change in frits {
-            let path = change.path.to_string_lossy();
-            let old = change
-                .old
+        let schemes = self.session.scheme_changes(&name)?;
+        let files = frits
+            .iter()
+            .map(|c| (&c.path, &c.old, &c.new))
+            .chain(schemes.iter().map(|c| (&c.path, &c.old, &c.new)));
+        for (path, old, new) in files {
+            let path = path.to_string_lossy();
+            let old = old
                 .as_deref()
                 .map(String::from_utf8_lossy)
                 .unwrap_or_default();
@@ -286,7 +292,7 @@ impl Command<'_, '_> {
                 &path,
                 &old,
                 &format!("{path} (after install)"),
-                change.new.as_deref().unwrap_or_default(),
+                new.as_deref().unwrap_or_default(),
             );
             let _ = write!(self.out, "{shown}");
         }
@@ -297,8 +303,9 @@ impl Command<'_, '_> {
     }
 
     /// What waits beside the draft `name`, as the state line counts it:
-    /// its changes to the active resources and its font set changes.
-    fn beside(&self, name: &str) -> Result<(usize, usize), Fail> {
+    /// its changes to the active resources, its font set changes and its
+    /// color scheme changes.
+    fn beside(&self, name: &str) -> Result<crate::drafts::Beside, Fail> {
         self.session.beside(name)
     }
 
@@ -526,14 +533,10 @@ impl Command<'_, '_> {
         };
         if args.has("--dry-run") {
             let (added, removed) = crate::drafts::counts(&new, &text);
-            let (batch, frits) = self.beside(&name)?;
-            let beside = [
-                (batch > 0).then(|| crate::batch::resource_changes(batch)),
-                (frits > 0).then(|| crate::drafts::frit_count(frits)),
-            ];
-            let batch: String = beside
+            let batch: String = self
+                .beside(&name)?
+                .words()
                 .into_iter()
-                .flatten()
                 .map(|w| format!(", and {w}"))
                 .collect();
             self.say(&format!(

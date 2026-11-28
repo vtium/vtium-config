@@ -415,3 +415,199 @@ fn revert_copy_and_rm_carry_the_scheme_folder_with_the_draft() {
     f.ok(&["revert"]);
     assert!(!f.folder().exists());
 }
+
+/// Both checks of an install count the draft's color schemes: vtium-config's
+/// check of the draft passes `--with-palette` with each scheme's file in
+/// the draft's folder and `--without-palette` with each removed scheme's
+/// name, and the check that `apply DIR` runs passes the same options, with
+/// a copy of each scheme the install writes in place of the draft's file.
+///
+/// References:
+/// - ADR-1403 D8, "A draft's font set changes": the check counts the draft's color schemes as it counts its font sets.
+#[test]
+fn both_checks_of_an_install_count_the_draft_s_color_schemes() {
+    let f = fixture("check-args", true);
+    // the stand-in console appends each run's words, and for each
+    // --with-palette the text of the file it names
+    let log = f.path("log");
+    script::executable(
+        &f.path("vtium"),
+        &format!(
+            concat!(
+                "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\n",
+                "{{ echo ---; prev=; for a in \"$@\"; do echo \"$a\"; ",
+                "if [ \"$prev\" = --with-palette ]; then cat \"$a\"; fi; ",
+                "prev=$a; done; }} >> '{}'\nexit 0\n",
+            ),
+            log.display()
+        ),
+    );
+    f.desk();
+    f.ok(&["set", "font-size", "14"]);
+    f.keep("mine.palette", MINE);
+    f.keep("old.removed", "");
+    std::fs::write(&log, "").expect("the log");
+    f.ok(&["install"]);
+    let said = std::fs::read_to_string(&log).expect("the log");
+    let root = f.root.to_str().expect("a path");
+    let runs: Vec<Vec<String>> = said
+        .split("---\n")
+        .filter(|r| !r.is_empty())
+        .map(|r| r.lines().map(|w| w.replace(root, "ROOT")).collect())
+        .collect();
+    let options = |words: &[String]| -> Vec<String> {
+        let at = words
+            .iter()
+            .position(|w| w == "--with-palette")
+            .unwrap_or_else(|| panic!("a --with-palette in {words:?}"));
+        words[at..at + 7].to_vec()
+    };
+    let first = runs.first().expect("the check of the draft");
+    let mut expected = vec![
+        "--with-palette".to_owned(),
+        "ROOT/home/config/vtium/drafts/desk.palettes/mine.palette".to_owned(),
+    ];
+    expected.extend(MINE.lines().map(str::to_owned));
+    expected.extend(["--without-palette".to_owned(), "old".to_owned()]);
+    assert_eq!(options(first), expected, "{first:?}");
+    let last = runs.last().expect("the install's own check");
+    let copied = options(last);
+    assert!(
+        copied[1].starts_with("/tmp/vtium-config-apply-") && copied[1].ends_with("/mine.palette"),
+        "the install's check reads a copy of its own: {last:?}"
+    );
+    assert_eq!(copied[2..], expected[2..], "{last:?}");
+    assert_eq!(runs.len(), 2, "{said}");
+}
+
+/// The console this workspace builds, which judges a draft the way the
+/// install's own check judges it.
+#[path = "common/console.rs"]
+mod console;
+
+/// A draft whose look names a color scheme that only the draft adds
+/// installs: both vtium-config's check of the draft and the check that
+/// `apply DIR` runs count the folder's scheme as installed and active. A
+/// draft whose look names a scheme that nothing adds is still refused. The
+/// console here is the one this workspace builds, not a stand-in, so the
+/// check reads the scheme the way the console does.
+///
+/// References:
+/// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-palette` and `--without-palette` for the bundle's color schemes.
+#[test]
+fn a_look_that_names_a_scheme_only_the_draft_adds_installs() {
+    let f = fixture("look-new-scheme", false);
+    script::executable(
+        &f.path("vtium"),
+        &format!("#!/bin/sh\nexec '{}' \"$@\"\n", console::vtium().display()),
+    );
+    let draft = f.path("home/config/vtium/drafts/desk.conf");
+    let naming = |scheme: &str| {
+        format!(
+            "font-size=12\nversion = 1\n[look big]\npalette = {scheme}\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+        )
+    };
+    f.desk();
+    // a look that names a scheme nobody adds is refused
+    std::fs::write(&draft, naming("vtium-test-nobody")).expect("the draft");
+    let refused = f.run(&["install", "--force"]);
+    assert_eq!(refused.status, 1, "{}{}", refused.out, refused.err);
+    assert!(
+        refused
+            .out
+            .contains("The color scheme vtium-test-nobody does not exist."),
+        "{}{}",
+        refused.out,
+        refused.err
+    );
+    assert!(!f.path("etc/palettes").exists(), "nothing is installed");
+    // the same look naming a scheme the draft adds, and activates as New
+    // does, installs
+    std::fs::write(&draft, naming("mine")).expect("the draft");
+    f.keep("mine.palette", MINE);
+    let mine = f.path("etc/palettes/mine.palette");
+    std::fs::write(
+        f.path("home/config/vtium/drafts/desk.batch"),
+        format!("activate {}\n", mine.display()),
+    )
+    .expect("the draft's changes to the active resources");
+    let checked = f.run(&["flow"]);
+    assert!(
+        !format!("{}{}", checked.out, checked.err).contains("color scheme mine"),
+        "{}{}",
+        checked.out,
+        checked.err
+    );
+    let install = f.run(&["install", "--force"]);
+    assert_eq!(install.status, 0, "{}{}", install.out, install.err);
+    assert_eq!(f.read("etc/palettes/mine.palette").as_deref(), Some(MINE));
+    assert!(
+        f.read("etc/vtium.conf")
+            .unwrap_or_default()
+            .contains("palette = mine")
+    );
+}
+
+/// The command line counts a draft's color scheme changes as it counts
+/// its font set changes: `flow`'s first line counts them, `flow --json`
+/// lists each under `"schemes"` by its name, `diff` prints each under its
+/// path in the palette folder, and `revert --dry-run` says it would lose
+/// them. A scheme whose text is the installed one's is no change.
+///
+/// References:
+/// - ADR-1403 D8, "A draft's font set changes": flow, diff and flow --json, which count the color scheme changes too.
+#[test]
+fn flow_diff_and_flow_json_count_the_draft_s_color_schemes() {
+    let f = fixture("flow", true);
+    f.desk();
+    f.keep("mine.palette", MINE);
+    f.keep(
+        "dusk.palette",
+        "background = #101010\nforeground = #ffffff\n",
+    );
+    f.keep("old.removed", "");
+    // a scheme whose text is the installed scheme's is no change
+    f.keep("same.palette", OLD);
+    std::fs::write(f.path("etc/palettes/same.palette"), OLD).expect("a scheme");
+    let first = |f: &Fixture| {
+        f.ok(&["flow"])
+            .out
+            .lines()
+            .next()
+            .unwrap_or_default()
+            .to_owned()
+    };
+    assert!(
+        first(&f).starts_with("draft desk: 3 color scheme changes · "),
+        "{}",
+        first(&f)
+    );
+    let diff = f.ok(&["diff"]).out;
+    assert!(
+        diff.ends_with(concat!(
+            "--- ROOT/etc/palettes/dusk.palette\n+++ ROOT/etc/palettes/dusk.palette (after install)\n",
+            "@@ line 2\n-foreground = #e0e0e0\n+foreground = #ffffff\n",
+            "--- ROOT/etc/palettes/mine.palette\n+++ ROOT/etc/palettes/mine.palette (after install)\n",
+            "@@ line 1\n+palette = 0=#000000\n@@ line 2\n+palette = 1=#aa0000\n@@ line 3\n+background = #202020\n",
+            "--- ROOT/etc/palettes/old.palette\n+++ ROOT/etc/palettes/old.palette (after install)\n",
+            "@@ line 1\n-background = #000000\n",
+        )),
+        "{diff}"
+    );
+    let json = f.ok(&["flow", "--json"]).out;
+    assert!(
+        json.contains(concat!(
+            r#""frits":[],"schemes":[{"name":"dusk","change":"replace"},"#,
+            r#"{"name":"mine","change":"add"},{"name":"old","change":"remove"}],"#
+        )),
+        "{json}"
+    );
+    f.ok(&["set", "font-size", "14"]);
+    assert!(
+        first(&f).starts_with("draft desk: 1 line added, 1 removed, 3 color scheme changes · "),
+        "{}",
+        first(&f)
+    );
+    let lost = f.ok(&["revert", "--dry-run"]).out;
+    assert!(lost.contains(", and 3 color scheme changes"), "{lost}");
+}

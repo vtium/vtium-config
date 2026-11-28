@@ -6,22 +6,17 @@ use crate::apply::{Route, Targets};
 
 /// What kind of resource `path` is, in the words a person uses: a folder
 /// or a `.svg` file is a pointer theme, a `.cube` file a color map, a
-/// `.vtshader` file a shader, a file in a color scheme folder a color scheme,
-/// and anything else a font.
+/// `.vtshader` file a shader, a `.palette` file a color scheme, in any
+/// folder, `--configdir`'s own included, and anything else a font.
 pub fn kind(path: &Path) -> &'static str {
     let extension = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-    let in_palettes = path.parent().is_some_and(|dir| {
-        vtium_settings::palette::FOLDERS
-            .iter()
-            .any(|f| dir == Path::new(f))
-    });
     if path.is_dir() || extension == "svg" {
         "pointer theme"
     } else if extension == "cube" {
         "color map"
     } else if extension == "vtshader" {
         "shader"
-    } else if in_palettes {
+    } else if crate::schemes::is_file(path) {
         "color scheme"
     } else {
         "font"

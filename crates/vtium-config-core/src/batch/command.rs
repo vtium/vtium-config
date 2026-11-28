@@ -314,10 +314,8 @@ impl<'a> Resources<'a> {
         let warnings = match change {
             Change::Activate => Vec::new(),
             Change::Deactivate => {
-                let palettes: Vec<&Path> = vtium_settings::palette::FOLDERS
-                    .iter()
-                    .map(Path::new)
-                    .collect();
+                let folders = crate::schemes::folders(&self.session.paths.targets());
+                let palettes: Vec<&Path> = folders.iter().map(PathBuf::as_path).collect();
                 let trust = vtium_settings::Trust::running_as(self.euid);
                 let vtlook = |name: &str| vtlook_files(name, &trust);
                 let places = Places {
