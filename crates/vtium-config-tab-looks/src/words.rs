@@ -373,11 +373,8 @@ pub fn no_match(entry: &str) -> String {
 /// F1's heading of a line's choices.
 pub const ITS_CHOICES: &str = "Its choices:";
 
-/// Why `t` cannot try a look or a font set.
-pub const TRY_NOT_VTIUM: &str = "Try live is off: this terminal is not a vtium console.";
-pub const TRY_OPS_OFF: &str = "Try live is off: the console's allow-font-ops is off.";
-pub const TRY_ASKING: &str = "Try live waits for this terminal to say what it is.";
-
+/// Why `t` cannot try a look or a font set the console could otherwise
+/// try.
 pub fn try_after_save(name: &str) -> String {
     format!("{name} can be tried after [Ctrl+S] Save, which installs it.")
 }

@@ -225,18 +225,14 @@ fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
 }
 
 /// `t`: tries the look or the font set on the live console, or says why
-/// it cannot: the console is not a vtium console that takes fonts, or
-/// the font set only the document adds, or it does not read.
+/// it cannot: the font set only the document adds, or it does not read.
+/// Where this terminal cannot try anything, the trial goes to the live
+/// console's module all the same, which says why in the words every
+/// screen uses.
 ///
 /// References:
 /// - ADR-1403 D8, "The live trial": a font set only the document holds can be tried once it is saved.
 fn try_live(tab: &Looks, shared: &Shared, item: &Item) -> Vec<Command> {
-    match shared.console.live {
-        Live::On => {}
-        Live::OpsOff => return say(words::TRY_OPS_OFF),
-        Live::NotVtium => return say(words::TRY_NOT_VTIUM),
-        Live::Asking => return say(words::TRY_ASKING),
-    }
     let font = match item {
         Item::Look(name) => {
             list::look(shared.document().text(), name).and_then(|l| card::font_set(shared, &l))
@@ -244,7 +240,8 @@ fn try_live(tab: &Looks, shared: &Shared, item: &Item) -> Vec<Command> {
         Item::FontSet(name) => Some(name.clone()),
         _ => return Vec::new(),
     };
-    if let Some(name) = &font
+    if shared.console.live == Live::On
+        && let Some(name) = &font
         && let Some(why) = untried(tab, shared, name)
     {
         return say(why);
