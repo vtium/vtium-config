@@ -15,11 +15,11 @@
  Not installed  a font set names it               │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
-│ ┌ Try live ────────────────────────────────────────────────────────────────┐
-│ │ Trying DejaVuSansMono.ttf on this console: 10 s left.                    │
-│ │ [k] keeps it for this session; any other key, or the end of the          │
-│ │ countdown, puts it back.                                                 │
-│ └──────────────────────────────────────────────────────────────────────────┘
+│                                               │ │
+│    ┌ Try live ───────────────────────────────────────────────────────────────┐
+│    │ Trying DejaVuSansMono.ttf on this console: 10 s left.                   │
+│    │ [k] keeps it for this session; any other key, or the end, puts it back. │
+│    └─────────────────────────────────────────────────────────────────────────┘
 └───────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────
  [k] Keep  [any other key] Put back  [Ctrl+C] Save and quit
