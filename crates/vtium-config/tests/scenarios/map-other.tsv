@@ -51,7 +51,7 @@ other any.about(undo) +unsaved	Click button	other effects(=Show:; undo) +unsaved
 other any.about(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.about(undo) +unsaved	Click button	other fonts(=Show:; undo) +unsaved	
 other any.about(undo) +unsaved	Click button	other looks.look(big; undo) +unsaved	
-other any.about(undo) +unsaved	Click button	other settings.section(Text; undo) +unsaved	
+other any.about(undo) +unsaved	Click button	other settings(Settings; undo) +unsaved	
 other any.about(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.about(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other any.about(undo) +unsaved	Ctrl-Z	other any.about +unsaved	change
@@ -60,7 +60,7 @@ other any.about(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved
 other any.about(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.about(undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.about(undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
-other any.about(undo) +unsaved	Esc	other settings.section(Text; undo) +unsaved	
+other any.about(undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
 other any.about(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.changes +unsaved	Ctrl-C	other left	exit 0
 other any.changes +unsaved	Ctrl-F	other any.find +unsaved	
@@ -146,7 +146,7 @@ other any.filter +unsaved	Esc	other effects(=Show:) +unsaved
 other any.filter +unsaved	Esc	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	Esc	other help(Help) +unsaved	
 other any.filter +unsaved	Esc	other looks(Font) +unsaved	
-other any.filter +unsaved	Esc	other settings.section(Text) +unsaved	
+other any.filter +unsaved	Esc	other settings.section(Font) +unsaved	
 other any.filter +unsaved	F1	other any.about +unsaved	
 other any.filter +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other any.filter +unsaved	Home	other effects(=Show:) +unsaved	
@@ -236,7 +236,7 @@ other any.filter(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved
 other any.filter(undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Esc	other help(Help; undo) +unsaved	
 other any.filter(undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
-other any.filter(undo) +unsaved	Esc	other settings.section(Text; undo) +unsaved	
+other any.filter(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.filter(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other any.filter(undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
@@ -501,31 +501,31 @@ other any.menu.actions(item 0; undo) +unsaved	Click button	other flow(NEW; undo)
 other any.menu.actions(item 0; undo) +unsaved	Click button	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click button	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click button	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Click button	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Click button	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click facts	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click facts	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click facts	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click facts	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Click facts	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Click facts	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click outside	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click outside	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click outside	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click outside	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Click outside	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Click outside	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click row	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click row	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click row	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click row	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Click row	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click tab	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click tab	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click tab	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Click tab	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Click tab	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Click tab	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 0; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Down	other any.menu.actions(item 1; undo) +unsaved	
@@ -533,19 +533,19 @@ other any.menu.actions(item 0; undo) +unsaved	Enter	other any.search(undo) +unsa
 other any.menu.actions(item 0; undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Enter	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Enter	other settings(Settings; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Enter	other settings(Settings) +unsaved	change
 other any.menu.actions(item 0; undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Esc	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Esc	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	F10	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	F10	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	F10	other help(Help; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	F10	other looks.look(big; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	F10	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	F10	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Left	other any.menu.file(item 0; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Right	other any.menu.file(item 0; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -953,48 +953,46 @@ other any.menu.actions(item 2; undo) +unsaved	Click button	other flow(NEW; undo)
 other any.menu.actions(item 2; undo) +unsaved	Click button	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click button	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click button	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Click button	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Click button	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click facts	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click facts	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click facts	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click facts	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Click facts	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Click facts	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click outside	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click outside	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click outside	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click outside	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Click outside	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Click outside	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click row	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click row	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click row	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click row	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Click row	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click tab	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click tab	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click tab	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Click tab	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Click tab	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Click tab	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 2; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Down	other any.menu.actions(item 0; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Down	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Enter	other any.find(undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Esc	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Esc	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	Esc	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	F10	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	F10	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	F10	other help(Help; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	F10	other looks(^Font; undo) +unsaved	
-other any.menu.actions(item 2; undo) +unsaved	F10	other settings.section(Text; undo) +unsaved	
+other any.menu.actions(item 2; undo) +unsaved	F10	other settings(Settings; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Left	other any.menu.file(item 0; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Right	other any.menu.file(item 0; undo) +unsaved	
 other any.menu.actions(item 2; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -1005,6 +1003,7 @@ other any.menu.actions(item 2; undo) +unsaved	r	other flow(NEW; undo) +unsaved	d
 other any.menu.actions(item 2; undo) +unsaved	r	other fonts(=Show:; undo) +unsaved	devices
 other any.menu.actions(item 2; undo) +unsaved	r	other help(Help; undo) +unsaved	devices
 other any.menu.actions(item 2; undo) +unsaved	r	other looks(^Font; undo) +unsaved	devices
+other any.menu.actions(item 2; undo) +unsaved	r	other settings(Settings; undo) +unsaved	devices
 other any.menu.actions(item 2; undo) +unsaved	t	other any.menu.actions(item 0; undo) +unsaved	
 other any.menu.actions(item 3)	Click File	other any.menu.file(item 0)	
 other any.menu.actions(item 3)	Click button	other flow(DISPLAYS)	
@@ -2452,7 +2451,7 @@ other any.menu.file.open(item 1 › 0)	Enter	other flow(DISPLAYS)
 other any.menu.file.open(item 1 › 0)	Esc	other any.menu.file(item 1)	
 other any.menu.file.open(item 1 › 0)	Left	other any.menu.file(item 1)	
 other any.menu.file.open(item 1 › 0)	Shrink	other any.too-small	
-other any.menu.file.open(item 1 › 0)	Up	other any.menu.file.open(item 1 › 3)	
+other any.menu.file.open(item 1 › 0)	Up	other any.menu.file.open(item 1 › 4)	
 other any.menu.file.open(item 1 › 0)	q	other left	exit 0
 other any.menu.file.open(item 1 › 0) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
 other any.menu.file.open(item 1 › 0) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
@@ -2500,8 +2499,8 @@ other any.menu.file.open(item 1 › 1)	Click outside	other flow(DISPLAYS)
 other any.menu.file.open(item 1 › 1)	Click tab	other flow(DISPLAYS)	
 other any.menu.file.open(item 1 › 1)	Ctrl-C	other left	exit 0
 other any.menu.file.open(item 1 › 1)	Ctrl-F	other any.find	
-other any.menu.file.open(item 1 › 1)	Down	other any.menu.file.open(item 1 › 3)	
-other any.menu.file.open(item 1 › 1)	Enter	other flow(DISPLAYS) +unsaved	change
+other any.menu.file.open(item 1 › 1)	Down	other any.menu.file.open(item 1 › 2)	
+other any.menu.file.open(item 1 › 1)	Enter	other flow(DISPLAYS)	
 other any.menu.file.open(item 1 › 1)	Esc	other any.menu.file(item 1)	
 other any.menu.file.open(item 1 › 1)	Left	other any.menu.file(item 1)	
 other any.menu.file.open(item 1 › 1)	Shrink	other any.too-small	
@@ -2547,19 +2546,19 @@ other any.menu.file.open(item 1 › 1; undo) +unsaved	Left	other any.menu.file(i
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	Up	other any.menu.file.open(item 1 › 0; undo) +unsaved	
 other any.menu.file.open(item 1 › 1; undo) +unsaved	q	other left	exit 0
-other any.menu.file.open(item 1 › 3)	Click File	other flow(DISPLAYS)	
-other any.menu.file.open(item 1 › 3)	Click button	other flow(DISPLAYS)	
-other any.menu.file.open(item 1 › 3)	Click outside	other flow(DISPLAYS)	
-other any.menu.file.open(item 1 › 3)	Click tab	other flow(DISPLAYS)	
-other any.menu.file.open(item 1 › 3)	Ctrl-C	other left	exit 0
-other any.menu.file.open(item 1 › 3)	Ctrl-F	other any.find	
-other any.menu.file.open(item 1 › 3)	Down	other any.menu.file.open(item 1 › 0)	
-other any.menu.file.open(item 1 › 3)	Enter	other any.menu.file.manage	
-other any.menu.file.open(item 1 › 3)	Esc	other any.menu.file(item 1)	
-other any.menu.file.open(item 1 › 3)	Left	other any.menu.file(item 1)	
-other any.menu.file.open(item 1 › 3)	Shrink	other any.too-small	
-other any.menu.file.open(item 1 › 3)	Up	other any.menu.file.open(item 1 › 1)	
-other any.menu.file.open(item 1 › 3)	q	other left	exit 0
+other any.menu.file.open(item 1 › 2)	Click File	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 2)	Click button	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 2)	Click outside	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 2)	Click tab	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 2)	Ctrl-C	other left	exit 0
+other any.menu.file.open(item 1 › 2)	Ctrl-F	other any.find	
+other any.menu.file.open(item 1 › 2)	Down	other any.menu.file.open(item 1 › 4)	
+other any.menu.file.open(item 1 › 2)	Enter	other flow(DISPLAYS) +unsaved	change
+other any.menu.file.open(item 1 › 2)	Esc	other any.menu.file(item 1)	
+other any.menu.file.open(item 1 › 2)	Left	other any.menu.file(item 1)	
+other any.menu.file.open(item 1 › 2)	Shrink	other any.too-small	
+other any.menu.file.open(item 1 › 2)	Up	other any.menu.file.open(item 1 › 1)	
+other any.menu.file.open(item 1 › 2)	q	other left	exit 0
 other any.menu.file.open(item 1 › 3) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
 other any.menu.file.open(item 1 › 3) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
 other any.menu.file.open(item 1 › 3) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
@@ -2600,6 +2599,19 @@ other any.menu.file.open(item 1 › 3; undo) +unsaved	Left	other any.menu.file(i
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	Up	other any.menu.file.open(item 1 › 1; undo) +unsaved	
 other any.menu.file.open(item 1 › 3; undo) +unsaved	q	other left	exit 0
+other any.menu.file.open(item 1 › 4)	Click File	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 4)	Click button	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 4)	Click outside	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 4)	Click tab	other flow(DISPLAYS)	
+other any.menu.file.open(item 1 › 4)	Ctrl-C	other left	exit 0
+other any.menu.file.open(item 1 › 4)	Ctrl-F	other any.find	
+other any.menu.file.open(item 1 › 4)	Down	other any.menu.file.open(item 1 › 0)	
+other any.menu.file.open(item 1 › 4)	Enter	other any.menu.file.manage	
+other any.menu.file.open(item 1 › 4)	Esc	other any.menu.file(item 1)	
+other any.menu.file.open(item 1 › 4)	Left	other any.menu.file(item 1)	
+other any.menu.file.open(item 1 › 4)	Shrink	other any.too-small	
+other any.menu.file.open(item 1 › 4)	Up	other any.menu.file.open(item 1 › 2)	
+other any.menu.file.open(item 1 › 4)	q	other left	exit 0
 other any.new	Ctrl-C	other left	exit 0
 other any.new	Enter	other flow(DISPLAYS)	
 other any.new	Esc	other flow(DISPLAYS)	
@@ -2807,7 +2819,7 @@ other any.search(undo) +unsaved	Backspace	other effects(=Show:; undo) +unsaved
 other any.search(undo) +unsaved	Backspace	other fonts(=Show:; undo) +unsaved	
 other any.search(undo) +unsaved	Backspace	other help(Help; undo) +unsaved	
 other any.search(undo) +unsaved	Backspace	other looks.look.list(=minspec-16; undo) +unsaved	
-other any.search(undo) +unsaved	Backspace	other settings.section(Text; undo) +unsaved	
+other any.search(undo) +unsaved	Backspace	other settings.section(Font; undo) +unsaved	
 other any.search(undo) +unsaved	Click button	other any.filter(undo) +unsaved	
 other any.search(undo) +unsaved	Click button	other looks.look.list(=minspec-16; undo) +unsaved	
 other any.search(undo) +unsaved	Ctrl-C	other left	exit 0
@@ -2817,7 +2829,7 @@ other any.search(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved
 other any.search(undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other help(Help; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other looks.look.list(=minspec-16; undo) +unsaved	
-other any.search(undo) +unsaved	Esc	other settings.section(Text; undo) +unsaved	
+other any.search(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.search(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.too-small	Ctrl-C	other left	exit 0
 other any.too-small	Grow	other flow(DISPLAYS)	
@@ -7647,7 +7659,7 @@ other settings(Settings; undo) +unsaved	.	other any.menu.actions(item 0; undo) +
 other settings(Settings; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
 other settings(Settings; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other settings(Settings; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other settings(Settings; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other settings(Settings; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
 other settings(Settings; undo) +unsaved	6	other help(Help; undo) +unsaved	
 other settings(Settings; undo) +unsaved	?	other any.search(undo) +unsaved	
 other settings(Settings; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
@@ -7656,7 +7668,7 @@ other settings(Settings; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) 
 other settings(Settings; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other settings(Settings; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other settings(Settings; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other settings(Settings; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Click button	other settings.section(Font; undo) +unsaved	
@@ -7671,7 +7683,7 @@ other settings(Settings; undo) +unsaved	End	other settings(^The; undo) +unsaved
 other settings(Settings; undo) +unsaved	Enter	other settings.section(Font; undo) +unsaved	
 other settings(Settings; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other settings(Settings; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other settings(Settings; undo) +unsaved	Shift-Tab	other flow(DISPLAYS; undo) +unsaved	
+other settings(Settings; undo) +unsaved	Shift-Tab	other flow(NEW; undo) +unsaved	
 other settings(Settings; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings(Settings; undo) +unsaved	Tab	other help(Help; undo) +unsaved	
 other settings(Settings; undo) +unsaved	q	other left	exit 0
@@ -7768,7 +7780,7 @@ other settings(^The; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsa
 other settings(^The; undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
 other settings(^The; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other settings(^The; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other settings(^The; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
 other settings(^The; undo) +unsaved	6	other help(Help; undo) +unsaved	
 other settings(^The; undo) +unsaved	?	other any.search(undo) +unsaved	
 other settings(^The; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
@@ -7777,7 +7789,7 @@ other settings(^The; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +uns
 other settings(^The; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
 other settings(^The; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
 other settings(^The; undo) +unsaved	Alt-N	other fonts(=Show:; undo) +unsaved	
-other settings(^The; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
 other settings(^The; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other settings(^The; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other settings(^The; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
@@ -7791,43 +7803,11 @@ other settings(^The; undo) +unsaved	F1	other any.about(undo) +unsaved
 other settings(^The; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other settings(^The; undo) +unsaved	Home	other settings(Settings; undo) +unsaved	
 other settings(^The; undo) +unsaved	PgUp	other settings(Settings; undo) +unsaved	
-other settings(^The; undo) +unsaved	Shift-Tab	other flow(DISPLAYS; undo) +unsaved	
+other settings(^The; undo) +unsaved	Shift-Tab	other flow(NEW; undo) +unsaved	
 other settings(^The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings(^The; undo) +unsaved	Tab	other help(Help; undo) +unsaved	
 other settings(^The; undo) +unsaved	Up	other settings(Settings; undo) +unsaved	
 other settings(^The; undo) +unsaved	q	other left	exit 0
-other settings.section(Blinking) +unsaved	.	other any.menu.actions(item 0) +unsaved	
-other settings.section(Blinking) +unsaved	?	other any.search +unsaved	
-other settings.section(Blinking) +unsaved	Click button	other settings.section.list(Blinking) +unsaved	
-other settings.section(Blinking) +unsaved	Click row	other settings(Settings) +unsaved	
-other settings.section(Blinking) +unsaved	Ctrl-C	other left	exit 0
-other settings.section(Blinking) +unsaved	Ctrl-F	other any.find +unsaved	
-other settings.section(Blinking) +unsaved	Ctrl-Y	other settings.section(Blinking; undo) +unsaved	change
-other settings.section(Blinking) +unsaved	Down	other settings.section(Font) +unsaved	
-other settings.section(Blinking) +unsaved	End	other settings.section(Syllables) +unsaved	
-other settings.section(Blinking) +unsaved	Enter	other settings.section.list(Blinking) +unsaved	
-other settings.section(Blinking) +unsaved	Esc	other settings(Settings) +unsaved	
-other settings.section(Blinking) +unsaved	F1	other any.about +unsaved	
-other settings.section(Blinking) +unsaved	Home	other settings.section(Font) +unsaved	
-other settings.section(Blinking) +unsaved	PgDn	other settings.section(Font) +unsaved	
-other settings.section(Blinking) +unsaved	Shrink	other any.too-small +unsaved	
-other settings.section(Blinking) +unsaved	q	other left	exit 0
-other settings.section(Blinking; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Click button	other settings.section.list(Blinking; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Ctrl-C	other left	exit 0
-other settings.section(Blinking; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Ctrl-Z	other settings.section(Blinking) +unsaved	change
-other settings.section(Blinking; undo) +unsaved	Down	other settings.section(Font; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	End	other settings.section(Syllables; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Enter	other settings.section.list(Blinking; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Home	other settings.section(Font; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	PgDn	other settings.section(Font; undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other settings.section(Blinking; undo) +unsaved	q	other left	exit 0
 other settings.section(Font)	.	other any.menu.actions(item 0)	
 other settings.section(Font)	?	other any.search	
 other settings.section(Font)	Click button	other settings.section.typing(Font)	
@@ -7873,20 +7853,18 @@ other settings.section(Font; undo)	Shrink	other any.too-small(undo)
 other settings.section(Font; undo)	q	other left	exit 0
 other settings.section(Font; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section(Font; undo) +unsaved	Click button	other settings.section.list(Font; undo) +unsaved	
+other settings.section(Font; undo) +unsaved	Click button	other settings.section.typing(Font; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	Ctrl-C	other left	exit 0
 other settings.section(Font; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other settings.section(Font; undo) +unsaved	Ctrl-Z	other settings.section(Font) +unsaved	change
-other settings.section(Font; undo) +unsaved	Down	other settings.section(Text; undo) +unsaved	
+other settings.section(Font; undo) +unsaved	Down	other settings.section(Fonts; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	End	other settings.section(Syllables; undo) +unsaved	
-other settings.section(Font; undo) +unsaved	Enter	other settings.section.list(Font; undo) +unsaved	
+other settings.section(Font; undo) +unsaved	Enter	other settings.section.typing(Font; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other settings.section(Font; undo) +unsaved	PgDn	other settings.section(Text; undo) +unsaved	
-other settings.section(Font; undo) +unsaved	PgUp	other settings.section(Blinking; undo) +unsaved	
+other settings.section(Font; undo) +unsaved	PgDn	other settings.section(Fonts; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other settings.section(Font; undo) +unsaved	Up	other settings.section(Blinking; undo) +unsaved	
 other settings.section(Font; undo) +unsaved	q	other left	exit 0
 other settings.section(Fonts)	.	other any.menu.actions(item 0)	
 other settings.section(Fonts)	?	other any.search	
@@ -7934,6 +7912,22 @@ other settings.section(Fonts; undo)	PgUp	other settings.section(Font; undo)
 other settings.section(Fonts; undo)	Shrink	other any.too-small(undo)	
 other settings.section(Fonts; undo)	Up	other settings.section(Font; undo)	
 other settings.section(Fonts; undo)	q	other left	exit 0
+other settings.section(Fonts; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	?	other any.search(undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Click button	other settings.section.typing(Fonts; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Click row	other settings(Settings; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Ctrl-C	other left	exit 0
+other settings.section(Fonts; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Ctrl-Z	other settings.section(Fonts) +unsaved	change
+other settings.section(Fonts; undo) +unsaved	End	other settings.section(Syllables; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Enter	other settings.section.typing(Fonts; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Home	other settings.section(Font; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	PgUp	other settings.section(Font; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	Up	other settings.section(Font; undo) +unsaved	
+other settings.section(Fonts; undo) +unsaved	q	other left	exit 0
 other settings.section(Right-to-left)	.	other any.menu.actions(item 0)	
 other settings.section(Right-to-left)	?	other any.search	
 other settings.section(Right-to-left)	Click button	other settings.section.list(=ltr)	
@@ -8253,100 +8247,100 @@ other settings.section.list(=auto; undo) +unsaved	Shrink	other any.too-small(und
 other settings.section.list(=auto; undo) +unsaved	Up	other settings.section.list(=rtl; undo) +unsaved	
 other settings.section.list(=auto; undo) +unsaved	q	other left	exit 0
 other settings.section.list(=double)	?	other any.search	
-other settings.section.list(=double)	Click button	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double)	Click button	other settings.section(Syllables)	
 other settings.section.list(=double)	Ctrl-C	other left	exit 0
 other settings.section.list(=double)	Ctrl-F	other any.find	
 other settings.section.list(=double)	Down	other settings.section.list(=single)	
 other settings.section.list(=double)	End	other settings.section.list(=single)	
-other settings.section.list(=double)	Enter	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double)	Enter	other settings.section(Syllables)	
 other settings.section.list(=double)	Esc	other settings.section(Syllables)	
 other settings.section.list(=double)	F1	other any.about	
 other settings.section.list(=double)	PgDn	other settings.section.list(=single)	
 other settings.section.list(=double)	Shrink	other any.too-small	
 other settings.section.list(=double)	q	other left	exit 0
 other settings.section.list(=double) +unsaved	?	other any.search +unsaved	
-other settings.section.list(=double) +unsaved	Click button	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double) +unsaved	Click button	other settings.section(Syllables) +unsaved	
 other settings.section.list(=double) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(=double) +unsaved	Ctrl-F	other any.find +unsaved	
 other settings.section.list(=double) +unsaved	Down	other settings.section.list(=single) +unsaved	
 other settings.section.list(=double) +unsaved	End	other settings.section.list(=single) +unsaved	
-other settings.section.list(=double) +unsaved	Enter	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double) +unsaved	Enter	other settings.section(Syllables) +unsaved	
 other settings.section.list(=double) +unsaved	Esc	other settings.section(Syllables) +unsaved	
 other settings.section.list(=double) +unsaved	F1	other any.about +unsaved	
 other settings.section.list(=double) +unsaved	PgDn	other settings.section.list(=single) +unsaved	
 other settings.section.list(=double) +unsaved	Shrink	other any.too-small +unsaved	
 other settings.section.list(=double) +unsaved	q	other left	exit 0
 other settings.section.list(=double; undo)	?	other any.search(undo)	
-other settings.section.list(=double; undo)	Click button	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double; undo)	Click button	other settings.section(Syllables; undo)	
 other settings.section.list(=double; undo)	Ctrl-C	other left	exit 0
 other settings.section.list(=double; undo)	Ctrl-F	other any.find(undo)	
 other settings.section.list(=double; undo)	Ctrl-Z	other settings.section.list(=double) +unsaved	change
 other settings.section.list(=double; undo)	Down	other settings.section.list(=single; undo)	
 other settings.section.list(=double; undo)	End	other settings.section.list(=single; undo)	
-other settings.section.list(=double; undo)	Enter	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double; undo)	Enter	other settings.section(Syllables; undo)	
 other settings.section.list(=double; undo)	Esc	other settings.section(Syllables; undo)	
 other settings.section.list(=double; undo)	F1	other any.about(undo)	
 other settings.section.list(=double; undo)	PgDn	other settings.section.list(=single; undo)	
 other settings.section.list(=double; undo)	Shrink	other any.too-small(undo)	
 other settings.section.list(=double; undo)	q	other left	exit 0
 other settings.section.list(=double; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section.list(=double; undo) +unsaved	Click button	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double; undo) +unsaved	Click button	other settings.section(Syllables; undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(=double; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	Ctrl-Z	other settings.section.list(=double) +unsaved	change
 other settings.section.list(=double; undo) +unsaved	Down	other settings.section.list(=single; undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	End	other settings.section.list(=single; undo) +unsaved	
-other settings.section.list(=double; undo) +unsaved	Enter	other settings.section(Syllables; undo) +unsaved	change
+other settings.section.list(=double; undo) +unsaved	Enter	other settings.section(Syllables; undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	Esc	other settings.section(Syllables; undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	PgDn	other settings.section.list(=single; undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings.section.list(=double; undo) +unsaved	q	other left	exit 0
 other settings.section.list(=ltr)	?	other any.search	
-other settings.section.list(=ltr)	Click button	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr)	Click button	other settings.section(Right-to-left)	
 other settings.section.list(=ltr)	Ctrl-C	other left	exit 0
 other settings.section.list(=ltr)	Ctrl-F	other any.find	
 other settings.section.list(=ltr)	Down	other settings.section.list(=rtl)	
 other settings.section.list(=ltr)	End	other settings.section.list(=auto)	
-other settings.section.list(=ltr)	Enter	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr)	Enter	other settings.section(Right-to-left)	
 other settings.section.list(=ltr)	Esc	other settings.section(Right-to-left)	
 other settings.section.list(=ltr)	F1	other any.about	
 other settings.section.list(=ltr)	PgDn	other settings.section.list(=rtl)	
 other settings.section.list(=ltr)	Shrink	other any.too-small	
 other settings.section.list(=ltr)	q	other left	exit 0
 other settings.section.list(=ltr) +unsaved	?	other any.search +unsaved	
-other settings.section.list(=ltr) +unsaved	Click button	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr) +unsaved	Click button	other settings.section(Right-to-left) +unsaved	
 other settings.section.list(=ltr) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(=ltr) +unsaved	Ctrl-F	other any.find +unsaved	
 other settings.section.list(=ltr) +unsaved	Down	other settings.section.list(=rtl) +unsaved	
 other settings.section.list(=ltr) +unsaved	End	other settings.section.list(=auto) +unsaved	
-other settings.section.list(=ltr) +unsaved	Enter	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr) +unsaved	Enter	other settings.section(Right-to-left) +unsaved	
 other settings.section.list(=ltr) +unsaved	Esc	other settings.section(Right-to-left) +unsaved	
 other settings.section.list(=ltr) +unsaved	F1	other any.about +unsaved	
 other settings.section.list(=ltr) +unsaved	PgDn	other settings.section.list(=rtl) +unsaved	
 other settings.section.list(=ltr) +unsaved	Shrink	other any.too-small +unsaved	
 other settings.section.list(=ltr) +unsaved	q	other left	exit 0
 other settings.section.list(=ltr; undo)	?	other any.search(undo)	
-other settings.section.list(=ltr; undo)	Click button	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr; undo)	Click button	other settings.section(Right-to-left; undo)	
 other settings.section.list(=ltr; undo)	Ctrl-C	other left	exit 0
 other settings.section.list(=ltr; undo)	Ctrl-F	other any.find(undo)	
 other settings.section.list(=ltr; undo)	Ctrl-Z	other settings.section.list(=ltr) +unsaved	change
 other settings.section.list(=ltr; undo)	Down	other settings.section.list(=rtl; undo)	
 other settings.section.list(=ltr; undo)	End	other settings.section.list(=auto; undo)	
-other settings.section.list(=ltr; undo)	Enter	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr; undo)	Enter	other settings.section(Right-to-left; undo)	
 other settings.section.list(=ltr; undo)	Esc	other settings.section(Right-to-left; undo)	
 other settings.section.list(=ltr; undo)	F1	other any.about(undo)	
 other settings.section.list(=ltr; undo)	PgDn	other settings.section.list(=rtl; undo)	
 other settings.section.list(=ltr; undo)	Shrink	other any.too-small(undo)	
 other settings.section.list(=ltr; undo)	q	other left	exit 0
 other settings.section.list(=ltr; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section.list(=ltr; undo) +unsaved	Click button	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr; undo) +unsaved	Click button	other settings.section(Right-to-left; undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(=ltr; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	Ctrl-Z	other settings.section.list(=ltr) +unsaved	change
 other settings.section.list(=ltr; undo) +unsaved	Down	other settings.section.list(=rtl; undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	End	other settings.section.list(=auto; undo) +unsaved	
-other settings.section.list(=ltr; undo) +unsaved	Enter	other settings.section(Right-to-left; undo) +unsaved	change
+other settings.section.list(=ltr; undo) +unsaved	Enter	other settings.section(Right-to-left; undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	Esc	other settings.section(Right-to-left; undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other settings.section.list(=ltr; undo) +unsaved	PgDn	other settings.section.list(=rtl; undo) +unsaved	
@@ -8464,70 +8458,30 @@ other settings.section.list(=single; undo) +unsaved	PgUp	other settings.section.
 other settings.section.list(=single; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings.section.list(=single; undo) +unsaved	Up	other settings.section.list(=double; undo) +unsaved	
 other settings.section.list(=single; undo) +unsaved	q	other left	exit 0
-other settings.section.list(Blinking) +unsaved	?	other any.search +unsaved	
-other settings.section.list(Blinking) +unsaved	Click button	other settings.section(Blinking; undo) +unsaved	change
-other settings.section.list(Blinking) +unsaved	Ctrl-C	other left	exit 0
-other settings.section.list(Blinking) +unsaved	Ctrl-F	other any.find +unsaved	
-other settings.section.list(Blinking) +unsaved	Ctrl-Y	other settings.section.list(Blinking; undo) +unsaved	change
-other settings.section.list(Blinking) +unsaved	Enter	other settings.section(Blinking; undo) +unsaved	change
-other settings.section.list(Blinking) +unsaved	Esc	other settings.section(Blinking) +unsaved	
-other settings.section.list(Blinking) +unsaved	F1	other any.about +unsaved	
-other settings.section.list(Blinking) +unsaved	Shrink	other any.too-small +unsaved	
-other settings.section.list(Blinking) +unsaved	q	other left	exit 0
-other settings.section.list(Blinking; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section.list(Blinking; undo) +unsaved	Click button	other settings.section(Blinking; undo) +unsaved	change
-other settings.section.list(Blinking; undo) +unsaved	Ctrl-C	other left	exit 0
-other settings.section.list(Blinking; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other settings.section.list(Blinking; undo) +unsaved	Ctrl-Z	other settings.section.list(Blinking) +unsaved	change
-other settings.section.list(Blinking; undo) +unsaved	Enter	other settings.section(Blinking; undo) +unsaved	change
-other settings.section.list(Blinking; undo) +unsaved	Esc	other settings.section(Blinking; undo) +unsaved	
-other settings.section.list(Blinking; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other settings.section.list(Blinking; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other settings.section.list(Blinking; undo) +unsaved	q	other left	exit 0
-other settings.section.list(Font) +unsaved	?	other any.search +unsaved	
-other settings.section.list(Font) +unsaved	Click button	other settings.section(Font; undo) +unsaved	change
-other settings.section.list(Font) +unsaved	Ctrl-C	other left	exit 0
-other settings.section.list(Font) +unsaved	Ctrl-F	other any.find +unsaved	
-other settings.section.list(Font) +unsaved	Ctrl-Y	other settings.section.list(Font; undo) +unsaved	change
-other settings.section.list(Font) +unsaved	Enter	other settings.section(Font; undo) +unsaved	change
-other settings.section.list(Font) +unsaved	Esc	other settings.section(Font) +unsaved	
-other settings.section.list(Font) +unsaved	F1	other any.about +unsaved	
-other settings.section.list(Font) +unsaved	Shrink	other any.too-small +unsaved	
-other settings.section.list(Font) +unsaved	q	other left	exit 0
-other settings.section.list(Font; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section.list(Font; undo) +unsaved	Click button	other settings.section(Font; undo) +unsaved	change
-other settings.section.list(Font; undo) +unsaved	Ctrl-C	other left	exit 0
-other settings.section.list(Font; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other settings.section.list(Font; undo) +unsaved	Ctrl-Z	other settings.section.list(Font) +unsaved	change
-other settings.section.list(Font; undo) +unsaved	Enter	other settings.section(Font; undo) +unsaved	change
-other settings.section.list(Font; undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
-other settings.section.list(Font; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other settings.section.list(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other settings.section.list(Font; undo) +unsaved	q	other left	exit 0
 other settings.section.list(Text)	?	other any.search	
-other settings.section.list(Text)	Click button	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text)	Click button	other settings.section(Text)	
 other settings.section.list(Text)	Ctrl-C	other left	exit 0
 other settings.section.list(Text)	Ctrl-F	other any.find	
-other settings.section.list(Text)	Enter	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text)	Enter	other settings.section(Text)	
 other settings.section.list(Text)	Esc	other settings.section(Text)	
 other settings.section.list(Text)	F1	other any.about	
 other settings.section.list(Text)	Shrink	other any.too-small	
 other settings.section.list(Text)	q	other left	exit 0
 other settings.section.list(Text) +unsaved	?	other any.search +unsaved	
-other settings.section.list(Text) +unsaved	Click button	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text) +unsaved	Click button	other settings.section(Text) +unsaved	
 other settings.section.list(Text) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(Text) +unsaved	Ctrl-F	other any.find +unsaved	
-other settings.section.list(Text) +unsaved	Enter	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text) +unsaved	Enter	other settings.section(Text) +unsaved	
 other settings.section.list(Text) +unsaved	Esc	other settings.section(Text) +unsaved	
 other settings.section.list(Text) +unsaved	F1	other any.about +unsaved	
 other settings.section.list(Text) +unsaved	Shrink	other any.too-small +unsaved	
 other settings.section.list(Text) +unsaved	q	other left	exit 0
 other settings.section.list(Text; undo)	?	other any.search(undo)	
-other settings.section.list(Text; undo)	Click button	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text; undo)	Click button	other settings.section(Text; undo)	
 other settings.section.list(Text; undo)	Ctrl-C	other left	exit 0
 other settings.section.list(Text; undo)	Ctrl-F	other any.find(undo)	
 other settings.section.list(Text; undo)	Ctrl-Z	other settings.section.list(Text) +unsaved	change
-other settings.section.list(Text; undo)	Enter	other settings.section(Text; undo) +unsaved	change
+other settings.section.list(Text; undo)	Enter	other settings.section(Text; undo)	
 other settings.section.list(Text; undo)	Esc	other settings.section(Text; undo)	
 other settings.section.list(Text; undo)	F1	other any.about(undo)	
 other settings.section.list(Text; undo)	Shrink	other any.too-small(undo)	
@@ -8543,39 +8497,39 @@ other settings.section.list(Text; undo) +unsaved	F1	other any.about(undo) +unsav
 other settings.section.list(Text; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings.section.list(Text; undo) +unsaved	q	other left	exit 0
 other settings.section.list(The)	?	other any.search	
-other settings.section.list(The)	Click button	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The)	Click button	other settings.section(The)	
 other settings.section.list(The)	Ctrl-C	other left	exit 0
 other settings.section.list(The)	Ctrl-F	other any.find	
-other settings.section.list(The)	Enter	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The)	Enter	other settings.section(The)	
 other settings.section.list(The)	Esc	other settings.section(The)	
 other settings.section.list(The)	F1	other any.about	
 other settings.section.list(The)	Shrink	other any.too-small	
 other settings.section.list(The)	q	other left	exit 0
 other settings.section.list(The) +unsaved	?	other any.search +unsaved	
-other settings.section.list(The) +unsaved	Click button	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The) +unsaved	Click button	other settings.section(The) +unsaved	
 other settings.section.list(The) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(The) +unsaved	Ctrl-F	other any.find +unsaved	
-other settings.section.list(The) +unsaved	Enter	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The) +unsaved	Enter	other settings.section(The) +unsaved	
 other settings.section.list(The) +unsaved	Esc	other settings.section(The) +unsaved	
 other settings.section.list(The) +unsaved	F1	other any.about +unsaved	
 other settings.section.list(The) +unsaved	Shrink	other any.too-small +unsaved	
 other settings.section.list(The) +unsaved	q	other left	exit 0
 other settings.section.list(The; undo)	?	other any.search(undo)	
-other settings.section.list(The; undo)	Click button	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The; undo)	Click button	other settings.section(The; undo)	
 other settings.section.list(The; undo)	Ctrl-C	other left	exit 0
 other settings.section.list(The; undo)	Ctrl-F	other any.find(undo)	
 other settings.section.list(The; undo)	Ctrl-Z	other settings.section.list(The) +unsaved	change
-other settings.section.list(The; undo)	Enter	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The; undo)	Enter	other settings.section(The; undo)	
 other settings.section.list(The; undo)	Esc	other settings.section(The; undo)	
 other settings.section.list(The; undo)	F1	other any.about(undo)	
 other settings.section.list(The; undo)	Shrink	other any.too-small(undo)	
 other settings.section.list(The; undo)	q	other left	exit 0
 other settings.section.list(The; undo) +unsaved	?	other any.search(undo) +unsaved	
-other settings.section.list(The; undo) +unsaved	Click button	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The; undo) +unsaved	Click button	other settings.section(The; undo) +unsaved	
 other settings.section.list(The; undo) +unsaved	Ctrl-C	other left	exit 0
 other settings.section.list(The; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other settings.section.list(The; undo) +unsaved	Ctrl-Z	other settings.section.list(The) +unsaved	change
-other settings.section.list(The; undo) +unsaved	Enter	other settings.section(The; undo) +unsaved	change
+other settings.section.list(The; undo) +unsaved	Enter	other settings.section(The; undo) +unsaved	
 other settings.section.list(The; undo) +unsaved	Esc	other settings.section(The; undo) +unsaved	
 other settings.section.list(The; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other settings.section.list(The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -8595,6 +8549,11 @@ other settings.section.typing(Font; undo)	Ctrl-C	other left	exit 0
 other settings.section.typing(Font; undo)	Enter	other settings.section(Font; undo)	
 other settings.section.typing(Font; undo)	Esc	other settings.section(Font; undo)	
 other settings.section.typing(Font; undo)	Shrink	other any.too-small(undo)	
+other settings.section.typing(Font; undo) +unsaved	Click button	other settings.section(Font; undo) +unsaved	
+other settings.section.typing(Font; undo) +unsaved	Ctrl-C	other left	exit 0
+other settings.section.typing(Font; undo) +unsaved	Enter	other settings.section(Font; undo) +unsaved	
+other settings.section.typing(Font; undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
+other settings.section.typing(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other settings.section.typing(Fonts)	Click button	other settings.section(Fonts)	
 other settings.section.typing(Fonts)	Ctrl-C	other left	exit 0
 other settings.section.typing(Fonts)	Enter	other settings.section(Fonts)	
@@ -8610,3 +8569,8 @@ other settings.section.typing(Fonts; undo)	Ctrl-C	other left	exit 0
 other settings.section.typing(Fonts; undo)	Enter	other settings.section(Fonts; undo)	
 other settings.section.typing(Fonts; undo)	Esc	other settings.section(Fonts; undo)	
 other settings.section.typing(Fonts; undo)	Shrink	other any.too-small(undo)	
+other settings.section.typing(Fonts; undo) +unsaved	Click button	other settings.section(Fonts; undo) +unsaved	
+other settings.section.typing(Fonts; undo) +unsaved	Ctrl-C	other left	exit 0
+other settings.section.typing(Fonts; undo) +unsaved	Enter	other settings.section(Fonts; undo) +unsaved	
+other settings.section.typing(Fonts; undo) +unsaved	Esc	other settings.section(Fonts; undo) +unsaved	
+other settings.section.typing(Fonts; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	

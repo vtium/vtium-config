@@ -222,7 +222,7 @@ pub fn reads() -> FontReads {
         view: View::new(None, &start()),
         layers: Some(layers()),
         kbd_dirs: Vec::new(),
-        euid: 1000,
+        euid: super::USER,
     }
 }
 

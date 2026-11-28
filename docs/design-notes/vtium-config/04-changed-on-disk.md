@@ -72,7 +72,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │  2 warnings (saving still works):                                                                │
 │    Fonts  1 font the configuration uses is not active                                            │
 │    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)          │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
 │                                                                                                  │
@@ -91,7 +91,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, line 5's `-` row is red and its `+` row green.*
 
-This review lists two warnings where the top row counts four. It was drawn before the check had judged the merged file, and it does not draw its list again when the check comes back. Esc and Ctrl+S open it again with all four.
+This review lists the two warnings vtium-config finds itself, because it was drawn before the check had judged the merged file. The check runs once the person pauses, and when it comes back, the review lists all four problems, as the top row counts them.
 
 Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. The person restarts vtium on VT 1, and the console draws 12 pt.
 

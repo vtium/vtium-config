@@ -94,6 +94,10 @@ pub enum Op {
     /// Reads the devices present again, and the connected displays'
     /// densities.
     Devices,
+    /// Reads the batch the system holds again, with what else the walk of
+    /// the fonts in use reads, after a save that activated or deactivated
+    /// a resource, so the fonts' marks and the problems follow the save.
+    Fonts,
     /// Lists the versions installed before.
     Versions,
     /// Readies the install of the font file at this path, one of the

@@ -20,6 +20,7 @@
 
 pub mod conf;
 pub mod desk;
+pub mod loaded;
 pub mod undo;
 
 use std::collections::BTreeMap;
@@ -329,7 +330,8 @@ impl Content {
     fn edit(&mut self, edit: &Edit, installed: &Installed) -> Result<(), String> {
         match edit {
             Edit::Conf(edits) => {
-                self.text = conf::apply_all(&self.text, edits).map_err(|f| f.text().to_owned())?;
+                let text = conf::apply_all(&self.text, edits).map_err(|f| f.text().to_owned())?;
+                self.text = loaded::restore(text, edits, installed.text.as_deref());
             }
             Edit::Text(text) => self.text.clone_from(text),
             Edit::FontSet { frit, edit } => {
@@ -546,6 +548,22 @@ impl Documents {
     pub fn refresh(&mut self, installed: Installed) {
         self.open.installed = installed;
         self.open.count = self.open.review().count();
+    }
+
+    /// Writes the draft of `document`, a configuration just made, then
+    /// opens it as [`Documents::switch`] does, so File › Open lists it and
+    /// switching away keeps it from the start, before its first change.
+    /// `Err` says why the draft cannot be written, and the open document
+    /// stays open.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "New…: what is saved, or vtium's defaults": New
+    ///   makes the configuration and opens it, and the one open before
+    ///   stays under File › Open.
+    pub fn make(&mut self, document: Document) -> Result<(), String> {
+        self.desk.write(document.name(), document.content())?;
+        self.switch(document);
+        Ok(())
     }
 
     /// Opens `document` in place of the open one, keeping the open one's

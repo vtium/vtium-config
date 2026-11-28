@@ -380,13 +380,37 @@ impl FontReads {
     /// accepts files from, the font sets' `layers/` folder, and kbd's
     /// folders.
     pub fn read(paths: &crate::places::Paths, euid: u32) -> FontReads {
+        FontReads::read_after(paths, euid, &crate::batch::Changes::default())
+    }
+
+    /// What the walk reads, as [`FontReads::read`] reads it, with the
+    /// batch as an install of `saved`, changes to the active resources,
+    /// would leave it. A macro's scratch copy reads the batch this way
+    /// after its Save, which installs nothing.
+    ///
+    /// References:
+    /// - ADR-1208 D5: on a scratch copy, Save marks the document saved
+    ///   and changes nothing on the machine.
+    pub fn read_after(
+        paths: &crate::places::Paths,
+        euid: u32,
+        saved: &crate::batch::Changes,
+    ) -> FontReads {
         let targets = paths.targets();
-        let installed = crate::batch::Installed::read(
-            &crate::batch::batch_file(&targets),
-            crate::batch::rule_user(&targets, &paths.sudo),
-        );
+        let file = crate::batch::batch_file(&targets);
+        let installed =
+            crate::batch::Installed::read(&file, crate::batch::rule_user(&targets, &paths.sudo));
+        let start = crate::batch::start(paths);
+        let after = match installed.text(&file) {
+            Ok(text) if !saved.is_empty() => crate::batch::applied(text, &start, saved),
+            _ => None,
+        };
+        let view = match after {
+            Some(text) => crate::batch::View::new(Some(text.as_bytes()), &start),
+            None => installed.view(&start),
+        };
         FontReads {
-            view: installed.view(&crate::batch::start(paths)),
+            view,
             layers: paths
                 .frits
                 .as_ref()
@@ -569,6 +593,11 @@ pub struct Installs {
     /// The vtium.conf a save writes: `/etc/vtium/vtium.conf`, or the one
     /// in the directory that `--configdir` names.
     pub target: std::path::PathBuf,
+    /// The user vtium-config runs as. Save runs sudo only for a user
+    /// other than root, so Save's review says that sudo asks for the
+    /// password only then. A fixture names a user of its own, so its
+    /// screens are the same whoever runs the tests.
+    pub euid: u32,
     /// The privileged step is running.
     pub running: bool,
     /// A save that waits for the terminal's answers still due, which the
@@ -577,10 +606,12 @@ pub struct Installs {
 }
 
 impl Default for Installs {
-    /// No install under way, and saves going to the system's vtium.conf.
+    /// No install under way, saves going to the system's vtium.conf, and
+    /// vtium-config running as the user it runs as now.
     fn default() -> Installs {
         Installs {
             target: crate::places::default_configdir().join("vtium.conf"),
+            euid: rustix::process::geteuid().as_raw(),
             running: false,
             waiting: None,
         }

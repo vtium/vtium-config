@@ -143,8 +143,20 @@ impl Machine for Helper {
         self.system.check(document)
     }
 
+    fn check_in(
+        &mut self,
+        document: &Document,
+        store: &vtium_config_core::store::Store,
+    ) -> Result<(Checked, PathBuf), String> {
+        self.system.check_in(document, store)
+    }
+
     fn font_reads(&mut self) -> Option<FontReads> {
         self.system.font_reads()
+    }
+
+    fn font_reads_after(&mut self, saved: &vtium_config_core::batch::Changes) -> Option<FontReads> {
+        self.system.font_reads_after(saved)
     }
 
     fn facts(&mut self, document: &Document) -> Option<preview::Machine> {

@@ -765,6 +765,19 @@ pub mod words {
         format!("The scratch copy holds no draft {name}.")
     }
 
+    /// A Save on a scratch copy whose draft the check refuses, with what
+    /// the check found, which F1 shows.
+    pub fn scratch_refused(name: &str, problems: &[String]) -> String {
+        let mut out = format!(
+            "the check found problems in draft {name}. The scratch copy keeps your changes."
+        );
+        for line in problems {
+            out.push('\n');
+            out.push_str(line);
+        }
+        out
+    }
+
     /// What a Save on a scratch copy says it would do.
     pub fn scratch_saved(command: &str, files: &[String]) -> String {
         format!(

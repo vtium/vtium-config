@@ -6,24 +6,31 @@
 //!
 //! [`Scratch`] is the machine the loop acts on during such a run. It reads
 //! the devices of the real machine, and runs the person's editor for Edit
-//! as text as the real machine does. Save names the command it would run
-//! and the files that command would change, and counts the document as
-//! saved, so `Expect Saved` holds after a Save. It changes nothing under
-//! `/etc`. Install as a system font names what it would do and acts not
-//! at all.
+//! as text as the real machine does. It runs `vtium check-config` through
+//! the real machine on the scratch copy's own drafts, once the person
+//! pauses and again when Save saves. Save then names the command it would
+//! run and the files that command would change, and counts the document
+//! as saved, so `Expect Saved` holds after a Save. It changes nothing
+//! under `/etc`, and the walk of the fonts in use reads the batch as the
+//! saves would have left it. Install as a system font names what it would
+//! do and acts not at all.
 //!
 //! References:
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": the copy
-//!   of the document and the drafts in a temporary folder, Save and the
-//!   Actions saying what they would do, the document marked saved.
+//!   of the document and the drafts in a temporary folder, Save running
+//!   the check as it does for real, Save and the Actions saying what they
+//!   would do, the document marked saved.
 
 use std::path::{Path, PathBuf};
 
-use vtium_config_core::document::{Content, Desk, Documents, Installed, OnDisk, Version};
+use vtium_config_core::batch::Changes;
+use vtium_config_core::document::{Content, Desk, Document, Documents, Installed, OnDisk, Version};
 use vtium_config_core::draft::Plan;
+use vtium_config_core::drafts::Checked;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::store::Store;
 use vtium_config_core::ui::Shared;
+use vtium_config_core::ui::shared::FontReads;
 
 use super::words;
 use crate::live::machine::{Machine, Ready};
@@ -146,8 +153,14 @@ fn fresh(parent: &Path) -> Result<PathBuf, String> {
 /// and nothing for what would change the machine.
 pub struct Scratch<'a> {
     real: &'a mut dyn Machine,
+    /// The store of the scratch copy's drafts, which the check reads.
+    store: Store,
     /// The drafts of the scratch copy, which Save reads.
     drafts: OnDisk,
+    /// The changes to the active resources that each Save would have
+    /// installed, which the walk of the fonts in use reads the batch
+    /// after.
+    saved: Changes,
     /// What the scratch copy counts as installed: what was installed when
     /// the run began, then what each Save would have installed.
     installed: Installed,
@@ -163,7 +176,9 @@ impl<'a> Scratch<'a> {
     pub fn new(real: &'a mut dyn Machine, folder: &Folder, installed: Installed) -> Scratch<'a> {
         Scratch {
             real,
+            store: folder.store.clone(),
             drafts: OnDisk::new(folder.store.clone()),
+            saved: Changes::default(),
             installed,
             shown: Vec::new(),
         }
@@ -192,21 +207,41 @@ impl Machine for Scratch<'_> {
         Ok(self.installed.clone())
     }
 
-    /// Names what saving `name` would run and change, and counts the
-    /// draft as installed, without running anything.
-    fn save(&mut self, name: &str, _plan: &Plan) -> Result<Saved, String> {
+    /// Checks the draft `name` as a real save does, then names what
+    /// saving it would run and change, and counts the draft as installed,
+    /// without running anything. A draft the check refuses is not saved,
+    /// unless its only problem is a missing complete route and `plan`
+    /// holds the person's yes to saving it anyway.
+    fn save(&mut self, name: &str, plan: &Plan) -> Result<Saved, String> {
         let content = self
             .drafts
             .read(name)?
             .ok_or_else(|| words::scratch_no_draft(name))?;
+        let document = Document::new(name, content.clone(), self.installed.clone());
+        let (checked, shown) = self.check(&document)?;
+        let no_route = plan.no_route && checked.no_route_only(&shown.to_string_lossy());
+        if !checked.clears() && !no_route {
+            return Err(words::scratch_refused(name, &checked.problems));
+        }
         let after = would_install(&self.installed, &content);
         let text = said(name, &self.installed, &after);
         self.shown.push(text.clone());
         self.installed = after.clone();
+        for (path, change) in content.active.iter() {
+            self.saved.set(path.to_path_buf(), Some(change));
+        }
         Ok(Saved {
             installed: after,
             said: text,
         })
+    }
+
+    fn check(&mut self, document: &Document) -> Result<(Checked, PathBuf), String> {
+        self.real.check_in(document, &self.store)
+    }
+
+    fn font_reads(&mut self) -> Option<FontReads> {
+        self.real.font_reads_after(&self.saved)
     }
 
     fn edit(&mut self, name: &str, text: &str) -> Result<crate::editor::Edited, String> {
