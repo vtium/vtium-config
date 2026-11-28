@@ -138,7 +138,6 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vtium_config_widgets::tab::Tab as _;
 
     /// The tabs come in the top row's order, and `new-frit` opens on the
     /// Looks tab with its form open.

@@ -30,7 +30,6 @@ pub mod preview;
 #[cfg(test)]
 mod scratch;
 pub mod start;
-pub mod tui;
 
 // The font helper's modules, which vtium-font-helper holds, at the paths
 // they had in this crate.

@@ -3,10 +3,14 @@
 //! the TUI's process from the glyphs it answers with: no font is parsed in
 //! the TUI's process.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, mpsc};
+use std::time::Duration;
 
+use vtium_config::helper::steps::Tools;
 use vtium_config::serve::FritText;
 use vtium_config::specimen::{Helper, LINES, PICTURE_MAX, Picture, pixel_height};
+use vtium_config_tui::live::helper::{Back, Helped};
 
 fn frit(text: &str) -> FritText {
     FritText {
@@ -17,6 +21,44 @@ fn frit(text: &str) -> FritText {
 
 fn helper() -> Helper {
     Helper::at(env!("CARGO_BIN_EXE_vtium-config"))
+}
+
+/// The TUI's font helper steps: the font sets in `frits` drawn by the real
+/// font helper in a locale with no line of its own, and the color maps
+/// read from `looks` under the trust rule of the user `euid`.
+fn tools(frits: PathBuf, looks: PathBuf, euid: u32) -> Tools {
+    Tools {
+        frits,
+        helper: helper(),
+        locale: "C".to_owned(),
+        looks,
+        euid,
+        kept: Arc::default(),
+    }
+}
+
+/// Runs one step of the TUI's font helper and returns its answer, which
+/// it sends back from a thread of its own as it does to the TUI's loop.
+/// The wait is bounded only so that a test fails instead of hanging.
+fn answer(step: impl FnOnce(&Back)) -> Helped {
+    let (sent, came) = mpsc::channel();
+    let back = Back::new(Some(Arc::new(move || {
+        let _ = sent.send(());
+    })));
+    step(&back);
+    came.recv_timeout(Duration::from_secs(60))
+        .expect("the step answers");
+    let mut answers = back.take();
+    assert_eq!(answers.len(), 1, "one answer: {answers:?}");
+    answers.remove(0)
+}
+
+/// The picture the TUI's font helper paints for `shot`.
+fn painted(tools: &Tools, shot: &vtium_config::specimen::Shot) -> Result<Picture, String> {
+    match answer(|back| tools.picture(shot.clone(), back)) {
+        Helped::Pictured(painted) => painted,
+        other => panic!("a picture: {other:?}"),
+    }
 }
 
 /// The specimen in a locale with no line of its own.
@@ -90,54 +132,69 @@ fn points_become_pixels_at_the_density() {
     assert_eq!(pixel_height(0, 96), 0);
 }
 
-/// The TUI's measurer and painter, through the real helper, draw a
-/// picture of a screen in the built-in fonts and a frit: the font's cell
-/// at the height, the grid it gives on the display, and whole character
-/// cells of the screen's content that fit the room, one pixel to one pixel
-/// (ADR-1201 D4).
+/// The TUI's font helper steps, through the real font helper, measure a
+/// font and draw a picture of a screen in the built-in fonts and a frit:
+/// the font's cell at the height, the grid it gives on the display, and
+/// whole character cells of the screen's content that fit the room, one
+/// pixel to one pixel.
+///
+/// References:
+/// - ADR-1201 D4: the picture of the console, drawn at the font's own pixel size.
 #[test]
 fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit() {
     if let Some(why) = vtium_testscript::qemu_without_seccomp() {
         eprintln!("skipped: {why}");
         return;
     }
-    use vtium_config::specimen::Shot;
-    use vtium_config::tui::canvas::Span;
-    use vtium_config::tui::color::Style;
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
-    let measure = vtium_config::tui::measurer(frits.clone(), helper());
-    let paint = vtium_config::tui::painter(frits, helper(), "C".to_owned());
+    let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
     for font in ["unifont", "unscii-8", "unifont-icons"] {
-        let (cell, face_height) = measure(font, 16).unwrap_or_else(|e| panic!("{font}: {e}"));
-        let display = (640, 480);
-        let grid = ((640 / cell.width) as usize, (480 / cell.height) as usize);
-        let line = vec![Span {
-            text: "vtium ┌─┐ 0123".to_owned(),
-            style: Style::PLAIN,
-            raw: false,
-        }];
-        let shot = Shot {
-            font: font.to_owned(),
-            height: 16,
-            cell,
-            face_height,
-            display,
-            grid,
-            screen: vec![line; grid.1],
-            palette: "legacy".to_owned(),
-            color: true,
-            max: (320, 300),
-            filter: None,
+        let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), 16, back)) {
+            Helped::Celled { cell, .. } => cell.unwrap_or_else(|e| panic!("{font}: {e}")),
+            other => panic!("{font}: a cell: {other:?}"),
         };
-        let p = paint(&shot).unwrap_or_else(|e| panic!("{font}: {e}"));
+        let shot = screen_shot(font, cell, face_height);
+        let p = painted(&tools, &shot).unwrap_or_else(|e| panic!("{font}: {e}"));
         // the line's 14 columns, and as many of its rows as 300 pixels
         // hold, each glyph at its own pixel size
-        let rows = (grid.1 as u32).min(300 / cell.height);
+        let rows = (shot.grid.1 as u32).min(300 / cell.height);
         let size = (14 * cell.width, rows * cell.height);
         assert_eq!((p.width, p.height), size, "{font}");
         assert_eq!(p.rgba.len(), (size.0 * size.1 * 4) as usize);
         let lit = p.rgba.chunks(4).filter(|px| px[0] > 0x40).count();
         assert!(lit > 0, "{font}: the text has ink");
+    }
+}
+
+/// A shot of a 640×480 display in `font` at 16 pixels, whose cell is
+/// `cell`: every row of the screen holds one line of 14 characters, and
+/// the picture takes at most 320×300 pixels.
+fn screen_shot(
+    font: &str,
+    cell: vtium_config_core::preview::Cell,
+    face_height: u32,
+) -> vtium_config::specimen::Shot {
+    use vtium_config_widgets::canvas::Span;
+    use vtium_config_widgets::color::Style;
+    let display = (640, 480);
+    let grid = ((640 / cell.width) as usize, (480 / cell.height) as usize);
+    let line = vec![Span {
+        text: "vtium ┌─┐ 0123".to_owned(),
+        style: Style::PLAIN,
+        raw: false,
+    }];
+    vtium_config::specimen::Shot {
+        font: font.to_owned(),
+        height: 16,
+        cell,
+        face_height,
+        display,
+        grid,
+        screen: vec![line; grid.1],
+        palette: "legacy".to_owned(),
+        color: true,
+        max: (320, 300),
+        filter: None,
     }
 }
 
@@ -208,14 +265,23 @@ fn no_picture_is_larger_than_the_cap() {
     }
 }
 
-// The TUI's filterer reads a vtlook's color maps from the folder it is
-// given, the one the Effects tab lists from, and under the trust rule of
-// the user it is given. A vtlook whose color map sits there and is active
-// is drawn through; under another user's rule, the same files fail the
-// trust rule and the picture stays as it is.
+/// The TUI's font helper steps draw a picture through an effect with the
+/// color maps read from the folder they are given, the one the Effects tab
+/// lists from, and under the trust rule of the user they are given. A
+/// vtlook whose color map sits there and is active is drawn through; in
+/// another folder, or under another user's rule, the same files fail and
+/// the picture stays as the font helper drew it.
+///
+/// References:
+/// - ADR-1205 D4: the gate, the batch and the trust rule.
+/// - ADR-1205 D8: the preview draws a frame through the effect as the console's CPU path does.
 #[test]
 fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     use vtium_config::specimen::{Filter, Filtered, Outcome};
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
     // a folder that nobody else can write, as the trust rule asks
     let looks = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../target")
@@ -241,26 +307,45 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
         },
         active: vec![looks.join("dark.cube")],
     };
-    let white = || Picture {
-        width: 1,
-        height: 1,
-        rgba: vec![255, 255, 255, 255],
-    };
     let euid = rustix::process::geteuid().as_raw();
-    let mut picture = white();
-    let outcome = vtium_config::tui::filterer(looks.clone(), euid)(&mut picture, &filtered);
+    let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
+    // the picture the font helper draws with no effect
+    let plain_tools = tools(frits.clone(), looks.clone(), euid);
+    let (cell, face_height) = match answer(|back| plain_tools.cell("unscii-8".to_owned(), 16, back))
+    {
+        Helped::Celled { cell, .. } => cell.expect("unscii-8's cell"),
+        other => panic!("a cell: {other:?}"),
+    };
+    let shot = screen_shot("unscii-8", cell, face_height);
+    let plain = painted(&plain_tools, &shot).expect("a picture");
+    assert!(
+        plain.rgba.chunks(4).any(|px| px[..3] != [0, 0, 0]),
+        "the plain picture is not all black"
+    );
+    let through = |looks: PathBuf, euid: u32| {
+        let shot = vtium_config::specimen::Shot {
+            filter: Some(filtered.clone()),
+            ..shot.clone()
+        };
+        let tools = tools(frits.clone(), looks, euid);
+        match answer(|back| tools.picture(shot, back)) {
+            Helped::Filtered { picture, outcome } => (picture, outcome),
+            other => panic!("a filtered picture: {other:?}"),
+        }
+    };
+    let (picture, outcome) = through(looks.clone(), euid);
     assert_eq!(outcome, Outcome::Applied);
-    assert_eq!(picture.rgba, [0, 0, 0, 255]);
+    assert!(
+        picture.rgba.chunks(4).all(|px| px == [0, 0, 0, 255]),
+        "every pixel black"
+    );
     // another folder holds no such color map
-    let mut picture = white();
-    let elsewhere = looks.join("none");
-    let outcome = vtium_config::tui::filterer(elsewhere, euid)(&mut picture, &filtered);
+    let (picture, outcome) = through(looks.join("none"), euid);
     assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
-    assert_eq!(picture.rgba, white().rgba);
+    assert_eq!(picture, plain);
     // another user's rule refuses these files
-    let mut picture = white();
-    let outcome = vtium_config::tui::filterer(looks.clone(), 4242)(&mut picture, &filtered);
+    let (picture, outcome) = through(looks.clone(), 4242);
     assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
-    assert_eq!(picture.rgba, white().rgba);
+    assert_eq!(picture, plain);
     let _ = std::fs::remove_dir_all(&looks);
 }

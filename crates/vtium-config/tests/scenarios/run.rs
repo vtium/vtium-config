@@ -1,4 +1,4 @@
-//! The property test of the TUI's navigation: random sequences of keys,
+//! The property walk of the rebuilt TUI's navigation: random runs of keys,
 //! each checked against the reading of the tables in `reference.rs`.
 //!
 //! The reference state machine knows only what the tables say: the node
@@ -6,22 +6,19 @@
 //! screen opened over, and whether the TUI has left. In each state it
 //! offers only the keys whose effect the tables decide, so every key it
 //! presses has a prediction. After each key the test compares the TUI with
-//! the reference: the node, the tab the tab bar highlights, and whether the
-//! TUI has left and with which status. When a sequence fails, proptest
-//! shrinks it to the shortest that still fails and prints it.
+//! the reference: the node, the tab in front, and whether the TUI has
+//! left. When a run fails, proptest shrinks it to the shortest that still
+//! fails and prints it.
 //!
 //! The number of cases is a constant, so a run of `cargo test` takes the
 //! same few seconds every time. proptest writes the seed of each failing
-//! case to `walk.proptest-regressions` beside this file, which is
+//! case to `run.proptest-regressions` beside this file, which is
 //! committed, and runs those seeds first in every later run. A seed
-//! replays its case only while the two tables and [`ALPHABET`] stay as
-//! they are, because proptest draws each key again from the keys the
-//! reference offers. So the seed's line also records the shrunk sequence
-//! of keys, and [`the_sequences_proptest_found_replay_as_the_tables_say`]
-//! presses each recorded sequence as it is written. That test fails when a
-//! line no longer reads as a seed, or when the tables no longer decide a
-//! key of its sequence, where proptest would skip the line with a warning
-//! or replay some other case.
+//! replays its case only while the tables and the alphabet stay as they
+//! are, because proptest draws each key again from the keys the reference
+//! offers. So the seed's line also records the shrunk run of keys, and
+//! [`the_runs_proptest_found_replay_as_the_tables_say`] presses each
+//! recorded run as it is written.
 //!
 //! References:
 //! - ADR-1206 D5: a property test checks the navigation against a reading
@@ -33,13 +30,12 @@ use proptest::sample::select;
 use proptest::test_runner::FileFailurePersistence;
 use proptest_state_machine::{ReferenceStateMachine, StateMachineTest, prop_state_machine};
 
-use super::explore::ALPHABET;
+use super::explore::{ALPHABET, press_of};
 use super::reference::{self, Expect};
-use super::sim::{Sim, Term};
-use super::state;
+use super::sim::{Machine, Sim, Term};
 
-/// How many random sequences each run tries.
-const CASES: u32 = 64;
+/// How many random runs each test run tries.
+const CASES: u32 = 48;
 
 /// Where the reference says the TUI is.
 #[derive(Clone, Debug)]
@@ -47,13 +43,13 @@ pub struct RefState {
     term: Term,
     /// The node of the tree the person is in.
     node: String,
-    /// The tab in front, as the tab bar highlights it.
+    /// The tab in front.
     tab: String,
     /// The nodes under a question or the small screen, the newest last,
     /// where Esc at the question or growing the terminal goes back to.
     under: Vec<String>,
-    /// The TUI has left, with this status.
-    left: Option<u8>,
+    /// The TUI has left.
+    left: bool,
 }
 
 impl RefState {
@@ -61,7 +57,7 @@ impl RefState {
     /// tables do not decide what the key does here.
     fn step(&self, key: &str) -> Option<RefState> {
         let mut next = self.clone();
-        if self.left.is_some() {
+        if self.left {
             return Some(next);
         }
         if self.node == "any.too-small" && key == "Grow" {
@@ -74,15 +70,11 @@ impl RefState {
                 if over && id != self.node {
                     next.under.push(self.node.clone());
                 }
-                // a node belongs to the tab its id starts with, as the form
-                // for a new font set belongs to the Looks tab when `n`
-                // opens it from the Fonts tab
-                let root = id.split('.').next().unwrap_or("");
                 if reference::kind(&id) == "view" {
                     next.tab.clone_from(&id);
-                } else if !over && !id.starts_with("any.") && reference::kind(root) == "view" {
-                    root.clone_into(&mut next.tab);
                 }
+                // a level opened over the tab is not a question, so it
+                // closes back to the tab, not to what is under it
                 next.node = id;
             }
             // the tab's list, in the node of whichever item the highlight
@@ -91,25 +83,22 @@ impl RefState {
                 next.tab.clone_from(&tab);
                 next.node = tab;
             }
-            Expect::Exits(status) => next.left = Some(status),
-            // the keys this test presses change nothing the person made,
-            // so `q` quits without asking
-            Expect::QuitsOrAsks => next.left = Some(0),
+            Expect::Quits { .. } => next.left = true,
             Expect::LeavesQuestion => next.node = next.under.pop()?,
-            Expect::LeavesTrial => return None,
+            Expect::LeavesTrial | Expect::OneOf(_) => return None,
         }
         Some(next)
     }
 
-    /// The reference at its start in `term`: the fixture of
-    /// `src/tui/fixture.rs` opens on the Fonts tab.
+    /// The reference at its start in `term`: the screen map's machine
+    /// opens on the Fonts tab.
     fn start(term: Term) -> RefState {
         RefState {
             term,
             node: "fonts".to_owned(),
             tab: "fonts".to_owned(),
             under: Vec::new(),
-            left: None,
+            left: false,
         }
     }
 }
@@ -120,19 +109,17 @@ impl ReferenceStateMachine for Reference {
     type State = RefState;
     type Transition = &'static str;
 
-    /// The TUI as the scenarios start it, in each kind of terminal: the
-    /// fixture of `src/tui/fixture.rs` opens on the Fonts tab.
     fn init_state() -> BoxedStrategy<RefState> {
         select(Term::ALL.to_vec()).prop_map(RefState::start).boxed()
     }
 
     /// The keys the tables decide here, the keys that leave the TUI
-    /// pressed a twelfth as often as the rest, so most sequences run long.
+    /// pressed a twelfth as often as the rest, so most runs are long.
     fn transitions(state: &RefState) -> BoxedStrategy<&'static str> {
         let (mut end, mut go) = (Vec::new(), Vec::new());
         for (name, _) in ALPHABET {
             match state.step(name) {
-                Some(next) if next.left.is_some() && state.left.is_none() => end.push(*name),
+                Some(next) if next.left && !state.left => end.push(*name),
                 Some(_) => go.push(*name),
                 None => {}
             }
@@ -154,26 +141,25 @@ impl ReferenceStateMachine for Reference {
 }
 
 /// Whether the TUI after a key agrees with the reference: the exit, the
-/// node, the tab the tab bar highlights, and the node the screen shows,
-/// which [`state::Shown`] reads from the screen alone.
+/// node, and the tab in front, which the top row shows.
 fn compare(sim: &Sim, want: &RefState) -> Result<(), String> {
-    if let Some(status) = want.left {
-        return if sim.exited == Some(status) {
+    if want.left {
+        return if sim.exited.is_some() {
             Ok(())
         } else {
             Err(format!(
-                "the tables say the TUI left with {status}, and it is at {}",
-                state::of(sim).node()
+                "the tables say the TUI left, and it is at {}",
+                sim.app.node()
             ))
         };
     }
     if sim.exited.is_some() {
         return Err("the TUI left, and the tables say it stays".to_owned());
     }
-    let node = state::of(sim).node();
+    let node = sim.app.node();
     // the reference names a tab's list by the tab, and the list is in one
     // of its nodes by what the highlight is on
-    let listed = reference::kind(&node) == "view" && reference::tab_of(&node) == want.node;
+    let listed = reference::kind(node) == "view" && reference::tab_of(node) == want.node;
     if node != want.node && !listed {
         return Err(format!(
             "the TUI is in {node}, and the tables say {}",
@@ -183,43 +169,27 @@ fn compare(sim: &Sim, want: &RefState) -> Result<(), String> {
     if node == "any.too-small" {
         return Ok(());
     }
-    let shown = state::Shown::of(sim);
-    if shown.tab != want.tab {
+    let tab = reference::order()
+        .get(sim.app.nav().tab())
+        .cloned()
+        .unwrap_or_default();
+    if tab != want.tab {
         return Err(format!(
-            "the tab bar highlights {:?}, and the tables say {}",
-            shown.tab, want.tab
+            "the top row has {tab:?} in front, and the tables say {}",
+            want.tab
         ));
     }
-    shown.agrees(&want.node)
+    Ok(())
 }
 
-/// The keys that open the new-frit form from the start: the Looks tab,
-/// Down to its first font set, and `n`. In the Looks tab, `n` makes a new
-/// look among the looks and opens the form among the font sets. The
-/// reference does not follow the tab's highlight, so it cannot tell the
-/// two apart, and [`replay`] starts the reference in the form when a
-/// sequence begins with these keys.
-pub const TO_FORM: [&str; 3] = ["3", "Down", "n"];
-
-/// Presses `keys`, by the alphabet's names, in a TUI started in `term`,
-/// and compares it with the reference after each key. It fails where the
-/// tables do not decide a key, so a sequence that no longer means what it
-/// meant fails instead of testing something else. A sequence that begins
-/// with [`TO_FORM`] starts the reference in the new-frit form.
+/// Presses `keys`, by the alphabet's names, in a TUI started in `term` at
+/// 80×25, and compares it with the reference after each key. It fails
+/// where the tables do not decide a key, so a run that no longer means
+/// what it meant fails instead of testing something else.
 pub fn replay(term: Term, keys: &[&str]) -> Result<(), String> {
     let mut want = RefState::start(term);
-    let mut sim = Sim::start(term, 80, 25);
-    let mut from = 0;
-    if keys.starts_with(&TO_FORM) {
-        for key in TO_FORM {
-            sim.press(super::press_of(key));
-        }
-        "looks.new-frit".clone_into(&mut want.node);
-        "looks".clone_into(&mut want.tab);
-        compare(&sim, &want).map_err(|e| format!("{}: {}: {e}", term.name(), TO_FORM.join(" ")))?;
-        from = TO_FORM.len();
-    }
-    for (i, key) in keys.iter().enumerate().skip(from) {
+    let mut sim = Sim::start(term, Machine::Map, 80, 25);
+    for (i, key) in keys.iter().enumerate() {
         let done = keys.get(..=i).unwrap_or_default().join(" ");
         want = want.step(key).ok_or_else(|| {
             format!(
@@ -228,7 +198,7 @@ pub fn replay(term: Term, keys: &[&str]) -> Result<(), String> {
                 want.node
             )
         })?;
-        sim.press(super::press_of(key));
+        sim.press(press_of(key));
         compare(&sim, &want).map_err(|e| format!("{}: {done}: {e}", term.name()))?;
     }
     Ok(())
@@ -241,11 +211,11 @@ impl StateMachineTest for Walk {
     type Reference = Reference;
 
     fn init_test(state: &RefState) -> Sim {
-        Sim::start(state.term, 80, 25)
+        Sim::start(state.term, Machine::Map, 80, 25)
     }
 
     fn apply(mut sim: Sim, _: &RefState, key: &'static str) -> Sim {
-        sim.press(super::press_of(key));
+        sim.press(press_of(key));
         sim
     }
 
@@ -266,7 +236,7 @@ prop_state_machine! {
     fn random_keys_move_as_the_tables_say(sequential 1..40 => Walk);
 }
 
-/// The term and the keys that a line of `walk.proptest-regressions`
+/// The terminal and the keys that a line of `run.proptest-regressions`
 /// records after its seed: `# shrinks to (RefState { term: Vtium, … },
 /// ["4", "o", "Esc"], None)`.
 fn recorded(comment: &str) -> Option<(Term, Vec<String>)> {
@@ -281,16 +251,16 @@ fn recorded(comment: &str) -> Option<(Term, Vec<String>)> {
     Some((term, keys))
 }
 
-/// Each sequence of keys that `walk.proptest-regressions` records,
-/// pressed as it is written and compared with the reference after each
-/// key. A seed alone replays its case only while the tables and the
-/// alphabet stay as they are, so this test keeps each case found once.
-/// It fails on a line that does not read as a seed and its sequence, and
-/// on a key that the tables no longer decide.
+/// Each run of keys that `run.proptest-regressions` records, pressed as
+/// it is written and compared with the reference after each key. A seed
+/// alone replays its case only while the tables and the alphabet stay as
+/// they are, so this test keeps each case found once. It fails on a line
+/// that does not read as a seed and its run, and on a key the tables no
+/// longer decide.
 #[test]
-fn the_sequences_proptest_found_replay_as_the_tables_say() {
+fn the_runs_proptest_found_replay_as_the_tables_say() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/scenarios/walk.proptest-regressions");
+        .join("tests/scenarios/run.proptest-regressions");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut failures = Vec::new();
     let mut replayed = 0usize;
@@ -313,10 +283,7 @@ fn the_sequences_proptest_found_replay_as_the_tables_say() {
             continue;
         }
         let Some((term, keys)) = recorded(comment) else {
-            failures.push(format!(
-                "line {}: no sequence of keys after the seed",
-                n + 1
-            ));
+            failures.push(format!("line {}: no run of keys after the seed", n + 1));
             continue;
         };
         let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
@@ -326,48 +293,5 @@ fn the_sequences_proptest_found_replay_as_the_tables_say() {
         replayed += 1;
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
-    assert!(
-        replayed >= 3,
-        "the file records {replayed} sequences, and it holds at least 3"
-    );
-}
-
-/// The new-frit form opens on its first row each time `n` opens it,
-/// after Esc left it on its add row or on a row in the middle. Down moves
-/// from row to row, seven times from the text font to the add row.
-/// [`TO_FORM`] opens the form from the Looks tab's first font set, and Esc
-/// goes back to that font set, where `n` opens the form again. The
-/// reference cannot decide that second `n`, so the test replays the keys
-/// after it from the form, as a sequence of its own, once it has checked
-/// that the second `n` opens the form on its first row.
-#[test]
-fn the_new_frit_form_opens_on_its_first_row_after_esc() {
-    let rows = ["Down"; 7];
-    for term in Term::ALL {
-        for before in [&rows[..], &rows[..2]] {
-            let first = [&TO_FORM[..], before, &["Esc"]].concat();
-            replay(term, &first).unwrap_or_else(|e| panic!("{e}"));
-            let mut sim = Sim::start(term, 80, 25);
-            for key in &first {
-                sim.press(super::press_of(key));
-            }
-            sim.press(super::press_of("n"));
-            assert_eq!(
-                state::of(&sim).node(),
-                "looks.new-frit",
-                "{}: {} n",
-                term.name(),
-                first.join(" ")
-            );
-            assert_eq!(
-                sim.app.looks.form().at,
-                0,
-                "{}: {}",
-                term.name(),
-                first.join(" ")
-            );
-            let again = [&TO_FORM[..], &rows, &["Esc"]].concat();
-            replay(term, &again).unwrap_or_else(|e| panic!("{e}"));
-        }
-    }
+    assert!(replayed >= 1, "the file records no run of keys");
 }

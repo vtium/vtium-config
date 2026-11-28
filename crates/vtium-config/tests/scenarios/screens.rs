@@ -6,7 +6,7 @@
 //! without color. They are goldens, provisional until the maintainer
 //! accepts the layout, and `VTIUM_CONFIG_BLESS=1 cargo test -p
 //! vtium-config --test walk screens` writes them again under
-//! `tests/walk/snapshots/`.
+//! `tests/scenarios/snapshots/`.
 //!
 //! The test also checks each screen: every row is the screen's width;
 //! at 80×25 the same keys reach the same node, and every button of the
@@ -37,7 +37,7 @@ const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 /// map of a vtium console, read as a graph of its lines. The keys that
 /// resize the terminal are left out, so each path works at both sizes.
 fn shortest() -> BTreeMap<String, Vec<String>> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/walk/map-vtium.tsv");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/map-vtium.tsv");
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let mut next: BTreeMap<&str, Vec<(&str, &str)>> = BTreeMap::new();
     for line in text
@@ -188,7 +188,7 @@ fn bar_ids(sim: &Sim) -> BTreeSet<String> {
 
 fn snapshot_path(node: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/walk/snapshots")
+        .join("tests/scenarios/snapshots")
         .join(format!("{node}.txt"))
 }
 

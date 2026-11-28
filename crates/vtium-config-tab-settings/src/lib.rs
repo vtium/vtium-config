@@ -347,10 +347,7 @@ impl Tab<Shared, Action, Command> for Settings {
     ///   search shows `[?] Search`.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         let mut rows = contract::buttons(self.node());
-        let searches = self
-            .places(shared)
-            .list
-            .is_some_and(|l| l.search.is_some());
+        let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
         if !searches {
             rows.retain(|r| r.id != "question.layer.list");
         }

@@ -4,9 +4,10 @@
 //! stand-in `vtium` whose `check-config` refuses each line that holds
 //! `BAD`, so the check's verdict is the fixture's to choose.
 
+#[path = "common/checker.rs"]
+mod checker;
 #[path = "common/home.rs"]
 mod home;
-use vtium_config::tui::fixture;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
@@ -14,7 +15,7 @@ use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
-/// The stand-in console: the TUI's [`fixture::CHECKER`], which reads its
+/// The stand-in console: [`checker::CHECKER`], which reads its
 /// arguments as `vtium check-config` does and prints `FILE:N: BAD is not a
 /// key vtium reads` on standard error for each line N that holds `BAD`,
 /// with the line that says what the error drops beside each one, and
@@ -22,10 +23,10 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 fn stand_in() -> String {
     let says = "echo \"$file:$n: BAD is not a key vtium reads\" >&2\n";
     assert!(
-        fixture::CHECKER.contains(says),
+        checker::CHECKER.contains(says),
         "the stand-in names BAD lines"
     );
-    fixture::CHECKER.replace(
+    checker::CHECKER.replace(
         says,
         &format!(
             "{says}    echo \"$file:$n: Because of this error, vtium ignores this line.\" >&2\n"
