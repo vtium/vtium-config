@@ -20,7 +20,7 @@
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, its five states, and walking again after each change, never on a keypress.
 
 use std::cell::RefCell;
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
 use vtium_config_widgets::tab::Previews;
@@ -62,6 +62,11 @@ pub struct Shared {
     /// The fonts the open document uses, walked once for each state of the
     /// document.
     pub in_use: InUse,
+    /// The sources each installed font set lacks or refuses, or why it
+    /// draws nothing here, by the font set's name, as the font helper
+    /// found them through the console's active fonts once vtium-config
+    /// started.
+    pub sources: BTreeMap<String, crate::specimen::Sources>,
 }
 
 impl Shared {
@@ -80,6 +85,7 @@ impl Shared {
             found: crate::found::Found::default(),
             check: None,
             in_use: InUse::default(),
+            sources: BTreeMap::new(),
         }
     }
 

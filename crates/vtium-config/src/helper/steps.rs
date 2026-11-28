@@ -1,0 +1,344 @@
+//! The font helper's steps, each on a thread of its own, so the TUI goes on
+//! reading keys while the font helper measures a font, draws a picture or
+//! describes the fonts found. Each step sends its answer back through the
+//! loop's [`Back`].
+//!
+//! [`Kept`] keeps the last cell and the last picture drawn without an
+//! effect. Moving the Effects tab's highlight asks for the same cell and
+//! the same sample screen each time, so the font helper measures and draws
+//! once, and each new effect costs only its color table and the mapping of
+//! the pixels.
+//!
+//! References:
+//! - ADR-1201 D3: the font helper draws and describes fonts, never the TUI's own process.
+//! - ADR-1201 D4: the picture of the console drawn while the TUI goes on reading keys.
+//! - ADR-1205 D8: the Effects tab's picture drawn through the effect, as the console's CPU path draws a frame.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use vtium_config_core::preview::Cell;
+use vtium_config_core::specimen::{Helper, Picture, Shot, Sources};
+use vtium_config_tui::live::machine::{Back, Helped};
+
+use super::facts::frit_text;
+
+/// What the steps read: the font sets' folder, the font helper, the locale
+/// the specimen's lines follow, the folder the color maps are read from and
+/// the user whose files the trust rule accepts, and what the last steps
+/// drew.
+#[derive(Clone)]
+pub struct Tools {
+    pub frits: PathBuf,
+    pub helper: Helper,
+    pub locale: String,
+    pub looks: PathBuf,
+    pub euid: u32,
+    pub kept: Arc<Mutex<Kept>>,
+}
+
+/// The last cell the font helper gave and the last picture it drew without
+/// an effect, each with what it was asked for.
+#[derive(Default)]
+pub struct Kept {
+    cell: Option<(String, u32, (Cell, u32))>,
+    picture: Option<(Shot, Picture)>,
+}
+
+/// How many descriptions the describing thread sends the loop at once.
+const DESCRIBED_AT_ONCE: usize = 32;
+
+/// How long the describing thread holds descriptions before it sends
+/// those it has.
+const DESCRIBED_WAIT: Duration = Duration::from_millis(250);
+
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the describing thread sends what it has at most a quarter second apart, and this is where time enters"
+)]
+fn now() -> Instant {
+    Instant::now()
+}
+
+impl Tools {
+    /// Forgets the kept cell and picture: an install can write font sets,
+    /// so a font set of the same name may no longer draw what was kept.
+    pub fn forget(&self) {
+        if let Ok(mut kept) = self.kept.lock() {
+            *kept = Kept::default();
+        }
+    }
+
+    /// The character cell of `font` at `height`, sent as
+    /// [`Helped::Celled`].
+    pub fn cell(&self, font: String, height: u32, back: &Back) {
+        let tools = self.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let cell = tools.measured(&font, height);
+            back.send(Helped::Celled { font, height, cell });
+        });
+    }
+
+    /// The picture `shot` names, sent as [`Helped::Pictured`], or as
+    /// [`Helped::Filtered`] where it names an effect.
+    pub fn picture(&self, shot: Shot, back: &Back) {
+        let tools = self.clone();
+        let back = back.clone();
+        std::thread::spawn(move || back.send(tools.painted(&shot)));
+    }
+
+    /// The detailed specimen of `font` at `height` in at most `max`
+    /// pixels, its summary counted on `display`, sent as
+    /// [`Helped::Detailed`].
+    pub fn specimen(
+        &self,
+        font: String,
+        height: u32,
+        max: (u32, u32),
+        display: (u32, u32),
+        back: &Back,
+    ) {
+        let tools = self.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let result = frit_text(&tools.frits, &font).and_then(|frit| {
+                let sample = crate::specimen::detail(&tools.helper, &frit, height, &tools.locale)?;
+                Ok((sample.detailed(max)?, sample.summary(Some(display))))
+            });
+            back.send(Helped::Detailed {
+                font,
+                height,
+                result,
+            });
+        });
+    }
+
+    /// The summary of `font` at `height` counted on `display`, for a
+    /// terminal that shows no pictures, sent as [`Helped::Summarized`].
+    pub fn summary(&self, font: String, height: u32, display: (u32, u32), back: &Back) {
+        let tools = self.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let summary = frit_text(&tools.frits, &font).and_then(|frit| {
+                crate::specimen::sample(&tools.helper, &frit, height, &tools.locale)
+                    .map(|s| s.summary(Some(display)))
+            });
+            back.send(Helped::Summarized {
+                font,
+                height,
+                summary,
+            });
+        });
+    }
+
+    /// The sources each of the font sets `fonts` lacks or refuses, read
+    /// through the active fonts of the batch the console reads, sent as
+    /// [`Helped::Sourced`].
+    ///
+    /// References:
+    /// - ADR-1205 D4: the console draws only from the active fonts.
+    pub fn sources(&self, fonts: Vec<String>, back: &Back) {
+        let tools = self.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let active = installed_active();
+            back.send(Helped::Sourced(find_sources(
+                &tools.frits,
+                &tools.helper,
+                Some(&active),
+                &fonts,
+            )));
+        });
+    }
+
+    /// What each of the font files `paths` is, sent as
+    /// [`Helped::Described`] 32 at a time, or sooner once a quarter second
+    /// has passed since the last went, so the list fills in steps without
+    /// a redraw for each file.
+    pub fn describe(&self, paths: Vec<PathBuf>, back: &Back) {
+        let helper = self.helper.clone();
+        let back = back.clone();
+        std::thread::spawn(move || {
+            let mut names = paths.iter();
+            let mut batch = Vec::new();
+            let mut sent = now();
+            crate::discover::describe_each(&helper, &paths, &mut |answer| {
+                if let Some(path) = names.next() {
+                    batch.push((path.clone(), answer));
+                }
+                if batch.len() >= DESCRIBED_AT_ONCE || now().duration_since(sent) >= DESCRIBED_WAIT
+                {
+                    back.send(Helped::Described(std::mem::take(&mut batch)));
+                    sent = now();
+                }
+            });
+            if !batch.is_empty() {
+                back.send(Helped::Described(batch));
+            }
+        });
+    }
+
+    /// The cell of `font` at `height`, kept where the last measure asked
+    /// the same, else from the font helper, which is then kept.
+    fn measured(&self, font: &str, height: u32) -> Result<(Cell, u32), String> {
+        if let Ok(k) = self.kept.lock()
+            && let Some((f, h, cell)) = &k.cell
+            && f == font
+            && *h == height
+        {
+            return Ok(*cell);
+        }
+        let frit = frit_text(&self.frits, font)?;
+        let cell = crate::specimen::own_cell(&self.helper, &frit, height)?;
+        if let Ok(mut k) = self.kept.lock() {
+            k.cell = Some((font.to_owned(), height, cell));
+        }
+        Ok(cell)
+    }
+
+    /// The answer for the picture `shot` asks for: the picture the font
+    /// helper draws without the shot's effect, kept so that a shot that
+    /// differs from the last only in its effect is not drawn again, and
+    /// where the shot carries an effect, that picture drawn through it,
+    /// with what became of the effect.
+    fn painted(&self, shot: &Shot) -> Helped {
+        let plain = Shot {
+            filter: None,
+            ..shot.clone()
+        };
+        let again = self
+            .kept
+            .lock()
+            .ok()
+            .and_then(|k| k.picture.clone())
+            .filter(|(s, _)| *s == plain)
+            .map(|(_, p)| p);
+        let painted = match again {
+            Some(picture) => Ok(picture),
+            None => {
+                let painted = frit_text(&self.frits, &plain.font).and_then(|frit| {
+                    crate::specimen::screen(&self.helper, &frit, &plain, &self.locale)
+                });
+                if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
+                    k.picture = Some((plain, picture.clone()));
+                }
+                painted
+            }
+        };
+        match (painted, &shot.filter) {
+            (Ok(mut picture), Some(filtered)) => {
+                let outcome = crate::specimen::through(
+                    &mut picture,
+                    filtered,
+                    &self.looks,
+                    &vtium_settings::Trust::running_as(self.euid),
+                    vtium_settings::cullet::Rule::running_as(self.euid),
+                );
+                Helped::Filtered { picture, outcome }
+            }
+            (painted, _) => Helped::Pictured(painted),
+        }
+    }
+}
+
+/// The sources each font set of `names` in `frits` lacks or refuses, or
+/// why it draws nothing, asked of one font helper under one wait.
+fn find_sources(
+    frits: &Path,
+    helper: &Helper,
+    active: Option<&crate::serve::ActiveAsk>,
+    names: &[String],
+) -> Vec<(String, Sources)> {
+    let texts: Vec<(String, Result<crate::serve::FritText, String>)> = names
+        .iter()
+        .map(|n| (n.clone(), frit_text(frits, n)))
+        .collect();
+    let readable: Vec<crate::serve::FritText> = texts
+        .iter()
+        .filter_map(|(_, t)| t.as_ref().ok().cloned())
+        .collect();
+    let mut answers = crate::specimen::sources_through(helper, active, readable).into_iter();
+    texts
+        .into_iter()
+        .map(|(name, text)| {
+            let found = match text {
+                Ok(_) => answers.next().unwrap_or_else(|| {
+                    Sources::Unknown("the font helper did not answer".to_owned())
+                }),
+                Err(why) => Sources::DrawsNothing(why, Vec::new()),
+            };
+            (name, found)
+        })
+        .collect()
+}
+
+/// The active fonts of the batch the console reads: the installed batch
+/// file, read as root reads it, or the list of a fresh install where there
+/// is none. The system console runs as root, so the request names account
+/// 0, and a font file the person owns fails here as it fails on the
+/// console.
+///
+/// References:
+/// - ADR-1205 D4: one batch, which the console reads, and a resource passes the trust rule only when root owns it and every folder above it.
+fn installed_active() -> crate::serve::ActiveAsk {
+    let places = vtium_settings::batch::Places::system();
+    let read = vtium_settings::batch::Batch::system(&places, &vtium_settings::Trust::running_as(0));
+    crate::serve::ActiveAsk::of_batch(0, &read.batch)
+}
+
+#[cfg(test)]
+#[expect(clippy::expect_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    /// A font set that cannot be read draws nothing, and says why, without
+    /// asking the font helper about it.
+    #[test]
+    fn a_font_set_that_does_not_read_draws_nothing_and_says_why() {
+        let helper = Helper::at("/nonexistent/vtium-config");
+        let found = find_sources(
+            Path::new("/nonexistent"),
+            &helper,
+            None,
+            &["proof".to_owned()],
+        );
+        assert_eq!(
+            found,
+            [(
+                "proof".to_owned(),
+                Sources::DrawsNothing("there is no font set proof".to_owned(), Vec::new())
+            )]
+        );
+    }
+
+    /// A step whose font set does not read answers why through the loop's
+    /// way back, from the step's own thread.
+    #[test]
+    fn a_step_answers_through_the_way_back_from_its_own_thread() {
+        let tools = Tools {
+            frits: PathBuf::from("/nonexistent"),
+            helper: Helper::at("/nonexistent/vtium-config"),
+            locale: String::new(),
+            looks: PathBuf::from("/nonexistent"),
+            euid: 0,
+            kept: Arc::default(),
+        };
+        let (sent, came) = std::sync::mpsc::channel();
+        let back = Back::new(Some(Arc::new(move || {
+            let _ = sent.send(());
+        })));
+        tools.cell("proof".to_owned(), 16, &back);
+        came.recv_timeout(Duration::from_secs(10))
+            .expect("the step answers");
+        assert_eq!(
+            back.take(),
+            [Helped::Celled {
+                font: "proof".to_owned(),
+                height: 16,
+                cell: Err("there is no font set proof".to_owned()),
+            }]
+        );
+    }
+}

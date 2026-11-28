@@ -1,6 +1,7 @@
 //! What wakes the loop, and the wait for it: the terminal's bytes, a
 //! resize, a signal the loop holds, the end of a wait the update asked
-//! for, or the end of the macro player's pause between steps.
+//! for, the end of the macro player's pause between steps, or an answer
+//! of the font helper.
 //!
 //! References:
 //! - ADR-1206 D2: the loop turns every wake into a message.
@@ -28,6 +29,8 @@ pub enum Wake {
     Timeout,
     /// The macro player's pause between steps ended.
     Step,
+    /// An answer of the font helper waits in the loop's inbox.
+    Helped,
 }
 
 /// What the loop's sources leave for the wait to return.
