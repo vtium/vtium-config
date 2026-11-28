@@ -211,7 +211,14 @@ fn the_answers_at_start_say_what_the_terminal_is() {
     let mut app = app(Machine::Map, MAP);
     app.event(Event::Resize(app.size()));
     assert!(app.awaiting());
-    assert!(app.event(Event::Timeout).is_empty());
+    // the end of the wait writes nothing more to the terminal, and asks
+    // the font helper about the fonts found now that the terminal is known
+    let out = app.event(Event::Timeout);
+    assert!(
+        out.iter()
+            .all(|e| matches!(e, Effect::Sources(_) | Effect::Describe(_))),
+        "{out:?}"
+    );
     assert_eq!(app.shared().console.live, Live::NotVtium);
     assert!(!app.awaiting());
 }

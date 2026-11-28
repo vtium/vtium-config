@@ -33,7 +33,7 @@
 //! - ADR-1201 D4, "Giving the console back": the start font goes back as
 //!   the TUI leaves.
 
-use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request};
+use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
 
 use super::{App, Event, menu_lines};
 use crate::live::{self, leave, trial, words};
@@ -251,14 +251,29 @@ impl App {
             }
             Event::Resize(size) => {
                 self.size = size;
-                live::start(&mut self.shared, &mut self.live)
+                let grid = (usize::from(size.cols), usize::from(size.rows));
+                live::resized(&mut self.shared, &mut self.live, grid)
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
-            Event::Reply(reply) => live::reply(&mut self.shared, &mut self.live, reply),
-            Event::Timeout => live::timeout(&mut self.shared, &mut self.live),
+            Event::Reply(reply) => {
+                let asking = self.shared.console.live == Live::Asking;
+                let mut out = live::reply(&mut self.shared, &mut self.live, reply);
+                if asking && self.shared.console.live != Live::Asking {
+                    out.extend(self.started());
+                }
+                out
+            }
+            Event::Timeout => {
+                let asking = self.shared.console.live == Live::Asking;
+                let mut out = live::timeout(&mut self.shared, &mut self.live);
+                if asking {
+                    out.extend(self.started());
+                }
+                out
+            }
             Event::Devices(present) => {
                 self.devices(present);
-                Vec::new()
+                self.describe_found()
             }
             Event::FontReady(ready) => {
                 self.font_ready(ready);
@@ -266,7 +281,7 @@ impl App {
             }
             Event::FontInstalled(done) => {
                 self.font_installed(done);
-                Vec::new()
+                self.describe_found()
             }
             Event::Save(came) => save::came(came, &mut self.shared, &mut self.nav),
             Event::Said(said) => {
@@ -290,6 +305,11 @@ impl App {
                 self.shared.read_fonts(reads);
                 Vec::new()
             }
+            Event::Facts(machine) => {
+                self.shared.machine = machine;
+                Vec::new()
+            }
+            Event::Helped(answer) => self.helped(answer),
         }
     }
 
@@ -317,44 +337,6 @@ impl App {
             t.filtered(&self.shared, now);
         }
         self.handed = now.map(|s| (tab, s.clone()));
-    }
-
-    /// Asks for the picture of what the open tab previews, where nothing
-    /// covers the tab: the pictures ask the loop for the font helper's
-    /// steps, and say on the message line why no picture shows, unless the
-    /// live trial's countdown holds the line.
-    ///
-    /// References:
-    /// - ADR-1201 D4: the preview of a font or an effect as a picture of
-    ///   the console, which leaves the live console alone.
-    /// - ADR-1206 D2: update hands a picture to the pictures, and the loop
-    ///   alone asks the font helper.
-    fn preview(&mut self) -> Vec<Effect> {
-        let covered = !self.nav.sheets().is_empty()
-            || self.nav.menu().is_some()
-            || self.nav.question().is_some()
-            || self.size.too_small();
-        let Some(tab) = self.tabs.get(self.nav.tab()).filter(|_| !covered) else {
-            return Vec::new();
-        };
-        let facts = self.facts();
-        // the pictures change while the preview reads the rest of the
-        // shared state
-        let mut pictures = std::mem::take(&mut self.shared.pictures);
-        let answer = tab.preview(&self.shared).and_then(|wanted| {
-            let place = wanted.place?;
-            Some(pictures.ask(&wanted.on(&self.shared, &facts), place))
-        });
-        self.shared.pictures = pictures;
-        let Some(answer) = answer else {
-            return Vec::new();
-        };
-        if let Some(say) = answer.say
-            && self.live.trial.is_none()
-        {
-            self.shared.say(say);
-        }
-        answer.effects
     }
 
     /// A key while the live trial counts down: `k` keeps the font, Ctrl+C
