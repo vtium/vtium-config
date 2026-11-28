@@ -23,6 +23,7 @@ use std::rc::Rc;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
+use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, Shared};
 use vtium_config_tui::BoxTab;
@@ -442,6 +443,7 @@ fn problem(stops: bool, tab: &'static str, place: &str, line: &str) -> Problem {
         line: line.to_owned(),
         more: None,
         goes: Goes::Item { tab, item: Some(1) },
+        fix: Fix::new(Kind::ConfLine),
     }
 }
 
@@ -481,27 +483,40 @@ fn the_problems_list_puts_a_stop_first_then_the_warnings_in_tab_order() {
 }
 
 #[test]
-fn enter_on_a_problem_goes_to_its_place_and_on_fonts_offers_activate_missing() {
-    let mut list = Sheet::Problems(Problems::new(three()));
+fn f_enter_and_a_click_on_a_problem_each_play_its_fix() {
     let enter = Key::plain(Code::Enter);
-    let row = vtium_config_widgets::contract::row("enter.layer.problems");
-    assert_eq!(
-        list.key(&enter, row),
-        Act::GoNode {
-            tab: "looks",
-            action: Some(Action::item("enter.layer.problems", 1)),
-        }
+    let f = Key::char('f');
+    for (key, id) in [(&enter, "enter.layer.problems"), (&f, "f.layer.problems")] {
+        let row = vtium_config_widgets::contract::row(id);
+        assert!(row.is_some(), "{id} is a row of the key table");
+        let mut fonts = Sheet::Problems(Problems::new(vec![inactive_fonts(3)]));
+        assert_eq!(
+            fonts.key(key, row),
+            Act::Fix(Fix::new(Kind::FontsNotActive))
+        );
+        let mut line = Sheet::Problems(Problems::new(vec![Problem {
+            goes: Goes::Line(32),
+            ..problem(false, "flow", "vtium.conf line 32", "x")
+        }]));
+        assert_eq!(line.key(key, row), Act::Fix(Fix::new(Kind::ConfLine)));
+        let mut none = Sheet::Problems(Problems::new(Vec::new()));
+        assert_eq!(none.key(key, row), Act::Stay);
+    }
+}
+
+#[test]
+fn f_closes_what_is_open_and_hands_the_loop_the_fix() {
+    let (mut app, ..) = app_over(checked(Machine::Map), (100, 30), true);
+    press(&mut app, Key::alt('p'));
+    let shared_problems = listed(&app);
+    assert!(
+        !shared_problems.is_empty(),
+        "the check found the font set's line"
     );
-    let mut fonts = Sheet::Problems(Problems::new(vec![inactive_fonts(3)]));
-    assert_eq!(fonts.key(&enter, row), Act::Activate(3));
-    let mut line = Sheet::Problems(Problems::new(vec![Problem {
-        goes: Goes::Line(32),
-        ..problem(false, "flow", "vtium.conf line 32", "x")
-    }]));
-    assert_eq!(
-        line.key(&enter, row),
-        Act::Shell(Action::of(vtium_config_tui::changes::OPEN))
-    );
+    press(&mut app, Key::char('f'));
+    assert!(app.nav().sheets().is_empty(), "the fix starts from a tab");
+    assert_eq!(app.take_fix(), Some(shared_problems[0].fix.clone()));
+    assert_eq!(app.take_fix(), None, "the loop takes a fix once");
 }
 
 #[test]
@@ -601,7 +616,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
             },
         ))
         .expect("the change");
-    let (mut app, fonts, ..) = app_over(shared, (100, 30), true);
+    let (mut app, ..) = app_over(shared, (100, 30), true);
     press(&mut app, Key::alt('p'));
     let problems = listed(&app);
     let lines: Vec<(&str, &Goes)> = problems
@@ -613,7 +628,10 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         [
             (
                 "1 font the configuration uses is not active",
-                &Goes::Activate(1)
+                &Goes::Item {
+                    tab: "fonts",
+                    item: None
+                }
             ),
             (
                 "NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)",
@@ -632,10 +650,14 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         "{}",
         text(&app)
     );
-    keys(&mut app, &["Esc", "Up", "Enter"]);
-    assert_eq!(app.node(), "any.question.confirm");
-    press(&mut app, Key::char('y'));
-    assert_eq!(last(&fonts), Some(Action::of("shift-a.view.fonts")));
+    // each line's fix is its own: Activate missing for the fonts not
+    // active, and the Fonts tab for the font that fails trust
+    keys(&mut app, &["Esc"]);
+    let fixes: Vec<Kind> = problems.iter().map(|p| p.fix.kind).collect();
+    assert_eq!(fixes, [Kind::FontsNotActive, Kind::FontFailsTrust]);
+    keys(&mut app, &["Up", "Enter"]);
+    assert_eq!(app.take_fix(), Some(Fix::new(Kind::FontsNotActive)));
+    assert_eq!(app.node(), "fonts", "the fix starts from the tab");
 }
 
 // File › New….

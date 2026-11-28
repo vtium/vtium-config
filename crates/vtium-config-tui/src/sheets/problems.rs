@@ -3,10 +3,12 @@
 //! item or its line of vtium.conf. The problems that stop Save come
 //! first, then the warnings, and each group in the tabs' order: Fonts,
 //! Effects, Looks, Flow, Settings, then the lines of vtium.conf that no
-//! tab owns. Enter, or a click on a problem, goes to its place. On the
-//! line of fonts the configuration uses that are not active, Enter asks
-//! whether to activate them, through the Fonts tab's Activate missing. A
-//! line too long for the list is cut, and F1 opens all of it.
+//! tab owns. `[f] Fix`, Enter, or a click on a problem plays the
+//! problem's fix from the fixes table of vtium-config-core: a macro that
+//! goes to the problem's place and, where vtium-config can resolve the
+//! problem itself, makes the change, as Activate missing does for the
+//! fonts the configuration uses that are not active. A line too long for
+//! the list is cut, and F1 opens all of it.
 //!
 //! The list reads two things the shared state holds: what the check found
 //! in the open document as it stands, and the fonts the document uses. A
@@ -20,11 +22,11 @@
 //! in place of "No problems".
 //!
 //! References:
-//! - ADR-1403 D11, "The frame": the list, its order, and Enter going to
-//!   the place.
+//! - ADR-1403 D11, "The frame": the list and its order.
+//! - ADR-1403 D11, "Problems": `[f] Fix` and Enter play the problem's fix,
+//!   which goes to the place and makes the change where it can.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   the list's line for those fonts offers Activate missing in a
-//!   question.
+//!   the fix of those fonts is Activate missing.
 //! - ADR-1403 D11, "Fonts that cannot be activated": a font that fails
 //!   the trust rule gets a warning line with its reason, and Enter goes to
 //!   the Fonts tab.
@@ -33,11 +35,12 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
+use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::activate::words as activate;
 use vtium_config_core::fontuse::checked::answered;
+use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::Finding;
-use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
@@ -47,9 +50,11 @@ use super::{Act, bar_row, put, window};
 /// The sheet's title.
 pub const TITLE: &str = "Problems";
 
-/// The row Enter on a problem hands the tab it goes to, carrying the
-/// problem's item where it names one.
+/// The row of Enter and a click on a problem, which plays its fix.
 pub const GO: &str = "enter.layer.problems";
+
+/// The row of `[f] Fix`, which plays the highlighted problem's fix.
+pub const FIX: &str = "f.layer.problems";
 
 /// The tabs' nodes in the order the list sorts each group by.
 const TAB_ORDER: &[&str] = &["fonts", "effects", "looks", "flow", "settings", "help"];
@@ -67,11 +72,14 @@ pub struct Problem {
     /// The rest of what the check says, which F1 opens, where there is
     /// more than the line.
     pub more: Option<String>,
-    /// Where Enter goes.
+    /// Where the problem is, which sorts it among the tabs.
     pub goes: Goes,
+    /// What `[f] Fix` and Enter play: the problem's row of the fixes
+    /// table, with the item its macro needs.
+    pub fix: Fix,
 }
 
-/// Where Enter on a problem goes.
+/// Where a problem is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Goes {
     /// To the tab of this node, and to its item there by the tab's own
@@ -80,14 +88,10 @@ pub enum Goes {
         tab: &'static str,
         item: Option<usize>,
     },
-    /// To this line of vtium.conf, in Show changes' whole file.
+    /// On this line of vtium.conf.
     Line(usize),
-    /// The fonts the configuration uses that are not active: asks
-    /// whether to activate these many.
-    Activate(usize),
     /// Nowhere vtium-config edits, such as a line of a file the
-    /// configuration does not hold: Enter does nothing, and F1 opens the
-    /// whole text.
+    /// configuration does not hold: F1 opens the whole text.
     Nowhere,
 }
 
@@ -99,21 +103,24 @@ impl Problem {
                 .iter()
                 .position(|t| t == tab)
                 .unwrap_or(TAB_ORDER.len()),
-            Goes::Activate(_) => 0,
             Goes::Line(_) | Goes::Nowhere => TAB_ORDER.len(),
         }
     }
 }
 
 /// The line of `n` fonts the configuration uses that are not active, whose
-/// Enter offers Activate missing.
+/// fix is Activate missing.
 pub fn inactive_fonts(n: usize) -> Problem {
     Problem {
         stops: false,
         place: "Fonts".to_owned(),
         line: activate::problem(n),
         more: None,
-        goes: Goes::Activate(n),
+        goes: Goes::Item {
+            tab: "fonts",
+            item: None,
+        },
+        fix: Fix::new(Kind::FontsNotActive),
     }
 }
 
@@ -133,6 +140,11 @@ fn untrusted(name: &str, check: &str, own: bool) -> Problem {
             tab: "fonts",
             item: None,
         },
+        fix: Fix::new(if own {
+            Kind::FontOwnFolder
+        } else {
+            Kind::FontFailsTrust
+        }),
     }
 }
 
@@ -173,6 +185,7 @@ fn checked(finding: Finding) -> Problem {
     };
     Problem {
         stops: finding.stops,
+        fix: Fix::of_finding(&finding),
         place,
         line: finding.text,
         more: finding.more,
@@ -269,7 +282,7 @@ impl Problems {
                 });
                 Act::Stay
             }
-            GO => self.go(),
+            GO | FIX => self.fix(),
             "question.layer" => Act::Stay,
             _ => Act::Pass,
         }
@@ -290,18 +303,14 @@ impl Problems {
             return Act::Stay;
         };
         self.at = Some(i);
-        self.go()
+        self.fix()
     }
 
-    fn go(&self) -> Act {
-        match self.highlighted().map(|p| &p.goes) {
-            Some(Goes::Item { tab, item }) => Act::GoNode {
-                tab,
-                action: item.map(|i| Action::item(GO, i)),
-            },
-            Some(Goes::Line(_)) => Act::Shell(Action::of(crate::changes::OPEN)),
-            Some(Goes::Activate(n)) => Act::Activate(*n),
-            Some(Goes::Nowhere) | None => Act::Stay,
+    /// Plays the highlighted problem's fix.
+    fn fix(&self) -> Act {
+        match self.highlighted() {
+            Some(p) => Act::Fix(p.fix.clone()),
+            None => Act::Stay,
         }
     }
 
@@ -462,6 +471,7 @@ mod tests {
             line: line.to_owned(),
             more: None,
             goes: Goes::Item { tab, item: None },
+            fix: Fix::new(Kind::ConfLine),
         }
     }
 

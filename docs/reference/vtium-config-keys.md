@@ -1790,11 +1790,12 @@ The Problems list: each problem the check finds, in one line with where it is, a
 
 **Open it:** Alt-P on a tab with nothing open, or a click on the top row's problems count.
 
-**Leave it:** Esc goes back; Enter or a click on a problem goes to its place.
+**Leave it:** Esc goes back; [f], Enter or a click on a problem plays its fix.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Enter, Click on a problem | Go to | Goes to the place of the problem: its tab and item, or its line of vtium.conf in Show changes' whole file, so you can fix it. On the line of fonts that are not active, asks whether to activate them, counting them. |
+| f | Fix | Plays the problem's fix from the fixes table: a macro that goes to the problem's place and, where vtium-config can resolve the problem itself, makes the change as one change, which Undo takes back and Save makes real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
+| Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Esc | Close | Closes the list. |
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |

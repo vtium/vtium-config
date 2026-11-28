@@ -1,0 +1,8 @@
+# A font that a font set needs and that is not installed: the Looks tab's
+# search keeps the font set in view, and its preview names what it lacks.
+Alt+L
+Expect At looks
+?
+Type "^{font-set} ${font-set}"
+Enter
+Expect At any.filter

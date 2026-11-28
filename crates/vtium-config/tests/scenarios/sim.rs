@@ -27,6 +27,9 @@ use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
 use vtium_config_tui::live::machine::Ready;
+use vtium_config_tui::player::Pace;
+use vtium_config_tui::player::fix::Playing;
+use vtium_config_tui::port::{Next, Source};
 use vtium_config_tui::save::{Came, Saved};
 use vtium_config_widgets::keys::{Button, Key, Mouse, Reply};
 
@@ -98,6 +101,10 @@ impl Machine {
         }
     }
 }
+
+/// More steps than any fix of the table takes, so a fix that never ends
+/// fails the test.
+const FIX_STEPS: usize = 1000;
 
 /// The font the stand-in console draws when the TUI starts.
 pub const START_FONT: &str = "unifont";
@@ -273,6 +280,7 @@ impl Sim {
         };
         if let Some(event) = event {
             self.event(event, &mut did);
+            self.play_fix(&mut did);
         }
         // the wait for the console's reply ends once the TUI is leaving
         if self.exited.is_none() && self.app.leaving().is_some() {
@@ -318,7 +326,30 @@ impl Sim {
     pub fn hand(&mut self, event: Event) -> Did {
         let mut did = Did::default();
         self.event(event, &mut did);
+        self.play_fix(&mut did);
         did
+    }
+
+    /// Plays the fix `[f] Fix` asked for, as the port's loop plays it once
+    /// the TUI rests, and answers everything it causes.
+    fn play_fix(&mut self, did: &mut Did) {
+        let Some(fix) = self.app.take_fix() else {
+            return;
+        };
+        let Ok(mut playing) = Playing::new(fix, Pace::Off) else {
+            return;
+        };
+        for _ in 0..FIX_STEPS {
+            if self.exited.is_some() {
+                return;
+            }
+            match playing.rested(&self.app) {
+                Next::Event(event) => self.event(event, did),
+                Next::Pause(_) => {}
+                Next::Idle | Next::Leave(_) => return,
+            }
+        }
+        panic!("a fix does not end within {FIX_STEPS} steps");
     }
 
     fn event(&mut self, event: Event, did: &mut Did) {

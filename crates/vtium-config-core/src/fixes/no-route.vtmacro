@@ -1,0 +1,3 @@
+# A configuration that wires no complete route: the Flow tab wires one.
+Alt+O
+Expect At flow

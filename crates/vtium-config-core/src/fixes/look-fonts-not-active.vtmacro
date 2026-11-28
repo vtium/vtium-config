@@ -1,0 +1,12 @@
+# A look's fonts that are not active: the look's card activates them as
+# one change. The Looks tab's search keeps the look in view, and the
+# looks come first in its list.
+Alt+L
+Expect At looks
+?
+Type "^{look} ${look}"
+Enter
+Enter
+Expect At looks.look
+A
+Expect "Activated"

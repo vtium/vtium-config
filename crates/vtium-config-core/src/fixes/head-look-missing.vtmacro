@@ -1,0 +1,4 @@
+# A head that names a look vtium.conf does not have: the Flow tab changes
+# the head's look.
+Alt+O
+Expect At flow

@@ -54,6 +54,9 @@ nix = { version = "=0.31.3", default-features = false, features = ["user"] }
 # changes and Edit as text"): of the two crates the record names, the one
 # that leaves vtium-config's stripped binary smaller, with no feature.
 imara-diff = { version = "=0.2.0", default-features = false }
+# The macro format the fixes table's macros are written in, which `fixes`
+# parses each one with; std alone (ADR-1208 D7).
+vtium-config-macro = { path = "../vtium-config-macro" }
 
 [features]
 # The fixtures that the TUI's crates test their screens with: the screen
