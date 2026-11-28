@@ -845,13 +845,37 @@ fn summarize(stderr: &str, copies: &[(PathBuf, &str)]) -> String {
     out.join("\n")
 }
 
-/// The font sets a bundle adds, replaces and removes, as `apply` hands
-/// them to the console's check: each copy root wrote of a frit the bundle
-/// writes, and each frit's name that the bundle removes.
+/// The font sets, or the color schemes, a bundle adds, replaces and
+/// removes, as `apply` hands them to the console's check: each copy root
+/// wrote of a file the bundle writes, and the name of each one the bundle
+/// removes.
 #[derive(Default)]
-struct CheckFrits {
+struct CheckFiles {
     with: Vec<PathBuf>,
     without: Vec<String>,
+}
+
+/// The color schemes a bundle writes and removes in the palette folder:
+/// each scheme's file there with the bytes `apply` read and checked, and
+/// each file it removes.
+#[derive(Clone, Copy)]
+struct BundleSchemes<'a> {
+    writes: &'a [(PathBuf, Vec<u8>)],
+    removals: &'a [PathBuf],
+}
+
+impl BundleSchemes<'_> {
+    fn is_empty(&self) -> bool {
+        self.writes.is_empty() && self.removals.is_empty()
+    }
+}
+
+/// The name of the scheme whose file in the palette folder is `path`.
+fn scheme_stem(path: &Path) -> String {
+    path.file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// Runs the console's `vtium check-config` on the vtium.conf `file`, both
@@ -859,16 +883,19 @@ struct CheckFrits {
 /// `configdir`, or on the built-in configuration when there is no `file`:
 /// what its exit status says of the draft, and what it wrote to standard
 /// error. The check counts the bundle's font sets `frits` as installed or
-/// removed, with one `--with-frit` or `--without-frit` each, so a look
-/// that names a font set the bundle adds passes. When the check fails,
-/// [`summarize`] says that as root may say it.
+/// removed, with one `--with-frit` or `--without-frit` each, and its color
+/// schemes `schemes` the same way, with one `--with-palette` for each copy
+/// root wrote of a scheme and one `--without-palette` for each removal. So
+/// a look that names a font set or a scheme the bundle adds passes. When
+/// the check fails, [`summarize`] says that as root may say it.
 ///
 /// References:
-/// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, so its verdict is the draft's.
+/// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's.
 fn check_config(
     vtium: &OsString,
     configdir: &Path,
-    frits: &CheckFrits,
+    frits: &CheckFiles,
+    schemes: &CheckFiles,
     file: Option<&Path>,
 ) -> Result<(Verdict, String), String> {
     let mut command = std::process::Command::new(vtium);
@@ -881,6 +908,12 @@ fn check_config(
     }
     for name in &frits.without {
         command.arg("--without-frit").arg(name);
+    }
+    for copy in &schemes.with {
+        command.arg("--with-palette").arg(copy);
+    }
+    for name in &schemes.without {
+        command.arg("--without-palette").arg(name);
     }
     if let Some(file) = file {
         command.arg(file);
@@ -1247,25 +1280,27 @@ fn apply(
         }
     }
     for path in &scheme_removals {
-        let stem = path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or_default();
-        if let Some(by) = crate::schemes::naming(stem, &conf_text) {
-            return Err(crate::schemes::words::named(stem, &by));
+        let stem = scheme_stem(path);
+        if let Some(by) = crate::schemes::naming(&stem, &conf_text) {
+            return Err(crate::schemes::words::named(&stem, &by));
         }
     }
     // step 3: the console's own check, on copies root made, so what is
-    // checked is what is written. A bundle that changes font sets but
-    // holds no vtium.conf is checked too, with the installed vtium.conf,
-    // since a font set it adds, replaces or removes can change the verdict
-    if conf.is_some() || !(frits.is_empty() && removals.is_empty()) {
+    // checked is what is written. A bundle that changes font sets or color
+    // schemes but holds no vtium.conf is checked too, with the installed
+    // vtium.conf, since a font set or a scheme it adds, replaces or removes
+    // can change the verdict
+    let schemes = BundleSchemes {
+        writes: &scheme_writes,
+        removals: &scheme_removals,
+    };
+    if conf.is_some() || !(frits.is_empty() && removals.is_empty() && schemes.is_empty()) {
         console_check(
             dir,
             targets,
             runtime,
-            &frits,
-            &removals,
+            (&frits, &removals),
+            schemes,
             conf.as_ref(),
             accept_no_route,
             out,
@@ -1330,8 +1365,10 @@ fn apply(
 /// vtium.conf, as the check of the draft read a copy of that same text. So
 /// the verdict is the draft's. It counts
 /// the bundle's font sets `frits` as installed and `removals` as removed,
-/// each frit read from a copy in a private folder ([`frit_copies`]). So
-/// the verdict before writing is the verdict at the next start. `Ok` lets
+/// each frit read from a copy in a private folder ([`frit_copies`]), and
+/// the bundle's color schemes `schemes` the same way, each scheme read from
+/// a copy beside the copy of vtium.conf. So the verdict before writing is
+/// the verdict at the next start. `Ok` lets
 /// the install go on: the check passed, or found only missing fonts, whose
 /// warnings go to `out`, or found only the missing complete route that the
 /// person accepted (`accept_no_route`). `Err` is the refusal, which ends
@@ -1340,14 +1377,14 @@ fn apply(
 ///
 /// References:
 /// - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
-/// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, so its verdict is the draft's; the one problem the person may accept.
+/// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's; the one problem the person may accept.
 #[allow(clippy::too_many_arguments)]
 fn console_check(
     dir: &Path,
     targets: &Targets,
     runtime: &Result<PathBuf, String>,
-    frits: &[Staged],
-    removals: &[PathBuf],
+    (frits, removals): (&[Staged], &[PathBuf]),
+    schemes: BundleSchemes<'_>,
     conf: Option<&Staged>,
     accept_no_route: bool,
     out: &mut dyn Write,
@@ -1366,11 +1403,28 @@ fn console_check(
             None => (None, None),
         },
     };
-    let scratch = text.as_ref().map(|_| Scratch::system()).transpose()?;
+    // the copies of vtium.conf and of the schemes the bundle writes, which
+    // the check reads as the files the install writes
+    let scratch = (text.is_some() || !schemes.writes.is_empty())
+        .then(Scratch::system)
+        .transpose()?;
     let file = match (&scratch, &text) {
         (Some(scratch), Some(text)) => Some(scratch.write("vtium.conf", text)?),
         _ => None,
     };
+    let mut check_schemes = CheckFiles {
+        with: Vec::new(),
+        without: schemes.removals.iter().map(|p| scheme_stem(p)).collect(),
+    };
+    if let Some(scratch) = &scratch {
+        for (target, bytes) in schemes.writes {
+            let name = target
+                .file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or_default();
+            check_schemes.with.push(scratch.write(name, bytes)?);
+        }
+    }
     let shown = if conf.is_some() {
         "vtium.conf"
     } else {
@@ -1385,6 +1439,7 @@ fn console_check(
         &targets.vtium,
         &targets.configdir,
         &check_frits,
+        &check_schemes,
         file.as_deref(),
     );
     drop(held);
@@ -1414,7 +1469,7 @@ fn console_check(
         Ok((Verdict::Failed, said)) | Err(said) => Err(format!(
             "vtium check-config refused the draft:\n{}\nTo see the full report, run {} as yourself.",
             summarize(&said, &copies),
-            same_check(dir, targets, frits, removals, theirs.as_deref())
+            same_check(dir, targets, (frits, removals), schemes, theirs.as_deref())
         )),
     }
 }
@@ -1447,14 +1502,16 @@ fn installed_conf(path: &Path) -> Result<Option<Vec<u8>>, String> {
 /// passes the same options, with the bundle's own files in place of the
 /// copies root made of them: `--with-frit DIR/fonts/NAME.vtfrit` for each
 /// frit the bundle writes, `--without-frit NAME` for each frit it removes,
-/// and `file`, the vtium.conf to check: `DIR/vtium.conf` when the bundle
+/// `--with-palette DIR/palettes/NAME.palette` for each color scheme it
+/// writes, `--without-palette NAME` for each scheme it removes, and
+/// `file`, the vtium.conf to check: `DIR/vtium.conf` when the bundle
 /// holds one, else the installed one. Each word is quoted for a shell
 /// where it needs it.
 fn same_check(
     dir: &Path,
     targets: &Targets,
-    frits: &[Staged],
-    removals: &[PathBuf],
+    (frits, removals): (&[Staged], &[PathBuf]),
+    schemes: BundleSchemes<'_>,
     file: Option<&Path>,
 ) -> String {
     let path = |p: &Path| crate::shell::shell(&p.to_string_lossy());
@@ -1478,6 +1535,17 @@ fn same_check(
     for removal in removals {
         words.push("--without-frit".to_owned());
         words.push(crate::shell::shell(&name(removal, Path::file_stem)));
+    }
+    for (target, _) in schemes.writes {
+        words.push("--with-palette".to_owned());
+        words.push(path(
+            &dir.join(schemes::DRAFT_FOLDER)
+                .join(name(target, Path::file_name)),
+        ));
+    }
+    for removal in schemes.removals {
+        words.push("--without-palette".to_owned());
+        words.push(crate::shell::shell(&scheme_stem(removal)));
     }
     if let Some(file) = file {
         words.push(path(file));
@@ -1534,14 +1602,14 @@ fn frit_copies(
     runtime: &Result<PathBuf, String>,
     frits: &[Staged],
     removals: &[PathBuf],
-) -> Result<(Option<Scratch>, CheckFrits), String> {
+) -> Result<(Option<Scratch>, CheckFiles), String> {
     let stem = |path: &Path| {
         path.file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or_default()
             .to_owned()
     };
-    let mut check = CheckFrits {
+    let mut check = CheckFiles {
         with: Vec::new(),
         without: removals.iter().map(|p| stem(p)).collect(),
     };

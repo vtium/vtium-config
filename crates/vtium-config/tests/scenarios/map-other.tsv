@@ -6723,6 +6723,7 @@ other looks-resources(Color; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +un
 other looks-resources(Color; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other looks-resources(Color; undo) +unsaved	Click button	other looks-resources(Color; undo) +unsaved	change
 other looks-resources(Color; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks-resources(Color; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -6737,6 +6738,7 @@ other looks-resources(Color; undo) +unsaved	Home	other looks(Looks; undo) +unsav
 other looks-resources(Color; undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks-resources(Color; undo) +unsaved	Space	other looks-resources(Color; undo) +unsaved	change
 other looks-resources(Color; undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	c	other looks.scheme-name(=Name; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	e	other looks.scheme-edit(undo) +unsaved	

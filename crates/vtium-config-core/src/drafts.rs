@@ -536,12 +536,13 @@ impl Session<'_> {
     }
 
     /// How many changes wait beside the draft `name`: to the active
-    /// resources, and to its font sets.
-    pub fn beside(&self, name: &str) -> Result<(usize, usize), Fail> {
-        Ok((
-            self.store.batch_changes(name)?.len(),
-            self.frit_changes(name)?.0.len(),
-        ))
+    /// resources, to its font sets and to its color schemes.
+    pub fn beside(&self, name: &str) -> Result<Beside, Fail> {
+        Ok(Beside {
+            batch: self.store.batch_changes(name)?.len(),
+            frits: self.frit_changes(name)?.0.len(),
+            schemes: self.scheme_changes(name)?.len(),
+        })
     }
 
     /// The lines a command prints after it changes the draft `name`, whose
@@ -565,21 +566,24 @@ impl Session<'_> {
     }
 
     /// Runs `vtium check-config` on `text`, a copy of the draft `name` at
-    /// `shown`, against the configuration directory, with the font set
-    /// changes the install makes ([`Session::frit_changes`]); each line it
-    /// prints names `shown`. A frit the folder adds or replaces is passed
-    /// as its file in the folder, so the check reads the draft's text. A
-    /// removal that removes nothing, and a frit whose text is the installed
-    /// one's, are no change and pass nothing, so the check's verdict on
-    /// them is the verdict on the installed frits. A console that cannot be
-    /// started is exit 5's failure.
+    /// `shown`, against the configuration directory, with the font set and
+    /// color scheme changes the install makes ([`Session::frit_changes`],
+    /// [`Session::scheme_changes`]); each line it prints names `shown`. A
+    /// frit or a scheme the draft's folder adds or replaces is passed as
+    /// its file in the folder, so the check reads the draft's text. A
+    /// removal that removes nothing, and a frit or a scheme whose text is
+    /// the installed one's, are no change and pass nothing, so the check's
+    /// verdict on them is the verdict on the installed files. A console
+    /// that cannot be started is exit 5's failure.
     ///
     /// References:
-    /// - ADR-1403 D8, "A draft's font set changes": one `--with-frit` for each frit the folder adds or replaces, and one `--without-frit` for each frit it removes.
+    /// - ADR-1403 D8, "A draft's font set changes": one `--with-frit` for each frit the folder adds or replaces, and one `--without-frit` for each frit it removes, and the same for color schemes with `--with-palette` and `--without-palette`.
     pub fn check(&self, name: &str, text: &str, shown: &Path) -> Result<Checked, Fail> {
         let copy = crate::apply::Copy::new("vtium.conf", text.as_bytes()).map_err(Fail::File)?;
         let (changes, _) = self.frit_changes(name)?;
         let dir = self.store.frits_path(name)?;
+        let schemes = self.scheme_changes(name)?;
+        let schemes_dir = self.store.schemes_path(name)?;
         let mut command = std::process::Command::new(&self.paths.vtium);
         command
             .arg("check-config")
@@ -592,6 +596,15 @@ impl Session<'_> {
                     .arg(dir.join(format!("{}.vtfrit", change.name)));
             } else {
                 command.arg("--without-frit").arg(&change.name);
+            }
+        }
+        for change in &schemes {
+            if change.new.is_some() {
+                command
+                    .arg("--with-palette")
+                    .arg(crate::schemes::file(&schemes_dir, &change.name));
+            } else {
+                command.arg("--without-palette").arg(&change.name);
             }
         }
         let ran = command
@@ -1088,6 +1101,38 @@ pub fn frit_count(n: usize) -> String {
     match n {
         1 => "1 font set change".to_owned(),
         n => format!("{n} font set changes"),
+    }
+}
+
+/// How many changes wait beside a draft, which its install makes besides
+/// writing vtium.conf ([`Session::beside`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Beside {
+    /// The changes to the active resources.
+    pub batch: usize,
+    /// The font set changes.
+    pub frits: usize,
+    /// The color scheme changes.
+    pub schemes: usize,
+}
+
+impl Beside {
+    /// Whether no change waits beside the draft.
+    pub const fn is_empty(&self) -> bool {
+        self.batch == 0 && self.frits == 0 && self.schemes == 0
+    }
+
+    /// Each kind of change that waits, counted in words, as in
+    /// `1 font set change`, in the order the state line gives them.
+    pub fn words(&self) -> Vec<String> {
+        [
+            (self.batch > 0).then(|| crate::batch::resource_changes(self.batch)),
+            (self.frits > 0).then(|| frit_count(self.frits)),
+            (self.schemes > 0).then(|| crate::schemes::count(self.schemes)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
     }
 }
 

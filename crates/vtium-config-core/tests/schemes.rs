@@ -356,3 +356,28 @@ fn a_scheme_the_strict_reader_refuses_names_the_scheme_and_the_line() {
         "{refused}"
     );
 }
+
+/// Under `--configdir`, the color schemes the scan finds are read from the
+/// configuration directory's own `palettes` folder, the one the document
+/// counts as installed and an install writes: so the scheme the document
+/// counts as the person's own is the file the Looks tab lists, and a new
+/// scheme's activation names the file Save writes.
+#[test]
+fn under_a_configdir_the_schemes_found_are_the_installed_ones() {
+    use vtium_config_core::found::{Found, Places};
+    let (dir, paths) = machine("configdir");
+    let session = Session {
+        store: store(&dir),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("the draft opens");
+    assert!(document.installed().schemes.contains_key("dusk"));
+    let mut places = Places::system(None, 0, &paths.targets());
+    assert_eq!(places.palettes.first(), Some(&session.schemes_dir()));
+    // the scan reads only the folders this test makes
+    places.fonts.folders.clear();
+    let found = Found::find(places);
+    let dusk = found.palettes.file_named("dusk").expect("dusk is found");
+    assert_eq!(dusk.resource.path, dir.join("etc/palettes/dusk.palette"));
+    assert_eq!(found.palettes.own_folder(), dir.join("etc/palettes"));
+}

@@ -511,6 +511,42 @@ fn the_color_scheme_changes_follow_the_font_sets() {
     );
 }
 
+/// A color scheme's activation goes under a heading of its own, after the
+/// active fonts, and never under the active fonts.
+#[test]
+fn a_color_scheme_s_activation_has_its_own_heading() {
+    use vtium_config_core::batch::Change;
+    let review = document::Review {
+        active: vec![
+            (
+                PathBuf::from("/etc/vtium/palettes/evening.palette"),
+                Change::Activate,
+            ),
+            (PathBuf::from("/usr/share/fonts/x.otf"), Change::Deactivate),
+            (
+                PathBuf::from("/etc/vtium/palettes/old.palette"),
+                Change::Deactivate,
+            ),
+        ],
+        ..document::Review::default()
+    };
+    assert_eq!(
+        shown::fonts(&review, 3)
+            .iter()
+            .map(|s| s.text.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "",
+            " Active fonts",
+            "     -/usr/share/fonts/x.otf",
+            "",
+            " Active color schemes",
+            "     +/etc/vtium/palettes/evening.palette",
+            "     -/etc/vtium/palettes/old.palette",
+        ]
+    );
+}
+
 // Edit as text.
 
 /// A folder of the test's own, emptied first.

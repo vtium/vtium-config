@@ -182,8 +182,11 @@ pub struct Places {
 impl Places {
     /// This machine's places, with the font folders that `font-paths`
     /// names in vtium.conf's text `conf`, the person's own folders from
-    /// the environment, and the trust rule of the user `euid`.
-    pub fn system(conf: Option<&str>, euid: u32) -> Places {
+    /// the environment, the color schemes' folders of an install to
+    /// `targets` ([`crate::schemes::folders`]), and the trust rule of the
+    /// user `euid`. So under `--configdir`, the schemes found are those the
+    /// install writes and the document counts as installed.
+    pub fn system(conf: Option<&str>, euid: u32, targets: &crate::apply::Targets) -> Places {
         let config = std::env::var_os("XDG_CONFIG_HOME")
             .filter(|c| !c.is_empty())
             .map(PathBuf::from)
@@ -192,10 +195,7 @@ impl Places {
         Places {
             fonts: crate::discover::Folders::of_user(conf),
             effects: effects::Folders::system(config),
-            palettes: vtium_settings::palette::FOLDERS
-                .iter()
-                .map(PathBuf::from)
-                .collect(),
+            palettes: crate::schemes::folders(targets),
             pointers: pointers::Folders::system(),
             batch: vtium_settings::batch::Places::system(),
             euid,

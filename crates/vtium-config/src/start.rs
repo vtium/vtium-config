@@ -83,7 +83,7 @@ fn shared(
     // under --configdir, Save writes that directory's vtium.conf and says so
     shared.installs.target = session.installed_path();
     let euid = crate::batch::rule_user(&paths.targets(), &paths.sudo);
-    shared.found = Found::find(Places::system(Some(&conf), euid));
+    shared.found = Found::find(Places::system(Some(&conf), euid, &paths.targets()));
     shared.machine = helper.machine_facts(&conf);
     Ok(shared)
 }

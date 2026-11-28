@@ -1,8 +1,8 @@
 //! Save's review: what saving changes, read from the open document when
 //! the review opens. It lists the lines of vtium.conf that differ from the
 //! installed file as hunks with a few lines of context, or the whole file
-//! after `[w]`; then the font sets, color schemes and active fonts the
-//! save changes, or "fonts unchanged"; then the problems the check reports, those that stop
+//! after `[w]`; then the font sets, color schemes, active fonts and active
+//! color schemes the save changes, or "fonts unchanged"; then the problems the check reports, those that stop
 //! Save first; then where the change takes effect. While a problem stops
 //! Save, the action bar has no Save and the review says why.
 //!
@@ -37,6 +37,9 @@ pub struct Review {
     schemes: Vec<String>,
     /// The fonts the save activates or deactivates, each with its line.
     active: Vec<String>,
+    /// The color schemes the save activates or deactivates, each with its
+    /// line.
+    active_schemes: Vec<String>,
     problems: Vec<Problem>,
     /// A line on what Save did before the review, such as taking in the
     /// installed file's change.
@@ -63,14 +66,18 @@ impl Review {
         };
         let font_sets = files(&review.font_sets);
         let schemes = files(&review.schemes);
-        let active = review
-            .active
-            .iter()
-            .map(|(path, change)| match change {
-                batch::Change::Activate => format!("        +{}", path.display()),
-                batch::Change::Deactivate => format!("        -{}", path.display()),
-            })
-            .collect();
+        let activations = review.activations();
+        let active = |files: &[&(std::path::PathBuf, batch::Change)]| -> Vec<String> {
+            files
+                .iter()
+                .map(|(path, change)| match change {
+                    batch::Change::Activate => format!("        +{}", path.display()),
+                    batch::Change::Deactivate => format!("        -{}", path.display()),
+                })
+                .collect()
+        };
+        let active_schemes = active(&activations.schemes);
+        let active = active(&activations.others);
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !p.stops);
         Review {
@@ -80,6 +87,7 @@ impl Review {
             font_sets,
             schemes,
             active,
+            active_schemes,
             problems,
             note,
             whole: false,
@@ -132,6 +140,9 @@ impl Review {
         if !self.active.is_empty() {
             parts.push(active_count(self.active.len()));
         }
+        if !self.active_schemes.is_empty() {
+            parts.push(active_schemes_count(self.active_schemes.len()));
+        }
         let fonts = if parts.is_empty() {
             "fonts unchanged".to_owned()
         } else {
@@ -171,6 +182,13 @@ impl Review {
                 Role::Heading,
             ));
             out.extend(self.active.iter().map(|l| (l.clone(), Role::Row)));
+        }
+        if !self.active_schemes.is_empty() {
+            out.push((
+                " Color schemes it activates or deactivates".to_owned(),
+                Role::Heading,
+            ));
+            out.extend(self.active_schemes.iter().map(|l| (l.clone(), Role::Row)));
         }
         out.push((String::new(), Role::Row));
         self.problem_lines(&mut out);
@@ -234,5 +252,13 @@ fn active_count(n: usize) -> String {
     match n {
         1 => "1 change to the active fonts".to_owned(),
         n => format!("{n} changes to the active fonts"),
+    }
+}
+
+/// `n` changes to the active color schemes.
+fn active_schemes_count(n: usize) -> String {
+    match n {
+        1 => "1 change to the active color schemes".to_owned(),
+        n => format!("{n} changes to the active color schemes"),
     }
 }

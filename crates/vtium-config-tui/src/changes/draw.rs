@@ -155,10 +155,10 @@ pub fn hunks(diff: &Diff) -> Vec<Shown> {
     out
 }
 
-/// The font set changes, the color scheme changes and the active fonts the
-/// document changes, after the hunks, their `+` and `-` under the hunks'
-/// signs for numbers `cells` wide. Where it changes none of them, one grey
-/// line says so.
+/// The font set changes, the color scheme changes, the active fonts and
+/// the active color schemes the document changes, after the hunks, their
+/// `+` and `-` under the hunks' signs for numbers `cells` wide. Where it
+/// changes none of them, one grey line says so.
 pub fn fonts(review: &Review, cells: usize) -> Vec<Shown> {
     let pad = " ".repeat(cells.saturating_add(2));
     let mut out = Vec::new();
@@ -181,10 +181,17 @@ pub fn fonts(review: &Review, cells: usize) -> Vec<Shown> {
             });
         }
     }
-    if !review.active.is_empty() {
+    let active = review.activations();
+    for (heading, files) in [
+        (words::ACTIVE, &active.others),
+        (words::ACTIVE_SCHEMES, &active.schemes),
+    ] {
+        if files.is_empty() {
+            continue;
+        }
         out.push(Shown::blank());
-        out.push(Shown::grey(words::ACTIVE));
-        for (path, change) in &review.active {
+        out.push(Shown::grey(heading));
+        for (path, change) in files {
             let path = path.display();
             out.push(match change {
                 vtium_config_core::batch::Change::Activate => {
@@ -408,11 +415,14 @@ pub mod words {
     /// The heading over the active fonts the document changes.
     pub const ACTIVE: &str = "Active fonts";
 
+    /// The heading over the active color schemes the document changes.
+    pub const ACTIVE_SCHEMES: &str = "Active color schemes";
+
     /// After a font set or a color scheme that replaces the installed one.
     pub const REPLACES: &str = " · replaces the installed one";
 
     /// The line where the document changes no font set, no color scheme
-    /// and no active font.
+    /// and no active font or color scheme.
     pub const UNCHANGED: &str = "Fonts unchanged";
 
     /// The last row while the lines do not fit.
