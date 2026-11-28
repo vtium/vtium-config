@@ -57,31 +57,11 @@ pub fn activate(
         Scope::All => used.clone(),
         Scope::Look(look) => used.of_look(look),
     };
-    let mut done = Activated::default();
-    for font in &used.fonts {
-        match &font.state {
-            State::TurnedOff(_) => done.turned_off = done.turned_off.saturating_add(1),
-            state => {
-                if let Some(why) = state.reason() {
-                    done.cannot.push((font.name(), why.to_owned()));
-                }
-            }
-        }
-    }
-    done.activated = used.to_activate();
-    if done.activated.is_empty() {
+    let done = Activated::of(&used);
+    let Some(change) = done.change() else {
         return Ok(done);
-    }
-    let edits = done
-        .activated
-        .iter()
-        .map(|path| Edit::Active {
-            path: path.clone(),
-            change: Some(Batch::Activate),
-        })
-        .collect();
-    let name = words::step(done.activated.len());
-    match documents.change(Change::new(name, Edit::All(edits)))? {
+    };
+    match documents.change(change)? {
         Done::Made => Ok(done),
         // the document already activates each of them
         Done::Same => Ok(Activated {
@@ -92,6 +72,49 @@ pub fn activate(
 }
 
 impl Activated {
+    /// What Activate missing does with the fonts `used`: it activates each
+    /// font that is installed and trusted but not active, leaves each font
+    /// turned off on purpose off, and cannot activate a font that fails
+    /// the trust rule or is missing. A font the font sets draw without by
+    /// design ([`super::Font::optional_absent`]) counts as none of these.
+    pub fn of(used: &Used) -> Activated {
+        let mut done = Activated {
+            activated: used.to_activate(),
+            ..Activated::default()
+        };
+        for font in used.fonts.iter().filter(|f| !f.optional_absent()) {
+            match &font.state {
+                State::TurnedOff(_) => done.turned_off = done.turned_off.saturating_add(1),
+                state => {
+                    if let Some(why) = state.reason() {
+                        done.cannot.push((font.name(), why.to_owned()));
+                    }
+                }
+            }
+        }
+        done
+    }
+
+    /// The one change that activates the fonts, which Undo takes back as
+    /// one step; `None` where there is nothing to activate.
+    pub fn change(&self) -> Option<Change> {
+        if self.activated.is_empty() {
+            return None;
+        }
+        let edits = self
+            .activated
+            .iter()
+            .map(|path| Edit::Active {
+                path: path.clone(),
+                change: Some(Batch::Activate),
+            })
+            .collect();
+        Some(Change::new(
+            words::step(self.activated.len()),
+            Edit::All(edits),
+        ))
+    }
+
     /// The message line after the action, one line at 80 columns, with
     /// the fonts it cannot activate and why behind `[F1]`, where there
     /// are any. The line names the fonts it activated, then those turned
