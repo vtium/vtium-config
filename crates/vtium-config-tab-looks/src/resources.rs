@@ -181,6 +181,10 @@ fn uses(shared: &Shared, path: &Path) -> Vec<Option<String>> {
     .collect()
 }
 
+/// The cells a font takes in a font set's detail, before the column of
+/// its marks.
+const FONT_CELLS: usize = 34;
+
 /// The detail of the font set `name`.
 fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     let looks: Vec<String> = list::looks(shared.document().text())
@@ -218,7 +222,10 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
         rows.push(Row::in_role(words::NOT_CHECKED, Role::Dim));
     } else {
         for r in &roles {
-            let mut parts = vec![(format!("  {:<14}{:<34}", r.role, r.font), Role::Row)];
+            // a long path is cut at its start, so its file name shows, and
+            // a blank keeps it apart from the mark's column
+            let font = vtium_config_widgets::canvas::tail(&r.font, FONT_CELLS.saturating_sub(1));
+            let mut parts = vec![(format!("  {:<14}{font:<FONT_CELLS$}", r.role), Role::Row)];
             if let Some(state) = &r.state {
                 parts.extend(missing::state_mark(state));
             }

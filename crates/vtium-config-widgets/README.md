@@ -10,7 +10,7 @@ The terminal's replies are untrusted input. The crate forbids unsafe code and de
 |---|---|
 | `src/lib.rs` | The crate's lints and its modules. |
 | `src/backend.rs` | The Backend through which ratatui draws. It writes each cell as ECMA-48 cursor positions, SGR and text into a buffer of bytes, and follows the terminal's cursor by the console's width rule, so a character that ratatui and the console measure differently never shifts the rest of its row. |
-| `src/canvas.rs` | A row of styled text, writing text on a row at a column, and fitting a name, a sentence or a list of words to the room a screen has for it. At 80×25 a long name is cut in the middle with `…`. |
+| `src/canvas.rs` | A row of styled text, writing text on a row at a column, and fitting a name, a sentence or a list of words to the room a screen has for it. At 80×25 a long name is cut in the middle with `…`, and a long path at its start. |
 | `src/color.rs` | The console's sixteen colors, named by SGR so the user's palette applies, without blue or bright blue for text. The styles a span carries, and `NO_COLOR`, under which the TUI draws no color at all. |
 | `src/listbox.rs` | The shared list of the TUI before its rebuild. It holds the highlighted item, reads the keys that move the highlight, pick an item or close the list, and lays the items out as rows. No crate uses it now: a line with choices in the rebuilt TUI opens the list box in `src/list_box/`. |
 | `src/input.rs` | The decoder of what the terminal sends: keys as a terminal of the VT100 line sends them, mouse reports, and the replies to the TUI's requests. A sequence split across reads waits for its end, and a lone ESC is told apart from the start of a reply. |
