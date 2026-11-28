@@ -122,6 +122,40 @@ fn ctrl_s_reads_the_installed_file_again_then_opens_the_review() {
 }
 
 #[test]
+fn the_review_lists_each_color_scheme_the_save_changes() {
+    use vtium_config_core::document::SchemeEdit;
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        let before = shared.document().count();
+        shared
+            .change(Change::new(
+                "color scheme mine",
+                Edit::Scheme {
+                    scheme: "mine".to_owned(),
+                    edit: SchemeEdit::Keep("background = #202020\n".to_owned()),
+                },
+            ))
+            .expect("made");
+        assert_eq!(shared.document().count(), before + 1, "one change more");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(head.ends_with(" · 1 color scheme change"), "{head}");
+        let at = lines
+            .iter()
+            .position(|l| l == " Color schemes it changes")
+            .unwrap_or_else(|| panic!("no schemes in {lines:#?}"));
+        assert_eq!(
+            lines.get(at + 1).map(String::as_str),
+            Some("        +mine  (added)")
+        );
+    }
+}
+
+#[test]
 fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
     let (mut app, _, _) = app(Machine::Map, (100, 30));
     let read = installed(&app);

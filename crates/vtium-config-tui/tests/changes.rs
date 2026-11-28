@@ -481,6 +481,36 @@ fn the_font_set_changes_and_the_active_fonts_follow_the_hunks() {
     );
 }
 
+#[test]
+fn the_color_scheme_changes_follow_the_font_sets() {
+    use vtium_config_core::drafts::FritEdit;
+    let review = document::Review {
+        font_sets: vec![("mine".to_owned(), FritEdit::Add)],
+        schemes: vec![
+            ("dusk".to_owned(), FritEdit::Replace),
+            ("evening".to_owned(), FritEdit::Add),
+            ("old".to_owned(), FritEdit::Remove),
+        ],
+        ..document::Review::default()
+    };
+    assert_eq!(
+        shown::fonts(&review, 3)
+            .iter()
+            .map(|s| s.text.as_str())
+            .collect::<Vec<_>>(),
+        [
+            "",
+            " Font sets",
+            "     +mine",
+            "",
+            " Color schemes",
+            "     +dusk · replaces the installed one",
+            "     +evening",
+            "     -old",
+        ]
+    );
+}
+
 // Edit as text.
 
 /// A folder of the test's own, emptied first.

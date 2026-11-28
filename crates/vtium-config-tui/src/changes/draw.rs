@@ -155,16 +155,23 @@ pub fn hunks(diff: &Diff) -> Vec<Shown> {
     out
 }
 
-/// The font set changes and the active fonts the document changes, after
-/// the hunks, their `+` and `-` under the hunks' signs for numbers
-/// `cells` wide. Where it changes neither, one grey line says so.
+/// The font set changes, the color scheme changes and the active fonts the
+/// document changes, after the hunks, their `+` and `-` under the hunks'
+/// signs for numbers `cells` wide. Where it changes none of them, one grey
+/// line says so.
 pub fn fonts(review: &Review, cells: usize) -> Vec<Shown> {
     let pad = " ".repeat(cells.saturating_add(2));
     let mut out = Vec::new();
-    if !review.font_sets.is_empty() {
+    for (heading, files) in [
+        (words::FONT_SETS, &review.font_sets),
+        (words::SCHEMES, &review.schemes),
+    ] {
+        if files.is_empty() {
+            continue;
+        }
         out.push(Shown::blank());
-        out.push(Shown::grey(words::FONT_SETS));
-        for (name, edit) in &review.font_sets {
+        out.push(Shown::grey(heading));
+        for (name, edit) in files {
             out.push(match edit {
                 FritEdit::Add => Shown::of(format!("{pad}+{name}"), Role::DiffAdded),
                 FritEdit::Replace => {
@@ -395,14 +402,17 @@ pub mod words {
     /// The heading over the font set changes.
     pub const FONT_SETS: &str = "Font sets";
 
+    /// The heading over the color scheme changes.
+    pub const SCHEMES: &str = "Color schemes";
+
     /// The heading over the active fonts the document changes.
     pub const ACTIVE: &str = "Active fonts";
 
-    /// After a font set that replaces the installed one.
+    /// After a font set or a color scheme that replaces the installed one.
     pub const REPLACES: &str = " · replaces the installed one";
 
-    /// The line where the document changes no font set and no active
-    /// font.
+    /// The line where the document changes no font set, no color scheme
+    /// and no active font.
     pub const UNCHANGED: &str = "Fonts unchanged";
 
     /// The last row while the lines do not fit.
