@@ -42,6 +42,7 @@ fn open(text: &str, base: Option<&str>, installed: Option<&str>) -> Documents {
         Installed {
             text: installed.map(str::to_owned),
             frits: BTreeMap::new(),
+            schemes: Default::default(),
         },
     );
     Documents::new(document, Box::new(desk))
@@ -244,6 +245,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
             added: 3,
             removed: 1,
             font_sets: 1,
+            schemes: 0,
             active: 1,
         }
     );

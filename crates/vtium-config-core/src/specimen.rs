@@ -13,6 +13,11 @@
 //! [`SCRIPT_LINE`] (ADR-1202 D14). Its small glyphs come from the helper,
 //! which makes them as it makes the console's, and the helper says how it
 //! made them, which the summary carries for the caption.
+//!
+//! [`pointers`] draws a pointer theme's pointers the same way, through the
+//! same font helper, for the Looks tab's card of a pointer theme.
+
+pub mod pointers;
 
 use std::ffi::OsString;
 use std::io::{Read, Write};

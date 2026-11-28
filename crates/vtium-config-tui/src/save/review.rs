@@ -1,8 +1,8 @@
 //! Save's review: what saving changes, read from the open document when
 //! the review opens. It lists the lines of vtium.conf that differ from the
 //! installed file as hunks with a few lines of context, or the whole file
-//! after `[w]`; then the font sets and active fonts the save changes, or
-//! "fonts unchanged"; then the problems the check reports, those that stop
+//! after `[w]`; then the font sets, color schemes and active fonts the
+//! save changes, or "fonts unchanged"; then the problems the check reports, those that stop
 //! Save first; then where the change takes effect. While a problem stops
 //! Save, the action bar has no Save and the review says why.
 //!
@@ -33,6 +33,8 @@ pub struct Review {
     count: usize,
     /// The font sets the save changes, each with its line.
     font_sets: Vec<String>,
+    /// The color schemes the save changes, each with its line.
+    schemes: Vec<String>,
     /// The fonts the save activates or deactivates, each with its line.
     active: Vec<String>,
     problems: Vec<Problem>,
@@ -49,15 +51,18 @@ impl Review {
     pub fn of(shared: &Shared, note: Option<String>) -> Review {
         let document = shared.document();
         let review = document.review();
-        let font_sets = review
-            .font_sets
-            .iter()
-            .map(|(name, edit)| match edit {
-                FritEdit::Add => format!("        +{name}  (added)"),
-                FritEdit::Replace => format!("        ~{name}  (replaced)"),
-                FritEdit::Remove => format!("        -{name}  (removed)"),
-            })
-            .collect();
+        let files = |files: &[(String, FritEdit)]| -> Vec<String> {
+            files
+                .iter()
+                .map(|(name, edit)| match edit {
+                    FritEdit::Add => format!("        +{name}  (added)"),
+                    FritEdit::Replace => format!("        ~{name}  (replaced)"),
+                    FritEdit::Remove => format!("        -{name}  (removed)"),
+                })
+                .collect()
+        };
+        let font_sets = files(&review.font_sets);
+        let schemes = files(&review.schemes);
         let active = review
             .active
             .iter()
@@ -73,6 +78,7 @@ impl Review {
             text: document.text().to_owned(),
             count: document.count(),
             font_sets,
+            schemes,
             active,
             problems,
             note,
@@ -116,15 +122,20 @@ impl Review {
 
     /// The review's lines, each with its role.
     pub fn lines(&self) -> Vec<(String, Role)> {
-        let fonts = match (self.font_sets.len(), self.active.len()) {
-            (0, 0) => "fonts unchanged".to_owned(),
-            (0, a) => active_count(a),
-            (f, 0) => vtium_config_core::drafts::frit_count(f),
-            (f, a) => format!(
-                "{}, {}",
-                vtium_config_core::drafts::frit_count(f),
-                active_count(a)
-            ),
+        let mut parts = Vec::new();
+        if !self.font_sets.is_empty() {
+            parts.push(vtium_config_core::drafts::frit_count(self.font_sets.len()));
+        }
+        if !self.schemes.is_empty() {
+            parts.push(vtium_config_core::schemes::count(self.schemes.len()));
+        }
+        if !self.active.is_empty() {
+            parts.push(active_count(self.active.len()));
+        }
+        let fonts = if parts.is_empty() {
+            "fonts unchanged".to_owned()
+        } else {
+            parts.join(", ")
         };
         let mut out = vec![(
             format!(" {} · {fonts}", words::changes(self.count)),
@@ -149,6 +160,10 @@ impl Review {
         if !self.font_sets.is_empty() {
             out.push((" Font sets it changes".to_owned(), Role::Heading));
             out.extend(self.font_sets.iter().map(|l| (l.clone(), Role::Row)));
+        }
+        if !self.schemes.is_empty() {
+            out.push((" Color schemes it changes".to_owned(), Role::Heading));
+            out.extend(self.schemes.iter().map(|l| (l.clone(), Role::Row)));
         }
         if !self.active.is_empty() {
             out.push((

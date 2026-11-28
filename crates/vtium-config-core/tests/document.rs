@@ -27,6 +27,7 @@ fn open() -> Documents {
     let installed = Installed {
         text: Some(INSTALLED.to_owned()),
         frits: BTreeMap::from([("mono".to_owned(), b"source=builtin:unifont\n".to_vec())]),
+        schemes: Default::default(),
     };
     Documents::new(Document::new("padnoir", content, installed), Box::new(desk))
 }
@@ -247,6 +248,7 @@ fn refresh_counts_the_document_against_the_installed_file_read_again() {
     let installed = Installed {
         text: Some(on_disk.clone()),
         frits: BTreeMap::from([("mono".to_owned(), b"source=builtin:spleen\n".to_vec())]),
+        schemes: Default::default(),
     };
     // Update brings the change in, so the draft differs from the file read
     // again by the look's size alone

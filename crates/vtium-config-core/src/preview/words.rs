@@ -315,6 +315,73 @@ pub fn effect_failed(what: &str, error: &str) -> Message {
     )
 }
 
+/// The line beside a pointer theme's box where this terminal shows no
+/// pictures.
+pub const POINTERS_IN_WORDS: &str =
+    "This terminal shows no pictures, so the box names the theme's pointers.";
+
+/// The line beside a pointer theme's box where the picture has no room.
+pub const POINTERS_NO_ROOM: &str = "The terminal is too small to show the pointers.";
+
+/// The line beside a pointer theme's box where the picture failed; the
+/// message says why.
+pub const POINTERS_NOT_DRAWN: &str = "vtium-config cannot draw this theme's pointers.";
+
+/// The message where the font helper drew no picture of the pointers.
+pub fn no_pointer_picture(why: impl Display) -> String {
+    format!("No picture of the pointers: {why}")
+}
+
+/// `words` as a list: "a", "a and b", "a, b and c".
+fn listed(words: &[&str]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+/// The line beside a pointer theme's picture: the shapes it shows at
+/// `size` pixels, and once the picture has come, `shapes`, what came of
+/// each. A shape the theme has no picture of is the one the console draws
+/// its own picture for, and the full text says why the font helper
+/// refused any.
+pub fn pointers_caption(
+    size: u32,
+    shapes: Option<&[(vtium_term::PointerShape, crate::specimen::pointers::Got)]>,
+) -> Message {
+    use crate::specimen::pointers::{Got, SHAPES};
+    let got = |shape| shapes.and_then(|s| s.iter().find(|(at, _)| *at == shape).map(|(_, g)| g));
+    let (drawn, own): (Vec<_>, Vec<_>) = SHAPES
+        .iter()
+        .partition(|(shape, _)| got(*shape).is_none_or(|g| *g == Got::Drawn));
+    let words = |list: Vec<&(vtium_term::PointerShape, &'static str)>| {
+        listed(&list.iter().map(|(_, w)| *w).collect::<Vec<_>>())
+    };
+    let refused: Vec<String> = SHAPES
+        .iter()
+        .filter_map(|(shape, word)| match got(*shape) {
+            Some(Got::Refused(why)) => Some(format!("vtium-config cannot draw its {word}: {why}.")),
+            _ => None,
+        })
+        .collect();
+    let mut text = if drawn.is_empty() {
+        format!("At {size} px the theme has none of the five pointers")
+    } else {
+        format!("At {size} px: {}", words(drawn))
+    };
+    if !own.is_empty() {
+        text.push_str(&format!("; vtium draws its own {}", words(own)));
+    }
+    text.push('.');
+    if refused.is_empty() {
+        line(text)
+    } else {
+        let more = format!("{text} {}", refused.join(" "));
+        with_more(text, more)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

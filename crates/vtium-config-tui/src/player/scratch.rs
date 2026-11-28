@@ -215,18 +215,26 @@ impl Machine for Scratch<'_> {
 }
 
 /// What saving `content` on a scratch copy would install: its vtium.conf,
-/// and the installed font sets with its own font set changes made.
+/// the installed font sets with its own font set changes made, and the
+/// installed color schemes with its own color scheme changes made.
 pub fn would_install(installed: &Installed, content: &Content) -> Installed {
-    let mut frits = installed.frits.clone();
-    for (name, text) in &content.font_sets.kept {
-        frits.insert(name.clone(), text.clone().into_bytes());
-    }
-    for name in &content.font_sets.removed {
-        frits.remove(name);
-    }
+    let made = |files: &std::collections::BTreeMap<String, Vec<u8>>,
+                kept: &std::collections::BTreeMap<String, String>,
+                removed: &std::collections::BTreeSet<String>| {
+        let mut files = files.clone();
+        for (name, text) in kept {
+            files.insert(name.clone(), text.clone().into_bytes());
+        }
+        for name in removed {
+            files.remove(name);
+        }
+        files
+    };
+    let (sets, schemes) = (&content.font_sets, &content.schemes);
     Installed {
         text: Some(content.text.clone()),
-        frits,
+        frits: made(&installed.frits, &sets.kept, &sets.removed),
+        schemes: made(&installed.schemes, &schemes.kept, &schemes.removed),
     }
 }
 
@@ -242,6 +250,16 @@ pub fn said(name: &str, before: &Installed, after: &Installed) -> String {
     for frit in before.frits.keys() {
         if !after.frits.contains_key(frit) {
             files.push(format!("the font set {frit}, removed"));
+        }
+    }
+    for (scheme, bytes) in &after.schemes {
+        if before.schemes.get(scheme) != Some(bytes) {
+            files.push(format!("the color scheme {scheme}"));
+        }
+    }
+    for scheme in before.schemes.keys() {
+        if !after.schemes.contains_key(scheme) {
+            files.push(format!("the color scheme {scheme}, removed"));
         }
     }
     words::scratch_saved(&words::save_command(name), &files)

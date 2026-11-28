@@ -605,6 +605,7 @@ mod tests {
         let installed = Installed {
             text: Some(TEXT.to_owned()),
             frits: std::collections::BTreeMap::new(),
+            schemes: Default::default(),
         };
         let document = Document::new("north", content, installed);
         Shared::new(

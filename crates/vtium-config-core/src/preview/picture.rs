@@ -7,7 +7,8 @@
 //! the loop for the picture: of vtium-config's own screen drawn at that
 //! grid ([`Effect::ScreenPicture`]), or of the sample screen, which goes
 //! in the request itself ([`Effect::Picture`]). The detailed specimen is
-//! one step ([`Effect::Specimen`]). Where this terminal shows no pictures,
+//! one step ([`Effect::Specimen`]), and so is a pointer theme's card
+//! ([`super::pointers`], [`Effect::Pointers`]). Where this terminal shows no pictures,
 //! the step asks for a line of text instead ([`Effect::Summary`]). One
 //! picture is drawn at a time, the one asked for last is not asked for
 //! again, and a picture that comes after the highlight moved on is not
@@ -30,6 +31,7 @@ use vtium_font::Cell;
 use super::{
     Covered, GRID_MAX, PREVIEW_SCREEN, Place, Preview, Wanted, console, display, height_of, words,
 };
+use crate::specimen::pointers::Got;
 use crate::specimen::{Outcome, Picture, Shot, Summary};
 use crate::ui::{Effect, Message};
 
@@ -125,7 +127,7 @@ pub struct Answer {
 
 impl Answer {
     /// The answer that asks the loop for `effect`.
-    fn effect(effect: Effect) -> Answer {
+    pub(super) fn effect(effect: Effect) -> Answer {
         Answer {
             effects: vec![effect],
             ..Answer::default()
@@ -154,6 +156,12 @@ pub struct Pictures {
     /// The font helper's summary of a font at a height, for a terminal
     /// that shows no pictures, or why the size cannot be used.
     pub summary: Option<(String, u32, Result<Summary, String>)>,
+    /// The pointer theme's card asked for last, in place of a picture of
+    /// the console.
+    pub pointers: Option<super::Pointers>,
+    /// What came of each shape of the pointer theme's card last drawn,
+    /// with the card it answers.
+    pub pointer_shapes: Option<(super::Pointers, Vec<(vtium_term::PointerShape, Got)>)>,
     /// The line beside the open tab's preview as it stands, with the full
     /// text behind it, which the tab draws beside its picture. The shell
     /// sets it from [`Preview::line`] after each step, and keeps it while
@@ -163,7 +171,7 @@ pub struct Pictures {
 
 impl Pictures {
     /// Deletes the picture on the screen, if one shows.
-    fn drop_picture(&mut self) -> Answer {
+    pub(super) fn drop_picture(&mut self) -> Answer {
         Answer {
             delete: self.shown.take().is_some(),
             ..Answer::default()
@@ -177,6 +185,7 @@ impl Pictures {
     /// being drawn is not shown when it comes, since nothing is asked.
     pub fn hide(&mut self) -> Answer {
         self.asked = None;
+        self.pointers = None;
         self.caption = None;
         self.unpictured = None;
         self.drop_picture()
@@ -200,6 +209,12 @@ impl Pictures {
         if shared.console.live == crate::ui::Live::Asking || shared.installs.running {
             return Answer::default();
         }
+        if let Some(want) = preview.pointers() {
+            return self.ask_pointers(preview, place, want);
+        }
+        // a pointer theme's card on the screen goes once anything else is
+        // previewed
+        let after_pointers = self.pointers.take().is_some();
         if preview.in_console() {
             self.asked = None;
             self.caption = None;
@@ -213,7 +228,11 @@ impl Pictures {
             graphics: console.graphics,
         });
         if asked == self.asked || self.drawing {
-            return Answer::default();
+            return if after_pointers && !self.drawing {
+                self.drop_picture()
+            } else {
+                Answer::default()
+            };
         }
         self.asked = asked.clone();
         self.unpictured = None;

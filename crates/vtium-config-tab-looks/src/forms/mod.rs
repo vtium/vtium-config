@@ -3,12 +3,15 @@
 //! ([`new_frit`]), and `r` marks a font set for removal or asks before it
 //! deletes a look ([`remove`]). Space on an active color scheme file or
 //! pointer theme that a look uses asks before it deactivates it
-//! ([`remove`] too). [`words`] holds what they say.
+//! ([`remove`] too). On a color scheme, `n`, `c`, `e`, `F2` and `r` make,
+//! copy, edit, rename and remove one ([`scheme`]), on the screens of
+//! [`scheme_screens`]. [`words`] holds what they say.
 //!
 //! [`update`] sees each action before the list's own keys do. It answers
-//! every action while the new font set's form is open, and on the list it
-//! answers `n`, `r`, a question's yes, and Space where Space must ask
-//! first. It leaves every other action to the list.
+//! every action while the new font set's form or a color scheme's form
+//! is open, and on the list it answers `n`, `r`, a color scheme's keys, a
+//! question's yes, and Space where Space must ask first. It leaves every
+//! other action to the list.
 //!
 //! References:
 //! - ADR-1206 D2: the tab's update returns commands, and the shell makes each change in one place.
@@ -17,6 +20,8 @@
 pub mod new_frit;
 pub mod new_look;
 pub mod remove;
+pub mod scheme;
+pub mod scheme_screens;
 pub mod words;
 
 use ratatui_core::layout::Position;
@@ -33,12 +38,18 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     if tab.form.is_some() {
         return Some(new_frit::update(tab, shared, action));
     }
+    if tab.scheme.is_some() {
+        return Some(scheme::update(tab, shared, action));
+    }
     if let Some(at) = remove::answered(action) {
         if action.is(remove::DELETE) {
             return Some(remove::delete(shared, at));
         }
         if action.is(remove::DEACTIVATE) {
             return Some(remove::deactivate(shared, at));
+        }
+        if action.is(scheme::REMOVE) {
+            return Some(scheme::remove_yes(tab, shared, at));
         }
     }
     if !matches!(tab.open, Open::Nothing) {
@@ -55,6 +66,10 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
         ("r.view.looks", Item::NoLooks) => say(words::NO_LOOK_TO_DELETE),
         ("r.view.looks", Item::FontSet(name)) => remove::font_set(shared, &name),
         ("space.view.resources", item) => remove::ask_deactivate(shared, &item, at)?,
+        (row, Item::Scheme(s)) if scheme::ROWS.contains(&row) => {
+            scheme::act(tab, shared, action, &s, at)?
+        }
+        (row, Item::Pointer(_)) if scheme::ROWS.contains(&row) => Vec::new(),
         _ => return None,
     };
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());

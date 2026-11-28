@@ -349,3 +349,117 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     assert_eq!(picture, plain);
     let _ = std::fs::remove_dir_all(&looks);
 }
+
+/// A cursor theme file in the Xcursor format with one image of `size`
+/// pixels a side, every pixel opaque red.
+fn xcursor(size: u32) -> Vec<u8> {
+    let mut out = b"Xcur".to_vec();
+    let mut put = |v: u32| out.extend_from_slice(&v.to_le_bytes());
+    // the header: its length, the version, one table entry
+    put(16);
+    put(0x1_0000);
+    put(1);
+    // the table entry: an image of nominal size `size`, after the table
+    put(0xfffd_0002);
+    put(size);
+    put(28);
+    // the image's header: its length, type, size, version, sides, hotspot
+    // and delay, then its pixels as ARGB
+    for v in [36, 0xfffd_0002, size, 1, size, size, 0, 0, 0] {
+        put(v);
+    }
+    for _ in 0..size * size {
+        put(0xffff_0000);
+    }
+    out
+}
+
+/// The TUI's step for a pointer theme's card: the real font helper draws
+/// the five pointers of vtium's own SVG pointer file, each in a square of
+/// its own; and of a cursor theme's folder it draws each shape from the
+/// first of its files that draws, `xterm` serving the text pointer where
+/// `text` does not draw, while a shape whose only file does not draw keeps
+/// vtium's own picture, and so does a shape the folder has no file for.
+///
+/// References:
+/// - ADR-1309 D3 and D5: which file of a cursor theme serves each shape, and the font helper draws it.
+#[test]
+fn the_font_helper_draws_a_pointer_theme_s_card() {
+    use vtium_config::specimen::pointers::{Card, Got};
+    use vtium_term::PointerShape;
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let tools = tools(
+        PathBuf::from("/nonexistent"),
+        PathBuf::from("/nonexistent"),
+        0,
+    );
+    let card = |theme: PathBuf, size: u32| -> Card {
+        match answer(|back| tools.pointers(theme.clone(), size, (400, 200), back)) {
+            Helped::Pointers {
+                theme: t,
+                size: s,
+                result,
+            } if t == theme && s == size => result.unwrap_or_else(|e| panic!("a card: {e}")),
+            other => panic!("a pointer theme's card: {other:?}"),
+        }
+    };
+    let paper = [0x10u8, 0x10, 0x10];
+    let svg = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/pointers.svg");
+    let own = card(svg, 16);
+    assert!(
+        own.shapes.iter().all(|(_, g)| *g == Got::Drawn),
+        "{:?}",
+        own.shapes
+    );
+    let p = &own.picture;
+    // five squares side by side in one row, each with a pointer in it
+    let square = p.width / 5;
+    assert!(
+        square >= 16 && p.height == square,
+        "{}×{}",
+        p.width,
+        p.height
+    );
+    for i in 0..5 {
+        let inked = (0..p.height).any(|y| {
+            (i * square..(i + 1) * square).any(|x| {
+                let at = usize::try_from((y * p.width + x) * 4).unwrap_or(0);
+                p.rgba.get(at..at + 3).is_some_and(|px| px != paper)
+            })
+        });
+        assert!(inked, "square {i} holds a pointer");
+    }
+
+    let theme = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target")
+        .join(format!("vtium-config-pointer-theme-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&theme);
+    std::fs::create_dir_all(theme.join("cursors")).expect("the folder");
+    std::fs::write(theme.join("cursors/default"), xcursor(24)).expect("the arrow");
+    // the text pointer's first file does not draw, so its second serves
+    std::fs::write(theme.join("cursors/text"), b"not a cursor").expect("the text pointer");
+    std::fs::write(theme.join("cursors/xterm"), xcursor(24)).expect("the text pointer");
+    std::fs::write(theme.join("cursors/pointer"), b"not a cursor").expect("the hand");
+    let folder = card(theme.clone(), 24);
+    let _ = std::fs::remove_dir_all(&theme);
+    let got = |shape| {
+        folder
+            .shapes
+            .iter()
+            .find(|(s, _)| *s == shape)
+            .map(|(_, g)| g.clone())
+    };
+    assert_eq!(got(PointerShape::Default), Some(Got::Drawn));
+    assert_eq!(got(PointerShape::Text), Some(Got::Drawn));
+    assert!(matches!(got(PointerShape::Pointer), Some(Got::Refused(_))));
+    assert_eq!(got(PointerShape::Wait), Some(Got::Missing));
+    assert_eq!(got(PointerShape::EwResize), Some(Got::Missing));
+    // the arrow's red fills the middle of the first square
+    let p = &folder.picture;
+    let square = p.width / 5;
+    let mid = usize::try_from((square / 2 * p.width + square / 2) * 4).unwrap_or(0);
+    assert_eq!(p.rgba.get(mid..mid + 4), Some(&[0xff, 0, 0, 0xff][..]));
+}

@@ -335,10 +335,17 @@ impl Session<'_> {
         };
         self.store.write_draft(name, &text)?;
         self.store.set_batch_changes(name, &changes)?;
-        // a copy of a draft takes its font set changes along too
+        // a copy of a draft takes its font set and color scheme changes
+        // along too
         match &from_draft {
-            Some(other) => self.store.copy_frits(other, name)?,
-            None => self.store.drop_frits(name)?,
+            Some(other) => {
+                self.store.copy_frits(other, name)?;
+                self.store.copy_schemes(other, name)?;
+            }
+            None => {
+                self.store.drop_frits(name)?;
+                self.store.drop_schemes(name)?;
+            }
         }
         self.store
             .set_base(name, installed.as_deref().map(str::as_bytes))?;
@@ -618,10 +625,13 @@ impl Session<'_> {
     /// problem is that it wires no complete route is readied with the
     /// plan's `no_route` set, and the caller asks the person, or takes
     /// `--force`, before it installs it. The plan writes vtium.conf when
-    /// the draft differs from it, and the batch file when the draft changes
-    /// the active resources ([`Session::batch_edit`]). `None` when the
-    /// draft is the installed file already and changes no resource, and
-    /// the installed file then becomes its base.
+    /// the draft differs from it, the batch file when the draft changes
+    /// the active resources ([`Session::batch_edit`]), and each font set
+    /// and color scheme the draft adds, replaces or removes. A color scheme
+    /// that vtium's strict reader refuses, or a removal of one that the
+    /// draft's vtium.conf still names, refuses the draft (exit 1). `None`
+    /// when the draft is the installed file already and changes nothing
+    /// else, and the installed file then becomes its base.
     ///
     /// References:
     /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
@@ -663,7 +673,11 @@ impl Session<'_> {
         // the install refuses that removal first, in the privileged step's
         // own words, which name the frit and the setting
         for removal in frits.iter().filter(|c| c.new.is_none()) {
-            if let Some(by) = crate::apply::naming(&removal.name, Some(text)) {
+            if let Some(by) = crate::apply::naming(
+                vtium_settings::keys::FONT_NAME.name,
+                &removal.name,
+                Some(text),
+            ) {
                 return Err(Fail::Check(format!(
                     "nothing installed: {} is not removed: {by} uses it. The draft keeps your changes.",
                     removal.path.display()
@@ -682,6 +696,16 @@ impl Session<'_> {
         if !folder.is_empty() {
             return Err(Fail::Check(format!(
                 "nothing installed: the font set folder of draft {name} holds files that are no font set change, or font sets that cannot be read. The draft keeps your changes."
+            )));
+        }
+        let schemes = self.scheme_changes(name)?;
+        let refused = self.scheme_problems(name, text)?;
+        for line in &refused {
+            let _ = writeln!(out, "{line}");
+        }
+        if !refused.is_empty() {
+            return Err(Fail::Check(format!(
+                "nothing installed: draft {name} holds a color scheme change that cannot be installed. The draft keeps your changes."
             )));
         }
         let no_route = checked.no_route_only(&shown.to_string_lossy());
@@ -717,7 +741,7 @@ impl Session<'_> {
             )));
         }
         let same = installed.as_deref() == Some(text);
-        if same && batch.is_none() && frits.is_empty() {
+        if same && batch.is_none() && frits.is_empty() && schemes.is_empty() {
             let _ = writeln!(
                 out,
                 "Nothing to install: draft {name} is the same as the installed vtium.conf."
@@ -725,15 +749,24 @@ impl Session<'_> {
             self.store.set_base(name, Some(text.as_bytes()))?;
             self.settle_batch(name)?;
             self.settle_frits(name)?;
+            self.settle_schemes(name)?;
             return Ok(None);
         }
-        // the frits and the batch file go first, so the vtium.conf that
-        // follows them never names a frit or a resource that is not there
-        // yet, and the removals go last, once vtium.conf no longer needs
-        // them
+        // the color schemes, the frits and the batch file go first, so the
+        // batch file never activates a scheme that is not there yet and
+        // the vtium.conf that follows them never names a frit or a
+        // resource that is not there yet, and the removals go last, once
+        // vtium.conf no longer needs them
         let (kept, removed): (Vec<FritChange>, Vec<FritChange>) =
             frits.into_iter().partition(|c| c.new.is_some());
         let kept = kept.into_iter().map(|c| FileEdit {
+            path: c.path,
+            old: c.old.map(|b| String::from_utf8_lossy(&b).into_owned()),
+            new: c.new.unwrap_or_default(),
+        });
+        let (kept_schemes, removed_schemes): (Vec<_>, Vec<_>) =
+            schemes.into_iter().partition(|c| c.new.is_some());
+        let kept_schemes = kept_schemes.into_iter().map(|c| FileEdit {
             path: c.path,
             old: c.old.map(|b| String::from_utf8_lossy(&b).into_owned()),
             new: c.new.unwrap_or_default(),
@@ -744,6 +777,10 @@ impl Session<'_> {
                 path: c.path,
                 old: c.old.unwrap_or_default(),
             })
+            .chain(removed_schemes.into_iter().map(|c| crate::draft::Removal {
+                path: c.path,
+                old: c.old.unwrap_or_default(),
+            }))
             .collect();
         let conf = (!same).then(|| FileEdit {
             path: self.installed_path(),
@@ -752,7 +789,7 @@ impl Session<'_> {
         });
         Ok(Some(Ready {
             plan: Plan {
-                files: kept.chain(batch).chain(conf).collect(),
+                files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
                 no_route,
             },
@@ -823,6 +860,7 @@ impl Session<'_> {
         self.store.set_base(name, Some(text.as_bytes()))?;
         self.settle_batch(name)?;
         self.settle_frits(name)?;
+        self.settle_schemes(name)?;
         let _ = writeln!(out, "installed draft {name}");
         Ok(())
     }
@@ -1086,16 +1124,17 @@ pub struct Ready {
     pub plan: Plan,
     pub replaced: Option<String>,
     /// Whether the plan writes vtium.conf. An install that writes only
-    /// font sets and the batch file leaves vtium.conf as it is.
+    /// font sets, color schemes and the batch file leaves vtium.conf as it
+    /// is.
     pub conf: bool,
 }
 
 impl Ready {
     /// Whether the running vtium reads what the install writes only when
-    /// it starts again: vtium.conf or a font set. The batch file alone it
-    /// reads again at the next login.
+    /// it starts again: vtium.conf, a font set or a color scheme. The
+    /// batch file alone it reads again at the next login.
     pub fn restarts(&self) -> bool {
-        self.conf || self.plan.font_sets() > 0
+        self.conf || self.plan.font_sets() > 0 || self.plan.schemes() > 0
     }
 }
 

@@ -547,10 +547,11 @@ impl Command<'_, '_> {
                 .store
                 .set_base(&name, installed.as_deref().map(str::as_bytes))?;
         }
-        // the draft starts over, so its changes to the active resources
-        // and its font set changes go
+        // the draft starts over, so its changes to the active resources,
+        // its font set changes and its color scheme changes go
         self.session.drop_batch(&name)?;
         self.session.store.drop_frits(&name)?;
+        self.session.store.drop_schemes(&name)?;
         self.write(&name, &text, &new, false, false)
     }
 

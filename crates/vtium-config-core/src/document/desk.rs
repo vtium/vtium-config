@@ -1,7 +1,7 @@
 //! The desk that a document's draft is written through. [`OnDisk`] is the
 //! real one: vtium-config's store under the person's XDG directories,
-//! where the draft, its font set folder, its changes to the active
-//! resources and its base live. [`InMemory`] keeps everything in memory,
+//! where the draft, its font set folder, its color scheme folder, its
+//! changes to the active resources and its base live. [`InMemory`] keeps everything in memory,
 //! for the tests, for the TUI's fixtures, and for the scratch copy that a
 //! macro plays on.
 //!
@@ -19,7 +19,8 @@ use crate::outcome::Fail;
 /// the installed versions are listed from.
 pub trait Desk: std::fmt::Debug {
     /// Writes `content` as the draft `name`: its vtium.conf, its font set
-    /// changes, its changes to the active resources and its base.
+    /// changes, its color scheme changes, its changes to the active
+    /// resources and its base.
     fn write(&mut self, name: &str, content: &Content) -> Result<(), String>;
 
     /// What the draft `name` holds, `None` when there is no such draft:
@@ -162,10 +163,11 @@ impl OnDisk {
 
     /// Opens the current draft as a document, making one from the
     /// installed file when there is none: its text, its font set folder,
-    /// its changes to the active resources, and its base with the text the
-    /// store keeps of it, so a draft whose installed file changed on disk
-    /// opens with the text Update merges from. Also what is installed now:
-    /// vtium.conf and the font sets of the font sets' directory.
+    /// its color scheme folder, its changes to the active resources, and
+    /// its base with the text the store keeps of it, so a draft whose
+    /// installed file changed on disk opens with the text Update merges
+    /// from. Also what is installed now: vtium.conf, the font sets of the
+    /// font sets' directory and the color schemes of the palette folder.
     ///
     /// References:
     /// - ADR-1403 D8, "When the installed file changed on disk": the draft keeps the base's text beside its hash, so Update can merge a change made on disk.
@@ -193,6 +195,7 @@ impl OnDisk {
         let content = Content {
             text,
             font_sets: store.frit_changes(&name)?,
+            schemes: store.scheme_changes(&name)?,
             active: store.batch_changes(&name)?,
             base,
         };
@@ -206,6 +209,7 @@ impl OnDisk {
             Installed {
                 text: installed,
                 frits,
+                schemes: crate::schemes::installed(&session.schemes_dir()),
             },
         ))
     }
@@ -235,7 +239,8 @@ fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
 
 impl Desk for OnDisk {
     /// Writes the draft's files that differ from `content`: vtium.conf,
-    /// `NAME.batch`, each font set change in `NAME.frits/`, and the base.
+    /// `NAME.batch`, each font set change in `NAME.frits/`, each color
+    /// scheme change in `NAME.palettes/`, and the base.
     fn write(&mut self, name: &str, content: &Content) -> Result<(), String> {
         let store = &self.store;
         let fail = |f: Fail| f.text().to_owned();
@@ -260,6 +265,9 @@ impl Desk for OnDisk {
                 store.keep_removal(name, frit).map_err(fail)?;
             }
         }
+        store
+            .set_scheme_changes(name, &content.schemes)
+            .map_err(fail)?;
         if store.base(name).map_err(fail)? != Some(content.base.hash.clone()) {
             let text = content
                 .base
@@ -288,6 +296,7 @@ impl Desk for OnDisk {
         Ok(Some(Content {
             text,
             font_sets: store.frit_changes(name).map_err(fail)?,
+            schemes: store.scheme_changes(name).map_err(fail)?,
             active: store.batch_changes(name).map_err(fail)?,
             base: Base {
                 hash: store.base(name).map_err(fail)?.flatten(),
@@ -314,8 +323,8 @@ impl Desk for OnDisk {
         Ok(out)
     }
 
-    /// Renames the draft with its font set folder, its changes to the
-    /// active resources and its base, as `vtium config draft rename` does,
+    /// Renames the draft with its font set folder, its color scheme folder,
+    /// its changes to the active resources and its base, as `vtium config draft rename` does,
     /// and keeps it current when it was.
     fn rename(&mut self, from: &str, to: &str) -> Result<(), String> {
         let store = &self.store;
@@ -553,6 +562,7 @@ mod tests {
         let installed = Installed {
             text: Some(INSTALLED.to_owned()),
             frits: BTreeMap::new(),
+            schemes: Default::default(),
         };
         let open = Document::new("north", content(INSTALLED), installed);
         let mut docs = Documents::new(open, Box::new(desk));

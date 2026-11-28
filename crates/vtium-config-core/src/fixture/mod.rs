@@ -94,9 +94,39 @@ fn machine(
         Installed {
             text: installed.map(str::to_owned),
             frits,
+            schemes: Default::default(),
         },
     );
     Shared::new(Documents::new(document, Box::new(desk)), present)
+}
+
+/// Counts as installed each color scheme file that `shared`'s scan found
+/// in the administrator's palette folder, as a real machine's installed
+/// schemes are the files of that folder. Each one's text is written from
+/// its colors, and a file that does not read keeps a line vtium cannot
+/// read, so the document can remove, rename and copy what the Looks tab
+/// lists as the person's own.
+fn install_schemes(shared: &mut Shared) {
+    let admin = std::path::Path::new(found::ETC_PALETTES);
+    let schemes = shared
+        .found
+        .palettes
+        .files
+        .iter()
+        .filter(|f| f.resource.path.parent() == Some(admin))
+        .map(|f| {
+            let text = match &f.colors {
+                Ok(p) => crate::schemes::text(&format!("{}: a scheme of the fixture", f.name), p),
+                Err(_) => "this line is not a setting\n".to_owned(),
+            };
+            (f.name.clone(), text.into_bytes())
+        })
+        .collect();
+    let installed = Installed {
+        schemes,
+        ..shared.document().installed().clone()
+    };
+    shared.documents.refresh(installed);
 }
 
 /// The content of a draft that holds `text` and was made from the

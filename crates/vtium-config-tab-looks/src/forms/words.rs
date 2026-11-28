@@ -205,3 +205,167 @@ pub const THIS_CHOICE: &str = "The highlighted choice:";
 pub fn covers(scripts: &[&str]) -> String {
     format!("covers {}", scripts.join(", "))
 }
+
+/// The name a new color scheme is offered before the person types one,
+/// and the base of the next free name after it.
+pub const NEW_SCHEME_NAME: &str = "new-scheme";
+
+/// The name a copy of the scheme `from` is offered.
+pub fn copy_name(from: &str) -> String {
+    format!("{from}-copy")
+}
+
+/// The comment on the first line of a scheme New or Copy writes.
+pub fn made_from(name: &str, from: &str) -> String {
+    format!("{name}: made by vtium-config from the colors of {from}")
+}
+
+/// What the message line says while a name is typed.
+pub const TYPE_NEW_SCHEME: &str =
+    "Type the new color scheme's name, then [Enter]. It starts with legacy's colors.";
+
+pub fn type_copy(from: &str) -> String {
+    format!("Type a name for the copy of {from}, then press [Enter].")
+}
+
+pub fn type_rename(old: &str) -> String {
+    format!("Type the new name of {old}, then press [Enter]. Looks that name it follow.")
+}
+
+/// What the message line says when Edit on a built-in or shipped scheme
+/// makes a copy first.
+pub fn edit_copies(from: &str, built_in: bool) -> String {
+    let what = if built_in {
+        "is built into vtium"
+    } else {
+        "ships with vtium"
+    };
+    format!("{from} {what}, so Edit makes a copy of your own. Type its name.")
+}
+
+/// Why a typed name cannot name a new scheme.
+pub fn scheme_taken(name: &str) -> String {
+    format!("A color scheme named {name} exists already. Type another name.")
+}
+
+/// Why a scheme cannot be copied.
+pub fn cannot_copy(name: &str) -> String {
+    format!("{name} does not read, so it cannot be copied ([Enter] says why).")
+}
+
+/// Why a scheme cannot be renamed or removed.
+pub fn cannot_rename(name: &str, built_in: bool) -> String {
+    format!(
+        "{name} {}, so it cannot be renamed. [c] makes your own copy.",
+        if built_in {
+            "is built in"
+        } else {
+            "ships with vtium"
+        }
+    )
+}
+
+pub fn cannot_rename_removed(name: &str) -> String {
+    format!("{name} is removed at the next save, so it cannot be renamed. [r] keeps it.")
+}
+
+pub fn cannot_remove_scheme(name: &str, built_in: bool) -> String {
+    if built_in {
+        format!("{name} is built into vtium, so it cannot be removed.")
+    } else {
+        format!("{name} ships with vtium, so it cannot be removed. [Space] deactivates it.")
+    }
+}
+
+pub fn not_text(name: &str) -> String {
+    format!("{name}.palette is not text, so it cannot be renamed.")
+}
+
+/// The question before Remove takes the scheme `name` away, naming the
+/// looks that use it: `None` among them is vtium.conf's top level.
+pub fn remove_scheme_question(name: &str, users: &[Option<String>]) -> String {
+    let looks: Vec<&str> = users.iter().filter_map(Option::as_deref).collect();
+    let top = users.iter().any(Option::is_none);
+    let head = format!("Remove the color scheme {name}?");
+    match (top, looks.as_slice()) {
+        (false, []) => format!("{head} No look uses it."),
+        (false, [one]) => format!("{head} The look {one} then takes vtium.conf's."),
+        (false, many) => format!(
+            "{head} The looks {} then take vtium.conf's.",
+            many.join(", ")
+        ),
+        (true, []) => format!("{head} vtium.conf uses it, and then draws legacy."),
+        (true, many) => format!(
+            "{head} vtium.conf and {} use it, and then draw legacy.",
+            many.join(", ")
+        ),
+    }
+}
+
+/// The names of the changes to a color scheme.
+pub fn scheme_made(name: &str) -> String {
+    format!("make the color scheme {name}")
+}
+
+pub fn scheme_copied(from: &str, name: &str) -> String {
+    format!("copy the color scheme {from} as {name}")
+}
+
+pub fn scheme_renamed(old: &str, new: &str) -> String {
+    format!("color scheme {old} renamed {new}")
+}
+
+pub fn scheme_removed(name: &str) -> String {
+    format!("remove the color scheme {name}")
+}
+
+pub fn scheme_kept(name: &str) -> String {
+    format!("keep the color scheme {name}")
+}
+
+/// What the message line says after Remove takes a mark back.
+pub fn scheme_removal_taken_back(name: &str) -> String {
+    format!("Color scheme {name} stays: the mark for removal is taken back.")
+}
+
+/// The titles of the naming pane.
+pub const NEW_SCHEME_TITLE: &str = "New color scheme";
+
+pub fn copy_title(from: &str) -> String {
+    format!("Copy of {from}")
+}
+
+pub fn rename_title(old: &str) -> String {
+    format!("Rename {old}")
+}
+
+/// The naming pane's labels.
+pub const NAME_LABEL: &str = "Name";
+pub const FROM_LABEL: &str = "Colors from";
+pub const FOLLOW_LABEL: &str = "Follows it";
+
+/// The naming pane's one line of keys.
+pub const NAMING_KEYS: &str = "[Enter] keeps it, as one change. [Esc] cancels.";
+
+/// The title of the editor's placeholder.
+pub fn edit_title(name: &str) -> String {
+    format!("Color scheme {name} › Edit")
+}
+
+/// The line under the placeholder's title.
+pub const EDIT_PLANNED: &str = "Planned: the editor sets each color here. For now it shows them.";
+
+/// The placeholder's headings and labels.
+pub const SIXTEEN: &str = "The 16 colors";
+pub const FOREGROUND: &str = "Foreground";
+pub const BACKGROUND: &str = "Background";
+pub const CURSOR: &str = "Cursor";
+pub const SELECTION: &str = "Selection";
+
+/// A cursor or selection color that the scheme leaves unset.
+pub const NOT_SET: &str = "not set: the cell is drawn inverted";
+
+/// The placeholder's line once its scheme is gone, as after an undo.
+pub fn scheme_gone(name: &str) -> String {
+    format!("The color scheme {name} is no longer in the configuration. [Esc] goes back.")
+}

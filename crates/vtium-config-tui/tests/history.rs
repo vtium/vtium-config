@@ -107,6 +107,7 @@ fn no_history() -> Shared {
         Installed {
             text: Some(fixture::padnoir::INSTALLED.to_owned()),
             frits: BTreeMap::new(),
+            schemes: Default::default(),
         },
     );
     Shared::new(

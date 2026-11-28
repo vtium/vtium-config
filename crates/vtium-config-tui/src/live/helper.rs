@@ -17,6 +17,7 @@ use std::sync::{Arc, Mutex};
 
 use vtium_config_core::discover::Described;
 use vtium_config_core::preview::Cell;
+use vtium_config_core::specimen::pointers::Card;
 use vtium_config_core::specimen::{Outcome, Picture, Sources, Summary};
 
 /// What the font helper answered to one step.
@@ -47,6 +48,13 @@ pub enum Helped {
         font: String,
         height: u32,
         summary: Result<Summary, String>,
+    },
+    /// The card of the pointer theme at `theme`, its pointers drawn at
+    /// `size` pixels, or why there is none.
+    Pointers {
+        theme: PathBuf,
+        size: u32,
+        result: Result<Card, String>,
     },
     /// The sources each font set lacks or refuses, by its name.
     Sourced(Vec<(String, Sources)>),

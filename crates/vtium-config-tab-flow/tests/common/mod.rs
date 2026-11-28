@@ -88,6 +88,7 @@ pub fn machine(name: &str, text: &str, present: Present) -> Shared {
         Installed {
             text: Some(text.to_owned()),
             frits: Default::default(),
+            schemes: Default::default(),
         },
     );
     Shared::new(Documents::new(document, Box::new(desk)), present)

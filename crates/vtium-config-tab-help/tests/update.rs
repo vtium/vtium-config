@@ -271,7 +271,7 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
             [
                 "Fonts            5",
                 "Effects          2",
-                "Looks            1",
+                "Looks            4",
                 "Commands         4"
             ]
         );
