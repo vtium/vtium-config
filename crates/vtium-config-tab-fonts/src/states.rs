@@ -14,8 +14,10 @@
 //! gives Activate missing its list. The shared state judges every other
 //! file by the same rule against the same batch ([`Shared::font_state`]).
 //! Until the loop has read the batch, the tab judges a file as not active.
-//! [`Known`] is built again only when the document or the fonts found
-//! change, never on a key that only moves, filters or searches.
+//! [`Known`] adds to the tree's layout the fonts a font set names that the
+//! scan did not find, and counts each node's fonts and active fonts. It
+//! is built again only when the document or the fonts found change,
+//! never on a key that only moves, opens a node, filters or searches.
 //! [`builds`] counts the builds, which the tests check stays put while the
 //! person types.
 //!
@@ -32,13 +34,14 @@ use std::collections::BTreeMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use vtium_config_core::batch::Change;
 use vtium_config_core::fontuse::{self, Counts, State, Used};
 use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::ui::Shared;
 
-use crate::words::Group;
+use crate::tree::{self, Entry, Layout, Node, NodeId, Spot, Top, Tree};
 
 /// One font of the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,14 +63,23 @@ pub struct Known {
     key: Option<u64>,
     /// The fonts the configuration uses, with their states and users.
     pub used: Used,
-    /// Every font of the list, in its groups' order.
+    /// The tree of the fonts found, which this adds to.
+    pub layout: Rc<Layout>,
+    /// The whole tree: the layout's entries, then those of the fonts a
+    /// font set names that were not found.
+    pub tree: Tree,
+    /// Every font of the list, in the tree's order: the layout's, then
+    /// those a font set names that were not found.
     pub items: Vec<Item>,
-    /// Each item's group.
-    pub groups: Vec<Group>,
+    /// The spots of the fonts after the layout's.
+    pub more: Vec<Spot>,
     /// Each item's state; `None` for a built-in font.
     pub states: Vec<Option<State>>,
     /// Each item's family and file name, which the search matches.
     pub fields: Vec<[String; 2]>,
+    /// How many fonts are under each entry of the tree, and how many of
+    /// them are active.
+    pub counts_of: Vec<(usize, usize)>,
     /// Where each file the configuration uses sits in `used`.
     pub used_at: BTreeMap<PathBuf, usize>,
     /// How many fonts the configuration uses in each state but active.
@@ -93,8 +105,9 @@ impl Known {
         self.key == Some(key(shared))
     }
 
-    /// Everything the tab knows for `shared` as it is now.
-    pub fn of(shared: &Shared) -> Known {
+    /// Everything the tab knows for `shared` as it is now, over the
+    /// tree `layout` laid out for its fonts.
+    pub fn of(shared: &Shared, layout: Rc<Layout>) -> Known {
         BUILDS.with(|b| b.set(b.get().saturating_add(1)));
         let fonts = &shared.found.fonts;
         let used = shared.fonts_used();
@@ -105,34 +118,62 @@ impl Known {
             .filter_map(|(i, f)| f.path.clone().map(|p| (p, i)))
             .collect();
 
-        let mut rows: Vec<(Group, Item, Option<State>)> = Vec::new();
-        for (i, f) in fonts.files().iter().enumerate() {
-            let state = match used_at.get(f.path()).and_then(|&u| used.fonts.get(u)) {
-                Some(u) => u.state.clone(),
-                None => shared.font_state(f.path()).unwrap_or(State::NotActive),
+        let mut items: Vec<Item> = Vec::new();
+        let mut states: Vec<Option<State>> = Vec::new();
+        for (item, _) in &layout.fonts {
+            let state = match *item {
+                Item::File(i) => {
+                    let path = fonts.files().get(i).map(FontFile::path);
+                    let state = match path
+                        .and_then(|p| used_at.get(p))
+                        .and_then(|&u| used.fonts.get(u))
+                    {
+                        Some(u) => u.state.clone(),
+                        None => path
+                            .and_then(|p| shared.font_state(p))
+                            .unwrap_or(State::NotActive),
+                    };
+                    Some(state)
+                }
+                _ => None,
             };
-            rows.push((Group::of(f.place), Item::File(i), Some(state)));
+            items.push(*item);
+            states.push(state);
         }
-        for name in &fonts.built_in {
-            rows.push((Group::Vtium, Item::BuiltIn(name), None));
+        // the fonts a font set names that the scan did not find, those not
+        // installed first
+        let mut named: Vec<(Top, usize)> = used
+            .fonts
+            .iter()
+            .enumerate()
+            .filter(|(_, font)| {
+                !font
+                    .path
+                    .as_deref()
+                    .is_some_and(|p| fonts.file(p).is_some())
+            })
+            .map(|(u, font)| {
+                let top = if font.state == State::Missing {
+                    Top::NotInstalled
+                } else {
+                    Top::Elsewhere
+                };
+                (top, u)
+            })
+            .collect();
+        named.sort_by_key(|(top, _)| *top);
+        let more: Vec<Spot> = named.iter().map(|(top, _)| Spot::at_top(*top)).collect();
+        for (_, u) in &named {
+            items.push(Item::Named(*u));
+            states.push(used.fonts.get(*u).map(|f| f.state.clone()));
         }
-        for (u, font) in used.fonts.iter().enumerate() {
-            if font
-                .path
-                .as_deref()
-                .is_some_and(|p| fonts.file(p).is_some())
-            {
-                continue;
-            }
-            let group = if font.state == State::Missing {
-                Group::NotInstalled
-            } else {
-                Group::Elsewhere
-            };
-            rows.push((group, Item::Named(u), Some(font.state.clone())));
-        }
-        // a stable sort, so each group keeps the scan's order
-        rows.sort_by_key(|(g, _, _)| *g);
+        let first = layout.fonts.len();
+        let spots: Vec<&Spot> = more.iter().collect();
+        let tree = Tree::new(
+            &layout,
+            tree::build(&spots, first, layout.entries.len()),
+            items.len(),
+        );
 
         let batch = shared.batch().map(|view| view.batch());
         let mut installed = BTreeMap::new();
@@ -140,20 +181,71 @@ impl Known {
             let holds = batch.is_some_and(|b| b.holds(f.path()));
             installed.insert(f.path().to_path_buf(), holds);
         }
-        let fields = rows
+        let fields = items
             .iter()
-            .map(|(_, item, _)| fields_of(shared, &used, *item))
+            .map(|item| fields_of(shared, &used, *item))
             .collect();
-        Known {
+        let mut known = Known {
             key: Some(key(shared)),
             counts: used.counts(),
-            items: rows.iter().map(|(_, i, _)| *i).collect(),
-            groups: rows.iter().map(|(g, _, _)| *g).collect(),
-            states: rows.into_iter().map(|(_, _, s)| s).collect(),
+            items,
+            more,
+            states,
             fields,
+            counts_of: Vec::new(),
             used_at,
             installed,
             used,
+            layout,
+            tree,
+        };
+        known.counts_of = known.count_nodes();
+        known
+    }
+
+    /// How many fonts are under each entry, and how many of them are
+    /// active, from one walk of the tree's fonts.
+    fn count_nodes(&self) -> Vec<(usize, usize)> {
+        let mut out = vec![(0usize, 0usize); self.tree.len()];
+        for (at, &e) in self.tree.leaf_of.iter().enumerate() {
+            let active = usize::from(self.active(at));
+            let mut up = Some(e);
+            while let Some(x) = up {
+                if let Some((n, a)) = out.get_mut(x) {
+                    *n = n.saturating_add(1);
+                    *a = a.saturating_add(active);
+                }
+                up = self.tree.entry(&self.layout, x).and_then(Entry::parent);
+            }
+        }
+        out
+    }
+
+    /// The entry numbered `e` of the tree.
+    pub fn entry(&self, e: usize) -> Option<&Entry> {
+        self.tree.entry(&self.layout, e)
+    }
+
+    /// The node numbered `e` of the tree.
+    pub fn node(&self, e: usize) -> Option<&Node> {
+        self.tree.node(&self.layout, e)
+    }
+
+    /// The entry of the node named `id`.
+    pub fn node_entry(&self, id: NodeId) -> Option<usize> {
+        self.tree.nodes.get(&id).copied()
+    }
+
+    /// The entry of `item`.
+    pub fn item_entry(&self, item: Item) -> Option<usize> {
+        self.tree.leaf_of.get(self.position(item)?).copied()
+    }
+
+    /// The spot of the font at `at` in the list.
+    pub fn spot(&self, at: usize) -> Option<&Spot> {
+        match at.checked_sub(self.layout.fonts.len()) {
+            Some(m) => self.more.get(m),
+            None => self.layout.fonts.get(at).map(|(_, s)| s),
         }
     }
 

@@ -11,33 +11,41 @@
 )]
 //! vtium-config-tab-fonts: the Fonts tab of vtium-config's TUI.
 //!
-//! The tab lists the fonts found on this system in groups by the folder
-//! each was found in, with the fonts built into vtium and the fonts a
-//! font set of the configuration names that no file is installed for. A
-//! filter line above the list keeps every font, or one kind, group or
-//! script, and the shell's `?` search filters the list by family and file
-//! name, through [`Tab::filtered`]. Each font
-//! carries its kind and one mark, `● active`, `○ not active`, `○ turned
-//! off on purpose`, `○ not active · fails trust`, `not usable yet` or `✗
-//! missing`, the same words every screen gives it. The highlighted font's
-//! facts sit beside the list, so moving through the fonts shows each
-//! one's facts without Enter, and the picture of the console sits under
-//! the list.
+//! The tab lists the fonts found on this system as a tree: bitmap or
+//! outline, then the class, then the family, then the family's styles,
+//! each a file ([`tree`]). The fonts built into vtium sit under bitmap,
+//! and the fonts a font set of the configuration names that no file is
+//! found for sit at the first level. Enter or Right opens a node, and Left
+//! or Esc closes it. A filter line above the list keeps every font, or one
+//! kind, group or script, and the shell's `?` search filters the list by
+//! family and file name, through [`Tab::filtered`], with each match's
+//! nodes open. Each font carries one mark, `● active`, `○ not active`, `○
+//! turned off on purpose`, `○ not active · fails trust`, `not usable yet`
+//! or `✗ missing`, the same words every screen gives it, and a family
+//! shows the mark its fonts share or how many are active. The highlighted
+//! row's facts sit beside the list, so moving through the fonts shows
+//! each one's facts without Enter, and the picture of the console sits
+//! under the list.
 //!
-//! Space activates or deactivates one font as one change, and asks first
-//! when a look uses a font it would deactivate. While the configuration
-//! uses fonts that are installed and trusted but not active, the list's
-//! first item and the action bar's `[A] Activate missing (3)` activate
-//! them all as one change, leaving the fonts turned off on purpose off.
-//! Enter opens a font's full detail, where Enter on a font of your own
-//! starts its install as a system font. `t` returns the font's path for
-//! the shell's live trial, or says why the console would refuse it.
+//! Space activates or deactivates a family, every file of it that passes
+//! the trust rule, or a single style, as one change, and asks first when
+//! a look uses a font it would deactivate. On bitmap, outline or a class
+//! it does nothing, and the action bar does not offer it there. While
+//! the configuration uses fonts that are installed and trusted but not
+//! active, the list's first item and the action bar's `[A] Activate
+//! missing (3)` activate them all as one change, leaving the fonts turned
+//! off on purpose off. Enter opens a font's full detail, where Enter on a
+//! font of your own starts its install as a system font. `t` returns the
+//! font's path for the shell's live trial, or says why the console would
+//! refuse it.
 //!
 //! The tab draws only into the viewer the frame gives it and reads the
-//! shared state only. [`states`] works out every font's state once for
-//! each change of the document or of the fonts found, from the shared
-//! state's walk of the fonts in use and its batch, so a key that moves,
-//! filters or searches reads no folder. [`list`] holds the list,
+//! shared state only. [`tree`] lays out the tree once for each change of
+//! the fonts found, and [`states`] works out every font's state and each
+//! node's counts once for each change of the document or of the fonts
+//! found, from the shared state's walk of the fonts in use and its batch,
+//! so a key that moves, opens, filters or searches reads no folder.
+//! [`list`] holds the list,
 //! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
 //! font of your own, [`trial`] the path a live trial sends, and
 //! [`layout`] where each part goes.
@@ -57,6 +65,7 @@
 //!   keeps the indexes that match.
 //! - ADR-1201 D4: the Fonts tab previews a font as a picture of the
 //!   console.
+//! - ADR-1205 D2: the tree, and Space at a family or a single style.
 
 pub mod detail;
 pub mod facts;
@@ -64,14 +73,17 @@ pub mod layout;
 pub mod list;
 pub mod own;
 pub mod states;
+pub mod tree;
 pub mod trial;
 pub mod words;
 
 mod act;
 
 use std::borrow::Cow;
-use std::cell::{Cell, Ref, RefCell};
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
@@ -88,8 +100,9 @@ use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{Choices, FindItem, Searchable, Tab};
 
 use layout::Panes;
-use list::{ListPane, Sel};
+use list::{ListPane, Opened, Sel};
 use states::{Item, Known};
+use tree::{Layout, Level, NodeId};
 
 /// The node of the list.
 const NODE: &str = "fonts";
@@ -100,7 +113,7 @@ const NODE_FONT: &str = "fonts.font";
 /// The row of Activate missing.
 const ROW_ACTIVATE: &str = "shift-a.view.fonts";
 /// The row of Space.
-const ROW_SPACE: &str = "space.view.resources";
+const ROW_SPACE: &str = "space.view.fonts";
 /// The row of Enter in a font's detail, which installs a font of your
 /// own as a system font.
 const ROW_INSTALL: &str = "enter.layer.font";
@@ -135,9 +148,15 @@ pub struct Fonts {
     /// Whether the picture shows the console drawn in the font, rather
     /// than its sample characters, which `p` switches.
     picture: bool,
+    /// The nodes of the tree the person opened or closed: a first-level
+    /// node is open and every other node closed until then.
+    toggled: BTreeSet<NodeId>,
+    /// The tree of the fonts found, as they were when it was laid out.
+    layout: RefCell<Rc<Layout>>,
     /// What the tab knows of every font, for the document and the fonts
-    /// found as they were when it was built.
-    known: RefCell<Known>,
+    /// found as they were when it was built, shared with each action that
+    /// reads it while it changes the tab.
+    known: RefCell<Rc<Known>>,
     /// The viewer the tab was last drawn in, which a click and a page's
     /// step are read against.
     seen: Cell<Rect>,
@@ -191,18 +210,36 @@ impl Fonts {
             open: Open::Nothing,
             search: None,
             picture: false,
-            known: RefCell::new(Known::default()),
+            toggled: BTreeSet::new(),
+            layout: RefCell::new(Rc::new(Layout::default())),
+            known: RefCell::new(Rc::new(Known::default())),
             seen: Cell::new(Rect::default()),
         }
     }
 
     /// What the tab knows of every font, built again first where the
-    /// document or the fonts found changed since.
-    pub fn known(&self, shared: &Shared) -> Ref<'_, Known> {
-        if !self.known.borrow().holds(shared) {
-            *self.known.borrow_mut() = Known::of(shared);
+    /// document or the fonts found changed since. The tree is laid out
+    /// again only where the fonts found changed.
+    pub fn known(&self, shared: &Shared) -> Rc<Known> {
+        if !self.layout.borrow().holds(shared) {
+            *self.layout.borrow_mut() = Rc::new(Layout::of(shared));
         }
-        self.known.borrow()
+        let layout = Rc::clone(&self.layout.borrow());
+        let stale = {
+            let known = self.known.borrow();
+            !known.holds(shared) || !Rc::ptr_eq(&known.layout, &layout)
+        };
+        if stale {
+            *self.known.borrow_mut() = Rc::new(Known::of(shared, layout));
+        }
+        Rc::clone(&self.known.borrow())
+    }
+
+    /// Which nodes of the tree are open.
+    fn opened(&self) -> Opened<'_> {
+        Opened {
+            toggled: &self.toggled,
+        }
     }
 
     /// What the highlight stands on.
@@ -238,22 +275,44 @@ impl Fonts {
     /// The rows the highlight can stand on, in the list's order, while
     /// nothing is open over the list.
     fn order(&self, known: &Known, shared: &Shared) -> Vec<Sel> {
-        let shown = list::shown(known, shared, self.filter, self.search.as_ref());
+        let body = list::body(
+            known,
+            shared,
+            self.filter,
+            self.search.as_ref(),
+            self.opened(),
+        );
         list::header(known)
             .iter()
-            .chain(list::body(known, &shown, self.search.as_ref()).iter())
+            .chain(body.iter())
             .filter_map(|l| l.sel(known))
             .collect()
     }
 
-    /// The highlight, kept where it stands while the list still shows
-    /// it, else on the filter line.
-    fn settled_sel(&self, known: &Known, shared: &Shared) -> Sel {
-        if self.order(known, shared).contains(&self.sel) {
-            self.sel
-        } else {
-            Sel::Filter
+    /// The entry of the tree the highlight stands on, where it stands on
+    /// a node or a font.
+    fn sel_entry(&self, known: &Known) -> Option<usize> {
+        match self.sel {
+            Sel::Node(id) => known.node_entry(id),
+            Sel::Item(item) => known.item_entry(item),
+            Sel::Filter | Sel::Activate => None,
         }
+    }
+
+    /// The highlight, kept where it stands while the list still shows
+    /// it, else on the nearest node over it that the list shows, else on
+    /// the filter line.
+    fn settled_sel(&self, known: &Known, shared: &Shared) -> Sel {
+        let order = self.order(known, shared);
+        if order.contains(&self.sel) {
+            return self.sel;
+        }
+        self.sel_entry(known)
+            .into_iter()
+            .flat_map(|e| known.tree.over(&known.layout, e))
+            .filter_map(|p| known.node(p).map(|n| Sel::Node(n.id)))
+            .find(|s| order.contains(s))
+            .unwrap_or(Sel::Filter)
     }
 
     /// The list as it shows on `shared`.
@@ -263,6 +322,7 @@ impl Fonts {
             shared,
             filter: self.filter,
             search: self.search.as_ref(),
+            opened: self.opened(),
             sel: self.settled_sel(known, shared),
             top: self.top,
             color: self.color,
@@ -291,15 +351,16 @@ impl Fonts {
     }
 
     /// The font the picture under the list shows while the list
-    /// highlights a font: its file's path or its name. `None` on the
-    /// filter line, the configuration's row, a font no file is installed
-    /// for, and while a level is open over the list.
+    /// highlights a font or a family: the font's file's path or its name,
+    /// or the family's first file. `None` on the filter line, the
+    /// configuration's row, a group, a font no file is installed for, and
+    /// while a level is open over the list.
     fn previewed_font(&self, shared: &Shared) -> Option<String> {
         if self.open != Open::Nothing {
             return None;
         }
-        match self.sel {
-            Sel::Item(Item::File(i)) => Some(
+        let path = |i: usize| {
+            Some(
                 shared
                     .found
                     .fonts
@@ -308,29 +369,40 @@ impl Fonts {
                     .path()
                     .to_str()?
                     .to_owned(),
-            ),
+            )
+        };
+        match self.sel {
+            Sel::Item(Item::File(i)) => path(i),
             Sel::Item(Item::BuiltIn(name)) => Some(name.to_owned()),
+            Sel::Node(id) => {
+                let known = self.known(shared);
+                let e = known.node_entry(id)?;
+                if known.node(e)?.level != Level::Family {
+                    return None;
+                }
+                let first = known.tree.under(&known.layout, e).into_iter().next()?;
+                match known.items.get(first)? {
+                    Item::File(i) => path(*i),
+                    _ => None,
+                }
+            }
             _ => None,
         }
     }
 
-    /// Whether Space deactivates the highlighted font on `known`: the list
-    /// highlights a font file that is active.
-    fn deactivates(&self, known: &Known) -> bool {
-        self.open == Open::Nothing
-            && matches!(self.sel, Sel::Item(item) if known.position(item).is_some_and(|at| {
-                matches!(item, Item::File(_)) && known.active(at)
-            }))
-    }
-
-    /// The node's buttons, without Activate missing while no font waits,
+    /// The node's buttons: without Activate missing while no font waits,
+    /// without Space where it acts on nothing, as on a group of the tree,
     /// and without the install as a system font in the detail of a font
     /// that is not your own.
-    fn rows_for(&self, missing: usize) -> Vec<&'static Row> {
+    fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
+        let known = self.known(shared);
+        let missing = known.counts.not_active;
+        let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let own = matches!(self.open, Open::Detail { own: true, .. });
         contract::buttons(self.node())
             .into_iter()
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
+            .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != ROW_INSTALL || own)
             .collect()
     }
@@ -437,7 +509,14 @@ impl Tab<Shared, Action, Command> for Fonts {
             .borders(Borders::LEFT)
             .border_style(Role::Row.style(color).cell())
             .render(panes.rule, buf);
-        let lines = facts::lines(&known, shared, pane.sel, usize::from(panes.facts.width));
+        let space = act::space_on(self, shared, &known);
+        let lines = facts::lines(
+            &known,
+            shared,
+            pane.sel,
+            &space,
+            usize::from(panes.facts.width),
+        );
         facts::draw(&lines, buf, panes.facts, color);
         if let Some(caption) = &shared.pictures.line {
             facts::draw_caption(&caption.line, &lines, buf, panes.facts, color);
@@ -468,18 +547,20 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// The action bar's buttons: the node's, without Activate missing
     /// while no font on `shared` waits to be activated.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
-        self.rows_for(self.known(shared).counts.not_active)
+        self.rows_for(shared)
     }
 
     /// Activate missing counts its fonts, and Space says `Deactivate` on
-    /// a font it deactivates.
+    /// a family or a font it deactivates.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(
             ROW_ACTIVATE,
             vtium_config_core::fontuse::activate::words::button(known.counts.not_active),
         )];
-        if self.deactivates(&known) {
+        if let act::Space::Changes(files) = act::space_on(self, shared, &known)
+            && files.deactivate
+        {
             labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
         }
         labels
@@ -538,7 +619,8 @@ impl Tab<Shared, Action, Command> for Fonts {
         let known = self.known(shared);
         let sel = self.settled_sel(&known, shared);
         let width = usize::from(Panes::of(self.seen.get()).facts.width);
-        let lines = facts::lines(&known, shared, sel, width);
+        let space = act::space_on(self, shared, &known);
+        let lines = facts::lines(&known, shared, sel, &space, width);
         let more = shared
             .pictures
             .line
@@ -572,10 +654,19 @@ impl Tab<Shared, Action, Command> for Fonts {
                 } else {
                     (file, (!family.is_empty()).then_some(family))
                 };
+                let e = known.tree.leaf_of.get(at).copied()?;
+                let over = known.tree.over(&known.layout, e);
+                let nodes: Vec<&str> = over
+                    .iter()
+                    .rev()
+                    .filter_map(|&p| known.node(p))
+                    .filter(|n| n.level != Level::Family)
+                    .map(|n| n.name.as_str())
+                    .collect();
                 Some(FindItem {
                     name,
                     description,
-                    place: words::find_place(*known.groups.get(at)?),
+                    place: words::find_place(&nodes),
                     fact,
                     index: at,
                 })

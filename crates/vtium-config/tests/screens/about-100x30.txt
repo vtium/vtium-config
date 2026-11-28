@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  ┌ Keys of Fonts ────────────────────────────────────────────────────────────────────────────── × ┐
- │ The Fonts tab: a line of filters, then the fonts found on this system, each with its active    │
- │ mark and trust mark, with a preview of the highlighted font                                    │
+ │ The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or   │
+ │ outline, the class, the family and its styles, each font with its active mark and trust mark,  │
+ │ with a preview of the highlighted font                                                         │
  │                                                                                                │
- │   [Space]  On a font, a color map, a shader, a color scheme file or a pointer theme, activates │
- │            it, or deactivates it when it is active. A pointer theme is activated by its        │
- │            folder, with every file in it. Deactivating asks first when a look uses it. On the  │
- │            built-in font or a built-in color scheme, does nothing. On a vtlook or a filter     │
- │            line, says why it does nothing there.                                               │
+ │   [Space]  On a family, activates every file of it that passes the trust rule, or deactivates  │
+ │            them where they are all active, as one change. On a style, activates its file, or   │
+ │            deactivates it where it is active. Deactivating asks first when a look uses it. On  │
+ │            bitmap or outline and on a class, does nothing, since a whole group is too wide to  │
+ │            activate, and the action bar does not offer it there.                               │
  │   [A]      Activates the fonts the configuration uses that are installed and trusted but not   │
  │            active, as one change, which Undo takes back and Save makes real. Says what it      │
  │            activated.                                                                          │
- │   [Enter]  On the filter line, shows the filters as a list. On a font, opens its detail: its   │
- │            files, what it covers, its sizes, its trust mark and the looks that use it. On      │
- │            Activate missing fonts, activates them as [A] does.                                 │
- │   [t]      Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font │
-┌│            that root has not installed, activated and trusted cannot be tried, and [t] says    │
+ │   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class or a │
+ │            family, opens it to show what is in it, or closes it where it is open. On a style   │
+ │            or another font, opens its detail: its files, what it covers, its sizes, its trust  │
+┌│            mark and the looks that use it. On Activate missing fonts, activates them as [A]    │
+││            does.                                                                               │
+││   [Right]  Opens the highlighted bitmap or outline, class or family, and on an open one moves  │
+││            to its first row.                                                                   │
+││   [Left]   Closes the highlighted bitmap or outline, class or family where it is open, else    │
+││            the one the highlighted row is in, and moves to it.                                 │
+││   [t]      Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font │
+││            that root has not installed, activated and trusted cannot be tried, and [t] says    │
 ││            why.                                                                                │
-││   [Up]     Moves to the item above.                                                            │
-││   [Down]   Moves to the item below.                                                            │
-││   [Home]   Goes to the first item.                                                             │
-││   [End]    Goes to the last item.                                                              │
-││   [PgUp]   Moves up by a page.                                                                 │
-││   [PgDn]   Moves down by a page.                                                               │
-││   [p]      Switches the preview between the sample characters and the picture of the console.  │
 └└────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit

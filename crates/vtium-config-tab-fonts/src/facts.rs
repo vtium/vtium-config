@@ -1,8 +1,11 @@
 //! The highlighted row's facts, beside the list: a font's file, folder,
 //! kind, coverage, sizes, state and trust, where its activation comes
-//! from, a duplicate mark and the looks that use it. On the filter line
-//! the facts say what the filters do, and on the configuration's own row
-//! they list what Activate missing would activate and what it leaves.
+//! from, a duplicate mark and the looks that use it. On a family the
+//! facts give its kind, class, styles, files, mark, trust and users, and
+//! what Space does to it; on bitmap, outline or a class, how many fonts
+//! and families it holds and why Space does nothing there. On the filter
+//! line the facts say what the filters do, and on the configuration's own
+//! row they list what Activate missing would activate and what it leaves.
 //!
 //! Each fact is one line, cut where the pane is narrower than the fact,
 //! and F1 opens the facts uncut. The same lines serve the pane and F1, so
@@ -24,6 +27,7 @@
 //! - crates/AGENTS.md, "Strings on screen", rule 7: one line where a
 //!   paragraph was, the rest behind F1.
 //! - ADR-1201 D4: the line beside the picture of the console.
+//! - ADR-1205 D2: Space at a family or a style, never a whole group.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -34,8 +38,10 @@ use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 
-use crate::list::{Sel, put_spans};
+use crate::act::Space;
+use crate::list::{self, Sel, put_spans};
 use crate::states::{Item, Known};
+use crate::tree::{Level, Top};
 use crate::words;
 
 /// One line of the facts: its spans, each with its role.
@@ -64,8 +70,14 @@ fn state_fact(state: &State) -> FactLine {
     line
 }
 
-/// The facts of `sel`.
-pub fn lines(known: &Known, shared: &Shared, sel: Sel, width: usize) -> Vec<FactLine> {
+/// The facts of `sel`, where Space does `space`.
+pub fn lines(
+    known: &Known,
+    shared: &Shared,
+    sel: Sel,
+    space: &Space,
+    width: usize,
+) -> Vec<FactLine> {
     match sel {
         Sel::Filter => {
             let fonts = &shared.found.fonts;
@@ -88,8 +100,88 @@ pub fn lines(known: &Known, shared: &Shared, sel: Sel, width: usize) -> Vec<Fact
             out
         }
         Sel::Activate => activate(known),
+        Sel::Node(id) => known
+            .node_entry(id)
+            .map_or_else(Vec::new, |e| node(known, shared, e, space, width)),
         Sel::Item(item) => font(known, shared, item),
     }
+}
+
+/// The facts of the node at the entry `e`: a family's, or a group's.
+fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -> Vec<FactLine> {
+    let Some(n) = known.node(e) else {
+        return Vec::new();
+    };
+    let (fonts, active) = known.counts_of.get(e).copied().unwrap_or((0, 0));
+    let over: Vec<&str> = known
+        .tree
+        .over(&known.layout, e)
+        .iter()
+        .rev()
+        .filter_map(|&p| known.node(p).map(|n| n.name.as_str()))
+        .collect();
+    let mut out: Vec<FactLine> = vec![vec![(n.name.clone(), Role::Heading)], Vec::new()];
+    if n.level != Level::Family {
+        if !over.is_empty() {
+            out.push(fact(words::KIND, over.join(" › ")));
+        }
+        out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
+        if matches!(n.level, Level::Top(Top::Kind(_)) | Level::Class(_)) {
+            out.push(fact(words::FAMILIES, words::families(n.families)));
+        }
+        out.push(Vec::new());
+        for part in canvas::wrap(words::GROUP_SPACE, width.max(8), usize::MAX) {
+            out.push(vec![(part, Role::Dim)]);
+        }
+        return out;
+    }
+    if let [kind, class] = over.as_slice() {
+        out.push(fact(words::KIND, (*kind).to_owned()));
+        out.push(fact(words::CLASS, (*class).to_owned()));
+    }
+    if !n.styles.is_empty() {
+        out.push(fact(words::STYLES, n.styles.join(", ")));
+    }
+    out.push(fact(words::FILES, words::files(fonts)));
+    let mut state = vec![(
+        format!("{:<width$}", words::STATE, width = words::LABEL),
+        Role::Dim,
+    )];
+    state.extend(list::family_mark(known, e));
+    out.push(state);
+    let untrusted = match space {
+        Space::Changes(files) => files.untrusted.len(),
+        _ => known
+            .tree
+            .under(&known.layout, e)
+            .iter()
+            .filter(|&&at| matches!(known.state(at), Some(State::FailsTrust { .. })))
+            .count(),
+    };
+    let trust = if untrusted == 0 {
+        words::TRUSTED.to_owned()
+    } else {
+        words::fail_trust(untrusted)
+    };
+    out.push(fact(words::TRUST, trust));
+    let mut users = Vec::new();
+    for at in known.tree.under(&known.layout, e) {
+        if let Some(&item) = known.items.get(at) {
+            for u in known.users(shared, item) {
+                if !users.contains(u) {
+                    users.push(u.clone());
+                }
+            }
+        }
+    }
+    out.push(fact(words::USED_BY, words::users(&users, 3)));
+    let hint = match space {
+        Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
+        Space::Says(m) | Space::Off(m) => m.line.clone(),
+    };
+    out.push(Vec::new());
+    out.push(vec![(hint, Role::Dim)]);
+    out
 }
 
 /// What Activate missing activates, what it leaves off on purpose, and

@@ -56,6 +56,121 @@ pub fn machines() -> [Machine; 2] {
 /// shell answers.
 const SEARCH_NODE: &str = "any.search";
 
+/// The files the families' machine adds to the screen map's: Liberation
+/// Mono in four styles, all trusted, and Noto Serif in three, whose Bold
+/// fails the trust rule.
+pub const FAMILY_FILES: [(&str, &str, &str, bool); 7] = [
+    (
+        "/usr/share/fonts/liberation/LiberationMono-Regular.ttf",
+        "Liberation Mono",
+        "Regular",
+        true,
+    ),
+    (
+        "/usr/share/fonts/liberation/LiberationMono-Bold.ttf",
+        "Liberation Mono",
+        "Bold",
+        true,
+    ),
+    (
+        "/usr/share/fonts/liberation/LiberationMono-Italic.ttf",
+        "Liberation Mono",
+        "Italic",
+        true,
+    ),
+    (
+        "/usr/share/fonts/liberation/LiberationMono-BoldItalic.ttf",
+        "Liberation Mono",
+        "Bold Italic",
+        true,
+    ),
+    (
+        "/usr/share/fonts/noto/NotoSerif-Regular.ttf",
+        "Noto Serif",
+        "Regular",
+        true,
+    ),
+    (
+        "/usr/share/fonts/noto/NotoSerif-Italic.ttf",
+        "Noto Serif",
+        "Italic",
+        true,
+    ),
+    (
+        "/usr/share/fonts/noto/NotoSerif-Bold.ttf",
+        "Noto Serif",
+        "Bold",
+        false,
+    ),
+];
+
+/// The screen map's machine with two families of several styles more
+/// ([`FAMILY_FILES`]), each file described as the font helper would
+/// describe it, none of them active.
+pub fn families() -> Shared {
+    use vtium_config_core::discover::{Described, Place};
+    use vtium_config_core::found::fonts::{FontFile, Fonts};
+    use vtium_config_core::found::{Kind, Origin, Resource};
+    use vtium_font_helper::describe::{Description, Face, Format};
+    let mut shared = fixture::padnoir::shared();
+    let mut files = shared.found.fonts.files().to_vec();
+    let mut answers = Vec::new();
+    for (path, family, style, trusted) in FAMILY_FILES {
+        files.push(FontFile {
+            resource: Resource {
+                path: PathBuf::from(path),
+                kind: Kind::Font,
+                trust: if trusted {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "{path}: the file belongs to user 1000, and only root may own it."
+                    ))
+                },
+                own: false,
+                hidden: false,
+                origin: Origin::Nothing,
+            },
+            place: Place::System,
+            duplicate: None,
+            described: None,
+            asked: false,
+        });
+        let face = Face {
+            family: family.to_owned(),
+            style: style.to_owned(),
+            version: Some("2.1".to_owned()),
+            outline: true,
+            monospaced: family.ends_with("Mono"),
+            scripts: vec!["Latin"],
+            groups: Vec::new(),
+            strikes: Vec::new(),
+            codepoints: 2_000,
+            coverage: vec![(0x20, 0x7e)],
+            coverage_cut: false,
+        };
+        answers.push((
+            PathBuf::from(path),
+            Described::Font(Description {
+                format: Format::OpenType,
+                faces: vec![face],
+            }),
+        ));
+    }
+    let mut fonts = Fonts::new(files);
+    let described: Vec<_> = shared
+        .found
+        .fonts
+        .files()
+        .iter()
+        .filter_map(|f| Some((f.path().to_path_buf(), f.described.clone()?)))
+        .chain(answers)
+        .collect();
+    fonts.describe(described);
+    shared.found.fonts = fonts;
+    shared
+}
+
 /// The two sizes every screen is drawn at.
 pub const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
@@ -97,6 +212,30 @@ pub fn repeat(tab: &mut Fonts, shared: &Shared, row: &'static str, n: usize) {
         let made = act(tab, shared, row);
         assert!(made.is_empty(), "{row} made {made:?}");
     }
+}
+
+/// Every screen of `w`×`h` cells, without color, that a walk down the
+/// whole list draws: from the filter line to the last row, each node
+/// opened on the way, so every font's row is drawn once.
+pub fn walk_all(tab: &mut Fonts, shared: &Shared, w: u16, h: u16) -> String {
+    use vtium_config_tab_fonts::list::Sel;
+    let mut seen = String::new();
+    act(tab, shared, "home.view");
+    for _ in 0..10_000 {
+        seen.push_str(&rows_of(&screen(tab, shared, w, h, false)).join("\n"));
+        let before = tab.sel();
+        if matches!(before, Sel::Node(_)) {
+            act(tab, shared, "right.view.fonts");
+            if tab.sel() != before {
+                continue;
+            }
+        }
+        act(tab, shared, "down.view");
+        if tab.sel() == before {
+            break;
+        }
+    }
+    seen
 }
 
 /// Opens the `?` search over the tab's list as the shell does, with the

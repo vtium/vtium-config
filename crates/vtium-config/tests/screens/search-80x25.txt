@@ -2,16 +2,16 @@
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching        7 of 7 fonts │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing│
- System fonts                                     │ A filter other than All
-   DejaVuSansMono.ttf       ● active              │ fonts leaves out each font
-   ter-u16n.otb             ○ not active          │ the font helper has not
-   NotoColorEmoji.ttf       ○ not active · trust  │ described.
- vtium's own fonts                                │
-   cullet-mono.otf          ● active              │ [Enter] lists the filters
-   unifont                  ● always active       │
-   unscii-8                 ● always active       │
- Your own fonts                                   │
-   Mine-Regular.ttf         not usable yet        │
+ ▾ Bitmap                 3 fonts · 2 active      │ A filter other than All
+   ▾ OpenType bitmaps     1 font · 0 active       │ fonts leaves out each font
+     ▾ Terminus           ○ not active · Regular …│ the font helper has not
+       Regular 8×16  ter… ○ not active            │ described.
+   ▾ Built into vtium     2 fonts · 2 active      │
+     unifont              ● always active         │ [Enter] lists the filters
+     unscii-8             ● always active         │
+ ▾ Outline                4 fonts · 2 active      │
+   ▾ Monospace            2 fonts · 2 active      │
+     ▾ Cullet Mono        ● active · Regular · 1 …│
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
 │                                               │ │

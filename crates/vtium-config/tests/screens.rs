@@ -454,23 +454,44 @@ type Script = (&'static str, Start, &'static str, &'static str);
 /// for, and the minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 
+/// The keys from the Fonts tab's filter line to DejaVu Sans Mono's
+/// Regular: down to Monospace, opened, down past Cullet Mono to DejaVu
+/// Sans Mono, opened, and Right to its first style.
+const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
+
+/// The same, then `t`, which tries the font live.
+const FONTS_DEJAVU_T: &str = "Down*6 Right Down*2 Right Right t";
+
+/// The same, then `k`, which keeps the font tried.
+const FONTS_DEJAVU_T_K: &str = "Down*6 Right Down*2 Right Right t k";
+
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
 const SCREENS: [Script; 51] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
-    ("fonts-list", Start::Map, "Down*2", "fonts"),
+    ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
     ("fonts-filter", Start::Map, "Enter", "fonts.filter"),
-    ("fonts-detail", Start::Map, "Down*4 Enter", "fonts.font"),
+    (
+        "fonts-detail",
+        Start::Map,
+        "Down*8 Right Down Right Right Enter",
+        "fonts.font",
+    ),
     (
         "fonts-system-font",
         Start::Map,
-        "End Up Enter Enter",
+        "Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
-    ("fonts-trial", Start::Map, "Down*2 t", "any.trial"),
-    ("fonts-trial-kept", Start::Map, "Down*2 t k", "fonts"),
-    ("fonts-trial-refused", Start::Refusing, "Down*2 t", "fonts"),
+    ("fonts-trial", Start::Map, FONTS_DEJAVU_T, "any.trial"),
+    ("fonts-trial-kept", Start::Map, FONTS_DEJAVU_T_K, "fonts"),
+    (
+        "fonts-trial-refused",
+        Start::Refusing,
+        FONTS_DEJAVU_T,
+        "fonts",
+    ),
     // the Effects tab
     ("effects", Start::Map, "2", "effects"),
     ("effects-amber", Start::Map, "2 Down*2", "effects"),

@@ -2,24 +2,24 @@
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing│
- System fonts                                     │ A filter other than All
-   DejaVuSansMono.ttf       ● active              │ fonts leaves out each font
-   ter-u16n.otb             ○ not active          │ the font helper has not
-   NotoColorEmoji.ttf       ○ not active · trust  │ described.
- vtium's own fonts                                │
-   cullet-mono.otf          ● active              │ [Enter] lists the filters
-   unifont                  ● always active       │
-   unscii-8                 ● always active       │
- Your own fonts                                   │
-   Mine-Regular.ttf         not usable yet        │
- Not installed  a font set names it               │
+ ▾ Bitmap                 3 fonts · 2 active      │ A filter other than All
+   ▸ OpenType bitmaps     1 font · 0 active       │ fonts leaves out each font
+   ▸ Built into vtium     2 fonts · 2 active      │ the font helper has not
+ ▾ Outline                4 fonts · 2 active      │ described.
+   ▸ Monospace            2 fonts · 2 active      │
+   ▸ Sans serif           1 font · 0 active       │ [Enter] lists the filters
+   ▸ Symbols and glyphs   1 font · 0 active       │
+ ▾ Not installed          a font set names it     │
+   JetBrains Mono         ✗ missing · big         │
+                                                  │
+                                                  │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
-│                                             ┌────────────────────┐
-│                                             │ Open       Enter   │
-│                                             │ Try live       t   │
-│                                             │ Preview        p   │
-│                                             │ Help          F1   │
-└─────────────────────────────────────────────│ Find      Ctrl+F   │
-──────────────────────────────────────────────└────────────────────┘────────────
- [Space] Activate  [?] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit
+│                                               │ │
+│                                         ┌────────────────────┐
+│                                         │ Try live       t   │
+│                                         │ Preview        p   │
+│                                         │ Help          F1   │
+└─────────────────────────────────────────│ Find      Ctrl+F   │
+──────────────────────────────────────────└────────────────────┘────────────────
+ [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
