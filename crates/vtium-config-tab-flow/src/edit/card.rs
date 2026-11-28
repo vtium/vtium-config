@@ -452,11 +452,13 @@ impl FlowTab {
                 };
                 match outcome {
                     Outcome::Kept(v) => self.card_set(shared, model, card, &path, &line, v),
-                    Outcome::Closed | Outcome::Outside => {
+                    Outcome::Closed => {
                         self.level = Level::Card(Box::new(card));
                         Vec::new()
                     }
-                    Outcome::Moved | Outcome::Searched | Outcome::Ignored => {
+                    // a click outside the list box does nothing while it
+                    // is open, as a click does over the Flow view
+                    Outcome::Moved | Outcome::Searched | Outcome::Ignored | Outcome::Outside => {
                         card.open = Open::List(list);
                         self.level = Level::Card(Box::new(card));
                         Vec::new()

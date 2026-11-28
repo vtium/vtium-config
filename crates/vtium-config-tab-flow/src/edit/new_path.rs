@@ -14,7 +14,7 @@
 //! - ADR-1403 D7, "Editing an added path, and Revise": `e`, Esc on a path
 //!   being revised, and Revise coming back unchanged.
 
-use vtium_config_core::ui::{Command, Request, Shared};
+use vtium_config_core::ui::{Command, Shared};
 
 use super::plan::{self, Adding, Revising};
 use super::words;
@@ -105,12 +105,7 @@ impl FlowTab {
         self.state.new = path;
         self.state.revising = Some(what);
         self.state.at = Some(Obj::New(Slot::Terminal));
-        let mut out = Vec::new();
-        if self.level != Level::Page {
-            self.level = Level::Page;
-            out.push(Command::Request(Request::Close));
-        }
-        out.extend(say(said));
-        out
+        self.level = Level::Page;
+        say(said)
     }
 }

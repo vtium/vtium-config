@@ -232,7 +232,10 @@ fn a_card_s_name_is_typed_and_a_taken_name_is_refused() {
             // Esc keeps the name as it was and changes nothing
             assert_eq!(
                 press(&shared, &mut t, "esc.typing"),
-                [Command::Change(Change::Quiet)]
+                [
+                    Command::Request(Request::Close),
+                    Command::Change(Change::Quiet)
+                ]
             );
             assert_eq!(t.node(), "flow.card");
         }
@@ -512,7 +515,10 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
             );
             assert_eq!(
                 press(&shared, &mut t, "esc.typing"),
-                [Command::Change(Change::Quiet)]
+                [
+                    Command::Request(Request::Close),
+                    Command::Change(Change::Quiet)
+                ]
             );
             assert_eq!(t.node(), "flow.detail");
         }

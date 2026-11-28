@@ -193,18 +193,86 @@ impl FlowTab {
         (state, layout)
     }
 
-    /// Opens `level` and asks the navigation module to open its node.
+    /// Opens `level`. [`Tab::update`] asks the navigation module to open
+    /// its node.
     fn open_level(&mut self, level: Level) -> Vec<Command> {
         self.level = level;
-        vec![Command::Request(Request::Open(self.node()))]
+        Vec::new()
     }
 
     /// Closes the level open and comes back to the page, with the same box
-    /// highlighted.
+    /// highlighted. [`Tab::update`] asks the navigation module to close
+    /// its node.
     fn close_level(&mut self) -> Vec<Command> {
         self.level = Level::Page;
-        vec![Command::Request(Request::Close)]
+        Vec::new()
     }
+
+    /// The nodes of the levels open over the page, the one on top last, as
+    /// the navigation module keeps them: a part's detail under its choices
+    /// or its label being typed, a card under its list box or its typed
+    /// value, and a maker under its picker and the picker's typed value.
+    fn levels(&self) -> Vec<&'static str> {
+        let node = self.node();
+        let mut open: Vec<&'static str> = match &self.level {
+            Level::Page => return Vec::new(),
+            Level::Detail { line: 0, .. } | Level::Info(_) | Level::Others => Vec::new(),
+            Level::Detail { .. } | Level::Label { .. } => vec!["flow.detail"],
+            Level::Card(card) => {
+                let base = if card.editor() {
+                    "flow.new-card"
+                } else {
+                    "flow.card"
+                };
+                [base].into_iter().filter(|b| *b != node).collect()
+            }
+            Level::Maker(_) => ["flow.maker", "flow.maker.picker"]
+                .into_iter()
+                .take_while(|n| *n != node)
+                .collect(),
+        };
+        open.push(node);
+        open
+    }
+
+    /// The tab's update, before the navigation module hears of the levels
+    /// it opened and closed.
+    fn act(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        let model = self.model(shared);
+        let (state, layout) = self.settled(&model);
+        self.state = state;
+        if let (true, Carries::Item(item)) = (action.is("enter.typing.find"), &action.carries) {
+            return self.go_to_item(&layout, *item);
+        }
+        match self.level.clone() {
+            Level::Page => self.page_action(shared, &model, &layout, &action),
+            Level::Detail { obj, line } => self.detail_action(&model, &obj, line, &action),
+            Level::Info(obj) => match action.row {
+                "esc.layer" => self.close_level(),
+                "e.layer.flow-info" => self.revise(&model, &obj),
+                _ => Vec::new(),
+            },
+            Level::Others => match action.row {
+                "esc.layer" => self.close_level(),
+                _ => Vec::new(),
+            },
+            Level::Label { obj, typed } => self.label_key(shared, &model, &obj, typed, &action),
+            Level::Card(card) => self.card_action(shared, &model, *card, &action),
+            Level::Maker(maker) => self.maker_action(&model, *maker, &action),
+        }
+    }
+}
+
+/// The requests that take the navigation module's levels from `open` to
+/// `now`: a close for each level of `open` above the levels both share,
+/// then an open for each level of `now` above them.
+fn requests(open: &[&'static str], now: &[&'static str]) -> Vec<Command> {
+    let shared = open.iter().zip(now).take_while(|(a, b)| a == b).count();
+    let closes = open.len().saturating_sub(shared);
+    let opens = now.iter().skip(shared);
+    std::iter::repeat_n(Command::Request(Request::Close), closes)
+        .chain(opens.map(|n| Command::Request(Request::Open(n))))
+        .collect()
 }
 
 /// A message with nothing behind it.
@@ -302,29 +370,23 @@ impl Tab<Shared, Action, Command> for FlowTab {
         }
     }
 
+    /// Acts on `action`, and asks the navigation module to close and open
+    /// the levels it closed and opened, so the module looks the next key
+    /// up in the rows of the node the tab is on. An Esc that leaves a level
+    /// closes the level on top in the module before the tab hears of it.
+    ///
+    /// References:
+    /// - ADR-1206 D3: a tab asks to open a level, the navigation module
+    ///   pushes it, and Esc pops it and tells the tab what closed.
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
-        let model = self.model(shared);
-        let (state, layout) = self.settled(&model);
-        self.state = state;
-        if let (true, Carries::Item(item)) = (action.is("enter.typing.find"), &action.carries) {
-            return self.go_to_item(&layout, *item);
+        let mut open = self.levels();
+        if action.row.starts_with("esc.layer") {
+            open.pop();
         }
-        match self.level.clone() {
-            Level::Page => self.page_action(shared, &model, &layout, &action),
-            Level::Detail { obj, line } => self.detail_action(&model, &obj, line, &action),
-            Level::Info(obj) => match action.row {
-                "esc.layer" => self.close_level(),
-                "e.layer.flow-info" => self.revise(&model, &obj),
-                _ => Vec::new(),
-            },
-            Level::Others => match action.row {
-                "esc.layer" => self.close_level(),
-                _ => Vec::new(),
-            },
-            Level::Label { obj, typed } => self.label_key(shared, &model, &obj, typed, &action),
-            Level::Card(card) => self.card_action(shared, &model, *card, &action),
-            Level::Maker(maker) => self.maker_action(&model, *maker, &action),
-        }
+        let out = self.act(shared, action);
+        let mut asked = requests(&open, &self.levels());
+        asked.extend(out);
+        asked
     }
 
     fn full_text(&self, shared: &Shared) -> Option<String> {
