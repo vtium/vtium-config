@@ -473,7 +473,7 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
     use vtium_config_tui::app::Event;
     use vtium_config_widgets::keys::{Button, Mouse};
     let mut sim = Sim::reach((Term::Vtium, sim::Machine::Map, 100, 30), &[]);
-    let mut press = |sim: &mut Sim, keys: &[&str]| {
+    let press = |sim: &mut Sim, keys: &[&str]| {
         for k in keys {
             sim.press(explore::press_of(k));
             let _ = sim.draw();
