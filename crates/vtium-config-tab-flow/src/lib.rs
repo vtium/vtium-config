@@ -51,6 +51,7 @@ use vtium_config_core::flow::Kind;
 use vtium_config_core::ui::{
     Action, Carries, Change, Command, Effect, Live, Message, Op, Request, Shared,
 };
+use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
 use vtium_config_widgets::tab::{FindItem, Tab};
 
@@ -387,6 +388,27 @@ impl Tab<Shared, Action, Command> for FlowTab {
         let mut asked = requests(&open, &self.levels());
         asked.extend(out);
         asked
+    }
+
+    /// The node's buttons, where a card's list box offers `?` only while
+    /// its line has more choices than it shows.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
+    ///   search shows `[?] Search`.
+    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
+        let mut rows = contract::buttons(self.node());
+        let searches = match &self.level {
+            Level::Card(card) => {
+                let model = self.model(shared);
+                edit::card::list_offers_search(card, &self.state.new, &model, self.viewer())
+            }
+            _ => false,
+        };
+        if !searches {
+            rows.retain(|r| r.id != "question.layer.list");
+        }
+        rows
     }
 
     fn full_text(&self, shared: &Shared) -> Option<String> {

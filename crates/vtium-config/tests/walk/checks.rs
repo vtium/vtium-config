@@ -477,8 +477,8 @@ const KNOWN: [(&str, &str); 3] = [
         "the Settings key cluster-width's help holds கொ, which the buffer draws in two cells and unicode-width measures as one, so F1's sheet and Find's match of it read a column short of the screen",
     ),
     (
-        "offers the row question.layer",
-        "the action bar shows [?] Search on levels whose node names no search fields, and on list boxes with no more choices than they show, where ? does nothing; ADR-1403 D11 says only a screen that offers the search shows it",
+        "offers the row question.layer.list",
+        "the Looks and Settings tabs' bars show [?] Search on a list box with no more choices than it shows, where ? does nothing; ADR-1403 D11 says only a screen that offers the search shows it, and the tab, which knows the box's choices and place, leaves the button out",
     ),
 ];
 

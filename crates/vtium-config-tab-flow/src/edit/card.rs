@@ -393,6 +393,23 @@ fn list_rect(card: &Card, list: &ListBox, c: &LineChoices, count: usize, area: R
     list.place(c, area, line, x)
 }
 
+/// Whether the list box open on `card` offers the search, drawn in the
+/// viewer `area`: its line has more choices than it shows.
+pub fn list_offers_search(card: &Card, new: &Path, model: &Model, area: Rect) -> bool {
+    let Open::List(list) = &card.open else {
+        return false;
+    };
+    let Some(path) = path_of(card, new, model) else {
+        return false;
+    };
+    let all = lines(&path, card.editor());
+    let Some(line) = all.get(card.line) else {
+        return false;
+    };
+    let c = choices(model, &path, line);
+    list.offers_search(&c, list_rect(card, list, &c, all.len(), area))
+}
+
 impl FlowTab {
     /// Opens the card of the terminal box `obj`.
     pub(crate) fn open_card(&mut self, model: &Model, obj: Obj) -> Vec<Command> {
