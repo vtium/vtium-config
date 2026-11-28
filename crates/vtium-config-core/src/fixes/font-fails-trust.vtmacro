@@ -1,0 +1,4 @@
+# A font that fails the trust rule: its owner or its mode must change,
+# which vtium-config does not do. The Fonts tab shows the font's check.
+Alt+N
+Expect At fonts

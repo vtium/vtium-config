@@ -1,0 +1,565 @@
+//! The fixes table: for each kind of problem that the configuration's
+//! check and the walk of the fonts in use report, the macro that resolves
+//! it. `[f] Fix` plays a problem's macro in the open session, on the open
+//! document, through the TUI's macro player.
+//!
+//! A fix is a macro in vtium-config-macro's format: keys, `Click`, `Type`
+//! and `Expect` steps that take the person to the place of the problem
+//! and, where vtium-config can resolve the problem itself, make the
+//! change, as one change that Undo takes back and Save makes real. A macro
+//! never presses Save. A kind that vtium-config cannot resolve still has a
+//! macro, which only goes to the place, and a line that says what to do
+//! there. Each macro starts from a tab with nothing open over it, the
+//! state the TUI is in once a fix closes what is open, and ends with an
+//! `Expect` at the screen it promises.
+//!
+//! The macros are data, one `.vtmacro` file beside this module for each
+//! kind. A macro that needs the problem's item, such as the look it names,
+//! holds a placeholder in braces, `{look}`, `{font-set}` or `{key}`, inside
+//! a quoted label or text. [`Fix::to_macro`] puts the item there.
+//!
+//! [`Fix::of_finding`] sorts a line of `vtium check-config` into its
+//! kind by the place the line names and its words, which come from
+//! vtium-settings' messages. The fonts the walk judges have kinds of
+//! their own.
+//!
+//! References:
+//! - ADR-1403 D11, "Problems and their fixes": the table, `[f] Fix` on the Problems list
+//!   and where a problem shows, and a fix that only goes to the place.
+//! - ADR-1208 D11: a fix plays as a macro in the open session, on the open
+//!   document, and stops before Save.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated":
+//!   Activate missing, the automatic fix of fonts that are not active.
+
+use vtium_config_macro::{Macro, parse};
+
+use crate::ui::shared::Finding;
+
+/// Each kind of problem the Problems list shows, and the screens that show
+/// a problem in place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Kind {
+    /// Fonts the configuration uses that are installed and trusted but not
+    /// active, as the walk finds them or the check names one.
+    FontsNotActive,
+    /// A look's own fonts that are not active, as its card shows them.
+    LookFontsNotActive,
+    /// A font that fails the trust rule.
+    FontFailsTrust,
+    /// A font in the person's own fonts folder.
+    FontOwnFolder,
+    /// A font that a font set needs and that this machine lacks.
+    FontMissing,
+    /// A look that names a font set this machine lacks.
+    LookFontSetMissing,
+    /// A head that names a look vtium.conf does not have.
+    HeadLookMissing,
+    /// A configuration that wires no complete route.
+    NoRoute,
+    /// A setting whose value vtium cannot take.
+    BadSetting,
+    /// Any other problem on a line of vtium.conf.
+    ConfLine,
+    /// A problem in a font set's own file.
+    FontSetFile,
+    /// A problem in a file that vtium-config does not edit.
+    OtherFile,
+}
+
+/// The item a macro's placeholder stands for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Item {
+    /// A look's name, `{look}`.
+    Look,
+    /// A font set's name, `{font-set}`.
+    FontSet,
+    /// A key of vtium.conf, `{key}`.
+    Key,
+}
+
+impl Item {
+    /// The placeholder as a macro writes it.
+    pub fn placeholder(self) -> &'static str {
+        match self {
+            Item::Look => "{look}",
+            Item::FontSet => "{font-set}",
+            Item::Key => "{key}",
+        }
+    }
+}
+
+/// One row of the table: a kind of problem and its fix.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Row {
+    pub kind: Kind,
+    /// The macro's file name beside this module, which names the fix in
+    /// the player's messages.
+    pub file: &'static str,
+    /// The macro's text.
+    pub text: &'static str,
+    /// Whether the macro makes the change, rather than only going to the
+    /// place.
+    pub automatic: bool,
+    /// The item the macro's placeholder needs, if any.
+    pub item: Option<Item>,
+    /// The line said once a macro that only goes to the place has played:
+    /// what to do there. `None` for an automatic fix, whose action says
+    /// what it did.
+    pub then: Option<&'static str>,
+}
+
+impl Kind {
+    /// Every kind, in the table's order.
+    pub const ALL: [Kind; 12] = [
+        Kind::FontsNotActive,
+        Kind::LookFontsNotActive,
+        Kind::FontFailsTrust,
+        Kind::FontOwnFolder,
+        Kind::FontMissing,
+        Kind::LookFontSetMissing,
+        Kind::HeadLookMissing,
+        Kind::NoRoute,
+        Kind::BadSetting,
+        Kind::ConfLine,
+        Kind::FontSetFile,
+        Kind::OtherFile,
+    ];
+
+    /// The kind's row of the table.
+    pub fn row(self) -> Row {
+        let row = |file, text, automatic, item, then| Row {
+            kind: self,
+            file,
+            text,
+            automatic,
+            item,
+            then,
+        };
+        match self {
+            Kind::FontsNotActive => row(
+                "fonts-not-active.vtmacro",
+                include_str!("fonts-not-active.vtmacro"),
+                true,
+                None,
+                None,
+            ),
+            Kind::LookFontsNotActive => row(
+                "look-fonts-not-active.vtmacro",
+                include_str!("look-fonts-not-active.vtmacro"),
+                true,
+                Some(Item::Look),
+                None,
+            ),
+            Kind::FontFailsTrust => row(
+                "font-fails-trust.vtmacro",
+                include_str!("font-fails-trust.vtmacro"),
+                false,
+                None,
+                Some(words::FAILS_TRUST),
+            ),
+            Kind::FontOwnFolder => row(
+                "font-own-folder.vtmacro",
+                include_str!("font-own-folder.vtmacro"),
+                false,
+                None,
+                Some(words::OWN_FOLDER),
+            ),
+            Kind::FontMissing => row(
+                "font-missing.vtmacro",
+                include_str!("font-missing.vtmacro"),
+                false,
+                Some(Item::FontSet),
+                Some(words::FONT_MISSING),
+            ),
+            Kind::LookFontSetMissing => row(
+                "look-font-set-missing.vtmacro",
+                include_str!("look-font-set-missing.vtmacro"),
+                false,
+                Some(Item::Look),
+                Some(words::FONT_SET_MISSING),
+            ),
+            Kind::HeadLookMissing => row(
+                "head-look-missing.vtmacro",
+                include_str!("head-look-missing.vtmacro"),
+                false,
+                None,
+                Some(words::LOOK_MISSING),
+            ),
+            Kind::NoRoute => row(
+                "no-route.vtmacro",
+                include_str!("no-route.vtmacro"),
+                false,
+                None,
+                Some(words::NO_ROUTE),
+            ),
+            Kind::BadSetting => row(
+                "bad-setting.vtmacro",
+                include_str!("bad-setting.vtmacro"),
+                false,
+                Some(Item::Key),
+                Some(words::BAD_SETTING),
+            ),
+            Kind::ConfLine => row(
+                "conf-line.vtmacro",
+                include_str!("conf-line.vtmacro"),
+                false,
+                None,
+                Some(words::CONF_LINE),
+            ),
+            Kind::FontSetFile => row(
+                "font-set-file.vtmacro",
+                include_str!("font-set-file.vtmacro"),
+                false,
+                None,
+                Some(words::FONT_SET_FILE),
+            ),
+            Kind::OtherFile => row(
+                "other-file.vtmacro",
+                include_str!("other-file.vtmacro"),
+                false,
+                None,
+                Some(words::OTHER_FILE),
+            ),
+        }
+    }
+}
+
+/// The text of `text` after `head` and before the first `tail`, where
+/// `text` starts with `head` and what lies between is one word.
+fn between<'a>(text: &'a str, head: &str, tail: &str) -> Option<&'a str> {
+    let rest = text.strip_prefix(head)?;
+    let (item, _) = rest.split_once(tail)?;
+    (!item.is_empty() && !item.contains(char::is_whitespace)).then_some(item)
+}
+
+/// A problem's fix: its kind, and the item its macro needs.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Fix {
+    pub kind: Kind,
+    pub item: Option<String>,
+}
+
+impl Fix {
+    /// The fix of `kind`, whose macro needs no item.
+    pub fn new(kind: Kind) -> Fix {
+        Fix { kind, item: None }
+    }
+
+    /// The fix of `kind` for the item `item`.
+    pub fn with(kind: Kind, item: &str) -> Fix {
+        Fix {
+            kind,
+            item: Some(item.to_owned()),
+        }
+    }
+
+    /// The kind of the check's `finding`, with the item its macro needs.
+    /// The check's lines name their place: a font set's file, another
+    /// file, a line of the draft, or no complete route. Within the draft,
+    /// the words tell a font that is not active, a font a set needs, a look
+    /// whose font set is missing, a head whose look is missing, and a key
+    /// with a value vtium cannot take from the rest.
+    pub fn of_finding(finding: &Finding) -> Fix {
+        let text = finding.text.as_str();
+        if finding.route {
+            return Fix::new(Kind::NoRoute);
+        }
+        if text.contains(" is not active") {
+            return Fix::new(Kind::FontsNotActive);
+        }
+        if let Some(set) = between(text, "Font set ", " needs the font ") {
+            return Fix::with(Kind::FontMissing, set);
+        }
+        if let Some(look) = between(text, "Look ", " uses the font set ") {
+            return Fix::with(Kind::LookFontSetMissing, look);
+        }
+        if text.starts_with("Head ") && text.contains(" uses the default look, because ") {
+            return Fix::new(Kind::HeadLookMissing);
+        }
+        match &finding.file {
+            Some(file) if file.ends_with(".vtfrit") => return Fix::new(Kind::FontSetFile),
+            Some(_) => return Fix::new(Kind::OtherFile),
+            None => {}
+        }
+        if let Some(key) = between(text, "`", "` cannot be ") {
+            return Fix::with(Kind::BadSetting, key);
+        }
+        Fix::new(Kind::ConfLine)
+    }
+
+    /// The fix's row of the table.
+    pub fn row(&self) -> Row {
+        self.kind.row()
+    }
+
+    /// The fix's macro, with its item in place. `Err` says in one line why
+    /// the fix cannot run: the macro needs an item the problem does not
+    /// name, or the item holds a quote, a space or a control character,
+    /// which would end or break the macro's quoted text. A name of a look,
+    /// a font set or a key holds none of them.
+    pub fn to_macro(&self) -> Result<Macro, String> {
+        let row = self.row();
+        let text = match (row.item, &self.item) {
+            (None, _) => row.text.to_owned(),
+            (Some(item), Some(value)) => {
+                if !fits(value) {
+                    return Err(words::unquotable(value));
+                }
+                row.text.replace(item.placeholder(), value)
+            }
+            (Some(_), None) => return Err(words::NO_ITEM.to_owned()),
+        };
+        parse(&text).map_err(|e| words::unreadable(&e.in_file(row.file).to_string()))
+    }
+}
+
+/// Whether `value` can stand inside a macro's quoted label or text: it is
+/// not empty, and holds no quote of any kind, no space and no control
+/// character.
+fn fits(value: &str) -> bool {
+    !value.is_empty()
+        && !value
+            .chars()
+            .any(|c| matches!(c, '"' | '\'' | '`') || c.is_whitespace() || c.is_control())
+}
+
+/// The table's words: what to do at the place a fix that cannot make the
+/// change goes to, and why a fix cannot run.
+pub mod words {
+    pub const FAILS_TRUST: &str =
+        "No automatic fix: the font's owner or mode must change ([F1] on the font says how).";
+    pub const OWN_FOLDER: &str =
+        "No automatic fix: [Enter] on the font installs it as a system font.";
+    pub const FONT_MISSING: &str =
+        "No automatic fix: install the font the font set names, or pick another font set.";
+    pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
+    pub const LOOK_MISSING: &str =
+        "No automatic fix: give the head a look that vtium.conf has, or add the look.";
+    pub const NO_ROUTE: &str =
+        "No automatic fix: wire a display to an input here, then [Ctrl+S] saves it.";
+    pub const BAD_SETTING: &str =
+        "No automatic fix: [Enter] on the key changes its value to one vtium can take.";
+    pub const CONF_LINE: &str = "No automatic fix: [e] opens the configuration in your editor.";
+    pub const FONT_SET_FILE: &str =
+        "No automatic fix: the font set's file needs a change in your editor.";
+    pub const OTHER_FILE: &str =
+        "No automatic fix: vtium-config does not edit this file ([F1] names it).";
+
+    /// A fix whose macro needs an item that the problem does not name.
+    pub const NO_ITEM: &str = "The fix cannot run: the problem does not name its item.";
+
+    /// An item no macro step can hold.
+    pub fn unquotable(item: &str) -> String {
+        format!("The fix cannot run: {item:?} cannot be written in a macro.")
+    }
+
+    /// A macro of the table that does not parse.
+    pub fn unreadable(why: &str) -> String {
+        format!("The fix cannot run: {why}")
+    }
+
+    /// A fix whose macro stopped at a step.
+    pub fn failed(why: &str) -> String {
+        format!("The fix cannot run here: {why}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The item each placeholder stands for in the tests.
+    fn item(item: Item) -> &'static str {
+        match item {
+            Item::Look => "My-Look",
+            Item::FontSet => "tiny5",
+            Item::Key => "font-size",
+        }
+    }
+
+    /// The kind's place in [`Kind::ALL`], by a match the compiler checks
+    /// covers every kind, so a kind added without its place fails to
+    /// build, as one without its row does in [`Kind::row`].
+    fn place(kind: Kind) -> usize {
+        match kind {
+            Kind::FontsNotActive => 0,
+            Kind::LookFontsNotActive => 1,
+            Kind::FontFailsTrust => 2,
+            Kind::FontOwnFolder => 3,
+            Kind::FontMissing => 4,
+            Kind::LookFontSetMissing => 5,
+            Kind::HeadLookMissing => 6,
+            Kind::NoRoute => 7,
+            Kind::BadSetting => 8,
+            Kind::ConfLine => 9,
+            Kind::FontSetFile => 10,
+            Kind::OtherFile => 11,
+        }
+    }
+
+    #[test]
+    fn every_kind_has_a_row_whose_macro_parses_and_ends_with_an_expect() {
+        for (i, kind) in Kind::ALL.into_iter().enumerate() {
+            assert_eq!(
+                place(kind),
+                i,
+                "{kind:?} is in Kind::ALL once, in its place"
+            );
+            let row = kind.row();
+            assert_eq!(row.kind, kind, "{kind:?}'s row is its own");
+            assert!(
+                row.text.lines().all(|l| l.trim() != "Ctrl+S"),
+                "{}: a fix never presses Save",
+                row.file
+            );
+            assert_eq!(row.automatic, row.then.is_none(), "{}", row.file);
+            let fix = Fix {
+                kind,
+                item: row.item.map(|i| item(i).to_owned()),
+            };
+            let m = fix.to_macro();
+            assert!(m.is_ok(), "{}: {m:?}", row.file);
+            let Ok(m) = m else { continue };
+            let last = m.steps().iter().rev().find(|s| s.acts());
+            assert!(
+                matches!(last, Some(vtium_config_macro::Step::Expect(_))),
+                "{} ends with an Expect",
+                row.file
+            );
+            for i in [Item::Look, Item::FontSet, Item::Key] {
+                assert_eq!(
+                    row.text.contains(i.placeholder()),
+                    row.item == Some(i),
+                    "{} holds the placeholder of its item alone",
+                    row.file
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn every_macro_file_beside_the_table_is_a_row() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/fixes");
+        let mut files: Vec<String> = std::fs::read_dir(dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".vtmacro"))
+            .collect();
+        files.sort();
+        let mut rows: Vec<String> = Kind::ALL.iter().map(|k| k.row().file.to_owned()).collect();
+        rows.sort();
+        assert_eq!(files, rows);
+    }
+
+    fn finding(file: Option<&str>, route: bool, text: &str) -> Finding {
+        Finding {
+            stops: false,
+            file: file.map(str::to_owned),
+            line: Some(3),
+            text: text.to_owned(),
+            more: None,
+            route,
+        }
+    }
+
+    #[test]
+    fn each_line_of_the_check_sorts_into_its_kind_with_its_item() {
+        let cases = [
+            (
+                finding(
+                    None,
+                    false,
+                    "Font set cullet-mono needs the font Noto Color Emoji, and its file /usr/share/fonts/noto/NotoColorEmoji.ttf is not active, so vtium treats the font as missing.",
+                ),
+                Fix::new(Kind::FontsNotActive),
+            ),
+            (
+                finding(
+                    None,
+                    false,
+                    &vtium_settings::fonts_report::missing(
+                        "cullet-mono",
+                        "Terminus",
+                        vtium_settings::fonts_report::Named::ByName,
+                    ),
+                ),
+                Fix::with(Kind::FontMissing, "cullet-mono"),
+            ),
+            (
+                finding(
+                    None,
+                    false,
+                    "Look big uses the font set monoid, but /etc/vtium/frits has no monoid.vtfrit. vtium then looks for a kbd font named monoid, and uses its built-in font if there is none. Put the font set in /etc/vtium/frits, or change the look's `font-name`.",
+                ),
+                Fix::with(Kind::LookFontSetMissing, "big"),
+            ),
+            (
+                finding(
+                    None,
+                    false,
+                    "Head left uses the default look, because vtium.conf has no look named wide. Add a `[look NAME]` section with that name, or change the head's `look`.",
+                ),
+                Fix::new(Kind::HeadLookMissing),
+            ),
+            (
+                finding(None, true, "no complete route"),
+                Fix::new(Kind::NoRoute),
+            ),
+            (
+                finding(
+                    None,
+                    false,
+                    "`font-size` cannot be \"huge\". Change it to a whole number from 6 to 72.",
+                ),
+                Fix::with(Kind::BadSetting, "font-size"),
+            ),
+            (
+                finding(
+                    None,
+                    false,
+                    "This section has no key named \"colour\". Check the spelling, or remove the line.",
+                ),
+                Fix::new(Kind::ConfLine),
+            ),
+            (
+                finding(
+                    Some("/etc/vtium/frits/tiny5.vtfrit"),
+                    false,
+                    "a source names no font",
+                ),
+                Fix::new(Kind::FontSetFile),
+            ),
+            (
+                finding(
+                    Some("/etc/vtium/heads.conf"),
+                    false,
+                    "`look` cannot be \"x y\".",
+                ),
+                Fix::new(Kind::OtherFile),
+            ),
+        ];
+        for (finding, want) in cases {
+            assert_eq!(Fix::of_finding(&finding), want, "{}", finding.text);
+        }
+    }
+
+    #[test]
+    fn an_item_goes_into_its_placeholder_and_one_that_would_break_the_macro_is_refused() {
+        let fix = Fix::with(Kind::LookFontSetMissing, "My-Look");
+        let text = fix.to_macro().map(|m| m.to_string()).unwrap_or_default();
+        assert!(text.contains("Type \"^My-Look $My-Look\""), "{text}");
+        for bad in ["it\"s", "it's", "a`b", "two words", "a\u{1b}[2J", ""] {
+            assert_eq!(
+                Fix::with(Kind::LookFontSetMissing, bad).to_macro().err(),
+                Some(words::unquotable(bad)),
+                "{bad:?}"
+            );
+        }
+        assert_eq!(
+            Fix::new(Kind::LookFontSetMissing).to_macro().err(),
+            Some(words::NO_ITEM.to_owned())
+        );
+    }
+}

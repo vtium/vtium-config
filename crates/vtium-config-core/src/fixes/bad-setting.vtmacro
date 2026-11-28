@@ -1,0 +1,6 @@
+# A setting with a value vtium cannot take: Find goes to the key in the
+# Settings tab, where Enter changes it.
+Ctrl+F
+Type "{key}"
+Enter
+Expect At settings.section

@@ -10,21 +10,21 @@
    tiny5                          │
  Color schemes                    │
    legacy                         │
-   vga                            │
-   nord                           │
-   solarized                      │
-   solarized-black                │
-   solarized-white                │
-   soft-black                     │
-   base16-dark                    │
-   base16-light                   │
-   paper                          │
-   dusk                           │
-   loose                          │
-   broken                         │
- Pointer themes                   │
-   vtium's own pictures           │
-   Adwaita                        │
+   vga                            │ ┌ its pointers at 16 px ──────────────────────────────────────┐
+   nord                           │ │ arrow   the usual pointer                                   │
+   solarized                      │ │ text    over text you can select                            │
+   solarized-black                │ │ hand    over a link or a button                             │
+   solarized-white                │ │ wait    while a program is busy                             │
+   soft-black                     │ │ resize  over an edge you can drag sideways                  │
+   base16-dark                    │ │                                                             │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ │                                                             │
+ Pointer themes                   │ │                                                             │
+   vtium's own pictures           │ │                                                             │
+   Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit

@@ -224,12 +224,4 @@ pub mod words {
             n => format!("{n} fonts the configuration uses are not active"),
         }
     }
-
-    /// The question Enter on the Problems list's line asks.
-    pub fn question(n: usize) -> String {
-        match n {
-            1 => "Activate the font the configuration uses that is not active?".to_owned(),
-            n => format!("Activate the {n} fonts the configuration uses that are not active?"),
-        }
-    }
 }

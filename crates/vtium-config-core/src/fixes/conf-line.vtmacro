@@ -1,0 +1,5 @@
+# Another problem on a line of vtium.conf: Show changes shows the file,
+# and Edit as text changes it there.
+Alt+F
+c
+Expect At any.changes

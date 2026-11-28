@@ -527,6 +527,7 @@ fn problem(stops: bool, line: &str) -> Problem {
             tab: "flow",
             item: None,
         },
+        fix: vtium_config_core::fixes::Fix::new(vtium_config_core::fixes::Kind::NoRoute),
     }
 }
 

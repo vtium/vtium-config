@@ -28,7 +28,7 @@
                                                                                                     
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.............bbbrrrrrr
 == map machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
  ────────────────────────────────────────────────────────────────────────────── 
  NEW PATH     Pick an input and a display, then [a] adds the path.              
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 .bbbbbbbb.......................................................................
 ................................................................................
-.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr
 == large machine, 100×30: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                          │ USB 7.3                │ 
                                                                          └────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.............bbbrrrrrr
 == large machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                                                           ├──────│ Mouse 40   │ 
                                                           ↓ Mou… │ USB 6.1    │ 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Go to  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More        [q] Quit 
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More              [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ..........................................................bbbbbb................
 ................................................................................
-.bbbbbbbrrrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbrrrrrr
+.bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr

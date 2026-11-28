@@ -331,10 +331,7 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("flow").get(..6),
         Some(&["Space", "Enter", "a", "e", "Esc", "Ctrl+S"][..])
     );
-    assert_eq!(
-        keys("any.problems").get(..3),
-        Some(&["Enter", "F1", "Esc"][..])
-    );
+    assert_eq!(keys("any.problems").get(..3), Some(&["f", "F1", "Esc"][..]));
     assert_eq!(
         labels("any.menu.file.manage").get(..4),
         Some(&["Open", "Rename…", "Delete…", "Close"][..])

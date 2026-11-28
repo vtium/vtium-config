@@ -75,6 +75,8 @@ use vtium_config_core::preview::kitty;
 use crate::app::{App, Event, Size};
 use crate::live::helper::{Back, Waker};
 use crate::live::machine::{Machine, Nowhere};
+use crate::player::Pace;
+use crate::player::fix::Playing;
 use crate::save::Came;
 use crate::view;
 pub use wake::Wake;
@@ -229,6 +231,8 @@ pub fn drive_with(
     let mut decoder = Decoder::new();
     // the font helper's answers come back here, from any thread
     let back = Back::new(port.waker());
+    // the fix [f] asked for, while it plays
+    let mut fix: Option<Playing> = None;
     let mut queue = app.event(Event::Resize(port.size()));
     if let Some(reads) = machine.font_reads() {
         queue.extend(app.event(Event::FontReads(reads)));
@@ -393,8 +397,24 @@ pub fn drive_with(
             queue.extend(facts(machine, &mut app));
             continue;
         }
+        // a fix that [f] asked for plays ahead of the source
+        if fix.as_ref().is_none_or(Playing::over)
+            && let Some(asked) = app.take_fix()
+        {
+            match Playing::new(asked, Pace::Visible) {
+                Ok(playing) => fix = Some(playing),
+                Err(line) => {
+                    queue.extend(app.event(Event::Said(Message { line, more: None })));
+                    continue;
+                }
+            }
+        }
+        let playing: Option<&mut dyn Source> = match fix.as_mut() {
+            Some(f) if !f.over() => Some(f),
+            _ => source.as_deref_mut(),
+        };
         // the source plays its next step once the TUI rests
-        if let Some(s) = source.as_deref_mut()
+        if let Some(s) = playing
             && !app.awaiting()
         {
             match s.rested(&app) {
@@ -406,6 +426,11 @@ pub fn drive_with(
                     if !port.arm_step(after) {
                         continue;
                     }
+                }
+                // a fix that ended leaves the turn to the source
+                Next::Idle if fix.as_ref().is_some_and(Playing::over) => {
+                    fix = None;
+                    continue;
                 }
                 Next::Idle => {}
                 Next::Leave(status) => {
@@ -436,7 +461,10 @@ pub fn drive_with(
                 // a key or a click from the terminal stops the source,
                 // and the TUI does not act on it
                 if matches!(event, Event::Key(_) | Event::Mouse(_))
-                    && let Some(said) = source.as_deref_mut().and_then(|s| s.stop())
+                    && let Some(said) = match fix.as_mut() {
+                        Some(f) if !f.over() => f.stop(),
+                        _ => source.as_deref_mut().and_then(|s| s.stop()),
+                    }
                 {
                     queue.extend(app.event(Event::Said(said)));
                     continue;
