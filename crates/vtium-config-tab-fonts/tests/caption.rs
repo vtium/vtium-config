@@ -2,17 +2,24 @@
 //! the preview: the tab draws it in the facts pane after the facts and a
 //! blank row, wrapped to the pane, and F1 opens its full text after the
 //! facts, at 100×30 and 80×25 on the screen map's machine and the large
-//! one.
+//! one. Where this terminal shows no pictures, the line is the font
+//! helper's summary of the font, whose full text says how the font makes
+//! its superscripts and subscripts.
 //!
 //! References:
 //! - ADR-1201 D4: the line beside the picture of the console.
+//! - ADR-1202 D14: the caption of the line of superscripts and subscripts.
 
 mod common;
 
 use common::{SIZES, machines, rows_of, screen};
-use vtium_config_core::ui::{Action, Shared};
+use vtium_config_core::preview::Facts;
+use vtium_config_core::specimen::Summary;
+use vtium_config_core::ui::{Action, Effect, Live, Shared};
 use vtium_config_tab_fonts::Fonts;
 use vtium_config_widgets::tab::Tab;
+use vtium_font::Cell;
+use vtium_font_helper::made::Made;
 
 /// Highlights the font whose file name is `name`, through Find.
 fn go_to(tab: &mut Fonts, shared: &Shared, name: &str) {
@@ -95,6 +102,80 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
             let text = tab.full_text(&shared).expect("F1's text");
             assert!(text.contains("folder  /usr/"), "{text}");
             assert!(text.ends_with(MORE), "{machine} at {w}×{h}: {text}");
+        }
+    }
+}
+
+/// Runs the shell's steps for the tab's preview on a terminal of 100×30
+/// that shows no pictures: the summary asked for, the font helper's
+/// `summary` of the font, and the line beside the preview that follows.
+fn summarized(tab: &Fonts, shared: &mut Shared, summary: Summary) {
+    let facts = Facts::of(&shared.machine, (100, 30), None, true, None);
+    let mut pictures = std::mem::take(&mut shared.pictures);
+    let previewed = tab.preview(shared).expect("a preview");
+    let preview = previewed.on(shared, &facts);
+    let place = previewed.place.expect("room for the preview");
+    let answer = pictures.ask(&preview, place);
+    let Some(Effect::Summary { font, height }) = answer.effects.first() else {
+        panic!("the preview asks for the summary: {answer:?}");
+    };
+    pictures.summarized(font.clone(), *height, Ok(summary));
+    pictures.line = preview.line(&pictures);
+    shared.pictures = pictures;
+}
+
+// ADR-1202 D14: where this terminal shows no pictures, the line beside
+// the Fonts tab's preview is the font helper's summary of the font at
+// its size, and F1 opens its full text, which says how the font makes
+// its superscripts and subscripts after what it covers; a font that draws
+// none says nothing of them
+// covers: sgr.script
+#[test]
+fn the_fonts_tab_s_caption_says_how_the_font_makes_superscripts() {
+    let says = "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.";
+    for script in [
+        Some(Made::Height {
+            height: 8,
+            multiple: 1,
+        }),
+        None,
+    ] {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        shared.console.live = Live::NotVtium;
+        shared.console.graphics = false;
+        let mut tab = Fonts::new(true);
+        go_to(&mut tab, &shared, "DejaVuSansMono.ttf");
+        screen(&tab, &shared, 100, 30, true);
+        let summary = Summary {
+            cell: Cell {
+                width: 8,
+                height: 16,
+            },
+            grid: Some((240, 67)),
+            covered: 40,
+            of: 51,
+            script: script.clone(),
+        };
+        summarized(&tab, &mut shared, summary);
+        // the facts pane, its rows joined as the words run on
+        let pane: Vec<String> = rows_of(&screen(&tab, &shared, 100, 30, true))
+            .iter()
+            .map(|r| r.rsplit_once('│').map_or("", |(_, p)| p).trim().to_owned())
+            .collect();
+        assert!(
+            pane.join(" ")
+                .contains("This terminal shows no pictures: 8×16 px character cells"),
+            "{}",
+            pane.join("\n")
+        );
+        let text = tab.full_text(&shared).expect("F1's text");
+        let covers = text.find("40 of the 51").expect("what the font covers");
+        match script {
+            Some(_) => {
+                let at = text.find(says).unwrap_or_else(|| panic!("{text}"));
+                assert!(covers < at, "{text}");
+            }
+            None => assert!(!text.contains("Superscripts"), "{text}"),
         }
     }
 }
