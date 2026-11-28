@@ -6,6 +6,7 @@
 
 mod checks;
 mod explore;
+mod macros;
 mod reference;
 mod run;
 mod screens;

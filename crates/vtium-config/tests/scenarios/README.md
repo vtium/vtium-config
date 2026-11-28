@@ -6,7 +6,7 @@ These tests drive the rebuilt TUI by script and check how it responds after ever
 
 ## The map
 
-The explorer in `explore.rs` starts the TUI on the screen map's machine, in each kind of terminal, at 80×25 and at 79×24. It reduces each state to a short abstract state, which `state.rs` defines. The abstract state names the kind of terminal, the node of the interface tree, and the tab under it. It also names the open question, by the row its yes hands back, so a path through one question cannot borrow another's answer. It says whether changes wait to be saved and whether a step waits to be undone.
+The explorer in `explore.rs` starts the TUI on the screen map's machine, on the Flow tab where it opens, in each kind of terminal, at 80×25 and at 79×24. It reduces each state to a short abstract state, which `state.rs` defines. The abstract state names the kind of terminal, the node of the interface tree, and the tab under it. It also names the open question, by the row its yes hands back, so a path through one question cannot borrow another's answer. It says whether changes wait to be saved and whether a step waits to be undone.
 
 What a tab highlights is read from the screen, since the `Tab` trait does not say. The abstract state keeps the group of the highlighted item, the first word of the heading above it, such as `Font` of `Font sets`. A menu's state keeps its highlighted item's place. A few key sequences, the seeds in `explore.rs`, reach items whose group does not tell them apart, and the walk explores from them too.
 
@@ -50,6 +50,10 @@ A failure names the scenario that shows it: the kind of terminal, the grid and t
 ## The property walk
 
 `run.rs` presses random runs of the keys the reference can predict, in each kind of terminal. After every key it compares the node, the tab in front and the exit. proptest shrinks a failing run and prints it. The number of cases is a constant. `run.proptest-regressions` keeps each seed found once, with its shrunk run of keys, and a test of its own presses each recorded run as written.
+
+## The macros
+
+`macros/` holds macros, the `.vtmacro` files that `vtium config tui --macro` plays, and `macros/mod.rs` plays each one with the stand-ins of `sim.rs`, at 100×30 and at 80×25, as the port's loop asks vtium-config-tui's player for each step once the TUI rests. A macro plays on a scratch copy, so the stand-in Save installs the document as it stands. The first two are ADR-1208 D2's macros, with the fixtures' labels and without `Set Live`, since a test never runs live. `PLAYS_ON` names the machines each macro plays on. A failure names the macro, the line and the keys from the start.
 
 ## The other tests
 

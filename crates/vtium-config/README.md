@@ -23,6 +23,8 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `src/cli.rs` | The command line: the commands it dispatches, and their exit codes. It re-exports vtium-config-core's table of options and its `default_configdir`, so `vtium_config::cli::VALUE_OPTIONS` keeps its path. |
 | `vtium-config-core` | The configuration and the commands, in crates/vtium-config-core, which `lib.rs` re-exports. It holds the drafts and the operations on them, the store and the library, the active resources, the installs and the privileged step. It also holds the flow and its commands, the font scan, the specimens, `use-frit`, `report`, and the help text. [Its README](../vtium-config-core/README.md) lists them and gives their bounds. |
 | `src/start.rs` | The TUI's start, for `tui` and for `new-frit` with nothing after it. It builds the six tabs and the shared state, and hands them to vtium-config-tui's shell ([The TUI](#the-tui)). |
+| `src/macros.rs` | `tui --macro FILE`, `--macro -`, `--live` and `--macro-debug DIR`: it reads the macro, refuses a live run that the machine locks out, and hands the macro to vtium-config-tui's player ([Macros](#macros)). |
+| `src/journal.rs` | The line a live macro run writes before each real command: to the system journal through its socket, or to standard error where there is no journal. |
 | `src/helper/` | The machine that the shell's loop reads and acts on, with the font helper's steps added. `steps.rs` runs each step on a thread of its own. `facts.rs` gives the previews' facts: the density, the locale and the first display's mode. |
 | `vtium-config-tui` | The TUI's shell, in crates/vtium-config-tui: the App, the navigation module, the update loop, the frame around the open tab, the menus, Save and the live console. [Its README](../vtium-config-tui/README.md) lists its files and bounds. |
 | `vtium-config-tab-*` | The six tabs, Fonts, Effects, Looks, Flow, Settings and Help, each in a crate of its own. [The TUI](#the-tui) links each crate's README. |
@@ -36,6 +38,7 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `tests/serve.rs` | `serve` run as the console runs it, under its own sandbox. |
 | `tests/switch.rs` | `use-frit` on a real pty in raw mode, answered by vtium-term's terminal. Also the frits that it checks a name against, and its refusals before the terminal is touched. |
 | `tests/tui_pty.rs` | The real binary's TUI on a pty, with vtium-term answering. It covers the start bytes, live switching with one switch in flight, the font given back on q, and Ctrl-C, SIGTERM, SIGHUP, SIGINT and SIGQUIT. It also covers an end when the terminal closes, no OSC 50 to another terminal, `use-frit`'s check of the terminal, and a whole install through a stand-in for sudo. |
+| `tests/macro_cli.rs` | The real binary plays macros with no controlling terminal, under `setsid`: each step's line, the failure report, and the exit statuses 0, 1 and 2. It also covers `--macro -`, `--macro-debug`, the refusal of `--live` or `Set Live` alone, and a `--configdir` whose vtium.conf is not the lock. |
 | `tests/scenarios/` | The walk of the TUI that the binary builds: vtium-config-tui's App with the six tabs, driven by script with no terminal. The explorer presses every key in every state and checks the records' rules after each key. Its map of states and keys is committed beside it, and `screens.rs` keeps a text snapshot of each node it reaches. `cases/` holds the use cases, how-tos in a person's words, one folder for each type of task. [The scenarios' README](tests/scenarios/README.md) says how each part reads and how to write it again. |
 | `tests/screens/` | The TUI's screens as text, which are vtium's own goldens. `provisional.tsv` lists those that the maintainer has not yet accepted, which judge nothing. [Reviewing the screens](#reviewing-the-screens) says how to see them as images and in the TUI. |
 | `tests/vts.rs` | The step after an install, with stand-ins for sudo, `vtium console` and `systemctl` that refuse a user who is not root. It checks that a VT that a head names is enabled once, in the mode that vtium's other VTs use. It checks that a refusal is shown and the install kept, and that nothing is started or restarted without a yes. It reads `vtium console status`'s table as the console lays it out. It checks that the TUI's Save and the command line's install run the same commands with the same words. `tests/tui_pty.rs` runs the same step through the real binary at a terminal, from the TUI and from `install`. |
@@ -67,6 +70,7 @@ cargo test -p vtium-config-tab-flow -p vtium-config-tab-settings -p vtium-config
 |---|---|---|
 | none | any user | Prints the usage that `--help` prints, to stdout, and exits 0, at a terminal or not. |
 | `tui` | the user | Opens the TUI ([The TUI](#the-tui)) at a terminal. Away from a terminal it is a usage error and exits 2. |
+| `tui --macro FILE` | the user | Plays a macro in the TUI ([Macros](#macros)): on the controlling terminal, or headless where there is none. |
 | `fonts` | any user | Lists the frits and the built-in fonts, one line each, tab-separated. Each line gives the name, then its state, then the sources that this machine lacks. The state is `reads`, `built in`, `cannot be read:` and why, or `no font file found:` and why when no source of the frit is on this machine. Each missing source is spelled as the frit spells it. A source that the machine has but refuses is marked `(refused)`. The glyph helper finds the sources under its own sandbox. One helper answers a sources query for every frit, and each answer is waited for at most `HELPER_WAIT`, 5 s. So this process parses no font (ADR-1201 D3). When the helper does not start, fails or stalls, the answers that came are kept. Each frit still unanswered prints `reads` and `unknown:` with why, never `draws nothing`. |
 | `fonts --files` | any user | Lists the font files that vtium-config finds, one line each, tab-separated ([Finding fonts](#finding-fonts)). Writes nothing but the current draft, which it makes from the installed file when there is none, as `active` does. |
 | `fonts --install-system FILE [--replace]` | the user; sudo to install | Installs a font file as a system font ([Finding fonts](#finding-fonts)). |
@@ -112,7 +116,7 @@ vtium-config takes none of `--frits`, `--configdir`, `--sudo` and `--vtium` as r
 
 ## The TUI
 
-`vtium config tui` opens the TUI on the Fonts tab. `vtium config new-frit` with nothing after it opens the TUI on the Looks tab, with the form for a new font set open.
+`vtium config tui` opens the TUI on the Flow tab. `vtium config new-frit` with nothing after it opens the TUI on the Looks tab, with the form for a new font set open.
 
 `src/start.rs` builds the six tabs in the top row's order: Fonts, Effects, Looks, Flow, Settings and Help. It opens the current draft as the document, and reads the devices present and the resources found on this machine. It hands all of them to vtium-config-tui's shell, which runs the TUI until the person quits (ADR-1206 D9, ADR-1513 D4).
 
@@ -132,6 +136,16 @@ The specimen is three lines of Latin, digits and box drawing. A fourth line is i
 
 The shell's README describes the frame, the menus, the keys that every screen shares, the questions at start, the live trial and quitting. Each tab's README describes that tab's screens and keys: [Fonts](../vtium-config-tab-fonts/README.md), [Effects](../vtium-config-tab-effects/README.md), [Looks](../vtium-config-tab-looks/README.md), [Flow](../vtium-config-tab-flow/README.md), [Settings](../vtium-config-tab-settings/README.md) and [Help](../vtium-config-tab-help/README.md).
 
+
+## Macros
+
+`vtium config tui --macro FILE` plays FILE, a `.vtmacro` macro of keys and checks, in the TUI. `src/macros.rs` reads the options and the macro, and vtium-config-tui's player plays it. A macro that does not parse, and wrong options, exit 2 before anything plays. `--macro -` reads the steps from standard input as they arrive.
+
+Where vtium-config has a controlling terminal, the TUI draws on `/dev/tty` and reads keys from it, so standard input stays free for `--macro -`. Any key there stops the macro, and the TUI stays open for the person to carry on. Where there is no controlling terminal, as under ssh without one, the macro plays headless at 100×30. Each step's line and its result then go to standard output, and the run exits 0 when every step passed and 1 when one failed.
+
+A macro plays on a scratch copy of the draft, in a folder under the temporary directory that goes when the run ends. `--live` plays on the real configuration and runs the real commands, and the macro must also start with `Set Live`. One without the other is refused with status 1. The machine's administrator can lock live runs out with `no-allow-macro-live` in the installed /etc/vtium/vtium.conf. vtium-config reads that file under the owner and mode check that the console applies to it, whatever `--configdir` names. A vtium.conf that fails the check refuses live runs too. Before each real command, a live run writes one line to the system journal, through the journal's socket at /run/systemd/journal/socket. Where there is no journal, the line goes to standard error. Where neither takes it, the command does not run and its step fails (ADR-1208 D4, D5).
+
+`--macro-debug DIR` writes the screen after each step into DIR, which must not exist yet. `tests/scenarios/macros/` holds the macros that the scenario tests play against the stand-in desk, and `tests/macro_cli.rs` plays macros through the binary.
 ## The TUI's contract
 
 ADR-1403 keeps the TUI's contract in two tables beside it. The interface tree, `ADR-1403-tree.tsv`, lists every screen of the TUI and how you reach it. The key table, `ADR-1403-keys.tsv`, says what each key does in each kind of screen. A change to the TUI starts as a change to the tables. Its first commit moves the rows it delivers to `supported`, and the scenario walk in `tests/scenarios/` turns red. The code then changes until the walk passes again.
