@@ -6707,6 +6707,7 @@ vtium looks-resources(Color; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +un
 vtium looks-resources(Color; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
+vtium looks-resources(Color; undo) +unsaved	Click button	vtium looks-resources(Color; undo) +unsaved	change
 vtium looks-resources(Color; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks-resources(Color; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
@@ -6721,6 +6722,7 @@ vtium looks-resources(Color; undo) +unsaved	Home	vtium looks(Looks; undo) +unsav
 vtium looks-resources(Color; undo) +unsaved	PgDn	vtium looks-resources(Pointer; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Shift-Tab	vtium effects(=Show:; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks-resources(Color; undo) +unsaved	Space	vtium looks-resources(Color; undo) +unsaved	change
 vtium looks-resources(Color; undo) +unsaved	Tab	vtium flow(DISPLAYS; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	c	vtium looks.scheme-name(=Name; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	e	vtium looks.scheme-edit(undo) +unsaved	

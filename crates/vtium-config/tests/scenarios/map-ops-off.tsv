@@ -6723,6 +6723,7 @@ ops-off looks-resources(Color; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo)
 ops-off looks-resources(Color; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks-resources(Color; undo) +unsaved	Click button	ops-off looks-resources(Color; undo) +unsaved	change
 ops-off looks-resources(Color; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks-resources(Color; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -6737,6 +6738,7 @@ ops-off looks-resources(Color; undo) +unsaved	Home	ops-off looks(Looks; undo) +u
 ops-off looks-resources(Color; undo) +unsaved	PgDn	ops-off looks-resources(Pointer; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks-resources(Color; undo) +unsaved	Space	ops-off looks-resources(Color; undo) +unsaved	change
 ops-off looks-resources(Color; undo) +unsaved	Tab	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	c	ops-off looks.scheme-name(=Name; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	e	ops-off looks.scheme-edit(undo) +unsaved	
