@@ -73,8 +73,7 @@ pub fn countdown(what: &str, left: u8) -> Message {
     Message {
         line: format!("Trying {what} on this console: {left} s left."),
         more: Some(
-            "[k] keeps it for this session; any other key, or the end of the countdown, puts it back."
-                .to_owned(),
+            "[k] keeps it for this session; any other key, or the end, puts it back.".to_owned(),
         ),
     }
 }
