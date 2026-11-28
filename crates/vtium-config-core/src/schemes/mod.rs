@@ -233,6 +233,37 @@ pub fn created(scheme: &str, text: &str, folder: &Path) -> crate::document::Edit
     ])
 }
 
+/// The text of a palette file that sets the colors of `palette`, with
+/// `comment` on its first line: the sixteen colors, the foreground and
+/// the background, and the cursor's and the selection's colors where the
+/// palette sets them. Colors 16 to 255 are left out, so they stay xterm's
+/// cube and gray ramp as vtium reads a file that leaves them unset. New
+/// and Copy write a scheme with this.
+///
+/// References:
+/// - ADR-1205 D10, "The file format": Ghostty's theme format and the keys vtium reads.
+pub fn text(comment: &str, palette: &vtium_term::Palette) -> String {
+    use vtium_term::{Rgb, Special};
+    let hex = |c: Rgb| format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
+    let mut out = format!("# {}\n", comment.replace('\n', " "));
+    for n in 0u8..16 {
+        out.push_str(&format!("palette = {n}={}\n", hex(palette.color(n))));
+    }
+    out.push_str(&format!("foreground = {}\n", hex(palette.fg())));
+    out.push_str(&format!("background = {}\n", hex(palette.bg())));
+    let specials = [
+        ("cursor-color", Special::Cursor),
+        ("selection-background", Special::SelectionBg),
+        ("selection-foreground", Special::SelectionFg),
+    ];
+    for (key, which) in specials {
+        if let Some(c) = palette.special(which) {
+            out.push_str(&format!("{key} = {}\n", hex(c)));
+        }
+    }
+    out
+}
+
 /// `2 color scheme changes`, as Save's review counts them.
 pub fn count(n: usize) -> String {
     match n {
