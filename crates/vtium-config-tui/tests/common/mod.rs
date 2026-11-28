@@ -236,7 +236,13 @@ pub fn app_mono(machine: Machine, size: (u16, u16)) -> (App, Log, Log) {
     app_in(machine, size, false)
 }
 
-fn app_in(machine: Machine, (cols, rows): (u16, u16), color: bool) -> (App, Log, Log) {
+fn app_in(machine: Machine, size: (u16, u16), color: bool) -> (App, Log, Log) {
+    app_on(machine.shared(), size, color)
+}
+
+/// The App over `shared` at `cols` by `rows`, with the two stand-in tabs,
+/// and the log each keeps.
+pub fn app_on(shared: Shared, (cols, rows): (u16, u16), color: bool) -> (App, Log, Log) {
     let fonts_log = Log::default();
     let looks_log = Log::default();
     let tabs: Vec<BoxTab> = vec![
@@ -249,7 +255,7 @@ fn app_in(machine: Machine, (cols, rows): (u16, u16), color: bool) -> (App, Log,
             log: Rc::clone(&looks_log),
         }),
     ];
-    let app = App::new(tabs, machine.shared(), Size::grid(cols, rows), color);
+    let app = App::new(tabs, shared, Size::grid(cols, rows), color);
     (app, fonts_log, looks_log)
 }
 

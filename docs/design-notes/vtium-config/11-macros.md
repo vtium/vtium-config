@@ -79,14 +79,14 @@ On a scratch copy, Save shows its review and then runs nothing. It counts the sc
    loose                          │ │                                                             │
    broken                         │ └─────────────────────────────────────────────────────────────┘
  Pointer themes                   │ This terminal shows no pictures.
- Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT; History keeps the ol…
+ Saved the scratch copy: 1 change. /etc/vtium/vtium.conf is unchanged. [F1] More                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen starts with Terminus not active, so its counts differ from padnoir's after chapter 10.*
 
-The message row itself says "Saved /etc/vtium/vtium.conf: 1 change.", the words of a real Save, and only F1 shows that nothing was written. On a scratch copy the console's check does not run either, so the count holds only the problems the TUI finds itself.
+The message row says "Saved the scratch copy: 1 change. /etc/vtium/vtium.conf is unchanged.", and F1 names the command a real Save would have run. On a scratch copy the console's check runs on the copy's own drafts, once the person pauses and again when Save saves, so a draft the check refuses is not saved there either.
 
 Quitting throws the scratch copy away and asks nothing, since nothing of the person's is lost.
 
@@ -168,7 +168,7 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
 │                                                                                                  │

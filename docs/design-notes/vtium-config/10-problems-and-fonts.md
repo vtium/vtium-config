@@ -385,7 +385,7 @@ Warnings never stop Save, but an error does. Had the person also typed `palette 
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
 │  1 warning (saving still works):                                                                 │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
 │                                                                                                  │
@@ -422,7 +422,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │  2 warnings (saving still works):                                                                │
 │    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)     │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
 │                                                                                                  │
@@ -446,6 +446,6 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 
 Ctrl+S on the review saves, and sudo asks for the password once. The message row says "Saved /etc/vtium/vtium.conf: 1 change.", and Terminus draws in My-Look from the next login.
 
-After the save, vtium-config still judges which fonts are active by the batch it read when it started. So the Fonts tab shows Terminus as not active again, and the top row counts `padnoir · 3 problems`, with the TUI's own line back. Actions › Read devices again reads the fonts again, and so does the next start of vtium-config. Both then count two problems.
+After the save, vtium-config reads the batch again, because the save activated a font. So the Fonts tab shows Terminus as active, and the top row counts `padnoir · 2 problems`.
 
-Where it leaves you: the save of 2026-11-28 at 12:10 activates Terminus. Noto Color Emoji and Symbols Nerd Font Mono stay missing, so vtium-config counts `padnoir · 2 problems` once it reads the fonts again. History lists five versions, the newest the file that the save of 12:10 replaced.
+Where it leaves you: the save of 2026-11-28 at 12:10 activates Terminus. Noto Color Emoji and Symbols Nerd Font Mono stay missing, so vtium-config counts `padnoir · 2 problems`. History lists five versions, the newest the file that the save of 12:10 replaced.

@@ -441,6 +441,12 @@ impl Sim {
                     did.effects.push("history".into());
                     continue;
                 }
+                // the stand-in machine keeps no batch, so the reads the
+                // fixture gave at start stand
+                Effect::Desk(Op::Fonts) => {
+                    did.effects.push("fonts".into());
+                    continue;
+                }
                 // the previews and the font helper's answers are effects
                 // the loop does not perform yet, as the port's loop does
                 // not; a wait ends only when the walk says so

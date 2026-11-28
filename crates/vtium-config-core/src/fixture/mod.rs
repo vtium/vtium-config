@@ -28,6 +28,10 @@ use crate::ui::shared::FontReads;
 /// The folder of drafts that a fixture's check names each draft in.
 pub const DRAFTS: &str = "/home/user/.config/vtium/drafts";
 
+/// The user vtium-config runs as on every fixture's machine, a user
+/// other than root, which Save's review and the walk's trust rule read.
+pub const USER: u32 = 1000;
+
 /// The path a fixture's check names the draft `name` by.
 pub fn shown(name: &str) -> PathBuf {
     PathBuf::from(format!("{DRAFTS}/{name}.conf"))
@@ -71,7 +75,7 @@ fn reads(found: &crate::found::Found) -> FontReads {
         view: View::new(Some(batch.as_bytes()), &start),
         layers: None,
         kbd_dirs: Vec::new(),
-        euid: 1000,
+        euid: USER,
     }
 }
 
@@ -97,7 +101,9 @@ fn machine(
             schemes: Default::default(),
         },
     );
-    Shared::new(Documents::new(document, Box::new(desk)), present)
+    let mut shared = Shared::new(Documents::new(document, Box::new(desk)), present);
+    shared.installs.euid = USER;
+    shared
 }
 
 /// Counts as installed each color scheme file that `shared`'s scan found

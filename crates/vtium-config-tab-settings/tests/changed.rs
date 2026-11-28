@@ -105,19 +105,53 @@ fn the_changed_settings_are_the_keys_that_differ_from_the_configuration_as_loade
 #[test]
 fn a_key_given_the_value_it_had_when_loaded_is_not_changed() {
     // blink is on by default, and padnoir's loaded file leaves it out:
-    // writing `blink = on` keeps the value it had, and `off` changes it
+    // `blink = on` keeps the value it had, so the text stays as it was
+    // loaded, `off` changes it, and `on` again takes the change back
     let mut shared = fixture::padnoir::shared();
+    let text = shared.document().text().to_owned();
+    let count = shared.document().count();
     let key = vtium_settings::keys::find("blink").expect("blink");
     let tab = Settings::new(true);
-    for (v, want) in [("on", &[][..]), ("off", &["blink"][..]), ("on", &[][..])] {
+    for (v, done, want) in [
+        ("on", Done::Same, &[][..]),
+        ("off", Done::Made, &["blink"][..]),
+        ("on", Done::Made, &[][..]),
+    ] {
         let made = vec![vtium_config_tab_settings::value::set(
             key,
             Some(v.to_owned()),
         )];
-        assert_eq!(apply(&mut shared, made), [Ok(Done::Made)]);
+        assert_eq!(apply(&mut shared, made), [Ok(done)], "blink = {v}");
         let changed = sections::changed(tab.table(), shared.document());
         assert_eq!(names(&tab, &changed), want, "blink = {v}");
     }
+    assert_eq!(shared.document().text(), text);
+    assert_eq!(shared.document().count(), count);
+}
+
+#[test]
+fn a_key_set_back_to_unset_leaves_the_text_as_it_was_loaded() {
+    // padnoir's loaded file leaves glyph-source out, so it is unset: a
+    // value, then unset again, leaves no commented line behind, and the
+    // count not saved goes back with Changed settings
+    let mut shared = fixture::padnoir::shared();
+    let text = shared.document().text().to_owned();
+    let count = shared.document().count();
+    let key = vtium_settings::keys::find("glyph-source").expect("glyph-source");
+    let tab = Settings::new(true);
+    let set = |value: Option<&str>| {
+        vec![vtium_config_tab_settings::value::set(
+            key,
+            value.map(str::to_owned),
+        )]
+    };
+    assert_eq!(apply(&mut shared, set(Some("auto"))), [Ok(Done::Made)]);
+    assert_eq!(shared.document().count(), count + 1);
+    assert_eq!(apply(&mut shared, set(None)), [Ok(Done::Made)]);
+    let changed = sections::changed(tab.table(), shared.document());
+    assert_eq!(names(&tab, &changed), Vec::<&str>::new());
+    assert_eq!(shared.document().text(), text, "no #glyph-source line");
+    assert_eq!(shared.document().count(), count);
 }
 
 #[test]

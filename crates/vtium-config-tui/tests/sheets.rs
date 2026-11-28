@@ -699,6 +699,27 @@ fn new_starts_from_what_is_saved_or_from_vtium_s_defaults() {
 }
 
 #[test]
+fn new_writes_the_draft_so_open_lists_it_and_switching_away_keeps_it() {
+    for machine in Machine::BOTH {
+        let (mut app, ..) = app(machine);
+        let was = app.shared().document().name().to_owned();
+        new_named(&mut app, "kiosk-test");
+        keys(&mut app, &["Down", "Down", "Enter"]);
+        assert_eq!(app.shared().document().name(), "kiosk-test");
+        let made = app.shared().document().content().clone();
+        let desk = app.shared().documents.desk();
+        let names = desk.configurations().expect("the configurations");
+        assert!(names.iter().any(|n| n == "kiosk-test"), "{names:?}");
+        // switching away and back opens the draft, which holds what New made
+        assert_eq!(desk.read("kiosk-test"), Ok(Some(made)));
+        keys(&mut app, &["Alt-F", "o"]);
+        let screen = text(&app);
+        assert!(screen.contains("✓ kiosk-test"), "{screen}");
+        assert!(screen.contains(&was), "{screen}");
+    }
+}
+
+#[test]
 fn new_refuses_a_name_another_configuration_has() {
     let (mut app, ..) = app(Machine::Large);
     new_named(&mut app, "lab-03");

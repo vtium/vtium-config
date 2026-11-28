@@ -44,6 +44,7 @@ use crate::save::{self, Press};
 use crate::sheets::{self, Act, Sheet};
 use crate::view;
 use vtium_config_core::versions::merge::Side;
+use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
 
 /// Who acts on a row of the key table.
@@ -298,7 +299,10 @@ impl App {
                 self.font_installed(done);
                 self.describe_found()
             }
-            Event::Save(came) => save::came(came, &mut self.shared, &mut self.nav),
+            Event::Save(came) => {
+                let scratch = self.macro_mode == Some(Mode::ScratchCopy);
+                save::came(came, &mut self.shared, &mut self.nav, scratch)
+            }
             Event::Said(said) => {
                 self.shared.message = Some(said);
                 Vec::new()
@@ -312,6 +316,7 @@ impl App {
                     && &document == self.shared.document()
                 {
                     self.shared.checked(checked, shown);
+                    save::checked(&self.shared, &mut self.nav);
                 }
                 self.checked = Some(document);
                 Vec::new()
@@ -848,10 +853,14 @@ impl App {
                 Vec::new()
             }
             Act::New { name, start } => {
-                let said = sheets::open::make(&mut self.shared, &name, start);
-                let (tab, len) = (self.nav.tab(), self.tabs.len());
-                self.nav.go_clear(tab, len);
-                self.shared.say(said);
+                match sheets::open::make(&mut self.shared, &name, start) {
+                    Ok(said) => {
+                        let (tab, len) = (self.nav.tab(), self.tabs.len());
+                        self.nav.go_clear(tab, len);
+                        self.shared.say(said);
+                    }
+                    Err(why) => self.shared.say(why),
+                }
                 Vec::new()
             }
         }

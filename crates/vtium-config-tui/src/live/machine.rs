@@ -129,12 +129,37 @@ pub trait Machine {
         Err(NO_CHECK.to_owned())
     }
 
+    /// Runs `vtium check-config` on `document` as [`Machine::check`] does,
+    /// with the font sets and color schemes of its draft in `store` in
+    /// place of the person's own drafts: a macro's scratch copy checks its
+    /// own drafts this way. A machine with no check says so.
+    fn check_in(
+        &mut self,
+        _document: &Document,
+        _store: &vtium_config_core::store::Store,
+    ) -> Result<(Checked, PathBuf), String> {
+        Err(NO_CHECK.to_owned())
+    }
+
     /// What the walk of the fonts in use reads on this machine besides the
     /// document and the scan: the batch, the layers' folder, kbd's folders
     /// and the user vtium-config runs as. `None` where the machine has
     /// nothing to read, and the walk lists no font.
     fn font_reads(&mut self) -> Option<FontReads> {
         None
+    }
+
+    /// What the walk reads, as [`Machine::font_reads`] reads it, with the
+    /// batch as an install of `saved`, changes to the active resources,
+    /// would leave it: what a macro's scratch copy reads after its Save,
+    /// which installs nothing. A machine that cannot work the batch out
+    /// reads nothing once `saved` holds a change.
+    fn font_reads_after(&mut self, saved: &vtium_config_core::batch::Changes) -> Option<FontReads> {
+        if saved.is_empty() {
+            self.font_reads()
+        } else {
+            None
+        }
     }
 
     /// What the previews read of this machine for `document`: the density
@@ -337,10 +362,18 @@ impl Machine for System {
 
     fn check(&mut self, document: &Document) -> Result<(Checked, PathBuf), String> {
         let store = vtium_config_core::store::Store::system().map_err(|f| f.text().to_owned())?;
+        self.check_in(document, &store)
+    }
+
+    fn check_in(
+        &mut self,
+        document: &Document,
+        store: &vtium_config_core::store::Store,
+    ) -> Result<(Checked, PathBuf), String> {
         let name = document.name();
         let shown = store.draft_path(name).map_err(|f| f.text().to_owned())?;
         let session = vtium_config_core::drafts::Session {
-            store,
+            store: store.clone(),
             paths: &self.paths,
         };
         let checked = session
@@ -353,6 +386,14 @@ impl Machine for System {
         Some(FontReads::read(
             &self.paths,
             rustix::process::geteuid().as_raw(),
+        ))
+    }
+
+    fn font_reads_after(&mut self, saved: &vtium_config_core::batch::Changes) -> Option<FontReads> {
+        Some(FontReads::read_after(
+            &self.paths,
+            rustix::process::geteuid().as_raw(),
+            saved,
         ))
     }
 }

@@ -10,7 +10,7 @@
 │                                                                              │
 │  1 warning (saving still works):                                             │
 │    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
-│  [Alt+P] lists the problems, and [Enter] there goes to each one.             │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
 │  vtium reads vtium.conf when it starts.                                      │
 │  After saving, vtium-config offers to restart vtium where it runs.           │
