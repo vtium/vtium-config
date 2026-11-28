@@ -309,7 +309,7 @@ fn a_version_from_history_is_one_step_and_its_view_reads_only() {
         "viewing changes nothing"
     );
     let change = history::use_version(&version);
-    assert_eq!(change.name, "the version of 2026-11-27 09:00:00 UTC");
+    assert_eq!(change.name, "the version of 2026-11-27 09:00");
     docs.change(change).expect("used");
     assert_eq!(docs.document().text(), ON_DISK);
     assert_eq!(docs.history().made(), 1);

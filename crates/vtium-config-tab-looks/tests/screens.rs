@@ -244,3 +244,49 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
         });
     }
 }
+
+/// A font set's detail cuts a font's path before the column of marks, so
+/// the mark stays in its column with a blank before it, and the path keeps
+/// its file name. The font set proof, which the look big uses, names a
+/// font file by a long path here.
+#[test]
+fn a_font_set_s_detail_cuts_a_long_path_before_the_mark() {
+    use vtium_config_core::document::{Change, Edit, FontSetEdit};
+    let path = "/usr/share/fonts/misc/a-folder-with-a-long-name/Tiny5Mono-Regular.bdf";
+    for (_, build) in machines().into_iter().take(1) {
+        for (w, h) in SIZES {
+            let mut shared = build();
+            let edit = Edit::FontSet {
+                frit: "proof".to_owned(),
+                edit: FontSetEdit::Keep(format!("source=bdf:{path}\n")),
+            };
+            assert!(shared.change(Change::new("a long path", edit)).is_ok());
+            let mut tab = Looks::new(true);
+            go_to(&mut tab, &shared, |i| {
+                *i == Item::FontSet("proof".to_owned())
+            });
+            act(&mut tab, &shared, "enter.view.looks");
+            let rows = rows_of(&screen(&tab, &shared, w, h, true));
+            let row = rows
+                .iter()
+                .find(|r| r.contains("Text  ") && r.contains("Tiny5Mono-Regular.bdf"))
+                .unwrap_or_else(|| {
+                    panic!("no row names the font at {w}×{h}:\n{}", rows.join("\n"))
+                });
+            let cells: Vec<char> = row.chars().collect();
+            let role = row.find("Text").map(|b| row[..b].chars().count());
+            let mark = cells.iter().position(|c| *c == '✗');
+            assert_eq!(
+                (role, mark.map(|m| m.saturating_sub(role.unwrap_or(0)))),
+                (role, Some(14 + 34)),
+                "{w}×{h}: {row}"
+            );
+            assert_eq!(
+                cells.get(mark.unwrap_or(1) - 1),
+                Some(&' '),
+                "{w}×{h}: {row}"
+            );
+            assert!(row.contains('…'), "{w}×{h}: {row}");
+        }
+    }
+}

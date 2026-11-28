@@ -247,33 +247,49 @@ pub fn mid(text: &str, n: usize) -> String {
     }
     let shown_text = printable(text);
     let parts = clusters(&shown_text);
-    // the clusters from one end that fit in `room` cells
-    let take = |room: usize, from_end: bool| -> String {
-        let mut used = 0usize;
-        let mut kept: Vec<&str> = Vec::new();
-        let order: Box<dyn Iterator<Item = &Cluster<'_>>> = if from_end {
-            Box::new(parts.iter().rev())
-        } else {
-            Box::new(parts.iter())
-        };
-        for c in order {
-            used = used.saturating_add(usize::from(shown(c).1));
-            if used > room {
-                break;
-            }
-            kept.push(c.text);
-        }
-        if from_end {
-            kept.reverse();
-        }
-        kept.concat()
-    };
     let head = n.saturating_sub(1).div_ceil(2);
     let tail = n.saturating_sub(1).saturating_sub(head);
-    let mut out = take(head, false);
+    let mut out = kept(&parts, head, false);
     out.push('…');
-    out.push_str(&take(tail, true));
+    out.push_str(&kept(&parts, tail, true));
     out
+}
+
+/// `text` in at most `n` cells of the console's screen, cut at its start
+/// with `…`, so a path keeps its file name.
+pub fn tail(text: &str, n: usize) -> String {
+    if cells(text) <= n {
+        return text.to_owned();
+    }
+    if n == 0 {
+        return String::new();
+    }
+    let shown_text = printable(text);
+    let parts = clusters(&shown_text);
+    format!("…{}", kept(&parts, n.saturating_sub(1), true))
+}
+
+/// The clusters of `parts` from one end that fit in `room` cells, in
+/// their order.
+fn kept(parts: &[Cluster<'_>], room: usize, from_end: bool) -> String {
+    let mut used = 0usize;
+    let mut out: Vec<&str> = Vec::new();
+    let order: Box<dyn Iterator<Item = &Cluster<'_>>> = if from_end {
+        Box::new(parts.iter().rev())
+    } else {
+        Box::new(parts.iter())
+    };
+    for c in order {
+        used = used.saturating_add(usize::from(shown(c).1));
+        if used > room {
+            break;
+        }
+        out.push(c.text);
+    }
+    if from_end {
+        out.reverse();
+    }
+    out.concat()
 }
 
 /// The first of `options` that fits in `n` cells, else the last cut to
@@ -397,10 +413,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_long_name_is_cut_in_the_middle_and_keeps_its_end() {
+    fn a_long_name_is_cut_in_the_middle_or_at_its_start_and_keeps_its_end() {
         assert_eq!(mid("edid:AAA:0x0001:LARGE00001", 13), "edid:A…E00001");
         assert_eq!(mid("keyboard", 10), "keyboard");
         assert_eq!(mid("Logitech USB Receiver", 10), "Logit…iver");
+        assert_eq!(tail("/usr/share/fonts/Tiny5.bdf", 11), "…/Tiny5.bdf");
+        assert_eq!(tail("/x/Tiny5.bdf", 12), "/x/Tiny5.bdf");
+        assert_eq!(tail("ab键盘", 4), "…盘");
+        assert_eq!(tail("abc", 0), "");
         assert_eq!(fit("matches no display present", 10), "matches n…");
         assert_eq!(pick(8, &["the active head", "active"]), "active");
     }

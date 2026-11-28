@@ -138,9 +138,15 @@ impl Utc {
 
     /// `2026-11-03 20:30:44`.
     fn text(&self) -> String {
-        let (h, m, s) = self.hms();
+        let (_, _, s) = self.hms();
+        format!("{}:{s:02}", self.minute())
+    }
+
+    /// `2026-11-03 20:30`.
+    fn minute(&self) -> String {
+        let (h, m, _) = self.hms();
         format!(
-            "{:04}-{:02}-{:02} {h:02}:{m:02}:{s:02}",
+            "{:04}-{:02}-{:02} {h:02}:{m:02}",
             self.year, self.month, self.day
         )
     }
@@ -172,6 +178,12 @@ fn utc(now: SystemTime) -> Utc {
 /// history` says when each installed file was replaced.
 pub fn utc_text(secs: u64) -> String {
     utc(UNIX_EPOCH + std::time::Duration::from_secs(secs)).text()
+}
+
+/// `secs` since 1970 as `2026-11-03 20:30` in UTC, to the minute, as the
+/// TUI's History and the steps that name a version say it.
+pub fn utc_minute(secs: u64) -> String {
+    utc(UNIX_EPOCH + std::time::Duration::from_secs(secs)).minute()
 }
 
 /// The name `--save` gives the report made at `now`:

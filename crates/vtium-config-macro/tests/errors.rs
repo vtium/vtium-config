@@ -29,7 +29,7 @@ fn msg(line: &str) -> String {
 }
 
 const STEPS: &str = "A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.";
-const KEYS: &str = "A key is Enter, Escape, Tab, Space, Backspace, an arrow, PageUp, PageDown, Home, End, F1 to F12, or one character.";
+const KEYS: &str = "A key is Enter, Escape, Tab, Space, Backspace, Delete, an arrow, PageUp, PageDown, Home, End, F1 to F12, or one character.";
 
 #[test]
 fn the_error_names_the_file_and_the_line() {
@@ -100,8 +100,8 @@ fn steps_of_vhs_that_macros_lack_do_not_parse() {
 #[test]
 fn a_key_name_must_be_one_the_format_has() {
     assert_eq!(
-        msg("Delete"),
-        format!("Delete is not a key that macros can press. {KEYS}")
+        msg("Insert"),
+        format!("Insert is not a key that macros can press. {KEYS}")
     );
     assert_eq!(
         msg("Ctrl+Insert"),

@@ -500,7 +500,7 @@ To see how a trial works, the person goes to Fonts, opens Monospace and DejaVu S
 
 Try live needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `t` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason. The Actions menu greys Try live out, with a short reason after a dot.
 
-- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Try live is off: this terminal is not a vtium console."
+- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Try live is off: this terminal is not a vtium console. [F1] says more."
 - On a vtium console whose `allow-font-ops` is off, it reads "Try live is off: allow-font-ops is off. Settings › Running vtium turns it on."
 - On a font the console will not take, such as one activated since the person logged in, it reads "The console refused DejaVuSansMono.ttf: it takes only trusted system fonts. [F1] says more."
 

@@ -50,7 +50,15 @@ fn every_named_key_parses_and_writes_back() {
         assert_eq!(one(name), key(Mods::NONE, k, 1), "{name}");
         assert_eq!(line(&one(name)), name);
     }
-    assert_eq!(Key::NAMED.len(), 25);
+    assert_eq!(Key::NAMED.len(), 26);
+}
+
+#[test]
+fn delete_is_a_key_and_takes_a_count_and_modifiers() {
+    assert_eq!(one("Delete"), key(Mods::NONE, Key::Delete, 1));
+    assert_eq!(one("Delete 3"), key(Mods::NONE, Key::Delete, 3));
+    assert_eq!(one("Shift+Delete"), key(SHIFT, Key::Delete, 1));
+    assert_eq!(line(&one("Delete 3")), "Delete 3");
 }
 
 #[test]
