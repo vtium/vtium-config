@@ -129,6 +129,38 @@ fn the_six_example_pages_draw_as_the_catalog_does() {
     }
 }
 
+/// A configuration with no path, as File › New makes from vtium's
+/// defaults, says so on one row and counts the devices in no path yet on
+/// the row under it, so the two lines never share a row.
+#[test]
+fn a_page_with_no_path_gives_each_line_its_own_row() {
+    let text = vtium_config_core::ops::new_text("");
+    let shared = machine("kiosk-test", &text, fixture::padnoir::present());
+    for (cols, rows) in SIZES {
+        let tab = tab_at(&shared, cols, rows);
+        let lines = rows_of(&screen(&shared, &tab, cols, rows, false));
+        let at = |needle: &str| {
+            lines
+                .iter()
+                .position(|l| l.contains(needle))
+                .unwrap_or_else(|| {
+                    panic!(
+                        "{cols}×{rows}: no row shows {needle:?}:\n{}",
+                        lines.join("\n")
+                    )
+                })
+        };
+        let none = at("No paths yet.");
+        let waiting = at("in no path yet.");
+        assert_eq!(
+            waiting,
+            none.saturating_add(1),
+            "{cols}×{rows}:\n{}",
+            lines.join("\n")
+        );
+    }
+}
+
 #[test]
 fn the_large_page_scrolls_to_its_last_display() {
     let shared = fixture::large::shared();
