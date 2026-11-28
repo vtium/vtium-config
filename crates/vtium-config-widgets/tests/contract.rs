@@ -434,3 +434,135 @@ fn the_search_fields_are_the_d11_table_s_and_none_elsewhere() {
     assert!(contract::search("flow").is_empty());
     assert!(contract::search("no such node").is_empty());
 }
+
+/// The keys a string on screen names for pressing, written bare: every
+/// word of `text` that is a key's name and stands outside brackets.
+fn bare_keys(text: &str) -> Vec<String> {
+    const NAMED: [&str; 17] = [
+        "Esc",
+        "Enter",
+        "Tab",
+        "Shift-Tab",
+        "Space",
+        "Backspace",
+        "Delete",
+        "Del",
+        "Up",
+        "Down",
+        "Left",
+        "Right",
+        "Home",
+        "End",
+        "PgUp",
+        "PgDn",
+        "F10",
+    ];
+    let mut out = Vec::new();
+    let mut depth = 0usize;
+    let mut word = String::new();
+    let mut before = String::new();
+    let mut check = |word: &str, before: &str, out: &mut Vec<String>| {
+        let chord = ["Ctrl-", "Ctrl+", "Alt-", "Alt+"]
+            .iter()
+            .any(|m| word.strip_prefix(m).is_some_and(|k| k.chars().count() == 1));
+        // a lowercase letter alone is a key, as `s` or `q`, except the
+        // article and a letter typed as text
+        let letter = word.chars().count() == 1
+            && word.chars().all(|c| c.is_ascii_lowercase())
+            && word != "a"
+            && !before.ends_with("letter ");
+        if NAMED.contains(&word) || word == "F1" || chord || letter {
+            out.push(word.to_owned());
+        }
+    };
+    for c in text.chars() {
+        let part = c.is_alphanumeric() || matches!(c, '-' | '+' | '\'' | '’');
+        if part {
+            word.push(c);
+            continue;
+        }
+        // a word before an ellipsis names a menu item or a button, as
+        // Delete… does
+        if depth == 0 && !word.is_empty() && c != '…' {
+            check(word.trim_end_matches('-'), &before, &mut out);
+        }
+        before.push_str(&word);
+        before.push(c);
+        word.clear();
+        match c {
+            '[' | '(' | '`' if c != '`' || depth == 0 => depth += 1,
+            ']' | ')' => depth = depth.saturating_sub(1),
+            '`' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    if depth == 0 && !word.is_empty() {
+        check(&word, &before, &mut out);
+    }
+    out
+}
+
+/// A key that a row's meaning or a node's text names for pressing is in
+/// brackets, in the action bar's form, since the Help tab and F1's help
+/// show both on screen.
+///
+/// References:
+/// - crates/AGENTS.md, "Strings on screen", rule 8: keys in brackets.
+#[test]
+fn a_key_that_the_tables_name_on_screen_is_in_brackets() {
+    assert_eq!(
+        bare_keys("Esc goes back, and [Ctrl+Z] then s saves (F1) the letter q."),
+        ["Esc", "s"]
+    );
+    assert_eq!(bare_keys("as Ctrl-Z does, and A font"), ["Ctrl-Z"]);
+    let mut failures = Vec::new();
+    for r in contract::rows() {
+        let bare = bare_keys(r.means);
+        if !bare.is_empty() {
+            failures.push(format!("the row {} names {bare:?}: {}", r.id, r.means));
+        }
+    }
+    for n in contract::nodes() {
+        let bare = bare_keys(n.what);
+        if !bare.is_empty() {
+            failures.push(format!("the node {} names {bare:?}: {}", n.id, n.what));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The rows the tab cards and the walk found missing: a click on a Help
+/// topic and on a section's key, and File › New…'s sheet, whose node
+/// names a row for each of its keys.
+#[test]
+fn the_clicks_and_the_new_sheet_the_cards_found_missing_have_rows() -> Result<(), String> {
+    let node = |id: &str| contract::node(id).ok_or(format!("no node {id}"));
+    assert!(node("help")?.rows().any(|r| r.id == "click-row.view"));
+    assert!(
+        node("settings.section")?.rows().any(|r| r.supported
+            && r.key.starts_with("Click")
+            && r.state == "layer:settings-section")
+    );
+    let new = node("any.new")?;
+    assert_eq!(new.parent, "any");
+    assert!(new.supported);
+    let keys: Vec<&str> = new.rows().filter(|r| r.supported).map(|r| r.key).collect();
+    assert_eq!(
+        keys,
+        [
+            "Enter",
+            "Up, Down",
+            "Esc",
+            "any letter",
+            "Backspace",
+            "Ctrl-C",
+            "any other key"
+        ]
+    );
+    let bar: Vec<&str> = contract::buttons("any.new")
+        .iter()
+        .map(|r| r.bar_key)
+        .collect();
+    assert_eq!(bar, ["Enter", "Esc", "Ctrl+C"]);
+    Ok(())
+}

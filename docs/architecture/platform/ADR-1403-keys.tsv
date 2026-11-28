@@ -8,21 +8,21 @@ q.too-small	q	too-small	Quits vtium-config. If changes are not saved, it asks fi
 esc.view	Esc	view	Does nothing here.	supported		ADR-1403 D7		-	
 esc.view.flow	Esc	view:flow	Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear.	supported	the one view where Esc acts with nothing open	ADR-1403 D7		clear	
 esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the file view and Restore's list included	ADR-1403 D7		back	1
-esc.layer.look	Esc	layer:look	Goes back to the list, with the look highlighted. Your changes stay, and s saves them into the draft.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
-esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and s saves them into the draft.	supported	an added path's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
-esc.layer.flow-detail	Esc	layer:flow-detail	Goes back, with the part highlighted. Your changes stay, and s saves them into the draft.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
+esc.layer.look	Esc	layer:look	Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
+esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	an added path's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
+esc.layer.flow-detail	Esc	layer:flow-detail	Goes back, with the part highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 esc.typing	Esc	typing	Cancels what you typed and goes back.	supported		ADR-1403 D7		cancel	
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel	
 esc.trial	Esc	trial	Puts back the console's font or size, and does nothing else.	supported		ADR-1201 D4		-	
 esc.too-small	Esc	too-small	Does nothing here.	supported		ADR-1201 D3		-	
 tab.view	Tab	view	Moves to the next view.	supported		ADR-1403 D7		next view	
-tab.layer	Tab	layer	Does nothing until you close what is open with Esc.	supported		ADR-1403 D7		-	
+tab.layer	Tab	layer	Does nothing until you close what is open with [Esc].	supported		ADR-1403 D7		-	
 tab.typing	Tab	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
 tab.question	Tab	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 tab.trial	Tab	trial	Puts back the console's font or size, and does nothing else.	supported		ADR-1201 D4		-	
 tab.too-small	Tab	too-small	Does nothing here.	supported		ADR-1201 D3		-	
 shift-tab.view	Shift-Tab	view	Moves to the view before.	supported		ADR-1403 D7		view before	
-shift-tab.layer	Shift-Tab	layer	Does nothing until you close what is open with Esc.	supported		ADR-1403 D7		-	
+shift-tab.layer	Shift-Tab	layer	Does nothing until you close what is open with [Esc].	supported		ADR-1403 D7		-	
 shift-tab.typing	Shift-Tab	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
 shift-tab.question	Shift-Tab	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 shift-tab.trial	Shift-Tab	trial	Puts back the console's font or size, and does nothing else.	supported		ADR-1201 D4		-	
@@ -33,8 +33,8 @@ shift-tab.too-small	Shift-Tab	too-small	Does nothing here.	supported		ADR-1201 D
 4.view	4	view	Goes straight to the Flow tab.	supported		ADR-1403 D10	#412	go to tab	
 5.view	5	view	Goes straight to the Settings tab.	supported		ADR-1403 D10	#412	go to tab	
 6.view	6	view	Goes straight to the Help tab.	supported		ADR-1403 D10	#412	go to tab	
-ctrl-c.any	Ctrl-C	any	Quits vtium-config at once, as q does, and puts back the console's font. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit	
-ctrl-c.question	Ctrl-C	question	Cancels the question, as Esc does. Nothing changes.	supported	the one state where Ctrl-C does not save and quit	ADR-1403 D7		cancel	
+ctrl-c.any	Ctrl-C	any	Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit	
+ctrl-c.question	Ctrl-C	question	Cancels the question, as [Esc] does. Nothing changes.	supported	the one state where Ctrl-C does not save and quit	ADR-1403 D7		cancel	
 ctrl-c.trial	Ctrl-C	trial	Saves the changes that are not saved into the draft, puts back the console's font, and quits without asking.	supported		ADR-1403 D7; ADR-1201 D4	#412	save and quit	
 ctrl-c.too-small	Ctrl-C	too-small	Saves the changes that are not saved into the draft, puts back the console's font and size, and quits without asking.	supported		ADR-1403 D7; ADR-1201 D3	#412	save and quit	
 y.question	y	question	Answers yes, and vtium-config does what the question asks.	supported		ADR-1403 D7		yes	
@@ -51,7 +51,7 @@ n.view.looks	n	view:looks	Among the looks, makes a new look and lets you type it
 t.view.looks	t	view:looks	Tries the highlighted look or font set on this console for 10 seconds.	supported	today t tries the look's font set alone; the look's size, color scheme, and vtlook take effect when vtium starts with them	ADR-1201 D4; ADR-1403 D10	#379	try live	1
 enter.view.looks	Enter	view:looks	On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail.	supported		ADR-1205 D1, D6, D10; ADR-1403 D10	#379	open	1
 p.view.looks	p	view:looks	On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview.	supported	the label names the preview p switches to, picture or sample	ADR-1201 D4	#379	picture | sample	
-window-ops.view.looks	w	view:looks	Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. y turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, w asks nothing and says so.	supported	the notice line shows w	ADR-1201 D4	#379	resize grid	
+window-ops.view.looks	w	view:looks	Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so.	supported	the notice line shows w	ADR-1201 D4	#379	resize grid	
 t.layer.flow-card	t	layer:flow-card	Tries the card's look on this console for 10 seconds.	planned	today t does nothing on a card	ADR-1201 D4; ADR-1205 D1; ADR-1403 D10	#453	try live	
 o.view.looks	o	view:looks	Does nothing here.	supported		ADR-1201 D4; ADR-1403 D7	#412	-	
 looks-keys.view.resources	n, r, t, p	view:resources	Does nothing here, because these keys act on a look or a font set.	supported		ADR-1403 D7, D10	#379	-	
@@ -67,7 +67,7 @@ esc.layer.list	Esc	layer:list	Closes the list without picking.	supported	the Flo
 list.settings-values	Enter	layer:settings-section	Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now.	supported		ADR-1403 D7		-	
 enter.view.settings	Enter	view:settings	Opens the highlighted section, with its keys in titled groups.	supported		ADR-1201 D3		open	1
 enter.layer.settings-section	Enter	layer:settings-section	Lets you type the highlighted key's value, or shows its allowed values as a list.	supported		ADR-1201 D3		change	1
-esc.layer.settings-section	Esc	layer:settings-section	Goes back to the list of sections. Your changes stay, and s saves them into the draft.	supported	the label read back until 2026-11-25	ADR-1403 D10		back, keep changes	1
+esc.layer.settings-section	Esc	layer:settings-section	Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them.	supported	the label read back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 list.flow-card	Enter	layer:flow-card	Shows the card's displays, devices or VTs as a list inside the card.	planned	today a card joins them with commas across rows	ADR-1403 D7	#453	choose	
 list.filter-picker	Enter	layer:picker	Shows the devices that each value matches as a list.	planned	today the filter picker joins each value's devices with commas	ADR-1403 D7	#453	choose	
 list.font-set-files	Enter	layer:flow-card	On the card's look, shows the looks to choose from as a list.	planned	today Enter on the card's look sets the look the highlight is on, and Left and Right step through the draft's looks	ADR-1205 D1; ADR-1403 D10	#453	choose	
@@ -110,8 +110,8 @@ pgup.view.help	PgUp	view:help	Scrolls the topic up by a window.	supported		ADR-1
 pgdn.view.help	PgDn	view:help	Scrolls the topic down by a window.	supported		ADR-1403 D7, D11	#479	page down	
 left.view.help	Left	view:help	Switches between the Help and About pages.	supported		ADR-1403 D7		Help, About	1
 right.view.help	Right	view:help	Switches between the Help and About pages.	supported		ADR-1403 D7		Help, About	1
-enter.view.fonts	Enter	view:fonts	On the filter line, shows the filters as a list. On a font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as A does.	supported		ADR-1205 D3, D8; ADR-1403 D10, D11	#479	open	
-t.view.fonts	t	view:fonts	Tries the highlighted font on this console for 10 seconds, and k keeps it. A font that root has not installed, activated and trusted cannot be tried, and t says why.	supported		ADR-1200 D5; ADR-1201 D4; ADR-1205 D3; ADR-1403 D10	#452	try live	
+enter.view.fonts	Enter	view:fonts	On the filter line, shows the filters as a list. On a font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does.	supported		ADR-1205 D3, D8; ADR-1403 D10, D11	#479	open	
+t.view.fonts	t	view:fonts	Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font that root has not installed, activated and trusted cannot be tried, and [t] says why.	supported		ADR-1200 D5; ADR-1201 D4; ADR-1205 D3; ADR-1403 D10	#452	try live	
 n.view.fonts	n	view:fonts	Does nothing here. New font sets are made in the Looks tab.	supported		ADR-1205 D1; ADR-1403 D10	#375	-	
 r.view.fonts	r	view:fonts	Does nothing here. Font sets are removed in the Looks tab.	supported		ADR-1205 D1; ADR-1403 D10	#375	-	
 space.view.resources	Space	view:resources	On a font, a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there.	supported	the Fonts tab's fonts, the Effects tab's color maps and shaders, and the Looks tab's color schemes and pointer themes	ADR-1205 D1, D2, D4, D6, D8, D10; ADR-1403 D10	#375, #439, #379	activate	1
@@ -133,7 +133,7 @@ down.layer.flow-detail	Down	layer:flow-detail	Moves from the label line to the p
 end.layer.flow-detail	End	layer:flow-detail	Moves from the label line to the last choice.	supported		ADR-1403 D7		choices	
 pgdn.layer.flow-detail	PgDn	layer:flow-detail	Moves from the label line down by a page of choices.	supported		ADR-1403 D7		choices	
 enter.layer.flow-detail	Enter	layer:flow-detail	Lets you type the part's label.	supported		ADR-1403 D7		label	1
-e.layer.flow-info	e	layer:flow-info	Takes this path out of the configuration into NEW PATH, to change it. While NEW PATH holds another path, e says so and changes nothing.	supported		ADR-1403 D7		revise	
+e.layer.flow-info	e	layer:flow-info	Takes this path out of the configuration into NEW PATH, to change it. While NEW PATH holds another path, [e] says so and changes nothing.	supported		ADR-1403 D7		revise	
 up.layer.flow-card	Up	layer:flow-card	Moves to the field above.	supported		ADR-1403 D7		move	1
 down.layer.flow-card	Down	layer:flow-card	Moves to the field below.	supported		ADR-1403 D7		move	1
 left.layer.flow-card	Left	layer:flow-card	Steps the highlighted field to its choice before.	supported		ADR-1403 D7		choose	1
@@ -164,7 +164,7 @@ home.layer.new-frit	Home	layer:new-frit	Goes to the first row.	supported		ADR-12
 end.layer.new-frit	End	layer:new-frit	Goes to the last row.	supported		ADR-1201 D3		last	
 pgup.layer.new-frit	PgUp	layer:new-frit	Moves up by a page.	supported		ADR-1201 D3		page up	
 pgdn.layer.new-frit	PgDn	layer:new-frit	Moves down by a page.	supported		ADR-1201 D3		page down	
-move.typing.new-frit	Up, Down, Home, End, PgUp, PgDn	typing:new-frit	Do nothing while you type. Enter keeps the value and goes to the next row, and Esc drops it.	supported		ADR-1403 D7; ADR-1201 D3	#412	-	
+move.typing.new-frit	Up, Down, Home, End, PgUp, PgDn	typing:new-frit	Do nothing while you type. [Enter] keeps the value and goes to the next row, and [Esc] drops it.	supported		ADR-1403 D7; ADR-1201 D3	#412	-	
 list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from: the layers of the role, the active fonts that fit it, and Other… to type a font.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose	
 up.layer.flow-choices	Up	layer:flow-choices	Moves to the choice above, and from the first choice back to the label line.	supported		ADR-1403 D7		move	1
 down.layer.flow-choices	Down	layer:flow-choices	Moves to the choice below.	supported		ADR-1403 D7		move	1
@@ -175,11 +175,11 @@ pgdn.layer.flow-choices	PgDn	layer:flow-choices	Moves down by a page.	supported	
 enter.layer.flow-choices	Enter	layer:flow-choices	Picks the part narrowed to the highlighted choice into NEW PATH, and closes the detail.	supported		ADR-1403 D7		pick	1
 click-tab.view.flow	Click on a view's name	view:flow	Switches to that view.	supported	mouse reporting is on only while the Flow view is in front	ADR-1403 D7		-	
 click-box.view.flow	Click on a box	view:flow	Highlights the box. A second click on the highlighted box opens it.	supported		ADR-1403 D7		-	
-wheel-up.view.flow	Wheel up	view:flow	Moves to the box above, as Up does.	supported		ADR-1403 D7		-	
-wheel-down.view.flow	Wheel down	view:flow	Moves to the box below, as Down does.	supported		ADR-1403 D7		-	
-click.layer	Click	layer	Does nothing until you close what is open with Esc.	supported	a click on a view's name or on a box changes nothing while something is open over the Flow view	ADR-1403 D7		-	
-wheel-up.layer	Wheel up	layer	Acts as Up does in what is open.	supported		ADR-1403 D7		-	
-wheel-down.layer	Wheel down	layer	Acts as Down does in what is open.	supported		ADR-1403 D7		-	
+wheel-up.view.flow	Wheel up	view:flow	Moves to the box above, as [Up] does.	supported		ADR-1403 D7		-	
+wheel-down.view.flow	Wheel down	view:flow	Moves to the box below, as [Down] does.	supported		ADR-1403 D7		-	
+click.layer	Click	layer	Does nothing until you close what is open with [Esc].	supported	a click on a view's name or on a box changes nothing while something is open over the Flow view	ADR-1403 D7		-	
+wheel-up.layer	Wheel up	layer	Acts as [Up] does in what is open.	supported		ADR-1403 D7		-	
+wheel-down.layer	Wheel down	layer	Acts as [Down] does in what is open.	supported		ADR-1403 D7		-	
 click.typing	Click	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
 wheel.typing	Wheel up, Wheel down	typing	Do nothing while you type.	supported	the wheel reaches typing as Up and Down, which do nothing there	ADR-1403 D7		-	
 click.question	Click	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
@@ -192,10 +192,10 @@ period.layer	.	layer	Opens the buttons the action bar has no room for as a small
 help.generated	Help and key line	any	Show, for the place you are in, the keys that act there and what each does.	supported	generated from this table's means and label columns and the interface tree into crates/vtium-config/src/tui/contract_text.rs; a node whose status is planned keeps its hand-written key line and help until the work that moves it to supported, and the screen below 80×25 shows its generated key line; the site's reference page, vtium-config's screens and keys, is generated from the same tables	ADR-1403 D7	#412	-	
 ctrl-z.view	Ctrl-Z	view	Undoes the last change, and says what it undid. With nothing to undo, says so.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Undo	
 ctrl-z.layer	Ctrl-Z	layer	Undoes the last change, and says what it undid. What is open stays open.	supported		ADR-1403 D11; ADR-1206 D3	#479	Undo	
-ctrl-z.typing	Ctrl-Z	typing	Does nothing while you type. Esc drops what you typed.	supported		ADR-1403 D11	#479	-	
+ctrl-z.typing	Ctrl-Z	typing	Does nothing while you type. [Esc] drops what you typed.	supported		ADR-1403 D11	#479	-	
 ctrl-z.layer.menu	Ctrl-Z	layer:menu	Does nothing while a menu is open. File › Undo undoes.	supported		ADR-1403 D11	#479	-	
-ctrl-z.layer.save	Ctrl-Z	layer:save	Does nothing in Save's review. Esc goes back, and Ctrl-Z then undoes.	supported		ADR-1403 D11	#479	-	
-ctrl-z.layer.save-changed	Ctrl-Z	layer:save-changed	Does nothing here. Esc cancels, and Ctrl-Z then undoes.	supported		ADR-1403 D11	#479	-	
+ctrl-z.layer.save	Ctrl-Z	layer:save	Does nothing in Save's review. [Esc] goes back, and [Ctrl+Z] then undoes.	supported		ADR-1403 D11	#479	-	
+ctrl-z.layer.save-changed	Ctrl-Z	layer:save-changed	Does nothing here. [Esc] cancels, and [Ctrl+Z] then undoes.	supported		ADR-1403 D11	#479	-	
 ctrl-z.layer.save-settle	Ctrl-Z	layer:save-settle	Does nothing while you settle the lines both of you changed.	supported		ADR-1403 D11	#479	-	
 ctrl-y.view	Ctrl-Y	view	Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Redo	
 ctrl-y.layer	Ctrl-Y	layer	Redoes the change the last undo took back, and says what it redid. What is open stays open.	supported		ADR-1403 D11; ADR-1206 D3	#479	Redo	
@@ -215,7 +215,7 @@ f1.layer.about	F1	layer:about	Does nothing: the help is open.	supported		ADR-140
 scroll.layer.about	Up, Down, PgUp, PgDn, Home, End	layer:about	Scroll the help.	supported		ADR-1403 D11	#479	move	
 esc.layer.about	Esc	layer:about	Closes the help, back where you were.	supported		ADR-1403 D11	#479	Close	
 question.layer	?	layer	Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing.	supported		ADR-1403 D11; ADR-1206 D3	#479	Search	
-question.view.flow	?	view:flow	Does nothing here. Ctrl+F finds a part by its name.	supported		ADR-1403 D11	#479	-	
+question.view.flow	?	view:flow	Does nothing here. [Ctrl+F] finds a part by its name.	supported		ADR-1403 D11	#479	-	
 question.layer.menu	?	layer:menu	Does nothing while a menu is open.	supported		ADR-1403 D11	#479	-	
 char.typing.search	any letter	typing:search	Types the character, and the list keeps only what matches.	supported		ADR-1403 D11; ADR-1206 D3	#479	type	
 updown.typing.search	Up, Down	typing:search	Move the list's highlight, and the cursor stays in the entry.	supported		ADR-1403 D11	#479	move	
@@ -223,9 +223,9 @@ enter.typing.search	Enter	typing:search	Keeps the filter and goes back to the li
 esc.typing.search	Esc	typing:search	Closes the search row and clears the filter.	supported		ADR-1403 D11	#479	Clear	
 backspace.typing.search	Backspace	typing:search	Deletes the character before the cursor. On an empty entry, closes the search row and clears the filter.	supported		ADR-1403 D11	#479	-	
 question.layer.filter	?	layer:filter	Puts the cursor back in the search row's entry.	supported		ADR-1403 D11	#479	Search	
-esc.layer.filter	Esc	layer:filter	Clears the filter and closes the search row. A second Esc does what Esc does on this screen.	supported		ADR-1403 D11	#479	Clear	
+esc.layer.filter	Esc	layer:filter	Clears the filter and closes the search row. A second [Esc] does what [Esc] does on this screen.	supported		ADR-1403 D11	#479	Clear	
 ctrl-f.view	Ctrl-F	view	Opens Find in the search row: what matches in every tab, listed above it.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Find	
-ctrl-f.layer	Ctrl-F	layer	Opens Find above what is open here. Esc from Find comes back here, and Enter on a match closes what is open and goes to the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Find	
+ctrl-f.layer	Ctrl-F	layer	Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Find	
 ctrl-f.layer.menu	Ctrl-F	layer:menu	Closes the menu and opens Find over the tab.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 ctrl-f.typing	Ctrl-F	typing	Does nothing while you type, in Find too.	supported		ADR-1403 D11	#479	-	
 char.typing.find	any letter	typing:find	Types the character, and the list keeps only what matches.	supported		ADR-1403 D11	#479	type	
@@ -237,7 +237,7 @@ updown.layer.manage	Up, Down	layer:manage	Moves through the configurations.	supp
 enter.layer.manage	Enter	layer:manage	Opens the highlighted configuration, and keeps the one that was open.	supported		ADR-1403 D11	#479	Open	
 r.layer.manage	r	layer:manage	Asks for a new name for the highlighted configuration.	supported		ADR-1403 D8, D11	#479	Rename…	
 delete.layer.manage	Delete	layer:manage	Asks once, naming what is lost, then deletes the highlighted configuration. /etc is untouched. On the open configuration it is greyed out, with the reason.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Delete…	
-d.layer.manage	d	layer:manage	Does what Delete does: asks once, then deletes the highlighted configuration.	supported		ADR-1403 D8, D11	#479	-	
+d.layer.manage	d	layer:manage	Does what [Del] does: asks once, then deletes the highlighted configuration.	supported		ADR-1403 D8, D11	#479	-	
 esc.layer.manage	Esc	layer:manage	Closes the sheet.	supported		ADR-1403 D11	#479	Close	
 v.layer.history-version	v, Click on View changes	layer:history-version	Shows this version against the configuration, read-only, as Show changes does.	supported		ADR-1403 D11	#479	View changes	
 a.layer.history-version	a, Click on Use this version	layer:history-version	Loads this version into the configuration as one change, which Undo takes back and Save makes real.	supported		ADR-1403 D11	#479	Use this version	
@@ -250,22 +250,22 @@ i.layer.save-settle	i	layer:save-settle	Keeps the installed file's lines here, a
 esc.layer.save-settle	Esc	layer:save-settle	Cancels the update, and leaves the configuration as it was.	supported		ADR-1403 D8	#479	Cancel	
 shift-a.view.fonts	A	view:fonts	Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate missing	
 shift-a.layer.look	A	layer:look	Activates this look's fonts that are installed and trusted but not active, as one change.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate	
-click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as Enter does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-	
+click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as [Enter] does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-	
 question.layer.list	?	layer:list	While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing.	supported		ADR-1403 D11; ADR-1206 D3, D8	#479	Search	
 alt-f.view	Alt-F	view	Opens the File menu, which holds what you do with the configuration as a document.	supported		ADR-1403 D11; ADR-1206 D2	#479	File	
 alt-a.view	Alt-A	view	Opens the Actions menu, which holds what acts at once on this machine or on the console.	supported		ADR-1403 D11; ADR-1206 D2	#479	Actions	
 alt-tab.view	Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H	view	Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help.	supported		ADR-1403 D11; ADR-1206 D2	#479	go to tab	
 f10.view	F10	view	Opens the menu bar on the File menu.	supported		ADR-1403 D11; ADR-1206 D2	#479	Menu	
-ctrl-s.view	Ctrl-S	view	Opens Save's review of what saving changes in /etc/vtium/vtium.conf. Ctrl-S there saves.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Save	
+ctrl-s.view	Ctrl-S	view	Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Save	
 question.view	?	view	Opens the search row, which filters the list on this screen as you type.	supported		ADR-1403 D11; ADR-1206 D3	#479	Search	
 click-menu.view	Click on a menu's name	view	Opens that menu.	supported		ADR-1403 D11	#479	-	
 click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 D11	#479	-	
-click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as Enter does.	supported		ADR-1403 D11	#479	-	
+click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-	
 click-button.any	Click on a button of the action bar	any	Does what the button's key does.	supported		ADR-1403 D11	#479	-	
 alt-p.view	Alt-P	view	Opens the Problems list: each problem the check finds, in one line with where it is.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems	
 click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-	
 updown.layer.menu	Up, Down	layer:menu	Moves through the menu's items, past the separators and the items that are greyed out.	supported		ADR-1403 D11; ADR-1206 D3	#479	move	
-leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, Right opens its submenu, and Left closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus	
+leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus	
 enter.layer.menu	Enter	layer:menu	Chooses the highlighted item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick	
 enter.layer.menu.open	Enter	layer:menu-open	Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick	
 enter.layer.menu.history	Enter	layer:menu-history	Opens a sheet for the version you chose, with View changes and Use this version.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick	
@@ -279,7 +279,7 @@ ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the config
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move	
-u.layer.save-changed	u	layer:save-changed	Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, it lists them one by one, for you to settle with m or i.	supported		ADR-1403 D8	#479	Update	
+u.layer.save-changed	u	layer:save-changed	Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, it lists them one by one, for you to settle with [m] or [i].	supported		ADR-1403 D8	#479	Update	
 o.layer.save-changed	o	layer:save-changed	Saves yours over the change made on disk. History keeps the version it replaces.	supported		ADR-1403 D8; ADR-1201 D5	#479	Overwrite	
 r.layer.save-changed	r	layer:save-changed	Asks, then reloads the file from disk and drops your changes.	supported		ADR-1403 D8	#479	Revert	
 w.layer.changes	w, Click on the checked pair	layer:changes	Switches between the changes only and the whole file.	supported		ADR-1403 D11	#479	Whole file	
@@ -289,3 +289,10 @@ scroll.layer.changes	Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U
 move.layer.problems	Up, Down, PgUp, PgDn, Home, End	layer:problems	Moves through the problems.	supported		ADR-1403 D11	#479	move	
 enter.layer.problems	Enter, Click on a problem	layer:problems	Goes to the place of the problem: its tab and item, or its line of vtium.conf in Show changes' whole file, so you can fix it. On the line of fonts that are not active, asks whether to activate them, counting them.	supported		ADR-1403 D11	#479	Go to	
 esc.layer.problems	Esc	layer:problems	Closes the list.	supported		ADR-1403 D11	#479	Close	
+click-row.layer.settings-section	Click on a row of a list	layer:settings-section	Highlights the key. A click on the highlighted key acts as [Enter] does.	supported		ADR-1403 D11	#479	-	
+char.layer.new	any letter	layer:new	On the name, types the character. On a starting point, does nothing.	supported		ADR-1403 D11	#479	type	
+backspace.layer.new	Backspace	layer:new	On the name, deletes the character before the cursor. On a starting point, does nothing.	supported		ADR-1403 D11	#479	-	
+updown.layer.new	Up, Down	layer:new	Move between the name and the two starting points, and choose the starting point the highlight lands on. A starting point that is greyed out is skipped.	supported		ADR-1403 D11	#479	Field	
+enter.layer.new	Enter	layer:new	Makes the configuration and opens it. A name that is taken or not allowed keeps the sheet open, and the sheet says why.	supported		ADR-1403 D11	#479	Make	
+esc.layer.new	Esc	layer:new	Closes the sheet and makes nothing.	supported		ADR-1403 D11	#479	Cancel	
+other.layer.new	any other key	layer:new	Does nothing while the sheet is open.	supported		ADR-1403 D11	#479	-	
