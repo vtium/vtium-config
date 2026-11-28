@@ -120,6 +120,15 @@ pub fn refused(font: &str) -> Message {
     }
 }
 
+/// The line when `t` asks for a trial of `what` while a macro plays on a
+/// scratch copy, where Try live acts on nothing.
+pub fn scratch_trial(what: &str) -> Message {
+    Message {
+        line: format!("Try live would try {what}, but a scratch copy changes nothing."),
+        more: None,
+    }
+}
+
 /// The line when the console already shows the font `t` would try.
 pub fn already(font: &str) -> Message {
     Message {

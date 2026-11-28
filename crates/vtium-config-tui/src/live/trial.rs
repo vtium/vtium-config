@@ -7,7 +7,9 @@
 //! ([`Change::Try`](vtium_config_core::ui::Change::Try) and
 //! [`Change::TryLook`](vtium_config_core::ui::Change::TryLook)), and update
 //! hands it here. Where the terminal cannot switch its font, the message
-//! line says why and nothing is sent.
+//! line says why and nothing is sent. While a macro plays on a scratch
+//! copy, the message line says which font set or look the trial would
+//! try, and nothing is sent either.
 //!
 //! References:
 //! - ADR-1201 D4, "The live trial, on a key": `t`, the countdown of ten
@@ -15,6 +17,8 @@
 //!   doing nothing else.
 //! - ADR-1403 D11, "One flow for every change": the live trial is a
 //!   preview, never a change.
+//! - ADR-1208 D5, "A macro plays on a scratch copy by default": Try live
+//!   shows the font set or look it would try, and does not act.
 
 use std::time::Duration;
 
@@ -87,10 +91,16 @@ pub fn try_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
     begin(shared, state, font, what)
 }
 
-/// Starts the trial of `font`, named `what` on the countdown.
+/// Starts the trial of `font`, named `what` on the countdown. While a
+/// macro plays on a scratch copy, the message line says what the trial
+/// would try, and nothing goes to the console.
 fn begin(shared: &mut Shared, state: &mut State, font: String, what: String) -> Vec<Effect> {
     if let Some(off) = words::off(shared.console.live) {
         shared.message = Some(off);
+        return Vec::new();
+    }
+    if state.scratch {
+        shared.message = Some(words::scratch_trial(&what));
         return Vec::new();
     }
     if shared.console.refused.contains(&font) {
@@ -158,4 +168,63 @@ pub fn tick(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
         return put_back(shared, state);
     }
     vec![Effect::Wait(TICK)]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vtium_config_core::ui::Live;
+    use vtium_config_widgets::keys::Reply;
+
+    /// A vtium console that answered the questions at start with
+    /// `unifont`, with a trial of the look `big` to hand.
+    fn on_vtium() -> (Shared, State) {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        let mut state = State::default();
+        super::super::start(&mut shared, &mut state, (80, 25));
+        for answer in [
+            Reply::Version("vtium(0.1.0)".into()),
+            Reply::Font("unifont".into()),
+            Reply::Attributes,
+        ] {
+            super::super::reply(&mut shared, &mut state, answer);
+        }
+        assert_eq!(shared.console.live, Live::On);
+        (shared, state)
+    }
+
+    /// While a macro plays on a scratch copy, `t` says what it would try
+    /// and sends nothing, so the console keeps its font.
+    #[test]
+    fn a_trial_on_a_scratch_copy_says_what_it_would_try_and_sends_nothing() {
+        let (mut shared, mut state) = on_vtium();
+        state.scratch = true;
+        assert_eq!(try_font(&mut shared, &mut state, "tiny5".into()), []);
+        assert_eq!(state.trial, None);
+        assert_eq!(shared.console.want, None);
+        assert_eq!(
+            shared.message.take().map(|m| m.line).as_deref(),
+            Some("Try live would try tiny5, but a scratch copy changes nothing.")
+        );
+        // a look names its font set, which it would try
+        let look =
+            vtium_config_core::flowmodel::build(shared.document().text(), &shared.present, None)
+                .looks
+                .into_iter()
+                .find(|l| !l.frit.is_empty())
+                .expect("a look that names a font set");
+        assert_eq!(try_look(&mut shared, &mut state, &look.name), []);
+        assert_eq!(state.trial, None);
+        assert_eq!(
+            shared.message.take().map(|m| m.line),
+            Some(format!(
+                "Try live would try {} ({}), but a scratch copy changes nothing.",
+                look.name, look.frit
+            ))
+        );
+        // off the scratch copy, the same key tries the font
+        state.scratch = false;
+        assert!(!try_font(&mut shared, &mut state, "tiny5".into()).is_empty());
+        assert!(state.trial.is_some());
+    }
 }
