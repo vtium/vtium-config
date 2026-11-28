@@ -7069,6 +7069,7 @@ ops-off settings(Settings)	Click row	ops-off settings.section(Font)
 ops-off settings(Settings)	Click tab	ops-off looks(Looks)	
 ops-off settings(Settings)	Ctrl-C	ops-off left	exit 0
 ops-off settings(Settings)	Ctrl-F	ops-off any.find	
+ops-off settings(Settings)	End	ops-off settings(^The)	
 ops-off settings(Settings)	Enter	ops-off settings.section(Font)	
 ops-off settings(Settings)	F1	ops-off any.about	
 ops-off settings(Settings)	F10	ops-off any.menu.file(item 0)	
@@ -7098,6 +7099,7 @@ ops-off settings(Settings) +unsaved	Click tab	ops-off looks(Looks) +unsaved
 ops-off settings(Settings) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off settings(Settings) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off settings(Settings) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off settings(Settings) +unsaved	End	ops-off settings(^The) +unsaved	
 ops-off settings(Settings) +unsaved	Enter	ops-off settings.section(Font) +unsaved	
 ops-off settings(Settings) +unsaved	F1	ops-off any.about +unsaved	
 ops-off settings(Settings) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
@@ -7127,6 +7129,7 @@ ops-off settings(Settings; undo)	Click tab	ops-off looks(Looks; undo)
 ops-off settings(Settings; undo)	Ctrl-C	ops-off left	exit 0
 ops-off settings(Settings; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off settings(Settings; undo)	Ctrl-Z	ops-off settings(Settings) +unsaved	change
+ops-off settings(Settings; undo)	End	ops-off settings(^The; undo)	
 ops-off settings(Settings; undo)	Enter	ops-off settings.section(Font; undo)	
 ops-off settings(Settings; undo)	F1	ops-off any.about(undo)	
 ops-off settings(Settings; undo)	F10	ops-off any.menu.file(item 0; undo)	
@@ -7158,6 +7161,7 @@ ops-off settings(Settings; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off settings(Settings; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off settings(Settings; undo) +unsaved	Ctrl-Z	ops-off settings(Settings) +unsaved	change
+ops-off settings(Settings; undo) +unsaved	End	ops-off settings(^The; undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	Enter	ops-off settings.section(Font; undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
@@ -7165,6 +7169,127 @@ ops-off settings(Settings; undo) +unsaved	Shift-Tab	ops-off flow(DISPLAYS; undo)
 ops-off settings(Settings; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	Tab	ops-off help(Help; undo) +unsaved	
 ops-off settings(Settings; undo) +unsaved	q	ops-off left	exit 0
+ops-off settings(^The)	.	ops-off any.menu.actions(item 0)	
+ops-off settings(^The)	1	ops-off fonts(=Show:)	
+ops-off settings(^The)	2	ops-off effects(=Show:)	
+ops-off settings(^The)	3	ops-off looks(Looks)	
+ops-off settings(^The)	4	ops-off flow	
+ops-off settings(^The)	6	ops-off help(Help)	
+ops-off settings(^The)	?	ops-off any.search	
+ops-off settings(^The)	Alt-A	ops-off any.menu.actions(item 1)	
+ops-off settings(^The)	Alt-E	ops-off effects(=Show:)	
+ops-off settings(^The)	Alt-F	ops-off any.menu.file(item 0)	
+ops-off settings(^The)	Alt-H	ops-off help(Help)	
+ops-off settings(^The)	Alt-L	ops-off looks(Looks)	
+ops-off settings(^The)	Alt-N	ops-off fonts(=Show:)	
+ops-off settings(^The)	Alt-O	ops-off flow	
+ops-off settings(^The)	Alt-P	ops-off any.problems	
+ops-off settings(^The)	Click File	ops-off any.menu.file(item 0)	
+ops-off settings(^The)	Click row	ops-off settings(Settings)	
+ops-off settings(^The)	Click tab	ops-off looks(Looks)	
+ops-off settings(^The)	Ctrl-C	ops-off left	exit 0
+ops-off settings(^The)	Ctrl-F	ops-off any.find	
+ops-off settings(^The)	F1	ops-off any.about	
+ops-off settings(^The)	F10	ops-off any.menu.file(item 0)	
+ops-off settings(^The)	Home	ops-off settings(Settings)	
+ops-off settings(^The)	PgUp	ops-off settings(Settings)	
+ops-off settings(^The)	Shift-Tab	ops-off flow	
+ops-off settings(^The)	Shrink	ops-off any.too-small	
+ops-off settings(^The)	Tab	ops-off help(Help)	
+ops-off settings(^The)	Up	ops-off settings(Settings)	
+ops-off settings(^The)	q	ops-off left	exit 0
+ops-off settings(^The) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off settings(^The) +unsaved	1	ops-off fonts(=Show:) +unsaved	
+ops-off settings(^The) +unsaved	2	ops-off effects(=Show:) +unsaved	
+ops-off settings(^The) +unsaved	3	ops-off looks(Looks) +unsaved	
+ops-off settings(^The) +unsaved	4	ops-off flow(DISPLAYS) +unsaved	
+ops-off settings(^The) +unsaved	6	ops-off help(Help) +unsaved	
+ops-off settings(^The) +unsaved	?	ops-off any.search +unsaved	
+ops-off settings(^The) +unsaved	Alt-A	ops-off any.menu.actions(item 1) +unsaved	
+ops-off settings(^The) +unsaved	Alt-E	ops-off effects(=Show:) +unsaved	
+ops-off settings(^The) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off settings(^The) +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off settings(^The) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
+ops-off settings(^The) +unsaved	Alt-N	ops-off fonts(=Show:) +unsaved	
+ops-off settings(^The) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
+ops-off settings(^The) +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off settings(^The) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off settings(^The) +unsaved	Click row	ops-off settings(Settings) +unsaved	
+ops-off settings(^The) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
+ops-off settings(^The) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off settings(^The) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off settings(^The) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off settings(^The) +unsaved	F1	ops-off any.about +unsaved	
+ops-off settings(^The) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off settings(^The) +unsaved	Home	ops-off settings(Settings) +unsaved	
+ops-off settings(^The) +unsaved	PgUp	ops-off settings(Settings) +unsaved	
+ops-off settings(^The) +unsaved	Shift-Tab	ops-off flow(DISPLAYS) +unsaved	
+ops-off settings(^The) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off settings(^The) +unsaved	Tab	ops-off help(Help) +unsaved	
+ops-off settings(^The) +unsaved	Up	ops-off settings(Settings) +unsaved	
+ops-off settings(^The) +unsaved	q	ops-off left	exit 0
+ops-off settings(^The; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off settings(^The; undo)	1	ops-off fonts(=Show:; undo)	
+ops-off settings(^The; undo)	2	ops-off effects(=Show:; undo)	
+ops-off settings(^The; undo)	3	ops-off looks(Looks; undo)	
+ops-off settings(^The; undo)	4	ops-off flow(undo)	
+ops-off settings(^The; undo)	6	ops-off help(Help; undo)	
+ops-off settings(^The; undo)	?	ops-off any.search(undo)	
+ops-off settings(^The; undo)	Alt-A	ops-off any.menu.actions(item 1; undo)	
+ops-off settings(^The; undo)	Alt-E	ops-off effects(=Show:; undo)	
+ops-off settings(^The; undo)	Alt-F	ops-off any.menu.file(item 0; undo)	
+ops-off settings(^The; undo)	Alt-H	ops-off help(Help; undo)	
+ops-off settings(^The; undo)	Alt-L	ops-off looks(Looks; undo)	
+ops-off settings(^The; undo)	Alt-N	ops-off fonts(=Show:; undo)	
+ops-off settings(^The; undo)	Alt-O	ops-off flow(undo)	
+ops-off settings(^The; undo)	Alt-P	ops-off any.problems(undo)	
+ops-off settings(^The; undo)	Click File	ops-off any.menu.file(item 0; undo)	
+ops-off settings(^The; undo)	Click row	ops-off settings(Settings; undo)	
+ops-off settings(^The; undo)	Click tab	ops-off looks(Looks; undo)	
+ops-off settings(^The; undo)	Ctrl-C	ops-off left	exit 0
+ops-off settings(^The; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off settings(^The; undo)	Ctrl-Z	ops-off settings(^The) +unsaved	change
+ops-off settings(^The; undo)	F1	ops-off any.about(undo)	
+ops-off settings(^The; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off settings(^The; undo)	Home	ops-off settings(Settings; undo)	
+ops-off settings(^The; undo)	PgUp	ops-off settings(Settings; undo)	
+ops-off settings(^The; undo)	Shift-Tab	ops-off flow(undo)	
+ops-off settings(^The; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off settings(^The; undo)	Tab	ops-off help(Help; undo)	
+ops-off settings(^The; undo)	Up	ops-off settings(Settings; undo)	
+ops-off settings(^The; undo)	q	ops-off left	exit 0
+ops-off settings(^The; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	1	ops-off fonts(=Show:; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-N	ops-off fonts(=Show:; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Click row	ops-off settings(Settings; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off settings(^The; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off settings(^The; undo) +unsaved	Ctrl-Z	ops-off settings(^The) +unsaved	change
+ops-off settings(^The; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Home	ops-off settings(Settings; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	PgUp	ops-off settings(Settings; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Shift-Tab	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Tab	ops-off help(Help; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	Up	ops-off settings(Settings; undo) +unsaved	
+ops-off settings(^The; undo) +unsaved	q	ops-off left	exit 0
 ops-off settings.section(Blinking) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off settings.section(Blinking) +unsaved	?	ops-off any.search +unsaved	
 ops-off settings.section(Blinking) +unsaved	Click button	ops-off settings.section.list(Blinking) +unsaved	
