@@ -483,7 +483,7 @@ impl Tree {
         out
     }
 
-    /// The fonts under the node `n`, by their numbers among the tab's
+    /// The fonts under the entry `e`, by their numbers among the tab's
     /// fonts.
     pub fn under(&self, layout: &Layout, e: usize) -> Vec<usize> {
         let end = match self.entry(layout, e) {

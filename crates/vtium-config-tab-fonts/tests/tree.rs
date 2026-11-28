@@ -407,6 +407,27 @@ fn the_search_shows_each_match_with_the_nodes_over_it_open() {
 }
 
 #[test]
+fn the_search_opens_every_family_it_matches_and_not_only_the_highlighted_one_s() {
+    let shared = families();
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let mut search = open_search(&mut tab, &shared);
+    search_type(&mut tab, &shared, &mut search, "mono");
+    let rows = list_rows(&tab, &shared, 100, 30);
+    for want in [
+        "       Regular  cullet-mono.otf",
+        "       Regular  DejaVuSansMono",
+        "       Bold  LiberationMono",
+    ] {
+        assert!(
+            rows.iter().any(|r| r.starts_with(want)),
+            "no {want:?}\n{}",
+            rows.join("\n")
+        );
+    }
+}
+
+#[test]
 fn the_families_screen_at_both_sizes() {
     let mut text = String::new();
     for (w, h) in SIZES {

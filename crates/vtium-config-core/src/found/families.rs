@@ -384,15 +384,22 @@ mod tests {
             Some(vec![face("Cantarell", "Regular", true, false)]),
         );
         assert_eq!(placed(&sans).1, Class::SansSerif);
-        let mut emoji_face = face("Noto Color Emoji", "Regular", true, false);
-        emoji_face.groups = vec![Group::ColorEmoji];
-        emoji_face.scripts = Vec::new();
-        let emoji = font(
-            "/f/NotoColorEmoji.ttf",
+        // color glyphs, no script in full, or a symbol font's name each
+        // make a font symbols and glyphs
+        let mut color = face("Twemoji Mozilla", "Regular", true, false);
+        color.groups = vec![Group::ColorEmoji];
+        let color = font("/f/Twemoji.ttf", Format::OpenType, Some(vec![color]));
+        assert_eq!(placed(&color).1, Class::Symbols);
+        let mut no_script = face("Unicode Arrows", "Regular", true, true);
+        no_script.scripts = Vec::new();
+        let no_script = font("/f/Arrows.ttf", Format::OpenType, Some(vec![no_script]));
+        assert_eq!(placed(&no_script).1, Class::Symbols);
+        let named = font(
+            "/f/SymbolsNerdFontMono-Regular.ttf",
             Format::OpenType,
-            Some(vec![emoji_face]),
+            Some(vec![face("Symbols Nerd Font Mono", "Regular", true, true)]),
         );
-        assert_eq!(placed(&emoji).1, Class::Symbols);
+        assert_eq!(placed(&named).1, Class::Symbols);
         let console = font(
             "/f/ter-v16n.psf.gz",
             Format::Psf,
