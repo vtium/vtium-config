@@ -10,8 +10,10 @@
 //! the name goes first, then the words "not saved", down to `● 35 · 3
 //! problems`. Where even that does not fit, as at 80 columns, the tabs
 //! close up to one space apart, and then ● stands alone for the changes
-//! not saved and opens Show changes as their count does. Each count opens
-//! what it counts, and a count that cannot be opened is not drawn.
+//! not saved and opens Show changes as their count does. Below that, the
+//! counts go whole from the end, then the mode, so no word is ever cut.
+//! Each count opens what it counts, and a count that cannot be opened is
+//! not drawn.
 //!
 //! References:
 //! - ADR-1403 D11, "The frame": the top row's menus, tabs and facts, the
@@ -24,7 +26,7 @@
 
 use ratatui_core::layout::Rect;
 
-use super::{Run, cut, lettered, width};
+use super::{Run, lettered, width};
 use crate::roles::Role;
 
 /// One of the top row's two menus.
@@ -312,9 +314,10 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
         }
     };
     // Where even the shortest form does not fit, the counts go from the
-    // end, and the mode, which says the run is live, stays last.
+    // end, whole, and the mode, which says the run is live, goes last, so
+    // no word is ever cut.
     let room = right.saturating_sub(end.saturating_add(1));
-    while pieces_width(&pieces) > room && pieces.len() > 1 {
+    while pieces_width(&pieces) > room {
         pieces.pop();
         while pieces
             .last()
@@ -322,9 +325,6 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
         {
             pieces.pop();
         }
-    }
-    if let [only] = pieces.as_mut_slice() {
-        only.text = cut(&only.text, room);
     }
     let mut x = right.saturating_sub(pieces_width(&pieces));
     let (mut not_saved, mut problems) = (None, None);
