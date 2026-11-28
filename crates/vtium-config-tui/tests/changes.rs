@@ -148,6 +148,7 @@ fn figure() -> Shared {
         Installed {
             text: Some(FIGURE_OLD.to_owned()),
             frits: BTreeMap::new(),
+            schemes: Default::default(),
         },
     );
     let mut shared = Shared::new(

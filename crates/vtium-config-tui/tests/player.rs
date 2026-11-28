@@ -317,6 +317,35 @@ fn saved(machine: Machine) -> Shared {
     shared
 }
 
+/// A Save on a scratch copy installs the document's color scheme changes
+/// with its other changes, and says which schemes the real Save would
+/// change.
+#[test]
+fn a_scratch_save_installs_and_names_the_color_schemes_it_changes() {
+    use std::collections::BTreeMap;
+    use vtium_config_tui::player::scratch::{said, would_install};
+    let before = Installed {
+        schemes: BTreeMap::from([("old".to_owned(), b"background = #000000\n".to_vec())]),
+        ..Installed::default()
+    };
+    let mut content = document::Content::default();
+    content
+        .schemes
+        .kept
+        .insert("mine".to_owned(), "background = #202020\n".to_owned());
+    content.schemes.removed.insert("old".to_owned());
+    let after = would_install(&before, &content);
+    assert_eq!(
+        after.schemes,
+        BTreeMap::from([("mine".to_owned(), b"background = #202020\n".to_vec())])
+    );
+    let line = said("desk", &before, &after);
+    assert!(
+        line.contains("the color scheme mine, the color scheme old, removed"),
+        "{line}"
+    );
+}
+
 /// What a stand-in machine and a stand-in log did, in order.
 type Did = Rc<RefCell<Vec<String>>>;
 

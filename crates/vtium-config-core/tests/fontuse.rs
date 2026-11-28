@@ -234,6 +234,7 @@ impl Machine0 {
             Sets {
                 text: Some(text.to_owned()),
                 frits: sets,
+                schemes: Default::default(),
             },
         )
     }
@@ -566,6 +567,7 @@ mod fixtures {
             Sets {
                 text: Some(text.to_owned()),
                 frits: sets,
+                schemes: Default::default(),
             },
         );
         let view = empty_view();

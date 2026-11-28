@@ -3,9 +3,11 @@
 //!
 //! A draft is a directory the user owns, under `$XDG_STATE_HOME/vtium/drafts`.
 //! It holds the whole edited `vtium.conf`, each frit to write under
-//! `fonts/`, and the whole edited `batch.conf`, the list of the active
-//! resources ([`crate::batch`]). A draft that installs a font as a system
-//! font holds that one file, `system-font/NAME`, and nothing else.
+//! `fonts/`, each color scheme to write under `palettes/`
+//! ([`crate::schemes::install`]), and the whole edited `batch.conf`, the
+//! list of the active resources ([`crate::batch`]). A draft that installs
+//! a font as a system font holds that one file, `system-font/NAME`, and
+//! nothing else.
 //! `MANIFEST` lists the files, one line a file, tab-separated: `write` or
 //! `remove`, the file's name in the draft, and the SHA-256 of the installed
 //! file it replaces as it was when the draft was made, or `new`. A last
@@ -18,7 +20,9 @@
 //! So it writes only these files: `/etc/vtium/vtium.conf`; the batch file
 //! vtium reads; the frits, in the frits' directory that the installed
 //! vtium.conf names in `font-frits`, else the one the build names, read as
-//! the console reads it ([`crate::switch::frits_dir`]); and one font file
+//! the console reads it ([`crate::switch::frits_dir`]); the color schemes,
+//! in the administrator's palette folder ([`crate::schemes::folder`]),
+//! which it makes with mode 0755 when it is missing; and one font file
 //! in `/usr/local/share/fonts`, a folder it creates with mode 0755 when it
 //! is missing. It checks vtium.conf with the console the build names,
 //! [`VTIUM`], and reads fonts only through the font helper, which runs as
@@ -34,7 +38,9 @@
 //!    (`FritsDir`). It then reads each installed frit through that
 //!    descriptor, only as a regular file and never through a link;
 //! 3. checks every file before it writes any: each frit with the helper's
-//!    frit reader, strictly; the batch file with vtium's own reader, every
+//!    frit reader, strictly; each color scheme with vtium's own palette
+//!    reader, strictly, and each scheme it removes against the vtium.conf
+//!    it leaves; the batch file with vtium's own reader, every
 //!    line that the installed batch file does not already hold, and each
 //!    resource it activates against the trust rule, as the user `apply`
 //!    runs as; the edited vtium.conf, both its parts in one run, with the
@@ -48,12 +54,14 @@
 //!    root made of the font's bytes ([`SystemFont`]). A system font's draft
 //!    that holds any other file is refused, so that draft runs no
 //!    `check-config`;
-//! 4. writes the frits, then the batch file, then vtium.conf, so
+//! 4. writes the color schemes, then the frits, then the batch file, then
+//!    vtium.conf, so the batch file never activates a scheme and
 //!    vtium.conf never names a frit or a resource that is not yet there,
-//!    and removes frits last. Each file goes in through
+//!    and removes frits and then schemes last. Each file goes in through
 //!    [`vtium_settings::install_file`], in one rename, mode 0644, with the
 //!    old one kept as `NAME.bak`. A frit goes in the same way, but through
-//!    the descriptor step 2 holds on the frits' directory, with
+//!    the descriptor step 2 holds on the frits' directory, and a color
+//!    scheme through the one it holds on the palette folder, with
 //!    [`vtium_settings::install_file_at`]. A system font is written the same way,
 //!    but the file it replaces is not kept, because fontconfig would read
 //!    the copy as one more font;
@@ -85,6 +93,7 @@ use crate::draft::Plan;
 use crate::drafts::Verdict;
 use crate::frit::{FRIT_BYTES_MAX, Frit, valid_name};
 use crate::places::CONF_MAX;
+use crate::schemes::install as schemes;
 use crate::specimen::Helper;
 
 /// What `apply` says of a file that changed after the draft was made.
@@ -155,7 +164,8 @@ enum Entry {
     /// A file to write: its name in the draft, and the hash of the
     /// installed file it replaces, `None` for a new file.
     Write { name: String, was: Option<String> },
-    /// A frit to remove, by its name in the draft, and its hash.
+    /// A frit or a color scheme to remove, by its name in the draft, and
+    /// its hash.
     Remove { name: String, was: String },
     /// The person accepts a vtium.conf that wires no complete route.
     AcceptNoRoute,
@@ -172,8 +182,8 @@ const BATCH: &str = "batch.conf";
 const SYSTEM_FONT: &str = "system-font";
 
 /// Whether `name` is a name a draft may hold: `vtium.conf`, `batch.conf`,
-/// `fonts/NAME.vtfrit` for a frit's name, or `system-font/NAME` for a
-/// font file's name.
+/// `fonts/NAME.vtfrit` for a frit's name, `palettes/NAME.palette` for a
+/// color scheme's name, or `system-font/NAME` for a font file's name.
 fn known(name: &str) -> bool {
     name == "vtium.conf"
         || name == BATCH
@@ -181,7 +191,14 @@ fn known(name: &str) -> bool {
             .strip_prefix("fonts/")
             .and_then(|n| n.strip_suffix(".vtfrit"))
             .is_some_and(valid_name)
+        || schemes::draft_name(name).is_some()
         || system_font_name(name).is_some()
+}
+
+/// Whether the draft's file `name` is a file the draft may remove: a frit
+/// or a color scheme.
+fn removable(name: &str) -> bool {
+    name.starts_with("fonts/") || schemes::draft_name(name).is_some()
 }
 
 /// The font file's name in the draft's name `system-font/NAME`, when NAME
@@ -287,6 +304,12 @@ fn target(targets: &Targets, name: &str) -> Result<PathBuf, String> {
     if let Some(font) = system_font_name(name) {
         return Ok(local_fonts(targets).join(font));
     }
+    if let Some(scheme) = schemes::draft_name(name) {
+        return Ok(crate::schemes::file(
+            &crate::schemes::folder(targets),
+            scheme,
+        ));
+    }
     match name.strip_prefix("fonts/") {
         Some(frit) => targets
             .frits
@@ -302,6 +325,9 @@ fn target(targets: &Targets, name: &str) -> Result<PathBuf, String> {
 fn name_for(targets: &Targets, path: &Path) -> Option<String> {
     if path == crate::batch::batch_file(targets) {
         return Some(BATCH.to_owned());
+    }
+    if path.parent() == Some(crate::schemes::folder(targets).as_path()) {
+        return schemes::name_for(path.file_name()?.to_str()?);
     }
     if path.parent() == Some(targets.configdir.as_path()) {
         let name = path.file_name()?.to_str()?;
@@ -324,6 +350,7 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
     std::fs::create_dir_all(root)?;
     let dir = new_dir(root)?;
     std::fs::create_dir(dir.join("fonts"))?;
+    std::fs::create_dir(dir.join(schemes::DRAFT_FOLDER))?;
     let mut manifest = String::new();
     for file in &plan.files {
         let name = name_for(targets, &file.path).ok_or_else(|| {
@@ -341,12 +368,12 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
     }
     for removal in &plan.removals {
         let name = name_for(targets, &removal.path)
-            .filter(|n| n.starts_with("fonts/"))
+            .filter(|n| removable(n))
             .ok_or_else(|| {
                 io::Error::new(
                     io::ErrorKind::InvalidInput,
                     format!(
-                        "{} is not a font set a draft can remove",
+                        "{} is not a font set or a color scheme a draft can remove",
                         removal.path.display()
                     ),
                 )
@@ -742,7 +769,7 @@ fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
-            ["remove", name, was] if known(name) && name.starts_with("fonts/") => Entry::Remove {
+            ["remove", name, was] if known(name) && removable(name) => Entry::Remove {
                 name: (*name).to_owned(),
                 was: (*was).to_owned(),
             },
@@ -954,14 +981,14 @@ impl Copy {
     }
 }
 
-/// What names the frit `name` and so keeps it from being removed, in
-/// vtium.conf's text `conf`: the top level's `font-name`, or a look's
-/// `font-name` in its `[look NAME]` section (ADR-1403 D5), named with its
-/// line; `None` when nothing does. The sections are read as the console
-/// reads them, what survives their errors included.
-pub fn naming(name: &str, conf: Option<&str>) -> Option<String> {
+/// What names `name` with the key `key` and so keeps it from being
+/// removed, in vtium.conf's text `conf`: the top level's `key`, or a
+/// look's `key` in its `[look NAME]` section (ADR-1403 D5), named with its
+/// line; `None` when nothing does. A frit is named by `font-name` and a
+/// color scheme by `palette`. The sections are read as the console reads
+/// them, what survives their errors included.
+pub fn naming(key: &str, name: &str, conf: Option<&str>) -> Option<String> {
     let conf = conf?;
-    let key = vtium_settings::keys::FONT_NAME.name;
     if vtium_settings::setting(conf, key).as_deref() == Some(name) {
         return Some(format!("{key} in vtium.conf"));
     }
@@ -1025,6 +1052,8 @@ fn apply(
     let mut batch = None;
     let mut conf = None;
     let mut removals = Vec::new();
+    let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let mut scheme_removals: Vec<PathBuf> = Vec::new();
     let mut system_font = None;
     let accept_no_route = entries.contains(&Entry::AcceptNoRoute);
     // a font installed as a system font travels in a draft of its own,
@@ -1051,6 +1080,27 @@ fn apply(
     } else {
         None
     };
+    // the palette folder passes the same walk, and the schemes the bundle
+    // writes are known before the batch file that may activate them is
+    // checked
+    let is_scheme = |e: &Entry| match e {
+        Entry::Write { name, .. } | Entry::Remove { name, .. } => {
+            schemes::draft_name(name).is_some()
+        }
+        Entry::AcceptNoRoute => false,
+    };
+    let mut schemes_dir = if entries.iter().any(is_scheme) {
+        Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
+    } else {
+        None
+    };
+    let new_schemes: Vec<PathBuf> = entries
+        .iter()
+        .filter_map(|e| match e {
+            Entry::Write { name, .. } if is_scheme(e) => target(targets, name).ok(),
+            _ => None,
+        })
+        .collect();
     for entry in &entries {
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
@@ -1059,8 +1109,10 @@ fn apply(
         };
         let path = target(targets, name)?;
         // step 2: a file changed since the draft was made is never lost
-        let now = match (&frits_dir, name.starts_with("fonts/")) {
-            (Some(held), true) => held.installed(&path)?,
+        let scheme = schemes::draft_name(name).is_some();
+        let now = match (&frits_dir, &schemes_dir) {
+            (_, Some(held)) if scheme => held.installed(&path)?,
+            (Some(held), _) if name.starts_with("fonts/") => held.installed(&path)?,
             _ => installed(&path)?,
         };
         if now != was {
@@ -1070,9 +1122,21 @@ fn apply(
             ));
         }
         let Entry::Write { .. } = entry else {
-            removals.push(path);
+            if scheme {
+                scheme_removals.push(path);
+            } else {
+                removals.push(path);
+            }
             continue;
         };
+        if scheme {
+            let bytes = schemes::read(&draft, name, |folder, file, max| {
+                owned(folder, schemes::DRAFT_FOLDER, &owners)?;
+                read_at(folder, file, max, &owners)
+            })?;
+            scheme_writes.push((path, bytes));
+            continue;
+        }
         if let Some(font) = system_font_name(name) {
             let folder = rustix::fs::openat(
                 &draft,
@@ -1130,7 +1194,7 @@ fn apply(
                     u64::try_from(vtium_settings::batch::BATCH_MAX).unwrap_or(0),
                     &owners,
                 )?;
-                check_batch(&bytes, &path)?;
+                check_batch(&bytes, &path, &new_schemes)?;
                 bytes
             }
             None => read_at(&draft, name, CONF_MAX, &owners)?,
@@ -1178,8 +1242,17 @@ fn apply(
             .file_stem()
             .and_then(|s| s.to_str())
             .unwrap_or_default();
-        if let Some(by) = naming(stem, Some(&conf_text)) {
+        if let Some(by) = naming(vtium_settings::keys::FONT_NAME.name, stem, Some(&conf_text)) {
             return Err(format!("{} is not removed: {by} uses it", path.display()));
+        }
+    }
+    for path in &scheme_removals {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default();
+        if let Some(by) = crate::schemes::naming(stem, &conf_text) {
+            return Err(crate::schemes::words::named(stem, &by));
         }
     }
     // step 3: the console's own check, on copies root made, so what is
@@ -1198,7 +1271,8 @@ fn apply(
             out,
         )?;
     }
-    // step 4: frits, the batch file, vtium.conf, then removals
+    // step 4: color schemes, frits, the batch file, vtium.conf, then the
+    // frits' removals and the schemes' removals
     let order: Vec<Staged> = frits
         .into_iter()
         .chain(batch)
@@ -1210,6 +1284,9 @@ fn apply(
         }))
         .collect();
     let mut failed = false;
+    if let Some(held) = &mut schemes_dir {
+        held.write_each(&scheme_writes, &mut failed, out);
+    }
     for staged in order {
         let path = staged.target.display();
         if failed {
@@ -1239,6 +1316,9 @@ fn apply(
                 failed = true;
             }
         }
+    }
+    if let Some(held) = &schemes_dir {
+        held.remove_each(&scheme_removals, &mut failed, out);
     }
     Ok(!failed)
 }
@@ -1519,7 +1599,7 @@ fn frit_copies(
 
 /// Why [`vtium_settings::folder`] could not walk to a folder, as the end
 /// of a refusal: the folder is not a folder, or reading it failed.
-fn walk_problem(rejected: &vtium_settings::Rejected) -> String {
+pub(crate) fn walk_problem(rejected: &vtium_settings::Rejected) -> String {
     match rejected.errors.first().map(|e| &e.problem) {
         Some(vtium_settings::Problem::NotAFile) => "it is not a folder.".to_owned(),
         Some(vtium_settings::Problem::Unreadable(kind)) => {
@@ -1829,11 +1909,14 @@ fn make_readable_folders(folder: &Path) -> io::Result<()> {
 /// vtium reads no batch file. A line that vtium ignores and that root
 /// already wrote in the installed file stays, since vtium-config only
 /// keeps it. A resource that stays active is not judged again here, since
-/// vtium judges every file when it opens it.
+/// vtium judges every file when it opens it. A color scheme of
+/// `new_schemes`, which the same install writes before the batch file,
+/// does not exist yet, and the install writes it under the same rule into
+/// a folder the console's walk approved, so it is not judged here either.
 ///
 /// References:
 /// - ADR-1205 D4: the trust rule, and vtium-config writing the batch file through its install.
-fn check_batch(bytes: &[u8], path: &Path) -> Result<(), String> {
+fn check_batch(bytes: &[u8], path: &Path, new_schemes: &[PathBuf]) -> Result<(), String> {
     use crate::batch::Installed;
     use vtium_settings::batch::Finding;
     let euid = rustix::process::geteuid().as_raw();
@@ -1877,7 +1960,7 @@ fn check_batch(bytes: &[u8], path: &Path) -> Result<(), String> {
     }
     let base = installed.base(&crate::batch::fresh());
     for vtium_settings::batch::Entry::Path(resource) in read.batch.entries() {
-        if !base.holds(resource) {
+        if !base.holds(resource) && !new_schemes.iter().any(|s| s == resource) {
             crate::batch::trusted(resource, euid)?;
         }
     }
@@ -2074,7 +2157,7 @@ mod tests {
     fn a_new_line_that_vtium_ignores_is_refused() {
         let base = base("check-batch");
         let path = base.join("batch.conf");
-        let refused = check_batch(b"# a comment\nfonts/x.ttf\n", &path).unwrap_err();
+        let refused = check_batch(b"# a comment\nfonts/x.ttf\n", &path, &[]).unwrap_err();
         assert!(
             refused.ends_with(
                 "batch.conf:2: This line does not hold an absolute path, one that starts with /. Because of this, vtium ignores the line."
@@ -2103,7 +2186,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
         let new = format!("{held}new/x.ttf\n");
-        let refused = check_batch(new.as_bytes(), &path).unwrap_err();
+        let refused = check_batch(new.as_bytes(), &path, &[]).unwrap_err();
         let line = 71;
         assert!(
             refused.contains(&format!(

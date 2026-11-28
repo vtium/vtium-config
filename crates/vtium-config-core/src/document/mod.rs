@@ -1,20 +1,21 @@
 //! The configuration as the one open document of vtium-config's TUI. A
 //! [`Document`] holds the draft's name, its vtium.conf text, its font set
-//! changes, its changes to the active resources and its base, the
-//! installed file it was made from. Every change to it passes
+//! changes, its color scheme changes, its changes to the active resources
+//! and its base, the installed file it was made from. Every change to it passes
 //! [`Documents::change`], which applies the change, writes the draft
 //! through a [`Desk`] and records the change as one step of the undo
 //! history ([`undo`]). So the draft on disk always holds what the screen
 //! shows, and quitting loses nothing.
 //!
 //! The count of changes not saved is the number of lines of vtium.conf
-//! that differ from the installed file, plus each font set and each active
-//! resource the document changes. It is the count Save's review shows
+//! that differ from the installed file, plus each font set, each color
+//! scheme and each active resource the document changes. It is the count Save's review shows
 //! ([`Review`]), so it falls to nothing after a save.
 //!
 //! References:
 //! - ADR-1403 D11, "One flow for every change": the configuration is the one open document, every change edits it and writes the draft, and the count not saved is Save's count.
 //! - ADR-1403 D8, "The draft and the installed file": the draft, its base, its font set folder and its active resources.
+//! - ADR-1205 D10, "Where palette files live": the color schemes of the person's own, which the document adds, replaces and removes as it does font sets.
 //! - ADR-1206 D3, "The undo history lives in `shared`": every change passes one place, which records it as one step.
 
 pub mod conf;
@@ -30,6 +31,7 @@ pub use undo::{History, Step};
 
 use crate::batch::{self, Changes};
 use crate::drafts::FritEdit;
+use crate::schemes::SchemeChanges;
 use crate::store::FritChanges;
 
 /// The installed vtium.conf a draft was made from or saved as.
@@ -58,7 +60,8 @@ impl Base {
 }
 
 /// What is installed now, which the document counts its changes against:
-/// the installed vtium.conf and the installed font sets.
+/// the installed vtium.conf, the installed font sets and the installed
+/// color schemes of the person's own.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Installed {
     /// The installed vtium.conf's text, `None` when none is installed.
@@ -66,6 +69,9 @@ pub struct Installed {
     /// Each font set installed in the font sets' directory, by its name,
     /// as its bytes.
     pub frits: BTreeMap<String, Vec<u8>>,
+    /// Each color scheme installed in the administrator's palette folder,
+    /// by its name, as its bytes ([`crate::schemes::installed`]).
+    pub schemes: BTreeMap<String, Vec<u8>>,
 }
 
 /// What a document holds at one moment, which each step of the undo
@@ -77,6 +83,9 @@ pub struct Content {
     /// The font sets the draft adds, replaces and removes, as its folder
     /// `NAME.frits/` keeps them.
     pub font_sets: FritChanges,
+    /// The color schemes of the person's own that the draft adds,
+    /// replaces and removes, as its folder `NAME.palettes/` keeps them.
+    pub schemes: SchemeChanges,
     /// The draft's changes to the active resources, the active fonts among
     /// them, as `NAME.batch` keeps them.
     pub active: Changes,
@@ -95,6 +104,17 @@ pub enum FontSetEdit {
     Forget,
 }
 
+/// A change to one color scheme of the person's own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SchemeEdit {
+    /// The document adds or replaces the scheme, with this text.
+    Keep(String),
+    /// The document removes the installed scheme.
+    Remove,
+    /// The document no longer changes the scheme.
+    Forget,
+}
+
 /// What one change does to the document.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Edit {
@@ -106,6 +126,11 @@ pub enum Edit {
     Text(String),
     /// Changes the font set `frit`.
     FontSet { frit: String, edit: FontSetEdit },
+    /// Changes the color scheme `scheme` of the person's own. A new
+    /// scheme draws only once it is active, so New and Copy make this
+    /// change with an [`Edit::Active`] for the scheme's file in one
+    /// [`Edit::All`].
+    Scheme { scheme: String, edit: SchemeEdit },
     /// Makes `change` the document's change to the resource at `path`, or
     /// takes its change back with `None`. The tab that asks has already
     /// found that the change changes something: an activation of a
@@ -114,8 +139,8 @@ pub enum Edit {
         path: PathBuf,
         change: Option<batch::Change>,
     },
-    /// Drops every font set change and every change to the active
-    /// resources, as Revert to saved does.
+    /// Drops every font set change, every color scheme change and every
+    /// change to the active resources, as Revert to saved does.
     Drop,
     /// Records this installed file as the base, as Update, Overwrite and
     /// Revert do on the screen for a file changed on disk.
@@ -142,8 +167,8 @@ impl Change {
 }
 
 /// What saving the document changes, as Save's review lists it: the lines
-/// of vtium.conf that differ from the installed file, then the font sets
-/// and the active resources the document changes.
+/// of vtium.conf that differ from the installed file, then the font sets,
+/// the color schemes and the active resources the document changes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Review {
     /// The lines of vtium.conf that differ, a line changed in place
@@ -152,6 +177,9 @@ pub struct Review {
     /// Each font set the save adds, replaces or removes, in the order of
     /// their names.
     pub font_sets: Vec<(String, FritEdit)>,
+    /// Each color scheme of the person's own that the save adds, replaces
+    /// or removes, in the order of their names.
+    pub schemes: Vec<(String, FritEdit)>,
     /// Each resource the save activates or deactivates, in the order the
     /// changes were made.
     pub active: Vec<(PathBuf, batch::Change)>,
@@ -163,6 +191,7 @@ impl Review {
         self.lines
             .len()
             .saturating_add(self.font_sets.len())
+            .saturating_add(self.schemes.len())
             .saturating_add(self.active.len())
     }
 }
@@ -224,7 +253,7 @@ impl Document {
     /// What saving the document changes against the installed file.
     ///
     /// References:
-    /// - ADR-1403 D8, "A draft's font set changes": a font set with the installed text is no change, and a removal of a font set that is not installed removes nothing.
+    /// - ADR-1403 D8, "A draft's font set changes": a font set with the installed text is no change, and a removal of a font set that is not installed removes nothing. A color scheme counts the same way.
     pub fn review(&self) -> Review {
         let installed = self.installed.text.as_deref().unwrap_or_default();
         let (font_sets, _) = crate::drafts::frit_changes(
@@ -236,12 +265,19 @@ impl Document {
                 self.installed.frits.get(name).cloned()
             },
         );
+        let schemes =
+            crate::schemes::changes(&self.content.schemes, Path::new(""), |path: &Path| {
+                let name = path.file_name()?.to_str()?;
+                let name = name.strip_suffix(vtium_settings::palette::SUFFIX)?;
+                self.installed.schemes.get(name).cloned()
+            });
         Review {
             lines: crate::draft::changes(installed, &self.content.text),
             font_sets: font_sets
                 .iter()
                 .map(|c| (c.name.clone(), c.edit()))
                 .collect(),
+            schemes: schemes.iter().map(|c| (c.name.clone(), c.edit())).collect(),
             active: self
                 .content
                 .active
@@ -260,7 +296,8 @@ impl Document {
 
 impl Content {
     /// This content with `edit` made, or why the edit cannot be made.
-    /// `installed` says which font sets a removal can remove.
+    /// `installed` says which font sets and color schemes a removal can
+    /// remove.
     pub fn edited(&self, edit: &Edit, installed: &Installed) -> Result<Content, String> {
         let mut out = self.clone();
         out.edit(edit, installed)?;
@@ -294,10 +331,35 @@ impl Content {
                     }
                 }
             }
+            Edit::Scheme { scheme, edit } => {
+                crate::schemes::name(scheme)?;
+                let schemes = &mut self.schemes;
+                match edit {
+                    SchemeEdit::Keep(text) => {
+                        schemes.removed.remove(scheme);
+                        schemes.kept.insert(scheme.clone(), text.clone());
+                    }
+                    SchemeEdit::Remove => {
+                        if !installed.schemes.contains_key(scheme)
+                            && !schemes.kept.contains_key(scheme)
+                        {
+                            return Err(crate::schemes::words::nothing_to_remove(scheme));
+                        }
+                        schemes.kept.remove(scheme);
+                        schemes.removed.insert(scheme.clone());
+                    }
+                    SchemeEdit::Forget => {
+                        schemes.kept.remove(scheme);
+                        schemes.removed.remove(scheme);
+                    }
+                }
+            }
             Edit::Active { path, change } => self.active.set(path.clone(), *change),
             Edit::Drop => {
                 self.font_sets.kept.clear();
                 self.font_sets.removed.clear();
+                self.schemes.kept.clear();
+                self.schemes.removed.clear();
                 self.active = Changes::default();
             }
             Edit::Base(base) => self.base.clone_from(base),

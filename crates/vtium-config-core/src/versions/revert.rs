@@ -1,5 +1,6 @@
 //! Revert to saved: the document becomes the installed file again, with
-//! no font set change and no change to the active fonts, as one change, so
+//! no font set change, no color scheme change and no change to the active
+//! fonts, as one change, so
 //! Ctrl+Z brings back everything it dropped. Its question counts what is
 //! lost first ([`lost`]).
 //!
@@ -22,6 +23,8 @@ pub struct Lost {
     pub removed: usize,
     /// The font sets the document adds, replaces or removes.
     pub font_sets: usize,
+    /// The color schemes the document adds, replaces or removes.
+    pub schemes: usize,
     /// The resources it activates or deactivates, the active fonts among
     /// them.
     pub active: usize,
@@ -37,6 +40,7 @@ pub fn lost(document: &Document) -> Lost {
         added,
         removed,
         font_sets: review.font_sets.len(),
+        schemes: review.schemes.len(),
         active: review.active.len(),
     }
 }
@@ -44,7 +48,8 @@ pub fn lost(document: &Document) -> Lost {
 /// Revert to saved's change, given `installed`, the installed vtium.conf
 /// as it is now or `None`. The document takes that file's text, or the
 /// short header a draft starts from when none is installed, drops its font
-/// set changes and its changes to the active resources, and takes that
+/// set changes, its color scheme changes and its changes to the active
+/// resources, and takes that
 /// file as its base. Revert on the screen for a file changed on disk is
 /// this same change, with the file read from disk again.
 pub fn revert(installed: Option<&str>) -> Change {

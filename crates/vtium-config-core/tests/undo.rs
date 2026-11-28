@@ -22,6 +22,7 @@ fn installed() -> Installed {
     Installed {
         text: Some(INSTALLED.to_owned()),
         frits: BTreeMap::from([("mono".to_owned(), MONO.to_vec())]),
+        schemes: Default::default(),
     }
 }
 
@@ -184,6 +185,7 @@ fn a_save_keeps_the_history_and_undo_past_it_is_a_change_not_saved() {
             "mine".to_owned(),
             b"source=builtin:unifont\n# mine\n".to_vec(),
         )]),
+        schemes: Default::default(),
     };
     docs.saved(now);
     assert_eq!(docs.document().count(), 0, "nothing is left to save");

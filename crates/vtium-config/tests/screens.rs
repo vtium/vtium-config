@@ -110,6 +110,7 @@ impl Start {
                 let installed = Installed {
                     text: Some(conf.to_owned()),
                     frits: fixture::padnoir::frits(),
+                    schemes: Default::default(),
                 };
                 let desk = InMemory::new().with_draft(name, content.clone());
                 shared.documents =

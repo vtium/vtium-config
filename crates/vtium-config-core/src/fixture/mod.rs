@@ -94,6 +94,7 @@ fn machine(
         Installed {
             text: installed.map(str::to_owned),
             frits,
+            schemes: Default::default(),
         },
     );
     Shared::new(Documents::new(document, Box::new(desk)), present)
