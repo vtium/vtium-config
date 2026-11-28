@@ -90,7 +90,8 @@ fn play(sim: &mut Sim, name: &str, text: &str) -> (Outcome, String) {
 /// macro picks the next font set of the look's list by Down, which is
 /// tiny5 on the screen map's machine; the large machine's list holds
 /// other sets there, so that macro plays on the screen map's machine.
-const PLAYS_ON: [(&str, &[Machine]); 2] = [
+const PLAYS_ON: [(&str, &[Machine]); 3] = [
+    ("delete-configuration.vtmacro", &[Machine::Map]),
     ("look-size.vtmacro", &[Machine::Map]),
     ("refuse-builtin.vtmacro", &Machine::BOTH),
 ];

@@ -271,7 +271,7 @@ const SPACE: [char; 2] = [' ', '\t'];
 const STEPS: &str = "A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.";
 
 /// What a key can be, for the message about a word that is not one.
-const KEYS: &str = "A key is Enter, Escape, Tab, Space, Backspace, an arrow, PageUp, PageDown, Home, End, F1 to F12, or one character.";
+const KEYS: &str = "A key is Enter, Escape, Tab, Space, Backspace, Delete, an arrow, PageUp, PageDown, Home, End, F1 to F12, or one character.";
 
 /// The steps of VHS's tapes that macros do not have.
 const VHS_STEPS: [&str; 9] = [
@@ -279,7 +279,7 @@ const VHS_STEPS: [&str; 9] = [
 ];
 
 /// The keys of VHS's tapes that macros do not have.
-const VHS_KEYS: [&str; 2] = ["Delete", "Insert"];
+const VHS_KEYS: [&str; 1] = ["Insert"];
 
 /// A modifier a key takes, the modifier it holds, and whether it is the
 /// right-hand key. A plain `Ctrl`, `Alt` or `Shift` is the left-hand key,
