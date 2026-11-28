@@ -4,95 +4,97 @@ Where this chapter starts: vtium-config has quit, and padnoir holds one change n
 
 ## Coming back to the change
 
-The person runs `vtium config tui` again. vtium-config opens padnoir where the draft left it, so the top row still counts one change not saved. Nothing was lost when vtium-config quit, and nothing asked to be saved.
+When vtium-config quit, it said in one line where the change waits: `vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.` padnoir is a draft, vtium-config's own copy of vtium.conf under `~/.config/vtium/drafts/`. Every change goes into the draft at once, so nothing was lost when vtium-config quit.
+
+The person runs `vtium config tui` again. vtium-config opens padnoir on the Flow tab, and the top row still counts one change not saved.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┃ by its connector ┃         │ look My-Look · every VT      │            │ keyboard · by name     │
- ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘            └────────────────────────┘
- 1 keyboard and 2 pointers are in no path yet.
+ ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
+ ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
+ ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
+ ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
+
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔══════════════════╗         ╔══════════════════════════════╗            ╔════════════════════════╗
- ║ Display          ║         ║ Terminal                     ║            ║ Input                  ║
- ║ Choose… [Enter]  ║         ║ new: terminal-1              ║            ║ Choose… [Enter]        ║
- ╚══════════════════╝         ╚══════════════════════════════╝            ╚════════════════════════╝
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal console │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- KEYBOARDS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Keyboard                ║  │ AT Translated Set 2…    │  │ ThinkPad Extra Buttons  │
- ║ Add keyboard… [Enter]   ║  │ in the terminal console │  │ in no path              │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- ↓ 2 more groups: POINTERS, OTHER INPUTS
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vtium-config keeps the undo history only while it runs, and each start begins with an empty one. Between two runs, the command line can edit the same draft with `vtium config set` or `vtium config edit`, and an older history would then undo onto text it never saw. Revert to saved still drops every change since the last save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets both rules.
+Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vtium-config keeps the undo history only while it runs, and each start begins with an empty one. Between two runs, the command line can edit the same draft with `vtium config set` or `vtium config edit`, and an older history would then undo onto text it never saw. Revert to saved… still drops every change since the last save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets both rules.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │le names types into the active terminal
-│ Open                                     › │                           INPUTS
-├────────────────────────────────────────────┤───────────────┐            ┌────────────────────────┐
-│ Undo · nothing to undo            Ctrl+Z   │               │◄───────────│ AT Translated Set 2 k… │
-│ Redo · nothing to redo            Ctrl+Y   │ every VT      │            │ keyboard · by name     │
-├────────────────────────────────────────────┤───────────────┘            └────────────────────────┘
-│ Save…                             Ctrl+S   │
-│ Show changes                               │─────────────────────────────────────────────────────
-│ Edit as text…                              │n [a] adds the path.
-├────────────────────────────────────────────┤═══════════════╗            ╔════════════════════════╗
-│ Revert to saved…                           │               ║            ║ Input                  ║
-│ History                                  › │1              ║            ║ Choose… [Enter]        ║
-├────────────────────────────────────────────┤═══════════════╝            ╚════════════════════════╝
-│ Quit                                   q   │─────────────────────────────────────────────────────
-└────────────────────────────────────────────┘
+┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
+│ New…                             │oard no rule names types into the active terminal
+│ Open                           › │ALS                                  INPUTS
+├──────────────────────────────────┤─────────────────────────┐           ┌────────────────────────┐
+│ Undo · nothing to undo  Ctrl+Z   │ole                      │◄─┬────────│ AT Translated Set 2 k… │
+│ Redo · nothing to redo  Ctrl+Y   │ My-Look · every VT      │  ┆        │ id 0001:0001           │
+├──────────────────────────────────┤─────────────────────────┘  ┆        └────────────────────────┘
+│ Save…                   Ctrl+S   │                            └┄┄┄┄┄┄┄┄roaming inputs
+│ Show changes                     │
+│ Edit as text…                    │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+├──────────────────────────────────┤ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+│ Revert to saved…                 │terminal on screen       ┆           │ mice, touchpads, trac… │
+│ History                        › │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+├──────────────────────────────────┤path yet.
+│ Quit                         q   │───────────────────────────────────────────────────────────────
+└──────────────────────────────────┘splay, then [a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal console │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- KEYBOARDS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Keyboard                ║  │ AT Translated Set 2…    │  │ ThinkPad Extra Buttons  │
- ║ Add keyboard… [Enter]   ║  │ in the terminal console │  │ in no path              │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- ↓ 2 more groups: POINTERS, OTHER INPUTS
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [→] Submenu  [Esc] Close                                                 [F10] Close
+ [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, S of Save…, c of Show changes, E of Edit as text…, R of Revert to saved…, H of History, Q of Quit. Highlighted: the File menu, the Flow tab, row 3, `New…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, each item's letter is marked: N, O, S, c, E, R, H and Q. Undo and Redo are greyed out, so their letters are not marked. Highlighted: the Flow tab.*
 
 ## Show changes
 
-File › Show changes shows the document's changes against `/etc/vtium/vtium.conf`, as git's diff shows them. Each hunk names the part of the file it is in and gives its line numbers with a little context. A removed line starts with `-` and is red, and an added line starts with `+` and is green. The font sets and active fonts the document changes follow the hunks, and padnoir changes none. A click on "1 not saved" in the top row opens the same screen.
+File › Show changes, or its letter `c`, shows the document's changes against `/etc/vtium/vtium.conf`, as git's diff shows them. Each hunk names the part of the file it is in and gives its line numbers with a little context. A removed line starts with `-` and is red, and an added line starts with `+` and is green. The font sets and active fonts the document changes follow the hunks, and padnoir changes none. A click on "1 not saved" in the top row opens the same screen.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Changes not saved  against /etc/vtium/vtium.conf                     ✓ Changes only    Whole file
+ Changes not saved  against /etc/vtium/vtium.conf                 ✓ Changes only    Whole file
 
  @@ [look My-Look]
-     13  [look My-Look]
-     14  palette = vga
-   15 -font-size = 10
-   15 +font-size = 11
-     16  font-name = cullet-mono
+     2  [look My-Look]
+     3  font-name = cullet-mono
+   4 -font-size = 10
+   4 +font-size = 11
+     5  palette = vga
 
  Fonts unchanged
 
@@ -112,200 +114,167 @@ File › Show changes shows the document's changes against `/etc/vtium/vtium.con
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                   [F10] Menu  [q] Quit
+ [w] Whole file  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                               [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 15's `-` row is red and its `+` row green.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 4's `-` row is red and its `+` row green.*
 
-`w`, or a click on the pair at the top right, switches to the whole file, with each changed line still marked. The arrows, PgUp and PgDn scroll it.
+`w`, or a click on the pair at the top right, switches to the whole file, with each changed line still marked. A `!` before a line number marks a line the check complains about. The check says that the font set cullet-mono needs Symbols Nerd Font Mono, and it names vtium.conf with no line, so that problem is placed on line 1. The arrows, PgUp and PgDn scroll the file.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- padnoir's vtium.conf  as it will be saved                              Changes only  ✓ Whole file
+ padnoir's vtium.conf  as it will be saved                          Changes only  ✓ Whole file
 
-      1  # padnoir
-      2  version = 1
-      3  # Everything after this line is in the order vtium-config writes it.
-      4
-      5  [settings]
-      6  hwaccel = on
-      7  font-name = cullet-mono
-      8  osd = full
-      9  palette = vga
-     10  allow-font-ops = on
-     11
-     12  # My-Look: the laptop's own panel.
-     13  [look My-Look]
-     14  palette = vga
-   15 +font-size = 11
-     16  font-name = cullet-mono
-     17
-     18  [head console]
-     19  look = My-Look
-     20
-     21  [rules]
-     22  display connector:eDP-1 -> console
-     23  keyboard name:"AT Translated Set 2 keyboard" -> console
+!    1  version = 1
+     2  [look My-Look]
+     3  font-name = cullet-mono
+   4 -font-size = 10
+   4 +font-size = 11
+     5  palette = vga
+     6  [head console]
+     7  look = My-Look
+     8  [rules]
+     9  display connector:pci-0000:00:02.0/eDP-1 -> console
+    10  input id:0001:0001 -> console
+    11  input class:mouse -> roaming
+    12  input class:touchpad -> roaming
+    13  input class:touchscreen -> roaming
+    14  input class:trackball -> roaming
+    15  input class:pointingstick -> roaming
+
+
+
+
+
+
+
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [w] Changes only  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                 [F10] Menu  [q] Quit
+ [w] Changes only  [e] Edit as text  [Esc] Back  [Ctrl+S] Save                             [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 15 is green.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 4's `-` row is red and its `+` row green.*
 
 ## Save's review
 
-Ctrl+S opens Save's review, and so do File › Save… and a click on `[Ctrl+S] Save`. The review shows exactly what saving changes: the lines of vtium.conf with their context, the fonts the save activates or deactivates, and the problems the check reports. The count at the top right is the count in the top row. The four problems are warnings, so saving still works with them, and `[Alt+P]` lists them. The review also says when the change takes effect: each terminal uses it at its next login.
+Ctrl+S opens Save's review over the tab, and so do File › Save… and a click on `[Ctrl+S] Save`. Its title names the file that Save writes. The review shows exactly what saving changes: the lines of vtium.conf with their context, and the fonts the save activates or deactivates, here `fonts unchanged`. Then come the problems the check reports, each beside the place it comes from: a font set's file and line, vtium.conf, or the Fonts tab. The four problems are warnings, so saving still works with them. The line under them names Alt+P, which opens the Problems list from a tab. The review also says when the change takes effect: each terminal uses it at its next login.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Save to /etc/vtium/vtium.conf                                           1 change · fonts unchanged
-
- @@ [look My-Look]
-     13  [look My-Look]
-     14  palette = vga
-   15 -font-size = 10
-   15 +font-size = 11
-     16  font-name = cullet-mono
-
- 4 warnings (saving still works): 1 font My-Look uses is not active, Noto Color Emoji fails
- the trust rule, the layer nerd-symbols names a font that is not installed, and 1 keyboard and
- 2 pointers are in no path. [Alt+P] lists them.
-
- Each terminal uses the change at its next login. sudo asks for your password once.
-
-
-
-
-
-
-
-
-
-
-
-
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  1 change · fonts unchanged                                                                      │
+│                                                                                                  │
+│  @@ [look My-Look]                                                                               │
+│      2  [look My-Look]                                                                           │
+│      3  font-name = cullet-mono                                                                  │
+│      4 -font-size = 10                                                                           │
+│      4 +font-size = 11                                                                           │
+│      5  palette = vga                                                                            │
+│                                                                                                  │
+│  4 warnings (saving still works):                                                                │
+│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
+│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
+│    Fonts                      1 font the configuration uses is not active                        │
+│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
+│  [Alt+P] lists the problems, and [Enter] there goes to each one.                                 │
+│                                                                                                  │
+│  Each terminal uses the change at its next login. sudo asks for your password once.              │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Alt+P] Problems  [Esc] Cancel                 [F10] Menu  [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, the warnings' heading is amber.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 4's `-` row is red and its `+` row green.*
 
-Esc goes back and changes nothing. Ctrl+S again, Enter or a click on Save saves through the same steps as `vtium config install`: the check, the install bundle built from the draft, and `sudo vtium-config apply`. vtium-config steps aside while sudo asks for the password. It names the command first, and this is the one password prompt of a save. The root side checks the file again before it writes it.
+Esc goes back and changes nothing. Ctrl+S again, Enter or a click on Save saves through the same steps as `vtium config install`: the check, the install bundle built from the draft, and `sudo vtium-config apply` with the bundle's folder. vtium-config steps aside to the shell while sudo asks for the password. It first prints `vtium-config is saving padnoir to /etc/vtium/vtium.conf. It runs:` and the command on the next line. Then sudo asks for the password, the one password prompt of a save. The root side checks the file again before it writes it.
 
-```text
-user@padnoir:~$ vtium config tui
+vtium reads vtium.conf only when it starts on a VT, so the step goes on to offer a restart, still in the shell. A restart keeps each session running, because systemd holds its terminal open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. The question names the VTs where vtium runs and ends `Restart vtium on VT 1? [y/N]`. The person answers `y`. This part runs in the shell, outside the TUI, so the chapter shows no screen of it.
 
-vtium-config is saving padnoir to /etc/vtium/vtium.conf. It runs:
-  sudo vtium-config apply /home/user/.config/vtium/drafts/padnoir
-
-[sudo] password for user: _
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-```
-
-*Marks: none. vtium-config has stepped aside to the shell while sudo asks.*
-
-After the write, a sheet says what the save did and that the file it replaced is in History. vtium reads vtium.conf only when it starts on a VT, so the sheet offers to restart vtium on VT 1. A session keeps running through the restart, but its screen is cleared. The top row has lost its ●.
+Then the TUI takes the screen back. The top row has lost its ●, and the message row says what the save did. The message is cut at the screen's edge, and F1 shows it in full: `Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT; History keeps the old file. [F1] More`
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal
  DISPLAYS                     TERMINALS                                  INPUTS
- ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐            ┌────────────────────────┐
- ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄───────────│ AT Translated Set 2 k… │
- ┌ Saved ────────────────────────────────────────────────────────────────────────────────────── × ┐│
- │ Saved /etc/vtium/vtium.conf: 1 change. The file it replaced is in History.                     │┘
- │                                                                                                │
- │ vtium reads vtium.conf only when it starts on a VT.                                            │
- │ vtium runs on VT 1, where the terminal console is.                                             │
- │                                                                                                │╗
- │ Restart vtium on VT 1, where it runs, so the file applies now?                                 │║
- │ Each session keeps running through a restart, but its screen is cleared.                       │║
- └────────────────────────────────────────────────────────────────────────────────────────────────┘╝
+ ┏━━━━━━━━━━━━━━━━━━┓         ┌──────────────────────────────┐           ┌────────────────────────┐
+ ┃ eDP-1            ┃━━━━━━━━▶│ console                      │◄─┬────────│ AT Translated Set 2 k… │
+ ┃ by its connector ┃         │ look My-Look · every VT      │  ┆        │ id 0001:0001           │
+ ┗━━━━━━━━━━━━━━━━━━┛         └──────────────────────────────┘  ┆        └────────────────────────┘
+                                                                └┄┄┄┄┄┄┄┄roaming inputs
+
+                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+ ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+ active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+ 1 keyboard and 1 display are in no path yet.
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+
  ──────────────────────────────────────────────────────────────────────────────────────────────────
  PARTS
  DISPLAYS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Display                 ║  │ eDP-1                   │  │ HDMI-A-1                │
- ║ Add display… [Enter]    ║  │ in the terminal console │  │ not connected           │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- KEYBOARDS
- ╔═════════════════════════╗  ┌─────────────────────────┐  ┌─────────────────────────┐
- ║ Keyboard                ║  │ AT Translated Set 2…    │  │ ThinkPad Extra Buttons  │
- ║ Add keyboard… [Enter]   ║  │ in the terminal console │  │ in no path              │
- ╚═════════════════════════╝  └─────────────────────────┘  └─────────────────────────┘
- ↓ 2 more groups: POINTERS, OTHER INPUTS
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT; History keeps the ol…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Restart now  [n] Later
+ [Space] Pick  [Enter] Open  [a] Add path  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The person answers `y`. vtium starts again on VT 1, and the console draws Cullet Mono at 11 pt, with 10×22 cells and a grid of 192×49 characters.
+vtium has started again on VT 1, and the console draws Cullet Mono at 11 pt.
 
 ## Nothing to save
 
-With nothing changed since the save, File's items that act on changes are greyed out, each with its reason. Ctrl+S says "Nothing to save" in one line.
+With nothing changed since the save, File's items that act on changes are greyed out, each with its reason. Ctrl+S says `Nothing to save.` on the message row. Undo has nothing to undo either, because this run made no change: the change came from the run of [chapter 2](02-font-and-size.md). A change made in the same run stays in the undo history after a save, as [chapter 4](04-changed-on-disk.md) shows.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-┌────────────────────────────────────────────┐──────────────────────────────────────────────────────
-│ New…                                       │ 9 fonts · 4 active │ DejaVu Sans Mono Regular
-│ Open                                     › │issing (1)          │
-├────────────────────────────────────────────┤                    │ file    DejaVuSansMono.ttf
-│ Undo · nothing to undo            Ctrl+Z   │                    │ folder  /usr/share/fonts/TTF
-│ Redo · nothing to redo            Ctrl+Y   │                    │ kind    outline, monospaced
-├────────────────────────────────────────────┤tive                │ covers  Latin, Greek, Cyrillic,
-│ Save… · nothing to save           Ctrl+S   │tive                │         box drawing
-│ Show changes · none                        │tive · fails trust  │ sizes   any
-│ Edit as text…                              │tive · My-Look      │ state   ● active · trusted
-├────────────────────────────────────────────┤                    │ used by no look
-│ Revert to saved… · nothing to drop         │                   │
-│ History                                  › │ active             │ 11 pt: 10×22 px cells,
-├────────────────────────────────────────────┤                    │ 192×49 characters
-│ Quit                                   q   │le yet              │
-└────────────────────────────────────────────┘                    │
-   Symbols Nerd Font Mono             ✗ missing · My-Look         │
- ┌ picture of the console ──────────────────────────────────────┐ │
- │ user@padnoir:~/notes$ ls -l                                  │ │
- │ drwxr-xr-x 2 user user 4096 Nov 27 drafts                    │ │
- │ -rw-r--r-- 1 user user 1823 Nov 27 plan.txt                  │ │
- │ user@padnoir:~/notes$ colors                                 │ │
- │ red green yellow blue magenta cyan white                     │ │
- │ Bold text and italic text beside plain.                      │ │
- │ ┌──────────┬─────────┐                                       │ │
- └──────────────────────────────────────────────────────────────┘ │
+┌──────────────────────────────────────────────┐────────────────────────────────────────────────────
+│ New…                                         │ names types into the active terminal
+│ Open                                       › │                         INPUTS
+├──────────────────────────────────────────────┤─────────────┐           ┌────────────────────────┐
+│ Undo · nothing to undo              Ctrl+Z   │             │◄─┬────────│ AT Translated Set 2 k… │
+│ Redo · nothing to redo              Ctrl+Y   │very VT      │  ┆        │ id 0001:0001           │
+├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
+│ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
+│ Show changes · none                          │
+│ Edit as text…                                │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+├──────────────────────────────────────────────┤             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+│ Revert to saved… · nothing to drop           │screen       ┆           │ mice, touchpads, trac… │
+│ History                                    › │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+├──────────────────────────────────────────────┤
+│ Quit                                     q   │───────────────────────────────────────────────────
+└──────────────────────────────────────────────┘[a] adds the path.
+ ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+ ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
+ ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
+ ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
 
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+ PARTS
+ DISPLAYS
+ ╔══════════════════════╗  ┌─────────────────────────┐  ┌────────────┐
+ ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
+ ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [→] Submenu  [Esc] Close                                                 [F10] Close
+ [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, the Fonts tab, row 3, `New…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab.*
 
-Where it leaves you: the save of 2026-11-28 at 09:40 wrote `font-size = 11` into `/etc/vtium/vtium.conf`, and the console draws 11 pt: `padnoir · 4 problems`. History holds one version, the file of 2026-11-12 08:53 that the save replaced.
+Where it leaves you: the save of 2026-11-28 at 09:40 wrote `font-size = 11` into `/etc/vtium/vtium.conf`, and the console draws 11 pt: `padnoir · 4 problems`. History holds one version, the file of 2026-11-12 08:53 that the save replaced. History lists each version by when a save replaced it, so this one reads 2026-11-28 09:40.
