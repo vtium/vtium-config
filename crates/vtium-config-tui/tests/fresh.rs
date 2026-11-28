@@ -16,7 +16,7 @@
 //!
 //! References:
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the Problems list's line, and the line leaving the list once the fonts are active.
-//! - ADR-1403 D11, "Problems": Enter on a line plays its fix.
+//! - ADR-1403 D11, "Problems and their fixes": Enter on a line plays its fix.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the batch the fonts are judged by holds the document's changes.
 
 #![expect(clippy::expect_used, reason = "a test fails by panicking")]

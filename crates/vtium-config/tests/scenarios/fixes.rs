@@ -8,7 +8,7 @@
 //! References:
 //! - ADR-1208 D11: each macro of the fixes table parses, plays against the
 //!   fixtures, and ends with an `Expect` at the screen it promises.
-//! - ADR-1403 D11, "Problems": `[f] Fix` on the Problems list.
+//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` on the Problems list.
 
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fixes::{Fix, Item, Kind};
