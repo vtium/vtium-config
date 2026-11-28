@@ -25,6 +25,8 @@ The tab lays out the tree once for each change of the fonts found. It works out 
 | `src/words.rs` | What the tab says on screen. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
 | `tests/drive.rs` | The tab driven through its `Tab` methods: every row of its nodes, Space, Activate missing, the bar's labels, `t`, `p` and the preview. The filters, the shell's search, the detail, the clicks, F1, Find, and no folder read on a key. |
+| `tests/caption.rs` | The line under the picture, such as how the font makes superscripts. |
+| `tests/fresh.rs` | Activate missing on a fresh machine, where vtium and vtium-fonts were just installed: afterwards no problem is left. |
 | `tests/tree.rs` | The tree: its nodes and their keys, Space at a family, at a style and on a group, a family's row, the search with its matches' nodes open, the families' screen, and the large machine's tree opened, filtered and changed without being laid out again. |
 
 ## Bounds

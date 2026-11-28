@@ -19,6 +19,7 @@ The tab reads keys, clicks, and the names and errors of the administrator's file
 | `src/detail.rs` | The detail of a vtlook, a color map, a shader or a filter, its long lines wrapped, and its scrolling under the title. |
 | `src/words.rs` | What the tab says on screen. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
+| `tests/caption.rs` | The line under the picture's frame: what the picture shows of the highlighted vtlook or color map, or why it shows the console without it. |
 | `tests/drive.rs` | The tab driven through its `Tab` methods and the shell's search. It covers its nodes' rows, 200 vtlooks scrolled and searched, the groups, the planned filters, the detail, Space, clicks, F1, Find and the preview. |
 
 ## Bounds
