@@ -27,6 +27,7 @@ use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Live, 
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::card::{self, Line};
 use vtium_config_tab_looks::list::{self, Item, Scheme};
+use vtium_config_tab_looks::schemes;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::tab::{Choices, Searchable, Tab};
@@ -108,6 +109,8 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.font-set",
         "looks.palette",
         "looks.pointer",
+        "looks.scheme-name",
+        "looks.scheme-edit",
     ];
     let ours = |n: &str| nodes.contains(&n) || n == "any.search";
     for (machine, build) in machines() {
@@ -169,6 +172,24 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
                 Box::new(|t: &mut Looks| {
                     go_to(t, &shared, |i| matches!(i, Item::Pointer(_)));
                     act(t, &shared, "enter.view.looks");
+                }),
+            ),
+            (
+                "looks.scheme-name",
+                Box::new(|t: &mut Looks| {
+                    go_to(t, &shared, |i| matches!(i, Item::Scheme(_)));
+                    act(t, &shared, "n.view.resources");
+                }),
+            ),
+            (
+                "looks.scheme-edit",
+                Box::new(|t: &mut Looks| {
+                    go_to(
+                        t,
+                        &shared,
+                        |i| matches!(i, Item::Scheme(s) if schemes::kind(&shared, s) == schemes::Kind::Own),
+                    );
+                    act(t, &shared, "e.view.resources");
                 }),
             ),
         ];

@@ -297,8 +297,10 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 
 /// The labelled rows whose button the records show only while it can act:
 /// Activate missing, while the configuration uses a font that is
-/// installed and trusted but not active, and Install as a system font, on
-/// a font from the person's own folders.
+/// installed and trusted but not active; Install as a system font, on
+/// a font from the person's own folders; and a color scheme's New, Copy,
+/// Edit, Rename and Remove, on a color scheme and not on a pointer theme,
+/// which shares the Looks tab's node with the schemes.
 ///
 /// References:
 /// - ADR-1403 D11, "Fonts the configuration uses but has not activated":
@@ -306,10 +308,17 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   such a font.
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
 ///   folders asks before it installs it as a system font.
-const CONDITIONAL: [&str; 3] = [
+/// - ADR-1403's key table, the rows of `view:resources`: a color scheme's
+///   keys do nothing on a pointer theme.
+const CONDITIONAL: [&str; 8] = [
     "shift-a.view.fonts",
     "shift-a.layer.look",
     "enter.layer.font",
+    "n.view.resources",
+    "c.view.resources",
+    "e.view.resources",
+    "f2.view.resources",
+    "r.view.resources",
 ];
 
 /// The rows whose action is Revert to saved, which ask before they drop

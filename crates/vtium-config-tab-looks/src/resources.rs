@@ -28,7 +28,7 @@ use vtium_term::{Palette, Rgb};
 use crate::card;
 use crate::list::{self, Item, Scheme};
 use crate::missing;
-use crate::{sizes, words};
+use crate::{schemes, sizes, words};
 
 /// One row of a detail.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,7 +113,7 @@ pub fn hex(c: Rgb) -> String {
 pub fn detail(shared: &Shared, item: &Item, used: &Used) -> Option<Detail> {
     match item {
         Item::FontSet(name) => Some(font_set(shared, name, used)),
-        Item::Scheme(s) => scheme(shared, *s),
+        Item::Scheme(s) => scheme(shared, s),
         Item::Pointer(at) => pointer(shared, *at),
         Item::Look(_) | Item::NoLooks => None,
     }
@@ -231,25 +231,18 @@ fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
     }
 }
 
-/// A color scheme's name and colors.
-fn scheme_colors(shared: &Shared, s: Scheme) -> Option<(String, Result<Palette, String>)> {
-    match s {
-        Scheme::BuiltIn(name) => Palette::named(name).map(|p| (name.to_owned(), Ok(p))),
-        Scheme::File(at) => shared
-            .found
-            .palettes
-            .files
-            .get(at)
-            .map(|f| (f.name.clone(), f.colors.clone())),
-    }
-}
-
-/// The detail of the color scheme `s`.
-fn scheme(shared: &Shared, s: Scheme) -> Option<Detail> {
-    let (name, colors) = scheme_colors(shared, s)?;
+/// The detail of the color scheme `s`: where it comes from, its state,
+/// the looks that use it, and its colors as the document gives them. A
+/// scheme the document adds, changes or removes says so first.
+fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
+    let name = schemes::name(shared, s);
+    let colors = schemes::colors(shared, s)?;
     let mut rows = Vec::new();
-    let users = match s {
-        Scheme::BuiltIn(n) => {
+    if let Some(mark) = schemes::mark(shared, s) {
+        rows.push(Row::in_role(mark, Role::Warning));
+    }
+    match s {
+        Scheme::BuiltIn(_) => {
             rows.push(Row::fact(
                 words::FILE,
                 vec![(words::BUILT_IN.to_owned(), Role::Row)],
@@ -258,13 +251,21 @@ fn scheme(shared: &Shared, s: Scheme) -> Option<Detail> {
                 words::STATE,
                 vec![(words::ALWAYS_ACTIVE.to_owned(), Role::Active)],
             ));
-            batch::drawing_palette(shared.document().text(), n)
-                .iter()
-                .map(|l| words::user(l.as_deref()))
-                .collect()
+        }
+        Scheme::Added(n) => {
+            rows.push(Row::fact(
+                words::FILE,
+                vec![(path_text(&schemes::path(n)), Role::Row)],
+            ));
+            let state = if schemes::active(shared, s) {
+                (words::ACTIVE.to_owned(), Role::Active)
+            } else {
+                (words::NOT_ACTIVE.to_owned(), Role::Inactive)
+            };
+            rows.push(Row::fact(words::STATE, vec![state]));
         }
         Scheme::File(at) => {
-            let f = shared.found.palettes.files.get(at)?;
+            let f = shared.found.palettes.files.get(*at)?;
             let r = &f.resource;
             rows.push(Row::fact(
                 words::FILE,
@@ -274,9 +275,12 @@ fn scheme(shared: &Shared, s: Scheme) -> Option<Detail> {
             if let Err(why) = &r.trust {
                 rows.push(Row::fact(words::TRUST, vec![(why.clone(), Role::Warning)]));
             }
-            users_of(shared, &r.path)
         }
-    };
+    }
+    let users: Vec<String> = schemes::users(shared, &name)
+        .iter()
+        .map(|l| words::user(l.as_deref()))
+        .collect();
     rows.push(Row::fact(
         words::USED_BY,
         vec![(words::looks(&users), Role::Row)],
@@ -285,16 +289,7 @@ fn scheme(shared: &Shared, s: Scheme) -> Option<Detail> {
     match colors {
         Ok(p) => {
             rows.push(Row::in_role(words::COLORS_HEADING, Role::Heading));
-            for four in 0u8..4 {
-                rows.push(Row::Swatches(
-                    (0u8..4)
-                        .map(|i| {
-                            let n = four.saturating_mul(4).saturating_add(i);
-                            (n, p.color(n))
-                        })
-                        .collect(),
-                ));
-            }
+            rows.extend(swatch_rows(&p, 4));
             rows.push(Row::plain(words::fg_bg(&hex(p.fg()), &hex(p.bg()))));
             rows.push(Row::Sample {
                 fg: p.fg(),
@@ -308,6 +303,21 @@ fn scheme(shared: &Shared, s: Scheme) -> Option<Detail> {
         right: String::new(),
         rows,
     })
+}
+
+/// A scheme's 16 colors as rows of `per` swatches, each with its number.
+pub fn swatch_rows(p: &Palette, per: u8) -> Vec<Row> {
+    let per = per.clamp(1, 16);
+    (0u8..16)
+        .step_by(usize::from(per))
+        .map(|first| {
+            Row::Swatches(
+                (first..first.saturating_add(per).min(16))
+                    .map(|n| (n, p.color(n)))
+                    .collect(),
+            )
+        })
+        .collect()
 }
 
 /// A path as the screen shows it, with any control character replaced.

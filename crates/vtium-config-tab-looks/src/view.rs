@@ -88,7 +88,7 @@ pub fn settled_offset(tab: &Looks, shared: &Shared, area: Rect) -> usize {
 
 /// The list screen: the list, the rule, and at the right the highlighted
 /// item's card or facts above the preview.
-fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: Rect) {
+pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: Rect) {
     let color = tab.color;
     let panes = Panes::of(area);
     let (items, rows, offset) = list_rows(tab, shared, area);
@@ -255,7 +255,7 @@ fn pointers_box(
 
 /// A color scheme's box: its 16 colors, as many to a row as the box
 /// holds, and a line in its foreground on its background.
-fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) {
+pub(crate) fn scheme_box(d: &Detail, buf: &mut Buffer, rect: Rect, color: bool) {
     draw::preview(buf, rect, &words::colors_title(&d.title), Vec::new(), color);
     let inside = Rect::new(
         rect.x.saturating_add(2),
@@ -368,7 +368,7 @@ fn is_heading(row: &DetailRow) -> bool {
 }
 
 /// A title in its role, and `right` at the right of its row.
-fn title(buf: &mut Buffer, r: Rect, text: &str, right: &str, color: bool) {
+pub(crate) fn title(buf: &mut Buffer, r: Rect, text: &str, right: &str, color: bool) {
     let x = put(buf, r.x, r.y, text, Role::Heading.style(color).cell(), r);
     let cells = u16::try_from(canvas::cells(right)).unwrap_or(u16::MAX);
     let at = r.right().saturating_sub(cells).max(x.saturating_add(2));
@@ -381,7 +381,7 @@ fn users_line(shared: &Shared, name: &str) -> String {
 }
 
 /// One of a detail's rows at `x`, `y`.
-fn detail_row(row: &DetailRow, buf: &mut Buffer, x: u16, y: u16, r: Rect, color: bool) {
+pub(crate) fn detail_row(row: &DetailRow, buf: &mut Buffer, x: u16, y: u16, r: Rect, color: bool) {
     match row {
         DetailRow::Text(parts) => {
             put_parts(buf, x, y, parts, color, r);
@@ -448,7 +448,7 @@ pub fn detail_last_top(d: &Detail, area: Rect) -> usize {
 }
 
 /// `area` less a column at each side.
-fn inset(area: Rect) -> Rect {
+pub(crate) fn inset(area: Rect) -> Rect {
     Rect::new(
         area.x.saturating_add(1),
         area.y,
@@ -864,14 +864,12 @@ pub fn find_item(shared: &Shared, item: &Item, index: usize, used: &Used) -> Fin
                     .collect::<Vec<_>>(),
             ),
         ),
-        Item::Scheme(_) => (
-            words::KIND_SCHEME,
-            resources::detail(shared, item, used)
-                .and_then(|d| d.rows.get(1).map(DetailRow::words))
-                .unwrap_or_default(),
-        ),
-        Item::Pointer(_) => (
-            words::KIND_POINTER,
+        Item::Scheme(_) | Item::Pointer(_) => (
+            if matches!(item, Item::Scheme(_)) {
+                words::KIND_SCHEME
+            } else {
+                words::KIND_POINTER
+            },
             resources::detail(shared, item, used)
                 .and_then(|d| {
                     d.rows

@@ -37,8 +37,16 @@ pub const POINTER_OWN: &str = "vtium's own pictures";
 /// A font set the document removes, which Save removes.
 pub const REMOVED_AT_SAVE: &str = "removed at the next save";
 
-/// A font set only the document adds.
+/// A font set or a color scheme only the document adds.
 pub const NEW_NOT_SAVED: &str = "new, not saved";
+
+/// A color scheme of the person's own whose colors the document changes.
+pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
+
+/// Where in a palette file the strict reader stops, and why.
+pub fn on_line(line: usize, why: &str) -> String {
+    format!("line {line}: {why}")
+}
 
 /// The card's lines' labels.
 pub const LINE_NAME: &str = "Name";

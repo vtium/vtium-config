@@ -27,10 +27,12 @@
 //! [`list`] holds the list, [`card`] a look's lines and their choices,
 //! [`sizes`] the sizes a look's fonts supply, [`resources`] the font
 //! sets', color schemes' and pointer themes' facts, [`missing`] the fonts
-//! a look uses and Activate, [`view`] the screens, and [`draw`] where
-//! each part goes. [`forms`] holds `n`'s new look and new font set's
-//! form, `r`'s removal of a font set, and the questions before a look is
-//! deleted or something a look uses is deactivated.
+//! a look uses and Activate, [`schemes`] where a color scheme comes from
+//! and what the document does to it, [`view`] the screens, and [`draw`]
+//! where each part goes. [`forms`] holds `n`'s new look and new font
+//! set's form, `r`'s removal of a font set, a color scheme's New, Copy,
+//! Edit, Rename and Remove, and the questions before a look is deleted,
+//! a color scheme is removed or something a look uses is deactivated.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait over the shared state, the action and the commands.
@@ -44,6 +46,7 @@ pub mod forms;
 pub mod list;
 pub mod missing;
 pub mod resources;
+pub mod schemes;
 pub mod sizes;
 pub mod view;
 pub mod words;
@@ -160,6 +163,9 @@ pub struct Looks {
     walked: RefCell<Walked>,
     /// The new font set's form, open over the tab while it is shown.
     form: Option<forms::new_frit::Form>,
+    /// A color scheme's name being typed, or the editor's placeholder,
+    /// open over the list while it is shown.
+    scheme: Option<forms::scheme::Form>,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -193,6 +199,7 @@ impl Looks {
             names: RefCell::new(Vec::new()),
             walked: RefCell::new(Walked::default()),
             form: None,
+            scheme: None,
         }
     }
 
@@ -219,6 +226,11 @@ impl Looks {
     /// `vtium config new-frit` with nothing after it opens the TUI here.
     pub fn open_new_frit(&mut self) {
         self.form = Some(forms::new_frit::Form::default());
+    }
+
+    /// A color scheme's form, if one is open.
+    pub fn scheme_form(&self) -> Option<&forms::scheme::Form> {
+        self.scheme.as_ref()
     }
 
     /// The look card open over the list, if one is.
@@ -260,6 +272,9 @@ impl Looks {
     /// Where each part of the tab is drawn on `shared`, in the viewer
     /// last drawn.
     pub fn places(&self, shared: &Shared) -> Places {
+        if self.scheme.is_some() {
+            return Places::default();
+        }
         match &self.form {
             Some(form) => {
                 let (rows, list) = forms::new_frit::places(form, shared, self.seen.get());
@@ -280,8 +295,9 @@ impl Tab<Shared, Action, Command> for Looks {
     }
 
     /// The node's buttons, less `[?] Search` while a list box shows every
-    /// choice its line has, where `?` does nothing, and with Enter named
-    /// once on the new font set's form.
+    /// choice its line has, where `?` does nothing, less a color scheme's
+    /// buttons on a pointer theme, where they do nothing, and with Enter
+    /// named once on the new font set's form.
     ///
     /// References:
     /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
@@ -291,6 +307,9 @@ impl Tab<Shared, Action, Command> for Looks {
         let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
         if !searches {
             rows.retain(|r| r.id != "question.layer.list");
+        }
+        if matches!(self.highlighted(shared), Some(Item::Pointer(_))) {
+            rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
         }
         match &self.form {
             Some(form) => form.bar(rows),
@@ -320,6 +339,9 @@ impl Tab<Shared, Action, Command> for Looks {
         if let Some(form) = &self.form {
             return form.node();
         }
+        if let Some(form) = &self.scheme {
+            return form.node();
+        }
         match &self.open {
             Open::Nothing if self.on_resource.get() => NODE_RESOURCES,
             Open::Nothing => NODE_LIST,
@@ -342,9 +364,10 @@ impl Tab<Shared, Action, Command> for Looks {
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         self.seen.set(area);
         self.follow(shared);
-        match &self.form {
-            Some(form) => forms::new_frit::draw(form, shared, frame, area, self.color),
-            None => view::draw(self, shared, frame, area),
+        match (&self.form, &self.scheme) {
+            (Some(form), _) => forms::new_frit::draw(form, shared, frame, area, self.color),
+            (None, Some(form)) => forms::scheme_screens::draw(self, form, shared, frame, area),
+            (None, None) => view::draw(self, shared, frame, area),
         }
     }
 
@@ -363,9 +386,10 @@ impl Tab<Shared, Action, Command> for Looks {
     /// each role holds. Nothing while a name is typed, where F1 does
     /// nothing.
     fn full_text(&self, shared: &Shared) -> Option<String> {
-        match &self.form {
-            Some(form) => forms::new_frit::full_text(form, shared),
-            None => view::full_text(self, shared),
+        match (&self.form, &self.scheme) {
+            (Some(form), _) => forms::new_frit::full_text(form, shared),
+            (None, Some(form)) => forms::scheme_screens::full_text(form, shared),
+            (None, None) => view::full_text(self, shared),
         }
     }
 
@@ -437,9 +461,9 @@ impl Tab<Shared, Action, Command> for Looks {
     /// font set at vtium.conf's size, as a picture of the console where
     /// `p` turned it on, or the highlighted pointer theme's pointers,
     /// while the list is the screen. Nothing on a color scheme, and while
-    /// a card, a detail or the form fills the viewer.
+    /// a card, a detail or a form fills the viewer.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
-        if !matches!(self.open, Open::Nothing) || self.form.is_some() {
+        if !matches!(self.open, Open::Nothing) || self.form.is_some() || self.scheme.is_some() {
             return None;
         }
         let place = draw::Panes::of(self.seen.get()).place();
