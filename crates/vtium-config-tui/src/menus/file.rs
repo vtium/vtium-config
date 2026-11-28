@@ -190,31 +190,10 @@ fn stepping(item: Item, row: &'static str) -> Line {
     Line::Choice(choice)
 }
 
-/// A time in seconds since 1970 as `2026-11-27 20:24`, in UTC.
+/// A time in seconds since 1970 as `2026-11-27 20:24`, in UTC, as
+/// History and every step that names a version write it.
 pub fn when(seconds: u64) -> String {
-    let days = seconds / 86_400;
-    let rest = seconds % 86_400;
-    let (y, m, d) = civil(days);
-    format!(
-        "{y:04}-{m:02}-{d:02} {:02}:{:02}",
-        rest / 3_600,
-        rest % 3_600 / 60
-    )
-}
-
-/// The year, month and day of the day `days` after 1970-01-01, by Howard
-/// Hinnant's `civil_from_days`.
-fn civil(days: u64) -> (u64, u64, u64) {
-    let z = days.saturating_add(719_468);
-    let era = z / 146_097;
-    let doe = z % 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    let y = yoe + era * 400 + u64::from(m <= 2);
-    (y, m, d)
+    vtium_config_core::report::utc_minute(seconds)
 }
 
 #[cfg(test)]

@@ -60,12 +60,10 @@ pub mod words {
     /// only by its hash.
     pub const NO_BASE_TEXT: &str = "vtium-config does not have the file this draft was made from, so it cannot merge the change made on disk.";
 
-    /// The step of a version from History, named for when it was replaced.
+    /// The step of a version from History, named for when it was
+    /// replaced, to the minute, as History names it.
     pub fn version(version: &Version) -> String {
-        format!(
-            "the version of {} UTC",
-            crate::report::utc_text(version.when)
-        )
+        format!("the version of {}", crate::report::utc_minute(version.when))
     }
 
     /// Revert to saved's question.
