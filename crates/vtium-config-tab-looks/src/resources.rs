@@ -150,9 +150,15 @@ pub fn state(shared: &Shared, r: &Resource) -> Vec<(String, Role)> {
     out
 }
 
-/// The looks of the document that use the resource at `path`, by name,
-/// `vtium.conf` for its top level.
-fn users_of(shared: &Shared, path: &Path) -> Vec<String> {
+/// Each of `users` in the words a detail shows it in, `vtium.conf` for
+/// the top level.
+fn users_words(users: &[Option<String>]) -> Vec<String> {
+    users.iter().map(|l| words::user(l.as_deref())).collect()
+}
+
+/// The looks of the document that use the resource at `path`, `None` for
+/// vtium.conf's top level.
+fn uses(shared: &Shared, path: &Path) -> Vec<Option<String>> {
     let folders: Vec<&Path> = shared
         .found
         .palettes
@@ -171,7 +177,7 @@ fn users_of(shared: &Shared, path: &Path) -> Vec<String> {
         },
     )
     .into_iter()
-    .map(|u| words::user(u.look.as_deref()))
+    .map(|u| u.look)
     .collect()
 }
 
@@ -277,13 +283,12 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
             }
         }
     }
-    let users: Vec<String> = schemes::users(shared, &name)
-        .iter()
-        .map(|l| words::user(l.as_deref()))
-        .collect();
     rows.push(Row::fact(
         words::USED_BY,
-        vec![(words::looks(&users), Role::Row)],
+        vec![(
+            words::looks(&users_words(&schemes::users(shared, &name))),
+            Role::Row,
+        )],
     ));
     rows.push(Row::blank());
     match colors {
@@ -342,7 +347,10 @@ fn pointer(shared: &Shared, at: usize) -> Option<Detail> {
     }
     rows.push(Row::fact(
         words::USED_BY,
-        vec![(words::looks(&users_of(shared, &r.path)), Role::Row)],
+        vec![(
+            words::looks(&users_words(&uses(shared, &r.path))),
+            Role::Row,
+        )],
     ));
     if r.trust.is_err() {
         rows.push(Row::blank());
@@ -355,42 +363,74 @@ fn pointer(shared: &Shared, at: usize) -> Option<Detail> {
     })
 }
 
-/// The resource Space acts on for `item`: a color scheme file or a
-/// pointer theme.
-fn resource<'a>(shared: &'a Shared, item: &Item) -> Option<&'a Resource> {
-    match item {
+/// What Space acts on for an item: the file the batch names, whether it
+/// is active once the document's own changes count, the looks that draw
+/// with it, and why vtium cannot use it, where it cannot.
+pub(crate) struct Target {
+    pub(crate) path: PathBuf,
+    pub(crate) active: bool,
+    /// The looks that draw with the file, `None` for vtium.conf's top
+    /// level.
+    pub(crate) users: Vec<Option<String>>,
+    /// Why vtium cannot activate the file: it sits in the person's own
+    /// folder, or it fails the trust rule, with the reason where there is
+    /// one. `None` where vtium can activate it.
+    pub(crate) refused: Option<String>,
+}
+
+/// The file Space acts on for `item`: a color scheme file or a pointer
+/// theme found on the machine, or a color scheme that only the document
+/// adds, whose file is the one Save writes and which nothing refuses.
+/// `None` for an item that has no file, such as a built-in scheme.
+pub(crate) fn target(shared: &Shared, item: &Item) -> Option<Target> {
+    if let Item::Scheme(s @ Scheme::Added(name)) = item {
+        return Some(Target {
+            path: schemes::path(shared, name),
+            active: schemes::active(shared, s),
+            users: schemes::users(shared, name),
+            refused: None,
+        });
+    }
+    let r = match item {
         Item::Scheme(Scheme::File(at)) => shared.found.palettes.files.get(*at).map(|f| &f.resource),
         Item::Pointer(at) => shared.found.pointers.get(*at),
         _ => None,
-    }
+    }?;
+    Some(Target {
+        path: r.path.clone(),
+        active: card::active(shared, r),
+        users: uses(shared, &r.path),
+        refused: (r.own || r.trust.is_err())
+            .then(|| r.trust.as_ref().err().cloned().unwrap_or_default()),
+    })
 }
 
-/// Space on `item`: activates a color scheme file or a pointer theme that
-/// is not active, or deactivates one that is and that no look uses, as
-/// one change. A built-in scheme is always active, and a resource that
-/// fails the trust rule or sits in the person's own folder cannot be
-/// activated; each says so. Deactivating what a look uses first asks a
-/// question, which the second half of this tab's crate adds, so Space
-/// leaves such a resource as it is.
+/// Space on `item`: activates a color scheme file, a color scheme that
+/// only the document adds, or a pointer theme that is not active, or
+/// deactivates one that is and that no look uses, as one change. A
+/// built-in scheme is always active, and a resource that fails the trust
+/// rule or sits in the person's own folder cannot be activated; each says
+/// so. Deactivating what a look uses first asks a question
+/// ([`crate::forms::remove::ask_deactivate`]), so Space leaves such a
+/// resource as it is.
 pub fn space(shared: &Shared, item: &Item) -> Vec<Command> {
     let say = |line: String| vec![Command::Change(UiChange::Say(Message { line, more: None }))];
     if let Item::Scheme(Scheme::BuiltIn(name)) = item {
         return say(words::always_active(name));
     }
-    let Some(r) = resource(shared, item) else {
+    let Some(t) = target(shared, item) else {
         return Vec::new();
     };
     let name = item.name(shared);
-    if r.own || r.trust.is_err() {
-        let why = r.trust.as_ref().err().cloned().unwrap_or_default();
+    if let Some(why) = t.refused {
         return vec![Command::Change(UiChange::Say(Message {
             line: words::cannot_activate(&name),
             more: (!why.is_empty()).then_some(why),
         }))];
     }
-    let drafted = shared.document().content().active.get(&r.path);
-    let (change, edit_name) = if card::active(shared, r) {
-        if !users_of(shared, &r.path).is_empty() {
+    let drafted = shared.document().content().active.get(&t.path);
+    let (change, edit_name) = if t.active {
+        if !t.users.is_empty() {
             return Vec::new();
         }
         match drafted {
@@ -406,7 +446,7 @@ pub fn space(shared: &Shared, item: &Item) -> Vec<Command> {
     vec![Command::Change(UiChange::Document(Change::new(
         edit_name,
         Edit::Active {
-            path: r.path.clone(),
+            path: t.path,
             change,
         },
     )))]

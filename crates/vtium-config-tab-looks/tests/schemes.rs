@@ -634,3 +634,59 @@ fn n_activates_the_new_scheme_in_the_folder_the_scan_found() {
         );
     }
 }
+
+/// Space on a scheme that only the document adds does what it does on any
+/// other scheme file: it deactivates the new scheme, which New activated,
+/// by taking that activation back, and activates it again; and while
+/// vtium.conf or a look draws with it, it asks first.
+#[test]
+fn space_on_a_scheme_only_the_document_adds_switches_its_activation() {
+    for (machine, build) in machines() {
+        let mut shared = build();
+        let (mut tab, _) = on(&shared, Kind::BuiltIn);
+        act(&mut tab, &shared, "n.view.resources");
+        let made = act(&mut tab, &shared, "enter.typing");
+        apply(&mut shared, &made);
+        assert_eq!(
+            highlighted(&tab, &shared).as_deref(),
+            Some("new-scheme"),
+            "{machine}"
+        );
+        let file = schemes::path(&shared, "new-scheme");
+        let active = |shared: &Shared| shared.document().content().active.get(&file);
+        assert_eq!(active(&shared), Some(Batch::Activate), "{machine}");
+        let made = act(&mut tab, &shared, "space.view.resources");
+        assert_eq!(one_change(&made).name, "deactivate new-scheme", "{machine}");
+        apply(&mut shared, &made);
+        assert_eq!(
+            active(&shared),
+            None,
+            "{machine}: the activation is taken back"
+        );
+        assert!(
+            shared
+                .document()
+                .content()
+                .schemes
+                .kept
+                .contains_key("new-scheme"),
+            "{machine}: the scheme stays"
+        );
+        let made = act(&mut tab, &shared, "space.view.resources");
+        assert_eq!(one_change(&made).name, "activate new-scheme", "{machine}");
+        apply(&mut shared, &made);
+        assert_eq!(active(&shared), Some(Batch::Activate), "{machine}");
+        // while vtium.conf and a look draw with it, Space asks, and the yes
+        // deactivates it
+        let look = first_look(&shared);
+        named_by(&mut shared, &look, "new-scheme");
+        let (question, yes) = asked(&act(&mut tab, &shared, "space.view.resources"));
+        assert!(
+            question.starts_with("Deactivate new-scheme?"),
+            "{machine}: {question}"
+        );
+        let made = tab.update(&shared, yes);
+        apply(&mut shared, &made);
+        assert_eq!(active(&shared), None, "{machine}");
+    }
+}
