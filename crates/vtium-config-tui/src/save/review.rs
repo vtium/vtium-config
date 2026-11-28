@@ -3,8 +3,8 @@
 //! installed file as hunks with a few lines of context, or the whole file
 //! after `[w]`; then the font sets, color schemes, active fonts and active
 //! color schemes the save changes, or "fonts unchanged"; then the problems the check reports, those that stop
-//! Save first; then where the change takes effect. While a problem stops
-//! Save, the action bar has no Save and the review says why.
+//! Save first; then when each part of the change takes effect. While a
+//! problem stops Save, the action bar has no Save and the review says why.
 //!
 //! References:
 //! - ADR-1403 D8, "Save: the review, then sudo once": the review's parts
@@ -12,6 +12,10 @@
 //!   document.
 //! - ADR-1403 D11, "The frame": the problems that stop Save first, then
 //!   the warnings, as the Problems list orders them.
+//! - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and the
+//!   step after the install offers to start and restart it there.
+//! - ADR-1205 D4, its note of 2026-11-19: an activation or a deactivation
+//!   takes effect at the next login, with no restart.
 
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};
@@ -46,6 +50,8 @@ pub struct Review {
     note: Option<String>,
     /// Whether the whole file shows, rather than its changes.
     whole: bool,
+    /// When each part of the change takes effect, a line each.
+    when: Vec<String>,
 }
 
 impl Review {
@@ -80,8 +86,17 @@ impl Review {
         let active = active(&activations.others);
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !p.stops);
+        let installed = document.installed().text.clone().unwrap_or_default();
+        let parts = words::Parts {
+            conf: !diff::diff(&installed, document.text()).is_empty(),
+            font_sets: !font_sets.is_empty(),
+            schemes: !schemes.is_empty(),
+            batch: !active.is_empty() || !active_schemes.is_empty(),
+            system: shared.installs.target.parent()
+                == Some(vtium_config_core::places::default_configdir().as_path()),
+        };
         Review {
-            installed: document.installed().text.clone().unwrap_or_default(),
+            installed,
             text: document.text().to_owned(),
             count: document.count(),
             font_sets,
@@ -91,6 +106,7 @@ impl Review {
             problems,
             note,
             whole: false,
+            when: words::takes_effect(parts),
         }
     }
 
@@ -193,7 +209,7 @@ impl Review {
         out.push((String::new(), Role::Row));
         self.problem_lines(&mut out);
         out.push((String::new(), Role::Row));
-        out.push((format!(" {}", words::TAKES_EFFECT), Role::Row));
+        out.extend(self.when.iter().map(|l| (format!(" {l}"), Role::Row)));
         out
     }
 

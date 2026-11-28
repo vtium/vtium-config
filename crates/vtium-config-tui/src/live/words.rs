@@ -55,7 +55,7 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
         ),
         Live::NotVtium => (
             "Try live is off: this terminal is not a vtium console. [F1] says more.",
-            "Only a vtium console switches its font when vtium-config asks. You can still save fonts and looks, and the next login on the console uses them. Run vtium-config on the vtium console to try a font there.",
+            "Only a vtium console switches its font when vtium-config asks. You can still save fonts and looks. The console takes a changed look when vtium starts again, and a font you activate at its next login. Run vtium-config on the vtium console to try a font there.",
         ),
         Live::OpsOff => (
             "Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.",
