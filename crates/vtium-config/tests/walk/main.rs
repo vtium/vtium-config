@@ -418,6 +418,48 @@ fn the_search_opens_on_the_item_the_tab_highlights() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// A click in the viewer lands on what it hits: in the Effects and Looks
+/// lists, a click on an item's name highlights that item, under a filter
+/// the `?` search keeps too.
+///
+/// References:
+/// - ADR-1403 D11, "The mouse": a click on a list's row picks it.
+#[test]
+fn a_click_in_the_viewer_lands_on_what_it_hits() {
+    use vtium_config_tui::app::Event;
+    use vtium_config_widgets::keys::{Button, Mouse};
+    for (keys, name) in [
+        (&["Alt-E"][..], "sepia"),
+        (&["Alt-L"][..], "big"),
+        (&["Alt-E", "?", "a", "Enter"][..], "sepia"),
+    ] {
+        let mut sim = Sim::reach((Term::Vtium, sim::Machine::Map, 100, 30), &[]);
+        for k in keys {
+            sim.press(explore::press_of(k));
+            let _ = sim.draw();
+        }
+        let screen = sim.screen();
+        let Some((row, col)) = screen
+            .iter()
+            .enumerate()
+            .find_map(|(y, r)| r.find(&format!(" {name} ")).map(|x| (y, x + 1)))
+        else {
+            panic!("{name} is on the screen: {screen:#?}");
+        };
+        let click = Mouse {
+            button: Button::Press(0),
+            col,
+            row,
+        };
+        let _ = sim.app.event(Event::Mouse(click));
+        assert_eq!(
+            lit_row(&sim.draw()).as_deref(),
+            Some(name),
+            "{keys:?}: a click on {name} at {col},{row}"
+        );
+    }
+}
+
 /// The first word of the first row of the viewer that holds a letter in
 /// reverse video, which is how a list highlights its item. The word names
 /// the item, and leaves out a count of matches the search adds beside a
