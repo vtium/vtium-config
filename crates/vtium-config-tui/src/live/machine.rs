@@ -260,10 +260,15 @@ impl Machine for System {
         let Some(argv) = self.readied.take() else {
             return Err("No font was readied.".to_owned());
         };
-        let Some((program, args)) = argv.split_first() else {
+        if argv.is_empty() {
+            return Err("No font was readied.".to_owned());
+        }
+        let shown = vtium_config_core::vts::shown(&argv);
+        // sudo starts with the signals the loop holds released
+        let released = crate::port::signals::released(&argv);
+        let Some((program, args)) = released.split_first() else {
             return Err("No font was readied.".to_owned());
         };
-        let shown = vtium_config_core::vts::shown(&argv);
         let status = std::process::Command::new(program)
             .args(args)
             .status()

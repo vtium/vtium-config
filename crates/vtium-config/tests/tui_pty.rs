@@ -840,13 +840,11 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
         argv[2].starts_with(root.join("state/vtium").to_str().expect("a path")),
         "{argv:?}"
     );
-    // KNOWN: the command runs with the signals the TUI holds still
-    // blocked, so Ctrl-C at sudo's password prompt, and SIGTERM to what
-    // it runs, do nothing. The old TUI released them through
-    // `--run-with-signals` before it ran sudo. Once the save releases
-    // them, this fails: assert the empty mask, `SigBlk:\t0000000000000000`.
+    // the command runs with no signal held, so Ctrl-C at sudo's password
+    // prompt, and SIGTERM to what it runs, reach it: the TUI starts it
+    // through `--run-with-signals`
     let blocked = std::fs::read_to_string(root.join("sudo.sigblk")).expect("the stand-in ran");
-    assert_ne!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
+    assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
 }
 
 /// A fixture for an install of the system's vtium.conf: stand-ins for

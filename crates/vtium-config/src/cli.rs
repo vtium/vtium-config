@@ -126,7 +126,8 @@ impl Options {
 }
 
 /// Why vtium-config, run with the effective uid `euid`, refuses
-/// `args`: a path or program option of [`VALUE_OPTIONS`], `tui` or `new-frit` with
+/// `args`: a path or program option of [`VALUE_OPTIONS`], the step that releases the
+/// TUI's signals and runs another program, `tui` or `new-frit` with
 /// nothing after it, which open the TUI, or a command that runs as the
 /// user: `check`, `fonts`, `preview` and `new-frit --from`, which read files the user names or
 /// start the glyph helper, which refuses root, or `report --save` in any
@@ -143,9 +144,15 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             .filter(|o| o.path)
             .map(|o| o.name)
             .find(|o| a == *o || a.strip_prefix(*o).is_some_and(|r| r.starts_with('=')));
-        named.map(|option| format!(
-            "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
-        ))
+        match named {
+            Some(option) => Some(format!(
+                "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
+            )),
+            None if a == vtium_config_tui::port::signals::UNBLOCK_ARG => Some(format!(
+                "{a} cannot be used as root: it is an internal step of the full-screen tool, which runs as your user"
+            )),
+            None => None,
+        }
     });
     // the TUI runs as the user from start to end (ADR-1201 D5); `tui` opens
     // it, and `new-frit` alone opens it too

@@ -119,6 +119,11 @@ pub fn run(
             return code;
         }
     };
+    // sudo and the editor start through this binary, which releases the
+    // signals the loop holds before it runs them
+    if let Ok(binary) = std::env::current_exe() {
+        vtium_config_tui::port::signals::launch_through(binary);
+    }
     let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
     match vtium_config_tui::run_on(
         tabs(color, start),

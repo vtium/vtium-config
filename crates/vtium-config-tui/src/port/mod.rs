@@ -58,6 +58,7 @@
 //! - ADR-1206 D4, "Drawing takes the size as an argument": the loop draws
 //!   the screen at the picture's size, and the model keeps its own.
 
+pub mod signals;
 pub mod tty;
 pub mod wake;
 

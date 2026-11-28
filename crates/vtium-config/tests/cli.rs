@@ -138,7 +138,8 @@ fn the_store_commands_are_gone() {
 }
 
 /// What `vtium-config` run as root refuses: every option that names a path
-/// or a program, so `sudo vtium-config` reaches only the system's files.
+/// or a program, and the step that releases signals and runs another
+/// program, so `sudo vtium-config` reaches only the system's files.
 #[test]
 fn as_root_every_path_and_program_option_is_refused() {
     use std::ffi::OsString;
@@ -164,6 +165,9 @@ fn as_root_every_path_and_program_option_is_refused() {
             None
         );
     }
+    let unblock = vtium_config_tui::port::signals::UNBLOCK_ARG;
+    assert!(root_refusal(0, &args(&[unblock, "/bin/sh"])).is_some());
+    assert_eq!(root_refusal(1000, &args(&[unblock, "/bin/sh"])), None);
     // the one command sudo runs, and the other commands, pass
     assert_eq!(root_refusal(0, &args(&["apply", "/home/me/d"])), None);
     assert_eq!(
@@ -263,6 +267,7 @@ fn the_binary_run_as_root_refuses_paths_programs_and_the_tui() {
             "--configdir",
         ),
         (&["--vtium", "/bin/true", "apply", "/tmp/d"], "--vtium"),
+        (&["--run-with-signals", "/bin/sh"], "--run-with-signals"),
         (&["tui"], "as yourself"),
         (&["new-frit"], "as yourself"),
         (&["check", "/etc/shadow"], "as yourself"),
