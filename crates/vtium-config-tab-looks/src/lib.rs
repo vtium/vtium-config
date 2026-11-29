@@ -169,6 +169,11 @@ pub struct Looks {
     /// A font set's name being typed, for its copy or its new name, open
     /// over the list while it is shown.
     naming: Option<forms::set_name::Naming>,
+    /// Whether the item the highlight moves to is a color scheme or a
+    /// pointer theme, where an update puts the highlight on an item that
+    /// only the change it returns adds, so the list the update reads does
+    /// not hold it yet.
+    placed: Option<bool>,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -202,6 +207,7 @@ impl Looks {
             form: None,
             scheme: None,
             naming: None,
+            placed: None,
         }
     }
 
@@ -385,6 +391,9 @@ impl Tab<Shared, Action, Command> for Looks {
             None => act::update(self, shared, action),
         };
         self.follow(shared);
+        if let Some(resource) = self.placed.take() {
+            self.on_resource.set(resource);
+        }
         out
     }
 

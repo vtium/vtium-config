@@ -280,6 +280,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     };
     tab.naming = None;
     tab.highlight = place_after(shared, &name, &act);
+    tab.placed = Some(false);
     vec![Command::Change(UiChange::Document(Change::new(step, edit)))]
 }
 

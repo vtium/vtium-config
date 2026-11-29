@@ -832,6 +832,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     };
     tab.form = None;
     tab.highlight = place_after_add(shared, &name);
+    tab.placed = Some(false);
     vec![Command::Change(UiChange::Document(Change::new(
         step,
         Edit::FontSet {
