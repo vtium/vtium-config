@@ -104,6 +104,7 @@ other any.filter	Esc	other looks(Font)
 other any.filter	Esc	other settings.section(Font)	
 other any.filter	F1	other any.about	
 other any.filter	F10	other any.menu.file(item 0)	
+other any.filter	F5	other any.filter	fonts
 other any.filter	Home	other effects(=Show:)	
 other any.filter	PgDn	other effects(=Show:)	
 other any.filter	PgUp	other effects(=Show:)	
@@ -149,6 +150,7 @@ other any.filter +unsaved	Esc	other looks(Font) +unsaved
 other any.filter +unsaved	Esc	other settings.section(Font) +unsaved	
 other any.filter +unsaved	F1	other any.about +unsaved	
 other any.filter +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other any.filter +unsaved	F5	other any.filter +unsaved	fonts
 other any.filter +unsaved	Home	other effects(=Show:) +unsaved	
 other any.filter +unsaved	PgDn	other effects(=Show:) +unsaved	
 other any.filter +unsaved	PgUp	other effects(=Show:) +unsaved	
@@ -193,6 +195,7 @@ other any.filter(undo)	Esc	other looks(Font; undo)
 other any.filter(undo)	Esc	other settings.section(Font; undo)	
 other any.filter(undo)	F1	other any.about(undo)	
 other any.filter(undo)	F10	other any.menu.file(item 0; undo)	
+other any.filter(undo)	F5	other any.filter(undo)	fonts
 other any.filter(undo)	Home	other effects(=Show:; undo)	
 other any.filter(undo)	PgDn	other effects(=Show:; undo)	
 other any.filter(undo)	PgUp	other effects(=Show:; undo)	
@@ -239,6 +242,7 @@ other any.filter(undo) +unsaved	Esc	other looks(Font; undo) +unsaved
 other any.filter(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.filter(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other any.filter(undo) +unsaved	F5	other any.filter(undo) +unsaved	fonts
 other any.filter(undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgDn	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgUp	other effects(=Show:; undo) +unsaved	
@@ -4960,6 +4964,7 @@ other fonts(=Bitmap)	Down	other fonts(Bitmap)
 other fonts(=Bitmap)	End	other fonts(Not)	
 other fonts(=Bitmap)	F1	other any.about	
 other fonts(=Bitmap)	F10	other any.menu.file(item 0)	
+other fonts(=Bitmap)	F5	other fonts(=Bitmap)	fonts
 other fonts(=Bitmap)	Home	other fonts(=Show:)	
 other fonts(=Bitmap)	PgDn	other fonts(Not)	
 other fonts(=Bitmap)	PgUp	other fonts(=Show:)	
@@ -4994,6 +4999,7 @@ other fonts(=Bitmap) +unsaved	Down	other fonts(Bitmap) +unsaved
 other fonts(=Bitmap) +unsaved	End	other fonts(Not) +unsaved	
 other fonts(=Bitmap) +unsaved	F1	other any.about +unsaved	
 other fonts(=Bitmap) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=Bitmap) +unsaved	F5	other fonts(=Bitmap) +unsaved	fonts
 other fonts(=Bitmap) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(=Bitmap) +unsaved	PgDn	other fonts(Not) +unsaved	
 other fonts(=Bitmap) +unsaved	PgUp	other fonts(=Show:) +unsaved	
@@ -5028,6 +5034,7 @@ other fonts(=Bitmap; undo)	Down	other fonts(Bitmap; undo)
 other fonts(=Bitmap; undo)	End	other fonts(Not; undo)	
 other fonts(=Bitmap; undo)	F1	other any.about(undo)	
 other fonts(=Bitmap; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=Bitmap; undo)	F5	other fonts(=Bitmap; undo)	fonts
 other fonts(=Bitmap; undo)	Home	other fonts(=Show:; undo)	
 other fonts(=Bitmap; undo)	PgDn	other fonts(Not; undo)	
 other fonts(=Bitmap; undo)	PgUp	other fonts(=Show:; undo)	
@@ -5064,6 +5071,7 @@ other fonts(=Bitmap; undo) +unsaved	Down	other fonts(Bitmap; undo) +unsaved
 other fonts(=Bitmap; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Bitmap; undo) +unsaved	F5	other fonts(=Bitmap; undo) +unsaved	fonts
 other fonts(=Bitmap; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	PgDn	other fonts(Not; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	PgUp	other fonts(=Show:; undo) +unsaved	
@@ -5098,6 +5106,7 @@ other fonts(=Not)	Down	other fonts(Not)
 other fonts(=Not)	End	other fonts(Not)	
 other fonts(=Not)	F1	other any.about	
 other fonts(=Not)	F10	other any.menu.file(item 0)	
+other fonts(=Not)	F5	other fonts(=Not)	fonts
 other fonts(=Not)	Home	other fonts(=Show:)	
 other fonts(=Not)	PgDn	other fonts(Not)	
 other fonts(=Not)	PgUp	other fonts(Outline)	
@@ -5133,6 +5142,7 @@ other fonts(=Not) +unsaved	Down	other fonts(Not) +unsaved
 other fonts(=Not) +unsaved	End	other fonts(Not) +unsaved	
 other fonts(=Not) +unsaved	F1	other any.about +unsaved	
 other fonts(=Not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=Not) +unsaved	F5	other fonts(=Not) +unsaved	fonts
 other fonts(=Not) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(=Not) +unsaved	PgDn	other fonts(Not) +unsaved	
 other fonts(=Not) +unsaved	PgUp	other fonts(Outline) +unsaved	
@@ -5168,6 +5178,7 @@ other fonts(=Not; undo)	Down	other fonts(Not; undo)
 other fonts(=Not; undo)	End	other fonts(Not; undo)	
 other fonts(=Not; undo)	F1	other any.about(undo)	
 other fonts(=Not; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=Not; undo)	F5	other fonts(=Not; undo)	fonts
 other fonts(=Not; undo)	Home	other fonts(=Show:; undo)	
 other fonts(=Not; undo)	PgDn	other fonts(Not; undo)	
 other fonts(=Not; undo)	PgUp	other fonts(Outline; undo)	
@@ -5205,6 +5216,7 @@ other fonts(=Not; undo) +unsaved	Down	other fonts(Not; undo) +unsaved
 other fonts(=Not; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Not; undo) +unsaved	F5	other fonts(=Not; undo) +unsaved	fonts
 other fonts(=Not; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	PgDn	other fonts(Not; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	PgUp	other fonts(Outline; undo) +unsaved	
@@ -5239,6 +5251,7 @@ other fonts(=Outline)	Down	other fonts(=Not)
 other fonts(=Outline)	End	other fonts(Not)	
 other fonts(=Outline)	F1	other any.about	
 other fonts(=Outline)	F10	other any.menu.file(item 0)	
+other fonts(=Outline)	F5	other fonts(=Outline)	fonts
 other fonts(=Outline)	Home	other fonts(=Show:)	
 other fonts(=Outline)	PgDn	other fonts(=Not)	
 other fonts(=Outline)	PgUp	other fonts(Bitmap)	
@@ -5273,6 +5286,7 @@ other fonts(=Outline) +unsaved	Down	other fonts(=Not) +unsaved
 other fonts(=Outline) +unsaved	End	other fonts(Not) +unsaved	
 other fonts(=Outline) +unsaved	F1	other any.about +unsaved	
 other fonts(=Outline) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=Outline) +unsaved	F5	other fonts(=Outline) +unsaved	fonts
 other fonts(=Outline) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(=Outline) +unsaved	PgDn	other fonts(=Not) +unsaved	
 other fonts(=Outline) +unsaved	PgUp	other fonts(Bitmap) +unsaved	
@@ -5307,6 +5321,7 @@ other fonts(=Outline; undo)	Down	other fonts(=Not; undo)
 other fonts(=Outline; undo)	End	other fonts(Not; undo)	
 other fonts(=Outline; undo)	F1	other any.about(undo)	
 other fonts(=Outline; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=Outline; undo)	F5	other fonts(=Outline; undo)	fonts
 other fonts(=Outline; undo)	Home	other fonts(=Show:; undo)	
 other fonts(=Outline; undo)	PgDn	other fonts(=Not; undo)	
 other fonts(=Outline; undo)	PgUp	other fonts(Bitmap; undo)	
@@ -5343,6 +5358,7 @@ other fonts(=Outline; undo) +unsaved	Down	other fonts(=Not; undo) +unsaved
 other fonts(=Outline; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	F5	other fonts(=Outline; undo) +unsaved	fonts
 other fonts(=Outline; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	PgDn	other fonts(=Not; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	PgUp	other fonts(Bitmap; undo) +unsaved	
@@ -5377,6 +5393,7 @@ other fonts(=Show:)	End	other fonts(Not)
 other fonts(=Show:)	Enter	other fonts.filter(=Show:)	
 other fonts(=Show:)	F1	other any.about	
 other fonts(=Show:)	F10	other any.menu.file(item 0)	
+other fonts(=Show:)	F5	other fonts(=Show:)	fonts
 other fonts(=Show:)	PgDn	other fonts(=not)	
 other fonts(=Show:)	Shift-Tab	other help(Help)	
 other fonts(=Show:)	Shrink	other any.too-small	
@@ -5409,6 +5426,7 @@ other fonts(=Show:) +unsaved	End	other fonts(Not) +unsaved
 other fonts(=Show:) +unsaved	Enter	other fonts.filter(=Show:) +unsaved	
 other fonts(=Show:) +unsaved	F1	other any.about +unsaved	
 other fonts(=Show:) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=Show:) +unsaved	F5	other fonts(=Show:) +unsaved	fonts
 other fonts(=Show:) +unsaved	PgDn	other fonts(=not) +unsaved	
 other fonts(=Show:) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(=Show:) +unsaved	Shrink	other any.too-small +unsaved	
@@ -5441,6 +5459,7 @@ other fonts(=Show:; undo)	End	other fonts(Not; undo)
 other fonts(=Show:; undo)	Enter	other fonts.filter(=Show:; undo)	
 other fonts(=Show:; undo)	F1	other any.about(undo)	
 other fonts(=Show:; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=Show:; undo)	F5	other fonts(=Show:; undo)	fonts
 other fonts(=Show:; undo)	PgDn	other fonts(=not; undo)	
 other fonts(=Show:; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(=Show:; undo)	Shrink	other any.too-small(undo)	
@@ -5475,6 +5494,7 @@ other fonts(=Show:; undo) +unsaved	End	other fonts(Not; undo) +unsaved
 other fonts(=Show:; undo) +unsaved	Enter	other fonts.filter(=Show:; undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Show:; undo) +unsaved	F5	other fonts(=Show:; undo) +unsaved	fonts
 other fonts(=Show:; undo) +unsaved	PgDn	other fonts(=not; undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -5505,6 +5525,7 @@ other fonts(=not)	Down	other fonts(=Bitmap)
 other fonts(=not)	End	other fonts(Not)	
 other fonts(=not)	F1	other any.about	
 other fonts(=not)	F10	other any.menu.file(item 0)	
+other fonts(=not)	F5	other fonts(=not)	fonts
 other fonts(=not)	Home	other fonts(=Show:)	
 other fonts(=not)	PgDn	other fonts(=Bitmap)	
 other fonts(=not)	PgUp	other fonts(=Show:)	
@@ -5539,6 +5560,7 @@ other fonts(=not) +unsaved	Down	other fonts(=Bitmap) +unsaved
 other fonts(=not) +unsaved	End	other fonts(Not) +unsaved	
 other fonts(=not) +unsaved	F1	other any.about +unsaved	
 other fonts(=not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=not) +unsaved	F5	other fonts(=not) +unsaved	fonts
 other fonts(=not) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(=not) +unsaved	PgDn	other fonts(=Bitmap) +unsaved	
 other fonts(=not) +unsaved	PgUp	other fonts(=Show:) +unsaved	
@@ -5573,6 +5595,7 @@ other fonts(=not; undo)	Down	other fonts(=Bitmap; undo)
 other fonts(=not; undo)	End	other fonts(Not; undo)	
 other fonts(=not; undo)	F1	other any.about(undo)	
 other fonts(=not; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=not; undo)	F5	other fonts(=not; undo)	fonts
 other fonts(=not; undo)	Home	other fonts(=Show:; undo)	
 other fonts(=not; undo)	PgDn	other fonts(=Bitmap; undo)	
 other fonts(=not; undo)	PgUp	other fonts(=Show:; undo)	
@@ -5609,6 +5632,7 @@ other fonts(=not; undo) +unsaved	Down	other fonts(=Bitmap; undo) +unsaved
 other fonts(=not; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
 other fonts(=not; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=not; undo) +unsaved	F5	other fonts(=not; undo) +unsaved	fonts
 other fonts(=not; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(=not; undo) +unsaved	PgDn	other fonts(=Bitmap; undo) +unsaved	
 other fonts(=not; undo) +unsaved	PgUp	other fonts(=Show:; undo) +unsaved	
@@ -5642,6 +5666,7 @@ other fonts(Bitmap)	End	other fonts(Not)
 other fonts(Bitmap)	Esc	other fonts(=Bitmap)	
 other fonts(Bitmap)	F1	other any.about	
 other fonts(Bitmap)	F10	other any.menu.file(item 0)	
+other fonts(Bitmap)	F5	other fonts(Bitmap)	fonts
 other fonts(Bitmap)	Home	other fonts(=Show:)	
 other fonts(Bitmap)	Left	other fonts(=Bitmap)	
 other fonts(Bitmap)	PgDn	other fonts(Not)	
@@ -5677,6 +5702,7 @@ other fonts(Bitmap) +unsaved	End	other fonts(Not) +unsaved
 other fonts(Bitmap) +unsaved	Esc	other fonts(=Bitmap) +unsaved	
 other fonts(Bitmap) +unsaved	F1	other any.about +unsaved	
 other fonts(Bitmap) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Bitmap) +unsaved	F5	other fonts(Bitmap) +unsaved	fonts
 other fonts(Bitmap) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Bitmap) +unsaved	Left	other fonts(=Bitmap) +unsaved	
 other fonts(Bitmap) +unsaved	PgDn	other fonts(Not) +unsaved	
@@ -5712,6 +5738,7 @@ other fonts(Bitmap; undo)	End	other fonts(Not; undo)
 other fonts(Bitmap; undo)	Esc	other fonts(=Bitmap; undo)	
 other fonts(Bitmap; undo)	F1	other any.about(undo)	
 other fonts(Bitmap; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(Bitmap; undo)	F5	other fonts(Bitmap; undo)	fonts
 other fonts(Bitmap; undo)	Home	other fonts(=Show:; undo)	
 other fonts(Bitmap; undo)	Left	other fonts(=Bitmap; undo)	
 other fonts(Bitmap; undo)	PgDn	other fonts(Not; undo)	
@@ -5749,6 +5776,7 @@ other fonts(Bitmap; undo) +unsaved	End	other fonts(Not; undo) +unsaved
 other fonts(Bitmap; undo) +unsaved	Esc	other fonts(=Bitmap; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Bitmap; undo) +unsaved	F5	other fonts(Bitmap; undo) +unsaved	fonts
 other fonts(Bitmap; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Left	other fonts(=Bitmap; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	PgDn	other fonts(Not; undo) +unsaved	
@@ -5785,6 +5813,7 @@ other fonts(Mine) +unsaved	Enter	other fonts.font +unsaved
 other fonts(Mine) +unsaved	Esc	other fonts(Sans) +unsaved	
 other fonts(Mine) +unsaved	F1	other any.about +unsaved	
 other fonts(Mine) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Mine) +unsaved	F5	other fonts(Mine) +unsaved	fonts
 other fonts(Mine) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Mine) +unsaved	Left	other fonts(Sans) +unsaved	
 other fonts(Mine) +unsaved	PgDn	other fonts(Outline) +unsaved	
@@ -5818,6 +5847,7 @@ other fonts(Not)	Enter	other fonts.font
 other fonts(Not)	Esc	other fonts(=Not)	
 other fonts(Not)	F1	other any.about	
 other fonts(Not)	F10	other any.menu.file(item 0)	
+other fonts(Not)	F5	other fonts(Not)	fonts
 other fonts(Not)	Home	other fonts(=Show:)	
 other fonts(Not)	Left	other fonts(=Not)	
 other fonts(Not)	PgUp	other fonts(=Not)	
@@ -5851,6 +5881,7 @@ other fonts(Not) +unsaved	Enter	other fonts.font +unsaved
 other fonts(Not) +unsaved	Esc	other fonts(=Not) +unsaved	
 other fonts(Not) +unsaved	F1	other any.about +unsaved	
 other fonts(Not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Not) +unsaved	F5	other fonts(Not) +unsaved	fonts
 other fonts(Not) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Not) +unsaved	Left	other fonts(=Not) +unsaved	
 other fonts(Not) +unsaved	PgUp	other fonts(=Not) +unsaved	
@@ -5884,6 +5915,7 @@ other fonts(Not; undo)	Enter	other fonts.font(undo)
 other fonts(Not; undo)	Esc	other fonts(=Not; undo)	
 other fonts(Not; undo)	F1	other any.about(undo)	
 other fonts(Not; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(Not; undo)	F5	other fonts(Not; undo)	fonts
 other fonts(Not; undo)	Home	other fonts(=Show:; undo)	
 other fonts(Not; undo)	Left	other fonts(=Not; undo)	
 other fonts(Not; undo)	PgUp	other fonts(=Not; undo)	
@@ -5919,6 +5951,7 @@ other fonts(Not; undo) +unsaved	Enter	other fonts.font(undo) +unsaved
 other fonts(Not; undo) +unsaved	Esc	other fonts(=Not; undo) +unsaved	
 other fonts(Not; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Not; undo) +unsaved	F5	other fonts(Not; undo) +unsaved	fonts
 other fonts(Not; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Left	other fonts(=Not; undo) +unsaved	
 other fonts(Not; undo) +unsaved	PgUp	other fonts(=Not; undo) +unsaved	
@@ -5953,6 +5986,7 @@ other fonts(Outline)	End	other fonts(Not)
 other fonts(Outline)	Esc	other fonts(=Outline)	
 other fonts(Outline)	F1	other any.about	
 other fonts(Outline)	F10	other any.menu.file(item 0)	
+other fonts(Outline)	F5	other fonts(Outline)	fonts
 other fonts(Outline)	Home	other fonts(=Show:)	
 other fonts(Outline)	Left	other fonts(=Outline)	
 other fonts(Outline)	PgDn	other fonts(=Not)	
@@ -5987,6 +6021,7 @@ other fonts(Outline) +unsaved	End	other fonts(Not) +unsaved
 other fonts(Outline) +unsaved	Esc	other fonts(=Outline) +unsaved	
 other fonts(Outline) +unsaved	F1	other any.about +unsaved	
 other fonts(Outline) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Outline) +unsaved	F5	other fonts(Outline) +unsaved	fonts
 other fonts(Outline) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Outline) +unsaved	Left	other fonts(=Outline) +unsaved	
 other fonts(Outline) +unsaved	PgDn	other fonts(=Not) +unsaved	
@@ -6023,6 +6058,7 @@ other fonts(Outline; undo)	End	other fonts(Not; undo)
 other fonts(Outline; undo)	Esc	other fonts(=Outline; undo)	
 other fonts(Outline; undo)	F1	other any.about(undo)	
 other fonts(Outline; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(Outline; undo)	F5	other fonts(Outline; undo)	fonts
 other fonts(Outline; undo)	Home	other fonts(=Show:; undo)	
 other fonts(Outline; undo)	Left	other fonts(=Outline; undo)	
 other fonts(Outline; undo)	PgDn	other fonts(=Not; undo)	
@@ -6059,6 +6095,7 @@ other fonts(Outline; undo) +unsaved	End	other fonts(Not; undo) +unsaved
 other fonts(Outline; undo) +unsaved	Esc	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	F5	other fonts(Outline; undo) +unsaved	fonts
 other fonts(Outline; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Left	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	PgDn	other fonts(=Not; undo) +unsaved	
@@ -6091,6 +6128,7 @@ other fonts(Sans) +unsaved	Down	other fonts(Mine) +unsaved
 other fonts(Sans) +unsaved	End	other fonts(Not) +unsaved	
 other fonts(Sans) +unsaved	F1	other any.about +unsaved	
 other fonts(Sans) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Sans) +unsaved	F5	other fonts(Sans) +unsaved	fonts
 other fonts(Sans) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Sans) +unsaved	PgDn	other fonts(Mine) +unsaved	
 other fonts(Sans) +unsaved	PgUp	other fonts(Outline) +unsaved	
@@ -6908,6 +6946,7 @@ other looks-resources(Color; undo) +unsaved	End	other looks-resources(Pointer; u
 other looks-resources(Color; undo) +unsaved	Enter	other looks.palette(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other looks-resources(Color; undo) +unsaved	F2	other looks.scheme-name(=Name; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
@@ -6915,7 +6954,7 @@ other looks-resources(Color; undo) +unsaved	Shrink	other any.too-small(undo) +un
 other looks-resources(Color; undo) +unsaved	Space	other looks-resources(Color; undo) +unsaved	change
 other looks-resources(Color; undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	c	other looks.scheme-name(=Name; undo) +unsaved	
-other looks-resources(Color; undo) +unsaved	e	other looks.scheme-edit(undo) +unsaved	
+other looks-resources(Color; undo) +unsaved	e	other looks.scheme-edit(The; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	n	other looks.scheme-name(=Name; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	q	other left	exit 0
 other looks-resources(Color; undo) +unsaved	r	other any.question.confirm(yes r.view.resources; undo) +unsaved	
@@ -7714,22 +7753,73 @@ other looks.pointer(undo) +unsaved	Esc	other looks-resources(Pointer; undo) +uns
 other looks.pointer(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.pointer(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.pointer(undo) +unsaved	q	other left	exit 0
-other looks.scheme-edit +unsaved	Click button	other looks-resources(Pointer) +unsaved	
+other looks.scheme-edit +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other looks.scheme-edit +unsaved	Ctrl-C	other left	exit 0
 other looks.scheme-edit +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.scheme-edit +unsaved	Ctrl-Y	other looks.scheme-edit(undo) +unsaved	change
+other looks.scheme-edit +unsaved	Ctrl-Y	other looks.scheme-edit(The; undo) +unsaved	change
 other looks.scheme-edit +unsaved	Esc	other looks-resources(Pointer) +unsaved	
 other looks.scheme-edit +unsaved	F1	other any.about +unsaved	
 other looks.scheme-edit +unsaved	Shrink	other any.too-small +unsaved	
 other looks.scheme-edit +unsaved	q	other left	exit 0
-other looks.scheme-edit(undo) +unsaved	Click button	other looks-resources(Color; undo) +unsaved	
-other looks.scheme-edit(undo) +unsaved	Ctrl-C	other left	exit 0
-other looks.scheme-edit(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other looks.scheme-edit(undo) +unsaved	Ctrl-Z	other looks.scheme-edit +unsaved	change
-other looks.scheme-edit(undo) +unsaved	Esc	other looks-resources(Color; undo) +unsaved	
-other looks.scheme-edit(undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.scheme-edit(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.scheme-edit(undo) +unsaved	q	other left	exit 0
+other looks.scheme-edit(The; undo) +unsaved	#	other looks.scheme-edit.typing(The; undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	Click button	other looks.scheme-edit.list(The; undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.scheme-edit(The; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	Ctrl-Z	other looks.scheme-edit +unsaved	change
+other looks.scheme-edit(The; undo) +unsaved	Enter	other looks.scheme-edit.list(The; undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	Esc	other looks-resources(Color; undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.scheme-edit(The; undo) +unsaved	q	other left	exit 0
+other looks.scheme-edit.list +unsaved	?	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Click button	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Click outside	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Click row	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Ctrl-C	other left	exit 0
+other looks.scheme-edit.list +unsaved	Ctrl-F	other any.find +unsaved	
+other looks.scheme-edit.list +unsaved	Ctrl-Y	other looks.scheme-edit.list(The; undo) +unsaved	change
+other looks.scheme-edit.list +unsaved	Down	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	End	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Enter	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Esc	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	F1	other any.about +unsaved	
+other looks.scheme-edit.list +unsaved	Home	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	PgDn	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	PgUp	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	Shrink	other any.too-small +unsaved	
+other looks.scheme-edit.list +unsaved	Up	other looks.scheme-edit +unsaved	
+other looks.scheme-edit.list +unsaved	q	other left	exit 0
+other looks.scheme-edit.list(=Type; undo) +unsaved	?	other any.search(undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Click button	other looks.scheme-edit.typing(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-Z	other looks.scheme-edit.list +unsaved	change
+other looks.scheme-edit.list(=Type; undo) +unsaved	Down	other looks.scheme-edit.list(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	End	other looks.scheme-edit.list(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Enter	other looks.scheme-edit.typing(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Esc	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	other looks.scheme-edit.list(The; undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.scheme-edit.list(=Type; undo) +unsaved	q	other left	exit 0
+other looks.scheme-edit.list(The; undo) +unsaved	?	other any.search(undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Click button	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.scheme-edit.list(The; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Ctrl-Z	other looks.scheme-edit.list +unsaved	change
+other looks.scheme-edit.list(The; undo) +unsaved	Enter	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Esc	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Home	other looks.scheme-edit.list(=Type; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	PgUp	other looks.scheme-edit.list(=Type; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	Up	other looks.scheme-edit.list(=Type; undo) +unsaved	
+other looks.scheme-edit.list(The; undo) +unsaved	q	other left	exit 0
+other looks.scheme-edit.typing(The; undo) +unsaved	Click button	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.typing(The; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.scheme-edit.typing(The; undo) +unsaved	Esc	other looks.scheme-edit(The; undo) +unsaved	
+other looks.scheme-edit.typing(The; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.scheme-name(=Name) +unsaved	Click button	other looks-resources(Color) +unsaved	
 other looks.scheme-name(=Name) +unsaved	Ctrl-C	other left	exit 0
 other looks.scheme-name(=Name) +unsaved	Enter	other looks-resources(Color; undo) +unsaved	change

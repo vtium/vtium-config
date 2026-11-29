@@ -1,8 +1,8 @@
 //! The screens of a color scheme's forms on the Looks tab, each drawn at
 //! 100×30 and 80×25 on the screen map's machine and on the large machine:
 //! a new scheme's name being typed, a rename with the lines that follow
-//! it, the editor's placeholder, and the list with a scheme the document
-//! adds. Every screen is checked for rows of the terminal's width, for
+//! it, the color scheme editor with a color's list box open and with a
+//! color being typed, and the list with a scheme the document adds. Every screen is checked for rows of the terminal's width, for
 //! what it must still show at 80×25, and for the same text without color,
 //! where the highlight stays in reverse video.
 //!
@@ -26,6 +26,7 @@ use vtium_config_core::ui::Shared;
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_tab_looks::schemes::{self, Kind};
+use vtium_config_widgets::tab::Tab;
 
 /// Draws `name`'s screen four times, sets it up with `set`, checks each,
 /// and compares the four with the snapshot `name`. `must` lists what the
@@ -108,21 +109,58 @@ fn f2_types_a_scheme_s_new_name_and_names_what_follows_it() {
 }
 
 #[test]
-fn e_opens_the_editor_s_placeholder_with_the_scheme_s_colors() {
+fn e_opens_the_editor_with_every_color_of_the_scheme() {
     check_screen(
         "looks-scheme-edit",
         &[
             "› Edit",
-            "Planned",
             "The 16 colors",
-            "15",
+            " 0 black",
+            "15 bright white",
+            "Foreground",
             "Background",
             "Selection",
+            "#",
         ],
-        false,
+        true,
         |tab, shared| {
             to_scheme(tab, shared, Kind::Own);
             act(tab, shared, "e.view.resources");
+        },
+    );
+}
+
+#[test]
+fn enter_opens_a_color_s_list_box_under_it() {
+    check_screen(
+        "looks-scheme-edit-list",
+        &["Type a color as #rrggbb", "bright magenta", "Not set"],
+        true,
+        |tab, shared| {
+            to_scheme(tab, shared, Kind::Own);
+            act(tab, shared, "e.view.resources");
+            for _ in 0..9 {
+                act(tab, shared, "down.layer.scheme-edit");
+            }
+            act(tab, shared, "enter.layer.scheme-edit");
+            assert_eq!(tab.node(), "looks.scheme-edit.list");
+        },
+    );
+}
+
+#[test]
+fn hash_types_a_color_in_its_place() {
+    check_screen(
+        "looks-scheme-edit-typing",
+        &["#12ab"],
+        true,
+        |tab, shared| {
+            to_scheme(tab, shared, Kind::Own);
+            act(tab, shared, "e.view.resources");
+            act(tab, shared, "right.layer.scheme-edit");
+            act(tab, shared, "hash.layer.scheme-edit");
+            common::type_in(tab, shared, "char.typing", "12ab");
+            assert_eq!(tab.node(), "looks.scheme-edit.typing");
         },
     );
 }

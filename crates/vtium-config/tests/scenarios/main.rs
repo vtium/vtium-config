@@ -288,8 +288,9 @@ fn every_key_in_every_state_keeps_the_rules() {
 
 /// ADR-1403's interface tree holds together with its key table, the
 /// overlay of D11 included: every parent is a node, every key row a node
-/// names is a row of the table, and every key row applies in at least one
-/// node.
+/// names is a row of the table, every key row applies in at least one
+/// node, and every key a supported row names is a key of the explorer's
+/// alphabet.
 #[test]
 fn the_interface_tree_and_the_key_table_name_each_other() {
     let t = tables::tables();
@@ -310,6 +311,34 @@ fn the_interface_tree_and_the_key_table_name_each_other() {
     for row in &t.rows {
         if !t.tree.iter().any(|n| n.keys.contains(&row.id)) {
             failures.push(format!("the key row {} applies in no node", row.id));
+        }
+        // a key the explorer cannot press is a key the map never tries;
+        // the mouse's words, and the rows about any key or about what the
+        // screen shows, name no key of their own
+        if row.supported {
+            for key in row
+                .key
+                .split(", ")
+                .filter(|p| !p.starts_with("Click") && !p.starts_with("Wheel"))
+                .filter(|p| {
+                    !matches!(
+                        *p,
+                        "any other key"
+                            | "any letter"
+                            | "key line"
+                            | "Help and key line"
+                            | "action bar"
+                    )
+                })
+                .flat_map(|p| p.split(' '))
+            {
+                if explore::name_of(key).is_none() {
+                    failures.push(format!(
+                        "the key row {} names {key}, which the explorer's alphabet lacks",
+                        row.id
+                    ));
+                }
+            }
         }
     }
     assert!(

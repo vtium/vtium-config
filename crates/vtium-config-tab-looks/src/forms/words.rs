@@ -346,26 +346,3 @@ pub const FOLLOW_LABEL: &str = "Follows it";
 
 /// The naming pane's one line of keys.
 pub const NAMING_KEYS: &str = "[Enter] keeps it, as one change. [Esc] cancels.";
-
-/// The title of the editor's placeholder.
-pub fn edit_title(name: &str) -> String {
-    format!("Color scheme {name} › Edit")
-}
-
-/// The line under the placeholder's title.
-pub const EDIT_PLANNED: &str = "Planned: the editor sets each color here. For now it shows them.";
-
-/// The placeholder's headings and labels.
-pub const SIXTEEN: &str = "The 16 colors";
-pub const FOREGROUND: &str = "Foreground";
-pub const BACKGROUND: &str = "Background";
-pub const CURSOR: &str = "Cursor";
-pub const SELECTION: &str = "Selection";
-
-/// A cursor or selection color that the scheme leaves unset.
-pub const NOT_SET: &str = "not set: the cell is drawn inverted";
-
-/// The placeholder's line once its scheme is gone, as after an undo.
-pub fn scheme_gone(name: &str) -> String {
-    format!("The color scheme {name} is no longer in the configuration. [Esc] goes back.")
-}

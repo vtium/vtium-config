@@ -478,7 +478,7 @@ fn e_on_a_shipped_scheme_copies_it_first_and_opens_the_editor_on_the_copy() {
                     drawn.contains(&format!("Color scheme {copy} › Edit")),
                     "{drawn}"
                 );
-                assert!(drawn.contains("Planned"), "{drawn}");
+                assert!(drawn.contains("The 16 colors"), "{drawn}");
             }
             act(&mut tab, &shared, "esc.layer");
             assert_eq!(tab.node(), "looks-resources");

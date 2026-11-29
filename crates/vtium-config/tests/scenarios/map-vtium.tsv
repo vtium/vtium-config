@@ -105,6 +105,7 @@ vtium any.filter	Esc	vtium looks(Font)
 vtium any.filter	Esc	vtium settings.section(Font)	
 vtium any.filter	F1	vtium any.about	
 vtium any.filter	F10	vtium any.menu.file(item 0)	
+vtium any.filter	F5	vtium any.filter	fonts
 vtium any.filter	Home	vtium effects(=Show:)	
 vtium any.filter	PgDn	vtium effects(=Show:)	
 vtium any.filter	PgUp	vtium effects(=Show:)	
@@ -152,6 +153,7 @@ vtium any.filter +unsaved	Esc	vtium looks(Font) +unsaved
 vtium any.filter +unsaved	Esc	vtium settings.section(Font) +unsaved	
 vtium any.filter +unsaved	F1	vtium any.about +unsaved	
 vtium any.filter +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium any.filter +unsaved	F5	vtium any.filter +unsaved	fonts
 vtium any.filter +unsaved	Home	vtium effects(=Show:) +unsaved	
 vtium any.filter +unsaved	PgDn	vtium effects(=Show:) +unsaved	
 vtium any.filter +unsaved	PgUp	vtium effects(=Show:) +unsaved	
@@ -198,6 +200,7 @@ vtium any.filter(undo)	Esc	vtium looks(Font; undo)
 vtium any.filter(undo)	Esc	vtium settings.section(Font; undo)	
 vtium any.filter(undo)	F1	vtium any.about(undo)	
 vtium any.filter(undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium any.filter(undo)	F5	vtium any.filter(undo)	fonts
 vtium any.filter(undo)	Home	vtium effects(=Show:; undo)	
 vtium any.filter(undo)	PgDn	vtium effects(=Show:; undo)	
 vtium any.filter(undo)	PgUp	vtium effects(=Show:; undo)	
@@ -246,6 +249,7 @@ vtium any.filter(undo) +unsaved	Esc	vtium looks(Font; undo) +unsaved
 vtium any.filter(undo) +unsaved	Esc	vtium settings.section(Font; undo) +unsaved	
 vtium any.filter(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.filter(undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium any.filter(undo) +unsaved	F5	vtium any.filter(undo) +unsaved	fonts
 vtium any.filter(undo) +unsaved	Home	vtium effects(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	PgDn	vtium effects(=Show:; undo) +unsaved	
 vtium any.filter(undo) +unsaved	PgUp	vtium effects(=Show:; undo) +unsaved	
@@ -2693,6 +2697,7 @@ vtium any.too-small(undo)	q	vtium left	exit 0
 vtium any.too-small(undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.too-small(undo) +unsaved	Grow	vtium looks.look(big; undo) +unsaved	
 vtium any.too-small(undo) +unsaved	q	vtium left	exit 0
+vtium any.trial	#	vtium looks(^Font)	switch
 vtium any.trial	.	vtium looks(^Font)	switch
 vtium any.trial	1	vtium looks(^Font)	switch
 vtium any.trial	2	vtium looks(^Font)	switch
@@ -2731,6 +2736,8 @@ vtium any.trial	Enter	vtium looks(^Font)	switch
 vtium any.trial	Esc	vtium looks(^Font)	switch
 vtium any.trial	F1	vtium looks(^Font)	switch
 vtium any.trial	F10	vtium looks(^Font)	switch
+vtium any.trial	F2	vtium looks(^Font)	switch
+vtium any.trial	F5	vtium looks(^Font)	switch
 vtium any.trial	G	vtium looks(^Font)	switch
 vtium any.trial	Home	vtium looks(^Font)	switch
 vtium any.trial	Left	vtium looks(^Font)	switch
@@ -2765,6 +2772,7 @@ vtium any.trial	v	vtium looks(^Font)	switch
 vtium any.trial	w	vtium looks(^Font)	switch
 vtium any.trial	y	vtium looks(^Font)	switch
 vtium any.trial	z	vtium looks(^Font)	switch
+vtium any.trial +unsaved	#	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	.	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	1	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	2	vtium looks.look(big) +unsaved	switch
@@ -2803,6 +2811,8 @@ vtium any.trial +unsaved	Enter	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	Esc	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	F1	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	F10	vtium looks.look(big) +unsaved	switch
+vtium any.trial +unsaved	F2	vtium looks.look(big) +unsaved	switch
+vtium any.trial +unsaved	F5	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	G	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	Home	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	Left	vtium looks.look(big) +unsaved	switch
@@ -2837,6 +2847,7 @@ vtium any.trial +unsaved	v	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	w	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	y	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	z	vtium looks.look(big) +unsaved	switch
+vtium any.trial(undo)	#	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	.	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	1	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	2	vtium looks(^Font; undo)	switch
@@ -2875,6 +2886,8 @@ vtium any.trial(undo)	Enter	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	Esc	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	F1	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	F10	vtium looks(^Font; undo)	switch
+vtium any.trial(undo)	F2	vtium looks(^Font; undo)	switch
+vtium any.trial(undo)	F5	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	G	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	Home	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	Left	vtium looks(^Font; undo)	switch
@@ -2909,6 +2922,7 @@ vtium any.trial(undo)	v	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	w	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	y	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	z	vtium looks(^Font; undo)	switch
+vtium any.trial(undo) +unsaved	#	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	.	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	1	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	2	vtium looks.look(big; undo) +unsaved	switch
@@ -2948,6 +2962,8 @@ vtium any.trial(undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	F1	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	F10	vtium looks.look(big; undo) +unsaved	switch
+vtium any.trial(undo) +unsaved	F2	vtium looks.look(big; undo) +unsaved	switch
+vtium any.trial(undo) +unsaved	F5	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	G	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	Home	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	Left	vtium looks.look(big; undo) +unsaved	switch
@@ -4925,6 +4941,7 @@ vtium fonts(=Bitmap)	Down	vtium fonts(Bitmap)
 vtium fonts(=Bitmap)	End	vtium fonts(Not)	
 vtium fonts(=Bitmap)	F1	vtium any.about	
 vtium fonts(=Bitmap)	F10	vtium any.menu.file(item 0)	
+vtium fonts(=Bitmap)	F5	vtium fonts(=Bitmap)	fonts
 vtium fonts(=Bitmap)	Home	vtium fonts(=Show:)	
 vtium fonts(=Bitmap)	PgDn	vtium fonts(Not)	
 vtium fonts(=Bitmap)	PgUp	vtium fonts(=Show:)	
@@ -4959,6 +4976,7 @@ vtium fonts(=Bitmap) +unsaved	Down	vtium fonts(Bitmap) +unsaved
 vtium fonts(=Bitmap) +unsaved	End	vtium fonts(Not) +unsaved	
 vtium fonts(=Bitmap) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(=Bitmap) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(=Bitmap) +unsaved	F5	vtium fonts(=Bitmap) +unsaved	fonts
 vtium fonts(=Bitmap) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(=Bitmap) +unsaved	PgDn	vtium fonts(Not) +unsaved	
 vtium fonts(=Bitmap) +unsaved	PgUp	vtium fonts(=Show:) +unsaved	
@@ -4993,6 +5011,7 @@ vtium fonts(=Bitmap; undo)	Down	vtium fonts(Bitmap; undo)
 vtium fonts(=Bitmap; undo)	End	vtium fonts(Not; undo)	
 vtium fonts(=Bitmap; undo)	F1	vtium any.about(undo)	
 vtium fonts(=Bitmap; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(=Bitmap; undo)	F5	vtium fonts(=Bitmap; undo)	fonts
 vtium fonts(=Bitmap; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(=Bitmap; undo)	PgDn	vtium fonts(Not; undo)	
 vtium fonts(=Bitmap; undo)	PgUp	vtium fonts(=Show:; undo)	
@@ -5029,6 +5048,7 @@ vtium fonts(=Bitmap; undo) +unsaved	Down	vtium fonts(Bitmap; undo) +unsaved
 vtium fonts(=Bitmap; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=Bitmap; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(=Bitmap; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(=Bitmap; undo) +unsaved	F5	vtium fonts(=Bitmap; undo) +unsaved	fonts
 vtium fonts(=Bitmap; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(=Bitmap; undo) +unsaved	PgDn	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=Bitmap; undo) +unsaved	PgUp	vtium fonts(=Show:; undo) +unsaved	
@@ -5063,6 +5083,7 @@ vtium fonts(=Not)	Down	vtium fonts(Not)
 vtium fonts(=Not)	End	vtium fonts(Not)	
 vtium fonts(=Not)	F1	vtium any.about	
 vtium fonts(=Not)	F10	vtium any.menu.file(item 0)	
+vtium fonts(=Not)	F5	vtium fonts(=Not)	fonts
 vtium fonts(=Not)	Home	vtium fonts(=Show:)	
 vtium fonts(=Not)	PgDn	vtium fonts(Not)	
 vtium fonts(=Not)	PgUp	vtium fonts(Outline)	
@@ -5098,6 +5119,7 @@ vtium fonts(=Not) +unsaved	Down	vtium fonts(Not) +unsaved
 vtium fonts(=Not) +unsaved	End	vtium fonts(Not) +unsaved	
 vtium fonts(=Not) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(=Not) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(=Not) +unsaved	F5	vtium fonts(=Not) +unsaved	fonts
 vtium fonts(=Not) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(=Not) +unsaved	PgDn	vtium fonts(Not) +unsaved	
 vtium fonts(=Not) +unsaved	PgUp	vtium fonts(Outline) +unsaved	
@@ -5133,6 +5155,7 @@ vtium fonts(=Not; undo)	Down	vtium fonts(Not; undo)
 vtium fonts(=Not; undo)	End	vtium fonts(Not; undo)	
 vtium fonts(=Not; undo)	F1	vtium any.about(undo)	
 vtium fonts(=Not; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(=Not; undo)	F5	vtium fonts(=Not; undo)	fonts
 vtium fonts(=Not; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(=Not; undo)	PgDn	vtium fonts(Not; undo)	
 vtium fonts(=Not; undo)	PgUp	vtium fonts(Outline; undo)	
@@ -5170,6 +5193,7 @@ vtium fonts(=Not; undo) +unsaved	Down	vtium fonts(Not; undo) +unsaved
 vtium fonts(=Not; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=Not; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(=Not; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(=Not; undo) +unsaved	F5	vtium fonts(=Not; undo) +unsaved	fonts
 vtium fonts(=Not; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(=Not; undo) +unsaved	PgDn	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=Not; undo) +unsaved	PgUp	vtium fonts(Outline; undo) +unsaved	
@@ -5204,6 +5228,7 @@ vtium fonts(=Outline)	Down	vtium fonts(=Not)
 vtium fonts(=Outline)	End	vtium fonts(Not)	
 vtium fonts(=Outline)	F1	vtium any.about	
 vtium fonts(=Outline)	F10	vtium any.menu.file(item 0)	
+vtium fonts(=Outline)	F5	vtium fonts(=Outline)	fonts
 vtium fonts(=Outline)	Home	vtium fonts(=Show:)	
 vtium fonts(=Outline)	PgDn	vtium fonts(=Not)	
 vtium fonts(=Outline)	PgUp	vtium fonts(Bitmap)	
@@ -5238,6 +5263,7 @@ vtium fonts(=Outline) +unsaved	Down	vtium fonts(=Not) +unsaved
 vtium fonts(=Outline) +unsaved	End	vtium fonts(Not) +unsaved	
 vtium fonts(=Outline) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(=Outline) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(=Outline) +unsaved	F5	vtium fonts(=Outline) +unsaved	fonts
 vtium fonts(=Outline) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(=Outline) +unsaved	PgDn	vtium fonts(=Not) +unsaved	
 vtium fonts(=Outline) +unsaved	PgUp	vtium fonts(Bitmap) +unsaved	
@@ -5272,6 +5298,7 @@ vtium fonts(=Outline; undo)	Down	vtium fonts(=Not; undo)
 vtium fonts(=Outline; undo)	End	vtium fonts(Not; undo)	
 vtium fonts(=Outline; undo)	F1	vtium any.about(undo)	
 vtium fonts(=Outline; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(=Outline; undo)	F5	vtium fonts(=Outline; undo)	fonts
 vtium fonts(=Outline; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(=Outline; undo)	PgDn	vtium fonts(=Not; undo)	
 vtium fonts(=Outline; undo)	PgUp	vtium fonts(Bitmap; undo)	
@@ -5308,6 +5335,7 @@ vtium fonts(=Outline; undo) +unsaved	Down	vtium fonts(=Not; undo) +unsaved
 vtium fonts(=Outline; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=Outline; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(=Outline; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(=Outline; undo) +unsaved	F5	vtium fonts(=Outline; undo) +unsaved	fonts
 vtium fonts(=Outline; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(=Outline; undo) +unsaved	PgDn	vtium fonts(=Not; undo) +unsaved	
 vtium fonts(=Outline; undo) +unsaved	PgUp	vtium fonts(Bitmap; undo) +unsaved	
@@ -5342,6 +5370,7 @@ vtium fonts(=Show:)	End	vtium fonts(Not)
 vtium fonts(=Show:)	Enter	vtium fonts.filter(=Show:)	
 vtium fonts(=Show:)	F1	vtium any.about	
 vtium fonts(=Show:)	F10	vtium any.menu.file(item 0)	
+vtium fonts(=Show:)	F5	vtium fonts(=Show:)	fonts
 vtium fonts(=Show:)	PgDn	vtium fonts(=not)	
 vtium fonts(=Show:)	Shift-Tab	vtium help(Help)	
 vtium fonts(=Show:)	Shrink	vtium any.too-small	
@@ -5374,6 +5403,7 @@ vtium fonts(=Show:) +unsaved	End	vtium fonts(Not) +unsaved
 vtium fonts(=Show:) +unsaved	Enter	vtium fonts.filter(=Show:) +unsaved	
 vtium fonts(=Show:) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(=Show:) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(=Show:) +unsaved	F5	vtium fonts(=Show:) +unsaved	fonts
 vtium fonts(=Show:) +unsaved	PgDn	vtium fonts(=not) +unsaved	
 vtium fonts(=Show:) +unsaved	Shift-Tab	vtium help(Help) +unsaved	
 vtium fonts(=Show:) +unsaved	Shrink	vtium any.too-small +unsaved	
@@ -5406,6 +5436,7 @@ vtium fonts(=Show:; undo)	End	vtium fonts(Not; undo)
 vtium fonts(=Show:; undo)	Enter	vtium fonts.filter(=Show:; undo)	
 vtium fonts(=Show:; undo)	F1	vtium any.about(undo)	
 vtium fonts(=Show:; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(=Show:; undo)	F5	vtium fonts(=Show:; undo)	fonts
 vtium fonts(=Show:; undo)	PgDn	vtium fonts(=not; undo)	
 vtium fonts(=Show:; undo)	Shift-Tab	vtium help(Help; undo)	
 vtium fonts(=Show:; undo)	Shrink	vtium any.too-small(undo)	
@@ -5440,6 +5471,7 @@ vtium fonts(=Show:; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved
 vtium fonts(=Show:; undo) +unsaved	Enter	vtium fonts.filter(=Show:; undo) +unsaved	
 vtium fonts(=Show:; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(=Show:; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(=Show:; undo) +unsaved	F5	vtium fonts(=Show:; undo) +unsaved	fonts
 vtium fonts(=Show:; undo) +unsaved	PgDn	vtium fonts(=not; undo) +unsaved	
 vtium fonts(=Show:; undo) +unsaved	Shift-Tab	vtium help(Help; undo) +unsaved	
 vtium fonts(=Show:; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
@@ -5470,6 +5502,7 @@ vtium fonts(=not)	Down	vtium fonts(=Bitmap)
 vtium fonts(=not)	End	vtium fonts(Not)	
 vtium fonts(=not)	F1	vtium any.about	
 vtium fonts(=not)	F10	vtium any.menu.file(item 0)	
+vtium fonts(=not)	F5	vtium fonts(=not)	fonts
 vtium fonts(=not)	Home	vtium fonts(=Show:)	
 vtium fonts(=not)	PgDn	vtium fonts(=Bitmap)	
 vtium fonts(=not)	PgUp	vtium fonts(=Show:)	
@@ -5504,6 +5537,7 @@ vtium fonts(=not) +unsaved	Down	vtium fonts(=Bitmap) +unsaved
 vtium fonts(=not) +unsaved	End	vtium fonts(Not) +unsaved	
 vtium fonts(=not) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(=not) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(=not) +unsaved	F5	vtium fonts(=not) +unsaved	fonts
 vtium fonts(=not) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(=not) +unsaved	PgDn	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(=not) +unsaved	PgUp	vtium fonts(=Show:) +unsaved	
@@ -5538,6 +5572,7 @@ vtium fonts(=not; undo)	Down	vtium fonts(=Bitmap; undo)
 vtium fonts(=not; undo)	End	vtium fonts(Not; undo)	
 vtium fonts(=not; undo)	F1	vtium any.about(undo)	
 vtium fonts(=not; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(=not; undo)	F5	vtium fonts(=not; undo)	fonts
 vtium fonts(=not; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(=not; undo)	PgDn	vtium fonts(=Bitmap; undo)	
 vtium fonts(=not; undo)	PgUp	vtium fonts(=Show:; undo)	
@@ -5574,6 +5609,7 @@ vtium fonts(=not; undo) +unsaved	Down	vtium fonts(=Bitmap; undo) +unsaved
 vtium fonts(=not; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved	
 vtium fonts(=not; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(=not; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(=not; undo) +unsaved	F5	vtium fonts(=not; undo) +unsaved	fonts
 vtium fonts(=not; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(=not; undo) +unsaved	PgDn	vtium fonts(=Bitmap; undo) +unsaved	
 vtium fonts(=not; undo) +unsaved	PgUp	vtium fonts(=Show:; undo) +unsaved	
@@ -5607,6 +5643,7 @@ vtium fonts(Bitmap)	End	vtium fonts(Not)
 vtium fonts(Bitmap)	Esc	vtium fonts(=Bitmap)	
 vtium fonts(Bitmap)	F1	vtium any.about	
 vtium fonts(Bitmap)	F10	vtium any.menu.file(item 0)	
+vtium fonts(Bitmap)	F5	vtium fonts(Bitmap)	fonts
 vtium fonts(Bitmap)	Home	vtium fonts(=Show:)	
 vtium fonts(Bitmap)	Left	vtium fonts(=Bitmap)	
 vtium fonts(Bitmap)	PgDn	vtium fonts(Not)	
@@ -5642,6 +5679,7 @@ vtium fonts(Bitmap) +unsaved	End	vtium fonts(Not) +unsaved
 vtium fonts(Bitmap) +unsaved	Esc	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(Bitmap) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(Bitmap) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Bitmap) +unsaved	F5	vtium fonts(Bitmap) +unsaved	fonts
 vtium fonts(Bitmap) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(Bitmap) +unsaved	Left	vtium fonts(=Bitmap) +unsaved	
 vtium fonts(Bitmap) +unsaved	PgDn	vtium fonts(Not) +unsaved	
@@ -5677,6 +5715,7 @@ vtium fonts(Bitmap; undo)	End	vtium fonts(Not; undo)
 vtium fonts(Bitmap; undo)	Esc	vtium fonts(=Bitmap; undo)	
 vtium fonts(Bitmap; undo)	F1	vtium any.about(undo)	
 vtium fonts(Bitmap; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(Bitmap; undo)	F5	vtium fonts(Bitmap; undo)	fonts
 vtium fonts(Bitmap; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(Bitmap; undo)	Left	vtium fonts(=Bitmap; undo)	
 vtium fonts(Bitmap; undo)	PgDn	vtium fonts(Not; undo)	
@@ -5714,6 +5753,7 @@ vtium fonts(Bitmap; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved
 vtium fonts(Bitmap; undo) +unsaved	Esc	vtium fonts(=Bitmap; undo) +unsaved	
 vtium fonts(Bitmap; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(Bitmap; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(Bitmap; undo) +unsaved	F5	vtium fonts(Bitmap; undo) +unsaved	fonts
 vtium fonts(Bitmap; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(Bitmap; undo) +unsaved	Left	vtium fonts(=Bitmap; undo) +unsaved	
 vtium fonts(Bitmap; undo) +unsaved	PgDn	vtium fonts(Not; undo) +unsaved	
@@ -5750,6 +5790,7 @@ vtium fonts(Mine) +unsaved	Enter	vtium fonts.font +unsaved
 vtium fonts(Mine) +unsaved	Esc	vtium fonts(Sans) +unsaved	
 vtium fonts(Mine) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(Mine) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Mine) +unsaved	F5	vtium fonts(Mine) +unsaved	fonts
 vtium fonts(Mine) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(Mine) +unsaved	Left	vtium fonts(Sans) +unsaved	
 vtium fonts(Mine) +unsaved	PgDn	vtium fonts(Outline) +unsaved	
@@ -5783,6 +5824,7 @@ vtium fonts(Not)	Enter	vtium fonts.font
 vtium fonts(Not)	Esc	vtium fonts(=Not)	
 vtium fonts(Not)	F1	vtium any.about	
 vtium fonts(Not)	F10	vtium any.menu.file(item 0)	
+vtium fonts(Not)	F5	vtium fonts(Not)	fonts
 vtium fonts(Not)	Home	vtium fonts(=Show:)	
 vtium fonts(Not)	Left	vtium fonts(=Not)	
 vtium fonts(Not)	PgUp	vtium fonts(=Not)	
@@ -5816,6 +5858,7 @@ vtium fonts(Not) +unsaved	Enter	vtium fonts.font +unsaved
 vtium fonts(Not) +unsaved	Esc	vtium fonts(=Not) +unsaved	
 vtium fonts(Not) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(Not) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Not) +unsaved	F5	vtium fonts(Not) +unsaved	fonts
 vtium fonts(Not) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(Not) +unsaved	Left	vtium fonts(=Not) +unsaved	
 vtium fonts(Not) +unsaved	PgUp	vtium fonts(=Not) +unsaved	
@@ -5849,6 +5892,7 @@ vtium fonts(Not; undo)	Enter	vtium fonts.font(undo)
 vtium fonts(Not; undo)	Esc	vtium fonts(=Not; undo)	
 vtium fonts(Not; undo)	F1	vtium any.about(undo)	
 vtium fonts(Not; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(Not; undo)	F5	vtium fonts(Not; undo)	fonts
 vtium fonts(Not; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(Not; undo)	Left	vtium fonts(=Not; undo)	
 vtium fonts(Not; undo)	PgUp	vtium fonts(=Not; undo)	
@@ -5884,6 +5928,7 @@ vtium fonts(Not; undo) +unsaved	Enter	vtium fonts.font(undo) +unsaved
 vtium fonts(Not; undo) +unsaved	Esc	vtium fonts(=Not; undo) +unsaved	
 vtium fonts(Not; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(Not; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(Not; undo) +unsaved	F5	vtium fonts(Not; undo) +unsaved	fonts
 vtium fonts(Not; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(Not; undo) +unsaved	Left	vtium fonts(=Not; undo) +unsaved	
 vtium fonts(Not; undo) +unsaved	PgUp	vtium fonts(=Not; undo) +unsaved	
@@ -5918,6 +5963,7 @@ vtium fonts(Outline)	End	vtium fonts(Not)
 vtium fonts(Outline)	Esc	vtium fonts(=Outline)	
 vtium fonts(Outline)	F1	vtium any.about	
 vtium fonts(Outline)	F10	vtium any.menu.file(item 0)	
+vtium fonts(Outline)	F5	vtium fonts(Outline)	fonts
 vtium fonts(Outline)	Home	vtium fonts(=Show:)	
 vtium fonts(Outline)	Left	vtium fonts(=Outline)	
 vtium fonts(Outline)	PgDn	vtium fonts(=Not)	
@@ -5952,6 +5998,7 @@ vtium fonts(Outline) +unsaved	End	vtium fonts(Not) +unsaved
 vtium fonts(Outline) +unsaved	Esc	vtium fonts(=Outline) +unsaved	
 vtium fonts(Outline) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(Outline) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Outline) +unsaved	F5	vtium fonts(Outline) +unsaved	fonts
 vtium fonts(Outline) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(Outline) +unsaved	Left	vtium fonts(=Outline) +unsaved	
 vtium fonts(Outline) +unsaved	PgDn	vtium fonts(=Not) +unsaved	
@@ -5988,6 +6035,7 @@ vtium fonts(Outline; undo)	End	vtium fonts(Not; undo)
 vtium fonts(Outline; undo)	Esc	vtium fonts(=Outline; undo)	
 vtium fonts(Outline; undo)	F1	vtium any.about(undo)	
 vtium fonts(Outline; undo)	F10	vtium any.menu.file(item 0; undo)	
+vtium fonts(Outline; undo)	F5	vtium fonts(Outline; undo)	fonts
 vtium fonts(Outline; undo)	Home	vtium fonts(=Show:; undo)	
 vtium fonts(Outline; undo)	Left	vtium fonts(=Outline; undo)	
 vtium fonts(Outline; undo)	PgDn	vtium fonts(=Not; undo)	
@@ -6024,6 +6072,7 @@ vtium fonts(Outline; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved
 vtium fonts(Outline; undo) +unsaved	Esc	vtium fonts(=Outline; undo) +unsaved	
 vtium fonts(Outline; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(Outline; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(Outline; undo) +unsaved	F5	vtium fonts(Outline; undo) +unsaved	fonts
 vtium fonts(Outline; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(Outline; undo) +unsaved	Left	vtium fonts(=Outline; undo) +unsaved	
 vtium fonts(Outline; undo) +unsaved	PgDn	vtium fonts(=Not; undo) +unsaved	
@@ -6056,6 +6105,7 @@ vtium fonts(Sans) +unsaved	Down	vtium fonts(Mine) +unsaved
 vtium fonts(Sans) +unsaved	End	vtium fonts(Not) +unsaved	
 vtium fonts(Sans) +unsaved	F1	vtium any.about +unsaved	
 vtium fonts(Sans) +unsaved	F10	vtium any.menu.file(item 0) +unsaved	
+vtium fonts(Sans) +unsaved	F5	vtium fonts(Sans) +unsaved	fonts
 vtium fonts(Sans) +unsaved	Home	vtium fonts(=Show:) +unsaved	
 vtium fonts(Sans) +unsaved	PgDn	vtium fonts(Mine) +unsaved	
 vtium fonts(Sans) +unsaved	PgUp	vtium fonts(Outline) +unsaved	
@@ -6879,6 +6929,7 @@ vtium looks-resources(Color; undo) +unsaved	End	vtium looks-resources(Pointer; u
 vtium looks-resources(Color; undo) +unsaved	Enter	vtium looks.palette(undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium looks-resources(Color; undo) +unsaved	F2	vtium looks.scheme-name(=Name; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Home	vtium looks(Looks; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	PgDn	vtium looks-resources(Pointer; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	Shift-Tab	vtium effects(=Show:; undo) +unsaved	
@@ -6886,7 +6937,7 @@ vtium looks-resources(Color; undo) +unsaved	Shrink	vtium any.too-small(undo) +un
 vtium looks-resources(Color; undo) +unsaved	Space	vtium looks-resources(Color; undo) +unsaved	change
 vtium looks-resources(Color; undo) +unsaved	Tab	vtium flow(DISPLAYS; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	c	vtium looks.scheme-name(=Name; undo) +unsaved	
-vtium looks-resources(Color; undo) +unsaved	e	vtium looks.scheme-edit(undo) +unsaved	
+vtium looks-resources(Color; undo) +unsaved	e	vtium looks.scheme-edit(The; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	n	vtium looks.scheme-name(=Name; undo) +unsaved	
 vtium looks-resources(Color; undo) +unsaved	q	vtium left	exit 0
 vtium looks-resources(Color; undo) +unsaved	r	vtium any.question.confirm(yes r.view.resources; undo) +unsaved	
@@ -7689,22 +7740,73 @@ vtium looks.pointer(undo) +unsaved	Esc	vtium looks-resources(Pointer; undo) +uns
 vtium looks.pointer(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.pointer(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.pointer(undo) +unsaved	q	vtium left	exit 0
-vtium looks.scheme-edit +unsaved	Click button	vtium looks-resources(Pointer) +unsaved	
+vtium looks.scheme-edit +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks.scheme-edit +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-edit +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.scheme-edit +unsaved	Ctrl-Y	vtium looks.scheme-edit(undo) +unsaved	change
+vtium looks.scheme-edit +unsaved	Ctrl-Y	vtium looks.scheme-edit(The; undo) +unsaved	change
 vtium looks.scheme-edit +unsaved	Esc	vtium looks-resources(Pointer) +unsaved	
 vtium looks.scheme-edit +unsaved	F1	vtium any.about +unsaved	
 vtium looks.scheme-edit +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.scheme-edit +unsaved	q	vtium left	exit 0
-vtium looks.scheme-edit(undo) +unsaved	Click button	vtium looks-resources(Color; undo) +unsaved	
-vtium looks.scheme-edit(undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.scheme-edit(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium looks.scheme-edit(undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit +unsaved	change
-vtium looks.scheme-edit(undo) +unsaved	Esc	vtium looks-resources(Color; undo) +unsaved	
-vtium looks.scheme-edit(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.scheme-edit(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.scheme-edit(undo) +unsaved	q	vtium left	exit 0
+vtium looks.scheme-edit(The; undo) +unsaved	#	vtium looks.scheme-edit.typing(The; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Click button	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit +unsaved	change
+vtium looks.scheme-edit(The; undo) +unsaved	Enter	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Esc	vtium looks-resources(Color; undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit(The; undo) +unsaved	q	vtium left	exit 0
+vtium looks.scheme-edit.list +unsaved	?	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Click button	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Click outside	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Click row	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium looks.scheme-edit.list +unsaved	Ctrl-Y	vtium looks.scheme-edit.list(The; undo) +unsaved	change
+vtium looks.scheme-edit.list +unsaved	Down	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	End	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Enter	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Esc	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	F1	vtium any.about +unsaved	
+vtium looks.scheme-edit.list +unsaved	Home	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	PgDn	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	PgUp	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium looks.scheme-edit.list +unsaved	Up	vtium looks.scheme-edit +unsaved	
+vtium looks.scheme-edit.list +unsaved	q	vtium left	exit 0
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Click button	vtium looks.scheme-edit.typing(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Down	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	End	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Enter	vtium looks.scheme-edit.typing(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	vtium looks.scheme-edit.list(The; undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(=Type; undo) +unsaved	q	vtium left	exit 0
+vtium looks.scheme-edit.list(The; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Ctrl-Z	vtium looks.scheme-edit.list +unsaved	change
+vtium looks.scheme-edit.list(The; undo) +unsaved	Enter	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Home	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	PgUp	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	Up	vtium looks.scheme-edit.list(=Type; undo) +unsaved	
+vtium looks.scheme-edit.list(The; undo) +unsaved	q	vtium left	exit 0
+vtium looks.scheme-edit.typing(The; undo) +unsaved	Click button	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.typing(The; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.scheme-edit.typing(The; undo) +unsaved	Esc	vtium looks.scheme-edit(The; undo) +unsaved	
+vtium looks.scheme-edit.typing(The; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.scheme-name(=Name) +unsaved	Click button	vtium looks-resources(Color) +unsaved	
 vtium looks.scheme-name(=Name) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.scheme-name(=Name) +unsaved	Enter	vtium looks-resources(Color; undo) +unsaved	change
