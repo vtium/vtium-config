@@ -1,6 +1,7 @@
 //! What the Fonts tab says on screen: the filter line and its count, the
-//! words of the tree's rows, the labels of its facts and detail, and the
-//! messages of Space, Try live and the install of a font of your own.
+//! words of the tree's rows and of Active fonts, the labels of its facts
+//! and detail, and the messages of Space, Try live and the install of a
+//! font of your own.
 //!
 //! The marks a font carries, `● active` and the rest, are vtium-config-core's
 //! ([`vtium_config_core::fontuse::State::mark`]), so every screen shows
@@ -21,6 +22,8 @@ use vtium_config_core::fontuse::{State, User};
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_widgets::roles::Role;
 use vtium_font_helper::describe::{Format, Group as FontGroup};
+
+use crate::active::Source;
 
 /// The tab's name on the top row.
 pub const FONTS: &str = "Fonts";
@@ -551,4 +554,84 @@ pub fn find_place(nodes: &[&str]) -> String {
         out.push_str(n);
     }
     out
+}
+
+/// The name of the category at the tree's end, below a divider, that
+/// lists every active font with where its activation comes from.
+pub const ACTIVE_FONTS: &str = "Active fonts";
+
+/// Where an active font's activation comes from, as its row under Active
+/// fonts names it in place of the mark: `● batch.conf`, `●
+/// vtium-fonts.conf`, or `● not saved` for a font that only the changes
+/// not saved activate.
+pub fn source_mark(source: &Source) -> (String, Role) {
+    let words = match source {
+        Source::BuiltIn => "● built into vtium".to_owned(),
+        Source::BatchFile => "● batch.conf".to_owned(),
+        Source::FreshInstall => "● fresh install".to_owned(),
+        Source::Package(name) => format!("● {name}.conf"),
+        Source::Root(name) => format!("● root's {name}.conf"),
+        Source::NotSaved | Source::Installs => "● not saved".to_owned(),
+        Source::Unknown => "● active".to_owned(),
+    };
+    let role = if source.not_saved() {
+        Role::NotSaved
+    } else {
+        Role::Active
+    };
+    (words, role)
+}
+
+/// The mark of a family under Active fonts whose styles come from more
+/// than one source.
+pub fn sources(n: usize) -> String {
+    format!("● {n} sources")
+}
+
+/// The facts of Active fonts itself: what it lists, and what Space does
+/// there, which the pane wraps to its width.
+pub const ACTIVE_FACTS: &str = "Every font vtium is given, with where its activation comes from. [Space] on a family or a style deactivates it, and [Enter] opens one.";
+
+/// The facts' line of a font built into vtium, under Active fonts: what
+/// makes it active.
+pub const BUILT_IN_FROM: &str = "vtium itself";
+
+/// The facts' line that says where an active font's activation comes
+/// from, under Active fonts, in full.
+pub fn source_from(source: &Source) -> Option<String> {
+    Some(match source {
+        Source::BuiltIn => BUILT_IN_FROM.to_owned(),
+        Source::BatchFile => "batch.conf".to_owned(),
+        Source::FreshInstall => "the list of a fresh install".to_owned(),
+        Source::Package(name) => format!("{name}.conf, the {name} package's list"),
+        Source::Root(name) => format!("{name}.conf, root's list in /etc/vtium/batch.d"),
+        Source::NotSaved => "the changes not saved".to_owned(),
+        Source::Installs => "the changes not saved, which install it as a system font".to_owned(),
+        Source::Unknown => return None,
+    })
+}
+
+/// The hint under the facts of an active font under Active fonts: what
+/// changes its activation, and where, which the pane wraps to its width.
+pub fn source_hint(source: &Source) -> String {
+    match source {
+        Source::BuiltIn => SPACE_BUILT_IN.to_owned(),
+        Source::BatchFile => {
+            "[Space] deactivates it, and Save takes its line out of batch.conf.".to_owned()
+        }
+        Source::FreshInstall => {
+            "[Space] deactivates it, and Save writes batch.conf without it.".to_owned()
+        }
+        Source::Package(name) => format!(
+            "The {name} package's list activates it. [Space] turns this font off with a line in batch.conf. To turn the whole list off, root puts an empty {name}.conf in /etc/vtium/batch.d."
+        ),
+        Source::Root(name) => format!(
+            "Root's list {name}.conf in /etc/vtium/batch.d activates it. [Space] turns this font off with a line in batch.conf. Root changes the list itself by editing the file."
+        ),
+        Source::NotSaved | Source::Installs => {
+            "Only the changes not saved activate it. [Space] or [Ctrl+Z] takes the activation back."
+                .to_owned()
+        }
+        Source::Unknown => "[Space] deactivates it".to_owned(),
+    }
 }

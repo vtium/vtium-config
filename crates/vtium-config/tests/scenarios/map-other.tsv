@@ -4958,6 +4958,135 @@ other flow.others +unsaved	Esc	other flow +unsaved
 other flow.others +unsaved	F1	other any.about +unsaved	
 other flow.others +unsaved	Shrink	other any.too-small +unsaved	
 other flow.others +unsaved	q	other left	exit 0
+other fonts(=Active)	.	other any.menu.actions(item 0)	
+other fonts(=Active)	2	other effects(=Show:)	
+other fonts(=Active)	3	other looks(Looks)	
+other fonts(=Active)	4	other flow(DISPLAYS)	
+other fonts(=Active)	5	other settings(Settings)	
+other fonts(=Active)	6	other help(Help)	
+other fonts(=Active)	?	other any.search	
+other fonts(=Active)	Alt-A	other any.menu.actions(item 1)	
+other fonts(=Active)	Alt-E	other effects(=Show:)	
+other fonts(=Active)	Alt-F	other any.menu.file(item 0)	
+other fonts(=Active)	Alt-H	other help(Help)	
+other fonts(=Active)	Alt-L	other looks(Looks)	
+other fonts(=Active)	Alt-O	other flow(DISPLAYS)	
+other fonts(=Active)	Alt-P	other any.problems	
+other fonts(=Active)	Alt-S	other settings(Settings)	
+other fonts(=Active)	Click File	other any.menu.file(item 0)	
+other fonts(=Active)	Click button	other any.search	
+other fonts(=Active)	Click row	other fonts(=Bitmap)	
+other fonts(=Active)	Click tab	other looks(Looks)	
+other fonts(=Active)	Ctrl-C	other left	exit 0
+other fonts(=Active)	Ctrl-F	other any.find	
+other fonts(=Active)	F1	other any.about	
+other fonts(=Active)	F10	other any.menu.file(item 0)	
+other fonts(=Active)	F5	other fonts(=Active)	fonts
+other fonts(=Active)	Home	other fonts(=Show:)	
+other fonts(=Active)	PgUp	other fonts(Not)	
+other fonts(=Active)	Shift-Tab	other help(Help)	
+other fonts(=Active)	Shrink	other any.too-small	
+other fonts(=Active)	Tab	other effects(=Show:)	
+other fonts(=Active)	Up	other fonts(Not)	
+other fonts(=Active)	q	other left	exit 0
+other fonts(=Active) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other fonts(=Active) +unsaved	2	other effects(=Show:) +unsaved	
+other fonts(=Active) +unsaved	3	other looks(Looks) +unsaved	
+other fonts(=Active) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other fonts(=Active) +unsaved	5	other settings(Settings) +unsaved	
+other fonts(=Active) +unsaved	6	other help(Help) +unsaved	
+other fonts(=Active) +unsaved	?	other any.search +unsaved	
+other fonts(=Active) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
+other fonts(=Active) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other fonts(=Active) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other fonts(=Active) +unsaved	Alt-H	other help(Help) +unsaved	
+other fonts(=Active) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other fonts(=Active) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other fonts(=Active) +unsaved	Alt-P	other any.problems +unsaved	
+other fonts(=Active) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other fonts(=Active) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other fonts(=Active) +unsaved	Click button	other any.search +unsaved	
+other fonts(=Active) +unsaved	Click row	other fonts(=Bitmap) +unsaved	
+other fonts(=Active) +unsaved	Click tab	other looks(Looks) +unsaved	
+other fonts(=Active) +unsaved	Ctrl-C	other left	exit 0
+other fonts(=Active) +unsaved	Ctrl-F	other any.find +unsaved	
+other fonts(=Active) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other fonts(=Active) +unsaved	F1	other any.about +unsaved	
+other fonts(=Active) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(=Active) +unsaved	F5	other fonts(=Active) +unsaved	fonts
+other fonts(=Active) +unsaved	Home	other fonts(=Show:) +unsaved	
+other fonts(=Active) +unsaved	PgUp	other fonts(Not) +unsaved	
+other fonts(=Active) +unsaved	Shift-Tab	other help(Help) +unsaved	
+other fonts(=Active) +unsaved	Shrink	other any.too-small +unsaved	
+other fonts(=Active) +unsaved	Tab	other effects(=Show:) +unsaved	
+other fonts(=Active) +unsaved	Up	other fonts(Not) +unsaved	
+other fonts(=Active) +unsaved	q	other left	exit 0
+other fonts(=Active; undo)	.	other any.menu.actions(item 0; undo)	
+other fonts(=Active; undo)	2	other effects(=Show:; undo)	
+other fonts(=Active; undo)	3	other looks(Looks; undo)	
+other fonts(=Active; undo)	4	other flow(DISPLAYS; undo)	
+other fonts(=Active; undo)	5	other settings(Settings; undo)	
+other fonts(=Active; undo)	6	other help(Help; undo)	
+other fonts(=Active; undo)	?	other any.search(undo)	
+other fonts(=Active; undo)	Alt-A	other any.menu.actions(item 1; undo)	
+other fonts(=Active; undo)	Alt-E	other effects(=Show:; undo)	
+other fonts(=Active; undo)	Alt-F	other any.menu.file(item 0; undo)	
+other fonts(=Active; undo)	Alt-H	other help(Help; undo)	
+other fonts(=Active; undo)	Alt-L	other looks(Looks; undo)	
+other fonts(=Active; undo)	Alt-O	other flow(DISPLAYS; undo)	
+other fonts(=Active; undo)	Alt-P	other any.problems(undo)	
+other fonts(=Active; undo)	Alt-S	other settings(Settings; undo)	
+other fonts(=Active; undo)	Click File	other any.menu.file(item 0; undo)	
+other fonts(=Active; undo)	Click button	other any.search(undo)	
+other fonts(=Active; undo)	Click row	other fonts(=Bitmap; undo)	
+other fonts(=Active; undo)	Click tab	other looks(Looks; undo)	
+other fonts(=Active; undo)	Ctrl-C	other left	exit 0
+other fonts(=Active; undo)	Ctrl-F	other any.find(undo)	
+other fonts(=Active; undo)	Ctrl-Z	other fonts(=Active) +unsaved	change
+other fonts(=Active; undo)	F1	other any.about(undo)	
+other fonts(=Active; undo)	F10	other any.menu.file(item 0; undo)	
+other fonts(=Active; undo)	F5	other fonts(=Active; undo)	fonts
+other fonts(=Active; undo)	Home	other fonts(=Show:; undo)	
+other fonts(=Active; undo)	PgUp	other fonts(Not; undo)	
+other fonts(=Active; undo)	Shift-Tab	other help(Help; undo)	
+other fonts(=Active; undo)	Shrink	other any.too-small(undo)	
+other fonts(=Active; undo)	Tab	other effects(=Show:; undo)	
+other fonts(=Active; undo)	Up	other fonts(Not; undo)	
+other fonts(=Active; undo)	q	other left	exit 0
+other fonts(=Active; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	?	other any.search(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click button	other any.search(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Ctrl-C	other left	exit 0
+other fonts(=Active; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other fonts(=Active; undo) +unsaved	Ctrl-Z	other fonts(=Active) +unsaved	change
+other fonts(=Active; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	F5	other fonts(=Active; undo) +unsaved	fonts
+other fonts(=Active; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	PgUp	other fonts(Not; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Up	other fonts(Not; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	q	other left	exit 0
 other fonts(=Bitmap)	.	other any.menu.actions(item 0)	
 other fonts(=Bitmap)	2	other effects(=Show:)	
 other fonts(=Bitmap)	3	other looks(Looks)	
@@ -4979,12 +5108,12 @@ other fonts(=Bitmap)	Click tab	other looks(Looks)
 other fonts(=Bitmap)	Ctrl-C	other left	exit 0
 other fonts(=Bitmap)	Ctrl-F	other any.find	
 other fonts(=Bitmap)	Down	other fonts(Bitmap)	
-other fonts(=Bitmap)	End	other fonts(Not)	
+other fonts(=Bitmap)	End	other fonts(=Active)	
 other fonts(=Bitmap)	F1	other any.about	
 other fonts(=Bitmap)	F10	other any.menu.file(item 0)	
 other fonts(=Bitmap)	F5	other fonts(=Bitmap)	fonts
 other fonts(=Bitmap)	Home	other fonts(=Show:)	
-other fonts(=Bitmap)	PgDn	other fonts(Not)	
+other fonts(=Bitmap)	PgDn	other fonts(=Active)	
 other fonts(=Bitmap)	PgUp	other fonts(=Show:)	
 other fonts(=Bitmap)	Right	other fonts(Bitmap)	
 other fonts(=Bitmap)	Shift-Tab	other help(Help)	
@@ -5014,12 +5143,12 @@ other fonts(=Bitmap) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Bitmap) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(=Bitmap) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(=Bitmap) +unsaved	Down	other fonts(Bitmap) +unsaved	
-other fonts(=Bitmap) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(=Bitmap) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(=Bitmap) +unsaved	F1	other any.about +unsaved	
 other fonts(=Bitmap) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(=Bitmap) +unsaved	F5	other fonts(=Bitmap) +unsaved	fonts
 other fonts(=Bitmap) +unsaved	Home	other fonts(=Show:) +unsaved	
-other fonts(=Bitmap) +unsaved	PgDn	other fonts(Not) +unsaved	
+other fonts(=Bitmap) +unsaved	PgDn	other fonts(=Active) +unsaved	
 other fonts(=Bitmap) +unsaved	PgUp	other fonts(=Show:) +unsaved	
 other fonts(=Bitmap) +unsaved	Right	other fonts(Bitmap) +unsaved	
 other fonts(=Bitmap) +unsaved	Shift-Tab	other help(Help) +unsaved	
@@ -5049,12 +5178,12 @@ other fonts(=Bitmap; undo)	Ctrl-C	other left	exit 0
 other fonts(=Bitmap; undo)	Ctrl-F	other any.find(undo)	
 other fonts(=Bitmap; undo)	Ctrl-Z	other fonts(=Bitmap) +unsaved	change
 other fonts(=Bitmap; undo)	Down	other fonts(Bitmap; undo)	
-other fonts(=Bitmap; undo)	End	other fonts(Not; undo)	
+other fonts(=Bitmap; undo)	End	other fonts(=Active; undo)	
 other fonts(=Bitmap; undo)	F1	other any.about(undo)	
 other fonts(=Bitmap; undo)	F10	other any.menu.file(item 0; undo)	
 other fonts(=Bitmap; undo)	F5	other fonts(=Bitmap; undo)	fonts
 other fonts(=Bitmap; undo)	Home	other fonts(=Show:; undo)	
-other fonts(=Bitmap; undo)	PgDn	other fonts(Not; undo)	
+other fonts(=Bitmap; undo)	PgDn	other fonts(=Active; undo)	
 other fonts(=Bitmap; undo)	PgUp	other fonts(=Show:; undo)	
 other fonts(=Bitmap; undo)	Right	other fonts(Bitmap; undo)	
 other fonts(=Bitmap; undo)	Shift-Tab	other help(Help; undo)	
@@ -5086,12 +5215,12 @@ other fonts(=Bitmap; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other fonts(=Bitmap; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=Bitmap; undo) +unsaved	Ctrl-Z	other fonts(=Bitmap) +unsaved	change
 other fonts(=Bitmap; undo) +unsaved	Down	other fonts(Bitmap; undo) +unsaved	
-other fonts(=Bitmap; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(=Bitmap; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	F5	other fonts(=Bitmap; undo) +unsaved	fonts
 other fonts(=Bitmap; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
-other fonts(=Bitmap; undo) +unsaved	PgDn	other fonts(Not; undo) +unsaved	
+other fonts(=Bitmap; undo) +unsaved	PgDn	other fonts(=Active; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	PgUp	other fonts(=Show:; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	Right	other fonts(Bitmap; undo) +unsaved	
 other fonts(=Bitmap; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
@@ -5121,7 +5250,7 @@ other fonts(=Not)	Click tab	other looks(Looks)
 other fonts(=Not)	Ctrl-C	other left	exit 0
 other fonts(=Not)	Ctrl-F	other any.find	
 other fonts(=Not)	Down	other fonts(Not)	
-other fonts(=Not)	End	other fonts(Not)	
+other fonts(=Not)	End	other fonts(=Active)	
 other fonts(=Not)	F1	other any.about	
 other fonts(=Not)	F10	other any.menu.file(item 0)	
 other fonts(=Not)	F5	other fonts(=Not)	fonts
@@ -5151,13 +5280,13 @@ other fonts(=Not) +unsaved	Alt-P	other any.problems +unsaved
 other fonts(=Not) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(=Not) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other fonts(=Not) +unsaved	Click button	other any.search +unsaved	
-other fonts(=Not) +unsaved	Click row	other fonts(=Bitmap) +unsaved	
+other fonts(=Not) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(=Not) +unsaved	Click tab	other looks(Looks) +unsaved	
 other fonts(=Not) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Not) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(=Not) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(=Not) +unsaved	Down	other fonts(Not) +unsaved	
-other fonts(=Not) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(=Not) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(=Not) +unsaved	F1	other any.about +unsaved	
 other fonts(=Not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(=Not) +unsaved	F5	other fonts(=Not) +unsaved	fonts
@@ -5193,7 +5322,7 @@ other fonts(=Not; undo)	Ctrl-C	other left	exit 0
 other fonts(=Not; undo)	Ctrl-F	other any.find(undo)	
 other fonts(=Not; undo)	Ctrl-Z	other fonts(=Not) +unsaved	change
 other fonts(=Not; undo)	Down	other fonts(Not; undo)	
-other fonts(=Not; undo)	End	other fonts(Not; undo)	
+other fonts(=Not; undo)	End	other fonts(=Active; undo)	
 other fonts(=Not; undo)	F1	other any.about(undo)	
 other fonts(=Not; undo)	F10	other any.menu.file(item 0; undo)	
 other fonts(=Not; undo)	F5	other fonts(=Not; undo)	fonts
@@ -5209,7 +5338,7 @@ other fonts(=Not; undo)	q	other left	exit 0
 other fonts(=Not; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other fonts(=Not; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other fonts(=Not; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	6	other help(Help; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	?	other any.search(undo) +unsaved	
@@ -5218,20 +5347,20 @@ other fonts(=Not; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved
 other fonts(=Not; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other fonts(=Not; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other fonts(=Not; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Click button	other any.search(undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(=Not; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(=Not; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Not; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(=Not; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=Not; undo) +unsaved	Ctrl-Z	other fonts(=Not) +unsaved	change
 other fonts(=Not; undo) +unsaved	Down	other fonts(Not; undo) +unsaved	
-other fonts(=Not; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(=Not; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Not; undo) +unsaved	F5	other fonts(=Not; undo) +unsaved	fonts
@@ -5266,7 +5395,7 @@ other fonts(=Outline)	Click tab	other looks(Looks)
 other fonts(=Outline)	Ctrl-C	other left	exit 0
 other fonts(=Outline)	Ctrl-F	other any.find	
 other fonts(=Outline)	Down	other fonts(=Not)	
-other fonts(=Outline)	End	other fonts(Not)	
+other fonts(=Outline)	End	other fonts(=Active)	
 other fonts(=Outline)	F1	other any.about	
 other fonts(=Outline)	F10	other any.menu.file(item 0)	
 other fonts(=Outline)	F5	other fonts(=Outline)	fonts
@@ -5301,7 +5430,7 @@ other fonts(=Outline) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Outline) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(=Outline) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(=Outline) +unsaved	Down	other fonts(=Not) +unsaved	
-other fonts(=Outline) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(=Outline) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(=Outline) +unsaved	F1	other any.about +unsaved	
 other fonts(=Outline) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(=Outline) +unsaved	F5	other fonts(=Outline) +unsaved	fonts
@@ -5336,7 +5465,7 @@ other fonts(=Outline; undo)	Ctrl-C	other left	exit 0
 other fonts(=Outline; undo)	Ctrl-F	other any.find(undo)	
 other fonts(=Outline; undo)	Ctrl-Z	other fonts(=Outline) +unsaved	change
 other fonts(=Outline; undo)	Down	other fonts(=Not; undo)	
-other fonts(=Outline; undo)	End	other fonts(Not; undo)	
+other fonts(=Outline; undo)	End	other fonts(=Active; undo)	
 other fonts(=Outline; undo)	F1	other any.about(undo)	
 other fonts(=Outline; undo)	F10	other any.menu.file(item 0; undo)	
 other fonts(=Outline; undo)	F5	other fonts(=Outline; undo)	fonts
@@ -5373,7 +5502,7 @@ other fonts(=Outline; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other fonts(=Outline; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=Outline; undo) +unsaved	Ctrl-Z	other fonts(=Outline) +unsaved	change
 other fonts(=Outline; undo) +unsaved	Down	other fonts(=Not; undo) +unsaved	
-other fonts(=Outline; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F5	other fonts(=Outline; undo) +unsaved	fonts
@@ -5407,7 +5536,7 @@ other fonts(=Show:)	Click tab	other looks(Looks)
 other fonts(=Show:)	Ctrl-C	other left	exit 0
 other fonts(=Show:)	Ctrl-F	other any.find	
 other fonts(=Show:)	Down	other fonts(=not)	
-other fonts(=Show:)	End	other fonts(Not)	
+other fonts(=Show:)	End	other fonts(=Active)	
 other fonts(=Show:)	Enter	other fonts.filter(=Show:)	
 other fonts(=Show:)	F1	other any.about	
 other fonts(=Show:)	F10	other any.menu.file(item 0)	
@@ -5440,7 +5569,7 @@ other fonts(=Show:) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Show:) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(=Show:) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(=Show:) +unsaved	Down	other fonts(=not) +unsaved	
-other fonts(=Show:) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(=Show:) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(=Show:) +unsaved	Enter	other fonts.filter(=Show:) +unsaved	
 other fonts(=Show:) +unsaved	F1	other any.about +unsaved	
 other fonts(=Show:) +unsaved	F10	other any.menu.file(item 0) +unsaved	
@@ -5473,7 +5602,7 @@ other fonts(=Show:; undo)	Ctrl-C	other left	exit 0
 other fonts(=Show:; undo)	Ctrl-F	other any.find(undo)	
 other fonts(=Show:; undo)	Ctrl-Z	other fonts(=Show:) +unsaved	change
 other fonts(=Show:; undo)	Down	other fonts(=not; undo)	
-other fonts(=Show:; undo)	End	other fonts(Not; undo)	
+other fonts(=Show:; undo)	End	other fonts(=Active; undo)	
 other fonts(=Show:; undo)	Enter	other fonts.filter(=Show:; undo)	
 other fonts(=Show:; undo)	F1	other any.about(undo)	
 other fonts(=Show:; undo)	F10	other any.menu.file(item 0; undo)	
@@ -5508,7 +5637,7 @@ other fonts(=Show:; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other fonts(=Show:; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=Show:; undo) +unsaved	Ctrl-Z	other fonts(=Show:) +unsaved	change
 other fonts(=Show:; undo) +unsaved	Down	other fonts(=not; undo) +unsaved	
-other fonts(=Show:; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(=Show:; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	Enter	other fonts.filter(=Show:; undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Show:; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
@@ -5540,7 +5669,7 @@ other fonts(=not)	Click tab	other looks(Looks)
 other fonts(=not)	Ctrl-C	other left	exit 0
 other fonts(=not)	Ctrl-F	other any.find	
 other fonts(=not)	Down	other fonts(=Bitmap)	
-other fonts(=not)	End	other fonts(Not)	
+other fonts(=not)	End	other fonts(=Active)	
 other fonts(=not)	F1	other any.about	
 other fonts(=not)	F10	other any.menu.file(item 0)	
 other fonts(=not)	F5	other fonts(=not)	fonts
@@ -5575,7 +5704,7 @@ other fonts(=not) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=not) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(=not) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(=not) +unsaved	Down	other fonts(=Bitmap) +unsaved	
-other fonts(=not) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(=not) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(=not) +unsaved	F1	other any.about +unsaved	
 other fonts(=not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(=not) +unsaved	F5	other fonts(=not) +unsaved	fonts
@@ -5610,7 +5739,7 @@ other fonts(=not; undo)	Ctrl-C	other left	exit 0
 other fonts(=not; undo)	Ctrl-F	other any.find(undo)	
 other fonts(=not; undo)	Ctrl-Z	other fonts(=not) +unsaved	change
 other fonts(=not; undo)	Down	other fonts(=Bitmap; undo)	
-other fonts(=not; undo)	End	other fonts(Not; undo)	
+other fonts(=not; undo)	End	other fonts(=Active; undo)	
 other fonts(=not; undo)	F1	other any.about(undo)	
 other fonts(=not; undo)	F10	other any.menu.file(item 0; undo)	
 other fonts(=not; undo)	F5	other fonts(=not; undo)	fonts
@@ -5647,7 +5776,7 @@ other fonts(=not; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved
 other fonts(=not; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=not; undo) +unsaved	Ctrl-Z	other fonts(=not) +unsaved	change
 other fonts(=not; undo) +unsaved	Down	other fonts(=Bitmap; undo) +unsaved	
-other fonts(=not; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(=not; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=not; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=not; undo) +unsaved	F5	other fonts(=not; undo) +unsaved	fonts
@@ -5680,14 +5809,14 @@ other fonts(Bitmap)	Click row	other fonts(=Bitmap)
 other fonts(Bitmap)	Click tab	other looks(Looks)	
 other fonts(Bitmap)	Ctrl-C	other left	exit 0
 other fonts(Bitmap)	Ctrl-F	other any.find	
-other fonts(Bitmap)	End	other fonts(Not)	
+other fonts(Bitmap)	End	other fonts(=Active)	
 other fonts(Bitmap)	Esc	other fonts(=Bitmap)	
 other fonts(Bitmap)	F1	other any.about	
 other fonts(Bitmap)	F10	other any.menu.file(item 0)	
 other fonts(Bitmap)	F5	other fonts(Bitmap)	fonts
 other fonts(Bitmap)	Home	other fonts(=Show:)	
 other fonts(Bitmap)	Left	other fonts(=Bitmap)	
-other fonts(Bitmap)	PgDn	other fonts(Not)	
+other fonts(Bitmap)	PgDn	other fonts(=Active)	
 other fonts(Bitmap)	PgUp	other fonts(=Show:)	
 other fonts(Bitmap)	Shift-Tab	other help(Help)	
 other fonts(Bitmap)	Shrink	other any.too-small	
@@ -5716,14 +5845,14 @@ other fonts(Bitmap) +unsaved	Click tab	other looks(Looks) +unsaved
 other fonts(Bitmap) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Bitmap) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(Bitmap) +unsaved	Ctrl-S	other any.save +unsaved	prepare
-other fonts(Bitmap) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(Bitmap) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(Bitmap) +unsaved	Esc	other fonts(=Bitmap) +unsaved	
 other fonts(Bitmap) +unsaved	F1	other any.about +unsaved	
 other fonts(Bitmap) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(Bitmap) +unsaved	F5	other fonts(Bitmap) +unsaved	fonts
 other fonts(Bitmap) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Bitmap) +unsaved	Left	other fonts(=Bitmap) +unsaved	
-other fonts(Bitmap) +unsaved	PgDn	other fonts(Not) +unsaved	
+other fonts(Bitmap) +unsaved	PgDn	other fonts(=Active) +unsaved	
 other fonts(Bitmap) +unsaved	PgUp	other fonts(=Show:) +unsaved	
 other fonts(Bitmap) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(Bitmap) +unsaved	Shrink	other any.too-small +unsaved	
@@ -5752,14 +5881,14 @@ other fonts(Bitmap; undo)	Click tab	other looks(Looks; undo)
 other fonts(Bitmap; undo)	Ctrl-C	other left	exit 0
 other fonts(Bitmap; undo)	Ctrl-F	other any.find(undo)	
 other fonts(Bitmap; undo)	Ctrl-Z	other fonts(Bitmap) +unsaved	change
-other fonts(Bitmap; undo)	End	other fonts(Not; undo)	
+other fonts(Bitmap; undo)	End	other fonts(=Active; undo)	
 other fonts(Bitmap; undo)	Esc	other fonts(=Bitmap; undo)	
 other fonts(Bitmap; undo)	F1	other any.about(undo)	
 other fonts(Bitmap; undo)	F10	other any.menu.file(item 0; undo)	
 other fonts(Bitmap; undo)	F5	other fonts(Bitmap; undo)	fonts
 other fonts(Bitmap; undo)	Home	other fonts(=Show:; undo)	
 other fonts(Bitmap; undo)	Left	other fonts(=Bitmap; undo)	
-other fonts(Bitmap; undo)	PgDn	other fonts(Not; undo)	
+other fonts(Bitmap; undo)	PgDn	other fonts(=Active; undo)	
 other fonts(Bitmap; undo)	PgUp	other fonts(=Show:; undo)	
 other fonts(Bitmap; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(Bitmap; undo)	Shrink	other any.too-small(undo)	
@@ -5790,14 +5919,14 @@ other fonts(Bitmap; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Bitmap; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Bitmap; undo) +unsaved	Ctrl-Z	other fonts(Bitmap) +unsaved	change
-other fonts(Bitmap; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(Bitmap; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Esc	other fonts(=Bitmap; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	F5	other fonts(Bitmap; undo) +unsaved	fonts
 other fonts(Bitmap; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Left	other fonts(=Bitmap; undo) +unsaved	
-other fonts(Bitmap; undo) +unsaved	PgDn	other fonts(Not; undo) +unsaved	
+other fonts(Bitmap; undo) +unsaved	PgDn	other fonts(=Active; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	PgUp	other fonts(=Show:; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(Bitmap; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -5821,13 +5950,13 @@ other fonts(Mine) +unsaved	Alt-P	other any.problems +unsaved
 other fonts(Mine) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(Mine) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other fonts(Mine) +unsaved	Click button	other any.question.system-font(yes y.question.system-font) +unsaved	system font
-other fonts(Mine) +unsaved	Click row	other fonts(=Bitmap) +unsaved	
+other fonts(Mine) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(Mine) +unsaved	Click tab	other looks(Looks) +unsaved	
 other fonts(Mine) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Mine) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(Mine) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(Mine) +unsaved	Down	other fonts(Outline) +unsaved	
-other fonts(Mine) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(Mine) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(Mine) +unsaved	Enter	other fonts.font +unsaved	
 other fonts(Mine) +unsaved	Esc	other fonts(Sans) +unsaved	
 other fonts(Mine) +unsaved	F1	other any.about +unsaved	
@@ -5861,14 +5990,14 @@ other fonts(Mine; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other fonts(Mine; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Click button	other any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
 other fonts(Mine; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(Mine; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Mine; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Mine; undo) +unsaved	Ctrl-Z	other fonts(Mine) +unsaved	change
 other fonts(Mine; undo) +unsaved	Down	other fonts(Outline; undo) +unsaved	
-other fonts(Mine; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(Mine; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Enter	other fonts.font(undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Esc	other fonts(Sans; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	F1	other any.about(undo) +unsaved	
@@ -5904,6 +6033,8 @@ other fonts(Not)	Click row	other fonts(=Bitmap)
 other fonts(Not)	Click tab	other looks(Looks)	
 other fonts(Not)	Ctrl-C	other left	exit 0
 other fonts(Not)	Ctrl-F	other any.find	
+other fonts(Not)	Down	other fonts(=Active)	
+other fonts(Not)	End	other fonts(=Active)	
 other fonts(Not)	Enter	other fonts.font	
 other fonts(Not)	Esc	other fonts(=Not)	
 other fonts(Not)	F1	other any.about	
@@ -5911,6 +6042,7 @@ other fonts(Not)	F10	other any.menu.file(item 0)
 other fonts(Not)	F5	other fonts(Not)	fonts
 other fonts(Not)	Home	other fonts(=Show:)	
 other fonts(Not)	Left	other fonts(=Not)	
+other fonts(Not)	PgDn	other fonts(=Active)	
 other fonts(Not)	PgUp	other fonts(=Not)	
 other fonts(Not)	Shift-Tab	other help(Help)	
 other fonts(Not)	Shrink	other any.too-small	
@@ -5938,6 +6070,8 @@ other fonts(Not) +unsaved	Click tab	other looks(Looks) +unsaved
 other fonts(Not) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Not) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(Not) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other fonts(Not) +unsaved	Down	other fonts(=Active) +unsaved	
+other fonts(Not) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(Not) +unsaved	Enter	other fonts.font +unsaved	
 other fonts(Not) +unsaved	Esc	other fonts(=Not) +unsaved	
 other fonts(Not) +unsaved	F1	other any.about +unsaved	
@@ -5945,6 +6079,7 @@ other fonts(Not) +unsaved	F10	other any.menu.file(item 0) +unsaved
 other fonts(Not) +unsaved	F5	other fonts(Not) +unsaved	fonts
 other fonts(Not) +unsaved	Home	other fonts(=Show:) +unsaved	
 other fonts(Not) +unsaved	Left	other fonts(=Not) +unsaved	
+other fonts(Not) +unsaved	PgDn	other fonts(=Active) +unsaved	
 other fonts(Not) +unsaved	PgUp	other fonts(=Not) +unsaved	
 other fonts(Not) +unsaved	Shift-Tab	other help(Help) +unsaved	
 other fonts(Not) +unsaved	Shrink	other any.too-small +unsaved	
@@ -5972,6 +6107,8 @@ other fonts(Not; undo)	Click tab	other looks(Looks; undo)
 other fonts(Not; undo)	Ctrl-C	other left	exit 0
 other fonts(Not; undo)	Ctrl-F	other any.find(undo)	
 other fonts(Not; undo)	Ctrl-Z	other fonts(Not) +unsaved	change
+other fonts(Not; undo)	Down	other fonts(=Active; undo)	
+other fonts(Not; undo)	End	other fonts(=Active; undo)	
 other fonts(Not; undo)	Enter	other fonts.font(undo)	
 other fonts(Not; undo)	Esc	other fonts(=Not; undo)	
 other fonts(Not; undo)	F1	other any.about(undo)	
@@ -5979,6 +6116,7 @@ other fonts(Not; undo)	F10	other any.menu.file(item 0; undo)
 other fonts(Not; undo)	F5	other fonts(Not; undo)	fonts
 other fonts(Not; undo)	Home	other fonts(=Show:; undo)	
 other fonts(Not; undo)	Left	other fonts(=Not; undo)	
+other fonts(Not; undo)	PgDn	other fonts(=Active; undo)	
 other fonts(Not; undo)	PgUp	other fonts(=Not; undo)	
 other fonts(Not; undo)	Shift-Tab	other help(Help; undo)	
 other fonts(Not; undo)	Shrink	other any.too-small(undo)	
@@ -6008,6 +6146,8 @@ other fonts(Not; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Not; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Not; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Not; undo) +unsaved	Ctrl-Z	other fonts(Not) +unsaved	change
+other fonts(Not; undo) +unsaved	Down	other fonts(=Active; undo) +unsaved	
+other fonts(Not; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Enter	other fonts.font(undo) +unsaved	
 other fonts(Not; undo) +unsaved	Esc	other fonts(=Not; undo) +unsaved	
 other fonts(Not; undo) +unsaved	F1	other any.about(undo) +unsaved	
@@ -6015,6 +6155,7 @@ other fonts(Not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved
 other fonts(Not; undo) +unsaved	F5	other fonts(Not; undo) +unsaved	fonts
 other fonts(Not; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Left	other fonts(=Not; undo) +unsaved	
+other fonts(Not; undo) +unsaved	PgDn	other fonts(=Active; undo) +unsaved	
 other fonts(Not; undo) +unsaved	PgUp	other fonts(=Not; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
@@ -6043,7 +6184,7 @@ other fonts(Outline)	Click tab	other looks(Looks)
 other fonts(Outline)	Ctrl-C	other left	exit 0
 other fonts(Outline)	Ctrl-F	other any.find	
 other fonts(Outline)	Down	other fonts(=Not)	
-other fonts(Outline)	End	other fonts(Not)	
+other fonts(Outline)	End	other fonts(=Active)	
 other fonts(Outline)	Esc	other fonts(=Outline)	
 other fonts(Outline)	F1	other any.about	
 other fonts(Outline)	F10	other any.menu.file(item 0)	
@@ -6072,13 +6213,13 @@ other fonts(Outline) +unsaved	Alt-P	other any.problems +unsaved
 other fonts(Outline) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(Outline) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other fonts(Outline) +unsaved	Click button	other any.search +unsaved	
-other fonts(Outline) +unsaved	Click row	other fonts(=Bitmap) +unsaved	
+other fonts(Outline) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(Outline) +unsaved	Click tab	other looks(Looks) +unsaved	
 other fonts(Outline) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Outline) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(Outline) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(Outline) +unsaved	Down	other fonts(=Not) +unsaved	
-other fonts(Outline) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(Outline) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(Outline) +unsaved	Esc	other fonts(=Outline) +unsaved	
 other fonts(Outline) +unsaved	F1	other any.about +unsaved	
 other fonts(Outline) +unsaved	F10	other any.menu.file(item 0) +unsaved	
@@ -6115,7 +6256,7 @@ other fonts(Outline; undo)	Ctrl-C	other left	exit 0
 other fonts(Outline; undo)	Ctrl-F	other any.find(undo)	
 other fonts(Outline; undo)	Ctrl-Z	other fonts(Outline) +unsaved	change
 other fonts(Outline; undo)	Down	other fonts(=Not; undo)	
-other fonts(Outline; undo)	End	other fonts(Not; undo)	
+other fonts(Outline; undo)	End	other fonts(=Active; undo)	
 other fonts(Outline; undo)	Esc	other fonts(=Outline; undo)	
 other fonts(Outline; undo)	F1	other any.about(undo)	
 other fonts(Outline; undo)	F10	other any.menu.file(item 0; undo)	
@@ -6145,14 +6286,14 @@ other fonts(Outline; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsave
 other fonts(Outline; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Click button	other any.search(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(Outline; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Outline; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Outline; undo) +unsaved	Ctrl-Z	other fonts(Outline) +unsaved	change
 other fonts(Outline; undo) +unsaved	Down	other fonts(=Not; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Esc	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
@@ -6183,13 +6324,13 @@ other fonts(Sans) +unsaved	Alt-P	other any.problems +unsaved
 other fonts(Sans) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other fonts(Sans) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other fonts(Sans) +unsaved	Click button	other any.question.system-font(yes y.question.system-font) +unsaved	system font
-other fonts(Sans) +unsaved	Click row	other fonts(=Bitmap) +unsaved	
+other fonts(Sans) +unsaved	Click row	other fonts(not) +unsaved	
 other fonts(Sans) +unsaved	Click tab	other looks(Looks) +unsaved	
 other fonts(Sans) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Sans) +unsaved	Ctrl-F	other any.find +unsaved	
 other fonts(Sans) +unsaved	Ctrl-S	other any.save +unsaved	prepare
 other fonts(Sans) +unsaved	Down	other fonts(Mine) +unsaved	
-other fonts(Sans) +unsaved	End	other fonts(Not) +unsaved	
+other fonts(Sans) +unsaved	End	other fonts(=Active) +unsaved	
 other fonts(Sans) +unsaved	F1	other any.about +unsaved	
 other fonts(Sans) +unsaved	F10	other any.menu.file(item 0) +unsaved	
 other fonts(Sans) +unsaved	F5	other fonts(Sans) +unsaved	fonts
@@ -6221,14 +6362,14 @@ other fonts(Sans; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other fonts(Sans; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	Click button	other any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
 other fonts(Sans; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(Sans; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Sans; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Sans; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Sans; undo) +unsaved	Ctrl-Z	other fonts(Sans) +unsaved	change
 other fonts(Sans; undo) +unsaved	Down	other fonts(Mine; undo) +unsaved	
-other fonts(Sans; undo) +unsaved	End	other fonts(Not; undo) +unsaved	
+other fonts(Sans; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Sans; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	F5	other fonts(Sans; undo) +unsaved	fonts
@@ -6242,6 +6383,78 @@ other fonts(Sans; undo) +unsaved	Space	other any.question.system-font(yes y.ques
 other fonts(Sans; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	Up	other fonts(Outline; undo) +unsaved	
 other fonts(Sans; undo) +unsaved	q	other left	exit 0
+other fonts(not) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other fonts(not) +unsaved	2	other effects(=Show:) +unsaved	
+other fonts(not) +unsaved	3	other looks(Looks) +unsaved	
+other fonts(not) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other fonts(not) +unsaved	5	other settings(Settings) +unsaved	
+other fonts(not) +unsaved	6	other help(Help) +unsaved	
+other fonts(not) +unsaved	?	other any.search +unsaved	
+other fonts(not) +unsaved	Alt-A	other any.menu.actions(item 1) +unsaved	
+other fonts(not) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other fonts(not) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other fonts(not) +unsaved	Alt-H	other help(Help) +unsaved	
+other fonts(not) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other fonts(not) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other fonts(not) +unsaved	Alt-P	other any.problems +unsaved	
+other fonts(not) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other fonts(not) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other fonts(not) +unsaved	Click button	other any.search +unsaved	
+other fonts(not) +unsaved	Click tab	other looks(Looks) +unsaved	
+other fonts(not) +unsaved	Ctrl-C	other left	exit 0
+other fonts(not) +unsaved	Ctrl-F	other any.find +unsaved	
+other fonts(not) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other fonts(not) +unsaved	Down	other fonts(=Outline) +unsaved	
+other fonts(not) +unsaved	End	other fonts(=Active) +unsaved	
+other fonts(not) +unsaved	Esc	other fonts(=Bitmap) +unsaved	
+other fonts(not) +unsaved	F1	other any.about +unsaved	
+other fonts(not) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(not) +unsaved	F5	other fonts(not) +unsaved	fonts
+other fonts(not) +unsaved	Home	other fonts(=Show:) +unsaved	
+other fonts(not) +unsaved	Left	other fonts(=Bitmap) +unsaved	
+other fonts(not) +unsaved	PgDn	other fonts(=Active) +unsaved	
+other fonts(not) +unsaved	PgUp	other fonts(=Show:) +unsaved	
+other fonts(not) +unsaved	Shift-Tab	other help(Help) +unsaved	
+other fonts(not) +unsaved	Shrink	other any.too-small +unsaved	
+other fonts(not) +unsaved	Tab	other effects(=Show:) +unsaved	
+other fonts(not) +unsaved	q	other left	exit 0
+other fonts(not; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(not; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other fonts(not; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(not; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other fonts(not; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other fonts(not; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other fonts(not; undo) +unsaved	?	other any.search(undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-A	other any.menu.actions(item 1; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other fonts(not; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other fonts(not; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other fonts(not; undo) +unsaved	Click button	other any.search(undo) +unsaved	
+other fonts(not; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other fonts(not; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(not; undo) +unsaved	Ctrl-C	other left	exit 0
+other fonts(not; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other fonts(not; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other fonts(not; undo) +unsaved	Ctrl-Z	other fonts(not) +unsaved	change
+other fonts(not; undo) +unsaved	Down	other fonts(=Outline; undo) +unsaved	
+other fonts(not; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
+other fonts(not; undo) +unsaved	Esc	other fonts(=Bitmap; undo) +unsaved	
+other fonts(not; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other fonts(not; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(not; undo) +unsaved	F5	other fonts(not; undo) +unsaved	fonts
+other fonts(not; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
+other fonts(not; undo) +unsaved	Left	other fonts(=Bitmap; undo) +unsaved	
+other fonts(not; undo) +unsaved	PgDn	other fonts(=Active; undo) +unsaved	
+other fonts(not; undo) +unsaved	PgUp	other fonts(=Show:; undo) +unsaved	
+other fonts(not; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
+other fonts(not; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other fonts(not; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(not; undo) +unsaved	q	other left	exit 0
 other fonts.filter(=Show:)	Click button	other fonts(=Show:)	
 other fonts.filter(=Show:)	Ctrl-C	other left	exit 0
 other fonts.filter(=Show:)	Ctrl-F	other any.find	

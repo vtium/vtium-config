@@ -39,6 +39,7 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 
 use crate::act::Space;
+use crate::active;
 use crate::list::{self, Sel, put_spans};
 use crate::states::{Item, Known};
 use crate::tree::{Level, Top};
@@ -103,7 +104,8 @@ pub fn lines(
         Sel::Node(id) => known
             .node_entry(id)
             .map_or_else(Vec::new, |e| node(known, shared, e, space, width)),
-        Sel::Item(item) => font(known, shared, item, width),
+        Sel::Item(item) => font(known, shared, item, width, false),
+        Sel::Active(item) => font(known, shared, item, width, true),
     }
 }
 
@@ -124,6 +126,15 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     if n.level != Level::Family {
         if !over.is_empty() {
             out.push(fact(words::KIND, over.join(" › ")));
+        }
+        if n.level == Level::Top(Top::Active) {
+            out.push(fact(words::FONTS_LABEL, words::fonts(fonts)));
+            out.push(fact(words::FAMILIES, words::families(n.families)));
+            out.push(Vec::new());
+            for part in canvas::wrap(words::ACTIVE_FACTS, width.max(8), usize::MAX) {
+                out.push(vec![(part, Role::Dim)]);
+            }
+            return out;
         }
         out.push(fact(words::FONTS_LABEL, words::count(fonts, active)));
         if matches!(n.level, Level::Top(Top::Kind(_)) | Level::Class(_)) {
@@ -149,6 +160,20 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     )];
     state.extend(list::family_mark(known, e));
     out.push(state);
+    // under Active fonts, the source the family's styles share
+    if known.tree.in_active(&known.layout, e) {
+        let mut sources = known
+            .tree
+            .under(&known.layout, e)
+            .into_iter()
+            .filter_map(|at| known.source(at));
+        if let Some(first) = sources.next()
+            && sources.all(|s| s == first)
+            && let Some(from) = words::source_from(first)
+        {
+            out.push(fact(words::FROM, from));
+        }
+    }
     let untrusted = match space {
         Space::Changes(files) => files.untrusted.len(),
         _ => known
@@ -227,8 +252,11 @@ fn activate(known: &Known) -> Vec<FactLine> {
     out
 }
 
-/// A font's facts, `width` cells wide.
-fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLine> {
+/// A font's facts, `width` cells wide. Under Active fonts, where
+/// `listed`, the facts name where its activation comes from in full and
+/// what changes it, and a font of your own that the document installs
+/// shows its system copy's file and folder.
+fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) -> Vec<FactLine> {
     let Some(at) = known.position(item) else {
         return Vec::new();
     };
@@ -247,9 +275,16 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
             );
             out.push(vec![(title, Role::Heading)]);
             out.push(Vec::new());
+            let shown = if listed {
+                active::shown_path(shared, f)
+            } else {
+                f.path().to_path_buf()
+            };
+            let name = shown
+                .file_name()
+                .map_or(name, |n| n.to_string_lossy().into_owned());
             out.push(fact(words::FILE, name));
-            let folder = f
-                .path()
+            let folder = shown
                 .parent()
                 .map(|p| p.display().to_string())
                 .unwrap_or_default();
@@ -290,7 +325,12 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
                 }
             }
             let changed = shared.document().content().active.get(f.path()).is_some();
-            if changed {
+            let source = known.source(at).filter(|_| listed);
+            if let Some(source) = source {
+                if let Some(from) = words::source_from(source) {
+                    out.push(fact(words::FROM, from));
+                }
+            } else if changed {
                 out.push(more("changed, not saved", Role::NotSaved));
             } else if let Some(from) = batch::activated_by(&f.resource.origin) {
                 // the state line already says active or not
@@ -304,6 +344,13 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
                 out.push(fact(words::DUPLICATE, dup.words()));
             }
             out.push(fact(words::USED_BY, words::users(users, 3)));
+            if let Some(source) = source {
+                out.push(Vec::new());
+                for part in canvas::wrap(&words::source_hint(source), width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Dim)]);
+                }
+                return out;
+            }
             let hint = match state {
                 Some(State::FailsTrust { own: true, .. }) => Some(words::install_hint(1)),
                 Some(State::NotActive) if !users.is_empty() => {
@@ -328,6 +375,13 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
             line.push((words::ALWAYS.0.to_owned(), words::ALWAYS.1));
             out.push(line);
             out.push(more(words::BUILT_IN_STATE, Role::Row));
+            if listed {
+                out.push(fact(words::FROM, words::BUILT_IN_FROM));
+                out.push(Vec::new());
+                for part in canvas::wrap(words::SPACE_BUILT_IN, width.max(8), usize::MAX) {
+                    out.push(vec![(part, Role::Dim)]);
+                }
+            }
         }
         Item::Named(u) => {
             let Some(font) = known.used.fonts.get(u) else {
@@ -346,6 +400,13 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
             out.push(state_fact(&font.state));
             if let Some(why) = font.state.reason() {
                 out.push(more(why, Role::Row));
+            }
+            if let Some(from) = known
+                .source(at)
+                .filter(|_| listed)
+                .and_then(words::source_from)
+            {
+                out.push(fact(words::FROM, from));
             }
             out.push(fact(words::USED_BY, words::users(users, 3)));
             if font.state == State::Missing {
