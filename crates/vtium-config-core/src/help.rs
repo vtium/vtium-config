@@ -426,11 +426,17 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         command: Command::Activate,
-        forms: &[form(
-            "activate PATH... [--dry-run] [--install]",
-            "let vtium use a font, color scheme, color map, shader or pointer theme",
-        )],
-        detail: "Activates, in the draft, each resource that a PATH names. A resource is a font, color scheme, color map, shader or pointer theme, given by its absolute path. vtium uses only the active resources, which /etc/vtium/batch.conf lists. activate first checks that root owns the file and each folder above it, and that nobody else can write them. None of them may be a symbolic link. The file must be on a filesystem that stays mounted, so a file on removable media or a network filesystem fails. If any PATH fails, activate changes nothing. The change waits in the draft until you install it, and revert drops it. When no batch.conf is installed yet, the install writes one from the resources of a fresh install, with your change. --dry-run shows the change without saving it, and --install installs the draft afterwards.",
+        forms: &[
+            form(
+                "activate PATH... [--dry-run] [--install]",
+                "let vtium use a font, color scheme, color map, shader or pointer theme",
+            ),
+            form(
+                "activate --missing [--dry-run] [--install]",
+                "activate the fonts the draft uses that are not active",
+            ),
+        ],
+        detail: "Activates, in the draft, each resource that a PATH names. A resource is a font, color scheme, color map, shader or pointer theme, given by its absolute path. vtium uses only the active resources, which /etc/vtium/batch.conf lists. activate first checks that root owns the file and each folder above it, and that nobody else can write them. None of them may be a symbolic link. The file must be on a filesystem that stays mounted, so a file on removable media or a network filesystem fails. If any PATH fails, activate changes nothing. The change waits in the draft until you install it, and revert drops it. When no batch.conf is installed yet, the install writes one from the resources of a fresh install, with your change. --dry-run shows the change without saving it, and --install installs the draft afterwards. With --missing in place of the paths, activate does what the TUI's Activate missing does. It activates every font that the draft's font sets use and that is installed, passes the check and is not active. A font turned off on purpose stays off: one that a - line in batch.conf, a list in /etc/vtium/batch.d or the draft turns off. Each such font gets a line that starts with \"stays off\". A font that is not installed or fails the check gets a line that starts with \"cannot activate\" and says why. The console's check reads the fonts that are active now, so until you install the change it says that each font the draft activates is not active. activate --missing leaves those lines out of the check's report.",
         example: "vtium-config activate /usr/share/fonts/TTF/Hack-Regular.ttf",
     },
     Topic {

@@ -67,6 +67,29 @@ impl Kind {
             Kind::PointerTheme => "pointer theme",
         }
     }
+
+    /// The kind's plural in the words a person uses, as a heading over
+    /// several of them names it.
+    pub const fn plural(self) -> &'static str {
+        match self {
+            Kind::Font => "fonts",
+            Kind::ColorMap => "color maps",
+            Kind::Shader => "shaders",
+            Kind::ColorScheme => "color schemes",
+            Kind::PointerTheme => "pointer themes",
+        }
+    }
+
+    /// Every kind, in the order a list of changes to the active resources
+    /// groups them: fonts, color schemes, pointer themes, color maps and
+    /// shaders.
+    pub const ALL: [Kind; 5] = [
+        Kind::Font,
+        Kind::ColorScheme,
+        Kind::PointerTheme,
+        Kind::ColorMap,
+        Kind::Shader,
+    ];
 }
 
 /// Where the installed batch's activation of a resource comes from.
@@ -293,6 +316,14 @@ impl Found {
             .chain(&self.pointers)
             .find(|r| r.path == path)
     }
+}
+
+/// The font files at `places`, as [`Found::find`] finds them, each with its
+/// trust mark and its activation's origin, for a command that needs no
+/// other kind of resource.
+pub fn font_files(places: &Places) -> Fonts {
+    let batch = installed_batch(places);
+    fonts::scan(places, &|path: &Path| Origin::of(&batch, path))
 }
 
 /// The files in `dir` whose names end in `suffix`, sorted by path. A

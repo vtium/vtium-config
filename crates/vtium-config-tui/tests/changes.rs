@@ -547,6 +547,57 @@ fn a_color_scheme_s_activation_has_its_own_heading() {
     );
 }
 
+/// Each kind of resource's activations go under a heading of their own,
+/// told apart by the path the batch line names: a pointer theme by its
+/// `.svg` file or its folder in an icons folder, a color map by `.cube`, a
+/// shader by `.vtshader`. No heading is wider than 80 columns.
+#[test]
+fn each_kind_of_resource_s_activations_have_their_own_heading() {
+    use vtium_config_core::batch::Change;
+    let review = document::Review {
+        active: vec![
+            (PathBuf::from("/usr/share/icons/Adwaita"), Change::Activate),
+            (
+                PathBuf::from("/etc/vtium/looks/warm.cube"),
+                Change::Activate,
+            ),
+            (PathBuf::from("/usr/share/fonts/x.otf"), Change::Deactivate),
+            (
+                PathBuf::from("/etc/vtium/looks/crt.vtshader"),
+                Change::Deactivate,
+            ),
+            (
+                PathBuf::from("/usr/share/vtium/pointers.svg"),
+                Change::Deactivate,
+            ),
+        ],
+        ..document::Review::default()
+    };
+    let lines: Vec<String> = shown::fonts(&review, 3)
+        .iter()
+        .map(|s| s.text.clone())
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            "",
+            " Active fonts",
+            "     -/usr/share/fonts/x.otf",
+            "",
+            " Active pointer themes",
+            "     +/usr/share/icons/Adwaita",
+            "     -/usr/share/vtium/pointers.svg",
+            "",
+            " Active color maps",
+            "     +/etc/vtium/looks/warm.cube",
+            "",
+            " Active shaders",
+            "     -/etc/vtium/looks/crt.vtshader",
+        ]
+    );
+    assert!(lines.iter().all(|l| l.chars().count() <= 80), "{lines:#?}");
+}
+
 // Edit as text.
 
 /// A folder of the test's own, emptied first.

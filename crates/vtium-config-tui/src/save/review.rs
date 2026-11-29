@@ -1,8 +1,9 @@
 //! Save's review: what saving changes, read from the open document when
 //! the review opens. It lists the lines of vtium.conf that differ from the
 //! installed file as hunks with a few lines of context, or the whole file
-//! after `[w]`; then the font sets, color schemes, active fonts and active
-//! color schemes the save changes, or "fonts unchanged"; then the problems the check reports, those that stop
+//! after `[w]`; then the font sets and color schemes the save changes, and
+//! the active resources it changes, each kind under its own heading, or
+//! "fonts unchanged"; then the problems the check reports, those that stop
 //! Save first; then when each part of the change takes effect. While a
 //! problem stops Save, the action bar has no Save and the review says why.
 //!
@@ -19,6 +20,7 @@
 
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};
+use vtium_config_core::found::Kind;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::versions::diff;
 use vtium_config_widgets::roles::Role;
@@ -39,11 +41,9 @@ pub struct Review {
     font_sets: Vec<String>,
     /// The color schemes the save changes, each with its line.
     schemes: Vec<String>,
-    /// The fonts the save activates or deactivates, each with its line.
-    active: Vec<String>,
-    /// The color schemes the save activates or deactivates, each with its
-    /// line.
-    active_schemes: Vec<String>,
+    /// The resources the save activates or deactivates, each kind with its
+    /// lines, in the order of [`Kind::ALL`].
+    active: Vec<(Kind, Vec<String>)>,
     problems: Vec<Problem>,
     /// A line on what Save did before the review, such as taking in the
     /// installed file's change.
@@ -72,18 +72,17 @@ impl Review {
         };
         let font_sets = files(&review.font_sets);
         let schemes = files(&review.schemes);
-        let activations = review.activations();
-        let active = |files: &[&(std::path::PathBuf, batch::Change)]| -> Vec<String> {
-            files
-                .iter()
-                .map(|(path, change)| match change {
+        let active: Vec<(Kind, Vec<String>)> = review
+            .activations()
+            .into_iter()
+            .map(|group| {
+                let lines = group.changes.iter().map(|(path, change)| match change {
                     batch::Change::Activate => format!("        +{}", path.display()),
                     batch::Change::Deactivate => format!("        -{}", path.display()),
-                })
-                .collect()
-        };
-        let active_schemes = active(&activations.schemes);
-        let active = active(&activations.others);
+                });
+                (group.kind, lines.collect())
+            })
+            .collect();
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !p.stops);
         let installed = document.installed().text.clone().unwrap_or_default();
@@ -91,7 +90,7 @@ impl Review {
             conf: !diff::diff(&installed, document.text()).is_empty(),
             font_sets: !font_sets.is_empty(),
             schemes: !schemes.is_empty(),
-            batch: !active.is_empty() || !active_schemes.is_empty(),
+            batch: !active.is_empty(),
             system: shared.installs.target.parent()
                 == Some(vtium_config_core::places::default_configdir().as_path()),
             // root writes the files itself, with no sudo
@@ -104,7 +103,6 @@ impl Review {
             font_sets,
             schemes,
             active,
-            active_schemes,
             problems,
             note,
             whole: false,
@@ -155,11 +153,8 @@ impl Review {
         if !self.schemes.is_empty() {
             parts.push(vtium_config_core::schemes::count(self.schemes.len()));
         }
-        if !self.active.is_empty() {
-            parts.push(active_count(self.active.len()));
-        }
-        if !self.active_schemes.is_empty() {
-            parts.push(active_schemes_count(self.active_schemes.len()));
+        if let Some(part) = active_count(&self.active) {
+            parts.push(part);
         }
         let fonts = if parts.is_empty() {
             "fonts unchanged".to_owned()
@@ -194,19 +189,9 @@ impl Review {
             out.push((" Color schemes it changes".to_owned(), Role::Heading));
             out.extend(self.schemes.iter().map(|l| (l.clone(), Role::Row)));
         }
-        if !self.active.is_empty() {
-            out.push((
-                " Fonts it activates or deactivates".to_owned(),
-                Role::Heading,
-            ));
-            out.extend(self.active.iter().map(|l| (l.clone(), Role::Row)));
-        }
-        if !self.active_schemes.is_empty() {
-            out.push((
-                " Color schemes it activates or deactivates".to_owned(),
-                Role::Heading,
-            ));
-            out.extend(self.active_schemes.iter().map(|l| (l.clone(), Role::Row)));
+        for (kind, lines) in &self.active {
+            out.push((active_heading(*kind), Role::Heading));
+            out.extend(lines.iter().map(|l| (l.clone(), Role::Row)));
         }
         out.push((String::new(), Role::Row));
         self.problem_lines(&mut out);
@@ -267,18 +252,33 @@ impl Review {
 /// The widest the place column grows before it is cut.
 const PLACE_COLUMNS: usize = 28;
 
-/// `n` changes to the active fonts.
-fn active_count(n: usize) -> String {
-    match n {
-        1 => "1 change to the active fonts".to_owned(),
-        n => format!("{n} changes to the active fonts"),
-    }
+/// The first line's count of the changes to the active resources,
+/// `active`: by the kind's name where they are all of one kind, as "2
+/// changes to the active fonts", and else together, as "3 changes to what
+/// is active", so that the line fits in 80 columns; the headings below
+/// name each kind. `None` where there is none.
+fn active_count(active: &[(Kind, Vec<String>)]) -> Option<String> {
+    let n: usize = active.iter().map(|(_, lines)| lines.len()).sum();
+    let what = match active {
+        [] => return None,
+        [(kind, _)] => format!("the active {}", kind.plural()),
+        _ => "what is active".to_owned(),
+    };
+    Some(match n {
+        1 => format!("1 change to {what}"),
+        n => format!("{n} changes to {what}"),
+    })
 }
 
-/// `n` changes to the active color schemes.
-fn active_schemes_count(n: usize) -> String {
-    match n {
-        1 => "1 change to the active color schemes".to_owned(),
-        n => format!("{n} changes to the active color schemes"),
-    }
+/// The heading over the resources of `kind` the save activates or
+/// deactivates, as " Pointer themes it activates or deactivates".
+fn active_heading(kind: Kind) -> String {
+    let plural = kind.plural();
+    let mut letters = plural.chars();
+    let first = letters.next().map(|c| c.to_ascii_uppercase());
+    format!(
+        " {}{} it activates or deactivates",
+        first.map(String::from).unwrap_or_default(),
+        letters.as_str()
+    )
 }
