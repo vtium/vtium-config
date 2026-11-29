@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 71  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 89  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -14,19 +14,19 @@
   Commands           │            Among the font sets, opens the form for a new font set.           
   About              │   [r]      On a look, asks whether to delete it. On a font set, marks it for 
                      │            removal at the next install, or takes the mark back.              
-                     │   [u]      On a look, uses it on this console at once and asks whether to    
-                     │            keep it, for 10 seconds: [Enter] keeps it and opens Save, and     
-                     │            [Esc] or the countdown's end puts the console back and writes     
-                     │            nothing. On a font set, a color scheme or a pointer theme, says   
-                     │            that Use acts on a look.                                          
-                     │   [p]      On a look or a font set, switches the preview between the sample  
-                     │            characters and the picture of the console. On a font set that     
-                     │            vtium cannot read, also says that the font set has no preview.    
-                     │   [w]      Asks whether to let programs resize the console's grid while the  
-                     │            draft leaves allow-window-ops off. [y] turns allow-window-ops on  
-                     │            in the draft, and any other answer changes nothing. When the      
-                     │            draft already turns it on, [w] asks nothing and says so.          
-                     │   [Up]     Moves to the item above.                                          
+                     │   [e]      On a font set of your own, opens the form for a new font set      
+                     │            filled in with its roles, read from its file. [Enter] on the      
+                     │            form's last row writes the changed font set into the              
+                     │            configuration as one change. On a font set that ships with vtium, 
+                     │            opens the form filled in from it under a copy's name, so [Enter]  
+                     │            adds a copy and the shipped set is never edited in place. On a    
+                     │            font set removed at the next save, says why it does not open. On  
+                     │            a look, says that Edit acts on a font set.                        
+                     │   [c]      On a font set, lets you type the name of a copy of it, with a     
+                     │            name offered that no font set has. [Enter] makes the copy as one  
+                     │            change. On a look, says that Copy acts on a font set.             
+                     │   [F2]     On a font set of your own, lets you type its new name. [Enter]    
+                     │            renames it as one change: the font set goes under its new name,   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -50,20 +50,20 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbb........................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .........................bbbb.......................................................................
+....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 95  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 118  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -80,16 +80,16 @@
                   │   [r]      On a look, asks whether to delete it. On a font  
                   │            set, marks it for removal at the next install,   
                   │            or takes the mark back.                          
-                  │   [u]      On a look, uses it on this console at once and   
-                  │            asks whether to keep it, for 10 seconds: [Enter] 
-                  │            keeps it and opens Save, and [Esc] or the        
-                  │            countdown's end puts the console back and writes 
+                  │   [e]      On a font set of your own, opens the form for a  
+                  │            new font set filled in with its roles, read from 
+                  │            its file. [Enter] on the form's last row writes  
+                  │            the changed font set into the configuration as   
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
-.bbbb...............bbbbb.......................bbbbbbbbbbbbb...................
+.bbbb...............bbbbb........................bbbbbbbbbbbbb..................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 71  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 89  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -128,19 +128,19 @@
   Commands           │            Among the font sets, opens the form for a new font set.           
   About              │   [r]      On a look, asks whether to delete it. On a font set, marks it for 
                      │            removal at the next install, or takes the mark back.              
-                     │   [u]      On a look, uses it on this console at once and asks whether to    
-                     │            keep it, for 10 seconds: [Enter] keeps it and opens Save, and     
-                     │            [Esc] or the countdown's end puts the console back and writes     
-                     │            nothing. On a font set, a color scheme or a pointer theme, says   
-                     │            that Use acts on a look.                                          
-                     │   [p]      On a look or a font set, switches the preview between the sample  
-                     │            characters and the picture of the console. On a font set that     
-                     │            vtium cannot read, also says that the font set has no preview.    
-                     │   [w]      Asks whether to let programs resize the console's grid while the  
-                     │            draft leaves allow-window-ops off. [y] turns allow-window-ops on  
-                     │            in the draft, and any other answer changes nothing. When the      
-                     │            draft already turns it on, [w] asks nothing and says so.          
-                     │   [Up]     Moves to the item above.                                          
+                     │   [e]      On a font set of your own, opens the form for a new font set      
+                     │            filled in with its roles, read from its file. [Enter] on the      
+                     │            form's last row writes the changed font set into the              
+                     │            configuration as one change. On a font set that ships with vtium, 
+                     │            opens the form filled in from it under a copy's name, so [Enter]  
+                     │            adds a copy and the shipped set is never edited in place. On a    
+                     │            font set removed at the next save, says why it does not open. On  
+                     │            a look, says that Edit acts on a font set.                        
+                     │   [c]      On a font set, lets you type the name of a copy of it, with a     
+                     │            name offered that no font set has. [Enter] makes the copy as one  
+                     │            change. On a look, says that Copy acts on a font set.             
+                     │   [F2]     On a font set of your own, lets you type its new name. [Enter]    
+                     │            renames it as one change: the font set goes under its new name,   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -164,20 +164,20 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbb........................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .........................bbbb.......................................................................
+....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 95  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 118  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -194,16 +194,16 @@
                   │   [r]      On a look, asks whether to delete it. On a font  
                   │            set, marks it for removal at the next install,   
                   │            or takes the mark back.                          
-                  │   [u]      On a look, uses it on this console at once and   
-                  │            asks whether to keep it, for 10 seconds: [Enter] 
-                  │            keeps it and opens Save, and [Esc] or the        
-                  │            countdown's end puts the console back and writes 
+                  │   [e]      On a font set of your own, opens the form for a  
+                  │            new font set filled in with its roles, read from 
+                  │            its file. [Enter] on the form's last row writes  
+                  │            the changed font set into the configuration as   
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
-.bbbb...............bbbbb.......................bbbbbbbbbbbbb...................
+.bbbb...............bbbbb........................bbbbbbbbbbbbb..................
 ................................................................................
 ................................................................................
 ................................................................................

@@ -28,7 +28,7 @@
                                                                                                     
  Use is off: allow-font-ops is off. Settings › Running vtium turns it on.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-ops-off on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
  Use is off: allow-font-ops is off. Settings › Running vtium turns it on.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-ops-off on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
