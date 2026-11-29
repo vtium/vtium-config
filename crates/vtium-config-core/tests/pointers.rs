@@ -142,9 +142,18 @@ fn a_late_card_is_dropped_and_the_line_names_what_vtium_draws_itself() {
             );
             assert!(came.show.is_some(), "{grid:?}");
             let line = next.line(&pictures).expect("a line");
+            // the theme draws every shape but wait, which vtium draws itself
+            let shapes = SHAPES.map(|(shape, _)| {
+                let got = if shape == PointerShape::Wait {
+                    Got::Missing
+                } else {
+                    Got::Drawn
+                };
+                (shape, got)
+            });
             assert_eq!(
                 line.line,
-                "At 24 px: arrow, text, hand and resize; vtium draws its own wait."
+                vtium_config_core::preview::words::pointers_caption(24, Some(&shapes)).line
             );
         }
     }
@@ -181,7 +190,7 @@ fn the_card_goes_with_the_highlight_and_needs_no_font_helper_without_pictures() 
             assert!(pictures.ask(&preview, place(grid)).effects.is_empty());
             assert_eq!(
                 preview.line(&pictures).map(|m| m.line).as_deref(),
-                Some("This terminal shows no pictures, so the box names the theme's pointers.")
+                Some(vtium_config_core::preview::words::POINTERS_IN_WORDS)
             );
         }
     }

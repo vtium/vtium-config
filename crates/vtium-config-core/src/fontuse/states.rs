@@ -18,7 +18,7 @@ use vtium_config_widgets::roles::Role;
 
 use crate::batch::{Change, Changes};
 
-use super::Machine;
+use super::{Machine, words};
 
 /// How a font that is installed and trusted was turned off on purpose.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -50,17 +50,15 @@ pub enum State {
     /// check-config`. `own` is set for a file in the person's own folders,
     /// where vtium takes no font until it is installed as a system font.
     FailsTrust { check: String, own: bool },
-    /// No file of the font is installed: the reason is [`NOT_INSTALLED`].
+    /// No file of the font is installed: the reason is
+    /// [`crate::batch::words::NOT_INSTALLED`], the words `vtium config
+    /// active` prints for a listed file that is not at its path.
     Missing,
 }
 
-/// The reason a missing font gives, the word `vtium config active` prints
-/// for a listed file that is not at its path.
-pub use crate::batch::NOT_INSTALLED;
-
 /// The mark of a look, or of the configuration, whose fonts are not all
 /// active, as in `My-Look · 2 fonts not active`.
-pub const NOT_ALL_ACTIVE: (&str, Role) = ("○ not all active", Role::Warning);
+pub const NOT_ALL_ACTIVE: (&str, Role) = (words::NOT_ALL_ACTIVE, Role::Warning);
 
 impl State {
     /// The mark every screen shows for the state, in one or two parts,
@@ -70,15 +68,15 @@ impl State {
     /// yet` and `✗ missing`.
     pub fn mark(&self) -> Vec<(&'static str, Role)> {
         match self {
-            State::Active => vec![("● active", Role::Active)],
-            State::NotActive => vec![("○ not active", Role::Inactive)],
-            State::TurnedOff(_) => vec![("○ turned off on purpose", Role::Inactive)],
-            State::FailsTrust { own: true, .. } => vec![("not usable yet", Role::Warning)],
+            State::Active => vec![(words::ACTIVE, Role::Active)],
+            State::NotActive => vec![(words::NOT_ACTIVE, Role::Inactive)],
+            State::TurnedOff(_) => vec![(words::TURNED_OFF, Role::Inactive)],
+            State::FailsTrust { own: true, .. } => vec![(words::NOT_USABLE_YET, Role::Warning)],
             State::FailsTrust { own: false, .. } => vec![
-                ("○ not active · ", Role::Inactive),
-                ("fails trust", Role::Warning),
+                (words::NOT_ACTIVE_BESIDE, Role::Inactive),
+                (words::FAILS_TRUST, Role::Warning),
             ],
-            State::Missing => vec![("✗ missing", Role::Missing)],
+            State::Missing => vec![(words::MISSING, Role::Missing)],
         }
     }
 
@@ -94,7 +92,7 @@ impl State {
     pub fn reason(&self) -> Option<&str> {
         match self {
             State::FailsTrust { check, .. } => Some(check),
-            State::Missing => Some(NOT_INSTALLED),
+            State::Missing => Some(crate::batch::words::NOT_INSTALLED),
             _ => None,
         }
     }

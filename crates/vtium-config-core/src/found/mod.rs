@@ -35,6 +35,7 @@ pub mod families;
 pub mod fonts;
 pub mod palettes;
 pub mod pointers;
+pub mod words;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -62,11 +63,11 @@ impl Kind {
     /// it.
     pub const fn words(self) -> &'static str {
         match self {
-            Kind::Font => "font",
-            Kind::ColorMap => "color map",
-            Kind::Shader => "shader",
-            Kind::ColorScheme => "color scheme",
-            Kind::PointerTheme => "pointer theme",
+            Kind::Font => words::FONT,
+            Kind::ColorMap => words::COLOR_MAP,
+            Kind::Shader => words::SHADER,
+            Kind::ColorScheme => words::COLOR_SCHEME,
+            Kind::PointerTheme => words::POINTER_THEME,
         }
     }
 
@@ -74,11 +75,11 @@ impl Kind {
     /// several of them names it.
     pub const fn plural(self) -> &'static str {
         match self {
-            Kind::Font => "fonts",
-            Kind::ColorMap => "color maps",
-            Kind::Shader => "shaders",
-            Kind::ColorScheme => "color schemes",
-            Kind::PointerTheme => "pointer themes",
+            Kind::Font => words::FONTS,
+            Kind::ColorMap => words::COLOR_MAPS,
+            Kind::Shader => words::SHADERS,
+            Kind::ColorScheme => words::COLOR_SCHEMES,
+            Kind::PointerTheme => words::POINTER_THEMES,
         }
     }
 

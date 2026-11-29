@@ -1,6 +1,7 @@
 //! The words of the previews: the line beside a picture, the line in place
-//! of one, and the full text behind each line, which F1 opens. Each line
-//! is one line on the screen, and what it leaves out goes behind it.
+//! of one, and the full text behind each line, which F1 opens, and the
+//! words of the sample screen the console's picture shows. Each line is
+//! one line on the screen, and what it leaves out goes behind it.
 //!
 //! References:
 //! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where a paragraph was, and keys in brackets.
@@ -50,19 +51,18 @@ pub fn caption(
     cell: Cell,
     grid: (usize, usize),
 ) -> Message {
+    let display = display_words(display, assumed);
+    let (w, h) = (cell.width, cell.height);
+    let (cols, rows) = grid;
     line(format!(
-        "{font} at {points} pt on {}: {}×{} px character cells, {}×{} characters.",
-        display_words(display, assumed),
-        cell.width,
-        cell.height,
-        grid.0,
-        grid.1
+        "{font} at {points} pt on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
     ))
 }
 
 /// What a box and grey mean in the detailed specimen, and the key that
-/// shows the picture of the console in its place.
-pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
+/// shows the picture of the console in its place, at the end of the full
+/// text behind the detailed specimen's line.
+const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.
@@ -83,25 +83,23 @@ pub fn detail_caption(
         .grid
         .map(|(c, r)| format!(", {c}×{r} characters"))
         .unwrap_or_default();
-    let script = s
-        .script
-        .as_ref()
-        .map(|made| format!(" {}", script_caption(made)))
-        .unwrap_or_default();
+    let script = s.script.as_ref().map(script_after).unwrap_or_default();
+    let display = display_words(display, assumed);
+    let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
     with_more(
         format!(
-            "{font} at {points} pt: {}×{} px character cells{grid}; it can display {} of the {} characters.",
-            s.cell.width, s.cell.height, s.covered, s.of
+            "{font} at {points} pt: {w}×{h} px character cells{grid}; it can display {covered} of the {of} characters."
         ),
         format!(
-            "{font} at {points} pt on {}: each character cell is {}×{} pixels{grid}. The font can display {} of the {} characters in the preview.{script} {DETAIL_MARKS}",
-            display_words(display, assumed),
-            s.cell.width,
-            s.cell.height,
-            s.covered,
-            s.of
+            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can display {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
         ),
     )
+}
+
+/// [`script_caption`] after a space, as the full texts end with it.
+fn script_after(made: &Made) -> String {
+    let caption = script_caption(made);
+    format!(" {caption}")
 }
 
 /// How the font makes the superscripts and subscripts of the detailed
@@ -123,14 +121,18 @@ pub fn script_caption(made: &Made) -> String {
         Made::Height { height, multiple } => format!(
             "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file, drawn at {multiple} times that size."
         ),
-        Made::Named { spelling, height, multiple: 1 } => format!(
-            "Superscripts and subscripts come from {} at {height} pixels, a smaller size of this font that the font set names.",
-            font_name(spelling)
-        ),
-        Made::Named { spelling, height, multiple } => format!(
-            "Superscripts and subscripts come from {} at {height} pixels, a smaller size of this font that the font set names, drawn at {multiple} times that size.",
-            font_name(spelling)
-        ),
+        Made::Named { spelling, height, multiple: 1 } => {
+            let font = font_name(spelling);
+            format!(
+                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names."
+            )
+        }
+        Made::Named { spelling, height, multiple } => {
+            let font = font_name(spelling);
+            format!(
+                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names, drawn at {multiple} times that size."
+            )
+        }
         Made::Scaled => "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.".to_owned(),
     }
 }
@@ -158,19 +160,14 @@ pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
                 .grid
                 .map(|(c, r)| format!(", {c}×{r} characters"))
                 .unwrap_or_default();
-            let script = s
-                .script
-                .as_ref()
-                .map(|made| format!(" {}", script_caption(made)))
-                .unwrap_or_default();
+            let script = s.script.as_ref().map(script_after).unwrap_or_default();
+            let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
             with_more(
                 format!(
-                    "{head}: {}×{} px character cells{grid}; the font can display {} of the {} characters.",
-                    s.cell.width, s.cell.height, s.covered, s.of
+                    "{head}: {w}×{h} px character cells{grid}; the font can display {covered} of the {of} characters."
                 ),
                 format!(
-                    "{head}, so here is a written description instead. With this font and size, each character cell is {}×{} pixels{grid}, and the font can display {} of the {} characters in the preview.{script}",
-                    s.cell.width, s.cell.height, s.covered, s.of
+                    "{head}, so here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}, and the font can display {covered} of the {of} characters in the preview.{script}"
                 ),
             )
         }
@@ -263,10 +260,20 @@ pub fn effect_console_vtlook(name: &str) -> String {
 /// Why the picture leaves out a shader.
 pub const EFFECT_SHADER: &str = "The picture leaves out this shader: a shader runs only on the GPU, and vtium-config draws the picture on the CPU.";
 
-/// Why vtium cannot use a color map, in the words of its marks.
+/// Why vtium cannot use a color map in the person's own folder, after
+/// "it" in the line beside the picture.
 pub const MAP_OWN: &str = "is in your own folder";
+
+/// Why vtium cannot use a color map that is not active, after "it" in the
+/// line beside the picture.
 pub const MAP_INACTIVE: &str = "is not active";
+
+/// Why vtium cannot use a color map that fails the trust rule, after "it"
+/// in the line beside the picture.
 pub const MAP_UNTRUSTED: &str = "fails the trust rule";
+
+/// Why vtium cannot use a color map a vtlook names and no file holds,
+/// after the map's name in the line beside the picture.
 pub const MAP_MISSING: &str = "is not installed";
 
 /// Why the picture leaves out the highlighted color map, which `why`.
@@ -337,7 +344,10 @@ fn listed(words: &[&str]) -> String {
     match words {
         [] => String::new(),
         [one] => (*one).to_owned(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [rest @ .., last] => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last}")
+        }
     }
 }
 
@@ -368,19 +378,35 @@ pub fn pointers_caption(
     let mut text = if drawn.is_empty() {
         format!("At {size} px the theme has none of the five pointers")
     } else {
-        format!("At {size} px: {}", words(drawn))
+        let drawn = words(drawn);
+        format!("At {size} px: {drawn}")
     };
     if !own.is_empty() {
-        text.push_str(&format!("; vtium draws its own {}", words(own)));
+        let own = words(own);
+        text.push_str(&format!("; vtium draws its own {own}"));
     }
     text.push('.');
     if refused.is_empty() {
         line(text)
     } else {
-        let more = format!("{text} {}", refused.join(" "));
+        let refused = refused.join(" ");
+        let more = format!("{text} {refused}");
         with_more(text, more)
     }
 }
+
+/// The bold words of the sample screen's line of styles.
+pub const SAMPLE_BOLD: &str = "Bold text";
+
+/// The italic words of the sample screen's line of styles, after " and ".
+pub const SAMPLE_ITALIC: &str = "italic text";
+
+/// The end of the sample screen's line of styles, after the italic words,
+/// its first blank included.
+pub const SAMPLE_PLAIN: &str = " beside plain text.";
+
+/// The sample screen's line of accented letters.
+pub const SAMPLE_ACCENTS: &str = "Accents: café, naïve, Ångström, Straße, žluťoučký";
 
 #[cfg(test)]
 mod tests {
@@ -475,7 +501,11 @@ mod tests {
                 multiple: 1,
             }),
         };
-        let says = "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.";
+        let says = script_caption(&Made::Height {
+            height: 8,
+            multiple: 1,
+        });
+        let says = says.as_str();
         let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {

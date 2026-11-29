@@ -17,6 +17,7 @@ mod parts;
 mod read;
 mod scrub;
 mod units;
+pub mod words;
 
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -63,9 +64,9 @@ impl Machine {
     /// That boot, in words.
     fn boot_words(&self) -> &'static str {
         if self.previous_boot {
-            "the previous boot"
+            words::PREVIOUS_BOOT
         } else {
-            "this boot"
+            words::THIS_BOOT
         }
     }
 }
@@ -82,7 +83,7 @@ const PARTS: [(&str, Gather); 7] = [
     ("Displays", parts::displays),
     ("Configuration", parts::configuration),
     ("Logs", parts::logs),
-    ("Kernel display state", parts::kernel_state),
+    (words::KERNEL_STATE, parts::kernel_state),
 ];
 
 /// The report on `m`: a title, the part that says what the report holds,
@@ -92,17 +93,17 @@ pub fn report(m: &Machine) -> String {
     let secrets = scrub::Secrets::of(m);
     let units = units::Units::of(m);
     let mut doc = String::new();
-    heading(&mut doc, "vtium report", '=');
-    doc.push_str(&format!(
-        "Made by vtium-config {} at {} UTC, run as {}, with the logs of {}.\n",
+    heading(&mut doc, words::TITLE, '=');
+    doc.push_str(&words::made(
         env!("CARGO_PKG_VERSION"),
-        utc(m.now).text(),
-        if m.euid == 0 { "root" } else { "a user" },
-        m.boot_words()
+        &utc(m.now).text(),
+        m.euid == 0,
+        m.boot_words(),
     ));
+    doc.push_str("\n\n");
+    heading(&mut doc, words::CONTAINS, '-');
+    doc.push_str(words::HOLDS);
     doc.push('\n');
-    heading(&mut doc, "What this report contains", '-');
-    doc.push_str(parts::HOLDS);
     for (name, gather) in PARTS {
         doc.push('\n');
         heading(&mut doc, name, '-');
@@ -213,11 +214,6 @@ struct Args {
     previous_boot: bool,
 }
 
-/// What vtium-config says when root asks `report` to save: root writes no
-/// file, so that no rule that lets a user run the report as root lets that
-/// user create a file wherever root can.
-pub const ROOT_SAVES_NOTHING: &str = "as root, vtium-config report writes no file, so it takes no --save. Run sudo vtium-config report > vtium-report.txt instead, so that your own shell writes the file, as you";
-
 /// Whether `rest`, `report`'s own arguments, ask it to save, in any form.
 pub fn saves(rest: &[impl AsRef<str>]) -> bool {
     rest.iter()
@@ -237,26 +233,26 @@ fn parse(rest: &[String]) -> Result<Args, String> {
         v.parse::<u32>()
             .ok()
             .filter(|n| (1..=LINES_MAX).contains(n))
-            .ok_or_else(|| format!("--lines takes a number from 1 to {LINES_MAX}, not {v}"))
+            .ok_or_else(|| words::lines_range(LINES_MAX, v))
     };
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--save" => args.save = Save::Here,
             "--previous-boot" => args.previous_boot = true,
             "--lines" => {
-                let v = it.next().ok_or("--lines needs a number")?;
+                let v = it.next().ok_or(words::LINES_NEEDS_NUMBER)?;
                 args.lines = number(v)?;
             }
             a => {
                 if let Some(path) = a.strip_prefix("--save=") {
                     if path.is_empty() {
-                        return Err("--save= needs a path".to_owned());
+                        return Err(words::SAVE_NEEDS_PATH.to_owned());
                     }
                     args.save = Save::At(path.into());
                 } else if let Some(v) = a.strip_prefix("--lines=") {
                     args.lines = number(v)?;
                 } else {
-                    return Err(format!("report has no option {a}"));
+                    return Err(words::no_option(a));
                 }
             }
         }
@@ -278,13 +274,13 @@ pub fn command(
     let args = match parse(rest) {
         Ok(a) => a,
         Err(why) => {
-            let _ = writeln!(err, "vtium-config: {why}\nTry vtium-config --help report.");
+            let _ = writeln!(err, "{}\n{}", words::failed(&why), words::TRY_HELP);
             return 2;
         }
     };
     // `main`'s refusal says this first; the command holds to it too
     if euid == 0 && args.save != Save::Out {
-        let _ = writeln!(err, "vtium-config: {ROOT_SAVES_NOTHING}");
+        let _ = writeln!(err, "{}", words::failed(words::ROOT_SAVES_NOTHING));
         return 2;
     }
     #[expect(
@@ -315,7 +311,11 @@ pub fn command(
             0
         }
         Err(e) => {
-            let _ = writeln!(err, "vtium-config: cannot write {}: {e}", path.display());
+            let _ = writeln!(
+                err,
+                "{}",
+                words::failed(&words::cannot_write(&path.display().to_string(), &e))
+            );
             1
         }
     }

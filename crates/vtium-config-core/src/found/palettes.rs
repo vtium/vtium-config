@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::palette::{Fault, Reason, SUFFIX};
 
-use super::{Kind, Origin, Places, Resource, counted, files, stem};
+use super::{Kind, Origin, Places, Resource, counted, files, stem, words};
 
 /// A color scheme file: its name, which a look's `palette` names, the
 /// file with its marks, and its colors, or the first error that makes
@@ -66,9 +66,6 @@ impl Palettes {
     }
 }
 
-/// Why vtium never reads a file whose name a look cannot name.
-const BAD_NAME: &str = "The name before .palette is not one a look can name. A color scheme's name holds 1 to 64 of the letters A to Z and a to z, the digits 0 to 9, and the characters . _ + and -.";
-
 /// The colors of the scheme file `file`, named `name`, read as vtium reads
 /// them: through a gate whose batch lists only this file, under the trust
 /// rule of the user `euid`. So an inactive file still previews, while a
@@ -90,7 +87,7 @@ pub fn colors(name: &str, file: &Path, euid: u32) -> Result<vtium_term::Palette,
     let folder = file.parent().unwrap_or(Path::new("/"));
     match vtium_settings::palette::read(name, &[folder], &gate) {
         Ok(Some(scheme)) => Ok(scheme.palette),
-        Ok(None) if !vtium_settings::palette::named(name) => Err(at(&BAD_NAME)),
+        Ok(None) if !vtium_settings::palette::named(name) => Err(at(&words::BAD_SCHEME_NAME)),
         Ok(None) => Err(at(&Reason::Refused(Check::Missing))),
         Err(failure) => Err(match failure.faults.first() {
             Some(Fault { reason, .. }) => format!("{}: {reason}", failure.at()),

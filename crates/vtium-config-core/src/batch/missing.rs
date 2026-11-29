@@ -27,6 +27,8 @@ use crate::found::{Fonts, Places};
 use crate::outcome::Fail;
 use crate::ui::shared::FontReads;
 
+use super::words;
+
 /// What `activate --missing` read of the machine, which the walk reads
 /// again after the change, and the fonts it finds.
 pub(super) struct Missing {
@@ -119,16 +121,20 @@ impl Missing {
     pub(super) fn apart(&self) -> Vec<String> {
         let fonts = self.used.fonts.iter().filter(|f| !f.optional_absent());
         let off = fonts.clone().filter_map(|font| match &font.state {
-            State::TurnedOff(by) => Some(format!(
-                "stays off\tfont\t{}\tturned off on purpose in {}",
-                shown(font),
-                off_words(by)
-            )),
+            State::TurnedOff(by) => Some(
+                [
+                    words::STAYS_OFF,
+                    "font",
+                    &shown(font),
+                    &words::turned_off_in(&off_words(by)),
+                ]
+                .join("\t"),
+            ),
             _ => None,
         });
         let cannot = fonts.filter_map(|font| {
             let why = font.state.reason()?;
-            Some(format!("cannot activate\tfont\t{}\t{why}", shown(font)))
+            Some([words::CANNOT_ACTIVATE, "font", &shown(font), why].join("\t"))
         });
         off.chain(cannot).collect()
     }
@@ -147,6 +153,6 @@ fn off_words(by: &Off) -> String {
     match by {
         Off::BatchFile => "batch.conf".to_owned(),
         Off::List(list) => list.display().to_string(),
-        Off::Document => "the draft".to_owned(),
+        Off::Document => words::THE_DRAFT.to_owned(),
     }
 }

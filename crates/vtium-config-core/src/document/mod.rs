@@ -22,6 +22,7 @@ pub mod conf;
 pub mod desk;
 pub mod loaded;
 pub mod undo;
+pub mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -604,41 +605,4 @@ impl Documents {
         let old_history = std::mem::replace(&mut self.history, history);
         self.kept.insert(old.name, old_history);
     }
-}
-
-/// The words of the document's refusals and of its undo and redo, which
-/// the message line shows.
-pub mod words {
-    /// Why a font set cannot take a built-in font's name.
-    pub fn built_in(frit: &str) -> String {
-        format!("{frit} is a built-in font, not a font set.")
-    }
-
-    /// Why a font set cannot have the name `frit`.
-    pub fn bad_name(frit: &str) -> String {
-        format!(
-            "A font set cannot be named {frit:?}. A font set's name uses letters, digits, ., _, + and -."
-        )
-    }
-
-    /// Why the font set `frit` cannot be removed.
-    pub fn nothing_to_remove(frit: &str) -> String {
-        format!("No font set named {frit} is installed or added, so there is nothing to remove.")
-    }
-
-    /// What Ctrl+Z did.
-    pub fn undid(step: &str) -> String {
-        format!("Undid {step}. [Ctrl+Y] redoes it.")
-    }
-
-    /// What Ctrl+Y did.
-    pub fn redid(step: &str) -> String {
-        format!("Redid {step}. [Ctrl+Z] undoes it.")
-    }
-
-    /// Ctrl+Z with nothing to undo.
-    pub const NOTHING_TO_UNDO: &str = "Nothing to undo.";
-
-    /// Ctrl+Y with nothing to redo.
-    pub const NOTHING_TO_REDO: &str = "Nothing to redo.";
 }

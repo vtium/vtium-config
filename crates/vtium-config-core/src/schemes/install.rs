@@ -36,6 +36,8 @@ use std::path::{Path, PathBuf};
 use rustix::fs::{FileType, Mode, OFlags};
 use vtium_settings::palette::SUFFIX;
 
+use super::words;
+
 /// The folder in a draft that holds the schemes it writes.
 pub const DRAFT_FOLDER: &str = "palettes";
 
@@ -65,7 +67,7 @@ pub fn read(
     name: &str,
     read: impl Fn(&OwnedFd, &str, u64) -> Result<Vec<u8>, String>,
 ) -> Result<Vec<u8>, String> {
-    let scheme = draft_name(name).ok_or_else(|| format!("{name} is not a color scheme"))?;
+    let scheme = draft_name(name).ok_or_else(|| words::not_a_scheme(name))?;
     let folder = rustix::fs::openat(
         draft,
         DRAFT_FOLDER,
@@ -108,11 +110,7 @@ impl Folder {
     pub fn open(path: &Path) -> Result<Folder, String> {
         let trust = vtium_settings::Trust::running_as(rustix::process::geteuid().as_raw());
         let refused = |at: &Path, why: &dyn std::fmt::Display| {
-            format!(
-                "vtium reads no color scheme in {}, so the install writes none there: {}: {why}",
-                path.display(),
-                at.display()
-            )
+            words::folder_refused(&path.display(), &at.display(), why)
         };
         let walk = |at: &Path| -> Result<Option<OwnedFd>, String> {
             match vtium_settings::folder(at, &trust) {
@@ -143,11 +141,7 @@ impl Folder {
                 path: path.to_owned(),
                 held: Held::Missing(dir),
             }),
-            None => Err(format!(
-                "The folder {} does not exist, so the install cannot make the color scheme folder {} in it.",
-                above.display(),
-                path.display()
-            )),
+            None => Err(words::no_folder_above(&above.display(), &path.display())),
         }
     }
 
@@ -155,7 +149,7 @@ impl Folder {
     fn name(target: &Path) -> io::Result<&std::ffi::OsStr> {
         target
             .file_name()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no file name"))
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, words::NO_FILE_NAME))
     }
 
     /// The hash of the scheme at `target` as it is now, read through the
@@ -167,12 +161,7 @@ impl Folder {
         };
         let name = Self::name(target).map_err(|e| format!("{}: {e}", target.display()))?;
         let shown = self.path.join(name);
-        let not_regular = || {
-            format!(
-                "{} is not a regular file, so the install does not read or replace it",
-                shown.display()
-            )
-        };
+        let not_regular = || words::not_regular(&shown.display());
         let fd = match rustix::fs::openat(
             dir,
             name,
@@ -195,10 +184,7 @@ impl Folder {
             .read_to_end(&mut bytes)
             .map_err(|e| format!("{}: {e}", shown.display()))?;
         if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > max {
-            return Err(format!(
-                "{} is larger than a color scheme may be, {max} bytes, so the install does not replace it",
-                shown.display()
-            ));
+            return Err(words::too_large(&shown.display(), max));
         }
         Ok(Some(crate::store::hash(&bytes)))
     }
@@ -221,10 +207,9 @@ impl Folder {
             )?;
             let st = rustix::fs::fstat(&dir)?;
             if st.st_uid != rustix::process::geteuid().as_raw() {
-                return Err(io::Error::other(format!(
-                    "{} belongs to user {}, not to the user the install runs as",
-                    self.path.display(),
-                    st.st_uid
+                return Err(io::Error::other(words::belongs_to(
+                    &self.path.display(),
+                    st.st_uid,
                 )));
             }
             rustix::fs::fchmod(&dir, Mode::from_raw_mode(0o755))?;
@@ -232,7 +217,7 @@ impl Folder {
         }
         match &self.held {
             Held::Open(dir) => Ok(dir),
-            Held::Missing(_) => Err(io::Error::other("the color scheme folder is not open")),
+            Held::Missing(_) => Err(io::Error::other(words::FOLDER_NOT_OPEN)),
         }
     }
 
@@ -250,7 +235,7 @@ impl Folder {
         for (target, bytes) in files {
             let path = target.display();
             if *failed {
-                let _ = writeln!(out, "not written\t{path}");
+                let _ = writeln!(out, "{}\t{path}", words::NOT_WRITTEN);
                 continue;
             }
             let shown = self.path.clone();
@@ -278,7 +263,7 @@ impl Folder {
         for target in targets {
             let path = target.display();
             if *failed {
-                let _ = writeln!(out, "not written\t{path}");
+                let _ = writeln!(out, "{}\t{path}", words::NOT_WRITTEN);
                 continue;
             }
             let removed = match &self.held {

@@ -162,85 +162,100 @@ impl ConfEdit {
     }
 
     /// The `vtium config` command that makes the same change (ADR-1403
-    /// D8).
+    /// D8): its words, joined by spaces.
     pub fn command(&self) -> String {
-        let c = "vtium config";
+        let mut words: Vec<String> = Vec::new();
+        let mut say = |w: &[&str]| words.extend(w.iter().map(|w| (*w).to_owned()));
+        say(&["vtium", "config"]);
+        // no command of `vtium config` sets a vtlook yet
+        let mut after = None;
         match self {
-            ConfEdit::RuleAdd(line) => format!("{c} rule add {}", shell(line)),
+            ConfEdit::RuleAdd(line) => say(&["rule", "add", &shell(line)]),
             ConfEdit::RuleAddBefore { line, before } => {
-                format!("{c} rule add {} --before {before}", shell(line))
+                say(&["rule", "add", &shell(line), "--before", &before.to_string()]);
             }
             ConfEdit::RuleSet {
                 number,
                 selector,
                 target,
             } => {
-                let mut out = format!("{c} rule set {number}");
+                say(&["rule", "set", &number.to_string()]);
                 if let Some(s) = selector {
-                    out.push_str(&format!(" --selector {}", shell(s)));
+                    say(&["--selector", &shell(s)]);
                 }
                 if let Some(t) = target {
-                    out.push_str(&format!(" --target {}", shell(t)));
+                    say(&["--target", &shell(t)]);
                 }
-                out
             }
             ConfEdit::RuleMove { number, before } => {
-                format!("{c} rule move {number} --before {before}")
+                say(&[
+                    "rule",
+                    "move",
+                    &number.to_string(),
+                    "--before",
+                    &before.to_string(),
+                ]);
             }
-            ConfEdit::RuleRm(n) => format!("{c} rule rm {n}"),
+            ConfEdit::RuleRm(n) => say(&["rule", "rm", &n.to_string()]),
             ConfEdit::HeadAdd {
                 name,
                 look: Some(l),
-            } => format!("{c} head add {} --look {}", shell(name), shell(l)),
-            ConfEdit::HeadAdd { name, look: None } => format!("{c} head add {}", shell(name)),
-            ConfEdit::HeadKey { name, key, value } => format!(
-                "{c} head set {} --{key} {}",
-                shell(name),
-                shell(value.as_deref().unwrap_or_default())
-            ),
+            } => say(&["head", "add", &shell(name), "--look", &shell(l)]),
+            ConfEdit::HeadAdd { name, look: None } => say(&["head", "add", &shell(name)]),
+            ConfEdit::HeadKey { name, key, value } => say(&[
+                "head",
+                "set",
+                &shell(name),
+                &format!("--{key}"),
+                &shell(value.as_deref().unwrap_or_default()),
+            ]),
             ConfEdit::HeadRename { name, new } => {
-                format!("{c} head set {} --name {}", shell(name), shell(new))
+                say(&["head", "set", &shell(name), "--name", &shell(new)]);
             }
-            ConfEdit::HeadRm(name) => format!("{c} head rm {}", shell(name)),
+            ConfEdit::HeadRm(name) => say(&["head", "rm", &shell(name)]),
             ConfEdit::LookAdd {
                 name,
                 frit,
                 size,
                 vtlook,
             } => {
-                let mut out = format!("{c} look add {}", shell(name));
+                say(&["look", "add", &shell(name)]);
                 for (key, value) in [("font-name", frit), ("font-size", size)] {
                     if let (Some(option), Some(v)) = (ops::look_option(key), value) {
-                        out.push_str(&format!(" {option} {}", shell(v)));
+                        say(&[option, &shell(v)]);
                     }
                 }
-                // no command of `vtium config` sets a vtlook yet
-                if let Some(v) = vtlook {
-                    out.push_str(&format!(
-                        "\nvtium-config wrote vtlook = {v} into [look {name}]"
-                    ));
-                }
-                out
+                after = vtlook
+                    .as_deref()
+                    .map(|v| super::words::wrote_vtlook(v, name));
             }
             ConfEdit::LookKey { name, key, value } => {
                 let option = ops::look_option(key).unwrap_or(key);
-                format!(
-                    "{c} look set {} {option} {}",
-                    shell(name),
-                    shell(value.as_deref().unwrap_or_default())
-                )
+                say(&[
+                    "look",
+                    "set",
+                    &shell(name),
+                    option,
+                    &shell(value.as_deref().unwrap_or_default()),
+                ]);
             }
             ConfEdit::LookRename { name, new } => {
-                format!("{c} look set {} --name {}", shell(name), shell(new))
+                say(&["look", "set", &shell(name), "--name", &shell(new)]);
             }
-            ConfEdit::LookRm(name) => format!("{c} look rm {} --force", shell(name)),
+            ConfEdit::LookRm(name) => say(&["look", "rm", &shell(name), "--force"]),
             ConfEdit::Top {
                 key,
                 value: Some(v),
-            } => format!("{c} set {key} {}", shell(v)),
-            ConfEdit::Top { key, value: None } => format!("{c} set --unset {key}"),
+            } => say(&["set", key, &shell(v)]),
+            ConfEdit::Top { key, value: None } => say(&["set", "--unset", key]),
             // no command of `vtium config` writes labels yet
-            ConfEdit::Labels(_) => "vtium-config wrote the [labels] section".to_owned(),
+            ConfEdit::Labels(_) => return super::words::WROTE_LABELS.to_owned(),
         }
+        let mut out = words.join(" ");
+        if let Some(after) = after {
+            out.push('\n');
+            out.push_str(&after);
+        }
+        out
     }
 }

@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 use crate::apply::{Route, Targets};
 use crate::found::Kind;
 
+use super::words;
+
 /// What kind of resource `path` is, in the words a person uses: a folder
 /// is a pointer theme, and any other path is the kind its name tells
 /// ([`named`]).
@@ -67,12 +69,8 @@ pub fn rule_user(targets: &Targets, sudo: &std::ffi::OsString) -> u32 {
 pub fn trusted(path: &Path, euid: u32) -> Result<(), String> {
     use vtium_settings::cullet::{Rule, check, check_in_theme};
     let rule = Rule::running_as(euid);
-    let mounts = vtium_settings::mounts::Mounts::system().map_err(|e| {
-        format!(
-            "{}: vtium-config cannot check this file, because it cannot read the mount table: {e}.",
-            path.display()
-        )
-    })?;
+    let mounts = vtium_settings::mounts::Mounts::system()
+        .map_err(|e| words::no_mount_table(&path.display().to_string(), &e))?;
     let is_folder = std::fs::symlink_metadata(path).is_ok_and(|m| m.is_dir());
     if !is_folder {
         return check(path, &rule, &mounts).map_err(|refused| refused.to_string());
@@ -86,10 +84,7 @@ pub fn trusted(path: &Path, euid: u32) -> Result<(), String> {
         .collect();
     pictures.sort();
     let Some(picture) = pictures.first() else {
-        return Err(format!(
-            "{}: this folder holds no cursors folder with pictures in it, so it is not a pointer theme.",
-            path.display()
-        ));
+        return Err(words::not_a_pointer_theme(&path.display().to_string()));
     };
     check_in_theme(path, picture, &rule, &mounts).map_err(|refused| refused.to_string())
 }

@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use super::Machine;
+use super::words;
 
 /// The most bytes read of a file the document quotes.
 pub const FILE_MAX: u64 = 256 * 1024;
@@ -100,7 +101,8 @@ impl Machine {
 fn bounded(bytes: &[u8]) -> String {
     match bytes.len().checked_sub(OUTPUT_MAX) {
         Some(cut) if cut > 0 => format!(
-            "[the first {cut} bytes left out]\n{}",
+            "{}\n{}",
+            words::left_out(cut),
             String::from_utf8_lossy(bytes.get(cut..).unwrap_or_default())
         ),
         _ => String::from_utf8_lossy(bytes).into_owned(),
@@ -121,15 +123,11 @@ impl Machine {
     /// root.
     pub fn cannot(&self, what: &str, e: &io::Error) -> String {
         let why = match (e.raw_os_error(), self.euid) {
-            (Some(EACCES), euid) if euid != 0 => {
-                "; needs root: sudo vtium-config report > vtium-report.txt"
-            }
-            (Some(EPERM), 0) => {
-                "; the kernel refuses it even to root, because its lockdown mode blocks debugfs"
-            }
-            _ => "",
+            (Some(EACCES), euid) if euid != 0 => Some(words::NEEDS_ROOT),
+            (Some(EPERM), 0) => Some(words::LOCKDOWN),
+            _ => None,
         };
-        format!("cannot read {what}: {e}{why}")
+        words::cannot_read(what, e, why)
     }
 }
 
@@ -152,7 +150,7 @@ mod tests {
             &text[text.len() - 40..]
         );
         assert!(
-            text.starts_with("[the first 27 bytes left out]\n"),
+            text.starts_with(&format!("{}\n", words::left_out(27))),
             "{}",
             &text[..40]
         );
@@ -171,17 +169,16 @@ mod tests {
         };
         let acces = io::Error::from_raw_os_error(EACCES);
         let perm = io::Error::from_raw_os_error(EPERM);
-        assert!(
-            m(1000)
-                .cannot("/x", &acces)
-                .ends_with("needs root: sudo vtium-config report > vtium-report.txt")
-        );
-        assert!(!m(0).cannot("/x", &acces).contains("needs root"));
+        assert!(m(1000).cannot("/x", &acces).ends_with(words::NEEDS_ROOT));
+        assert!(!m(0).cannot("/x", &acces).contains(words::NEEDS_ROOT));
         let root = m(0).cannot("/sys/kernel/debug/dri/0/state", &perm);
-        assert!(root.contains("lockdown"), "{root}");
-        assert!(!root.contains("needs root"), "{root}");
-        assert!(!m(1000).cannot("/x", &perm).contains("lockdown"));
+        assert!(root.ends_with(words::LOCKDOWN), "{root}");
+        assert!(!root.contains(words::NEEDS_ROOT), "{root}");
+        assert!(!m(1000).cannot("/x", &perm).contains(words::LOCKDOWN));
         let gone = io::Error::from_raw_os_error(2);
-        assert_eq!(m(0).cannot("/x", &gone), format!("cannot read /x: {gone}"));
+        assert_eq!(
+            m(0).cannot("/x", &gone),
+            words::cannot_read("/x", &gone, None)
+        );
     }
 }

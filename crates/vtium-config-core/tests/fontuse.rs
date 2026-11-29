@@ -318,7 +318,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
     // a listed file that is not installed is missing, as not installed
     assert_eq!(
         State::Missing.reason(),
-        Some(fontuse::NOT_INSTALLED),
+        Some(vtium_config_core::batch::words::NOT_INSTALLED),
         "the reason a missing font gives"
     );
     let counts = used.counts();
@@ -339,7 +339,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
 // The marks read the same without color: the words carry the meaning.
 #[test]
 fn each_state_shows_its_mark_in_words() {
-    let words: Vec<String> = [
+    let shown: Vec<String> = [
         State::Active,
         State::NotActive,
         State::TurnedOff(Off::BatchFile),
@@ -356,15 +356,16 @@ fn each_state_shows_its_mark_in_words() {
     .iter()
     .map(State::words)
     .collect();
+    use fontuse::words;
     assert_eq!(
-        words,
+        shown,
         [
-            "● active",
-            "○ not active",
-            "○ turned off on purpose",
-            "○ not active · fails trust",
-            "not usable yet",
-            "✗ missing",
+            words::ACTIVE.to_owned(),
+            words::NOT_ACTIVE.to_owned(),
+            words::TURNED_OFF.to_owned(),
+            format!("{}{}", words::NOT_ACTIVE_BESIDE, words::FAILS_TRUST),
+            words::NOT_USABLE_YET.to_owned(),
+            words::MISSING.to_owned(),
         ]
     );
 }
@@ -426,10 +427,7 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
     // the message counts each kind apart, in one line at 80 columns, and
     // F1 says why each one that cannot be activated cannot
     let message = done.message();
-    assert_eq!(
-        message.line,
-        "Activated 4 fonts. 2 stay off on purpose, and 4 cannot be activated ([F1])."
-    );
+    assert_eq!(message.line, fontuse::activate::words::both(4, 2, 4));
     let more = message.more.expect("the reasons");
     assert!(more.contains("cjk.ttc: not installed"), "{more}");
     assert!(more.contains("is on removable storage"), "{more}");
@@ -464,22 +462,20 @@ fn the_message_of_activate_missing_fits_one_line() {
         .message()
         .line
     };
+    use fontuse::activate::words;
     assert_eq!(
         line(3, 0, 0),
-        "Activated 3 fonts the configuration uses. [Ctrl+Z] undoes it."
+        format!("{} {}", words::activated(3), words::UNDO)
     );
     assert_eq!(
         line(1, 1, 0),
-        "Activated 1 font the configuration uses. 1 turned off on purpose stays off."
+        format!("{} {}", words::activated(1), words::stays_off(1))
     );
     assert_eq!(
         line(3, 0, 2),
-        "Activated 3 fonts the configuration uses. 2 more cannot be activated ([F1])."
+        format!("{} {}", words::activated(3), words::cannot(2, true))
     );
-    assert_eq!(
-        line(0, 0, 0),
-        "Every font the configuration uses is active."
-    );
+    assert_eq!(line(0, 0, 0), words::ALL_ACTIVE);
     for n in [0, 1, 2, 99] {
         for off in [0, 1, 99] {
             for cannot in [0, 1, 99] {

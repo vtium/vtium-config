@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::palette::SUFFIX;
 
-use super::SchemeChanges;
+use super::{SchemeChanges, words};
 use crate::outcome::Fail;
 use crate::store::{Store, named, write};
 
@@ -48,9 +48,9 @@ fn read_bounded(path: &Path) -> Result<String, String> {
         })
         .map_err(|e| e.to_string())?;
     if bytes.len() > max {
-        return Err(format!("this color scheme is larger than {max} bytes"));
+        return Err(words::larger_than(max));
     }
-    String::from_utf8(bytes).map_err(|_| "this color scheme is not UTF-8 text".to_owned())
+    String::from_utf8(bytes).map_err(|_| words::NOT_UTF8.to_owned())
 }
 
 impl Store {
@@ -89,9 +89,7 @@ impl Store {
                     .map(str::to_owned)
             };
             match (scheme(SUFFIX), scheme(REMOVED)) {
-                _ if !regular => changes.problems.push(problem(
-                    "this is not a regular file, so it is not a color scheme change",
-                )),
+                _ if !regular => changes.problems.push(problem(words::NOT_REGULAR_CHANGE)),
                 (Some(scheme), _) => match read_bounded(&path) {
                     Ok(text) => {
                         changes.kept.insert(scheme, text);
@@ -101,17 +99,14 @@ impl Store {
                 (_, Some(scheme)) => {
                     changes.removed.insert(scheme);
                 }
-                _ => changes.problems.push(problem(
-                    "this file is not a color scheme change. A draft's color scheme folder holds only NAME.palette and NAME.removed files.",
-                )),
+                _ => changes.problems.push(problem(words::NOT_A_CHANGE)),
             }
         }
         for scheme in changes.kept.keys() {
             if changes.removed.remove(scheme) {
-                changes.problems.push(format!(
-                    "{}: the folder both adds and removes the color scheme {scheme}",
-                    dir.display()
-                ));
+                changes
+                    .problems
+                    .push(words::adds_and_removes(&dir.display(), scheme));
             }
         }
         Ok(changes)
