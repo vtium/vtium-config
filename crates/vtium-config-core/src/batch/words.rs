@@ -173,31 +173,51 @@ pub fn resource_changes(n: usize) -> String {
     }
 }
 
-/// The detail line of a resource that batch.conf lists.
-pub const ACTIVE_BY_BATCH_FILE: &str = "Active: batch.conf lists it.";
-
-/// The detail line of a resource that the list of a fresh install
-/// activates.
-pub const ACTIVE_BY_FRESH_INSTALL: &str = "Active: the list of a fresh install activates it.";
-
-/// The detail line of a resource that a package's list activates.
-pub fn active_by_package(name: &str) -> String {
-    format!("Active: the {name} package activates it.")
+/// The detail line of a resource that something activates, where `from`
+/// is one of the texts below that say where the activation comes from.
+pub fn active_from(from: &str) -> String {
+    format!("Active: {from}")
 }
 
-/// The detail line of a resource that one of root's lists activates.
-pub fn active_by_root(name: &str) -> String {
-    format!("Active: root's list {name} in /etc/vtium/batch.d activates it.")
+/// The detail line of a resource that a line of batch.conf turns off,
+/// where `from` is one of the texts below that say so.
+pub fn not_active_from(from: &str) -> String {
+    format!("Not active: {from}")
 }
 
-/// The detail line of a resource that a list activates and a line of
-/// batch.conf turns off.
-pub fn off_by_batch_file_over(list: &str) -> String {
-    format!("Not active: a line of batch.conf turns off what the {list} list activates.")
+/// Where the activation of a resource that batch.conf lists comes from,
+/// in its detail line and on its own in the Fonts tab's From fact.
+pub const BATCH_FILE_LISTS: &str = "batch.conf lists it.";
+
+/// Where the activation of a resource that the list of a fresh install
+/// activates comes from, in its detail line and on its own in the Fonts
+/// tab's From fact.
+pub const FRESH_INSTALL_ACTIVATES: &str = "the list of a fresh install activates it.";
+
+/// Where the activation of a resource that a package's list activates
+/// comes from, in its detail line and on its own in the Fonts tab's From
+/// fact.
+pub fn package_activates(name: &str) -> String {
+    format!("the {name} package activates it.")
 }
 
-/// The detail line of a resource that a line of batch.conf turns off.
-pub const OFF_BY_BATCH_FILE: &str = "Not active: a line of batch.conf turns it off.";
+/// Where the activation of a resource that one of root's lists activates
+/// comes from, in its detail line and on its own in the Fonts tab's From
+/// fact.
+pub fn root_list_activates(name: &str) -> String {
+    format!("root's list {name} in /etc/vtium/batch.d activates it.")
+}
+
+/// Why a resource that a list activates is not active, because a line of
+/// batch.conf turns it off, in its detail line and on its own in the
+/// Fonts tab's From fact.
+pub fn batch_file_turns_off_over(list: &str) -> String {
+    format!("a line of batch.conf turns off what the {list} list activates.")
+}
+
+/// Why a resource is not active, because a line of batch.conf turns it
+/// off, in its detail line and on its own in the Fonts tab's From fact.
+pub const BATCH_FILE_TURNS_OFF: &str = "a line of batch.conf turns it off.";
 
 /// A resource vtium-config cannot judge, because it cannot read the mount
 /// table.

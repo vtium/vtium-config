@@ -332,12 +332,8 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                 }
             } else if changed {
                 out.push(more(words::CHANGED_NOT_SAVED, Role::NotSaved));
-            } else if let Some(from) = batch::activated_by(&f.resource.origin) {
+            } else if let Some(from) = batch::activation_source(&f.resource.origin) {
                 // the state line already says active or not
-                let from = from
-                    .strip_prefix("Active: ")
-                    .or_else(|| from.strip_prefix("Not active: ")) // not on screen: the prefix batch::activated_by writes, taken off here
-                    .map_or_else(|| from.clone(), str::to_owned);
                 out.push(fact(words::FROM, from));
             }
             if let Some(dup) = &f.duplicate {
