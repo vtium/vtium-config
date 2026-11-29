@@ -1909,7 +1909,11 @@ mod tests {
         let row = vec![
             Span {
                 text: " ".to_owned(),
-                style: Style::block(Color::Green),
+                style: Style {
+                    fg: Some(Color::Black),
+                    bg: Some(Color::Green),
+                    ..Style::PLAIN
+                },
                 raw: false,
             },
             Span {
@@ -1933,7 +1937,11 @@ mod tests {
         plain.color = false;
         plain.screen = vec![vec![Span {
             text: " ".to_owned(),
-            style: Style::block(Color::Green),
+            style: Style {
+                fg: Some(Color::Black),
+                bg: Some(Color::Green),
+                ..Style::PLAIN
+            },
             raw: false,
         }]];
         let p = builtin_only(cell).screen(&plain).expect("a picture");

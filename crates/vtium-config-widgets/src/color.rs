@@ -209,16 +209,6 @@ impl Style {
         }
     }
 
-    /// A block of color: black text on `color`, as every block of the
-    /// flow is drawn.
-    pub const fn block(color: Color) -> Style {
-        Style {
-            fg: Some(Color::Black),
-            bg: Some(color),
-            ..Style::PLAIN
-        }
-    }
-
     /// The style in reverse video.
     pub const fn reversed(self) -> Style {
         Style {
@@ -408,16 +398,11 @@ pub mod palette {
 
     pub const DISPLAYS: Color = Color::BrightCyan;
     pub const DISPLAY_RULES: Color = Color::Cyan;
-    pub const HEADS: Color = Color::BrightYellow;
     pub const LOOKS: Color = Color::BrightMagenta;
     pub const INPUT_RULES: Color = Color::Green;
     pub const INPUTS: Color = Color::BrightGreen;
-    /// The targets that are not heads, and what is not in play.
-    pub const GREY: Color = Color::Grey;
     /// An error.
     pub const ERROR: Color = Color::BrightRed;
-    /// The base card, black on light grey.
-    pub const BASE: Color = Color::White;
 }
 
 /// Whether the TUI draws color, from the environment `env`: not with a
@@ -465,19 +450,18 @@ mod tests {
     fn the_sections_take_the_record_s_colors() {
         use palette::*;
         assert_eq!(
-            [
-                DISPLAYS,
-                DISPLAY_RULES,
-                HEADS,
-                LOOKS,
-                INPUT_RULES,
-                INPUTS,
-                GREY,
-                ERROR
-            ]
-            .map(Color::index),
-            [14, 6, 11, 13, 2, 10, 8, 9]
+            [DISPLAYS, DISPLAY_RULES, LOOKS, INPUT_RULES, INPUTS, ERROR].map(Color::index),
+            [14, 6, 13, 2, 10, 9]
         );
+    }
+
+    /// Black text on `color`, a style with both of its colors set.
+    fn black_on(color: Color) -> Style {
+        Style {
+            fg: Some(Color::Black),
+            bg: Some(color),
+            ..Style::PLAIN
+        }
     }
 
     /// The SGR sequence the Backend sends for a cell in `style`.
@@ -488,8 +472,8 @@ mod tests {
     }
 
     #[test]
-    fn a_block_is_black_on_its_color_and_reverse_keeps_both() {
-        let s = Style::block(Color::BrightCyan);
+    fn black_on_a_color_is_sent_with_both_and_reverse_keeps_both() {
+        let s = black_on(Color::BrightCyan);
         assert_eq!(sent(s, true), "\x1b[30;106m");
         assert_eq!(sent(s.reversed(), true), "\x1b[7;30;106m");
         assert_eq!(sent(s.reversed(), false), "\x1b[7m");
@@ -519,7 +503,7 @@ mod tests {
         };
         let styles = [
             Style::PLAIN,
-            Style::block(Color::BrightCyan).reversed(),
+            black_on(Color::BrightCyan).reversed(),
             Style {
                 rgb: Some([1, 2, 3]),
                 bold: true,
