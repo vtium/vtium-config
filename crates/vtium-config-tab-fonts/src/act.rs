@@ -196,10 +196,15 @@ fn set_open(tab: &mut Fonts, known: &Known, e: usize, open: bool) {
     }
 }
 
-/// Whether the node at the entry `e` shows open: every node is while the
-/// search filters the list.
+/// Whether the node at the entry `e` shows open: every node but Active
+/// fonts is while the search filters the list.
 fn is_open(tab: &Fonts, known: &Known, e: usize) -> bool {
-    tab.search.is_some() || known.node(e).is_some_and(|n| tab.opened().open(n))
+    known.node(e).is_some_and(|n| tab.opened().open(n))
+}
+
+/// Whether the search holds the node at the entry `e` open.
+fn forced(tab: &Fonts, known: &Known, e: usize) -> bool {
+    known.node(e).is_some_and(|n| tab.opened().forced(n))
 }
 
 /// Right: opens the highlighted node, or on an open one moves to its
@@ -218,15 +223,14 @@ fn right(tab: &mut Fonts, shared: &Shared) {
 
 /// Left and Esc: closes the highlighted node where it is open, else the
 /// node the highlighted row is in, and moves the highlight to it. While
-/// the search filters the list, every node stays open, so the highlight
-/// only moves.
+/// the search filters the list, it holds every node but Active fonts
+/// open, so on those the highlight only moves.
 fn close(tab: &mut Fonts, shared: &Shared) {
     let known = tab.known(shared);
     let Some(e) = tab.sel_entry(&known) else {
         return;
     };
-    let searching = tab.search.is_some();
-    if known.node(e).is_some() && is_open(tab, &known, e) && !searching {
+    if known.node(e).is_some() && is_open(tab, &known, e) && !forced(tab, &known, e) {
         set_open(tab, &known, e, false);
         return;
     }
@@ -236,7 +240,7 @@ fn close(tab: &mut Fonts, shared: &Shared) {
     if let Some(n) = known.node(p) {
         tab.sel = Sel::Node(n.id);
     }
-    if !searching {
+    if !forced(tab, &known, p) {
         set_open(tab, &known, p, false);
     }
 }

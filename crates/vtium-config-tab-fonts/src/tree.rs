@@ -479,14 +479,12 @@ impl Tree {
 
     /// The entries the list shows, in order: each node that has a font
     /// `keep` keeps under it, and each kept font whose nodes are all
-    /// open. `open` says whether a node is open; where `all_open`, as
-    /// while a search filters the list, every node with a kept font is.
+    /// open. `open` says whether a node is open.
     pub fn rows(
         &self,
         layout: &Layout,
         keep: &dyn Fn(usize) -> bool,
         open: &dyn Fn(&Node) -> bool,
-        all_open: bool,
     ) -> Vec<usize> {
         let len = self.len();
         let mut has = vec![false; len];
@@ -521,7 +519,7 @@ impl Tree {
             }
             out.push(e);
             e = match self.entry(layout, e) {
-                Some(Entry::Node(n)) if !(all_open || open(n)) => n.end.max(e.saturating_add(1)),
+                Some(Entry::Node(n)) if !open(n) => n.end.max(e.saturating_add(1)),
                 _ => e.saturating_add(1),
             };
         }

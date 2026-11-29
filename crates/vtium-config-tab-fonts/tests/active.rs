@@ -20,8 +20,8 @@ mod common;
 use std::path::PathBuf;
 
 use common::{
-    SIZES, act, apply, check_rows, check_without_color, machines, rows_of, screen, snapshot,
-    snapshot_text,
+    SIZES, act, apply, check_rows, check_without_color, machines, open_search, rows_of, screen,
+    search_type, snapshot, snapshot_text,
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::{Change as DocChange, Edit};
@@ -375,4 +375,37 @@ fn the_large_machine_s_active_fonts_open_and_move_without_laying_out_the_tree_ag
     let buf = screen(&tab, &shared, 80, 25, true);
     check_rows(&buf, 80, 25);
     assert_eq!((tree::layouts(), states::builds()), (layouts, builds));
+}
+
+#[test]
+fn the_search_shows_a_match_once_unless_the_person_opened_active_fonts() {
+    let shared = fixture::padnoir::shared();
+    let times = |tab: &Fonts| {
+        rows_of(&screen(tab, &shared, 100, 30, true))
+            .iter()
+            // the list, left of the rule before the facts
+            .filter(|r| {
+                r.split('│')
+                    .next()
+                    .is_some_and(|l| l.contains("DejaVuSansMono"))
+            })
+            .count()
+    };
+    // Active fonts closed: the match shows at its place in the tree
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let mut search = open_search(&mut tab, &shared);
+    search_type(&mut tab, &shared, &mut search, "dejavu");
+    assert_eq!(
+        times(&tab),
+        1,
+        "{}",
+        rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n")
+    );
+    // opened, it shows under Active fonts too, with its family open
+    let mut tab = Fonts::new(true);
+    open_active(&mut tab, &shared);
+    let mut search = open_search(&mut tab, &shared);
+    search_type(&mut tab, &shared, &mut search, "dejavu");
+    assert_eq!(times(&tab), 2);
 }

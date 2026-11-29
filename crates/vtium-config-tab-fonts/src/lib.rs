@@ -247,6 +247,7 @@ impl Fonts {
     fn opened(&self) -> Opened<'_> {
         Opened {
             toggled: &self.toggled,
+            searching: self.search.is_some(),
         }
     }
 

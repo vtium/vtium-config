@@ -102,16 +102,27 @@ impl Line {
 
 /// Which nodes are open: a first-level node other than Active fonts
 /// unless the person closed it, any other node once the person opened it.
+/// While the search filters the list, every node over a match is open,
+/// except Active fonts, which stays as the person left it, so a match
+/// shows once unless the person opened the category.
 #[derive(Clone, Copy, Debug)]
 pub struct Opened<'a> {
     /// The nodes the person opened or closed against their default.
     pub toggled: &'a BTreeSet<NodeId>,
+    /// Whether the search filters the list.
+    pub searching: bool,
 }
 
 impl Opened<'_> {
     /// Whether `node` is open.
     pub fn open(&self, node: &Node) -> bool {
-        node.level.open_by_default() != self.toggled.contains(&node.id)
+        self.forced(node) || node.level.open_by_default() != self.toggled.contains(&node.id)
+    }
+
+    /// Whether the search holds `node` open, so the person cannot close
+    /// it while the search filters the list.
+    pub fn forced(&self, node: &Node) -> bool {
+        self.searching && node.level != Level::Top(Top::Active)
     }
 }
 
@@ -186,10 +197,7 @@ pub fn body(
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
     let keep = |at: usize| kept(known, shared, filter, search, at);
-    let all_open = search.is_some();
-    let rows = known
-        .tree
-        .rows(&known.layout, &keep, &|n| opened.open(n), all_open);
+    let rows = known.tree.rows(&known.layout, &keep, &|n| opened.open(n));
     if rows.is_empty() {
         return match search.filter(|s| !s.entry().is_empty()) {
             Some(s) => vec![
@@ -442,7 +450,7 @@ impl ListPane<'_> {
     /// name, then a family's mark, the look that uses it and its styles,
     /// or a group's count of fonts.
     fn node_line(&self, e: usize, node: &Node, width: usize) -> Vec<(String, Role)> {
-        let open = self.search.is_some() || self.opened.open(node);
+        let open = self.opened.open(node);
         let marker = if open { "▾ " } else { "▸ " };
         let lead = format!("{}{marker}", Self::indent(node.depth));
         let name_cells = name_cells(width).saturating_sub(canvas::cells(&lead));
