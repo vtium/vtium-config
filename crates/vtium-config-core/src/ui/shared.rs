@@ -359,6 +359,9 @@ pub struct FontReads {
     /// The layers' folder beside the font sets, `None` where there is no
     /// font sets' directory.
     pub layers: Option<PathBuf>,
+    /// The font sets' directory, whose category folders hold the sets
+    /// vtium ships, `None` where there is none.
+    pub frits: Option<PathBuf>,
     /// kbd's data folders, where a `kbd:` source is looked up.
     pub kbd_dirs: Vec<PathBuf>,
     /// The system fonts folder that Install as a system font copies a
@@ -414,6 +417,7 @@ impl FontReads {
                 .as_ref()
                 .ok()
                 .map(|f| f.join(vtium_font::set::layer::DIR)),
+            frits: paths.frits.as_ref().ok().cloned(),
             kbd_dirs: crate::fontuse::kbd_dirs(),
             system_fonts: Some(crate::apply::local_fonts(&targets)),
             euid,

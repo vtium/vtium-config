@@ -267,23 +267,23 @@ The font set broken does not read: its card says "It does not read: broken.vtfri
  Color schemes                    │
    legacy                         │
    vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
+   nord                           │ │user@desk:~/notes$ ls -l                                     │
+   solarized                      │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   solarized-black                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   solarized-white                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   soft-black                     │ │user@desk:~/notes$ colors                                    │
+   base16-dark                    │ │red green yellow magenta cyan white                          │
+   base16-light                   │ │grey red green yellow magenta cyan white                     │
+   paper                          │ │Bold text and italic text beside plain text.                 │
+   dusk                           │ │┌──────────┬──────────┐                                      │
+   loose                          │ ││ name     │ size     │                                      │
+   broken                         │ │├──────────┼──────────┤                                      │
+ Pointer themes                   │ ││ plan.txt │ 1.8 KiB  │                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │
+   Adwaita                        │ The console draws this in its current font; a size takes effec…
  Font set broken is removed at the next save. [r] again takes the mark back.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `broken · removed at the next …`.*
@@ -514,7 +514,7 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made.
+The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
 
 ## Effects
 

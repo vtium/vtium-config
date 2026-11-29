@@ -33,9 +33,11 @@
 //! what the document does to it and the editor that sets its colors,
 //! [`view`] the screens, and [`draw`]
 //! where each part goes. [`forms`] holds `n`'s new look and new font
-//! set's form, `r`'s removal of a font set, a color scheme's New, Copy,
-//! Edit, Rename and Remove, and the questions before a look is deleted,
-//! a color scheme is removed or something a look uses is deactivated.
+//! set's form, a font set's Edit, Copy and Rename and `r`'s removal of
+//! one, a color scheme's New, Copy, Edit, Rename and Remove, the font the
+//! Fonts tab's Add to a font set hands the tab, and the questions before
+//! a look is deleted, a color scheme is removed or something a look uses
+//! is deactivated.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait over the shared state, the action and the commands.
@@ -164,6 +166,14 @@ pub struct Looks {
     /// A color scheme's name being typed, or the color scheme editor,
     /// open over the list while it is shown.
     scheme: Option<forms::scheme::Form>,
+    /// A font set's name being typed, for its copy or its new name, open
+    /// over the list while it is shown.
+    naming: Option<forms::set_name::Naming>,
+    /// Whether the item the highlight moves to is a color scheme or a
+    /// pointer theme, where an update puts the highlight on an item that
+    /// only the change it returns adds, so the list the update reads does
+    /// not hold it yet.
+    placed: Option<bool>,
 }
 
 /// Where each part of the tab is drawn, for clicks.
@@ -196,6 +206,8 @@ impl Looks {
             names: RefCell::new(Vec::new()),
             form: None,
             scheme: None,
+            naming: None,
+            placed: None,
         }
     }
 
@@ -213,6 +225,12 @@ impl Looks {
     /// `vtium config new-frit` with nothing after it opens the TUI here.
     pub fn open_new_frit(&mut self) {
         self.form = Some(forms::new_frit::Form::default());
+    }
+
+    /// A font set's name being typed, if it is.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn naming(&self) -> Option<&forms::set_name::Naming> {
+        self.naming.as_ref()
     }
 
     /// A color scheme's form, if one is open.
@@ -249,6 +267,9 @@ impl Looks {
     /// Where each part of the tab is drawn on `shared`, in the viewer
     /// last drawn.
     pub fn places(&self, shared: &Shared) -> Places {
+        if self.naming.is_some() {
+            return Places::default();
+        }
         if let Some(form) = &self.scheme {
             let list = match form {
                 forms::scheme::Form::Editing(ed) => {
@@ -297,6 +318,9 @@ impl Tab<Shared, Action, Command> for Looks {
         if matches!(self.highlighted(shared), Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
         }
+        if !matches!(self.highlighted(shared), Some(Item::FontSet(_))) {
+            rows.retain(|r| !forms::set_name::ROWS.contains(&r.id));
+        }
         match &self.form {
             Some(form) => form.bar(rows),
             None => rows,
@@ -328,6 +352,9 @@ impl Tab<Shared, Action, Command> for Looks {
         if let Some(form) = &self.scheme {
             return form.node();
         }
+        if self.naming.is_some() {
+            return forms::set_name::NODE;
+        }
         match &self.open {
             Open::Nothing if self.on_resource.get() => NODE_RESOURCES,
             Open::Nothing => NODE_LIST,
@@ -350,10 +377,11 @@ impl Tab<Shared, Action, Command> for Looks {
     fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
         self.seen.set(area);
         self.follow(shared);
-        match (&self.form, &self.scheme) {
-            (Some(form), _) => forms::new_frit::draw(form, shared, frame, area, self.color),
-            (None, Some(form)) => forms::scheme_screens::draw(self, form, shared, frame, area),
-            (None, None) => view::draw(self, shared, frame, area),
+        match (&self.form, &self.scheme, &self.naming) {
+            (Some(form), ..) => forms::new_frit::draw(form, shared, frame, area, self.color),
+            (None, Some(form), _) => forms::scheme_screens::draw(self, form, shared, frame, area),
+            (None, None, Some(n)) => forms::set_name::draw(self, n, shared, frame, area),
+            (None, None, None) => view::draw(self, shared, frame, area),
         }
     }
 
@@ -363,6 +391,9 @@ impl Tab<Shared, Action, Command> for Looks {
             None => act::update(self, shared, action),
         };
         self.follow(shared);
+        if let Some(resource) = self.placed.take() {
+            self.on_resource.set(resource);
+        }
         out
     }
 
@@ -372,6 +403,9 @@ impl Tab<Shared, Action, Command> for Looks {
     /// each role holds. Nothing while a name is typed, where F1 does
     /// nothing.
     fn full_text(&self, shared: &Shared) -> Option<String> {
+        if self.naming.is_some() {
+            return None;
+        }
         match (&self.form, &self.scheme) {
             (Some(form), _) => forms::new_frit::full_text(form, shared),
             (None, Some(form)) => forms::scheme_screens::full_text(form, shared),
@@ -451,7 +485,7 @@ impl Tab<Shared, Action, Command> for Looks {
     /// not installed or that fail the trust rule. Nothing while a line's
     /// choices, the look's name or a form is open over the card or the list.
     fn fix(&self, shared: &Shared) -> Option<Fix> {
-        if self.form.is_some() || self.scheme.is_some() {
+        if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
             return None;
         }
         match &self.open {
@@ -474,7 +508,11 @@ impl Tab<Shared, Action, Command> for Looks {
     /// while the list is the screen. Nothing on a color scheme, and while
     /// a card, a detail or a form fills the viewer.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
-        if !matches!(self.open, Open::Nothing) || self.form.is_some() || self.scheme.is_some() {
+        if !matches!(self.open, Open::Nothing)
+            || self.form.is_some()
+            || self.scheme.is_some()
+            || self.naming.is_some()
+        {
             return None;
         }
         let place = draw::Panes::of(self.seen.get()).place();

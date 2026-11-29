@@ -137,7 +137,7 @@ pub fn name_of(name: &str) -> Option<&'static str> {
 /// from, because the abstract state does not tell their highlighted item
 /// apart from another of its group: each reaches an item whose Enter or
 /// Space opens a node that the group's first item does not.
-pub const SEEDS: [&[&str]; 8] = [
+pub const SEEDS: [&[&str]; 9] = [
     // a look card's Font set line, whose Enter opens its list
     &["3", "Enter", "Down"],
     // a color scheme, whose Enter opens its detail
@@ -149,6 +149,11 @@ pub const SEEDS: [&[&str]; 8] = [
     &[
         "1", "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Right", "Down", "Right",
         "Right", "Enter",
+    ],
+    // Add to a font set's question, on the Fonts tab: Monospace opened,
+    // then the active family Cullet Mono
+    &[
+        "1", "Down", "Down", "Down", "Down", "Down", "Down", "Right", "Down", "a",
     ],
     // the values of allow-window-ops, whose yes asks first
     &["Ctrl-F", "w", "i", "n", "d", "o", "w", "Enter", "Enter"],

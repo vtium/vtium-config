@@ -31,7 +31,8 @@
 //! feature of that name, holds the machines the TUI's crates test their
 //! screens on. [`found`], [`preview`], [`fontuse`] and [`versions`] are
 //! the resources found on the machine, the pictures, the fonts a
-//! configuration uses, and the document's versions.
+//! configuration uses, and the document's versions; [`fontset`] is what
+//! the Looks and Fonts tabs share about a font set's roles.
 //!
 //! vtium-config re-exports each module that its own code used before the
 //! split at its root, so `vtium_config::drafts` and the rest keep their
@@ -52,6 +53,7 @@ pub mod flow;
 pub mod flowcli;
 pub mod flowmodel;
 pub mod fontlist;
+pub mod fontset;
 pub mod fontuse;
 pub mod found;
 pub mod help;

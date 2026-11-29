@@ -252,6 +252,7 @@ impl FontReads {
         FontReads {
             view: View::new(None, &start),
             layers: None,
+            frits: None,
             kbd_dirs: super::kbd_dirs(),
             system_fonts: None,
             euid,

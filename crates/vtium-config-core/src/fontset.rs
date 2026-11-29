@@ -1,0 +1,297 @@
+//! What the Looks tab and the Fonts tab share about a font set's roles:
+//! the roles a font can fill, which faces fit each, the font a tab hands
+//! another to put into a font set, whether a font set ships with vtium,
+//! and a font set's text read into the lines of its sources, its layers
+//! and the set as a whole, so that a form can show an existing set and
+//! write it back.
+//!
+//! A font set's text names no role. The roles follow from the order of
+//! its sources and from what each font is: the text font comes first,
+//! with its bold and italic faces after it, then the scripts, the symbols
+//! and icons, the emoji and the fallback. [`parts`] keeps each source
+//! with the lines that describe it, so a source read and written again
+//! keeps its `url=`, `cover=` and `style=` lines.
+//!
+//! References:
+//! - ADR-1205 D6: the roles and their order, and, in its note of 2026-11-29, a proportional face in the text role.
+//! - ADR-1204 D9: the sets vtium ships sit in the category folders of the font sets' directory.
+//! - ADR-1403 D11, its note of 2026-11-29: Edit, Copy and Rename on a font set, and the Fonts tab's Add to a font set.
+
+use std::path::{Path, PathBuf};
+
+use crate::describe::{Face, Group};
+use crate::ui::Shared;
+
+/// A role a font fills in a font set, in the order vtium tries them. Box
+/// drawing is not a place in that order, so it is not one of these.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SetRole {
+    Text,
+    Scripts,
+    Symbols,
+    Emoji,
+    Fallback,
+}
+
+impl SetRole {
+    /// Every role, in the order vtium tries them.
+    pub const ALL: [SetRole; 5] = [
+        SetRole::Text,
+        SetRole::Scripts,
+        SetRole::Symbols,
+        SetRole::Emoji,
+        SetRole::Fallback,
+    ];
+}
+
+/// The scripts a text font usually covers itself, so a font that covers
+/// only these does not count as a font for the scripts.
+pub const TEXT_SCRIPTS: [&str; 3] = ["Latin", "Greek", "Cyrillic"];
+
+/// Whether a face's style names bold, and whether it names italic.
+pub fn styled(face: &Face) -> (bool, bool) {
+    let style = face.style.to_ascii_lowercase();
+    (
+        style.contains("bold"),
+        style.contains("italic") || style.contains("oblique"),
+    )
+}
+
+/// Whether a face can fill `role`: any upright face for the text, a
+/// monospaced one or a proportional one, whose characters the console
+/// draws each in its grid cell; a face that covers a script beyond Latin,
+/// Greek and Cyrillic for the scripts; a Nerd Fonts or Powerline face for
+/// the symbols; a color emoji face for the emoji; and any face for the
+/// fallback.
+///
+/// References:
+/// - ADR-1205 D6, its note of 2026-11-29: a proportional face may fill the text role.
+pub fn fits(face: &Face, role: SetRole) -> bool {
+    match role {
+        SetRole::Text => styled(face) == (false, false),
+        SetRole::Scripts => face.scripts.iter().any(|s| !TEXT_SCRIPTS.contains(s)),
+        SetRole::Symbols => face
+            .groups
+            .iter()
+            .any(|g| matches!(g, Group::NerdFonts | Group::Powerline)),
+        SetRole::Emoji => face.groups.contains(&Group::ColorEmoji),
+        SetRole::Fallback => true,
+    }
+}
+
+/// Whether a face is proportional, so its text looks uneven in the
+/// console's grid of cells.
+pub fn proportional(face: &Face) -> bool {
+    !face.monospaced
+}
+
+/// The role a source of an existing font set fills, from the face the
+/// font helper described for it: the emoji for a color emoji face, the
+/// symbols for a Nerd Fonts or Powerline face, the scripts for a face
+/// that covers a script beyond Latin, Greek and Cyrillic, and the
+/// fallback for any other face, or where no face is known.
+pub fn role_of(face: Option<&Face>) -> SetRole {
+    let Some(face) = face else {
+        return SetRole::Fallback;
+    };
+    [SetRole::Emoji, SetRole::Symbols, SetRole::Scripts]
+        .into_iter()
+        .find(|r| fits(face, *r))
+        .unwrap_or(SetRole::Fallback)
+}
+
+/// A font that one tab hands another to put into a font set: the font
+/// set, `None` for a new one; the role; and the font file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ToFontSet {
+    pub set: Option<String>,
+    pub role: SetRole,
+    pub path: PathBuf,
+}
+
+/// The font sets' directory, as the loop last read the machine; `None`
+/// before it has, and on a fixture with no such directory.
+pub fn frits_dir(shared: &Shared) -> Option<&Path> {
+    shared.fonts.reads()?.frits.as_deref()
+}
+
+/// Whether the font set `name` ships with vtium: a set in a category
+/// folder of the font sets' directory, which vtium-config never edits,
+/// renames or removes, and of whose name it installs no set of its own.
+/// The question looks at a few files of one folder, so a tab asks it only
+/// when the person acts on one font set.
+///
+/// References:
+/// - ADR-1204 D9: the category folders, and a name unique across them.
+pub fn ships(shared: &Shared, name: &str) -> bool {
+    frits_dir(shared).is_some_and(|dir| crate::switch::category_file(dir, name).is_some())
+}
+
+/// The role each layer of the font sets' directory fills, by its name,
+/// from its `role=` line. It reads the layers' folder, a few small files,
+/// so a tab asks it only when the person acts on one font set.
+pub fn layer_roles(shared: &Shared) -> Vec<(String, SetRole)> {
+    use vtium_font::set::layer::Role;
+    let Some(dir) = frits_dir(shared) else {
+        return Vec::new();
+    };
+    crate::fontlist::layers(dir)
+        .into_iter()
+        .map(|(name, role)| {
+            let role = match role {
+                Role::Script => SetRole::Scripts,
+                Role::Symbols => SetRole::Symbols,
+                Role::Emoji => SetRole::Emoji,
+                Role::Fallback => SetRole::Fallback,
+            };
+            (name, role)
+        })
+        .collect()
+}
+
+/// One block of a font set's text: a source with the lines that describe
+/// it, or a layer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Block {
+    /// A `source=` line and the lines after it that describe the source.
+    Source {
+        /// What the `source=` line names, as in `font:Nimbus Roman`.
+        spelling: String,
+        /// Whether a `style=` line gives the source a style other than
+        /// regular, so it is a bold or italic face of the text font.
+        styled: bool,
+        /// The `source=` line and the lines that describe it, in order.
+        lines: Vec<String>,
+    },
+    /// A `layer=` line, by the layer's name.
+    Layer(String),
+}
+
+/// A font set's text read into its parts: the lines of the set as a
+/// whole, its sources and layers in order, and where box drawing comes
+/// from.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Parts {
+    /// Each line that applies to the whole set, such as `size=` or
+    /// `license=`, apart from `name=` and `glyph-source-box=`.
+    pub set_lines: Vec<String>,
+    pub blocks: Vec<Block>,
+    /// The value of the `glyph-source-box=` line, where the set has one.
+    pub boxes: Option<String>,
+}
+
+/// The keys of a source's lines that describe the source before them.
+const SOURCE_KEYS: [&str; 11] = [
+    "unimap",
+    "cover",
+    "cp-size",
+    "script-source",
+    "strike",
+    "version",
+    "check",
+    "sha256",
+    "url",
+    "style",
+    "fit",
+];
+
+/// `text`, a font set's text, read into its parts. Comments and blank
+/// lines go. A line that describes a source stays with the source above
+/// it, `render=` among them; a key of the whole set goes to
+/// [`Parts::set_lines`] wherever it stands, since the set's keys apply to
+/// every source. A line before the first source that describes a source
+/// is kept with the set's lines, so nothing the text holds is lost.
+pub fn parts(text: &str) -> Parts {
+    let mut out = Parts::default();
+    for raw in text.lines() {
+        let body = raw.split('#').next().unwrap_or_default().trim();
+        let Some((key, value)) = body.split_once('=') else {
+            continue;
+        };
+        let (key, value) = (key.trim(), value.trim());
+        let line = format!("{key}={value}");
+        match key {
+            "name" => {}
+            "glyph-source-box" => out.boxes = Some(value.to_owned()),
+            "layer" => out.blocks.push(Block::Layer(value.to_owned())),
+            "source" => out.blocks.push(Block::Source {
+                spelling: value.to_owned(),
+                styled: false,
+                lines: vec![line],
+            }),
+            _ if SOURCE_KEYS.contains(&key) || key == "render" => match out.blocks.last_mut() {
+                Some(Block::Source { styled, lines, .. }) => {
+                    if key == "style" && value != "regular" {
+                        *styled = true;
+                    }
+                    lines.push(line);
+                }
+                _ => out.set_lines.push(line),
+            },
+            _ => out.set_lines.push(line),
+        }
+    }
+    out
+}
+
+/// `text`, a font set's text, with its `name=` line naming `name`: the
+/// first such line changed, or a line added at the top where it has none.
+/// Every other line stays as it is, comments and all.
+pub fn renamed(text: &str, name: &str) -> String {
+    let mut done = false;
+    let mut out = String::new();
+    for line in text.lines() {
+        let key = line.split('#').next().unwrap_or_default();
+        let is_name = key.split_once('=').is_some_and(|(k, _)| k.trim() == "name");
+        if is_name && !done {
+            out.push_str(&format!("name={name}\n"));
+            done = true;
+        } else {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    if done {
+        out
+    } else {
+        format!("name={name}\n{out}")
+    }
+}
+
+#[cfg(test)]
+#[expect(clippy::indexing_slicing, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_source_keeps_the_lines_that_describe_it_and_the_set_keeps_its_own() {
+        let p = parts(
+            "# a comment\nname=x\nsize=12\nsource=font:A\nurl=https://a\nsource=font:A Bold\nstyle=bold\nlicense=OFL-1.1\nlayer=unifont\nglyph-source-box=font\n",
+        );
+        assert_eq!(p.set_lines, ["size=12", "license=OFL-1.1"]);
+        assert_eq!(p.boxes.as_deref(), Some("font"));
+        assert_eq!(p.blocks.len(), 3);
+        assert_eq!(
+            p.blocks[0],
+            Block::Source {
+                spelling: "font:A".to_owned(),
+                styled: false,
+                lines: vec!["source=font:A".to_owned(), "url=https://a".to_owned()],
+            }
+        );
+        assert!(matches!(&p.blocks[1], Block::Source { styled: true, .. }));
+        assert_eq!(p.blocks[2], Block::Layer("unifont".to_owned()));
+    }
+
+    #[test]
+    fn a_rename_changes_only_the_name_line() {
+        assert_eq!(
+            renamed("# head\nname=old\nsource=font:A\n", "new"),
+            "# head\nname=new\nsource=font:A\n"
+        );
+        assert_eq!(
+            renamed("source=font:A\n", "new"),
+            "name=new\nsource=font:A\n"
+        );
+    }
+}

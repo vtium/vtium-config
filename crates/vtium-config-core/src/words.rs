@@ -2,7 +2,8 @@
 //! error lines, the drafts and their install, the start of vtium on its
 //! VTs, `vtium-config flow`, the font files `fonts --files` lists, the
 //! font helper's failures, `use-frit`, `library`, the options in the
-//! usage and `--help about`. The TUI shows many of them too. The words of
+//! usage and `--help about`, and what a proportional font looks like in
+//! the console's grid. The TUI shows many of them too. The words of
 //! `--help`, `apply`, the flow's commands and the font commands are in
 //! the words.rs of help/, apply/, flowcli/ and commands/.
 //!
@@ -1042,3 +1043,8 @@ pub const SANDBOX_DOES: &str =
 pub fn draft_under(dir: impl Display, e: impl Display) -> String {
     format!("the draft under {dir}: {e}")
 }
+
+/// What the Fonts tab's facts and detail say of a proportional font, and
+/// the form for a font set when one fills its text role: the console
+/// draws such a font in its grid, so the text looks uneven.
+pub const PROPORTIONAL: &str = "Proportional: the console draws each character in its grid cell, so text in this font looks uneven.";

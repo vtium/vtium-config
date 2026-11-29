@@ -610,7 +610,7 @@ impl App {
             }
         }
         for request in requests {
-            self.request(request);
+            effects.extend(self.request(request));
         }
         effects
     }
@@ -643,8 +643,9 @@ impl App {
         Vec::new()
     }
 
-    /// A tab's request to the navigation module.
-    fn request(&mut self, request: Request) {
+    /// A tab's request to the navigation module, and the effects of what
+    /// a tab handed an action returns.
+    fn request(&mut self, request: Request) -> Vec<Effect> {
         match request {
             Request::Open(node) => self.nav.open_level(node),
             Request::Close => self.nav.close_level(),
@@ -657,7 +658,19 @@ impl App {
                     }
                 }
             }
+            Request::Hand { tab, action } => {
+                let Some(i) = self.tab_at(tab) else {
+                    return Vec::new();
+                };
+                self.nav.go_to(i, self.tabs.len());
+                let commands = match self.tabs.get_mut(i) {
+                    Some(t) => t.update(&self.shared, action),
+                    None => Vec::new(),
+                };
+                return self.apply(commands);
+            }
         }
+        Vec::new()
     }
 
     /// The tab whose own node is `tab`, such as `looks`, whatever level is

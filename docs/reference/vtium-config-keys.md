@@ -37,8 +37,10 @@ flowchart LR
     looks_new_frit["looks.new-frit"]
     looks_new_frit_typing["looks.new-frit.typing"]
     looks_new_frit_list["looks.new-frit.list"]
+    looks_font_set_name["looks.font-set-name"]
     fonts["fonts"]
     fonts_filter["fonts.filter"]
+    fonts_add_to_set["fonts.add-to-set"]
     fonts_font["fonts.font"]
     effects["effects"]
     effects_filter["effects.filter"]
@@ -106,8 +108,10 @@ flowchart LR
     looks --> looks_new_frit
     looks_new_frit --> looks_new_frit_typing
     looks_new_frit --> looks_new_frit_list
+    looks --> looks_font_set_name
     tui --> fonts
     fonts --> fonts_filter
+    fonts --> fonts_add_to_set
     fonts --> fonts_font
     tui --> effects
     effects --> effects_filter
@@ -590,6 +594,9 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
 | n | new | Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set. |
 | r | remove | On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back. |
+| e | Edit | On a font set of your own, opens the form for a new font set filled in with its roles, read from its file. [Enter] on the form's last row writes the changed font set into the configuration as one change. On a font set that ships with vtium, opens the form filled in from it under a copy's name, so [Enter] adds a copy and the shipped set is never edited in place. On a font set removed at the next save, says why it does not open. On a look, says that Edit acts on a font set. |
+| c | Copy | On a font set, lets you type the name of a copy of it, with a name offered that no font set has. [Enter] makes the copy as one change. On a look, says that Copy acts on a font set. |
+| F2 | Rename | On a font set of your own, lets you type its new name. [Enter] renames it as one change: the font set goes under its new name, and each font-name line of vtium.conf that named the old name names the new one. A name that a font set cannot have, or that a font set has already, is refused with the reason. On a font set that ships with vtium, says why it cannot be renamed. On a look, says that Rename acts on a font set. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | u | use | On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
@@ -1038,6 +1045,29 @@ The list box under a role, with the active fonts that can fill it.
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
+## `looks.font-set-name`
+
+A font set's name being typed: for a copy of the highlighted font set, or for a font set of your own renamed. The list stays at the left, and the right shows the name, the font set it copies or, for a rename, the looks that follow the new name.
+
+**Open it:** C or F2 on a font set.
+
+**Leave it:** Enter makes the change as one change and goes to looks; a refused name stays typed and the message line says why; Esc to looks, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| q | - | Types the letter q. |
+| Esc | cancel | Cancels what you typed and goes back. |
+| Tab | - | Does nothing while you type. |
+| Shift-Tab | - | Does nothing while you type. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Enter | keep | Keeps the value you typed. |
+| Backspace | delete | Deletes the character before the cursor. |
+| any letter | type | Types the letter. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
+
 ## `fonts`
 
 The Fonts tab: a line of filters, then the fonts found on this system as a tree of bitmap or outline, the class, the family and its styles, each font with its active mark and trust mark, then below a divider Active fonts, every font the configuration presents to vtium by family and style, each with where its activation comes from, with a preview of the highlighted font.
@@ -1057,6 +1087,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
+| a | Add to set | On an active family or style, asks which font set to add it to, an existing one or a new one, and which role it fills, offering only the roles the font fits and always the text font. Then opens that font set's form in the Looks tab at that role, with the font chosen. A font set that ships with vtium is copied first. On bitmap or outline, a class or Active fonts itself, says that it acts on a family or a style, and on a font that is not active, says to activate it first. |
 | Esc | - | Closes the highlighted bitmap or outline, class, family or Active fonts where it is open, else the one the highlighted row is in, and moves to it, as [Left] does. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1121,6 +1152,36 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 | ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `fonts.add-to-set`
+
+The question of Add to a font set: a list box of the font sets, New font set first, then a list box of the roles the font fits, the text font always among them. The facts at the right name the font, and for a proportional font chosen for the text font, say that its text looks uneven. The list of font sets offers its search where it has more choices than it shows at once.
+
+**Open it:** A on an active family or style.
+
+**Leave it:** Enter on a font set lists the roles; Enter on a role opens that font set's form in the Looks tab at that role, with the font chosen (looks.new-frit); Esc to fonts, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| PgUp | page up | Moves up by a page. |
+| PgDn | page down | Moves down by a page. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without picking. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `fonts.font`
 
