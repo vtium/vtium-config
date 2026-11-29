@@ -169,29 +169,29 @@ Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 25, `nord-dark · new, not saved`.*
 
-`e` opens the editor, which is planned. For now its page shows the scheme's colors and does not change them. A built-in or shipped scheme is copied before it is edited.
+`e` opens the editor. A built-in or shipped scheme is copied before it is edited, so `e` on nord would have made the copy too. The editor lists the 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value. The arrows move between the colors. Enter opens the highlighted color's list box: Type a color first, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. `#` types the color as `#` and six hex digits. Each color kept is one change, which Ctrl+Z takes back.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-dark › Edit
+ Color scheme dusk › Edit
 
-   Planned: the editor sets each color here. For now it shows them.
+  The 16 colors
+   0 black          ██ #182028      8 bright black   ██ #788088
+   1 red            ██ #dc5028      9 bright red     ██ #848c94
+   2 green          ██ #303840     10 bright green   ██ #9098a0
+   3 yellow         ██ #3c444c     11 bright yellow  ██ #9ca4ac
+   4 blue           ██ #485058     12 bright blue    ██ #a8b0b8
+   5 magenta        ██ #545c64     13 bright magenta ██ #b4bcc4
+   6 cyan           ██ #606870     14 bright cyan    ██ #c0c8d0
+   7 white          ██ #6c747c     15 bright white   ██ #ccd4dc
 
-   The 16 colors
-    0 ██ #3b4252   8 ██ #4c566a
-    1 ██ #bf616a   9 ██ #bf616a
-    2 ██ #a3be8c  10 ██ #a3be8c
-    3 ██ #ebcb8b  11 ██ #ebcb8b
-    4 ██ #81a1c1  12 ██ #81a1c1
-    5 ██ #b48ead  13 ██ #b48ead
-    6 ██ #88c0d0  14 ██ #8fbcbb
-    7 ██ #e5e9f0  15 ██ #eceff4
+  Foreground        ██ #d8d8d8     Background        ██ #181818
+  Cursor            not set        Selection         not set
 
-   Foreground   ██ #d8dee9
-   Background   ██ #2e3440
-   Cursor       not set: the cell is drawn inverted
-   Selection    not set: the cell is drawn inverted
+
+
+
 
 
 
@@ -201,12 +201,12 @@ Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card 
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More          [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*
+*This block is the Looks tab's screen golden `looks-scheme-edit`, drawn on the screen map's machine with its own scheme dusk, so its names differ from the person's. Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, and color 0, black.*
 
-Until the editor is built, nord-dark has nord's own colors, so the person has no use for it yet. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the color scheme nord-night? No look uses it." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
+The person leaves nord-dark's colors as they are for now, and Esc goes back to the list. F2 renames it nord-night, with the same form as the copy. The form's "Follows it" line names the looks that follow the new name, and here it reads "no look". Then `r` asks "Remove the color scheme nord-night? No look uses it." The person answers `y`. The scheme was only in the document, so removing it takes the copy back whole, and the top row counts no change.
 
 ## Two questions on the way
 
