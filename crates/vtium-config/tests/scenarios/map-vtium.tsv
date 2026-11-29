@@ -2751,7 +2751,7 @@ vtium any.trial	g	vtium looks(^Font)	switch
 vtium any.trial	h	vtium looks(^Font)	switch
 vtium any.trial	i	vtium looks(^Font)	switch
 vtium any.trial	j	vtium looks(^Font)	switch
-vtium any.trial	k	vtium looks(^Font)	
+vtium any.trial	k	vtium looks(^Font)	switch
 vtium any.trial	m	vtium looks(^Font)	switch
 vtium any.trial	n	vtium looks(^Font)	switch
 vtium any.trial	o	vtium looks(^Font)	switch
@@ -2823,7 +2823,7 @@ vtium any.trial +unsaved	g	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	h	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	i	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	j	vtium looks.look(big) +unsaved	switch
-vtium any.trial +unsaved	k	vtium looks.look(big) +unsaved	
+vtium any.trial +unsaved	k	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	m	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	n	vtium looks.look(big) +unsaved	switch
 vtium any.trial +unsaved	o	vtium looks.look(big) +unsaved	switch
@@ -2895,7 +2895,7 @@ vtium any.trial(undo)	g	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	h	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	i	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	j	vtium looks(^Font; undo)	switch
-vtium any.trial(undo)	k	vtium looks(^Font; undo)	
+vtium any.trial(undo)	k	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	m	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	n	vtium looks(^Font; undo)	switch
 vtium any.trial(undo)	o	vtium looks(^Font; undo)	switch
@@ -2968,7 +2968,7 @@ vtium any.trial(undo) +unsaved	g	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	h	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	i	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	j	vtium looks.look(big; undo) +unsaved	switch
-vtium any.trial(undo) +unsaved	k	vtium looks.look(big; undo) +unsaved	
+vtium any.trial(undo) +unsaved	k	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	m	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	n	vtium looks.look(big; undo) +unsaved	switch
 vtium any.trial(undo) +unsaved	o	vtium looks.look(big; undo) +unsaved	switch
@@ -6265,6 +6265,7 @@ vtium looks(Font)	Up	vtium looks(^Font)
 vtium looks(Font)	n	vtium looks.new-frit(New)	
 vtium looks(Font)	q	vtium left	exit 0
 vtium looks(Font)	r	vtium looks(Font; undo) +unsaved	change
+vtium looks(Font)	t	vtium any.trial	switch
 vtium looks(Font)	w	vtium any.question.confirm(yes window-ops.view.looks)	
 vtium looks(Font) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks(Font) +unsaved	1	vtium fonts(=Show:) +unsaved	
@@ -6301,6 +6302,7 @@ vtium looks(Font) +unsaved	Up	vtium looks(^Font) +unsaved
 vtium looks(Font) +unsaved	n	vtium looks.new-frit(New) +unsaved	
 vtium looks(Font) +unsaved	q	vtium left	exit 0
 vtium looks(Font) +unsaved	r	vtium looks(Font; undo) +unsaved	change
+vtium looks(Font) +unsaved	t	vtium any.trial +unsaved	switch
 vtium looks(Font) +unsaved	w	vtium any.question.confirm(yes window-ops.view.looks) +unsaved	
 vtium looks(Font; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium looks(Font; undo)	1	vtium fonts(=Show:; undo)	
@@ -6337,6 +6339,7 @@ vtium looks(Font; undo)	Up	vtium looks(^Font; undo)
 vtium looks(Font; undo)	n	vtium looks.new-frit(New; undo)	
 vtium looks(Font; undo)	q	vtium left	exit 0
 vtium looks(Font; undo)	r	vtium looks(Font; undo) +unsaved	change
+vtium looks(Font; undo)	t	vtium any.trial(undo)	switch
 vtium looks(Font; undo)	w	vtium any.question.confirm(yes window-ops.view.looks; undo)	
 vtium looks(Font; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks(Font; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
@@ -6375,6 +6378,7 @@ vtium looks(Font; undo) +unsaved	Up	vtium looks(^Font; undo) +unsaved
 vtium looks(Font; undo) +unsaved	n	vtium looks.new-frit(New; undo) +unsaved	
 vtium looks(Font; undo) +unsaved	q	vtium left	exit 0
 vtium looks(Font; undo) +unsaved	r	vtium looks(Font; undo) +unsaved	change
+vtium looks(Font; undo) +unsaved	t	vtium any.trial(undo) +unsaved	switch
 vtium looks(Font; undo) +unsaved	w	vtium any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 vtium looks(Looks)	.	vtium any.menu.actions(item 0)	
 vtium looks(Looks)	1	vtium fonts(=Show:)	
@@ -6569,6 +6573,7 @@ vtium looks(^Color)	Up	vtium looks(Looks)
 vtium looks(^Color)	n	vtium looks.new-frit(New)	
 vtium looks(^Color)	q	vtium left	exit 0
 vtium looks(^Color)	r	vtium looks(^Color; undo) +unsaved	change
+vtium looks(^Color)	t	vtium any.trial	switch
 vtium looks(^Color)	w	vtium any.question.confirm(yes window-ops.view.looks)	
 vtium looks(^Color) +unsaved	.	vtium any.menu.actions(item 0) +unsaved	
 vtium looks(^Color) +unsaved	1	vtium fonts(=Show:) +unsaved	
@@ -6639,6 +6644,7 @@ vtium looks(^Color; undo)	Up	vtium looks(Looks; undo)
 vtium looks(^Color; undo)	n	vtium looks.new-frit(New; undo)	
 vtium looks(^Color; undo)	q	vtium left	exit 0
 vtium looks(^Color; undo)	r	vtium looks(^Color; undo) +unsaved	change
+vtium looks(^Color; undo)	t	vtium any.trial(undo)	switch
 vtium looks(^Color; undo)	w	vtium any.question.confirm(yes window-ops.view.looks; undo)	
 vtium looks(^Color; undo) +unsaved	.	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium looks(^Color; undo) +unsaved	1	vtium fonts(=Show:; undo) +unsaved	
@@ -7108,6 +7114,7 @@ vtium looks.look(new-look; undo) +unsaved	Esc	vtium looks(^Font; undo) +unsaved
 vtium looks.look(new-look; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look(new-look; undo) +unsaved	q	vtium left	exit 0
+vtium looks.look(new-look; undo) +unsaved	t	vtium any.trial(undo) +unsaved	switch
 vtium looks.look.list(=minspec-16) +unsaved	?	vtium any.search +unsaved	
 vtium looks.look.list(=minspec-16) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=minspec-16) +unsaved	Ctrl-C	vtium left	exit 0
