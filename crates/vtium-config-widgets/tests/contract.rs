@@ -265,7 +265,10 @@ const GONE_ROWS: [&str; 28] = [
     "enter.layer.restore",
     "key-line.layer.file-view",
 ];
-const GONE_NODES: [&str; 3] = ["flow.file", "flow.restore", "any.question.quit"];
+// The quit question of D7, with its y and n, is gone; the question before
+// quitting with changes not saved comes back as any.question.quit, with
+// [s] and [q] (ADR-1403 D11, its note of 2026-11-29).
+const GONE_NODES: [&str; 2] = ["flow.file", "flow.restore"];
 
 /// The rows and nodes D11 takes out are not in the tables, no node names
 /// a row that went, and no row is about the file view or Restore's list.
@@ -312,20 +315,20 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
                 "Activate missing",
                 "Search",
                 "open",
-                "try live",
                 "Save",
-                "Undo"
+                "Undo",
+                "Quit"
             ][..]
         ),
         "{fonts:?}"
     );
     assert_eq!(
         keys("fonts").get(..7),
-        Some(&["Space", "A", "?", "Enter", "t", "Ctrl+S", "Ctrl+Z"][..])
+        Some(&["Space", "A", "?", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
     );
     assert_eq!(
         keys("looks").get(..9),
-        Some(&["Enter", "n", "r", "?", "t", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
+        Some(&["Enter", "n", "r", "?", "u", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
     );
     assert_eq!(
         keys("flow").get(..6),
@@ -612,13 +615,26 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
             .map(str::to_owned)
             .collect()
     };
+    let tabs = [
+        "fonts",
+        "effects",
+        "looks",
+        "looks-resources",
+        "flow",
+        "settings",
+        "help",
+    ];
     for node in contract::nodes() {
-        // a value being typed takes every letter, and a menu's letters
-        // choose its items
-        if node.id.contains("typing") || node.id == "any.search" || node.id == "any.find" {
+        // the tabs' screens, Use's countdown and the Actions menu; a value
+        // being typed takes every letter, and Show changes' k scrolls
+        let tab = node.id.split('.').next().is_some_and(|t| tabs.contains(&t));
+        let shell = matches!(node.id, "any.use" | "any.menu.actions");
+        if !(tab || shell) || node.id.contains("typing") {
             continue;
         }
         for row in node.rows().filter(|r| r.supported) {
+            // the menus' letters, which hold no t for Try live any more,
+            // are checked on the Actions menu alone
             if row.id.starts_with("letters.layer.menu.") && row.id != "letters.layer.menu.actions" {
                 continue;
             }

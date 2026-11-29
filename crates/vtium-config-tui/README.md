@@ -17,7 +17,7 @@ The terminal's bytes are untrusted input, and no key, click or reply can panic t
 | `src/view.rs` | The one layout of the screen, which update reads where a click lands, and the view that draws the frame, the open tab, the search row, the message and an open menu from it. |
 | `src/menus/` | The File and Actions menus' items, letters, shortcuts, submenus and check marks. An item that cannot act here is greyed out with its reason, and an item whose action no card has built yet says "not built yet". |
 | `src/port/` | The loop, `drive_on`, and the `Port` it runs against (`mod.rs`), the real terminal (`tty.rs`), and what wakes the loop (`wake.rs`). `drive_with` runs the same loop with a `Source` beside the terminal, the macro player, which a key from the terminal stops. A fix plays ahead of that source. `signals.rs` starts sudo and the person's editor with no signal held, while the loop holds the signals that would end the TUI. |
-| `src/live/` | The live console. It asks the terminal what it is at start and hands each reply to whoever asked (`mod.rs`, `queue.rs`). It runs the live trial and its countdown (`trial.rs`, `sheet.rs`), and gives the console its font back on leaving (`leave.rs`). It reads the machine for the Actions menu's items and asks it for the font helper's steps (`machine.rs`). It carries each answer of the font helper back to the loop, so a picture drawn on a thread of its own never blocks the keys (`helper.rs`). It also holds the words it puts on the screen (`words.rs`). |
+| `src/live/` | The live console. It asks the terminal what it is at start and hands each reply to whoever asked (`mod.rs`, `queue.rs`). It runs Use, which applies a look and asks on the message row whether to keep it (`using.rs`, `guard.rs`), shows the question before a system font is installed (`sheet.rs`), and gives the console its font back on leaving (`leave.rs`). It reads the machine for the Actions menu's items and asks it for the font helper's steps (`machine.rs`). It carries each answer of the font helper back to the loop, so a picture drawn on a thread of its own never blocks the keys (`helper.rs`). It also holds the words it puts on the screen (`words.rs`). |
 | `src/sheets/` | The sheets over a tab, as a stack the navigation state keeps: F1's help (`about.rs`), Ctrl+F's Find (`find.rs`), the Problems screen (`problems.rs`), File › New… (`new.rs`) and Manage configurations… (`manage.rs`), with opening a configuration from File › Open › (`open.rs`). Each sheet answers a key with what it asks for, which update carries out. The Problems list reads the check's findings and the fonts in use from the shared state, puts the problems that stop Save first, and offers `[f] Fix` on each line. Manage renames and deletes through the desk. |
 | `src/save/` | Save, as a sheet over the tab: the review of what saving changes (`review.rs`), the screen for a file changed on disk with Update, Overwrite and Revert (`changed.rs`), which names the vtium.conf the save writes, and settling the lines both sides changed (`settle.rs`). Saving the system's file asks first, before sudo, whether to restart vtium (`restart.rs`), and every save ends on the screen that says what it did, with `[o]` for everything the step printed (`done.rs`). The loop runs the privileged step, `vtium-config apply` through sudo, with the TUI on screen, and steps aside only where sudo needs the password (`privileged.rs`). |
 | `src/changes/` | Show changes, a sheet over the whole viewer: the document's hunks against the installed file, or the whole file, with the font set and color scheme changes and the active fonts and color schemes after the hunks (`mod.rs`), and how its lines are laid out and drawn (`draw.rs`). |
@@ -33,7 +33,7 @@ The terminal's bytes are untrusted input, and no key, click or reply can panic t
 | `MIN_SIZE` in `src/app/mod.rs` | a screen of 80 columns by 25 rows | The TUI draws one line that says how large the screen must be, and `q` and Ctrl-C still quit |
 | the read in `src/port/wake.rs` | 4096 bytes of the terminal's input in one read | The rest comes in the next read |
 | `WAIT` in `src/live/mod.rs` | one second for the answers at start, and for the replies still due on leaving | At start, the TUI takes the terminal for one that is not a vtium console; on leaving, it leaves |
-| `TICKS` in `src/live/trial.rs` | ten one-second waits of the live trial | The console gets the font it showed before |
+| `TICKS` in `src/live/using.rs` | ten one-second waits of Use's question | The console gets the font it showed before, and nothing is written |
 
 ## Tests
 
@@ -41,7 +41,7 @@ The terminal's bytes are untrusted input, and no key, click or reply can panic t
 
 References:
 - ADR-1206 D2: the model, the message, the one update and the view, replies in order to whoever asked, and DA1 at the end of every batch.
-- ADR-1201 D4: the questions at start, the live trial and the font given back on leaving.
+- ADR-1201 D4: the questions at start, Use and the font given back on leaving.
 - ADR-1206 D3: the navigation module, the menus, the undo history and the search component's state.
 - ADR-1206 D4: who may call whom, the frame and the guard test.
 - ADR-1206 D9: the shell and each tab are crates, joined by traits.

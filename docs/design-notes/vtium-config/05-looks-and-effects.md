@@ -679,7 +679,7 @@ The Effects tab reads vtlooks and does not yet make or change them. [ADR-1304](.
 - A shader in Ghostty's dialect loads as its author wrote it, and a translation report lists what vtium does not support (D20).
 - `n` among the vtlooks makes one from the default template or as a copy of another. Editing a vtlook shows its two layers in order, adds filters from their declarations, and sets each value with a control that fits its kind. Alt+↑ and Alt+↓ move a filter within its layer (D1, D11, slice 7).
 - The Requires line shows each requirement key, and the Displays line says whether each display meets them. A display that misses one draws the built-in vtlook (D6, D7).
-- At a vtium console, `p` previews a vtlook on the console. Like Try live, the preview is never a change (D11, D16).
+- At a vtium console, `p` previews a vtlook on the console. The preview is never a change (D11, D16).
 - Removing a vtlook keeps a `.bak` copy, and Remove refuses a preset and a vtlook that a look names (D11).
 
 ## Saving the evening look

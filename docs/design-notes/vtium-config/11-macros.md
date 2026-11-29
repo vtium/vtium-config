@@ -140,7 +140,7 @@ The screen:
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [t] Try live  [.] More   [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [f] Fix  [u] Use  [.] More        [q] Quit
 ```
 
 *Marks: none. The output of headless play, which exits with status 1. The screen in the report is drawn with Terminus not active, as on the machine that drew this chapter's screens.*

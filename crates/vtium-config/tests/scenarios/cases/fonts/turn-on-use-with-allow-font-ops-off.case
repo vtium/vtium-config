@@ -1,13 +1,15 @@
 kind how-do-i
-title How do I turn on the live trial when the console has allow-font-ops off?
-intro The live trial switches the console's font for a few seconds with OSC 50, which a vtium console answers only while allow-font-ops is on. vtium reads allow-font-ops when it starts, and vtium-config asks the console once, when vtium-config starts. So the trial works only after you install the change, restart vtium, and start vtium-config again.
-see fonts/try-a-font-set-whose-font-is-not-active
+title How do I use a look on the console when the console has allow-font-ops off?
+intro Use switches the console to a look at once with OSC 50, which a vtium console answers only while allow-font-ops is on. vtium reads allow-font-ops when it starts, and vtium-config asks the console once, when vtium-config starts. So Use works only after you install the change, restart vtium, and start vtium-config again.
+see looks/use-a-whole-look-on-the-console
 
 # The console started with allow-font-ops off.
 file etc/vtium.conf
     version = 1
     font-name = mono
     no-allow-font-ops
+    [look wide]
+    font-name = wide
     [head console]
     vt = 5
 file etc/batch.conf
@@ -22,11 +24,10 @@ frit wide
 
 1. Go to the Looks tab.
 at the Looks tab
-check screen shows "this vtium console has allow-font-ops turned off"
-check screen shows "install, and restart vtium and vtium-config."
-2. Highlight wide.
-3. Press t.
-at t
+2. Highlight the look wide.
+3. Press u to use it.
+at u
+check screen shows "Use is off: allow-font-ops is off."
 check console never-received "\e]50;wide"
 check console draws mono
 
@@ -44,4 +45,4 @@ at the install
 check installed lacks "no-allow-font-ops"
 14. Press q to quit.
 15. Restart vtium.
-note vtium now answers OSC 50. Start vtium-config again, and t tries a font set on the console.
+note vtium now answers OSC 50. Start vtium-config again, and u uses a look on the console.
