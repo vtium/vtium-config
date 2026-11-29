@@ -327,7 +327,7 @@ fn a_live_run_logs_try_live_and_save_s_folder_before_each_acts_and_the_font_s_in
                         3,
                         &format!("Try live, which switches the console's font to {TRIED}")
                     ),
-                    format!("console {TRIED}"),
+                    format!("console trial::{TRIED}"),
                     logged(10, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],

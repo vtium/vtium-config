@@ -1,9 +1,12 @@
 //! Leaving: the console gets back the font it showed when the TUI started,
 //! and the TUI waits up to one second for the replies still due, so that no
 //! late reply reaches the shell after it exits. A trial that counts down
-//! ends here, and a font that `k` kept goes back too, unless a save made
-//! it the configuration's: after a save, leaving gives back only what a
-//! tryout changed since ([`saved`]).
+//! ends here with `back:NAME`, which also gives back the size from before
+//! it, and a font that `k` kept goes back too, as a plain switch, which
+//! makes the console give back the size it drew before the first kept
+//! trial. A save makes the font the console draws the configuration's:
+//! after it, leaving gives back only what a tryout changed since
+//! ([`saved`]).
 //!
 //! References:
 //! - ADR-1201 D4, "Giving the console back": leaving switches the console
@@ -13,12 +16,14 @@
 //!   the replies still due when the TUI leaves.
 //! - ADR-1201 D11: a switch the TUI could not give back lasts until the
 //!   console's session ends.
-//! - ADR-1201 D4, its note of 2026-11-28: after a save, the console's font
-//!   is the saved configuration's, and leaving puts nothing back.
+//! - ADR-1201 D4, its notes of 2026-11-28: `back:NAME` ends a trial and
+//!   gives back its size, a plain switch after a kept trial gives back the
+//!   size, and after a save, the console's font is the saved
+//!   configuration's, and leaving puts nothing back.
 
 use vtium_config_core::ui::{Asker, Console, Effect, Live, Shared};
 
-use super::{State, WAIT, queue, switch, words};
+use super::{Pending, State, WAIT, osc_50, queue, switch, words};
 
 /// Leaves with `status`: at once where nothing is due, and otherwise once
 /// the console has answered the switch back, or once the wait ends.
@@ -26,16 +31,24 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
     if state.leaving.is_some() {
         return Vec::new();
     }
-    state.trial = None;
+    let running = state.trial.take().is_some();
+    state.pending = None;
     state.leaving = Some(status);
     let console = &shared.console;
     // the font the console ends on once the switch in flight, if any, is
-    // answered: the start font is sent only where it is another
+    // answered: the start font is sent where it is another, and where a
+    // trial runs or `k` kept one since the start or the last save. A trial
+    // alone goes back as `back:NAME`, which gives back the size from
+    // before it and nothing a save already made the configuration's; a
+    // kept one needs the plain switch, which also gives back the size from
+    // before the first kept trial
     let last = console.in_flight.as_ref().or(console.shown_font.as_ref());
-    let back = last != console.start_font.as_ref();
+    let back = last != console.start_font.as_ref() || running || state.kept;
+    let form = (running && !state.kept).then_some(Pending::Back);
     match (console.live, console.start_font.clone()) {
         (Live::On, Some(start)) if back => {
-            let bytes = queue::send(&mut shared.askers, switch(Asker::Leave, &start));
+            let pt = osc_50(&start, form);
+            let bytes = queue::send(&mut shared.askers, switch(Asker::Leave, &pt));
             shared.console.want = Some(start);
             shared.say(words::LEAVING.to_owned());
             vec![Effect::Write(bytes), Effect::Wait(WAIT)]
@@ -49,9 +62,11 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
 }
 
 /// A save went through: the font the console ends on is the saved
-/// configuration's, so it becomes the one leaving gives back, and leaving
-/// switches the console only after a later tryout.
-pub fn saved(console: &mut Console) {
+/// configuration's, so it becomes the one leaving gives back, a trial `k`
+/// kept before is the configuration's too, and leaving switches the
+/// console only after a later tryout.
+pub fn saved(console: &mut Console, state: &mut State) {
+    state.kept = false;
     let last = console
         .in_flight
         .clone()

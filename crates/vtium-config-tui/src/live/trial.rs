@@ -1,23 +1,34 @@
-//! The live trial: the console shows a font, or a look's font set, for ten
-//! seconds. `k` keeps it for the session, and any other key, a click, or
-//! the countdown's end puts back the font the console showed before. The
-//! trial is a preview: it changes nothing in the document.
+//! The live trial: the console shows a font, or a look's font set at the
+//! look's size, for ten seconds. `k` keeps it for the session, and any
+//! other key, a click, or the countdown's end puts back the font and the
+//! size the console showed before. The trial is a preview: it changes
+//! nothing in the document.
 //!
 //! A tab answers `t` with the font set or the look its highlight is on
 //! ([`Change::Try`](vtium_config_core::ui::Change::Try) and
 //! [`Change::TryLook`](vtium_config_core::ui::Change::TryLook)), and update
-//! hands it here. Where the terminal cannot switch its font, the message
-//! line says why and nothing is sent. While a macro plays on a scratch
-//! copy, the message line says which font set or look the trial would
-//! try, and nothing is sent either. During a live run, the switch goes as
-//! an effect of its own, which the loop logs before the bytes go; where
-//! the run cannot log it, the bytes do not go, and [`unlogged`] ends the
-//! trial with the console as it was.
+//! hands it here. A trial always goes to the console, whatever the
+//! console draws now. Two things stop it. One is a problem of the
+//! configuration, judged as Save judges it ([`guard`]),
+//! which the message line says in that problem's words. The other is the
+//! console's own limits: this terminal is not a vtium console, the
+//! console has `allow-font-ops` off, or a macro plays on a scratch copy,
+//! where the message line says which font set or look the trial would
+//! try. During a live run, the switch goes as an effect of its own, which
+//! the loop logs before the bytes go; where the run cannot log it, the
+//! bytes do not go, and [`unlogged`] ends the trial with the console as
+//! it was.
+//!
+//! The switch names the font in the trial's own form of OSC 50,
+//! `trial:SIZE:NAME`, so the console remembers the size it drew before and
+//! lets the font set's helper open the trusted fonts the document
+//! activates. `k` sends `keep:NAME`, and the switch back `back:NAME`.
 //!
 //! References:
 //! - ADR-1201 D4, "The live trial, on a key": `t`, the countdown of ten
 //!   one-second waits, `k`, and any other key putting the font back and
 //!   doing nothing else.
+//! - ADR-1201 D4, its note of 2026-11-28: a trial always goes, refused only by a problem of the configuration or the console's own limits, and sends the font and the size.
 //! - ADR-1403 D11, "One flow for every change": the live trial is a
 //!   preview, never a change.
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": Try live
@@ -30,7 +41,8 @@ use std::time::Duration;
 use vtium_config_core::ui::{Asker, Effect, Shared};
 use vtium_config_widgets::keys::Key;
 
-use super::{State, follow, words};
+use super::guard::{self, Tried};
+use super::{Pending, State, follow, keep, words};
 
 /// How many one-second waits the countdown takes.
 pub const TICKS: u8 = 10;
@@ -55,8 +67,8 @@ pub struct Trial {
 /// What a key does while a trial counts down.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Keyed {
-    /// `k` kept the font for the session.
-    Kept,
+    /// `k` kept the font for the session; the effects tell the console.
+    Kept(Vec<Effect>),
     /// The key put the font back and does nothing else; the effects send
     /// the switch back.
     PutBack(Vec<Effect>),
@@ -64,16 +76,29 @@ pub enum Keyed {
     Quit,
 }
 
-/// `t` on the font `font`: switches the console to it and starts the
-/// countdown, where the console can be switched.
+/// `t` on the font `font`: switches the console to it at the size it
+/// draws and starts the countdown, where the console can be switched and
+/// the configuration can draw the font.
 pub fn try_font(shared: &mut Shared, state: &mut State, font: String) -> Vec<Effect> {
     let what = words::trial_of(&font, None);
-    begin(shared, state, font, what)
+    let set = shared
+        .document()
+        .content()
+        .font_sets
+        .kept
+        .contains_key(&font)
+        || shared.document().installed().frits.contains_key(&font);
+    let refusal = set
+        .then(|| guard::refusal(shared, Tried::FontSet(&font)))
+        .flatten();
+    begin(shared, state, (font, what, None), refusal)
 }
 
 /// `t` on the look `look`: tries its font set, or the font vtium.conf
-/// names where the look names none. The look's size, color scheme and
-/// vtlook take effect when vtium starts with them.
+/// names where the look names none, or else the font the console draws,
+/// at the look's size, or vtium.conf's where the look sets none. The
+/// look's color scheme and vtlook take effect when vtium starts with
+/// them.
 pub fn try_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effect> {
     if let Some(off) = words::off(shared.console.live) {
         shared.message = Some(off);
@@ -81,25 +106,41 @@ pub fn try_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
     }
     let text = shared.document().text();
     let flow = vtium_config_core::flowmodel::build(text, &shared.present, None);
-    let font = flow
-        .looks
-        .iter()
-        .find(|l| l.name == look)
+    let found = flow.looks.iter().find(|l| l.name == look);
+    let font = found
         .map(|l| l.frit.clone())
         .filter(|f| !f.is_empty())
-        .or_else(|| vtium_settings::setting(text, "font-name"));
+        .or_else(|| vtium_settings::setting(text, "font-name"))
+        .or_else(|| shared.console.shown_font.clone());
+    // a vtium console that switches its font always names the font it
+    // draws, so this holds once Try live is on
     let Some(font) = font else {
-        shared.message = Some(words::look_has_no_font(look));
         return Vec::new();
     };
+    let points = found
+        .map(|l| l.points)
+        .filter(|&p| p != 0)
+        .or_else(|| vtium_settings::setting(text, "font-size").and_then(|v| v.trim().parse().ok()));
     let what = words::trial_of(&font, Some(look));
-    begin(shared, state, font, what)
+    let refusal = guard::refusal(shared, Tried::Look { look, set: &font });
+    begin(
+        shared,
+        state,
+        (font, what, Some(points.unwrap_or(0))),
+        refusal,
+    )
 }
 
-/// Starts the trial of `font`, named `what` on the countdown. While a
+/// Starts the trial of `font` at `points`, named `what` on the countdown,
+/// unless `refusal`, a problem of the configuration, stops it. While a
 /// macro plays on a scratch copy, the message line says what the trial
 /// would try, and nothing goes to the console.
-fn begin(shared: &mut Shared, state: &mut State, font: String, what: String) -> Vec<Effect> {
+fn begin(
+    shared: &mut Shared,
+    state: &mut State,
+    (font, what, points): (String, String, Option<u32>),
+    refusal: Option<vtium_config_core::ui::Message>,
+) -> Vec<Effect> {
     if let Some(off) = words::off(shared.console.live) {
         shared.message = Some(off);
         return Vec::new();
@@ -108,23 +149,23 @@ fn begin(shared: &mut Shared, state: &mut State, font: String, what: String) -> 
         shared.message = Some(words::scratch_trial(&what));
         return Vec::new();
     }
-    if shared.console.refused.contains(&font) {
-        shared.message = Some(words::refused(&font));
+    if let Some(refusal) = refusal {
+        shared.message = Some(refusal);
         return Vec::new();
     }
-    let console = &shared.console;
+    let console = &mut shared.console;
     let before = console
         .want
         .clone()
         .or_else(|| console.shown_font.clone())
         .unwrap_or_default();
-    if before == font {
-        shared.message = Some(words::already(&font));
-        return Vec::new();
-    }
+    // the trial asks the console again, which says afresh whether it
+    // takes the font
+    console.refused.remove(&font);
     // the trial's sheet counts down, so the message line stays clear
     shared.message = None;
     shared.console.want = Some(font.clone());
+    state.pending = Some(Pending::Trial(points));
     state.trial = Some(Trial {
         font,
         what,
@@ -139,10 +180,18 @@ fn begin(shared: &mut Shared, state: &mut State, font: String, what: String) -> 
 /// A key while the trial counts down.
 pub fn key(shared: &mut Shared, state: &mut State, key: &Key) -> Keyed {
     if *key == Key::char('k') {
+        let mut out = Vec::new();
         if let Some(t) = state.trial.take() {
             shared.message = Some(words::kept(&t.font));
+            state.kept = true;
+            // a trial whose switch has not gone yet goes as a plain one
+            if matches!(state.pending, Some(Pending::Trial(_))) {
+                state.pending = None;
+            } else {
+                out.push(Effect::Write(keep(&t.font)));
+            }
         }
-        return Keyed::Kept;
+        return Keyed::Kept(out);
     }
     if *key == Key::ctrl('c') {
         return Keyed::Quit;
@@ -150,15 +199,20 @@ pub fn key(shared: &mut Shared, state: &mut State, key: &Key) -> Keyed {
     Keyed::PutBack(put_back(shared, state))
 }
 
-/// Ends the trial and gives the console the font it showed before. While
-/// the trial's own switch is in flight, the switch back goes once the
-/// console answers it.
+/// Ends the trial and gives the console the font and the size it showed
+/// before. While the trial's own switch is in flight, the switch back goes
+/// once the console answers it, and a trial whose switch has not gone yet
+/// sends nothing.
 pub fn put_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(t) = state.trial.take() else {
         return Vec::new();
     };
     shared.message = Some(words::put_back(&t.before));
     shared.console.want = Some(t.before);
+    state.pending = match state.pending {
+        Some(Pending::Trial(_)) => None,
+        _ => Some(Pending::Back),
+    };
     follow(shared, state)
 }
 
@@ -171,6 +225,7 @@ pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
     if let Some(t) = state.trial.take() {
         console.want = Some(t.before);
     }
+    state.pending = None;
     console.in_flight = None;
     shared.askers.forget(Asker::Switch);
     shared.message = Some(vtium_config_core::ui::Message {
@@ -214,6 +269,116 @@ mod tests {
         }
         assert_eq!(shared.console.live, Live::On);
         (shared, state)
+    }
+
+    /// A vtium console that answered the questions at start with `font`.
+    fn showing(font: &str) -> (Shared, State) {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        let mut state = State::default();
+        super::super::start(&mut shared, &mut state, (80, 25));
+        for answer in [
+            Reply::Version("vtium(0.1.0)".into()),
+            Reply::Font(font.into()),
+            Reply::Attributes,
+        ] {
+            super::super::reply(&mut shared, &mut state, answer);
+        }
+        (shared, state)
+    }
+
+    /// The trial's switch to `pt`, with the line a macro's live run logs.
+    fn trial_switch(pt: &str, font: &str) -> Effect {
+        Effect::Trial {
+            command: words::trial_command(font),
+            bytes: format!("\x1b]50;{pt}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes(),
+        }
+    }
+
+    // A trial of the font set the console draws goes to the console and
+    // counts down as any other: the look big, which draws proof at 11 pt,
+    // while the console draws proof at the size it draws now, and then
+    // proof alone, exactly what the console draws.
+    //
+    // References:
+    // - ADR-1201 D4, its note of 2026-11-28: a trial always goes, whatever the console draws.
+    #[test]
+    fn a_trial_of_what_the_console_draws_sends_and_counts_down() {
+        let (mut shared, mut state) = showing("proof");
+        assert_eq!(
+            try_look(&mut shared, &mut state, "big"),
+            [trial_switch("trial:11:proof", "proof"), Effect::Wait(TICK)],
+            "{:?}",
+            shared.message
+        );
+        assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS));
+        assert_eq!(tick(&mut shared, &mut state), [Effect::Wait(TICK)]);
+        assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS - 1));
+        // the switch back names proof, which the console draws again
+        super::super::reply(&mut shared, &mut state, Reply::Font("proof".into()));
+        super::super::reply(&mut shared, &mut state, Reply::Attributes);
+        assert_eq!(
+            put_back(&mut shared, &mut state),
+            [Effect::Write(
+                b"\x1b]50;back:proof\x1b\\\x1b]50;?\x1b\\\x1b[c".to_vec()
+            )]
+        );
+        super::super::reply(&mut shared, &mut state, Reply::Font("proof".into()));
+        super::super::reply(&mut shared, &mut state, Reply::Attributes);
+        // exactly what the console draws: the font set at its size
+        assert_eq!(
+            try_font(&mut shared, &mut state, "proof".into()),
+            [trial_switch("trial::proof", "proof"), Effect::Wait(TICK)],
+            "{:?}",
+            shared.message
+        );
+        assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS));
+        assert_eq!(tick(&mut shared, &mut state), [Effect::Wait(TICK)]);
+    }
+
+    // A look whose font the document does not activate is refused, worded
+    // as that problem. Once the document activates the trusted font, the
+    // trial goes before the document is saved, since the console's font
+    // helper may open it while the trial runs.
+    //
+    // References:
+    // - ADR-1201 D4, its note of 2026-11-28: a trial is refused only by a problem of the configuration.
+    // - ADR-1205 D4, its note of 2026-11-28: a trial may draw trusted fonts the batch does not list yet.
+    #[test]
+    fn a_look_whose_fonts_the_document_does_not_activate_says_so_until_it_does() {
+        use vtium_config_core::document::{Change, Edit};
+        let (mut shared, mut state) = showing("unifont");
+        let terminus = "/usr/share/fonts/misc/ter-u16n.otb";
+        let text = format!(
+            "{}[look strike]\nfont-name = {terminus}\nfont-size = 12\n",
+            shared.document().text()
+        );
+        shared
+            .change(Change::new("a look".to_owned(), Edit::Text(text)))
+            .expect("the look");
+        assert_eq!(try_look(&mut shared, &mut state, "strike"), []);
+        assert_eq!(
+            shared.message,
+            Some(words::fonts_not_active(words::Tried::Look("strike"), 1))
+        );
+        assert_eq!(state.trial, None);
+        shared
+            .change(Change::new(
+                "activate".to_owned(),
+                Edit::Active {
+                    path: terminus.into(),
+                    change: Some(vtium_config_core::batch::Change::Activate),
+                },
+            ))
+            .expect("the activation");
+        assert_eq!(
+            try_look(&mut shared, &mut state, "strike"),
+            [
+                trial_switch(&format!("trial:12:{terminus}"), terminus),
+                Effect::Wait(TICK)
+            ],
+            "{:?}",
+            shared.message
+        );
     }
 
     /// While a macro plays on a scratch copy, `t` says what it would try
