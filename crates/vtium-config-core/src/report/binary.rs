@@ -8,6 +8,7 @@ use std::path::Path;
 
 use super::Machine;
 use super::read::{BINARY_MAX, Ran};
+use super::words;
 
 /// The vtium console binaries the report looks for, and whether one that
 /// is missing is named.
@@ -41,8 +42,8 @@ pub const FEATURES: [&str; 9] = [
 /// that for `images`). The tests hold each marker to the file it comes
 /// from, and check that vtium-config's binary does not carry it.
 pub const MARKERS: [(&str, &str); 2] = [
-    ("images", "cannot open the image| helper "),
-    ("logind", "logind is not on| the bus ("),
+    ("images", "cannot open the image| helper "), // not on screen: text the report searches a binary for
+    ("logind", "logind is not on| the bus ("), // not on screen: text the report searches a binary for
 ];
 
 /// The marker `cut` with its `|` taken out, as a build with its feature
@@ -116,11 +117,11 @@ fn features(path: &Path, v: &Version) -> String {
         } else {
             listed.join(" ")
         };
-        return format!("{listed}, as its --version lists them");
+        return words::features_listed(&listed);
     }
     let found = match carries(path) {
         Ok(found) => found,
-        Err(e) => return format!("unknown: {e}"),
+        Err(e) => return words::features_unknown(&e),
     };
     let mut said: Vec<String> = MARKERS
         .iter()
@@ -131,12 +132,9 @@ fn features(path: &Path, v: &Version) -> String {
         FEATURES
             .iter()
             .filter(|f| !MARKERS.iter().any(|(m, _)| m == *f))
-            .map(|f| format!("{f} unknown")),
+            .map(|f| words::feature_unknown(f)),
     );
-    format!(
-        "{}, found in the binary, because its --version lists none",
-        said.join(", ")
-    )
+    words::features_found(&said.join(", "))
 }
 
 /// The vtium part: each console binary, its version and features, and
@@ -147,7 +145,7 @@ pub fn vtium(m: &Machine, _: &super::units::Units) -> String {
         let path = m.path(abs);
         if !path.is_file() {
             if named {
-                s.push_str(&format!("{abs}: not installed\n"));
+                s.push_str(&format!("{}\n", words::not_installed(abs)));
             }
             continue;
         }
@@ -155,16 +153,19 @@ pub fn vtium(m: &Machine, _: &super::units::Units) -> String {
         match m.run(&path, &["--version"]) {
             Ok(ran) => {
                 let v = version(&ran);
-                s.push_str(&format!("  version: {}\n", v.line));
+                s.push_str(&format!("  {}\n", words::version(&v.line)));
                 if let Some(r) = &v.revision {
-                    s.push_str(&format!("  revision: {r}\n"));
+                    s.push_str(&format!("  {}\n", words::revision_line(r)));
                 }
-                s.push_str(&format!("  features: {}\n", features(&path, &v)));
+                s.push_str(&format!("  {}\n", words::features(&features(&path, &v))));
             }
-            Err(e) => s.push_str(&format!("  cannot run it: {e}\n")),
+            Err(e) => s.push_str(&format!("  {}\n", words::cannot_run_it(&e))),
         }
     }
-    s.push_str(&format!("vtium-config: {}\n", env!("CARGO_PKG_VERSION")));
+    s.push_str(&format!(
+        "{}\n",
+        words::own_version(env!("CARGO_PKG_VERSION"))
+    ));
     s
 }
 

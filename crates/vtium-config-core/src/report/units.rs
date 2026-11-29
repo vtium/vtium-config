@@ -4,6 +4,7 @@
 
 use super::Machine;
 use super::read::Ran;
+use super::words;
 
 /// The units whose state and logs the report gathers, by the start of
 /// their names.
@@ -11,8 +12,8 @@ const UNIT_PREFIXES: [&str; 4] = ["vtium@", "vtium-dev@", "vtium-getty@", "vtium
 
 /// What journalctl says when the user cannot read the system's journal.
 const UNREADABLE: [&str; 2] = [
-    "not seeing messages from other users",
-    "insufficient permissions",
+    "not seeing messages from other users", // not on screen: journalctl's words, matched
+    "insufficient permissions",             // not on screen: journalctl's words, matched
 ];
 
 /// The units the report found, each with its log, and whether the
@@ -124,24 +125,23 @@ impl Units {
             ]);
             let ran = m.run(&journalctl, &args).unwrap_or_else(|e| Ran {
                 code: None,
-                out: format!("cannot run journalctl: {e}\n"),
+                out: format!("{}\n", words::cannot_run_journalctl(&e)),
                 err: String::new(),
             });
             journal = journal.after(m.euid, &ran.err);
             let empty = ran
                 .out
                 .lines()
-                .all(|l| l.trim().is_empty() || l.trim() == "-- No entries --");
+                .all(|l| l.trim().is_empty() || l.trim() == "-- No entries --"); // not on screen: journalctl's words, matched
             if empty && !loaded.contains(&name) {
                 continue;
             }
             // a run that fails and prints nothing says why on stderr
             let log = if ran.code != Some(0) && ran.out.trim().is_empty() {
-                let code = ran.code.map_or_else(
-                    || "stopped by a signal".to_owned(),
-                    |c| format!("exits {c}"),
-                );
-                format!("journalctl {code}: {}\n", ran.err.trim())
+                let code = ran
+                    .code
+                    .map_or_else(|| words::STOPPED_BY_SIGNAL.to_owned(), words::exits);
+                format!("{}\n", words::journalctl_failed(&code, ran.err.trim()))
             } else {
                 ran.out
             };
@@ -174,7 +174,7 @@ fn no_previous_boot(m: &Machine, journalctl: &std::path::Path) -> Option<String>
             &["-b", "-1", "-n", "1", "-o", "cat", "--no-pager"],
         )
         .ok()?;
-    (ran.code != Some(0) && ran.err.contains("No journal boot entry"))
+    (ran.code != Some(0) && ran.err.contains("No journal boot entry")) // not on screen: journalctl's words, matched
         .then(|| ran.err.lines().next().unwrap_or_default().trim().to_owned())
 }
 
@@ -182,10 +182,7 @@ fn no_previous_boot(m: &Machine, journalctl: &std::path::Path) -> Option<String>
 /// there is none.
 fn loaded(m: &Machine) -> (Vec<String>, Option<String>) {
     let Some(systemctl) = m.program("systemctl") else {
-        return (
-            Vec::new(),
-            Some("systemctl is not on this machine, so there is no list of units.".to_owned()),
-        );
+        return (Vec::new(), Some(words::NO_SYSTEMCTL.to_owned()));
     };
     let patterns: Vec<String> = UNIT_PREFIXES.iter().map(|p| format!("{p}*")).collect();
     let mut args = vec![
@@ -207,7 +204,7 @@ fn loaded(m: &Machine) -> (Vec<String>, Option<String>) {
                 .collect(),
             None,
         ),
-        Err(e) => (Vec::new(), Some(format!("cannot run systemctl: {e}"))),
+        Err(e) => (Vec::new(), Some(words::cannot_run_systemctl(&e))),
     }
 }
 
@@ -228,14 +225,14 @@ pub fn revision(m: &Machine, unit: &str) -> Option<String> {
         "cat",
         "--no-pager",
         "-g",
-        "^log: vtium Revision ",
+        "^log: vtium Revision ", // not on screen: the console's log line, matched
     ]);
     let ran = m.run(&journalctl, &args).ok()?;
     let line = ran
         .out
         .lines()
         .rev()
-        .find(|l| l.contains("vtium Revision "))?;
-    let (_, after) = line.split_once("vtium Revision ")?;
+        .find(|l| l.contains("vtium Revision "))?; // not on screen: the console's log line, matched
+    let (_, after) = line.split_once("vtium Revision ")?; // not on screen: the console's log line, matched
     after.split_whitespace().next().map(str::to_owned)
 }
