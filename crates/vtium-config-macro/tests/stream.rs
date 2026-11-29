@@ -8,7 +8,7 @@
 use std::io::{self, BufReader, Read};
 
 use vtium_config_macro::bounds::{FILE_MAX, LINE_MAX, STEPS_MAX};
-use vtium_config_macro::{Parser, Step, parse_bytes};
+use vtium_config_macro::{Parser, Step, parse_bytes, words};
 
 /// Every step of a stream, up to and including its first error.
 fn read_all(data: &[u8]) -> Vec<Result<Step, String>> {
@@ -76,10 +76,7 @@ fn a_stream_line_longer_than_line_max_stops_without_reading_on() {
         let mut r = BufReader::with_capacity(16, &mut src);
         p.read(&mut r).unwrap().unwrap_err()
     };
-    assert_eq!(
-        e.to_string(),
-        "line 1: This line is longer than 4096 bytes, the most a line holds."
-    );
+    assert_eq!(e.to_string(), format!("line 1: {}", words::line_too_long()));
     assert!(src.given <= LINE_MAX + 16, "read {} bytes", src.given);
     // After an error the stream ends.
     assert!(p.read(&mut &b"Enter\n"[..]).is_none());

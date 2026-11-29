@@ -50,6 +50,7 @@
 mod chord;
 mod parse;
 mod path;
+pub mod words;
 mod write;
 
 use std::time::Duration;
