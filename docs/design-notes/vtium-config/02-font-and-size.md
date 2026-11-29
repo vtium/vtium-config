@@ -455,7 +455,7 @@ The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt
 
 ## Trying a font on the console
 
-The person wants to see the change on the console before saving it. With My-Look highlighted in the Looks list, `t`, or Actions › Try live, tries the look's font set on this console. A trial tries a font and never a size, because a size applies only when vtium starts again. The console already draws cullet-mono, so the message line says "The console already shows cullet-mono." and nothing changes.
+The person wants to see the change on the console before saving it. With My-Look highlighted in the Looks list, `t`, or Actions › Try live, tries the look on this console: its font set at its size, 11 pt. A trial goes ahead even where the console already draws the font set, at its size or another. Only a problem of the configuration stops it. My-Look still has 3 fonts that are not active, so the message line says "3 fonts of the look My-Look are not active. [f] Fix on the look's card activates them." Once the draft activates them, the trial draws them before Save.
 
 To see how a trial works, the person goes to Fonts, opens Monospace and DejaVu Sans Mono, highlights its Regular style and presses `t`. The console draws DejaVu Sans Mono for 10 seconds. The countdown is a small sheet, so the screen stays in sight.
 
