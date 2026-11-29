@@ -13,9 +13,10 @@ use crate::store::Store;
 
 use super::installed::{BATCH_KIB, too_long};
 use super::missing::Missing;
+use super::words;
 use super::{
-    Change, Changes, Installed, NOT_INSTALLED, Places, Start, View, builtin, kind, list_lines,
-    not_installed, origin_words, plain, rule_user, trusted, users, vtlook_files,
+    Change, Changes, Installed, Places, Start, View, builtin, kind, list_lines, not_installed,
+    origin_words, plain, rule_user, trusted, users, vtlook_files,
 };
 
 /// What `activate`, `deactivate` and `active` were asked.
@@ -41,25 +42,19 @@ fn asked(command: &str, words: &[String]) -> Result<Asked, Fail> {
             "--install" => asked.install = true,
             "--missing" if command == Change::Activate.word() => asked.missing = true,
             w if w.starts_with("--") => {
-                return Err(Fail::Usage(format!("{command} takes no option {w}")));
+                return Err(Fail::Usage(words::no_option(command, w)));
             }
             w => asked.paths.push(w.to_owned()),
         }
     }
     if asked.missing && !asked.paths.is_empty() {
-        return Err(Fail::Usage(format!(
-            "{command} takes either --missing or the paths of resources, not both"
-        )));
+        return Err(Fail::Usage(words::missing_or_paths(command)));
     }
     if asked.paths.is_empty() && !asked.missing {
-        return Err(Fail::Usage(format!(
-            "{command} takes the path of one or more resources"
-        )));
+        return Err(Fail::Usage(words::needs_paths(command)));
     }
     if asked.dry_run && asked.install {
-        return Err(Fail::Usage(
-            "--dry-run and --install cannot be used together".to_owned(),
-        ));
+        return Err(Fail::Usage(words::DRY_RUN_OR_INSTALL.to_owned()));
     }
     Ok(asked)
 }
@@ -84,9 +79,9 @@ pub fn command(
     match ran {
         Ok(()) => 0,
         Err(fail) => {
-            let _ = writeln!(err, "vtium-config: {}", fail.text());
+            let _ = writeln!(err, "{}", words::failed(&fail.text()));
             if fail.code() == 2 {
-                let _ = writeln!(err, "Try vtium-config --help.");
+                let _ = writeln!(err, "{}", words::TRY_HELP);
             }
             fail.code()
         }
@@ -112,11 +107,11 @@ impl State {
     /// The words `active` prints for the state.
     pub const fn words(self) -> &'static str {
         match self {
-            State::Always => "always active",
+            State::Always => words::ALWAYS_ACTIVE,
             State::Active => "active",
-            State::Inactive => "not active",
-            State::Activates => "activates on install",
-            State::Deactivates => "deactivates on install",
+            State::Inactive => words::NOT_ACTIVE,
+            State::Activates => words::ACTIVATES,
+            State::Deactivates => words::DEACTIVATES,
         }
     }
 }
@@ -230,21 +225,18 @@ impl<'a> Resources<'a> {
     /// - ADR-1205 D4, as amended on 2026-11-27: what `vtium config active` prints.
     pub fn lines(&self) -> Vec<String> {
         use vtium_settings::batch::Origin;
-        const DRAFT: &str = "the draft";
+        const DRAFT: &str = words::THE_DRAFT;
         let line = |path: &Path, state: &str, from: &str| {
             format!("{}\t{}\t{state}\t{from}", kind(path), path.display())
         };
         let base = self.base();
-        let mut out = vec![format!(
-            "font\tbuilt-in\t{}\tbuilt in",
-            State::Always.words()
-        )];
+        let mut out = vec![["font", "built-in", State::Always.words(), words::BUILT_IN].join("\t")];
         for Entry::Path(path) in base.entries() {
             let state = self.state(path);
             out.push(match base.origin(path) {
                 _ if state == State::Deactivates => line(path, state.words(), DRAFT),
                 Some(origin @ Origin::List(_)) if not_installed(path) => {
-                    line(path, NOT_INSTALLED, origin_words(origin))
+                    line(path, words::NOT_INSTALLED, origin_words(origin))
                 }
                 Some(origin) => line(path, state.words(), origin_words(origin)),
                 None => line(path, state.words(), "batch.conf"),
@@ -275,11 +267,7 @@ impl<'a> Resources<'a> {
         let done = self.record(path, change)?;
         if self.fits(&before).is_err() {
             self.changes = before;
-            return Err(format!(
-                "The list of active resources is full. vtium reads at most {BATCH_KIB} KiB of the list, about a thousand paths, so vtium-config did not {} this {}. Deactivate resources you do not use to make room.",
-                change.word(),
-                kind(path)
-            ));
+            return Err(words::list_full(BATCH_KIB, change.word(), kind(path)));
         }
         Ok(done)
     }
@@ -315,9 +303,8 @@ impl<'a> Resources<'a> {
             Change::Activate if !self.base().holds(path) => trusted(path, self.euid)?,
             Change::Activate => {}
             Change::Deactivate if !active => {
-                return Err(format!(
-                    "{} is not active, so there is nothing to deactivate.",
-                    path.display()
+                return Err(words::not_active_nothing_to_deactivate(
+                    &path.display().to_string(),
                 ));
             }
             Change::Deactivate => {}
@@ -383,9 +370,9 @@ fn change(
     for path in &paths {
         let line = format!("{}	{}", kind(path), path.display());
         match resources.record(path, change) {
-            Ok(Done::AlreadyActive) => said.push(format!("already active	{line}")),
+            Ok(Done::AlreadyActive) => said.push(format!("{}	{line}", words::ALREADY_ACTIVE)),
             Ok(Done::AlreadyActivates) => {
-                said.push(format!("already activates on install	{line}"));
+                said.push(format!("{}	{line}", words::ALREADY_ACTIVATES));
             }
             Ok(Done::Changed { warnings }) => {
                 said.push(format!("{command}	{line}"));
@@ -411,21 +398,20 @@ fn change(
     if refused.is_empty()
         && let Err(len) = resources.fits(&before)
     {
-        refused.push(format!(
-            "These changes would make the list of active resources too long. vtium reads at most {BATCH_KIB} KiB of the list, about a thousand paths, and these changes make it {len} bytes. Activate fewer resources, or deactivate resources you do not use."
-        ));
+        refused.push(words::too_long(BATCH_KIB, len));
     }
     if !refused.is_empty() {
         return Err(Fail::Check(format!(
-            "{}\nNothing was changed: draft {name} keeps the active resources it had.",
-            refused.join("\n")
+            "{}\n{}",
+            refused.join("\n"),
+            words::nothing_changed(name)
         )));
     }
     for line in &said {
         let _ = writeln!(out, "{line}");
     }
     if asked.dry_run {
-        let _ = writeln!(out, "nothing was saved (--dry-run)");
+        let _ = writeln!(out, "{}", words::DRY_RUN_SAVED_NOTHING);
         return Ok(());
     }
     resources.save()?;
@@ -479,21 +465,17 @@ fn paths_of(
         if builtin(word) {
             match change {
                 Change::Activate => {
-                    said.push("The built-in font is always active.".to_owned());
+                    said.push(words::BUILT_IN_ALWAYS_ACTIVE.to_owned());
                     continue;
                 }
                 Change::Deactivate => {
-                    return Err(Fail::Check(
-                        "The built-in font is always active, so it cannot be deactivated."
-                            .to_owned(),
-                    ));
+                    return Err(Fail::Check(words::BUILT_IN_CANNOT_DEACTIVATE.to_owned()));
                 }
             }
         }
         let Some(path) = plain(word) else {
-            return Err(Fail::Usage(format!(
-                "{} is not the path of a resource. Give its absolute path, with no .. in it, such as /usr/share/fonts/TTF/Hack-Regular.ttf.",
-                word.escape_debug()
+            return Err(Fail::Usage(words::not_a_path(
+                &word.escape_debug().to_string(),
             )));
         };
         paths.push(path);
@@ -526,7 +508,7 @@ fn answered(session: &Session<'_>, missing: &Missing, checked: Checked) -> Resul
 /// list of a fresh install, where it does.
 fn list(session: &Session<'_>, words: &[String], out: &mut dyn Write) -> Result<(), Fail> {
     if !words.is_empty() {
-        return Err(Fail::Usage("active takes no argument".to_owned()));
+        return Err(Fail::Usage(words::ACTIVE_TAKES_NONE.to_owned()));
     }
     let resources = Resources::open(session)?;
     for line in resources.lines() {
@@ -537,8 +519,8 @@ fn list(session: &Session<'_>, words: &[String], out: &mut dyn Write) -> Result<
         Installed::Missing => {
             let _ = writeln!(
                 out,
-                "{} does not exist, so vtium uses the resources of a fresh install.",
-                session.batch_file().display()
+                "{}",
+                words::no_batch_file(&session.batch_file().display().to_string())
             );
         }
         Installed::Refused(why) => {

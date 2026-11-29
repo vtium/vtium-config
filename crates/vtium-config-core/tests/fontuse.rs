@@ -318,7 +318,7 @@ fn each_font_the_configuration_uses_is_in_one_of_five_states() {
     // a listed file that is not installed is missing, as not installed
     assert_eq!(
         State::Missing.reason(),
-        Some(fontuse::NOT_INSTALLED),
+        Some(vtium_config_core::batch::words::NOT_INSTALLED),
         "the reason a missing font gives"
     );
     let counts = used.counts();

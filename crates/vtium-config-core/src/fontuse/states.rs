@@ -50,13 +50,11 @@ pub enum State {
     /// check-config`. `own` is set for a file in the person's own folders,
     /// where vtium takes no font until it is installed as a system font.
     FailsTrust { check: String, own: bool },
-    /// No file of the font is installed: the reason is [`NOT_INSTALLED`].
+    /// No file of the font is installed: the reason is
+    /// [`crate::batch::words::NOT_INSTALLED`], the words `vtium config
+    /// active` prints for a listed file that is not at its path.
     Missing,
 }
-
-/// The reason a missing font gives, the word `vtium config active` prints
-/// for a listed file that is not at its path.
-pub use crate::batch::NOT_INSTALLED;
 
 /// The mark of a look, or of the configuration, whose fonts are not all
 /// active, as in `My-Look · 2 fonts not active`.
@@ -94,7 +92,7 @@ impl State {
     pub fn reason(&self) -> Option<&str> {
         match self {
             State::FailsTrust { check, .. } => Some(check),
-            State::Missing => Some(NOT_INSTALLED),
+            State::Missing => Some(crate::batch::words::NOT_INSTALLED),
             _ => None,
         }
     }
