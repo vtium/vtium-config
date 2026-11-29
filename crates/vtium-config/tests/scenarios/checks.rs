@@ -324,9 +324,11 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   folders asks before it installs it as a system font.
 /// - ADR-1403's key table, the rows of `view:resources`: a color scheme's
 ///   keys do nothing on a pointer theme.
+/// - ADR-1403 D11, its note of 2026-11-29: a font set's Edit, Copy and
+///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 12] = [
+const CONDITIONAL: [&str; 15] = [
     "shift-a.view.fonts",
     "space.view.fonts",
     "shift-a.layer.look",
@@ -336,6 +338,9 @@ const CONDITIONAL: [&str; 12] = [
     "e.view.resources",
     "f2.view.resources",
     "r.view.resources",
+    "c.view.looks",
+    "e.view.looks",
+    "f2.view.looks",
     "f.layer.look",
     "f.layer.font-set",
     "f.layer.settings-section",

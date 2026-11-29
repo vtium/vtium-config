@@ -5,6 +5,8 @@
                                                                                                     
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder                            
    Kind        OpenType, outline, proportional · belongs to color emoji                             
+               Proportional: the console draws each character in its grid cell, so text in this font
+               looks uneven.                                                                        
    Covers      3000 characters, and no script in full                                               
    Sizes       any size, since it has outlines                                                      
    State       ○ not active · fails trust                                                           
@@ -14,8 +16,6 @@
    Used by     no look                                                                              
                                                                                                     
  The trust rule: root owns the file and each folder above it, and nobody else can write them.       
-                                                                                                    
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -67,6 +67,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
                                                                                 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder        
    Kind        OpenType, outline, proportional · belongs to color emoji         
+               Proportional: the console draws each character in its grid cell, 
+               so text in this font looks uneven.                               
    Covers      3000 characters, and no script in full                           
    Sizes       any size, since it has outlines                                  
    State       ○ not active · fails trust                                       
@@ -78,8 +80,6 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
                                                                                 
  The trust rule: root owns the file and each folder above it, and nobody else   
  can write them.                                                                
-                                                                                
-                                                                                
                                                                                 
                                                                                 
                                                                                 
@@ -119,6 +119,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
                                                                                                     
    File        /usr/local/share/fonts/Local-0013.ttf   system folder                                
    Kind        OpenType, outline, proportional · belongs to box drawing                             
+               Proportional: the console draws each character in its grid cell, so text in this font
+               looks uneven.                                                                        
    Covers      3000 characters: Malayalam, Sinhala                                                  
    Sizes       any size, since it has outlines                                                      
    State       ○ not active · fails trust                                                           
@@ -127,8 +129,6 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................
    Used by     no look                                                                              
                                                                                                     
  The trust rule: root owns the file and each folder above it, and nobody else can write them.       
-                                                                                                    
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -181,6 +181,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
                                                                                 
    File        /usr/local/share/fonts/Local-0013.ttf   system folder            
    Kind        OpenType, outline, proportional · belongs to box drawing         
+               Proportional: the console draws each character in its grid cell, 
+               so text in this font looks uneven.                               
    Covers      3000 characters: Malayalam, Sinhala                              
    Sizes       any size, since it has outlines                                  
    State       ○ not active · fails trust                                       
@@ -190,8 +192,6 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
                                                                                 
  The trust rule: root owns the file and each folder above it, and nobody else   
  can write them.                                                                
-                                                                                
-                                                                                
                                                                                 
                                                                                 
                                                                                 

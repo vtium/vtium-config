@@ -52,6 +52,11 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         // the detail of a font in the person's own folder, found by the
         // search, whose Enter asks to install it as a system font
         vec!["1", "?", "M", "i", "n", "e", "Enter", "Enter"],
+        // Add to a font set's question on an active font, found by the
+        // search, whose Enter lists the roles
+        vec![
+            "1", "?", "F", "a", "m", "i", "l", "y", "0", "0", "0", "8", "Enter", "Esc", "a",
+        ],
     ]
 }
 

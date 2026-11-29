@@ -243,6 +243,7 @@ fn reads(found: &Found) -> FontReads {
     FontReads {
         view: View::new(Some(batch.as_bytes()), &start),
         layers: None,
+        frits: None,
         kbd_dirs: Vec::new(),
         system_fonts: None,
         euid: 1000,

@@ -144,7 +144,7 @@ ops-off any.filter +unsaved	Down	ops-off effects(=Show:) +unsaved
 ops-off any.filter +unsaved	End	ops-off effects(=Show:) +unsaved	
 ops-off any.filter +unsaved	Enter	ops-off effects.filter(=Show:) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off effects(=Show:) +unsaved	
-ops-off any.filter +unsaved	Esc	ops-off fonts(=Show:) +unsaved	
+ops-off any.filter +unsaved	Esc	ops-off fonts(Monospace) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off help(Help) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off looks(Font) +unsaved	
 ops-off any.filter +unsaved	Esc	ops-off settings.section(Font) +unsaved	
@@ -159,6 +159,7 @@ ops-off any.filter +unsaved	Shift-Tab	ops-off fonts(=Show:) +unsaved
 ops-off any.filter +unsaved	Shift-Tab	ops-off help(Help) +unsaved	
 ops-off any.filter +unsaved	Shift-Tab	ops-off settings(Settings) +unsaved	
 ops-off any.filter +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off any.filter +unsaved	Space	ops-off any.filter(undo) +unsaved	change
 ops-off any.filter +unsaved	Space	ops-off effects(=Show:) +unsaved	
 ops-off any.filter +unsaved	Tab	ops-off effects(=Show:) +unsaved	
 ops-off any.filter +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
@@ -236,7 +237,7 @@ ops-off any.filter(undo) +unsaved	Down	ops-off effects(=Show:; undo) +unsaved
 ops-off any.filter(undo) +unsaved	End	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Enter	ops-off effects.filter(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
-ops-off any.filter(undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.filter(undo) +unsaved	Esc	ops-off fonts(Monospace; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Esc	ops-off help(Help; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Esc	ops-off looks(Font; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Esc	ops-off settings.section(Font; undo) +unsaved	
@@ -251,6 +252,7 @@ ops-off any.filter(undo) +unsaved	Shift-Tab	ops-off fonts(=Show:; undo) +unsaved
 ops-off any.filter(undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Shift-Tab	ops-off settings(Settings; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off any.filter(undo) +unsaved	Space	ops-off any.filter(undo) +unsaved	change
 ops-off any.filter(undo) +unsaved	Space	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.filter(undo) +unsaved	Tab	ops-off flow(DISPLAYS; undo) +unsaved	
@@ -2448,17 +2450,19 @@ ops-off any.search	Esc	ops-off looks(^Font)
 ops-off any.search	Esc	ops-off settings.section(Font)	
 ops-off any.search	Shrink	ops-off any.too-small	
 ops-off any.search +unsaved	Backspace	ops-off effects(=Show:) +unsaved	
-ops-off any.search +unsaved	Backspace	ops-off fonts(=Show:) +unsaved	
+ops-off any.search +unsaved	Backspace	ops-off fonts.add-to-set(Monospace) +unsaved	
 ops-off any.search +unsaved	Backspace	ops-off help(Help) +unsaved	
 ops-off any.search +unsaved	Backspace	ops-off looks-resources(Color) +unsaved	
 ops-off any.search +unsaved	Backspace	ops-off settings.section.list(Text) +unsaved	
 ops-off any.search +unsaved	Click button	ops-off any.filter +unsaved	
+ops-off any.search +unsaved	Click button	ops-off fonts.add-to-set(Monospace) +unsaved	
 ops-off any.search +unsaved	Click button	ops-off settings.section.list(Text) +unsaved	
 ops-off any.search +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.search +unsaved	Enter	ops-off any.filter +unsaved	
+ops-off any.search +unsaved	Enter	ops-off fonts.add-to-set(Monospace) +unsaved	
 ops-off any.search +unsaved	Enter	ops-off settings.section.list(Text) +unsaved	
 ops-off any.search +unsaved	Esc	ops-off effects(=Show:) +unsaved	
-ops-off any.search +unsaved	Esc	ops-off fonts(=Show:) +unsaved	
+ops-off any.search +unsaved	Esc	ops-off fonts.add-to-set(Monospace) +unsaved	
 ops-off any.search +unsaved	Esc	ops-off help(Help) +unsaved	
 ops-off any.search +unsaved	Esc	ops-off looks-resources(Color) +unsaved	
 ops-off any.search +unsaved	Esc	ops-off settings.section.list(Text) +unsaved	
@@ -2478,7 +2482,7 @@ ops-off any.search(undo)	Esc	ops-off looks(^Font; undo)
 ops-off any.search(undo)	Esc	ops-off settings.section(Font; undo)	
 ops-off any.search(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off any.search(undo) +unsaved	Backspace	ops-off effects(=Show:; undo) +unsaved	
-ops-off any.search(undo) +unsaved	Backspace	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.search(undo) +unsaved	Backspace	ops-off fonts(Monospace; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Backspace	ops-off help(Help; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Backspace	ops-off looks.look.list(=minspec-16; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Backspace	ops-off settings.section(Font; undo) +unsaved	
@@ -2488,7 +2492,7 @@ ops-off any.search(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.search(undo) +unsaved	Enter	ops-off any.filter(undo) +unsaved	
 ops-off any.search(undo) +unsaved	Enter	ops-off looks.look.list(=minspec-16; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
-ops-off any.search(undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.search(undo) +unsaved	Esc	ops-off fonts(Monospace; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Esc	ops-off help(Help; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Esc	ops-off looks.look.list(=minspec-16; undo) +unsaved	
 ops-off any.search(undo) +unsaved	Esc	ops-off settings.section(Font; undo) +unsaved	
@@ -4529,7 +4533,7 @@ ops-off fonts(=Active; undo)	q	ops-off left	exit 0
 ops-off fonts(=Active; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(=Active; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(=Active; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
@@ -4538,13 +4542,13 @@ ops-off fonts(=Active; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsav
 ops-off fonts(=Active; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(=Active; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(=Active; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Click button	ops-off any.search(undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off fonts(=Active; undo) +unsaved	Click row	ops-off fonts(=Bitmap; undo) +unsaved	
+ops-off fonts(=Active; undo) +unsaved	Click row	ops-off fonts(not; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off fonts(=Active; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(=Active; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -4968,24 +4972,25 @@ ops-off fonts(=Outline; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +u
 ops-off fonts(=Outline; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Click button	ops-off any.search(undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	Click row	ops-off fonts(=Bitmap; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	Click row	ops-off fonts(not; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(=Outline; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off fonts(=Outline; undo) +unsaved	Ctrl-Z	ops-off fonts(=Outline) +unsaved	change
-ops-off fonts(=Outline; undo) +unsaved	Down	ops-off fonts(=Not; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	Down	ops-off fonts(Outline; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	End	ops-off fonts(=Active; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	F5	ops-off fonts(=Outline; undo) +unsaved	fonts
 ops-off fonts(=Outline; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	PgDn	ops-off fonts(=Not; undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	PgUp	ops-off fonts(Bitmap; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	PgDn	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	PgUp	ops-off fonts(not; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	Right	ops-off fonts(Outline; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	Up	ops-off fonts(Bitmap; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	Up	ops-off fonts(not; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off fonts(=Show:)	.	ops-off any.menu.actions(item 0)	
 ops-off fonts(=Show:)	2	ops-off effects(=Show:)	
@@ -5486,6 +5491,81 @@ ops-off fonts(Mine; undo) +unsaved	Space	ops-off fonts(Mine; undo) +unsaved	chan
 ops-off fonts(Mine; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(Mine; undo) +unsaved	Up	ops-off fonts(Sans; undo) +unsaved	
 ops-off fonts(Mine; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off fonts(Monospace) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
+ops-off fonts(Monospace) +unsaved	2	ops-off effects(=Show:) +unsaved	
+ops-off fonts(Monospace) +unsaved	3	ops-off looks(Looks) +unsaved	
+ops-off fonts(Monospace) +unsaved	4	ops-off flow(DISPLAYS) +unsaved	
+ops-off fonts(Monospace) +unsaved	5	ops-off settings(Settings) +unsaved	
+ops-off fonts(Monospace) +unsaved	6	ops-off help(Help) +unsaved	
+ops-off fonts(Monospace) +unsaved	?	ops-off any.search +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-A	ops-off any.menu.actions(item 0) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-E	ops-off effects(=Show:) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-F	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-H	ops-off help(Help) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-L	ops-off looks(Looks) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-P	ops-off any.problems +unsaved	
+ops-off fonts(Monospace) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
+ops-off fonts(Monospace) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Monospace) +unsaved	Click button	ops-off fonts(Monospace; undo) +unsaved	change
+ops-off fonts(Monospace) +unsaved	Click row	ops-off fonts(not) +unsaved	
+ops-off fonts(Monospace) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
+ops-off fonts(Monospace) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off fonts(Monospace) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off fonts(Monospace) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off fonts(Monospace) +unsaved	End	ops-off fonts(=Active) +unsaved	
+ops-off fonts(Monospace) +unsaved	Esc	ops-off fonts(Outline) +unsaved	
+ops-off fonts(Monospace) +unsaved	F1	ops-off any.about +unsaved	
+ops-off fonts(Monospace) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Monospace) +unsaved	F5	ops-off fonts(Monospace) +unsaved	fonts
+ops-off fonts(Monospace) +unsaved	Home	ops-off fonts(=Show:) +unsaved	
+ops-off fonts(Monospace) +unsaved	Left	ops-off fonts(Outline) +unsaved	
+ops-off fonts(Monospace) +unsaved	PgUp	ops-off fonts(Outline) +unsaved	
+ops-off fonts(Monospace) +unsaved	Shift-Tab	ops-off help(Help) +unsaved	
+ops-off fonts(Monospace) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off fonts(Monospace) +unsaved	Space	ops-off fonts(Monospace; undo) +unsaved	change
+ops-off fonts(Monospace) +unsaved	Tab	ops-off effects(=Show:) +unsaved	
+ops-off fonts(Monospace) +unsaved	Up	ops-off fonts(Outline) +unsaved	
+ops-off fonts(Monospace) +unsaved	a	ops-off fonts.add-to-set(Monospace) +unsaved	
+ops-off fonts(Monospace) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Click button	ops-off fonts(Monospace; undo) +unsaved	change
+ops-off fonts(Monospace; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Click row	ops-off fonts(not; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off fonts(Monospace; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off fonts(Monospace; undo) +unsaved	Ctrl-Z	ops-off fonts(Monospace) +unsaved	change
+ops-off fonts(Monospace; undo) +unsaved	End	ops-off fonts(=Active; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Esc	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	F5	ops-off fonts(Monospace; undo) +unsaved	fonts
+ops-off fonts(Monospace; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Left	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	PgUp	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Space	ops-off fonts(Monospace; undo) +unsaved	change
+ops-off fonts(Monospace; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	Up	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Monospace; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off fonts(Not)	.	ops-off any.menu.actions(item 0)	
 ops-off fonts(Not)	2	ops-off effects(=Show:)	
 ops-off fonts(Not)	3	ops-off looks(Looks)	
@@ -5599,7 +5679,7 @@ ops-off fonts(Not; undo)	q	ops-off left	exit 0
 ops-off fonts(Not; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(Not; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(Not; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
@@ -5608,12 +5688,12 @@ ops-off fonts(Not; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved
 ops-off fonts(Not; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(Not; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(Not; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off fonts(Not; undo) +unsaved	Click row	ops-off fonts(=Bitmap; undo) +unsaved	
+ops-off fonts(Not; undo) +unsaved	Click row	ops-off fonts(not; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off fonts(Not; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(Not; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -5765,20 +5845,19 @@ ops-off fonts(Outline; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts(Outline; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off fonts(Outline; undo) +unsaved	Ctrl-Z	ops-off fonts(Outline) +unsaved	change
-ops-off fonts(Outline; undo) +unsaved	Down	ops-off fonts(=Not; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	Down	ops-off fonts(Monospace; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	End	ops-off fonts(=Active; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	Esc	ops-off fonts(=Outline; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	F5	ops-off fonts(Outline; undo) +unsaved	fonts
 ops-off fonts(Outline; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	Left	ops-off fonts(=Outline; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	PgDn	ops-off fonts(=Not; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	PgUp	ops-off fonts(Mine; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	PgDn	ops-off fonts(Monospace; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	PgUp	ops-off fonts(=Outline; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	Right	ops-off fonts(Monospace; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	Up	ops-off fonts(Mine; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	Up	ops-off fonts(=Outline; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off fonts(Sans) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off fonts(Sans) +unsaved	2	ops-off effects(=Show:) +unsaved	
@@ -5928,6 +6007,15 @@ ops-off fonts(not; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved
 ops-off fonts(not; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off fonts(not; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(not; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	?	ops-off any.search +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	Click outside	ops-off fonts(Monospace) +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	Click row	ops-off fonts(Monospace) +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off fonts.add-to-set(Monospace) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	Esc	ops-off fonts(Monospace) +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	F1	ops-off any.about +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off fonts.add-to-set(Monospace) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off fonts.filter(=Show:)	Click button	ops-off fonts(=Show:)	
 ops-off fonts.filter(=Show:)	Ctrl-C	ops-off left	exit 0
 ops-off fonts.filter(=Show:)	Ctrl-F	ops-off any.find	
@@ -6120,6 +6208,7 @@ ops-off looks(Font)	End	ops-off looks-resources(Pointer)
 ops-off looks(Font)	Enter	ops-off looks.font-set	
 ops-off looks(Font)	F1	ops-off any.about	
 ops-off looks(Font)	F10	ops-off any.menu.file(item 0)	
+ops-off looks(Font)	F2	ops-off looks.font-set-name(Font)	
 ops-off looks(Font)	Home	ops-off looks(^Font)	
 ops-off looks(Font)	PgDn	ops-off looks-resources(Pointer)	
 ops-off looks(Font)	PgUp	ops-off looks(^Font)	
@@ -6127,6 +6216,8 @@ ops-off looks(Font)	Shift-Tab	ops-off effects(=Show:)
 ops-off looks(Font)	Shrink	ops-off any.too-small	
 ops-off looks(Font)	Tab	ops-off flow(DISPLAYS)	
 ops-off looks(Font)	Up	ops-off looks(^Font)	
+ops-off looks(Font)	c	ops-off looks.font-set-name(Font)	
+ops-off looks(Font)	e	ops-off looks.new-frit(Edit)	
 ops-off looks(Font)	n	ops-off looks.new-frit(New)	
 ops-off looks(Font)	q	ops-off left	exit 0
 ops-off looks(Font)	r	ops-off looks(Font; undo) +unsaved	change
@@ -6156,6 +6247,7 @@ ops-off looks(Font) +unsaved	End	ops-off looks-resources(Pointer) +unsaved
 ops-off looks(Font) +unsaved	Enter	ops-off looks.font-set +unsaved	
 ops-off looks(Font) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks(Font) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks(Font) +unsaved	F2	ops-off looks.font-set-name(Font) +unsaved	
 ops-off looks(Font) +unsaved	Home	ops-off looks(^Font) +unsaved	
 ops-off looks(Font) +unsaved	PgDn	ops-off looks-resources(Pointer) +unsaved	
 ops-off looks(Font) +unsaved	PgUp	ops-off looks(^Font) +unsaved	
@@ -6163,6 +6255,8 @@ ops-off looks(Font) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved
 ops-off looks(Font) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks(Font) +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off looks(Font) +unsaved	Up	ops-off looks(^Font) +unsaved	
+ops-off looks(Font) +unsaved	c	ops-off looks.font-set-name(Font) +unsaved	
+ops-off looks(Font) +unsaved	e	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks(Font) +unsaved	n	ops-off looks.new-frit(New) +unsaved	
 ops-off looks(Font) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks(Font) +unsaved	r	ops-off looks(Font; undo) +unsaved	change
@@ -6192,6 +6286,7 @@ ops-off looks(Font; undo)	End	ops-off looks-resources(Pointer; undo)
 ops-off looks(Font; undo)	Enter	ops-off looks.font-set(undo)	
 ops-off looks(Font; undo)	F1	ops-off any.about(undo)	
 ops-off looks(Font; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off looks(Font; undo)	F2	ops-off looks.font-set-name(Font; undo)	
 ops-off looks(Font; undo)	Home	ops-off looks(^Font; undo)	
 ops-off looks(Font; undo)	PgDn	ops-off looks-resources(Pointer; undo)	
 ops-off looks(Font; undo)	PgUp	ops-off looks(^Font; undo)	
@@ -6199,6 +6294,8 @@ ops-off looks(Font; undo)	Shift-Tab	ops-off effects(=Show:; undo)
 ops-off looks(Font; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks(Font; undo)	Tab	ops-off flow(DISPLAYS; undo)	
 ops-off looks(Font; undo)	Up	ops-off looks(^Font; undo)	
+ops-off looks(Font; undo)	c	ops-off looks.font-set-name(Font; undo)	
+ops-off looks(Font; undo)	e	ops-off looks.new-frit(Edit; undo)	
 ops-off looks(Font; undo)	n	ops-off looks.new-frit(New; undo)	
 ops-off looks(Font; undo)	q	ops-off left	exit 0
 ops-off looks(Font; undo)	r	ops-off looks(Font; undo) +unsaved	change
@@ -6230,6 +6327,7 @@ ops-off looks(Font; undo) +unsaved	End	ops-off looks-resources(Pointer; undo) +u
 ops-off looks(Font; undo) +unsaved	Enter	ops-off looks.font-set(undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks(Font; undo) +unsaved	F2	ops-off looks.font-set-name(Font; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	Home	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	PgDn	ops-off looks-resources(Pointer; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	PgUp	ops-off looks(^Font; undo) +unsaved	
@@ -6237,6 +6335,8 @@ ops-off looks(Font; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +unsa
 ops-off looks(Font; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	Tab	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	Up	ops-off looks(^Font; undo) +unsaved	
+ops-off looks(Font; undo) +unsaved	c	ops-off looks.font-set-name(Font; undo) +unsaved	
+ops-off looks(Font; undo) +unsaved	e	ops-off looks.new-frit(Edit; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	n	ops-off looks.new-frit(New; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks(Font; undo) +unsaved	r	ops-off looks(Font; undo) +unsaved	change
@@ -6266,6 +6366,7 @@ ops-off looks(Looks)	Enter	ops-off looks.look(big)
 ops-off looks(Looks)	Esc	ops-off looks(^Font)	
 ops-off looks(Looks)	F1	ops-off any.about	
 ops-off looks(Looks)	F10	ops-off any.menu.file(item 0)	
+ops-off looks(Looks)	F2	ops-off looks(^Font)	
 ops-off looks(Looks)	Home	ops-off looks(^Font)	
 ops-off looks(Looks)	PgDn	ops-off looks(^Color)	
 ops-off looks(Looks)	PgUp	ops-off looks(^Font)	
@@ -6273,6 +6374,8 @@ ops-off looks(Looks)	Shift-Tab	ops-off effects(=Show:)
 ops-off looks(Looks)	Shrink	ops-off any.too-small	
 ops-off looks(Looks)	Tab	ops-off flow(DISPLAYS)	
 ops-off looks(Looks)	Up	ops-off looks(^Font)	
+ops-off looks(Looks)	c	ops-off looks(^Font)	
+ops-off looks(Looks)	e	ops-off looks(^Font)	
 ops-off looks(Looks)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks)	o	ops-off looks(^Font)	
 ops-off looks(Looks)	p	ops-off looks(^Font)	
@@ -6306,6 +6409,7 @@ ops-off looks(Looks) +unsaved	Enter	ops-off looks.look(big) +unsaved
 ops-off looks(Looks) +unsaved	Esc	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks(Looks) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks(Looks) +unsaved	F2	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	Home	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	PgDn	ops-off looks(^Color) +unsaved	
 ops-off looks(Looks) +unsaved	PgUp	ops-off looks(^Font) +unsaved	
@@ -6313,6 +6417,8 @@ ops-off looks(Looks) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved
 ops-off looks(Looks) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks(Looks) +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
 ops-off looks(Looks) +unsaved	Up	ops-off looks(^Font) +unsaved	
+ops-off looks(Looks) +unsaved	c	ops-off looks(^Font) +unsaved	
+ops-off looks(Looks) +unsaved	e	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks) +unsaved	o	ops-off looks(^Font) +unsaved	
 ops-off looks(Looks) +unsaved	p	ops-off looks(^Font) +unsaved	
@@ -6346,6 +6452,7 @@ ops-off looks(Looks; undo)	Enter	ops-off looks.look(big; undo)
 ops-off looks(Looks; undo)	Esc	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	F1	ops-off any.about(undo)	
 ops-off looks(Looks; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off looks(Looks; undo)	F2	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	Home	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	PgDn	ops-off looks(^Color; undo)	
 ops-off looks(Looks; undo)	PgUp	ops-off looks(^Font; undo)	
@@ -6353,6 +6460,8 @@ ops-off looks(Looks; undo)	Shift-Tab	ops-off effects(=Show:; undo)
 ops-off looks(Looks; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks(Looks; undo)	Tab	ops-off flow(DISPLAYS; undo)	
 ops-off looks(Looks; undo)	Up	ops-off looks(^Font; undo)	
+ops-off looks(Looks; undo)	c	ops-off looks(^Font; undo)	
+ops-off looks(Looks; undo)	e	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks; undo)	o	ops-off looks(^Font; undo)	
 ops-off looks(Looks; undo)	p	ops-off looks(^Font; undo)	
@@ -6388,6 +6497,7 @@ ops-off looks(Looks; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved
 ops-off looks(Looks; undo) +unsaved	Esc	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks(Looks; undo) +unsaved	F2	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Home	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	PgDn	ops-off looks(^Color; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	PgUp	ops-off looks(^Font; undo) +unsaved	
@@ -6395,6 +6505,8 @@ ops-off looks(Looks; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +uns
 ops-off looks(Looks; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Tab	ops-off flow(NEW; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	Up	ops-off looks(^Font; undo) +unsaved	
+ops-off looks(Looks; undo) +unsaved	c	ops-off looks(^Font; undo) +unsaved	
+ops-off looks(Looks; undo) +unsaved	e	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	n	ops-off looks.look.typing(new-look; undo) +unsaved	change
 ops-off looks(Looks; undo) +unsaved	o	ops-off looks(^Font; undo) +unsaved	
 ops-off looks(Looks; undo) +unsaved	p	ops-off looks(^Font; undo) +unsaved	
@@ -6425,12 +6537,15 @@ ops-off looks(^Color)	End	ops-off looks-resources(Pointer)
 ops-off looks(^Color)	Enter	ops-off looks.font-set	
 ops-off looks(^Color)	F1	ops-off any.about	
 ops-off looks(^Color)	F10	ops-off any.menu.file(item 0)	
+ops-off looks(^Color)	F2	ops-off looks.font-set-name(^Color)	
 ops-off looks(^Color)	Home	ops-off looks(Looks)	
 ops-off looks(^Color)	PgUp	ops-off looks(Looks)	
 ops-off looks(^Color)	Shift-Tab	ops-off effects(=Show:)	
 ops-off looks(^Color)	Shrink	ops-off any.too-small	
 ops-off looks(^Color)	Tab	ops-off flow(DISPLAYS)	
 ops-off looks(^Color)	Up	ops-off looks(Looks)	
+ops-off looks(^Color)	c	ops-off looks.font-set-name(^Color)	
+ops-off looks(^Color)	e	ops-off looks.new-frit(Edit)	
 ops-off looks(^Color)	n	ops-off looks.new-frit(New)	
 ops-off looks(^Color)	q	ops-off left	exit 0
 ops-off looks(^Color)	r	ops-off looks(^Color; undo) +unsaved	change
@@ -6461,11 +6576,14 @@ ops-off looks(^Color) +unsaved	End	ops-off looks-resources(Pointer) +unsaved
 ops-off looks(^Color) +unsaved	Enter	ops-off looks.font-set +unsaved	
 ops-off looks(^Color) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks(^Color) +unsaved	F10	ops-off any.menu.file(item 0) +unsaved	
+ops-off looks(^Color) +unsaved	F2	ops-off looks.font-set-name(^Color) +unsaved	
 ops-off looks(^Color) +unsaved	Home	ops-off looks(Looks) +unsaved	
 ops-off looks(^Color) +unsaved	PgDn	ops-off looks-resources(Color) +unsaved	
 ops-off looks(^Color) +unsaved	Shift-Tab	ops-off effects(=Show:) +unsaved	
 ops-off looks(^Color) +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks(^Color) +unsaved	Tab	ops-off flow(DISPLAYS) +unsaved	
+ops-off looks(^Color) +unsaved	c	ops-off looks.font-set-name(^Color) +unsaved	
+ops-off looks(^Color) +unsaved	e	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks(^Color) +unsaved	n	ops-off looks.new-frit(New) +unsaved	
 ops-off looks(^Color) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks(^Color) +unsaved	r	ops-off looks(^Color; undo) +unsaved	change
@@ -6494,12 +6612,15 @@ ops-off looks(^Color; undo)	End	ops-off looks-resources(Pointer; undo)
 ops-off looks(^Color; undo)	Enter	ops-off looks.font-set(undo)	
 ops-off looks(^Color; undo)	F1	ops-off any.about(undo)	
 ops-off looks(^Color; undo)	F10	ops-off any.menu.file(item 0; undo)	
+ops-off looks(^Color; undo)	F2	ops-off looks.font-set-name(^Color; undo)	
 ops-off looks(^Color; undo)	Home	ops-off looks(Looks; undo)	
 ops-off looks(^Color; undo)	PgUp	ops-off looks(Looks; undo)	
 ops-off looks(^Color; undo)	Shift-Tab	ops-off effects(=Show:; undo)	
 ops-off looks(^Color; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks(^Color; undo)	Tab	ops-off flow(DISPLAYS; undo)	
 ops-off looks(^Color; undo)	Up	ops-off looks(Looks; undo)	
+ops-off looks(^Color; undo)	c	ops-off looks.font-set-name(^Color; undo)	
+ops-off looks(^Color; undo)	e	ops-off looks.new-frit(Edit; undo)	
 ops-off looks(^Color; undo)	n	ops-off looks.new-frit(New; undo)	
 ops-off looks(^Color; undo)	q	ops-off left	exit 0
 ops-off looks(^Color; undo)	r	ops-off looks(^Color; undo) +unsaved	change
@@ -6893,6 +7014,41 @@ ops-off looks.font-set(undo) +unsaved	Esc	ops-off looks(^Color; undo) +unsaved
 ops-off looks.font-set(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.font-set(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.font-set(undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
+ops-off looks.font-set-name(Font)	Click button	ops-off looks(Font)	
+ops-off looks.font-set-name(Font)	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(Font)	Enter	ops-off looks(Font; undo) +unsaved	change
+ops-off looks.font-set-name(Font)	Esc	ops-off looks(Font)	
+ops-off looks.font-set-name(Font)	Shrink	ops-off any.too-small	
+ops-off looks.font-set-name(Font) +unsaved	Click button	ops-off looks(Font) +unsaved	
+ops-off looks.font-set-name(Font) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(Font) +unsaved	Enter	ops-off looks(Font; undo) +unsaved	change
+ops-off looks.font-set-name(Font) +unsaved	Esc	ops-off looks(Font) +unsaved	
+ops-off looks.font-set-name(Font) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.font-set-name(Font; undo)	Click button	ops-off looks(Font; undo)	
+ops-off looks.font-set-name(Font; undo)	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(Font; undo)	Enter	ops-off looks(Font; undo) +unsaved	change
+ops-off looks.font-set-name(Font; undo)	Esc	ops-off looks(Font; undo)	
+ops-off looks.font-set-name(Font; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.font-set-name(Font; undo) +unsaved	Click button	ops-off looks(Font; undo) +unsaved	
+ops-off looks.font-set-name(Font; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(Font; undo) +unsaved	Enter	ops-off looks(Font; undo) +unsaved	change
+ops-off looks.font-set-name(Font; undo) +unsaved	Esc	ops-off looks(Font; undo) +unsaved	
+ops-off looks.font-set-name(Font; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.font-set-name(^Color)	Click button	ops-off looks(^Color)	
+ops-off looks.font-set-name(^Color)	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(^Color)	Enter	ops-off looks(^Color; undo) +unsaved	change
+ops-off looks.font-set-name(^Color)	Esc	ops-off looks(^Color)	
+ops-off looks.font-set-name(^Color)	Shrink	ops-off any.too-small	
+ops-off looks.font-set-name(^Color) +unsaved	Click button	ops-off looks(^Color) +unsaved	
+ops-off looks.font-set-name(^Color) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(^Color) +unsaved	Enter	ops-off looks(^Color; undo) +unsaved	change
+ops-off looks.font-set-name(^Color) +unsaved	Esc	ops-off looks(^Color) +unsaved	
+ops-off looks.font-set-name(^Color) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.font-set-name(^Color; undo)	Click button	ops-off looks(^Color; undo)	
+ops-off looks.font-set-name(^Color; undo)	Ctrl-C	ops-off left	exit 0
+ops-off looks.font-set-name(^Color; undo)	Enter	ops-off looks(^Color; undo) +unsaved	change
+ops-off looks.font-set-name(^Color; undo)	Esc	ops-off looks(^Color; undo)	
+ops-off looks.font-set-name(^Color; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.look +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.look +unsaved	A	ops-off looks(^Font) +unsaved	
 ops-off looks.look +unsaved	Click button	ops-off looks(^Font) +unsaved	
@@ -7153,6 +7309,42 @@ ops-off looks.look.typing(new-look; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.look.typing(new-look; undo) +unsaved	Enter	ops-off looks.look(new-look; undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Esc	ops-off looks.look(new-look; undo) +unsaved	
 ops-off looks.look.typing(new-look; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.new-frit(Edit)	Click button	ops-off looks(^Color)	
+ops-off looks.new-frit(Edit)	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit(Edit)	Ctrl-F	ops-off any.find	
+ops-off looks.new-frit(Edit)	Enter	ops-off looks.new-frit.list(=unifont)	
+ops-off looks.new-frit(Edit)	Esc	ops-off looks(^Color)	
+ops-off looks.new-frit(Edit)	F1	ops-off any.about	
+ops-off looks.new-frit(Edit)	Shrink	ops-off any.too-small	
+ops-off looks.new-frit(Edit)	q	ops-off left	exit 0
+ops-off looks.new-frit(Edit) +unsaved	Click button	ops-off looks(^Color) +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit(Edit) +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	Enter	ops-off looks.new-frit.list(=DejaVu) +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	Esc	ops-off looks(^Color) +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.new-frit(Edit) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
+ops-off looks.new-frit(Edit; undo)	.	ops-off any.menu.actions(item 0; undo)	
+ops-off looks.new-frit(Edit; undo)	Click button	ops-off looks(^Color; undo)	
+ops-off looks.new-frit(Edit; undo)	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit(Edit; undo)	Ctrl-F	ops-off any.find(undo)	
+ops-off looks.new-frit(Edit; undo)	Ctrl-Z	ops-off looks.new-frit(Edit) +unsaved	change
+ops-off looks.new-frit(Edit; undo)	Enter	ops-off looks.new-frit.list(=unifont; undo)	
+ops-off looks.new-frit(Edit; undo)	Esc	ops-off looks(^Color; undo)	
+ops-off looks.new-frit(Edit; undo)	F1	ops-off any.about(undo)	
+ops-off looks.new-frit(Edit; undo)	Shrink	ops-off any.too-small(undo)	
+ops-off looks.new-frit(Edit; undo)	q	ops-off left	exit 0
+ops-off looks.new-frit(Edit; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	Click button	ops-off looks(Font; undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit(Edit; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	Ctrl-Z	ops-off looks.new-frit(Edit) +unsaved	change
+ops-off looks.new-frit(Edit; undo) +unsaved	Enter	ops-off looks.new-frit.list(=unifont; undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	Esc	ops-off looks(Font; undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.new-frit(Edit; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.new-frit(New)	Click button	ops-off looks(^Color)	
 ops-off looks.new-frit(New)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit(New)	Ctrl-F	ops-off any.find	
@@ -7190,13 +7382,13 @@ ops-off looks.new-frit(New; undo) +unsaved	F1	ops-off any.about(undo) +unsaved
 ops-off looks.new-frit(New; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.new-frit(New; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.new-frit.list(=Cullet)	?	ops-off any.search	
-ops-off looks.new-frit.list(=Cullet)	Click button	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=Cullet)	Click button	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=Cullet)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Cullet)	Ctrl-F	ops-off any.find	
 ops-off looks.new-frit.list(=Cullet)	Down	ops-off looks.new-frit.list(=unifont)	
 ops-off looks.new-frit.list(=Cullet)	End	ops-off looks.new-frit.list(=Other…)	
-ops-off looks.new-frit.list(=Cullet)	Enter	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.list(=Cullet)	Esc	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=Cullet)	Enter	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.list(=Cullet)	Esc	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=Cullet)	F1	ops-off any.about	
 ops-off looks.new-frit.list(=Cullet)	Home	ops-off looks.new-frit.list(=DejaVu)	
 ops-off looks.new-frit.list(=Cullet)	PgDn	ops-off looks.new-frit.list(=unifont)	
@@ -7205,14 +7397,13 @@ ops-off looks.new-frit.list(=Cullet)	Shrink	ops-off any.too-small
 ops-off looks.new-frit.list(=Cullet)	Up	ops-off looks.new-frit.list(=DejaVu)	
 ops-off looks.new-frit.list(=Cullet)	q	ops-off left	exit 0
 ops-off looks.new-frit.list(=Cullet) +unsaved	?	ops-off any.search +unsaved	
-ops-off looks.new-frit.list(=Cullet) +unsaved	Click button	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=Cullet) +unsaved	Click button	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Cullet) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.new-frit.list(=Cullet) +unsaved	Ctrl-Y	ops-off looks.new-frit.list(=Cullet; undo) +unsaved	change
 ops-off looks.new-frit.list(=Cullet) +unsaved	Down	ops-off looks.new-frit.list(=unifont) +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	End	ops-off looks.new-frit.list(=Other…) +unsaved	
-ops-off looks.new-frit.list(=Cullet) +unsaved	Enter	ops-off looks.new-frit(New) +unsaved	
-ops-off looks.new-frit.list(=Cullet) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=Cullet) +unsaved	Enter	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.list(=Cullet) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu) +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	PgDn	ops-off looks.new-frit.list(=unifont) +unsaved	
@@ -7221,14 +7412,14 @@ ops-off looks.new-frit.list(=Cullet) +unsaved	Shrink	ops-off any.too-small +unsa
 ops-off looks.new-frit.list(=Cullet) +unsaved	Up	ops-off looks.new-frit.list(=DejaVu) +unsaved	
 ops-off looks.new-frit.list(=Cullet) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.new-frit.list(=Cullet; undo)	?	ops-off any.search(undo)	
-ops-off looks.new-frit.list(=Cullet; undo)	Click button	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=Cullet; undo)	Click button	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Cullet; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	Ctrl-Z	ops-off looks.new-frit.list(=Cullet) +unsaved	change
 ops-off looks.new-frit.list(=Cullet; undo)	Down	ops-off looks.new-frit.list(=unifont; undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	End	ops-off looks.new-frit.list(=Other…; undo)	
-ops-off looks.new-frit.list(=Cullet; undo)	Enter	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.list(=Cullet; undo)	Esc	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=Cullet; undo)	Enter	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.list(=Cullet; undo)	Esc	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	F1	ops-off any.about(undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	Home	ops-off looks.new-frit.list(=DejaVu; undo)	
 ops-off looks.new-frit.list(=Cullet; undo)	PgDn	ops-off looks.new-frit.list(=unifont; undo)	
@@ -7265,14 +7456,13 @@ ops-off looks.new-frit.list(=DejaVu)	PgDn	ops-off looks.new-frit.list(=Cullet)
 ops-off looks.new-frit.list(=DejaVu)	Shrink	ops-off any.too-small	
 ops-off looks.new-frit.list(=DejaVu)	q	ops-off left	exit 0
 ops-off looks.new-frit.list(=DejaVu) +unsaved	?	ops-off any.search +unsaved	
-ops-off looks.new-frit.list(=DejaVu) +unsaved	Click button	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=DejaVu) +unsaved	Click button	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=DejaVu) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=DejaVu) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.new-frit.list(=DejaVu) +unsaved	Ctrl-Y	ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	change
 ops-off looks.new-frit.list(=DejaVu) +unsaved	Down	ops-off looks.new-frit.list(=Cullet) +unsaved	
 ops-off looks.new-frit.list(=DejaVu) +unsaved	End	ops-off looks.new-frit.list(=Other…) +unsaved	
-ops-off looks.new-frit.list(=DejaVu) +unsaved	Enter	ops-off looks.new-frit(New) +unsaved	
-ops-off looks.new-frit.list(=DejaVu) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=DejaVu) +unsaved	Enter	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.list(=DejaVu) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=DejaVu) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.new-frit.list(=DejaVu) +unsaved	PgDn	ops-off looks.new-frit.list(=Cullet) +unsaved	
 ops-off looks.new-frit.list(=DejaVu) +unsaved	Shrink	ops-off any.too-small +unsaved	
@@ -7304,11 +7494,11 @@ ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	PgDn	ops-off looks.new-frit.
 ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.new-frit.list(=Other…)	?	ops-off any.search	
-ops-off looks.new-frit.list(=Other…)	Click button	ops-off looks.new-frit.typing(New)	
+ops-off looks.new-frit.list(=Other…)	Click button	ops-off looks.new-frit.typing(Edit)	
 ops-off looks.new-frit.list(=Other…)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Other…)	Ctrl-F	ops-off any.find	
-ops-off looks.new-frit.list(=Other…)	Enter	ops-off looks.new-frit.typing(New)	
-ops-off looks.new-frit.list(=Other…)	Esc	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=Other…)	Enter	ops-off looks.new-frit.typing(Edit)	
+ops-off looks.new-frit.list(=Other…)	Esc	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=Other…)	F1	ops-off any.about	
 ops-off looks.new-frit.list(=Other…)	Home	ops-off looks.new-frit.list(=DejaVu)	
 ops-off looks.new-frit.list(=Other…)	PgUp	ops-off looks.new-frit.list(=unscii-8)	
@@ -7316,12 +7506,11 @@ ops-off looks.new-frit.list(=Other…)	Shrink	ops-off any.too-small
 ops-off looks.new-frit.list(=Other…)	Up	ops-off looks.new-frit.list(=unscii-8)	
 ops-off looks.new-frit.list(=Other…)	q	ops-off left	exit 0
 ops-off looks.new-frit.list(=Other…) +unsaved	?	ops-off any.search +unsaved	
-ops-off looks.new-frit.list(=Other…) +unsaved	Click button	ops-off looks.new-frit.typing(New) +unsaved	
+ops-off looks.new-frit.list(=Other…) +unsaved	Click button	ops-off looks.new-frit.typing(Edit) +unsaved	
 ops-off looks.new-frit.list(=Other…) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Other…) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.new-frit.list(=Other…) +unsaved	Ctrl-Y	ops-off looks.new-frit.list(=Other…; undo) +unsaved	change
-ops-off looks.new-frit.list(=Other…) +unsaved	Enter	ops-off looks.new-frit.typing(New) +unsaved	
-ops-off looks.new-frit.list(=Other…) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=Other…) +unsaved	Enter	ops-off looks.new-frit.typing(Edit) +unsaved	
+ops-off looks.new-frit.list(=Other…) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=Other…) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.new-frit.list(=Other…) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu) +unsaved	
 ops-off looks.new-frit.list(=Other…) +unsaved	PgUp	ops-off looks.new-frit.list(=unscii-8) +unsaved	
@@ -7329,12 +7518,12 @@ ops-off looks.new-frit.list(=Other…) +unsaved	Shrink	ops-off any.too-small +un
 ops-off looks.new-frit.list(=Other…) +unsaved	Up	ops-off looks.new-frit.list(=unscii-8) +unsaved	
 ops-off looks.new-frit.list(=Other…) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.new-frit.list(=Other…; undo)	?	ops-off any.search(undo)	
-ops-off looks.new-frit.list(=Other…; undo)	Click button	ops-off looks.new-frit.typing(New; undo)	
+ops-off looks.new-frit.list(=Other…; undo)	Click button	ops-off looks.new-frit.typing(Edit; undo)	
 ops-off looks.new-frit.list(=Other…; undo)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=Other…; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off looks.new-frit.list(=Other…; undo)	Ctrl-Z	ops-off looks.new-frit.list(=Other…) +unsaved	change
-ops-off looks.new-frit.list(=Other…; undo)	Enter	ops-off looks.new-frit.typing(New; undo)	
-ops-off looks.new-frit.list(=Other…; undo)	Esc	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=Other…; undo)	Enter	ops-off looks.new-frit.typing(Edit; undo)	
+ops-off looks.new-frit.list(=Other…; undo)	Esc	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=Other…; undo)	F1	ops-off any.about(undo)	
 ops-off looks.new-frit.list(=Other…; undo)	Home	ops-off looks.new-frit.list(=DejaVu; undo)	
 ops-off looks.new-frit.list(=Other…; undo)	PgUp	ops-off looks.new-frit.list(=unscii-8; undo)	
@@ -7355,13 +7544,13 @@ ops-off looks.new-frit.list(=Other…; undo) +unsaved	Shrink	ops-off any.too-sma
 ops-off looks.new-frit.list(=Other…; undo) +unsaved	Up	ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	
 ops-off looks.new-frit.list(=Other…; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont)	?	ops-off any.search	
-ops-off looks.new-frit.list(=unifont)	Click button	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=unifont)	Click button	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=unifont)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unifont)	Ctrl-F	ops-off any.find	
 ops-off looks.new-frit.list(=unifont)	Down	ops-off looks.new-frit.list(=unscii-8)	
 ops-off looks.new-frit.list(=unifont)	End	ops-off looks.new-frit.list(=Other…)	
-ops-off looks.new-frit.list(=unifont)	Enter	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.list(=unifont)	Esc	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=unifont)	Enter	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.list(=unifont)	Esc	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=unifont)	F1	ops-off any.about	
 ops-off looks.new-frit.list(=unifont)	Home	ops-off looks.new-frit.list(=DejaVu)	
 ops-off looks.new-frit.list(=unifont)	PgDn	ops-off looks.new-frit.list(=unscii-8)	
@@ -7370,14 +7559,13 @@ ops-off looks.new-frit.list(=unifont)	Shrink	ops-off any.too-small
 ops-off looks.new-frit.list(=unifont)	Up	ops-off looks.new-frit.list(=Cullet)	
 ops-off looks.new-frit.list(=unifont)	q	ops-off left	exit 0
 ops-off looks.new-frit.list(=unifont) +unsaved	?	ops-off any.search +unsaved	
-ops-off looks.new-frit.list(=unifont) +unsaved	Click button	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=unifont) +unsaved	Click button	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unifont) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.new-frit.list(=unifont) +unsaved	Ctrl-Y	ops-off looks.new-frit.list(=unifont; undo) +unsaved	change
 ops-off looks.new-frit.list(=unifont) +unsaved	Down	ops-off looks.new-frit.list(=unscii-8) +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	End	ops-off looks.new-frit.list(=Other…) +unsaved	
-ops-off looks.new-frit.list(=unifont) +unsaved	Enter	ops-off looks.new-frit(New) +unsaved	
-ops-off looks.new-frit.list(=unifont) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=unifont) +unsaved	Enter	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.list(=unifont) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu) +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	PgDn	ops-off looks.new-frit.list(=unscii-8) +unsaved	
@@ -7386,14 +7574,14 @@ ops-off looks.new-frit.list(=unifont) +unsaved	Shrink	ops-off any.too-small +uns
 ops-off looks.new-frit.list(=unifont) +unsaved	Up	ops-off looks.new-frit.list(=Cullet) +unsaved	
 ops-off looks.new-frit.list(=unifont) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo)	?	ops-off any.search(undo)	
-ops-off looks.new-frit.list(=unifont; undo)	Click button	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=unifont; undo)	Click button	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=unifont; undo)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unifont; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off looks.new-frit.list(=unifont; undo)	Ctrl-Z	ops-off looks.new-frit.list(=unifont) +unsaved	change
 ops-off looks.new-frit.list(=unifont; undo)	Down	ops-off looks.new-frit.list(=unscii-8; undo)	
 ops-off looks.new-frit.list(=unifont; undo)	End	ops-off looks.new-frit.list(=Other…; undo)	
-ops-off looks.new-frit.list(=unifont; undo)	Enter	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.list(=unifont; undo)	Esc	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=unifont; undo)	Enter	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.list(=unifont; undo)	Esc	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=unifont; undo)	F1	ops-off any.about(undo)	
 ops-off looks.new-frit.list(=unifont; undo)	Home	ops-off looks.new-frit.list(=DejaVu; undo)	
 ops-off looks.new-frit.list(=unifont; undo)	PgDn	ops-off looks.new-frit.list(=unscii-8; undo)	
@@ -7401,30 +7589,29 @@ ops-off looks.new-frit.list(=unifont; undo)	PgUp	ops-off looks.new-frit.list(=Cu
 ops-off looks.new-frit.list(=unifont; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.new-frit.list(=unifont; undo)	Up	ops-off looks.new-frit.list(=Cullet; undo)	
 ops-off looks.new-frit.list(=unifont; undo)	q	ops-off left	exit 0
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	Click button	ops-off looks.new-frit(New; undo) +unsaved	
+ops-off looks.new-frit.list(=unifont; undo) +unsaved	Click button	ops-off looks.new-frit(Edit; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-Z	ops-off looks.new-frit.list(=unifont) +unsaved	change
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Down	ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	End	ops-off looks.new-frit.list(=Other…; undo) +unsaved	
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	Enter	ops-off looks.new-frit(New; undo) +unsaved	
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	Esc	ops-off looks.new-frit(New; undo) +unsaved	
+ops-off looks.new-frit.list(=unifont; undo) +unsaved	Enter	ops-off looks.new-frit(Edit; undo) +unsaved	
+ops-off looks.new-frit.list(=unifont; undo) +unsaved	Esc	ops-off looks.new-frit(Edit; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	PgDn	ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	
-ops-off looks.new-frit.list(=unifont; undo) +unsaved	PgUp	ops-off looks.new-frit.list(=Cullet; undo) +unsaved	
+ops-off looks.new-frit.list(=unifont; undo) +unsaved	PgDn	ops-off looks.new-frit.list(=Other…; undo) +unsaved	
+ops-off looks.new-frit.list(=unifont; undo) +unsaved	PgUp	ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	Up	ops-off looks.new-frit.list(=Cullet; undo) +unsaved	
 ops-off looks.new-frit.list(=unifont; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8)	?	ops-off any.search	
-ops-off looks.new-frit.list(=unscii-8)	Click button	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=unscii-8)	Click button	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=unscii-8)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unscii-8)	Ctrl-F	ops-off any.find	
 ops-off looks.new-frit.list(=unscii-8)	Down	ops-off looks.new-frit.list(=Other…)	
 ops-off looks.new-frit.list(=unscii-8)	End	ops-off looks.new-frit.list(=Other…)	
-ops-off looks.new-frit.list(=unscii-8)	Enter	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.list(=unscii-8)	Esc	ops-off looks.new-frit(New)	
+ops-off looks.new-frit.list(=unscii-8)	Enter	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.list(=unscii-8)	Esc	ops-off looks.new-frit(Edit)	
 ops-off looks.new-frit.list(=unscii-8)	F1	ops-off any.about	
 ops-off looks.new-frit.list(=unscii-8)	Home	ops-off looks.new-frit.list(=DejaVu)	
 ops-off looks.new-frit.list(=unscii-8)	PgDn	ops-off looks.new-frit.list(=Other…)	
@@ -7433,14 +7620,13 @@ ops-off looks.new-frit.list(=unscii-8)	Shrink	ops-off any.too-small
 ops-off looks.new-frit.list(=unscii-8)	Up	ops-off looks.new-frit.list(=unifont)	
 ops-off looks.new-frit.list(=unscii-8)	q	ops-off left	exit 0
 ops-off looks.new-frit.list(=unscii-8) +unsaved	?	ops-off any.search +unsaved	
-ops-off looks.new-frit.list(=unscii-8) +unsaved	Click button	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=unscii-8) +unsaved	Click button	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unscii-8) +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.new-frit.list(=unscii-8) +unsaved	Ctrl-Y	ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	change
 ops-off looks.new-frit.list(=unscii-8) +unsaved	Down	ops-off looks.new-frit.list(=Other…) +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	End	ops-off looks.new-frit.list(=Other…) +unsaved	
-ops-off looks.new-frit.list(=unscii-8) +unsaved	Enter	ops-off looks.new-frit(New) +unsaved	
-ops-off looks.new-frit.list(=unscii-8) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
+ops-off looks.new-frit.list(=unscii-8) +unsaved	Enter	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.list(=unscii-8) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu) +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	PgDn	ops-off looks.new-frit.list(=Other…) +unsaved	
@@ -7449,14 +7635,14 @@ ops-off looks.new-frit.list(=unscii-8) +unsaved	Shrink	ops-off any.too-small +un
 ops-off looks.new-frit.list(=unscii-8) +unsaved	Up	ops-off looks.new-frit.list(=unifont) +unsaved	
 ops-off looks.new-frit.list(=unscii-8) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo)	?	ops-off any.search(undo)	
-ops-off looks.new-frit.list(=unscii-8; undo)	Click button	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=unscii-8; undo)	Click button	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unscii-8; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	Ctrl-Z	ops-off looks.new-frit.list(=unscii-8) +unsaved	change
 ops-off looks.new-frit.list(=unscii-8; undo)	Down	ops-off looks.new-frit.list(=Other…; undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	End	ops-off looks.new-frit.list(=Other…; undo)	
-ops-off looks.new-frit.list(=unscii-8; undo)	Enter	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.list(=unscii-8; undo)	Esc	ops-off looks.new-frit(New; undo)	
+ops-off looks.new-frit.list(=unscii-8; undo)	Enter	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.list(=unscii-8; undo)	Esc	ops-off looks.new-frit(Edit; undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	F1	ops-off any.about(undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	Home	ops-off looks.new-frit.list(=DejaVu; undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	PgDn	ops-off looks.new-frit.list(=Other…; undo)	
@@ -7464,37 +7650,41 @@ ops-off looks.new-frit.list(=unscii-8; undo)	PgUp	ops-off looks.new-frit.list(=u
 ops-off looks.new-frit.list(=unscii-8; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	Up	ops-off looks.new-frit.list(=unifont; undo)	
 ops-off looks.new-frit.list(=unscii-8; undo)	q	ops-off left	exit 0
-ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
-ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Click button	ops-off looks.new-frit(New; undo) +unsaved	
+ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Click button	ops-off looks.new-frit(Edit; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-Z	ops-off looks.new-frit.list(=unscii-8) +unsaved	change
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Down	ops-off looks.new-frit.list(=Other…; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	End	ops-off looks.new-frit.list(=Other…; undo) +unsaved	
-ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Enter	ops-off looks.new-frit(New; undo) +unsaved	
-ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Esc	ops-off looks.new-frit(New; undo) +unsaved	
+ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Enter	ops-off looks.new-frit(Edit; undo) +unsaved	
+ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Esc	ops-off looks.new-frit(Edit; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Home	ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	PgDn	ops-off looks.new-frit.list(=Other…; undo) +unsaved	
-ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	PgUp	ops-off looks.new-frit.list(=unifont; undo) +unsaved	
+ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	PgUp	ops-off looks.new-frit.list(=DejaVu; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	Up	ops-off looks.new-frit.list(=unifont; undo) +unsaved	
 ops-off looks.new-frit.list(=unscii-8; undo) +unsaved	q	ops-off any.question.quit(yes s.question.quit; undo) +unsaved	
-ops-off looks.new-frit.typing(New)	Click button	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.typing(New)	Ctrl-C	ops-off left	exit 0
-ops-off looks.new-frit.typing(New)	Enter	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.typing(New)	Esc	ops-off looks.new-frit(New)	
-ops-off looks.new-frit.typing(New)	Shrink	ops-off any.too-small	
+ops-off looks.new-frit.typing(Edit)	Click button	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.typing(Edit)	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit.typing(Edit)	Enter	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.typing(Edit)	Esc	ops-off looks.new-frit(Edit)	
+ops-off looks.new-frit.typing(Edit)	Shrink	ops-off any.too-small	
+ops-off looks.new-frit.typing(Edit) +unsaved	Click button	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.typing(Edit) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit.typing(Edit) +unsaved	Enter	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.typing(Edit) +unsaved	Esc	ops-off looks.new-frit(Edit) +unsaved	
+ops-off looks.new-frit.typing(Edit) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.new-frit.typing(Edit; undo)	Click button	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.typing(Edit; undo)	Ctrl-C	ops-off left	exit 0
+ops-off looks.new-frit.typing(Edit; undo)	Enter	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.typing(Edit; undo)	Esc	ops-off looks.new-frit(Edit; undo)	
+ops-off looks.new-frit.typing(Edit; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.new-frit.typing(New) +unsaved	Click button	ops-off looks.new-frit(New) +unsaved	
 ops-off looks.new-frit.typing(New) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.typing(New) +unsaved	Enter	ops-off looks.new-frit(New) +unsaved	
 ops-off looks.new-frit.typing(New) +unsaved	Esc	ops-off looks.new-frit(New) +unsaved	
 ops-off looks.new-frit.typing(New) +unsaved	Shrink	ops-off any.too-small +unsaved	
-ops-off looks.new-frit.typing(New; undo)	Click button	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.typing(New; undo)	Ctrl-C	ops-off left	exit 0
-ops-off looks.new-frit.typing(New; undo)	Enter	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.typing(New; undo)	Esc	ops-off looks.new-frit(New; undo)	
-ops-off looks.new-frit.typing(New; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off looks.new-frit.typing(New; undo) +unsaved	Click button	ops-off looks.new-frit(New; undo) +unsaved	
 ops-off looks.new-frit.typing(New; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.new-frit.typing(New; undo) +unsaved	Enter	ops-off looks.new-frit(New; undo) +unsaved	

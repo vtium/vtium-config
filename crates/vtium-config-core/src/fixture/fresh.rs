@@ -222,6 +222,7 @@ pub fn reads() -> FontReads {
     FontReads {
         view: View::new(None, &start()),
         layers: Some(layers()),
+        frits: Some(catalog()),
         kbd_dirs: Vec::new(),
         system_fonts: None,
         euid: super::USER,

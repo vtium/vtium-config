@@ -1,5 +1,6 @@
 //! What the Looks tab's forms and questions say on screen: the new look,
-//! the new font set's form and its roles' lists, the removal of a font
+//! the new font set's form and its roles' lists, the form on a font set
+//! that Edit opens, a font set's Copy and Rename, the removal of a font
 //! set, and the questions before a look is deleted or something a look
 //! uses is deactivated. Each string follows the rules for strings on
 //! screen: the topic first, the reader's words, one line where a paragraph
@@ -404,3 +405,83 @@ pub const FOLLOW_LABEL: &str = "Follows it";
 
 /// The naming pane's one line of keys.
 pub const NAMING_KEYS: &str = "[Enter] keeps it, as one change. [Esc] cancels.";
+
+/// The title of the form while it edits the font set `name`.
+pub fn edit_title(name: &str) -> String {
+    format!("Edit the font set {name}")
+}
+
+/// The form's last row while it edits a font set in place.
+pub const KEEP_EDIT: &str = "Keep the changes";
+
+/// What the message line says on the name of a font set the form edits,
+/// which stays as it is.
+pub const NAME_ON_EDIT: &str = "The form keeps the font set's name. [F2] in the list renames it.";
+
+/// The name of the change that writes an edited font set.
+pub fn edited(name: &str) -> String {
+    format!("edit the font set {name}")
+}
+
+/// The note beside a proportional font in the text font's list: its file,
+/// and that its text looks uneven.
+pub fn proportional_note(file: &str) -> String {
+    format!("{file} · proportional")
+}
+
+/// How the form shows a layer of the font sets' directory that an edited
+/// set names.
+pub fn layer_shown(layer: &str) -> String {
+    format!("the layer {layer}")
+}
+
+/// Why the font set `name` cannot be copied, edited or handed a font:
+/// the document has no text of that name.
+pub fn no_such_set(name: &str) -> String {
+    format!("The font set {name} cannot be read here, so it cannot be changed.")
+}
+
+/// What the message line says when Edit, or a font added from the Fonts
+/// tab, opens the form on a font set that ships with vtium, which the
+/// form copies.
+pub fn edit_copies_set(name: &str) -> String {
+    format!(
+        "{name} ships with vtium, so the form makes a copy of your own. [Enter] on its last row adds it."
+    )
+}
+
+/// What the message line says when the Fonts tab hands the form a font
+/// that the role's list does not offer.
+pub const NOT_OFFERED: &str = "The form does not offer that font for this role: it is not active, or the font helper has not described it yet.";
+
+/// Why a typed name cannot name a font set the configuration adds.
+pub fn set_taken(name: &str) -> String {
+    format!("A font set named {name} exists already. Type another name.")
+}
+
+/// Why a font set that the next save removes cannot be edited.
+pub fn cannot_edit_removed_set(name: &str) -> String {
+    format!("{name} is removed at the next save, so it cannot be edited. [r] keeps it.")
+}
+
+/// Why a font set that ships with vtium cannot be renamed.
+pub fn cannot_rename_shipped_set(name: &str) -> String {
+    format!("{name} ships with vtium, so it cannot be renamed. [c] makes your own copy.")
+}
+
+/// The name of the change that copies a font set.
+pub fn set_copied(from: &str, name: &str) -> String {
+    format!("copy the font set {from} as {name}")
+}
+
+/// The name of the change that renames a font set.
+pub fn set_renamed(old: &str, new: &str) -> String {
+    format!("rename the font set {old} to {new}")
+}
+
+/// The naming pane's label of the font set a copy is made from.
+pub const SET_FROM_LABEL: &str = "Copies";
+
+/// What the message line says when Copy, Edit or Rename is pressed on a
+/// look, since they act on a font set.
+pub const SET_KEYS_ON_LOOK: &str = "[c], [e] and [F2] act on a font set. [Enter] edits a look.";
