@@ -73,6 +73,8 @@ ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"
 ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# The parser's wall-clock bound that tests/common/parser.rs kills it past.
+vtium-font-helper = { workspace = true, features = ["test-hooks"] }
 # A pty for `set`'s and the banner's tests; vtium-platform already builds
 # this version with these features.
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios", "thread"] }
