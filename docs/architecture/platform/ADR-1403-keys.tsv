@@ -211,6 +211,8 @@ ctrl-z.layer.menu	Ctrl-Z	layer:menu	Does nothing while a menu is open. File › 
 ctrl-z.layer.save	Ctrl-Z	layer:save	Does nothing in Save's review. [Esc] goes back, and [Ctrl+Z] then undoes.	supported		ADR-1403 D11	#479	-	
 ctrl-z.layer.save-changed	Ctrl-Z	layer:save-changed	Does nothing here. [Esc] cancels, and [Ctrl+Z] then undoes.	supported		ADR-1403 D11	#479	-	
 ctrl-z.layer.save-settle	Ctrl-Z	layer:save-settle	Does nothing while you settle the lines both of you changed.	supported		ADR-1403 D11	#479	-	
+ctrl-z.layer.save-restart	Ctrl-Z	layer:save-restart	Does nothing here. [Esc] goes back to the review, and [Ctrl+Z] there undoes.	supported		ADR-1403 D11	#479	-	
+ctrl-z.layer.save-done	Ctrl-Z	layer:save-done	Does nothing here. [Enter] goes back to the tab, and [Ctrl+Z] there undoes.	supported		ADR-1403 D11	#479	-	
 ctrl-y.view	Ctrl-Y	view	Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Redo	
 ctrl-y.layer	Ctrl-Y	layer	Redoes the change the last undo took back, and says what it redid. What is open stays open.	supported		ADR-1403 D11; ADR-1206 D3	#479	Redo	
 ctrl-y.typing	Ctrl-Y	typing	Does nothing while you type.	supported		ADR-1403 D11	#479	-	
@@ -218,6 +220,8 @@ ctrl-y.layer.menu	Ctrl-Y	layer:menu	Does nothing while a menu is open. File › 
 ctrl-y.layer.save	Ctrl-Y	layer:save	Does nothing in Save's review.	supported		ADR-1403 D11	#479	-	
 ctrl-y.layer.save-changed	Ctrl-Y	layer:save-changed	Does nothing here.	supported		ADR-1403 D11	#479	-	
 ctrl-y.layer.save-settle	Ctrl-Y	layer:save-settle	Does nothing while you settle the lines both of you changed.	supported		ADR-1403 D11	#479	-	
+ctrl-y.layer.save-restart	Ctrl-Y	layer:save-restart	Does nothing here.	supported		ADR-1403 D11	#479	-	
+ctrl-y.layer.save-done	Ctrl-Y	layer:save-done	Does nothing here.	supported		ADR-1403 D11	#479	-	
 f1.view	F1	view	Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Help	
 f1.layer	F1	layer	Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen.	supported		ADR-1403 D11; ADR-1206 D3	#479	Help	
 f1.layer.settings-section	F1	layer:settings-section	Opens the highlighted key's whole help, with its default and its value now.	supported		ADR-1403 D11	#479	About this key	
@@ -262,6 +266,11 @@ esc.layer.history-view	Esc	layer:history-view	Goes back to the version's sheet.	
 m.layer.save-settle	m	layer:save-settle	Keeps your lines here, and goes to the next lines both of you changed. After the last, shows the review with Save.	supported		ADR-1403 D8	#479	Mine	
 i.layer.save-settle	i	layer:save-settle	Keeps the installed file's lines here, and goes to the next. After the last, shows the review with Save.	supported		ADR-1403 D8	#479	Installed	
 esc.layer.save-settle	Esc	layer:save-settle	Cancels the update, and leaves the configuration as it was.	supported		ADR-1403 D8	#479	Cancel	
+y.layer.save-restart	y	layer:save-restart	Saves. Once the new file is written, vtium starts on the VTs vtium-config enables and restarts where it runs, so the new file applies now. Sessions keep running, and each screen loses its scrollback.	supported		ADR-1403 D8; ADR-1201 D5	#479	Restart	
+n.layer.save-restart	n	layer:save-restart	Saves, and starts or restarts nothing. The new file applies on each VT when vtium next starts there.	supported		ADR-1403 D8; ADR-1201 D5	#479	Not now	
+esc.layer.save-restart	Esc	layer:save-restart	Goes back to the review, and saves nothing.	supported		ADR-1403 D8	#479	Back	
+o.layer.save-done	o	layer:save-done	Shows everything the save printed, or the summary alone again.	supported		ADR-1403 D8	#479	Output	
+enter.layer.save-done	Enter, Esc	layer:save-done	Goes back to the tab. The line there says what was saved, and [F1] shows everything the save printed.	supported		ADR-1403 D8	#479	Done	
 shift-a.view.fonts	A	view:fonts	Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate missing	
 shift-a.layer.look	A	layer:look	Activates this look's fonts that are installed and trusted but not active, as one change.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate	
 click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as [Enter] does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-	
@@ -289,7 +298,7 @@ letters.layer.menu.file	n o u d s c p e r h q	layer:menu-file	Chooses the item w
 letters.layer.menu.actions	t r i	layer:menu-actions	Chooses the item whose letter is underlined: Try live, Read devices again, or Install as a system font.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-item.layer.menu	Click on a menu item	layer:menu	Chooses the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
-ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
+ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move	

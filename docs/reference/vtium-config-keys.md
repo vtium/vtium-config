@@ -71,6 +71,8 @@ flowchart LR
     any_problems["any.problems"]
     any_save["any.save"]
     any_save_changed["any.save.changed"]
+    any_save_restart["any.save.restart"]
+    any_save_done["any.save.done"]
     any_changes["any.changes"]
     any_editor["any.editor"]
     any_question_edit_again["any.question.edit-again"]
@@ -137,6 +139,8 @@ flowchart LR
     any --> any_problems
     any --> any_save
     any_save --> any_save_changed
+    any_save --> any_save_restart
+    any_save --> any_save_done
     any --> any_changes
     any --> any_editor
     any --> any_question_edit_again
@@ -1883,11 +1887,11 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 **Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
 
-**Leave it:** Ctrl-S or Enter saves through sudo and goes back to the tab, and where the check refuses the file asks any.question.confirm first; Esc goes back without saving.
+**Leave it:** Ctrl-S or Enter saves and goes to any.save.done; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; Esc goes back without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. |
+| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels, and changes nothing. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
@@ -1923,6 +1927,52 @@ Save's review when /etc/vtium/vtium.conf changed on disk after the configuration
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
 | Ctrl-Z | - | Does nothing here. [Esc] cancels, and [Ctrl+Z] then undoes. |
+| Ctrl-Y | - | Does nothing here. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.save.restart`
+
+Save's question before sudo: whether to restart vtium so that the new file applies now, with what a yes starts and restarts, what a no leaves for the next start, and the VTs vtium-config enables either way.
+
+**Open it:** Ctrl-S or Enter on any.save, or y on any.question.confirm's Save anyway, where the save writes /etc/vtium/vtium.conf, a font set or a color scheme and vtium runs, or is to start, on a VT.
+
+**Leave it:** Y or n saves and goes to any.save.done; Esc goes back to any.save and saves nothing.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| y | Restart | Saves. Once the new file is written, vtium starts on the VTs vtium-config enables and restarts where it runs, so the new file applies now. Sessions keep running, and each screen loses its scrollback. |
+| n | Not now | Saves, and starts or restarts nothing. The new file applies on each VT when vtium next starts there. |
+| Esc | Back | Goes back to the review, and saves nothing. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing here. [Esc] goes back to the review, and [Ctrl+Z] there undoes. |
+| Ctrl-Y | - | Does nothing here. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `any.save.done`
+
+Save's last screen: what the save did, in vtium-config's words: the file it saved and where vtium now runs with it, that vtium was not restarted, or what failed and what to do; [o] shows everything the save printed.
+
+**Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart.
+
+**Leave it:** Enter or Esc goes back to the tab, with the done line on its message row.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Enter, Esc | Done | Goes back to the tab. The line there says what was saved, and [F1] shows everything the save printed. |
+| o | Output | Shows everything the save printed, or the summary alone again. |
+| Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
+| Click on a button of the action bar | - | Does what the button's key does. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Ctrl-Z | - | Does nothing here. [Enter] goes back to the tab, and [Ctrl+Z] there undoes. |
 | Ctrl-Y | - | Does nothing here. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
