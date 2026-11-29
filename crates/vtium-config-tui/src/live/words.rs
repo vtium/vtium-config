@@ -190,9 +190,14 @@ pub const TRIAL_TITLE: &str = "Try live";
 /// The title of the sheet before a system font is installed.
 pub const SYSTEM_FONT_TITLE: &str = "Install as a system font";
 
-/// The last line of that sheet: when the copy happens, and how to take
-/// the change back before then.
-pub const SYSTEM_FONT_SAVE: &str = "Nothing is copied yet. [Ctrl+S] Save copies the fonts with sudo, and [Ctrl+Z] takes this change back before then.";
+/// The last line of that sheet: when the copy of the `n` fonts happens,
+/// and how to take the change back before then.
+pub fn system_font_save(n: usize) -> String {
+    match n {
+        1 => "Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this change back before then.".to_owned(),
+        n => format!("Nothing is copied yet. [Ctrl+S] Save copies the {n} fonts with sudo, and [Ctrl+Z] takes this change back before then."),
+    }
+}
 
 /// The question on the message row before the fonts of `name` are
 /// installed as system fonts, `n` of them, while the sheet above it shows

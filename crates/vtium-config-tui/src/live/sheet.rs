@@ -78,7 +78,12 @@ pub fn draw(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
             lines.extend(wrapped(&words::system_font_more(more), inner, Role::Row));
         }
         lines.push((String::new(), Role::Row));
-        lines.extend(wrapped(words::SYSTEM_FONT_SAVE, inner, Role::Dim));
+        let copies = readied
+            .fonts
+            .iter()
+            .filter(|r| r.placement != vtium_config_core::apply::Placement::Identical)
+            .count();
+        lines.extend(wrapped(&words::system_font_save(copies), inner, Role::Dim));
         let area = sheet::centered(within, w, rows(&lines).min(within.height));
         show(buf, area, words::SYSTEM_FONT_TITLE, &lines, color);
     }
