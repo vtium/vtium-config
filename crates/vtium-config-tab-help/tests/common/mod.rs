@@ -70,11 +70,14 @@ pub const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 /// The About text the screens show: what `vtium-config --help about`
 /// prints where no logo is drawn, with the version a word that does not
 /// change at each release.
-pub const ABOUT: &str = "vtium-config VERSION\nvtium-config sets up the vtium console: its fonts and frits, its settings and heads, checked before they are saved.\n";
+pub fn about() -> String {
+    let purpose = vtium_config_core::words::PURPOSE;
+    format!("vtium-config VERSION\n{purpose}\n")
+}
 
 /// The Help tab with the About text of the screens, in color or not.
 pub fn tab(color: bool) -> HelpTab {
-    HelpTab::with_about(color, ABOUT)
+    HelpTab::with_about(color, &about())
 }
 
 /// The tab after `rows`, each an action carrying nothing.

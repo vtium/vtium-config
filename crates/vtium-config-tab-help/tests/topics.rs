@@ -76,7 +76,7 @@ fn labelled_from_the_tables() -> BTreeMap<String, BTreeSet<String>> {
 
 /// Every topic's entries, with the screens' About text.
 fn entries() -> Vec<Vec<Entry>> {
-    topics::entries(common::ABOUT)
+    topics::entries(&common::about())
 }
 
 #[test]
@@ -238,10 +238,7 @@ fn about_gives_the_name_the_version_and_what_vtium_config_does() {
         entries[9],
         [
             Entry::Text("vtium-config VERSION".to_owned()),
-            Entry::Text(
-                "vtium-config sets up the vtium console: its fonts and frits, its settings and heads, checked before they are saved."
-                    .to_owned()
-            ),
+            Entry::Text(vtium_config_core::words::PURPOSE.to_owned()),
         ]
     );
     // the logo's rows, which style themselves, stay rows of the logo
