@@ -615,14 +615,15 @@ impl Tab<Shared, Action, Command> for Fonts {
         self.rows_for(shared)
     }
 
-    /// Activate needed fonts counts its fonts, and Space says `Deactivate` on
-    /// a family or a font it deactivates, and `Install` on a family or a
-    /// font of your own, which it installs.
+    /// Activate needed fonts counts its fonts, under the short name
+    /// `Activate needed` so the bar has room, and Space says `Deactivate`
+    /// on a family or a font it deactivates, and `Install` on a family or
+    /// a font of your own, which it installs.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(
             ROW_ACTIVATE,
-            vtium_config_core::fontuse::activate::words::button(known.counts().not_active),
+            vtium_config_core::fontuse::activate::words::bar(known.counts().not_active),
         )];
         match act::space_on(self, shared, &known) {
             act::Space::Changes(files) if files.deactivate => {
@@ -632,6 +633,15 @@ impl Tab<Shared, Action, Command> for Fonts {
             _ => {}
         }
         labels
+    }
+
+    /// The More menu names Activate needed fonts in full, with its count.
+    fn more_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
+        let not_active = self.known(shared).counts().not_active;
+        vec![(
+            ROW_ACTIVATE,
+            vtium_config_core::fontuse::activate::words::button(not_active),
+        )]
     }
 
     /// The search of the list box of the filters, while it is open or its

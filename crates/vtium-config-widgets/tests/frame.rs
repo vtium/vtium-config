@@ -437,7 +437,7 @@ fn the_bar_drops_the_lowest_first_as_the_book_draws_it() {
     };
     let fonts = bar(&[
         ("Space", "Activate"),
-        ("A", "Activate needed fonts (1)"),
+        ("A", "Activate needed (1)"),
         ("?", "Search"),
         ("Enter", "Detail"),
         ("p", "Preview"),
@@ -457,14 +457,14 @@ fn the_bar_drops_the_lowest_first_as_the_book_draws_it() {
         (
             &fonts,
             100u16,
-            " [Space] Activate  [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit",
+            " [Space] Activate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit",
             vec!["Search", "Detail", "Preview"],
         ),
         (
             &fonts,
             80,
             " [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit",
-            vec!["Activate needed fonts (1)", "Search", "Detail", "Preview"],
+            vec!["Activate needed (1)", "Search", "Detail", "Preview"],
         ),
         (
             &looks,

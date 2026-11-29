@@ -3,12 +3,15 @@
 //! `Expect` on both machines, at 100×30 and at the 80×25 minimum. The
 //! automatic fix makes its change as one step that Undo takes back, and
 //! `[f]` on a line of the Problems list plays the line's fix in the open
-//! session.
+//! session. The Fonts tab's bar names Activate needed fonts short, and
+//! More names it in full.
 //!
 //! References:
 //! - ADR-1208 D11: each macro of the fixes table parses, plays against the
 //!   fixtures, and ends with an `Expect` at the screen it promises.
 //! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` on the Problems list.
+//! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
+//!   the bar's `[A] Activate needed (3)`.
 
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fixes::{Fix, Item, Kind};
@@ -218,5 +221,35 @@ fn f_on_a_look_s_card_plays_the_same_fix_as_the_problems_list_and_the_card_shows
         assert_eq!(sim.app.fix_here(), Some(Fix::new(Kind::FontFailsTrust)));
         press(&mut sim, Key::ctrl('z'));
         assert_eq!(sim.app.shared().document().count(), before);
+    }
+}
+
+#[test]
+fn the_fonts_bar_says_activate_needed_and_more_names_it_in_full() {
+    use vtium_config_core::fontuse::activate::words;
+    for (cols, rows) in SIZES {
+        let mut sim = Sim::start_on(Term::Vtium, Machine::Map, not_active(), cols, rows, true);
+        press(&mut sim, Key::alt('n'));
+        assert_eq!(sim.app.node(), "fonts", "{cols}×{rows}");
+        let n = sim.app.shared().fonts.used().to_activate().len();
+        let bottom = sim.screen().last().cloned().unwrap_or_default();
+        assert!(
+            bottom.contains(&format!("[A] {}", words::bar(n))),
+            "{cols}×{rows}: {bottom}"
+        );
+        if cols == 100 {
+            // every button of the configuration's row fits at 100 columns
+            for button in ["[?] Search", "[Enter] Open"] {
+                assert!(bottom.contains(button), "{bottom}");
+            }
+        }
+        // where the bar has no room for the button, More names it in full
+        let bar = vtium_config_tui::view::layout(&sim.app).bar;
+        let activate = bar
+            .buttons
+            .iter()
+            .find(|b| b.action == Some("shift-a.view.fonts"))
+            .expect("the bar has Activate needed fonts");
+        assert_eq!(activate.more, Some(words::button(n)), "{cols}×{rows}");
     }
 }

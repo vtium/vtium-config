@@ -26,9 +26,9 @@ pub fn no_option(command: &str, option: &str) -> String {
     format!("{command} takes no option {option}")
 }
 
-/// `activate --missing` given paths as well.
-pub fn missing_or_paths(command: &str) -> String {
-    format!("{command} takes either --missing or the paths of resources, not both")
+/// `activate --needed` given paths as well.
+pub fn needed_or_paths(command: &str) -> String {
+    format!("{command} takes either --needed or the paths of resources, not both")
 }
 
 /// `activate` or `deactivate` given no path.
@@ -78,17 +78,17 @@ pub const ALREADY_ACTIVE: &str = "already active";
 /// activates.
 pub const ALREADY_ACTIVATES: &str = "already activates on install";
 
-/// The first column of `activate --missing`'s line for a font turned off
+/// The first column of `activate --needed`'s line for a font turned off
 /// on purpose.
 pub const STAYS_OFF: &str = "stays off";
 
-/// The last column of `activate --missing`'s line for a font turned off
+/// The last column of `activate --needed`'s line for a font turned off
 /// on purpose: where it is turned off.
 pub fn turned_off_in(by: &str) -> String {
     format!("turned off on purpose in {by}")
 }
 
-/// The first column of `activate --missing`'s line for a font it cannot
+/// The first column of `activate --needed`'s line for a font it cannot
 /// activate.
 pub const CANNOT_ACTIVATE: &str = "cannot activate";
 

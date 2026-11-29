@@ -35,7 +35,7 @@
 mod command;
 mod installed;
 mod lists;
-mod missing;
+mod needed;
 mod resource;
 mod uses;
 pub mod words;

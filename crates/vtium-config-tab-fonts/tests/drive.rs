@@ -28,7 +28,7 @@ use common::{
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
-use vtium_config_core::fontuse::State;
+use vtium_config_core::fontuse::{State, activate};
 use vtium_config_core::found;
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::preview::Shows;
@@ -38,6 +38,7 @@ use vtium_config_tab_fonts::states::{self, Item};
 use vtium_config_tab_fonts::{Fonts, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
+use vtium_config_widgets::menu::Entry;
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{Searchable, Tab};
 
@@ -412,20 +413,62 @@ fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwis
             .iter()
             .any(|r| r.id == "shift-a.view.fonts")
     );
+    let short = activate::words::bar(1);
     assert!(
         tab.bar_labels(&shared)
-            .contains(&("shift-a.view.fonts", "Activate needed fonts (1)".to_owned())),
+            .contains(&("shift-a.view.fonts", short.clone())),
         "{:?}",
         tab.bar_labels(&shared)
     );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
-    assert!(labels(&tab, &shared).contains(&"[A] Activate needed fonts (1)".to_owned()));
+    let button = format!("[A] {short}");
+    assert!(labels(&tab, &shared).contains(&button));
     let last = rows.last().cloned().unwrap_or_default();
-    assert!(last.contains("[A] Activate needed fonts (1)"), "{last}");
-    // at 80 columns the bar moves it behind More, so it stays reachable
+    assert!(last.contains(&button), "{last}");
+    // at 80 columns the bar moves it behind More, so it stays reachable,
+    // and More names it in full
     let rows = rows_of(&screen(&tab, &shared, 80, 25, true));
     let last = rows.last().cloned().unwrap_or_default();
     assert!(last.contains("[.] More"), "{last}");
+    let bar = bar(&tab, &shared);
+    let at = bar
+        .buttons
+        .iter()
+        .position(|b| b.action == Some("shift-a.view.fonts"))
+        .expect("the bar has the button");
+    let more = bar.more_menu(&[at]);
+    assert_eq!(
+        more.first().and_then(|e| match e {
+            Entry::Item(item) => Some(item.label.clone()),
+            Entry::Separator => None,
+        }),
+        Some(activate::words::button(1))
+    );
+}
+
+#[test]
+fn the_bar_shows_open_search_and_activate_needed_together_at_100_by_30() {
+    for (machine, build) in machines() {
+        let mut shared = build();
+        let mut tab = Fonts::new(true);
+        every_state(&mut shared);
+        screen(&tab, &shared, 100, 30, true);
+        // the configuration's own row, as the book's laptop shows it
+        act(&mut tab, &shared, "down.view");
+        let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+        let last = rows.last().cloned().unwrap_or_default();
+        let n = tab.known(&shared).counts().not_active;
+        for button in [
+            "[Enter] Open".to_owned(),
+            "[?] Search".to_owned(),
+            format!("[A] {}", activate::words::bar(n)),
+        ] {
+            assert!(
+                last.contains(&button),
+                "{machine}: {button} is not on {last}"
+            );
+        }
+    }
 }
 
 #[test]

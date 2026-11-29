@@ -40,7 +40,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 └───────────────────────────────────────────────────────────┘ │
  [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed fonts (1)  [?] Search  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
@@ -77,7 +77,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
+ [Space] Deactivate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*

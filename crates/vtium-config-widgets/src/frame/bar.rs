@@ -39,8 +39,13 @@ pub enum Side {
 pub struct Button {
     /// The key, as the bar writes it inside its brackets, such as `Ctrl+S`.
     pub key: String,
-    /// The action's name, such as `Save` or `Activate needed fonts (3)`.
+    /// The action's name on the bar, such as `Save` or `Activate needed
+    /// (3)`.
     pub label: String,
+    /// The action's name in the More menu, where it is longer than the
+    /// bar's, such as `Activate needed fonts (3)`. Without one, the menu
+    /// says what the bar says.
+    pub more: Option<String>,
     /// The id of the key table's row the button acts as, such as
     /// `ctrl-s.view`, where it comes from one.
     pub action: Option<&'static str>,
@@ -56,6 +61,7 @@ impl Button {
         Button {
             key: key.into(),
             label: label.into(),
+            more: None,
             action: None,
             keep: false,
             side: Side::Left,
@@ -116,6 +122,7 @@ impl Bar {
             buttons.push(Button {
                 key: row.bar_key.to_owned(),
                 label,
+                more: None,
                 action: Some(row.id),
                 keep: row.bar_key == "Ctrl+S",
                 side: if right { Side::Right } else { Side::Left },
@@ -133,12 +140,13 @@ impl Bar {
 
     /// The small menu that `[.] More` opens: each button of `hidden`, by
     /// its index in [`Bar::buttons`], with its key in the menu's column of
-    /// shortcuts, written bare.
+    /// shortcuts, written bare, and its name in full where the bar
+    /// shortens it.
     pub fn more_menu(&self, hidden: &[usize]) -> Vec<Entry> {
         hidden
             .iter()
             .filter_map(|&i| self.buttons.get(i))
-            .map(|b| Entry::Item(Item::new(&b.label).shortcut(&b.key)))
+            .map(|b| Entry::Item(Item::new(b.more.as_deref().unwrap_or(&b.label)).shortcut(&b.key)))
             .collect()
     }
 }
