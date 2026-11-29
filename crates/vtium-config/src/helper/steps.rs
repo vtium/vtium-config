@@ -18,6 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use vtium_config_core::found::cache::Cache;
 use vtium_config_core::preview::Cell;
 use vtium_config_core::specimen::{Helper, Picture, Shot, Sources};
 use vtium_config_tui::live::machine::{Back, Helped};
@@ -25,9 +26,9 @@ use vtium_config_tui::live::machine::{Back, Helped};
 use super::facts::frit_text;
 
 /// What the steps read: the font sets' folder, the font helper, the locale
-/// the specimen's lines follow, the folder the color maps are read from and
-/// the user whose files the trust rule accepts, and what the last steps
-/// drew.
+/// the specimen's lines follow, the folder the color maps are read from,
+/// the user whose files the trust rule accepts, the file that keeps the
+/// fonts' descriptions, and what the last steps drew.
 #[derive(Clone)]
 pub struct Tools {
     pub frits: PathBuf,
@@ -35,6 +36,9 @@ pub struct Tools {
     pub locale: String,
     pub looks: PathBuf,
     pub euid: u32,
+    /// The file that keeps the fonts' descriptions between runs, or `None`
+    /// where vtium-config keeps none.
+    pub fonts_cache: Option<PathBuf>,
     pub kept: Arc<Mutex<Kept>>,
 }
 
@@ -52,6 +56,11 @@ const DESCRIBED_AT_ONCE: usize = 32;
 /// How long the describing thread holds descriptions before it sends
 /// those it has.
 const DESCRIBED_WAIT: Duration = Duration::from_millis(250);
+
+/// How many new descriptions the describing thread keeps before it writes
+/// the cache, so a person who quits during the first start's long wait
+/// keeps most of what the font helper said.
+const DESCRIBED_PER_SAVE: usize = 512;
 
 #[expect(
     clippy::disallowed_methods,
@@ -170,26 +179,51 @@ impl Tools {
     }
 
     /// What each of the font files `paths` is, sent as
-    /// [`Helped::Described`] 32 at a time, or sooner once a quarter second
-    /// has passed since the last went, so the list fills in steps without
-    /// a redraw for each file.
+    /// [`Helped::Described`]. The files the cache in `self.fonts_cache`
+    /// already knows, unchanged since an earlier run, go first and at
+    /// once. The font helper describes the rest, which go 32 at a time, or
+    /// sooner once a quarter second has passed since the last went, so the
+    /// list fills in steps without a redraw for each file. Its answers are
+    /// kept in the cache for the next run, which is written every 512 new
+    /// answers and before the last answer goes, so a run that starts once
+    /// every answer came finds them all kept.
     pub fn describe(&self, paths: Vec<PathBuf>, back: &Back) {
         let helper = self.helper.clone();
+        let file = self.fonts_cache.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let mut names = paths.iter();
-            let mut batch = Vec::new();
+            let mut cache = file.map(Cache::open).unwrap_or_default();
+            let sorted = cache.sort(&paths);
+            let asked: Vec<PathBuf> = sorted.unknown.iter().map(|(p, _)| p.clone()).collect();
+            let mut batch = sorted.known;
+            if !asked.is_empty() && !batch.is_empty() {
+                back.send(Helped::Described(std::mem::take(&mut batch)));
+            }
+            let mut stamps = sorted.unknown.into_iter();
+            let mut left = asked.len();
+            let mut unsaved = 0usize;
             let mut sent = now();
-            crate::discover::describe_each(&helper, &paths, &mut |answer| {
-                if let Some(path) = names.next() {
-                    batch.push((path.clone(), answer));
+            crate::discover::describe_each(&helper, &asked, &mut |answer| {
+                left = left.saturating_sub(1);
+                if let Some((path, stamp)) = stamps.next() {
+                    cache.put(&path, stamp, &answer);
+                    batch.push((path, answer));
                 }
-                if batch.len() >= DESCRIBED_AT_ONCE || now().duration_since(sent) >= DESCRIBED_WAIT
-                {
+                unsaved = unsaved.saturating_add(1);
+                if left > 0 && unsaved >= DESCRIBED_PER_SAVE {
+                    let _ = cache.save();
+                    unsaved = 0;
+                }
+                let due = batch.len() >= DESCRIBED_AT_ONCE
+                    || now().duration_since(sent) >= DESCRIBED_WAIT;
+                if left > 0 && due {
                     back.send(Helped::Described(std::mem::take(&mut batch)));
                     sent = now();
                 }
             });
+            // a cache that cannot be written costs only the next start's
+            // wait
+            let _ = cache.save();
             if !batch.is_empty() {
                 back.send(Helped::Described(batch));
             }
@@ -339,6 +373,7 @@ mod tests {
             locale: String::new(),
             looks: PathBuf::from("/nonexistent"),
             euid: 0,
+            fonts_cache: None,
             kept: Arc::default(),
         };
         let (sent, came) = std::sync::mpsc::channel();

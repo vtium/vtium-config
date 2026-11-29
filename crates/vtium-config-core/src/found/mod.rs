@@ -1,6 +1,7 @@
 //! The resources found on the machine, as the shared state holds them for
 //! the Fonts, Looks and Effects tabs: the font files and the built-in
-//! fonts ([`fonts`]), where each font sits in the Fonts tab's tree
+//! fonts ([`fonts`]), what the font helper said of each font file in an
+//! earlier run ([`cache`]), where each font sits in the Fonts tab's tree
 //! ([`families`]), the vtlooks, color maps and shaders ([`effects`]),
 //! the color schemes ([`palettes`]) and the pointer themes
 //! ([`pointers`]). A resource is a file vtium draws from, and vtium uses
@@ -28,6 +29,7 @@
 //! - ADR-1206 D2: what `shared` holds, which every tab reads.
 //! - ADR-1206 D10, "Responsive on a small board": nothing scans the font folders on a keypress.
 
+pub mod cache;
 pub mod effects;
 pub mod families;
 pub mod fonts;
