@@ -17,6 +17,7 @@ use vtium_config_core::specimen::pointers::{Card, Got, SHAPES};
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::list::Item;
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::tab::Tab;
 use vtium_term::PointerShape;
 
@@ -173,7 +174,7 @@ fn where_no_picture_shows_the_card_names_the_pointers_in_words() {
                     );
                 }
                 assert!(
-                    text.contains("over a link or a button"),
+                    text.contains(words::POINTER_SHAPES[2]),
                     "{machine} at {w}×{h}:\n{text}"
                 );
                 let line = under_box(&rows);

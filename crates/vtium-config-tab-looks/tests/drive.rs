@@ -28,6 +28,7 @@ use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::card::{self, Line};
 use vtium_config_tab_looks::list::{self, Item, Scheme};
 use vtium_config_tab_looks::schemes;
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::tab::{Choices, Searchable, Tab};
@@ -400,8 +401,8 @@ fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_chang
     let mut tab = card_on(&shared, 0);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
-    assert!(all.contains("○ not active"), "{all}");
-    assert!(all.contains("fails trust"), "{all}");
+    assert!(all.contains(words::NOT_ACTIVE), "{all}");
+    assert!(all.contains(words::FAILS_TRUST), "{all}");
     let made = act(&mut tab, &shared, "shift-a.layer.look");
     let change = one_change(&made);
     let Edit::All(edits) = &change.edit else {
@@ -685,7 +686,7 @@ fn f1_gives_the_full_text_and_find_lists_every_item() {
         let mut tab = card_on(&shared, 2);
         let text = tab.full_text(&shared).unwrap_or_default();
         assert!(
-            text.contains("Its choices:") && text.contains("automatic"),
+            text.contains(words::ITS_CHOICES) && text.contains("automatic"),
             "{machine}: {text}"
         );
         act(&mut tab, &shared, "enter.layer.look");
@@ -706,7 +707,7 @@ fn f1_gives_the_full_text_and_find_lists_every_item() {
         );
         let font_set = items
             .iter()
-            .find(|i| i.description.as_deref() == Some("font set"));
+            .find(|i| i.description.as_deref() == Some(words::KIND_FONT_SET));
         let at = font_set.map_or(0, |i| i.index);
         let made = tab.update(
             &shared,

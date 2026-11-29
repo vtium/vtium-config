@@ -2,8 +2,14 @@
 //! strings on screen: the topic first, the reader's words, one line where
 //! a paragraph was, and every key to press in brackets.
 //!
+//! The words of the tab's forms and questions are in `forms/words.rs`,
+//! and those of the color scheme editor in `schemes/words.rs`.
+//!
 //! References:
-//! - crates/AGENTS.md, "Strings on screen", rules 1 to 8.
+//! - crates/AGENTS.md, "Strings on screen", rules 1 to 9.
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 //! - ADR-1403 D11, "One set of marks for a font": the marks' words.
 
 use crate::list::Group;
@@ -48,13 +54,26 @@ pub fn on_line(line: usize, why: &str) -> String {
     format!("line {line}: {why}")
 }
 
-/// The card's lines' labels.
+/// The label of the card's line that names the look.
 pub const LINE_NAME: &str = "Name";
+
+/// The label of the card's line that picks the look's font set.
 pub const LINE_FONT_SET: &str = "Font set";
+
+/// The label of the card's line that picks the look's font size.
 pub const LINE_SIZE: &str = "Size";
+
+/// The label of the card's line that picks the look's color scheme.
 pub const LINE_PALETTE: &str = "Color scheme";
+
+/// The label of the card's line that picks the look's vtlook.
 pub const LINE_VTLOOK: &str = "vtlook";
+
+/// The label of the card's line that picks the look's pointer theme.
 pub const LINE_POINTER: &str = "Pointer theme";
+
+/// The label of the card's line that says whether the look's fonts are
+/// active.
 pub const LINE_FONTS: &str = "Fonts";
 
 /// The mark at the right of the highlighted line that Left and Right step.
@@ -97,7 +116,8 @@ pub fn fonts_not_active(n: usize) -> String {
 
 /// The card's line that offers Activate.
 pub fn activate_line(n: usize) -> String {
-    format!("{} · [A] Activate", fonts_not_active(n))
+    let not_active = fonts_not_active(n);
+    format!("{not_active} · [A] Activate")
 }
 
 /// Under the card beside the list, where Enter shows which fonts.
@@ -147,17 +167,9 @@ pub const MISSES_NOTHING: &str = "It misses nothing: every font it uses is activ
 
 /// What `[A]` does on the screen of what a look misses.
 pub fn activate_hint(n: usize) -> String {
-    format!(
-        "[A] activates the {} that can be activated.",
-        plural(n, "font")
-    )
-}
-
-/// `1 font` or `N fonts`.
-fn plural(n: usize, what: &str) -> String {
     match n {
-        1 => format!("1 {what}"),
-        n => format!("{n} {what}s"),
+        1 => "[A] activates the 1 font that can be activated.".to_owned(),
+        n => format!("[A] activates the {n} fonts that can be activated."),
     }
 }
 
@@ -218,7 +230,10 @@ pub fn drawn_by(terminals: &[String]) -> String {
     match terminals {
         [] => "used by no terminal".to_owned(),
         [one] => format!("used by the terminal {one}"),
-        many => format!("used by the terminals {}", many.join(", ")),
+        many => {
+            let names = many.join(", ");
+            format!("used by the terminals {names}")
+        }
     }
 }
 
@@ -226,7 +241,10 @@ pub fn drawn_by(terminals: &[String]) -> String {
 pub fn used_by(looks: &[String]) -> String {
     match looks {
         [] => "used by no look".to_owned(),
-        many => format!("used by {}", many.join(", ")),
+        many => {
+            let names = many.join(", ");
+            format!("used by {names}")
+        }
     }
 }
 
@@ -243,8 +261,12 @@ pub fn user(look: Option<&str>) -> String {
     look.map_or_else(|| "vtium.conf".to_owned(), str::to_owned)
 }
 
-/// The preview's titles.
+/// The preview's title under the card in a vtium console, over the
+/// console's own text in the look's font.
 pub const SAMPLE_TITLE: &str = "as the console draws it";
+
+/// The preview's title under the card while it holds a picture of the
+/// console, which the shell draws there.
 pub const PICTURE_TITLE: &str = "picture of the console";
 
 /// The title of a pointer theme's box of its pointers, drawn at `size`
@@ -265,7 +287,8 @@ pub const POINTER_SHAPES: [&str; 5] = [
 
 /// The title of a color scheme's box of colors.
 pub fn colors_title(title: &str) -> String {
-    format!("{}'s colors", title.trim_start_matches("Color scheme "))
+    let name = title.trim_start_matches("Color scheme ");
+    format!("{name}'s colors")
 }
 
 /// A line of text in a scheme's foreground on its background.
@@ -273,7 +296,8 @@ pub const SAMPLE_LINE: &str = " ~/notes $ ls -l todo.txt error done ";
 
 /// The sample line's words without color.
 pub fn sample_words(fg: &str, bg: &str) -> String {
-    format!("{} in {fg} on {bg}", SAMPLE_LINE.trim())
+    let line = SAMPLE_LINE.trim();
+    format!("{line} in {fg} on {bg}")
 }
 
 /// A scheme's foreground and background.
@@ -284,21 +308,45 @@ pub fn fg_bg(fg: &str, bg: &str) -> String {
 /// The heading of a scheme's colors.
 pub const COLORS_HEADING: &str = "Its 16 colors, then its foreground and background";
 
-/// The marks of a resource, in the words of ADR-1403 D11's table.
+/// The mark of an active resource, in the words of ADR-1403 D11's table.
 pub const ACTIVE: &str = "● active";
+
+/// The mark of a resource that is not active.
 pub const NOT_ACTIVE: &str = "○ not active";
+
+/// The mark of a resource that is not active, before the mark that says
+/// it fails trust.
 pub const NOT_ACTIVE_DOT: &str = "○ not active · ";
+
+/// The mark of a resource turned off on purpose.
 pub const TURNED_OFF: &str = "○ turned off on purpose";
+
+/// The mark of a resource that fails the trust rule.
 pub const FAILS_TRUST: &str = "fails trust";
+
+/// The mark of a resource in the person's own folder, which vtium does
+/// not use.
 pub const NOT_USABLE_YET: &str = "not usable yet";
+
+/// The mark of a resource built into vtium, which is always active.
 pub const ALWAYS_ACTIVE: &str = "● always active";
+
+/// After a resource's mark, for a resource that passes the trust rule.
 pub const TRUSTED: &str = " · trusted";
 
-/// The labels of a detail's facts.
+/// The label of a detail's file.
 pub const FILE: &str = "File";
+
+/// The label of a detail's folder.
 pub const FOLDER: &str = "Folder";
+
+/// The label of a detail's state: active or not, and why.
 pub const STATE: &str = "State";
+
+/// The label of whether a detail's resource passes the trust rule.
 pub const TRUST: &str = "Trust";
+
+/// The label of the looks that use a detail's resource.
 pub const USED_BY: &str = "Used by";
 
 /// A scheme built into vtium, after its label.
@@ -310,15 +358,18 @@ pub const WHOLE_FOLDER: &str = "          every file in it is active while the f
 /// A resource that fails the trust rule.
 pub const FAILS_COUNTS_MISSING: &str = "vtium treats a theme that fails the trust rule as missing.";
 
-/// The titles of the details.
+/// The title of a font set's detail.
 pub fn font_set_title(name: &str) -> String {
     format!("Font set {name}")
 }
 
+/// The title of a color scheme's detail, which `colors_title` reads the
+/// scheme's name back from.
 pub fn scheme_title(name: &str) -> String {
     format!("Color scheme {name}")
 }
 
+/// The title of a pointer theme's detail.
 pub fn pointer_title(name: &str) -> String {
     format!("Pointer theme {name}")
 }
@@ -350,19 +401,28 @@ pub fn cannot_activate(name: &str) -> String {
     format!("{name} cannot be activated: it fails the trust rule ([F1]).")
 }
 
-/// The names of Space's changes.
+/// The name of the change Space makes when it activates a resource,
+/// which the message line and Undo show.
 pub fn activated(name: &str) -> String {
     format!("activate {name}")
 }
 
+/// The name of the change Space makes when it deactivates a resource,
+/// and of the one a removal's question makes.
 pub fn deactivated(name: &str) -> String {
     format!("deactivate {name}")
 }
 
-/// What Find says each kind of item is.
+/// What Find says a look is.
 pub const KIND_LOOK: &str = "look";
+
+/// What Find says a font set is.
 pub const KIND_FONT_SET: &str = "font set";
+
+/// What Find says a color scheme is.
 pub const KIND_SCHEME: &str = "color scheme";
+
+/// What Find says a pointer theme is.
 pub const KIND_POINTER: &str = "pointer theme";
 
 /// The list's right when the filter matches nothing.
@@ -373,9 +433,12 @@ pub fn no_match(entry: &str) -> String {
 /// F1's heading of a line's choices.
 pub const ITS_CHOICES: &str = "Its choices:";
 
-/// `w`'s question, and what it says where the document already lets
-/// programs resize the grid.
+/// `w`'s question on the Size line, before it lets programs resize the
+/// grid.
 pub const WINDOW_OPS_QUESTION: &str = "Let programs resize the grid? This sets allow-window-ops = on: a program can then set the console's rows and columns, and the font size follows.";
+
+/// What `w` says on the message line where the document already lets
+/// programs resize the grid.
 pub const WINDOW_OPS_ON: &str = "Programs can already resize the grid: allow-window-ops is on.";
 
 /// The name of the change `w`'s yes makes.

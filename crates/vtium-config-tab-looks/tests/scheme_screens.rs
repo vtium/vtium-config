@@ -24,8 +24,10 @@ use common::{
 use vtium_config_core::document::{Change, ConfEdit, Edit};
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::forms;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_tab_looks::schemes::{self, Kind};
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::tab::Tab;
 
 /// Draws `name`'s screen four times, sets it up with `set`, checks each,
@@ -74,7 +76,12 @@ fn to_scheme(tab: &mut Looks, shared: &Shared, kind: Kind) {
 fn n_types_a_new_scheme_s_name() {
     check_screen(
         "looks-scheme-new",
-        &["New color scheme", "new-scheme", "legacy", "[Enter] Keep"],
+        &[
+            forms::words::NEW_SCHEME_TITLE,
+            "new-scheme",
+            "legacy",
+            "[Enter] Keep",
+        ],
         true,
         |tab, shared| {
             to_scheme(tab, shared, Kind::BuiltIn);
@@ -87,7 +94,7 @@ fn n_types_a_new_scheme_s_name() {
 fn f2_types_a_scheme_s_new_name_and_names_what_follows_it() {
     check_screen(
         "looks-scheme-rename",
-        &["Rename", "Name", "Follows it", "vtium.conf"],
+        &["Rename", "Name", forms::words::FOLLOW_LABEL, "vtium.conf"],
         true,
         |tab, shared| {
             to_scheme(tab, shared, Kind::Own);
@@ -134,7 +141,11 @@ fn e_opens_the_editor_with_every_color_of_the_scheme() {
 fn enter_opens_a_color_s_list_box_under_it() {
     check_screen(
         "looks-scheme-edit-list",
-        &["Type a color as #rrggbb", "bright magenta", "Not set"],
+        &[
+            "Type a color as #rrggbb",
+            &schemes::words::name(13),
+            "Not set",
+        ],
         true,
         |tab, shared| {
             to_scheme(tab, shared, Kind::Own);
@@ -171,7 +182,7 @@ fn a_scheme_the_document_adds_shows_in_the_list_before_save() {
         "looks-scheme-added",
         &[
             "Color scheme new-scheme",
-            "new, not saved",
+            words::NEW_NOT_SAVED,
             "new-scheme's colors",
         ],
         true,

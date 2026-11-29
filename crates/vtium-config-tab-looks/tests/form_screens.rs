@@ -24,7 +24,9 @@ use common::{
 };
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::forms;
 use vtium_config_tab_looks::list::Item;
+use vtium_config_tab_looks::words;
 
 /// Draws `name`'s screen four times, sets it up with `set`, checks each,
 /// and compares the four with the snapshot `name`. `must` lists what the
@@ -69,7 +71,7 @@ fn open_form(tab: &mut Looks, shared: &mut Shared) {
 fn n_makes_a_look_and_types_its_name() {
     check_screen(
         "looks-new-look",
-        &["new-look", "Name", "Font set", "[Enter] Keep"],
+        &["new-look", "Name", words::LINE_FONT_SET, "[Enter] Keep"],
         |tab, shared| {
             go_to(tab, shared, |i| matches!(i, Item::Look(_)));
             let made = act(tab, shared, "n.view.looks");
@@ -83,11 +85,11 @@ fn the_form_for_a_new_font_set() {
     check_screen(
         "looks-new-frit",
         &[
-            "New font set",
-            "Text font",
-            "Box drawing",
+            forms::words::FORM_TITLE,
+            forms::words::FIELD_TEXT,
+            forms::words::FIELD_BOX,
             "Fallback",
-            "Add this font set",
+            forms::words::ADD,
             "row order",
             "[Enter]",
         ],
@@ -99,7 +101,12 @@ fn the_form_for_a_new_font_set() {
 fn a_role_s_list_box_in_the_new_font_set_s_form() {
     check_screen(
         "looks-new-frit-list",
-        &["New font set", "Text font", "┌", "[Enter] Pick"],
+        &[
+            forms::words::FORM_TITLE,
+            forms::words::FIELD_TEXT,
+            "┌",
+            "[Enter] Pick",
+        ],
         |tab, shared| {
             open_form(tab, shared);
             screen(tab, shared, 100, 30, true);
@@ -112,7 +119,7 @@ fn a_role_s_list_box_in_the_new_font_set_s_form() {
 fn typing_in_the_new_font_set_s_form() {
     check_screen(
         "looks-new-frit-typing",
-        &["mono-work", "Add this font set", "[Enter] Keep"],
+        &["mono-work", forms::words::ADD, "[Enter] Keep"],
         |tab, shared| {
             open_form(tab, shared);
             act(tab, shared, "end.layer.new-frit");
@@ -127,7 +134,7 @@ fn typing_in_the_new_font_set_s_form() {
 fn r_marks_a_font_set_for_removal() {
     check_screen(
         "looks-font-set-removed",
-        &["removed at the next save"],
+        &[words::REMOVED_AT_SAVE],
         |tab, shared| {
             go_to(
                 tab,

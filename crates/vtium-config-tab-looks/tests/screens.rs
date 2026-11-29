@@ -26,6 +26,7 @@ use common::{
 use vtium_config_core::ui::{Live, Shared};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::list::{Item, Scheme};
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::search::Search;
 
 /// Draws `name`'s screen four times, sets it up with `set`, checks each,
@@ -102,10 +103,10 @@ fn the_list_shows_the_look_s_card_beside_it() {
         &[
             "Looks",
             "Font sets",
-            "Font set",
+            words::LINE_FONT_SET,
             "Size",
             "Fonts",
-            "as the console draws it",
+            words::SAMPLE_TITLE,
         ],
         true,
         |tab, shared, _, _| {
@@ -118,7 +119,7 @@ fn the_list_shows_the_look_s_card_beside_it() {
 fn in_a_vtium_console_the_preview_is_the_console_s_own_text() {
     check_screen(
         "looks-list-console",
-        &["as the console draws it", "Bold text"],
+        &[words::SAMPLE_TITLE, "Bold text"],
         true,
         |tab, shared, _, _| {
             shared.console.live = Live::On;
@@ -145,7 +146,7 @@ fn the_search_filters_the_list_by_name() {
 fn a_font_set_s_facts_sit_beside_the_list() {
     check_screen(
         "looks-font-set",
-        &["Font set", "Fonts by role"],
+        &[words::LINE_FONT_SET, words::FONTS_BY_ROLE],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, |i| matches!(i, Item::FontSet(_)));
@@ -157,7 +158,7 @@ fn a_font_set_s_facts_sit_beside_the_list() {
 fn a_color_scheme_s_facts_and_colors_sit_beside_the_list() {
     check_screen(
         "looks-schemes",
-        &["Color scheme", "always active", "#"],
+        &[words::LINE_PALETTE, "always active", "#"],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, |i| {
@@ -171,7 +172,7 @@ fn a_color_scheme_s_facts_and_colors_sit_beside_the_list() {
 fn a_pointer_theme_s_facts_sit_beside_the_list() {
     check_screen(
         "looks-pointers",
-        &["Pointer theme", "State"],
+        &[words::LINE_POINTER, "State"],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, |i| matches!(i, Item::Pointer(_)));
@@ -183,7 +184,12 @@ fn a_pointer_theme_s_facts_sit_beside_the_list() {
 fn a_look_s_card_shows_its_lines_and_its_fonts_by_role() {
     check_screen(
         "looks-card",
-        &["Name", "Font set", "Pointer theme", "Fonts by role"],
+        &[
+            "Name",
+            words::LINE_FONT_SET,
+            words::LINE_POINTER,
+            words::FONTS_BY_ROLE,
+        ],
         true,
         |tab, shared, _, _| card_on(tab, shared, 2),
     );
@@ -195,12 +201,17 @@ fn each_line_of_the_card_opens_its_list_box() {
         ("looks-card-font-set", 1, "list.font-sets", "proof"),
         ("looks-card-size", 2, "list.font-sizes", "automatic"),
         ("looks-card-scheme", 3, "list.palettes", "vga"),
-        ("looks-card-vtlook", 4, "list.look-effects", "No filter"),
+        (
+            "looks-card-vtlook",
+            4,
+            "list.look-effects",
+            words::NO_FILTER,
+        ),
         (
             "looks-card-pointer",
             5,
             "list.pointer-themes",
-            "vtium's own pictures",
+            words::POINTER_OWN,
         ),
     ] {
         check_screen(name, &[must, "┌"], true, |tab, shared, _, _| {
@@ -214,7 +225,7 @@ fn each_line_of_the_card_opens_its_list_box() {
 fn what_a_look_still_misses_opens_behind_enter() {
     check_screen(
         "looks-missing",
-        &["What it still misses"],
+        &[words::STILL_MISSES],
         false,
         |tab, shared, _, _| {
             card_on(tab, shared, 6);
@@ -228,13 +239,13 @@ fn the_details_of_a_font_set_a_scheme_and_a_pointer_theme() {
     for (name, must, pick) in [
         (
             "looks-font-set-detail",
-            "Fonts by role",
+            words::FONTS_BY_ROLE,
             (|i: &Item| matches!(i, Item::FontSet(_))) as fn(&Item) -> bool,
         ),
         ("looks-scheme-detail", "Its 16 colors", |i: &Item| {
             matches!(i, Item::Scheme(Scheme::File(_)))
         }),
-        ("looks-pointer-detail", "Used by", |i: &Item| {
+        ("looks-pointer-detail", words::USED_BY, |i: &Item| {
             matches!(i, Item::Pointer(_))
         }),
     ] {

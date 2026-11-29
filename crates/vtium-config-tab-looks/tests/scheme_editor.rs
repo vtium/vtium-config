@@ -23,6 +23,7 @@ use vtium_config_tab_looks::forms::scheme::Form;
 use vtium_config_tab_looks::list::Item;
 use vtium_config_tab_looks::schemes::editor::{self, Slot};
 use vtium_config_tab_looks::schemes::{self, Kind};
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::tab::Tab;
 use vtium_term::{Palette, Rgb};
 
@@ -165,7 +166,7 @@ fn a_color_picked_from_its_list_is_one_change_that_undo_takes_back() {
             "{machine}"
         );
         assert_eq!(shared.document().count(), count + 1, "{machine}");
-        assert!(drawn(&tab, &shared).contains("changed, not saved"));
+        assert!(drawn(&tab, &shared).contains(words::CHANGED_NOT_SAVED));
         shared.undo();
         assert_eq!(colors(&shared, &name), before, "{machine}: undo");
         assert_eq!(shared.document().count(), count, "{machine}: undo");
@@ -182,7 +183,7 @@ fn a_typed_color_is_one_change_and_a_text_that_is_no_color_stays_typed() {
         assert!(
             said(&made)
                 .iter()
-                .any(|l| l.contains("bright black") && l.contains("[Enter]")),
+                .any(|l| l.contains(&schemes::words::name(8)) && l.contains("[Enter]")),
             "{made:?}"
         );
         assert_eq!(tab.node(), "looks.scheme-edit.typing", "{machine}");
@@ -434,7 +435,7 @@ fn f1_gives_every_color_in_words() {
             "Background",
             "Cursor",
             "Selection",
-            "bright white",
+            &schemes::words::name(15),
         ] {
             assert!(text.contains(word), "{machine}: {word}\n{text}");
         }
