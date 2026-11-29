@@ -411,6 +411,20 @@ pub fn edit_title(name: &str) -> String {
     format!("Edit the font set {name}")
 }
 
+/// The line under the title of the form while it edits a font set in
+/// place: the looks that use the set, which the edit changes.
+pub fn used_by_looks(looks: &[String]) -> String {
+    match looks {
+        [] => "Used by no look.".to_owned(),
+        [one] => format!("Used by 1 look: {one}."),
+        many => {
+            let n = many.len();
+            let names = many.join(", ");
+            format!("Used by {n} looks: {names}.")
+        }
+    }
+}
+
 /// The form's last row while it edits a font set in place.
 pub const KEEP_EDIT: &str = "Keep the changes";
 
