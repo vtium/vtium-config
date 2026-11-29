@@ -19,6 +19,7 @@
 pub mod install;
 pub mod session;
 pub mod store;
+pub mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -320,56 +321,9 @@ fn keys(palette: &vtium_term::Palette) -> String {
     out
 }
 
-/// `2 color scheme changes`, as Save's review counts them.
+/// [`words::count`], at the path the crate's root and vtium-config-tui
+/// name it by until their own moves of their words name it there
+/// (ADR-1514 D8, slice 2).
 pub fn count(n: usize) -> String {
-    match n {
-        1 => "1 color scheme change".to_owned(),
-        n => format!("{n} color scheme changes"),
-    }
-}
-
-/// The words of the refusals about schemes, which the message line and
-/// the install show.
-pub mod words {
-    /// Why a scheme of the person's own cannot take a built-in scheme's
-    /// name.
-    pub fn built_in(scheme: &str) -> String {
-        format!(
-            "{scheme} is a built-in color scheme. Give your color scheme another name, and copy {scheme} to start from its colors."
-        )
-    }
-
-    /// Why a scheme cannot have the name `scheme`.
-    pub fn bad_name(scheme: &str) -> String {
-        format!(
-            "A color scheme cannot be named {scheme:?}. A color scheme's name has 1 to 64 letters, digits, ., _, + and -."
-        )
-    }
-
-    /// Why the scheme `scheme` cannot be removed.
-    pub fn nothing_to_remove(scheme: &str) -> String {
-        format!("No color scheme of your own is named {scheme}, so there is nothing to remove.")
-    }
-
-    /// Why the install refuses the scheme `scheme`, whose line `line` the
-    /// strict reader cannot read, for `why`.
-    pub fn unreadable_line(scheme: &str, line: usize, why: &str) -> String {
-        format!(
-            "The color scheme {scheme} is not installed, because vtium cannot read its line {line}: {why}"
-        )
-    }
-
-    /// Why the install refuses the scheme `scheme`, which the strict
-    /// reader cannot read as a whole, for `why`.
-    pub fn unreadable(scheme: &str, why: &str) -> String {
-        format!("The color scheme {scheme} is not installed, because vtium cannot read it: {why}")
-    }
-
-    /// Why the install refuses to remove the scheme `scheme`, which `by`
-    /// in vtium.conf names.
-    pub fn named(scheme: &str, by: &str) -> String {
-        format!(
-            "The color scheme {scheme} is not removed, because {by} uses it. Choose another color scheme there first."
-        )
-    }
+    words::count(n)
 }
