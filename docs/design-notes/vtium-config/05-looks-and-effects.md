@@ -701,7 +701,7 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │  Font sets it changes                                                                            │
 │         -broken  (removed)                                                                       │
 │                                                                                                  │
-│  4 warnings (saving still works):                                                                │
+│  4 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │

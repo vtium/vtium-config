@@ -35,11 +35,30 @@ pub struct Plan {
     /// vtium.conf.
     pub files: Vec<FileEdit>,
     pub removals: Vec<Removal>,
-    /// Whether the install accepts a vtium.conf that wires no complete
-    /// route, because the person confirmed it or ran `install --force`
-    /// (ADR-1403 D8). The draft's `MANIFEST` records it, and `apply` then
-    /// accepts that one problem from `vtium check-config`.
-    pub no_route: bool,
+    /// What the install accepts from `vtium check-config` beyond a pass,
+    /// because the person confirmed it. The draft's `MANIFEST` records it,
+    /// and `apply` then accepts the same from the check.
+    pub accepts: Accepts,
+}
+
+/// What an install accepts from `vtium check-config` beyond a pass, or a
+/// check that finds only fonts the machine lacks.
+///
+/// References:
+/// - ADR-1403 D8: a missing complete route that the person confirms, or
+///   that `vtium config install --force` accepts; and, from its note of
+///   2026-11-28, every problem, after Save anyway in the TUI.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Accepts {
+    /// Nothing more: the check must pass, or find only fonts this machine
+    /// lacks.
+    #[default]
+    Nothing,
+    /// A vtium.conf whose one problem is that it wires no complete route.
+    NoRoute,
+    /// Every problem the check reports, because the person chose Save
+    /// anyway. A check that cannot run still stops the install.
+    Problems,
 }
 
 impl Plan {

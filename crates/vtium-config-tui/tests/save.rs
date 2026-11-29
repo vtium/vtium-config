@@ -17,7 +17,7 @@ mod common;
 use std::ffi::OsString;
 
 use vtium_config_core::document::{Base, Change, Documents, Edit, Installed, OnDisk};
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::drafts::Session;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::places::Paths;
@@ -751,28 +751,36 @@ fn review_with(machine: Machine, problems: Vec<Problem>) -> Save {
 }
 
 #[test]
-fn a_problem_that_stops_save_takes_save_off_the_bar() {
+fn a_problem_the_check_refuses_keeps_save_and_says_what_to_do() {
     let stop = problem(true, "line 9: palette = solarised needs a built-in palette");
     let warn = problem(false, "1 keyboard and 2 pointers are in no path");
     let save = review_with(Machine::Map, vec![warn.clone(), stop]);
     let Screen::Review(review) = save.screen() else {
         panic!("the review");
     };
-    assert!(review.stops());
+    assert!(review.refused());
     assert!(!review.no_route_only());
-    assert!(save.bar().buttons.iter().all(|b| b.key != "Ctrl+S"));
+    // Save stays on the bar, since it asks before it saves anyway
+    assert!(save.bar().buttons.iter().any(|b| b.key == "Ctrl+S"));
     let ok = review_with(Machine::Map, vec![warn]);
     assert!(ok.bar().buttons.iter().any(|b| b.key == "Ctrl+S"));
-    // the check's own words for a file with no complete route
+    let Screen::Review(ok) = ok.screen() else {
+        panic!("the review");
+    };
+    assert!(!ok.refused());
+    // the check's own words for a file with no complete route, which the
+    // Problems list counts as a warning, still make Save ask
     let missing = vtium_settings::Missing::NoDisplay {
         display: vtium_settings::Quoted::path(std::path::Path::new("DP-8")),
         rule: Some(3),
     };
-    let no_route = problem(true, &missing.to_string());
-    let Screen::Review(r) = review_with(Machine::Map, vec![no_route]).screen().clone() else {
-        panic!("the review");
-    };
-    assert!(r.no_route_only());
+    for stops in [true, false] {
+        let no_route = problem(stops, &missing.to_string());
+        let Screen::Review(r) = review_with(Machine::Map, vec![no_route]).screen().clone() else {
+            panic!("the review");
+        };
+        assert!(r.refused() && r.no_route_only(), "stops {stops}");
+    }
     // the sheet alone, as it draws over the viewer
     let mut out = String::new();
     for machine in Machine::BOTH {
@@ -792,11 +800,155 @@ fn a_problem_that_stops_save_takes_save_off_the_bar() {
             let what = format!("save-stopped on {} at {cols}x{rows}", machine.name());
             common::rows_fit(&buf, &what);
             let screen = common::rows(&buf).join("\n");
-            assert!(screen.contains("1 problem stops Save"), "{screen}");
+            for words in [
+                "1 problem to fix: vtium check-config refuses the file as it is.",
+                "To fix it: [Esc] goes back, and [Alt+P] there lists the problems.",
+                "To come back later, stop here: your changes are kept and open next time.",
+                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
+                "If vtium cannot use the file, it may fall back to its defaults.",
+                "1 warning: you can save with it, or fix it first.",
+            ] {
+                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            }
             out.push_str(&format!("== {what}\n{}", common::snapshot_text(&buf)));
         }
     }
     common::snapshot("save-stopped", &out);
+}
+
+/// The check's answer for the open document of `app`: it refuses the
+/// file, for each of `lines`, a problem on a line of the file.
+fn refused(app: &mut App, lines: &[&str]) {
+    let document = app.shared().document().clone();
+    let shown = vtium_config_core::fixture::shown(document.name());
+    let checked = vtium_config_core::drafts::Checked {
+        verdict: vtium_config_core::drafts::Verdict::Failed,
+        problems: lines
+            .iter()
+            .map(|l| format!("{}:{l}", shown.display()))
+            .collect(),
+        notes: Vec::new(),
+    };
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+}
+
+#[test]
+fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway() {
+    for machine in Machine::BOTH {
+        for (cols, rows) in SIZES {
+            let what = format!("{} at {cols}x{rows}", machine.name());
+            let (mut app, _, _) = app(machine, (cols, rows));
+            refused(
+                &mut app,
+                &["9: palette = solarised needs a built-in palette"],
+            );
+            let read = installed(&app);
+            open(&mut app, read);
+            assert_eq!(app.node(), "any.save", "{what}");
+            // the loop draws a frame after each event
+            let _ = text(&app);
+            let before = app.shared().document().clone();
+            // Ctrl+S asks, and saves nothing yet
+            assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
+            assert_eq!(app.node(), "any.question.confirm", "{what}");
+            let screen = text(&app);
+            for words in [
+                "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
+                "History keeps the file this replaces, and Use this version puts it back.",
+            ] {
+                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            }
+            // Esc goes back to the review, and the draft is as it was
+            keys(&mut app, &["Esc"]);
+            assert_eq!(app.node(), "any.save", "{what}");
+            assert_eq!(app.shared().document(), &before, "{what}");
+            assert!(!app.shared().installs.running, "{what}");
+            // the yes saves it, and the install bundle records the yes
+            assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
+            assert_eq!(
+                press(&mut app, Key::char('y')),
+                vec![Effect::Install(Plan {
+                    accepts: Accepts::Problems,
+                    ..Plan::default()
+                })],
+                "{what}"
+            );
+            assert!(app.shared().installs.running, "{what}");
+        }
+    }
+}
+
+#[test]
+fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_view() {
+    // a change of many lines, so the review's problems start below the
+    // screen's last row at 80x25
+    let mut shared = Machine::Map.shared();
+    let long: String = (1..=40).map(|i| format!("# note {i}\n")).collect();
+    let many = format!("{}{long}", shared.document().text());
+    shared
+        .change(Change::new("many lines", Edit::Text(many)))
+        .expect("changed");
+    let (mut app, _, _) = common::app_on(shared, (80, 25), true);
+    refused(
+        &mut app,
+        &["9: palette = solarised needs a built-in palette"],
+    );
+    let read = installed(&app);
+    open(&mut app, read);
+    let screen = text(&app);
+    assert!(!screen.contains("1 problem to fix"), "{screen}");
+    assert_eq!(press(&mut app, ctrl_s()), Vec::new());
+    let screen = text(&app);
+    for words in [
+        "1 problem to fix: vtium check-config refuses the file as it is.",
+        "History keeps the file this replaces, and Use this version puts it back.",
+        "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+    ] {
+        assert!(screen.contains(words), "{words}\n{screen}");
+    }
+}
+
+#[test]
+fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
+    let (mut app, _, _) = app(Machine::Map, (80, 25));
+    let shown = vtium_config_core::fixture::shown(app.shared().document().name());
+    // the check names the file and no line of it
+    let document = app.shared().document().clone();
+    let checked = vtium_config_core::drafts::Checked {
+        verdict: vtium_config_core::drafts::Verdict::Failed,
+        problems: vec![format!(
+            "{}: {}",
+            shown.display(),
+            vtium_settings::Missing::NoDisplayRule
+        )],
+        notes: Vec::new(),
+    };
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+    let read = installed(&app);
+    open(&mut app, read);
+    assert_eq!(press(&mut app, ctrl_s()), Vec::new());
+    assert_eq!(app.node(), "any.question.confirm");
+    let screen = text(&app);
+    for words in [
+        "Save anyway, with no complete path? Nobody at this machine may be able to type.",
+        "After a restart, nobody at this machine may be able to type into vtium.",
+    ] {
+        assert!(screen.contains(words), "{words}\n{screen}");
+    }
+    assert_eq!(
+        press(&mut app, Key::char('y')),
+        vec![Effect::Install(Plan {
+            accepts: Accepts::Problems,
+            ..Plan::default()
+        })]
+    );
 }
 
 /// The test machine's installed file, before anything changes.
@@ -972,6 +1124,81 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
     assert_eq!(history.len(), 1);
     let kept = std::fs::read_to_string(&history.first().expect("one").path).expect("kept");
     assert_eq!(kept, DISK);
+}
+
+/// The stand-in console of [`folder`], which refuses a file that holds
+/// `BROKEN`, naming its line as vtium check-config does, and passes every
+/// other file.
+fn refusing_console(paths: &Paths) {
+    let script = "#!/bin/sh\nfor a; do file=$a; done\nn=$(grep -n BROKEN \"$file\" | cut -d: -f1 | head -n 1)\nif [ -n \"$n\" ]; then\n  printf '%s:%s: BROKEN is not a key vtium reads\\n' \"$file\" \"$n\" >&2\n  exit 1\nfi\nexit 0\n";
+    std::fs::write(&paths.vtium, script).expect("the stand-in console");
+}
+
+#[test]
+fn save_anyway_installs_through_apply_a_file_the_check_refuses() {
+    let (paths, store) = folder("anyway");
+    refusing_console(&paths);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let broken = format!("{BASE}BROKEN=1\n");
+    let document = OnDisk::open(&session).expect("opened");
+    let name = document.name().to_owned();
+    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+    documents
+        .change(Change::new("a broken key", Edit::Text(broken.clone())))
+        .expect("changed");
+    // without the yes, the step refuses the file and installs nothing
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> { Ok((true, String::new())) };
+    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
+    let refused = privileged::step(
+        &session,
+        &name,
+        &Plan::default(),
+        &mut run,
+        &mut ask,
+        &mut Vec::new(),
+    );
+    assert!(refused.is_err(), "{refused:?}");
+    assert_eq!(
+        std::fs::read_to_string(session.installed_path()).expect("installed"),
+        BASE
+    );
+    // the check judges the document, as the loop's check does
+    let shown = store.draft_path(&name).expect("the draft's path");
+    let checked = session
+        .check(&name, &broken, &shown)
+        .expect("the check runs");
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let mut app = App::new(tabs, shared, Size::grid(80, 25), false);
+    let document = app.shared().document().clone();
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, Ctrl+S asks, and y saves anyway
+    let mut script = common::Script::new(
+        Size::grid(80, 25),
+        vec![wake(b"\x13"), wake(b"\x13"), wake(b"y")],
+    );
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
+    assert_eq!(machine.ran.len(), 1, "{:?}", machine.ran);
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, broken, "apply installs what the person chose");
+    let history = store.history().expect("the history");
+    let kept = std::fs::read_to_string(&history.first().expect("one").path).expect("kept");
+    assert_eq!(kept, BASE, "History keeps the file it replaced");
+    assert_eq!(left.line, None);
 }
 
 #[test]

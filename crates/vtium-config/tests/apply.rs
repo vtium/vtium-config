@@ -17,7 +17,7 @@ use vtium_config::apply::{
 #[path = "common/console.rs"]
 mod console;
 use console::vtium;
-use vtium_config::draft::{FileEdit, Plan, Removal};
+use vtium_config::draft::{Accepts, FileEdit, Plan, Removal};
 
 /// A fixture: a configuration directory with `conf` as vtium.conf, a
 /// frits directory, and a drafts directory, all of the test's own.
@@ -106,7 +106,7 @@ impl Fixture {
                 new: new.to_owned(),
             }],
             removals: Vec::new(),
-            no_route: false,
+            accepts: Accepts::Nothing,
         }
     }
 }
@@ -231,7 +231,7 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
             },
         ],
         removals: Vec::new(),
-        no_route: false,
+        accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
     let (status, out, err) = f.apply(&draft);
@@ -251,6 +251,41 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
     );
     assert_eq!(f.conf(), "font-size=10\n");
     assert!(!frit.exists(), "nothing is written when any file fails");
+}
+
+// ADR-1403 D8, its note of 2026-11-28: after Save anyway, the bundle
+// records the yes, and apply installs the file the console's check
+// refuses; a bundle that accepts only a missing route still refuses it
+#[test]
+fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
+    let f = fixture("anyway", Some("font-size=10\n"));
+    let plan = |accepts| Plan {
+        accepts,
+        ..f.conf_plan("font-size=lots\n")
+    };
+    let (status, out, err) = f.apply(&f.draft(&plan(Accepts::NoRoute)));
+    assert_eq!(status, 1, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=10\n");
+    let (status, out, err) = f.apply(&f.draft(&plan(Accepts::Problems)));
+    assert_eq!(status, 0, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=lots\n");
+    assert!(
+        out.contains("vtium.conf line 1: vtium check-config refused the key font-size"),
+        "{out}"
+    );
+    assert!(
+        out.contains(vtium_config::apply::ACCEPTED_PROBLEMS),
+        "{out}"
+    );
+    let outside_the_paths = format!("{out}{err}").replace(&f.root.display().to_string(), "ROOT");
+    assert!(
+        !outside_the_paths.contains("lots"),
+        "root quotes nothing it read for the user: {out}{err}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(f.targets.configdir.join("vtium.conf.bak")).expect("the old file"),
+        "font-size=10\n"
+    );
 }
 
 // ADR-1403 D3: the check reads both parts of the draft's vtium.conf, so
@@ -321,7 +356,7 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
             new: "source=builtin:unifont\n".to_owned(),
         }],
         removals: Vec::new(),
-        no_route: false,
+        accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
     let mut bare = f.targets.clone();
@@ -459,7 +494,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
             path: fonts.join(format!("{name}.vtfrit")),
             old: std::fs::read(fonts.join(format!("{name}.vtfrit"))).expect("the frit"),
         }],
-        no_route: false,
+        accepts: Accepts::Nothing,
     };
     for (name, says) in [
         ("tiny", "font-name in vtium.conf uses it"),
@@ -691,7 +726,7 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
             new: "source=builtin:unscii-8\ncover=SECRET-TOKEN-4242\n".into(),
         }],
         removals: Vec::new(),
-        no_route: false,
+        accepts: Accepts::Nothing,
     });
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");

@@ -163,7 +163,7 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │      5 +font-size = 11                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  4 warnings (saving still works):                                                                │
+│  4 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │

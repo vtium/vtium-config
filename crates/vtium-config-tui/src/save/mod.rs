@@ -7,7 +7,8 @@
 //! over the tab:
 //!
 //! - [`review`]: Save's review of what saving changes, with the problems
-//!   the check reports. Ctrl+S again, or Enter, saves.
+//!   the check reports. Ctrl+S again, or Enter, saves, and asks first
+//!   whether to save anyway where the check refuses the file.
 //! - [`changed`]: the installed file changed on disk while the person
 //!   worked, so the review shows that change beside theirs, with Update,
 //!   Overwrite and Revert.
@@ -27,13 +28,14 @@
 //!
 //! References:
 //! - ADR-1403 D8, "Save: the review, then sudo once": the review, the
-//!   second Ctrl+S, the question for a file with no complete route, and
-//!   the base after a save.
+//!   second Ctrl+S, and the base after a save; its note of 2026-11-28:
+//!   the question before Save saves a file the check refuses, a file with
+//!   no complete route among them.
 //! - ADR-1403 D8, "When the installed file changed on disk": what counts
 //!   as a change on disk, Update, Overwrite, Revert, and settling lines
 //!   both sides changed with `[m]` and `[i]`.
 //! - ADR-1403 D3, "A valid configuration wires at least one complete
-//!   route": Save asks before it saves a file with no complete route.
+//!   route": what the check refuses a file with no complete route for.
 //! - ADR-1403 D11, "One flow for every change": one Save makes the
 //!   document real, and nothing reaches `/etc` another way.
 //! - ADR-1201 D5: the privileged step `vtium-config apply DIR`, and where
@@ -43,13 +45,15 @@ pub mod changed;
 pub mod privileged;
 pub mod review;
 pub mod settle;
+pub mod words;
 
+use std::cell::Cell;
 use std::path::PathBuf;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::document::Installed;
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
 use vtium_config_core::versions::{self, base::Disk, merge::Side};
 use vtium_config_widgets::contract;
@@ -60,8 +64,8 @@ use vtium_config_widgets::roles::Role;
 use crate::nav::Nav;
 use crate::sheets::{Act, Sheet};
 
-/// The row a yes to the question for a file with no complete route hands
-/// back: save it anyway.
+/// The row a yes to Save anyway's question hands back: save the file the
+/// check refuses.
 pub const ANYWAY: &str = "y.question.save-anyway";
 
 /// The row a yes to Revert's question hands back: start again from the
@@ -74,9 +78,10 @@ pub enum Press {
     /// Ctrl+S on a tab, File › Save… or the bar's Save: reads the
     /// installed file again, then opens the review.
     Open,
-    /// Ctrl+S or Enter on the review: saves.
+    /// Ctrl+S or Enter on the review: saves, or asks first whether to
+    /// save anyway.
     Save,
-    /// The yes to the question for a file with no complete route.
+    /// The yes to Save anyway's question.
     Anyway,
     /// `[u]` Update.
     Update,
@@ -120,6 +125,10 @@ pub struct Save {
     target: PathBuf,
     /// The first line in view.
     top: usize,
+    /// The rows the sheet drew its lines in last, 0 before it drew, so
+    /// that Save anyway's question can scroll what the review says about
+    /// the refused problems into view.
+    rows: Cell<usize>,
 }
 
 /// The screen Save's sheet shows.
@@ -139,6 +148,7 @@ impl Save {
             installed,
             target,
             top: 0,
+            rows: Cell::new(0),
         }
     }
 
@@ -160,12 +170,12 @@ impl Save {
         }
     }
 
-    /// The action bar: the node's buttons, without Save while a problem
-    /// stops it, and without Update while it cannot merge.
+    /// The action bar: the node's buttons, without Update while it cannot
+    /// merge. Save stays on the review whatever the check reports, since
+    /// it asks before it saves a file the check refuses.
     pub fn bar(&self) -> Bar {
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
-            Screen::Review(r) if r.stops() => Some("ctrl-s.layer.save"),
             Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),
             _ => None,
         };
@@ -224,8 +234,34 @@ impl Save {
         viewer
     }
 
+    /// Scrolls the review so that what it says about the problems the
+    /// check refuses the file for shows, from its heading down to what
+    /// saving anyway means, as far as the rows the sheet last drew in
+    /// allow while the question takes the viewer's last row. Before the
+    /// first draw it leaves the review as it is.
+    fn show_refused(&mut self) {
+        // the question shows on the message row, which takes the viewer's
+        // last row from the sheet; where a message already showed, the
+        // review scrolls one line further than it needs to
+        let rows = self.rows.get().saturating_sub(1);
+        let Screen::Review(r) = &self.screen else {
+            return;
+        };
+        let Some((first, last)) = r.refused_lines() else {
+            return;
+        };
+        if rows == 0 {
+            return;
+        }
+        if last >= self.top.saturating_add(rows) {
+            self.top = last.saturating_add(1).saturating_sub(rows);
+        }
+        self.top = self.top.min(first);
+    }
+
     /// Draws the screen's lines into `area`, from the first in view.
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) {
+        self.rows.set(usize::from(area.height));
         let width = usize::from(area.width);
         let lines = self.lines();
         let top = self.top.min(lines.len().saturating_sub(1));
@@ -258,7 +294,7 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
     match press {
         Press::Open => open(shared),
         Press::Save => save(shared, nav),
-        Press::Anyway => install(shared, true),
+        Press::Anyway => install(shared, Accepts::Problems),
         Press::Update => update(shared, nav),
         Press::Overwrite => {
             if let Some(s) = top(nav) {
@@ -418,30 +454,35 @@ fn read(installed: Installed, shared: &mut Shared, nav: &mut Nav) {
     nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
 }
 
-/// Ctrl+S on the review: refuses while a problem stops Save, asks first
-/// where the only problem is a missing complete route, else saves.
+/// Ctrl+S on the review: saves, or, where the check refuses the file,
+/// shows what the review says about the problems and asks whether to save
+/// anyway.
+///
+/// References:
+/// - ADR-1403 D8, its note of 2026-11-28: Save is never simply refused;
+///   it asks once, and a yes saves the file as it is.
 fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
-    let Some(Screen::Review(r)) = top(nav).map(|s| &s.screen) else {
+    let Some(s) = top(nav) else {
         return Vec::new();
     };
-    if r.stops() {
-        if r.no_route_only() {
-            let question = words::no_route_question(shared);
-            nav.ask(question, Action::of(ANYWAY));
-        } else {
-            shared.say(words::STOPPED.to_owned());
-        }
+    let Screen::Review(r) = &s.screen else {
         return Vec::new();
+    };
+    if !r.refused() {
+        return install(shared, Accepts::Nothing);
     }
-    install(shared, false)
+    let question = words::anyway_question(r);
+    s.show_refused();
+    nav.ask(question, Action::of(ANYWAY));
+    Vec::new()
 }
 
-/// The privileged step, with `no_route` the person's yes to saving a file
-/// with no complete route, which the install bundle records.
-fn install(shared: &mut Shared, no_route: bool) -> Vec<Effect> {
+/// The privileged step, with `accepts` what the person said yes to, which
+/// the install bundle records.
+fn install(shared: &mut Shared, accepts: Accepts) -> Vec<Effect> {
     shared.installs.running = true;
     vec![Effect::Install(Plan {
-        no_route,
+        accepts,
         ..Plan::default()
     })]
 }
@@ -503,203 +544,6 @@ pub(crate) fn diff_line(line: &versions::diff::Line) -> (String, Role) {
         Mark::Added => ('+', Role::DiffAdded),
     };
     (format!(" {:>5} {sign}{}", line.at, line.text), role)
-}
-
-/// The words of Save's screens and lines.
-pub mod words {
-    use std::path::Path;
-
-    use vtium_config_core::ui::Shared;
-    use vtium_config_widgets::canvas::{cells, fit};
-
-    /// The most cells the file Save writes takes in its title and its done
-    /// line: the title then fits the sheet's frame at 80 columns, the
-    /// minimum, and the done line names the file within them.
-    pub const PATH_CELLS: usize = 64;
-
-    /// The sheet's title, which names the file Save writes.
-    pub fn title(target: &Path) -> String {
-        format!("Save to {}", shown(target))
-    }
-
-    /// `target` as Save names it: whole where it takes at most
-    /// [`PATH_CELLS`] cells, else the folders nearest the file name after
-    /// `…/`, so the file name always shows.
-    pub fn shown(target: &Path) -> String {
-        let whole = target.display().to_string();
-        if cells(&whole) <= PATH_CELLS {
-            return whole;
-        }
-        let mut parts = whole.rsplit('/');
-        let name = parts.next().unwrap_or_default();
-        let mut kept = name.to_owned();
-        if cells(&kept).saturating_add(2) > PATH_CELLS {
-            return format!("…/{}", fit(name, PATH_CELLS.saturating_sub(2)));
-        }
-        for part in parts {
-            let longer = format!("{part}/{kept}");
-            if cells(&longer).saturating_add(2) > PATH_CELLS {
-                break;
-            }
-            kept = longer;
-        }
-        format!("…/{kept}")
-    }
-
-    /// Save on a loop with no machine to save on.
-    pub const NO_MACHINE: &str = "vtium-config cannot save here: it has no machine to save on.";
-
-    /// Ctrl+S with nothing changed since the last save.
-    pub const NOTHING: &str = "Nothing to save.";
-
-    /// The review's line when the installed file changed and no change of
-    /// the person's meets it.
-    pub const TAKEN: &str =
-        "The file changed on disk, and none of your changes touches it, so yours now build on it.";
-
-    /// Ctrl+S on the review while a problem stops Save.
-    pub const STOPPED: &str = "Save is greyed out: vtium check-config refuses this configuration. Fix the problems listed first.";
-
-    /// The message after Revert on the screen for a file changed on disk.
-    pub const REVERTED: &str = "Reverted to the file on disk. [Ctrl+Z] brings your changes back.";
-
-    /// What a save changes, for the review's lines on when it takes
-    /// effect.
-    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-    pub struct Parts {
-        /// vtium.conf's text differs from the installed file's.
-        pub conf: bool,
-        /// The save writes or removes a font set.
-        pub font_sets: bool,
-        /// The save writes or removes a color scheme.
-        pub schemes: bool,
-        /// The save activates or deactivates a resource: the batch file.
-        pub batch: bool,
-        /// The save writes the system's vtium.conf, which the vtium on
-        /// each VT reads.
-        pub system: bool,
-        /// The save runs sudo, because vtium-config runs as a user other
-        /// than root.
-        pub sudo: bool,
-    }
-
-    /// The review's last lines: when each part of the change takes
-    /// effect, a line each, the longest 75 characters, so each fits the
-    /// sheet at 80 columns.
-    ///
-    /// References:
-    /// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and
-    ///   after an install of the system's file vtium-config offers to
-    ///   start vtium on the VTs the file names and restart it where it
-    ///   runs. vtium-config-core's `vts` decides the offer, and
-    ///   `drafts::Ready::restarts` makes it for vtium.conf, a font set or
-    ///   a color scheme, which vtium also reads when it starts.
-    /// - ADR-1205 D4, its note of 2026-11-19: an activation or a
-    ///   deactivation takes effect at the next login, with no restart.
-    pub fn takes_effect(parts: Parts) -> Vec<String> {
-        let mut out = Vec::new();
-        let read: Vec<&str> = [
-            (parts.conf, "vtium.conf"),
-            (parts.font_sets, "font sets"),
-            (parts.schemes, "color schemes"),
-        ]
-        .into_iter()
-        .filter_map(|(changed, what)| changed.then_some(what))
-        .collect();
-        let read = match read.as_slice() {
-            [] => None,
-            [one] => Some((*one).to_owned()),
-            [a, b] => Some(format!("{a} and {b}")),
-            [first @ .., last] => Some(format!("{}, and {last}", first.join(", "))),
-        };
-        if let Some(read) = &read {
-            out.push(format!("vtium reads {read} when it starts."));
-        }
-        if parts.system {
-            if read.is_some() {
-                out.push(
-                    "After saving, vtium-config offers to restart vtium where it runs.".to_owned(),
-                );
-            }
-            if parts.batch {
-                out.push(
-                    "What it activates or deactivates takes effect at the next login.".to_owned(),
-                );
-            }
-            if parts.sudo {
-                out.push("sudo asks for your password once.".to_owned());
-            }
-        } else {
-            out.push(
-                "The vtium on each VT does not read this folder, so nothing restarts.".to_owned(),
-            );
-        }
-        out
-    }
-
-    /// `n` changes, as the review's title row counts them.
-    pub fn changes(n: usize) -> String {
-        match n {
-            1 => "1 change".to_owned(),
-            n => format!("{n} changes"),
-        }
-    }
-
-    /// The done line after a save of `n` changes to `target`: what it
-    /// wrote, and where vtium reads the file.
-    ///
-    /// References:
-    /// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT.
-    pub fn saved(n: usize, target: &Path) -> String {
-        format!(
-            "Saved {}: {}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More",
-            shown(target),
-            changes(n)
-        )
-    }
-
-    /// The done line after a save of `n` changes on a macro's scratch
-    /// copy: the copy counts as saved, and `target` stays as it was. F1
-    /// names the command Save would have run.
-    ///
-    /// References:
-    /// - ADR-1208 D5: on a scratch copy, Save changes nothing under /etc
-    ///   and marks the scratch document saved.
-    pub fn saved_scratch(n: usize, target: &Path) -> String {
-        format!(
-            "Saved the scratch copy: {}. {} is unchanged. [F1] More",
-            changes(n),
-            shown(target)
-        )
-    }
-
-    /// The line after a save that failed, from what the step said.
-    pub fn not_saved(why: &str) -> String {
-        let first = why.lines().next().unwrap_or_default().trim();
-        format!("Nothing saved: {first} [F1] More")
-    }
-
-    /// Revert's question, which counts what is lost.
-    pub fn revert_question(shared: &Shared) -> String {
-        let lost = vtium_config_core::versions::revert::lost(shared.document());
-        format!(
-            "Reload the file from disk and drop your changes? {}",
-            vtium_config_core::versions::words::lost(&lost)
-        )
-    }
-
-    /// The question before Save saves a file with no complete route.
-    ///
-    /// References:
-    /// - ADR-1403 D3: Save asks before it saves a file with no complete
-    ///   route, and saves it on a yes.
-    pub fn no_route_question(shared: &Shared) -> String {
-        format!(
-            "{} After saving, nobody at this machine may be able to type into vtium. Save anyway? {}.",
-            vtium_config_core::words::NO_ROUTE,
-            changes(shared.document().count())
-        )
-    }
 }
 
 #[cfg(test)]

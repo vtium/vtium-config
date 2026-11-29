@@ -31,7 +31,7 @@ use std::io::Write;
 
 use vtium_config_core::apply::{Ask, Runner};
 use vtium_config_core::document::{Installed, OnDisk};
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::drafts::{Over, Session, Unrouted, run_child};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
@@ -125,7 +125,7 @@ pub fn step(
 /// Saves the draft `name` through `session`: names the save and its
 /// first command, then installs the draft as `vtium config install`
 /// does, through `run` and `ask`, writing what it does to `out`. A yes to
-/// the question for a file with no complete route is `plan.no_route`.
+/// Save anyway is `plan.accepts`.
 /// Each command goes to `before` as it is shown, once the install bundle
 /// it names is built, and runs only once `before` lets it; run as root,
 /// the step that writes the files goes to `before` first instead. Where
@@ -181,10 +181,10 @@ pub fn step_logged(
         }
         run(argv)
     };
-    let unrouted = if plan.no_route {
-        Unrouted::Install
-    } else {
-        Unrouted::Refuse
+    let unrouted = match plan.accepts {
+        Accepts::Nothing => Unrouted::Refuse,
+        Accepts::NoRoute => Unrouted::Install,
+        Accepts::Problems => Unrouted::Anyway,
     };
     let mut buffered = Buffered { shown: &shown, out };
     let installed = session.install_over(

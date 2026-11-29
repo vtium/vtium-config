@@ -914,7 +914,7 @@ Ctrl+S again saves. The TUI steps aside, and sudo asks for the password on the t
 
 ### When a save would leave nobody typing
 
-A configuration needs at least one complete path: a connected display that goes to a terminal a connected keyboard reaches. Had the person taken out every path, the review would say "Save asks first: the configuration has no complete path." Ctrl+S would then ask on the message row: "This draft has no complete path: no connected display is sent to a head that a connected keyboard reaches. After saving, nobody at this machine may be able to type into vtium. Save anyway?", followed by the count of changes. A yes saves the file all the same.
+A configuration needs at least one complete path: a connected display that goes to a terminal a connected keyboard reaches. Had the person taken out every path, the check would refuse the file. The review would list the problem under "1 problem to fix: vtium check-config refuses the file as it is." and then say what the person can do. One of the choices is to save anyway, and the review warns that after a restart, nobody at this machine may be able to type into vtium. Ctrl+S would then ask on the message row: "Save anyway, with no complete path? Nobody at this machine may be able to type." A yes saves the file all the same.
 
 ### A page from another machine
 
