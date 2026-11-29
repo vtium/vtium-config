@@ -486,22 +486,9 @@ pub fn try_unplain(name: &str) -> String {
 pub const TRY_UNPLAIN_MORE: &str =
     "A font's path must be UTF-8 text with no control character, no #, and no space at either end.";
 
-/// `t` on a font outside the console's font folders.
-pub fn try_outside(name: &str) -> String {
-    format!("{name} cannot be tried: it is in none of the console's font folders ([F1]).")
-}
-
-/// What F1 opens behind [`try_outside`].
-pub const TRY_OUTSIDE_MORE: &str = "The console looks in the folders that font-paths in vtium.conf names, or in the system font folders when it names none. It also looks in vtium's own font folder and in kbd's console-font folders.";
-
-/// `t` on a font that is not active.
+/// `t` on a font the document does not activate.
 pub fn try_inactive(name: &str) -> String {
-    format!("{name} cannot be tried: it is not active. [Space] activates it, then [Ctrl+S] saves.")
-}
-
-/// `t` on a font only the document activates.
-pub fn try_not_saved(name: &str) -> String {
-    format!("{name} cannot be tried yet: only the change not saved activates it. [Ctrl+S] saves.")
+    format!("{name} cannot be tried: it is not active. [Space] activates it.")
 }
 
 /// `t` on a font that fails the trust rule.

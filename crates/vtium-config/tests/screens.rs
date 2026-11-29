@@ -310,7 +310,7 @@ impl Bench {
                 if name == "?" {
                     replies.push(Reply::Font(self.font.clone()));
                 } else if self.takes {
-                    self.font = name.to_owned();
+                    self.font = named(name).to_owned();
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
@@ -922,4 +922,18 @@ fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
         let screen = bench.screen();
         assert!(screen.contains("Keys of Fonts"), "{cols}×{rows}:\n{screen}");
     }
+}
+
+/// The font an OSC 50 switch's `pt` names, as the console reads it: the
+/// name itself, or the name after one of the live trial's forms,
+/// `trial:SIZE:`, `keep:` or `back:`.
+fn named(pt: &str) -> &str {
+    pt.strip_prefix("keep:")
+        .or_else(|| pt.strip_prefix("back:"))
+        .or_else(|| {
+            pt.strip_prefix("trial:")
+                .and_then(|rest| rest.split_once(':'))
+                .map(|(_, name)| name)
+        })
+        .unwrap_or(pt)
 }

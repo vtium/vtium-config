@@ -334,7 +334,7 @@ fn a_live_run_logs_try_live_the_font_s_install_and_save_s_folder_before_each_act
                         3,
                         &format!("Try live, which switches the console's font to {TRIED}")
                     ),
-                    format!("console {TRIED}"),
+                    format!("console trial::{TRIED}"),
                     logged(7, FONT_COMMAND),
                     "install font".to_owned(),
                     logged(10, &format!("sudo vtium-config apply {BUNDLE}")),

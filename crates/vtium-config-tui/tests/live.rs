@@ -192,13 +192,25 @@ fn switch(font: &str) -> Vec<u8> {
     format!("\x1b]50;{font}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
 }
 
-/// Try live's switch to `font`, with the line a macro's live run logs
-/// before the bytes go.
-fn trial_switch(font: &str) -> Effect {
+/// Try live's switch to `font` at `size`, empty for the size the console
+/// draws, in the trial's own form of OSC 50, with the line a macro's live
+/// run logs before the bytes go.
+fn trial_switch(size: &str, font: &str) -> Effect {
     Effect::Trial {
         command: format!("Try live, which switches the console's font to {font}"),
-        bytes: switch(font),
+        bytes: switch(&format!("trial:{size}:{font}")),
     }
+}
+
+/// The switch that ends a trial and puts back `font` at the size the
+/// console drew before it.
+fn back(font: &str) -> Vec<u8> {
+    switch(&format!("back:{font}"))
+}
+
+/// The bytes that end a trial and keep `font`.
+fn kept(font: &str) -> Vec<u8> {
+    format!("\x1b]50;keep:{font}\x1b\\").into_bytes()
 }
 
 // The questions at start and the replies.
@@ -239,7 +251,7 @@ fn replies_reach_their_askers_in_order() {
     let mut app = live(Machine::Map, MAP);
     assert_eq!(
         press(&mut app, Key::char('t')),
-        [trial_switch("Terminus"), Effect::Wait(trial::TICK)]
+        [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
     );
     assert_eq!(
         press(&mut app, Key::ctrl('c')),
@@ -359,7 +371,7 @@ fn t_tries_the_font_for_ten_seconds_and_puts_it_back() {
             "{screen}"
         );
     }
-    assert_eq!(app.event(Event::Timeout), [Effect::Write(switch(START))]);
+    assert_eq!(app.event(Event::Timeout), [Effect::Write(back(START))]);
     assert!(app.live().trial.is_none());
     assert_eq!(app.node(), "fonts");
     assert_eq!(
@@ -382,7 +394,7 @@ fn any_other_key_or_a_click_puts_the_font_back_and_does_nothing_else() {
         } else {
             keys(&mut app, &[put_back])
         };
-        assert_eq!(out, [Effect::Write(switch(START))], "{put_back}");
+        assert_eq!(out, [Effect::Write(back(START))], "{put_back}");
         assert_eq!(app.node(), "fonts", "{put_back} did nothing else");
         assert_eq!(app.leaving(), None, "{put_back}");
         assert_eq!(app.nav().tab(), 0, "{put_back}");
@@ -400,7 +412,7 @@ fn a_put_back_asked_while_the_switch_is_in_flight_goes_when_it_is_answered() {
     );
     assert_eq!(
         reply(&mut app, Reply::Font("Terminus".into())),
-        [Effect::Write(switch(START))]
+        [Effect::Write(back(START))]
     );
 }
 
@@ -411,7 +423,10 @@ fn k_keeps_the_font_for_the_session_and_leaving_gives_the_start_font_back() {
     press(&mut app, Key::char('t'));
     reply(&mut app, Reply::Font("Terminus".into()));
     reply(&mut app, Reply::Attributes);
-    assert!(press(&mut app, Key::char('k')).is_empty());
+    assert_eq!(
+        press(&mut app, Key::char('k')),
+        [Effect::Write(kept("Terminus"))]
+    );
     assert!(app.live().trial.is_none());
     assert_eq!(
         message(&app).as_deref(),
@@ -475,7 +490,7 @@ fn t_on_a_look_tries_its_font_set() {
     keys(&mut app, &["Alt-L"]);
     assert_eq!(
         press(&mut app, Key::char('t')),
-        [trial_switch("proof"), Effect::Wait(trial::TICK)]
+        [trial_switch("11", "proof"), Effect::Wait(trial::TICK)]
     );
     assert!(text(&app).contains("Trying big (proof) on this console: 10 s left."));
 }
@@ -504,13 +519,17 @@ fn t_says_why_where_the_trial_cannot_run_and_sends_nothing() {
                 .is_some_and(|m| m.more.is_some())
         );
     }
-    // a font the console refused before is not sent again
+    // a font the console refused before is asked for again, and the
+    // console's answer decides
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
     reply(&mut app, Reply::Font(START.into()));
     reply(&mut app, Reply::Attributes);
-    assert!(press(&mut app, Key::char('t')).is_empty());
     assert!(message(&app).is_some_and(|m| m.starts_with("The console refused Terminus")));
+    assert_eq!(
+        press(&mut app, Key::char('t')),
+        [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
+    );
 }
 
 // The Actions menu.
@@ -542,7 +561,7 @@ fn actions_try_live_tries_what_the_screen_highlights() {
     let mut app = live(Machine::Map, MAP);
     assert_eq!(
         keys(&mut app, &["Alt-A", "t"]),
-        [trial_switch("Terminus"), Effect::Wait(trial::TICK)]
+        [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
     );
     assert_eq!(app.node(), "any.trial");
 }

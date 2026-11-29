@@ -505,7 +505,7 @@ impl Sim {
                 }
                 did.effects.push("switch".into());
                 if self.term == Term::Vtium {
-                    self.console_font = name.to_owned();
+                    self.console_font = named(name).to_owned();
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 // a kitty graphics query, which no stand-in answers
@@ -769,4 +769,18 @@ fn heavy_box_heading(buf: &Buffer) -> Option<String> {
         }
     }
     None
+}
+
+/// The font an OSC 50 switch's `pt` names, as the console reads it: the
+/// name itself, or the name after one of the live trial's forms,
+/// `trial:SIZE:`, `keep:` or `back:`.
+fn named(pt: &str) -> &str {
+    pt.strip_prefix("keep:")
+        .or_else(|| pt.strip_prefix("back:"))
+        .or_else(|| {
+            pt.strip_prefix("trial:")
+                .and_then(|rest| rest.split_once(':'))
+                .map(|(_, name)| name)
+        })
+        .unwrap_or(pt)
 }

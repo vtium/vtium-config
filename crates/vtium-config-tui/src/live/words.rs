@@ -113,7 +113,7 @@ pub fn refused(font: &str) -> Message {
             shown(font)
         ),
         more: Some(
-            "The console takes only fonts that root installed, activated and trusts. Its log names the check the font failed. A font activated since you logged in can be tried after the next login."
+            "The console takes only fonts that root installed and trusts, in the folders it reads fonts from. Its log names the check the font failed."
                 .to_owned(),
         ),
     }
@@ -134,25 +134,103 @@ pub fn scratch_trial(what: &str) -> Message {
     }
 }
 
-/// The line when the console already shows the font `t` would try.
-pub fn already(font: &str) -> Message {
+/// What a trial that the configuration refuses is of, as its words name
+/// it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tried<'a> {
+    /// A look, by its name.
+    Look(&'a str),
+    /// A font set, by its name.
+    FontSet(&'a str),
+}
+
+impl Tried<'_> {
+    /// The trial's subject, as a sentence names it: "the look big" or "the
+    /// font set terminus".
+    fn subject(&self) -> String {
+        match self {
+            Tried::Look(look) => format!("the look {look}"),
+            Tried::FontSet(set) => format!("the font set {set}"),
+        }
+    }
+
+    /// Where `[f] Fix` resolves the trial's problem.
+    fn fix_place(&self) -> &'static str {
+        match self {
+            Tried::Look(_) => "on the look's card",
+            Tried::FontSet(_) => "in the font set's detail",
+        }
+    }
+}
+
+/// The line when `t` tries the font set `name`, which only the document
+/// holds, so the console cannot read it until Save installs it.
+pub fn try_after_save(name: &str) -> Message {
     Message {
-        line: format!("The console already shows {}.", shown(font)),
+        line: format!("{name} can be tried after [Ctrl+S] Save, which installs it."),
         more: None,
     }
 }
 
-/// The line when the look `look` names no font set and vtium.conf names
-/// no font, so a trial would change nothing.
-pub fn look_has_no_font(look: &str) -> Message {
+/// The line when the check of the configuration finds the problem `text`
+/// in what `t` would try, with the rest of what the check says, `more`.
+pub fn check_problem(text: &str, more: Option<&str>) -> Message {
+    let fix = "[Alt+P] Problems shows the problem with its [f] Fix.";
     Message {
-        line: format!("The look {look} names no font set, so there is nothing to try."),
-        more: None,
+        line: format!("Try live waits for a problem to be fixed: {text}"),
+        more: Some(match more {
+            Some(more) => format!("{text} {more} {fix}"),
+            None => format!("{text} {fix}"),
+        }),
     }
 }
 
-/// The line when `t` asks for a size, which the live trial does not try
-/// yet.
+/// The line when `n` fonts that `what` draws with are not active in the
+/// document.
+pub fn fonts_not_active(what: Tried<'_>, n: usize) -> Message {
+    let (fonts, are) = match n {
+        1 => ("1 font".to_owned(), "is"),
+        n => (format!("{n} fonts"), "are"),
+    };
+    Message {
+        line: format!(
+            "{fonts} of {subject} {are} not active. [f] Fix {place} activates them.",
+            subject = what.subject(),
+            place = what.fix_place()
+        ),
+        more: Some(format!(
+            "Try live draws {subject} only with the fonts the configuration activates. Once they are active, Try live tries it before you save.",
+            subject = what.subject()
+        )),
+    }
+}
+
+/// The line when the font `font`, which `what` draws with, fails the trust
+/// rule for the reason `check`; `own` for a font in the person's own
+/// folders.
+pub fn font_untrusted(what: Tried<'_>, font: &str, check: &str, own: bool) -> Message {
+    let line = if own {
+        format!(
+            "{font} is in your own folder, so Try live cannot draw {subject}. [F1] says more.",
+            subject = what.subject()
+        )
+    } else {
+        format!(
+            "{font} fails the trust rule, so Try live cannot draw {subject}. [F1] says why.",
+            subject = what.subject()
+        )
+    };
+    Message {
+        line,
+        more: Some(format!(
+            "{check} The console draws only fonts that root installed in a folder that only root can change. [f] Fix {place} says what to do.",
+            place = what.fix_place()
+        )),
+    }
+}
+
+/// The line when a tab asks to try a size alone, which the live trial does
+/// not try: a look's trial tries its size with its font.
 pub fn size_not_built() -> Message {
     Message {
         line: "Trying a size live is not built yet. The preview shows it.".to_owned(),

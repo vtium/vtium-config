@@ -367,7 +367,7 @@ impl App {
     /// quits, and any other key puts the font back and does nothing else.
     fn trial_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
         match trial::key(&mut self.shared, &mut self.live, key) {
-            trial::Keyed::Kept => Vec::new(),
+            trial::Keyed::Kept(effects) => effects,
             trial::Keyed::PutBack(effects) => effects,
             trial::Keyed::Quit => self.quit(0),
         }
