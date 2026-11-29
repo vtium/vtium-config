@@ -107,10 +107,11 @@ pub const ALPHABET: &[(&str, Press)] = &[
     ("5", Press::Key(Key::char('5'))),
     ("6", Press::Key(Key::char('6'))),
     // the keys of the color schemes' own screens, F2 that renames a
-    // scheme and # that types a color in the editor, after the others for
-    // the same reason
+    // scheme and # that types a color in the editor, and F5 that reads the
+    // fonts again, after the others for the same reason
     ("F2", Press::Key(Key::plain(Code::F(2)))),
     ("#", Press::Key(Key::char('#'))),
+    ("F5", Press::Key(Key::plain(Code::F(5)))),
 ];
 
 /// The press the alphabet names `name`, or the character a name of one
