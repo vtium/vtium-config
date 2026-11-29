@@ -510,6 +510,10 @@ pub enum Query {
     Version,
     /// OSC 50's query, which names the font in use.
     Font,
+    /// OSC 50's `trial:?`, which says whether a vtium console runs a live
+    /// trial, of which font and at which size. A console that predates
+    /// the live trial's forms leaves it unanswered.
+    Trial,
     /// kitty graphics' query, which says whether the terminal shows
     /// pictures.
     Graphics,

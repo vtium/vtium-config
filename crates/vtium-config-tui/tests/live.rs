@@ -192,13 +192,167 @@ fn switch(font: &str) -> Vec<u8> {
 }
 
 /// Try live's switch to `font` at `size`, empty for the size the console
-/// draws, in the trial's own form of OSC 50, with the line a macro's live
-/// run logs before the bytes go.
+/// draws, in the trial's own form of OSC 50, then the font's query and
+/// the trial's, with the line a macro's live run logs before the bytes go.
 fn trial_switch(size: &str, font: &str) -> Effect {
     Effect::Trial {
         command: format!("Try live, which switches the console's font to {font}"),
-        bytes: switch(&format!("trial:{size}:{font}")),
+        bytes: format!(
+            "\x1b]50;trial:{size}:{font}\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c"
+        )
+        .into_bytes(),
     }
+}
+
+/// The console's answers to the switch that starts the trial of `font`:
+/// it draws `font`, its trial of `font` runs at the size the trial asked
+/// for, or at 16 pt where it asked for none, and DA1. Returns what the
+/// answers bring out.
+fn took(app: &mut App, font: &str) -> Vec<Effect> {
+    let size = app
+        .live()
+        .confirming
+        .as_ref()
+        .and_then(|c| c.points)
+        .map_or_else(|| "16".to_owned(), |p| p.to_string());
+    let mut out = reply(app, Reply::Font(font.into()));
+    out.extend(reply(app, Reply::Font(format!("trial:{size}:{font}"))));
+    out.extend(reply(app, Reply::Attributes));
+    out
+}
+
+/// How a stand-in vtium console answers Try live.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    /// It takes the trial, at the size the trial asks for.
+    Takes,
+    /// It takes the trial's font but keeps its size, as for a size the
+    /// font draws nothing at.
+    KeepsSize,
+    /// It keeps its font, as for a font that fails the trust rule.
+    Keeps,
+    /// It runs a vtium from before the trial's forms: it ignores
+    /// `trial:SIZE:NAME`, `keep:`, `back:` and `trial:?`, since none of
+    /// them names a font a switch takes, and answers the rest.
+    Older,
+}
+
+/// A stand-in vtium console with font operations on: it reads what the
+/// TUI writes, OSC 50 as vtium-term reads it, and answers each query in
+/// order, as the console does.
+struct Stand {
+    kind: Kind,
+    /// The font it draws.
+    font: String,
+    /// The size in points it draws at.
+    size: String,
+    /// The trial that runs, as `trial:?` reports it.
+    trial: Option<String>,
+}
+
+impl Stand {
+    fn new(kind: Kind, font: &str) -> Stand {
+        Stand {
+            kind,
+            font: font.to_owned(),
+            size: "16".to_owned(),
+            trial: None,
+        }
+    }
+
+    /// The replies to `bytes`, in order.
+    fn read(&mut self, bytes: &[u8]) -> Vec<Reply> {
+        let text = String::from_utf8_lossy(bytes).into_owned();
+        let mut replies = Vec::new();
+        let mut rest = text.as_str();
+        while let Some(at) = rest.find('\x1b') {
+            rest = &rest[at..];
+            if let Some(after) = rest.strip_prefix("\x1b[c") {
+                replies.push(Reply::Attributes);
+                rest = after;
+            } else if let Some(osc) = rest.strip_prefix("\x1b]50;") {
+                let (pt, after) = osc.split_once("\x1b\\").expect("an OSC 50 ended by ST");
+                rest = after;
+                self.osc_50(pt, &mut replies);
+            } else {
+                rest = &rest[1..];
+            }
+        }
+        replies
+    }
+
+    fn osc_50(&mut self, pt: &str, replies: &mut Vec<Reply>) {
+        let older = self.kind == Kind::Older;
+        if pt == "?" {
+            replies.push(Reply::Font(self.font.clone()));
+        } else if pt == "trial:?" {
+            if !older {
+                let ran = self.trial.clone().unwrap_or_default();
+                replies.push(Reply::Font(format!("trial:{ran}")));
+            }
+        } else if let Some(rest) = pt.strip_prefix("trial:") {
+            let (size, name) = rest.split_once(':').expect("trial:SIZE:NAME");
+            match self.kind {
+                Kind::Takes | Kind::KeepsSize => {
+                    self.font = name.to_owned();
+                    if self.kind == Kind::Takes && !size.is_empty() {
+                        self.size = size.to_owned();
+                    }
+                    self.trial = Some(format!("{}:{name}", self.size));
+                }
+                Kind::Keeps | Kind::Older => {}
+            }
+        } else if let Some(name) = pt.strip_prefix("back:") {
+            if !older {
+                self.trial = None;
+                self.font = name.to_owned();
+            }
+        } else if pt.starts_with("keep:") {
+            if !older {
+                self.trial = None;
+            }
+        } else {
+            self.trial = None;
+            self.font = pt.to_owned();
+        }
+    }
+}
+
+/// Hands the bytes of each effect in `out` to `console`, and its replies
+/// to `app`, until no effect writes more; returns the effects the replies
+/// brought out that write nothing.
+fn answered(app: &mut App, console: &mut Stand, out: Vec<Effect>) -> Vec<Effect> {
+    let mut rest = Vec::new();
+    let mut queue = out;
+    let mut first = true;
+    while !queue.is_empty() {
+        let mut next = Vec::new();
+        for effect in queue {
+            match effect {
+                Effect::Write(bytes) | Effect::Trial { bytes, .. } => {
+                    for answer in console.read(&bytes) {
+                        next.extend(reply(app, answer));
+                    }
+                }
+                other if !first => rest.push(other),
+                _ => {}
+            }
+        }
+        first = false;
+        queue = next;
+    }
+    rest
+}
+
+/// A vtium console that answered the questions at start with `font`.
+fn live_on(font: &str) -> App {
+    let mut app = app(Machine::Map, MAP);
+    app.event(Event::Resize(app.size()));
+    reply(&mut app, Reply::Version("vtium(0.1.0-alpha.12)".into()));
+    reply(&mut app, Reply::Font(font.into()));
+    reply(&mut app, Reply::Attributes);
+    assert_eq!(app.shared().console.live, Live::On);
+    app
 }
 
 /// The switch that ends a trial and puts back `font` at the size the
@@ -259,6 +413,7 @@ fn replies_reach_their_askers_in_order() {
     );
     assert!(reply(&mut app, Reply::Font("Terminus".into())).is_empty());
     assert_eq!(app.shared().console.in_flight, None, "the switch heard it");
+    assert!(reply(&mut app, Reply::Font("trial:16:Terminus".into())).is_empty());
     assert!(
         !app.shared().console.refused.contains("Terminus"),
         "the console took Terminus"
@@ -277,20 +432,17 @@ fn a_reply_lost_before_da1_is_heard_as_unanswered() {
     let mut app = app(Machine::Map, MAP);
     started(&mut app, Terminal::OpsOff);
     assert_eq!(app.shared().console.live, Live::OpsOff);
-    // the trial's font reply is lost: DA1's reply settles the switch, and
-    // the console did not take the font
+    // the trial's font and trial replies are lost: DA1's reply settles the
+    // switch, and the console said nothing of the trial
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
     assert!(app.awaiting());
     reply(&mut app, Reply::Attributes);
     assert!(!app.awaiting());
     assert_eq!(app.shared().console.in_flight, None);
-    assert!(app.shared().console.refused.contains("Terminus"));
+    assert!(!app.shared().console.refused.contains("Terminus"));
     assert!(app.live().trial.is_none(), "the trial ended");
-    assert_eq!(
-        message(&app).as_deref(),
-        Some("The console refused Terminus: it takes only trusted system fonts. [F1] says more.")
-    );
+    assert_eq!(app.shared().message, Some(live_words::no_answer()));
 }
 
 #[test]
@@ -354,14 +506,14 @@ fn t_tries_the_font_for_ten_seconds_and_puts_it_back() {
     let text_before = app.shared().document().text().to_owned();
     press(&mut app, Key::char('t'));
     assert_eq!(app.node(), "any.trial");
+    assert!(text(&app).contains(&live_words::asking("Terminus").line));
+    assert_eq!(took(&mut app, "Terminus"), [Effect::Wait(trial::TICK)]);
     assert!(text(&app).contains("Trying Terminus on this console: 10 s left."));
     assert_eq!(
         message(&app),
         None,
         "the sheet counts down, not the message"
     );
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
     for left in (1..10).rev() {
         assert_eq!(app.event(Event::Timeout), [Effect::Wait(trial::TICK)]);
         let screen = text(&app);
@@ -386,8 +538,7 @@ fn any_other_key_or_a_click_puts_the_font_back_and_does_nothing_else() {
     for put_back in ["q", "Esc", "Tab", "Space", "Alt-F", "click"] {
         let mut app = live(Machine::Map, MAP);
         press(&mut app, Key::char('t'));
-        reply(&mut app, Reply::Font("Terminus".into()));
-        reply(&mut app, Reply::Attributes);
+        took(&mut app, "Terminus");
         let out = if put_back == "click" {
             click(&mut app, 5, 1)
         } else {
@@ -409,8 +560,9 @@ fn a_put_back_asked_while_the_switch_is_in_flight_goes_when_it_is_answered() {
         keys(&mut app, &["Esc"]).is_empty(),
         "the switch is in flight"
     );
+    assert!(reply(&mut app, Reply::Font("Terminus".into())).is_empty());
     assert_eq!(
-        reply(&mut app, Reply::Font("Terminus".into())),
+        reply(&mut app, Reply::Font("trial:16:Terminus".into())),
         [Effect::Write(back(START))]
     );
 }
@@ -420,8 +572,7 @@ fn k_keeps_the_font_for_the_session_and_leaving_gives_the_start_font_back() {
     let mut app = live(Machine::Map, MAP);
     let text_before = app.shared().document().text().to_owned();
     press(&mut app, Key::char('t'));
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
+    took(&mut app, "Terminus");
     assert_eq!(
         press(&mut app, Key::char('k')),
         [Effect::Write(kept("Terminus"))]
@@ -470,8 +621,7 @@ fn a_trial_k_kept_and_saved_stays_on_leaving_and_a_later_trial_goes_back_to_it()
     // nothing, neither the start font nor the size from before the trial
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
+    took(&mut app, "Terminus");
     press(&mut app, Key::char('k'));
     save(&mut app);
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
@@ -479,16 +629,14 @@ fn a_trial_k_kept_and_saved_stays_on_leaving_and_a_later_trial_goes_back_to_it()
     // back to the saved font, at the size from before that trial alone
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
+    took(&mut app, "Terminus");
     press(&mut app, Key::char('k'));
     save(&mut app);
     assert_eq!(
         press(&mut app, Key::char('t')),
         [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
     );
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
+    took(&mut app, "Terminus");
     assert_eq!(
         press(&mut app, Key::ctrl('c')),
         [Effect::Write(back("Terminus")), Effect::Wait(WAIT)]
@@ -499,6 +647,7 @@ fn a_trial_k_kept_and_saved_stays_on_leaving_and_a_later_trial_goes_back_to_it()
 fn leaving_waits_at_most_a_second_for_a_console_that_does_not_answer() {
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
+    took(&mut app, "Terminus");
     press(&mut app, Key::char('k'));
     press(&mut app, Key::char('q'));
     assert_eq!(app.event(Event::Timeout), [Effect::Exit(0)]);
@@ -520,8 +669,7 @@ fn leaving_with_the_start_font_shown_sends_nothing() {
     // a trial put back and answered leaves nothing to give back
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
-    reply(&mut app, Reply::Font("Terminus".into()));
-    reply(&mut app, Reply::Attributes);
+    took(&mut app, "Terminus");
     keys(&mut app, &["Esc"]);
     reply(&mut app, Reply::Font(START.into()));
     reply(&mut app, Reply::Attributes);
@@ -536,6 +684,7 @@ fn t_on_a_look_tries_its_font_set() {
         press(&mut app, Key::char('t')),
         [trial_switch("11", "proof"), Effect::Wait(trial::TICK)]
     );
+    took(&mut app, "proof");
     assert!(text(&app).contains("Trying big (proof) on this console: 10 s left."));
 }
 
@@ -568,12 +717,152 @@ fn t_says_why_where_the_trial_cannot_run_and_sends_nothing() {
     let mut app = live(Machine::Map, MAP);
     press(&mut app, Key::char('t'));
     reply(&mut app, Reply::Font(START.into()));
+    reply(&mut app, Reply::Font("trial:".into()));
     reply(&mut app, Reply::Attributes);
-    assert!(message(&app).is_some_and(|m| m.starts_with("The console refused Terminus")));
+    assert_eq!(
+        app.shared().message,
+        Some(live_words::kept_its_font(START, "Terminus"))
+    );
     assert_eq!(
         press(&mut app, Key::char('t')),
         [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
     );
+}
+
+// What the console's answer shows.
+
+// The countdown starts only once the console's answer shows the trial
+// runs, with its font and at the look's size; until then the sheet says
+// vtium-config asks the console.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-28: the forms of the live trial's request.
+#[test]
+fn a_console_that_takes_the_trial_starts_the_countdown_once_it_answers() {
+    let mut app = live(Machine::Map, MAP);
+    keys(&mut app, &["Alt-L"]);
+    let out = press(&mut app, Key::char('t'));
+    assert_eq!(
+        out,
+        [trial_switch("11", "proof"), Effect::Wait(trial::TICK)]
+    );
+    let screen = text(&app);
+    assert!(
+        screen.contains(&live_words::asking("big (proof)").line),
+        "{screen}"
+    );
+    assert!(!screen.contains("s left."), "no countdown yet:\n{screen}");
+    assert!(
+        press(&mut app, Key::char('k')).is_empty(),
+        "nothing to keep yet"
+    );
+    let mut console = Stand::new(Kind::Takes, START);
+    assert_eq!(
+        answered(&mut app, &mut console, out),
+        [Effect::Wait(trial::TICK)],
+        "the countdown's first second"
+    );
+    let screen = text(&app);
+    assert!(
+        screen.contains("Trying big (proof) on this console: 10 s left."),
+        "{screen}"
+    );
+    assert_eq!(message(&app), None);
+    assert_eq!(app.shared().console.shown_font.as_deref(), Some("proof"));
+    assert_eq!(app.event(Event::Timeout), [Effect::Wait(trial::TICK)]);
+    assert!(text(&app).contains("9 s left."));
+}
+
+// A console that keeps its font says so, naming the font it kept, and no
+// countdown runs.
+#[test]
+fn a_console_that_keeps_its_font_says_which_and_counts_nothing_down() {
+    let mut app = live(Machine::Map, MAP);
+    let out = press(&mut app, Key::char('t'));
+    let mut console = Stand::new(Kind::Keeps, START);
+    assert_eq!(answered(&mut app, &mut console, out), []);
+    assert!(app.live().trial.is_none());
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(
+        app.shared().message,
+        Some(live_words::kept_its_font(START, "Terminus"))
+    );
+    assert!(app.shared().console.refused.contains("Terminus"));
+    assert_eq!(app.shared().console.shown_font.as_deref(), Some(START));
+    assert_eq!(app.event(Event::Timeout), [], "no countdown");
+}
+
+// A console that tries the font but keeps its size has not shown the look:
+// the trial ends, the font goes back, and the message says the size.
+#[test]
+fn a_console_that_keeps_its_size_puts_the_font_back_and_says_so() {
+    let mut app = live(Machine::Map, MAP);
+    keys(&mut app, &["Alt-L"]);
+    let out = press(&mut app, Key::char('t'));
+    let mut console = Stand::new(Kind::KeepsSize, START);
+    assert_eq!(answered(&mut app, &mut console, out), []);
+    assert!(app.live().trial.is_none());
+    assert_eq!(
+        app.shared().message,
+        Some(live_words::size_kept("proof", 11))
+    );
+    assert_eq!(console.font, START, "back: put the font back");
+    assert_eq!(console.trial, None, "and ended the trial");
+    assert!(!app.awaiting());
+}
+
+// A console that gives no answer within the countdown's first second has
+// not shown the trial: the trial stops, nothing more is awaited, and `t`
+// asks again.
+#[test]
+fn a_console_that_gives_no_answer_in_time_stops_the_trial() {
+    let mut app = live(Machine::Map, MAP);
+    press(&mut app, Key::char('t'));
+    assert!(app.awaiting());
+    assert_eq!(app.event(Event::Timeout), []);
+    assert!(app.live().trial.is_none());
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(app.shared().message, Some(live_words::no_answer()));
+    assert!(!app.awaiting(), "the late answers are not awaited");
+    assert_eq!(app.shared().console.in_flight, None);
+    assert_eq!(
+        press(&mut app, Key::char('t')),
+        [trial_switch("", "Terminus"), Effect::Wait(trial::TICK)]
+    );
+}
+
+// A console that runs a vtium from before Try live's forms, as after an
+// update that did not restart it, leaves the trial's query unanswered.
+// That is the maintainer's case on padnoir: a look whose font set the
+// console already draws, at another size, which such a console never
+// tries. vtium-config says so, whether or not the font is the one it
+// draws, and does not count down.
+#[test]
+fn an_older_console_is_told_apart_and_counts_nothing_down() {
+    let mut app = live_on("proof");
+    keys(&mut app, &["Alt-L"]);
+    let out = press(&mut app, Key::char('t'));
+    assert_eq!(
+        out,
+        [trial_switch("11", "proof"), Effect::Wait(trial::TICK)]
+    );
+    let mut console = Stand::new(Kind::Older, "proof");
+    assert_eq!(answered(&mut app, &mut console, out), []);
+    assert!(app.live().trial.is_none());
+    assert_eq!(app.node(), "looks");
+    assert_eq!(app.shared().message, Some(live_words::older_console()));
+    assert!(!text(&app).contains("s left."));
+    assert_eq!(app.event(Event::Timeout), [], "no countdown");
+    // another font: the older console ignores the trial and keeps its font,
+    // which it has not refused
+    let mut app = live(Machine::Map, MAP);
+    let out = press(&mut app, Key::char('t'));
+    let mut console = Stand::new(Kind::Older, START);
+    assert_eq!(answered(&mut app, &mut console, out), []);
+    assert_eq!(app.shared().message, Some(live_words::older_console()));
+    assert!(!app.shared().console.refused.contains("Terminus"));
+    assert_eq!(app.shared().console.want.as_deref(), Some(START));
+    assert_eq!(console.font, START, "no plain switch went after");
 }
 
 // The Actions menu.
@@ -873,6 +1162,7 @@ fn the_countdown_of_the_trial() {
         &|app, _| {
             started(app, Terminal::Vtium);
             keys(app, &["Alt-L", "t"]);
+            took(app, "proof");
             for _ in 0..3 {
                 app.event(Event::Timeout);
             }
@@ -892,6 +1182,7 @@ fn the_trial_s_sheet_holds_its_two_lines_at_100_by_30_and_80_by_25() {
             let (mut app, _) = app_in(machine, size, false);
             started(&mut app, Terminal::Vtium);
             keys(&mut app, &["Alt-L", "t"]);
+            took(&mut app, "proof");
             let rows = common::rows(&draw(&app));
             let what = format!("{} at {}×{}", machine.name(), size.0, size.1);
             let screen = rows.join("\n");
@@ -961,8 +1252,7 @@ fn the_font_kept_for_the_session() {
         &|app, _| {
             started(app, Terminal::Vtium);
             keys(app, &["t"]);
-            reply(app, Reply::Font("Terminus".into()));
-            reply(app, Reply::Attributes);
+            took(app, "Terminus");
             keys(app, &["k"]);
         },
         &["The console keeps Terminus until you quit."],
@@ -977,8 +1267,48 @@ fn the_console_refused_the_font() {
             started(app, Terminal::Vtium);
             keys(app, &["t"]);
             reply(app, Reply::Font(START.into()));
+            reply(app, Reply::Font("trial:".into()));
         },
-        &["The console refused Terminus"],
+        &["The console kept unifont and did not take Terminus."],
+    );
+}
+
+#[test]
+fn the_trial_waits_for_the_console_s_answer() {
+    screens(
+        "live-asking",
+        &|app, _| {
+            started(app, Terminal::Vtium);
+            keys(app, &["Alt-L", "t"]);
+        },
+        &["Asking the console to try"],
+    );
+}
+
+#[test]
+fn an_older_console_says_so() {
+    screens(
+        "live-older",
+        &|app, _| {
+            started(app, Terminal::Vtium);
+            keys(app, &["Alt-L", "t"]);
+            reply(app, Reply::Font(START.into()));
+            reply(app, Reply::Attributes);
+        },
+        &["The console on this VT runs an older vtium."],
+    );
+}
+
+#[test]
+fn no_answer_in_time_says_so() {
+    screens(
+        "live-no-answer",
+        &|app, _| {
+            started(app, Terminal::Vtium);
+            keys(app, &["Alt-L", "t"]);
+            app.event(Event::Timeout);
+        },
+        &["The console gave no answer in time"],
     );
 }
 
