@@ -497,7 +497,7 @@ fn ctrl_c_gives_the_start_font_back() {
     c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
 }
@@ -512,7 +512,7 @@ fn sigterm_from_another_terminal_gives_the_start_font_back() {
     rustix::process::kill_process(pid, rustix::process::Signal::TERM).expect("kill");
     assert_eq!(status(child), 143);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
     assert!(cooked(&slave));
@@ -1161,7 +1161,7 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
         rustix::process::kill_process(pid, signal).expect("kill");
         assert_eq!(status(child), 128 + n, "signal {n}");
         c.drained(&slave);
-        assert_eq!(c.switches(), ["trial::tiny5", "unifont"], "signal {n}");
+        assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"], "signal {n}");
         each_batch_ends_with_da1(&c.written(), 3);
         assert_eq!(c.font(), "unifont", "signal {n}");
         assert!(cooked(&slave), "signal {n}");
