@@ -1,6 +1,6 @@
 //! The loop around the App, and the terminal it reads and writes.
 //!
-//! [`drive`] is the one loop: it takes what the [`Port`] gives, decodes
+//! [`drive_with`] is the one loop: it takes what the [`Port`] gives, decodes
 //! the bytes into keys, clicks and replies, hands each to [`App::event`],
 //! carries out the effects that come back, and draws the screen after each
 //! turn, through ratatui, which writes only the cells that changed. The

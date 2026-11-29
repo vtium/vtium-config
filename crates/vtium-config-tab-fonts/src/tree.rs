@@ -12,7 +12,7 @@
 //! never on a key and never on a change to the document. The tab's
 //! [`crate::states::Known`] adds the fonts a font set names that no file
 //! was found for, whose nodes follow the layout's, and the counts of each
-//! node, for each state of the document. [`layouts`] counts the layout's
+//! node, for each state of the document. `layouts` counts the layout's
 //! builds, which the tests check stays put while the person activates,
 //! opens, filters and types.
 //!

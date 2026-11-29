@@ -16,7 +16,7 @@
 //! the fonts a font set names that the scan did not find, and counts each
 //! node's fonts and active fonts. It is built again only when the shared
 //! state's font states were worked out again, never on a key that only
-//! moves, opens a node, filters or searches. [`builds`] counts the
+//! moves, opens a node, filters or searches. `builds` counts the
 //! builds, which the tests check stays put while the person types.
 //!
 //! References:
