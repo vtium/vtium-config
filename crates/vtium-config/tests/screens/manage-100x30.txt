@@ -27,4 +27,4 @@
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More       [Ctrl+C] Quit
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [Esc] Close  [F1] Help  [Ctrl+F] Find     [Ctrl+C] Quit

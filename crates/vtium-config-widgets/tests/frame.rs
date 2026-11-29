@@ -121,11 +121,11 @@ fn the_top_row_shortens_its_facts_as_the_screen_narrows() {
         ),
         (
             90,
-            " File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help         ● 35 · 3 problems",
+            " File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 35 not saved · 3 problems",
         ),
         (
             80,
-            " File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 35 · 3 problems",
+            " File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 3 problems",
         ),
         (
             60,
@@ -169,11 +169,11 @@ fn the_top_row_names_a_saved_document_a_scratch_copy_and_a_live_run() {
         (saved, 80, "3 problems"),
         (saved, 60, ""),
         (rehearsal, 100, "padnoir · scratch copy · 3 problems"),
-        (scratch, 100, "scratch copy ● 1 · 3 problems"),
-        (scratch, 90, "scratch copy ● 1 · 3 problems"),
+        (scratch, 100, "scratch copy ● 1 not saved · 3 problems"),
+        (scratch, 90, "scratch copy ● · 3 problems"),
         (scratch, 80, "scratch copy ●"),
         (live, 100, "LIVE ● 1 not saved · 3 problems"),
-        (live, 90, "LIVE ● 1 · 3 problems"),
+        (live, 90, "LIVE ● · 3 problems"),
         (live, 80, "LIVE ● · 3 problems"),
         (live, 60, ""),
         (clean, 100, "padnoir"),
@@ -298,7 +298,9 @@ fn a_click_on_each_place_of_the_top_row_hits_what_is_drawn_there() {
         );
         let saved = p.not_saved.expect("the count not saved shows");
         let problems = p.problems.expect("the problems count shows");
-        assert!(text(saved).starts_with("35"), "at {w}: {}", text(saved));
+        // the count keeps its words, or ● stands alone for it
+        let count = text(saved);
+        assert!(count == "35 not saved" || count == "●", "at {w}: {count}");
         assert_eq!(text(problems), "3 problems");
         assert_eq!(p.hit(Position::new(saved.x, 0)), Some(Hit::NotSaved));
         assert_eq!(

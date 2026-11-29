@@ -61,7 +61,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == map machine, 80×25: flow.detail.typing (keys: End PgUp Enter Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › HDMI-A-2                                                                
                                                                                 
@@ -87,7 +87,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 ........bbbbbbbb................................................................
 ................................................................................
@@ -113,7 +113,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
 == large machine, 100×30: flow.detail.typing (keys: End PgUp Enter Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Keyboard 09                                                                                 
                                                                                                     
@@ -175,7 +175,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == large machine, 80×25: flow.detail.typing (keys: End PgUp Enter Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Keyboard 09                                                             
                                                                                 

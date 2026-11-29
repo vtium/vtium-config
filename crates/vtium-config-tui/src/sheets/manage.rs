@@ -187,7 +187,7 @@ impl Manage {
             }
             "enter.layer.manage" if kept.name == self.open => Act::Close,
             "enter.layer.manage" => Act::Open(kept.name.clone()),
-            "r.layer.manage" => {
+            "f2.layer.manage" => {
                 self.typing = Some(kept.name.clone());
                 Act::Stay
             }
@@ -360,7 +360,7 @@ mod tests {
     fn rename_refuses_a_name_another_configuration_has() {
         let mut m = sheet();
         m.key(&Key::plain(Code::Down), "updown.layer.manage");
-        m.key(&Key::char('r'), "r.layer.manage");
+        m.key(&Key::plain(Code::F(2)), "f2.layer.manage");
         assert_eq!(m.node(), "any.menu.file.manage.typing");
         for _ in 0.."travel".len() {
             m.key(&Key::plain(Code::Backspace), "backspace.typing");

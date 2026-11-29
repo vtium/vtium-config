@@ -148,7 +148,7 @@ fn n_makes_a_scheme_of_your_own_from_legacy_as_one_change_that_undo_takes_back()
                 .active
                 .contains(&(schemes::path(&shared, "new-scheme"), Batch::Activate))
         );
-        assert_eq!(shared.document().count(), count + 2, "{machine}");
+        assert_eq!(shared.document().count(), count + 1, "one step: {machine}");
         assert_eq!(highlighted(&tab, &shared).as_deref(), Some("new-scheme"));
         let s = Scheme::Added("new-scheme".to_owned());
         assert_eq!(

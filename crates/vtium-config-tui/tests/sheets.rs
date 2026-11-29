@@ -572,29 +572,34 @@ fn listed(app: &App) -> Vec<Problem> {
     }
 }
 
+/// The check names the missing font on each line that names its font
+/// set: once on the screen map's machine, and on each of ten looks on the
+/// large one, which the list shows as one problem at the first line, with
+/// the count of the others.
 #[test]
 fn the_problems_list_lists_what_the_check_found_by_its_line_of_vtium_conf() {
-    for (machine, n) in [(Machine::Map, 1), (Machine::Large, 10)] {
+    for (machine, others) in [(Machine::Map, 0), (Machine::Large, 9)] {
         let (mut app, ..) = app_over(checked(machine), (100, 30), true);
         let first = text(&app).lines().next().map(str::to_owned);
-        let count = if n == 1 {
-            "1 problem".to_owned()
-        } else {
-            format!("{n} problems")
-        };
         assert!(
-            first.is_some_and(|row| row.contains(&count)),
-            "the top row counts {count}"
+            first.is_some_and(|row| row.contains("1 problem")),
+            "the top row counts 1 problem"
         );
         press(&mut app, Key::alt('p'));
         let problems = listed(&app);
-        assert_eq!(problems.len(), n, "{problems:?}");
+        assert_eq!(problems.len(), 1, "{problems:?}");
         for p in &problems {
             assert!(!p.stops, "a missing font leaves Save working");
             let Goes::Line(line) = p.goes else {
                 panic!("{p:?} goes to its line");
             };
-            assert_eq!(p.place, format!("vtium.conf line {line}"));
+            let place = format!("vtium.conf line {line}");
+            let place = if others == 0 {
+                place
+            } else {
+                format!("{place} and {others} more")
+            };
+            assert_eq!(p.place, place);
             let shown = app.shared().document().text().lines().nth(line - 1);
             assert_eq!(shown, Some("font-name = proof"), "the line the check names");
             assert!(p.line.contains("JetBrains Mono"), "{}", p.line);
@@ -835,7 +840,7 @@ fn manage_never_deletes_the_open_configuration_and_never_touches_etc() {
 fn rename_renames_a_kept_configuration_and_the_open_one_on_the_desk() {
     let (mut app, ..) = app(Machine::Large);
     manage(&mut app);
-    keys(&mut app, &["Down", "r"]);
+    keys(&mut app, &["Down", "F2"]);
     typed(&mut app, "-old");
     press(&mut app, plain(Code::Enter));
     let names = app
@@ -874,7 +879,7 @@ fn rename_renames_a_kept_configuration_and_the_open_one_on_the_desk() {
     for _ in up..at {
         press(&mut app, plain(Code::Up));
     }
-    press(&mut app, Key::char('r'));
+    press(&mut app, plain(Code::F(2)));
     typed(&mut app, "-main");
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.shared().document().name(), "lab-main");
@@ -892,7 +897,7 @@ fn rename_renames_a_kept_configuration_and_the_open_one_on_the_desk() {
 fn manage_opens_the_highlighted_one_and_rename_refuses_a_name_in_use() {
     let (mut app, ..) = app(Machine::Large);
     manage(&mut app);
-    keys(&mut app, &["Down", "r"]);
+    keys(&mut app, &["Down", "F2"]);
     assert_eq!(app.node(), "any.menu.file.manage.typing");
     keys(&mut app, &["Backspace", "Backspace"]);
     typed(&mut app, "03");
@@ -1084,7 +1089,7 @@ fn manage_s_rename_at_both_sizes_with_both_fixtures() {
         "sheets-manage-rename",
         &|app| {
             manage(app);
-            keys(app, &["r"]);
+            keys(app, &["F2"]);
             typed(app, "-2026");
         },
         &["-2026_", "[Enter] Keep", "[Esc] Cancel"],

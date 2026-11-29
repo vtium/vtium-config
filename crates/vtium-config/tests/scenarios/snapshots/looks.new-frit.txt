@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr..........................bbbrrrrrr
 == map machine, 80×25: looks.new-frit (keys: 3 Down e)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Edit the font set broken                                                       
                                                                                 
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
 -- attributes without color --
-.B.......B.............B....B.......rXrrrrr...B...B.........B...................
+.B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbb.......................................................
 ................................................................................
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr......bbbrrrrrr
 == large machine, 100×30: looks.new-frit (keys: 3 Down Down Down Down Down Down Down Down Down Down n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set                                                                                       
                                                                                                     
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr..........................bbbrrrrrr
 == large machine, 80×25: looks.new-frit (keys: 3 Down Down Down Down Down Down Down Down Down Down n)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  New font set                                                                   
                                                                                 

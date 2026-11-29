@@ -1,11 +1,9 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Problems
- 1 warning. Save still works, and [f] fixes the warning.
+ 1 warning, and Save still works. [f] goes to it.
 
- Nothing stops Save.
-
- Warnings: Save still works
+ Warnings
    vtium.conf line 4                                                    [f] Fix
      Font set proof needs the font JetBrains Mono, and no font of that name is
      installed.
@@ -21,5 +19,7 @@
 
 
 
+
+
 ────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More              [q] Quit
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                        [q] Quit

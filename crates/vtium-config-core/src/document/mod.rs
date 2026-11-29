@@ -7,13 +7,17 @@
 //! history ([`undo`]). So the draft on disk always holds what the screen
 //! shows, and quitting loses nothing.
 //!
-//! The count of changes not saved is the number of lines of vtium.conf
-//! that differ from the installed file, plus each font set, each color
-//! scheme and each active resource the document changes. It is the count Save's review shows
-//! ([`Review`]), so it falls to nothing after a save.
+//! The count of changes not saved counts the steps Ctrl+Z would take back
+//! one at a time to reach the saved document, so "one change" means one
+//! step everywhere it shows. The changes a document opens with, which no
+//! step of this run made, count as one. The count falls to nothing after a
+//! save, and whenever saving would change nothing: a fresh install's draft,
+//! which holds only the comment vtium-config starts a vtium.conf with,
+//! counts as none, since the person made no change. Save's review
+//! ([`Review`]) still lists every line, file and font that saving writes.
 //!
 //! References:
-//! - ADR-1403 D11, "One flow for every change": the configuration is the one open document, every change edits it and writes the draft, and the count not saved is Save's count.
+//! - ADR-1403 D11, "One flow for every change": the configuration is the one open document, every change edits it and writes the draft, and the top row counts the changes not saved.
 //! - ADR-1403 D8, "The draft and the installed file": the draft, its base, its font set folder and its active resources.
 //! - ADR-1205 D10, "Where palette files live": the color schemes of the person's own, which the document adds, replaces and removes as it does font sets.
 //! - ADR-1206 D3, "The undo history lives in `shared`": every change passes one place, which records it as one step.
@@ -221,7 +225,8 @@ impl Review {
             .collect()
     }
 
-    /// How many changes saving makes: the count not saved.
+    /// How many lines, files and fonts saving writes, as the review lists
+    /// them.
     pub fn count(&self) -> usize {
         self.lines
             .len()
@@ -247,9 +252,13 @@ pub struct Document {
     name: String,
     content: Content,
     installed: Installed,
-    /// The count not saved, worked out again after each change, so the
-    /// top row reads it without comparing the files on every frame.
-    count: usize,
+    /// Whether saving would change anything, worked out again after each
+    /// change, so the top row reads it without comparing the files on
+    /// every frame.
+    differs: bool,
+    /// How many Undo steps the document is from the saved one, which the
+    /// undo history keeps ([`History::away`]).
+    away: usize,
 }
 
 impl Document {
@@ -259,9 +268,11 @@ impl Document {
             name: name.into(),
             content,
             installed,
-            count: 0,
+            differs: false,
+            away: 0,
         };
-        document.count = document.review().count();
+        document.differs = document.differs();
+        document.away = History::opened(document.differs).away();
         document
     }
 
@@ -283,15 +294,30 @@ impl Document {
         &self.installed
     }
 
-    /// The count not saved, which the top row shows beside ●.
+    /// The count not saved, which the top row shows beside ● and the quit
+    /// question names: the Undo steps between the document and the saved
+    /// one, at least one while saving would change anything, and none
+    /// while it would change nothing.
     pub fn count(&self) -> usize {
-        self.count
+        if self.differs { self.away.max(1) } else { 0 }
     }
 
     /// Whether the document holds a change that is not saved, which ●
     /// marks.
     pub fn changed(&self) -> bool {
-        self.count > 0
+        self.differs
+    }
+
+    /// Whether saving would change anything. A draft that holds only the
+    /// comment vtium-config starts a vtium.conf with, while none is
+    /// installed, changes nothing the person made, so it counts as no
+    /// change.
+    fn differs(&self) -> bool {
+        let review = self.review();
+        let header_only = self.installed.text.is_none()
+            && self.content.text == crate::drafts::HEADER
+            && review.count() == review.lines.len();
+        review.count() > 0 && !header_only
     }
 
     /// What saving the document changes against the installed file.
@@ -337,10 +363,12 @@ impl Document {
         }
     }
 
-    /// Puts `content` in place, and counts it again.
-    fn set(&mut self, content: Content) {
+    /// Puts `content` in place, `away` Undo steps from the saved
+    /// document, and counts it again.
+    fn set(&mut self, content: Content, away: usize) {
         self.content = content;
-        self.count = self.review().count();
+        self.differs = self.differs();
+        self.away = away;
     }
 }
 
@@ -471,8 +499,8 @@ impl Documents {
     /// `open`, with an empty history, written through `desk`.
     pub fn new(open: Document, desk: Box<dyn Desk>) -> Documents {
         Documents {
+            history: History::opened(open.differs),
             open,
-            history: History::default(),
             kept: BTreeMap::new(),
             desk,
             stamp: crate::stamp::next(),
@@ -514,13 +542,13 @@ impl Documents {
             return Ok(Done::Same);
         }
         self.desk.write(&self.open.name, &after)?;
-        self.open.set(after.clone());
-        self.stamp = crate::stamp::next();
         self.history.record(Step {
             name: change.name,
             before,
-            after,
+            after: after.clone(),
         });
+        self.open.set(after, self.history.away());
+        self.stamp = crate::stamp::next();
         Ok(Done::Made)
     }
 
@@ -532,9 +560,9 @@ impl Documents {
         };
         let (name, content) = (step.name.clone(), step.before.clone());
         self.desk.write(&self.open.name, &content)?;
-        self.open.set(content);
-        self.stamp = crate::stamp::next();
         self.history.back();
+        self.open.set(content, self.history.away());
+        self.stamp = crate::stamp::next();
         Ok(Some(name))
     }
 
@@ -546,9 +574,9 @@ impl Documents {
         };
         let (name, content) = (step.name.clone(), step.after.clone());
         self.desk.write(&self.open.name, &content)?;
-        self.open.set(content);
-        self.stamp = crate::stamp::next();
         self.history.forward();
+        self.open.set(content, self.history.away());
+        self.stamp = crate::stamp::next();
         Ok(Some(name))
     }
 
@@ -574,26 +602,28 @@ impl Documents {
             content.base.clone_from(&base);
         };
         self.history.rebase(rebase);
+        self.history.saved_here();
         let mut content = self.open.content.clone();
         rebase(&mut content);
         self.open.installed = installed;
-        self.open.set(content);
+        self.open.set(content, self.history.away());
         self.stamp = crate::stamp::next();
     }
 
     /// Puts `installed`, what is installed now as read again, in place of
-    /// what the open document counts its changes against, and counts the
-    /// document again. The screen for a file changed on disk reads the
-    /// installed file again, so after Update, Overwrite or Revert the count
-    /// not saved follows the file that screen showed. A refresh is no step
-    /// of the history and writes nothing, since the draft does not change.
+    /// what the open document counts its changes against, and works out
+    /// again whether saving would change anything. The screen for a file
+    /// changed on disk reads the installed file again, so after Update,
+    /// Overwrite or Revert Save's review follows the file that screen
+    /// showed. A refresh is no step of the history and writes nothing,
+    /// since the draft does not change.
     ///
     /// References:
-    /// - ADR-1403 D11, "One flow for every change": the count not saved is Save's count, against what is installed now.
+    /// - ADR-1403 D11, "One flow for every change": Save's review counts against what is installed now.
     /// - ADR-1403 D8, "When the installed file changed on disk": the review shows the installed file's own change, and Update merges it into the document.
     pub fn refresh(&mut self, installed: Installed) {
         self.open.installed = installed;
-        self.open.count = self.open.review().count();
+        self.open.differs = self.open.differs();
         self.stamp = crate::stamp::next();
     }
 
@@ -618,7 +648,11 @@ impl Documents {
     /// if it was open before. Switching is no step of either history.
     pub fn switch(&mut self, document: Document) {
         let old = std::mem::replace(&mut self.open, document);
-        let history = self.kept.remove(&self.open.name).unwrap_or_default();
+        let history = self
+            .kept
+            .remove(&self.open.name)
+            .unwrap_or_else(|| History::opened(self.open.differs));
+        self.open.away = history.away();
         let old_history = std::mem::replace(&mut self.history, history);
         self.kept.insert(old.name, old_history);
         self.stamp = crate::stamp::next();

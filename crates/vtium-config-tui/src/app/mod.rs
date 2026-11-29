@@ -301,7 +301,7 @@ pub(crate) fn menu_lines(
         Which::Actions => {
             let items = tab.map(|t| t.menu_items(shared)).unwrap_or_default();
             let own = tab.and_then(|t| t.own_font(shared));
-            menus::actions::lines(items, own.is_some())
+            menus::actions::lines(items, tab.map(|t| t.node()), own.is_some())
         }
         Which::More => more.to_vec(),
     }

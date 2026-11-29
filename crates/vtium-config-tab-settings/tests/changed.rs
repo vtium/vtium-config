@@ -126,14 +126,15 @@ fn a_key_given_the_value_it_had_when_loaded_is_not_changed() {
         assert_eq!(names(&tab, &changed), want, "blink = {v}");
     }
     assert_eq!(shared.document().text(), text);
-    assert_eq!(shared.document().count(), count);
+    // the count not saved counts Undo steps: off, then on again
+    assert_eq!(shared.document().count(), count + 2);
 }
 
 #[test]
 fn a_key_set_back_to_unset_leaves_the_text_as_it_was_loaded() {
     // padnoir's loaded file leaves glyph-source out, so it is unset: a
-    // value, then unset again, leaves no commented line behind, and the
-    // count not saved goes back with Changed settings
+    // value, then unset again, leaves no commented line behind, and
+    // Changed settings lists nothing again
     let mut shared = fixture::padnoir::shared();
     let text = shared.document().text().to_owned();
     let count = shared.document().count();
@@ -151,7 +152,8 @@ fn a_key_set_back_to_unset_leaves_the_text_as_it_was_loaded() {
     let changed = sections::changed(tab.table(), shared.document());
     assert_eq!(names(&tab, &changed), Vec::<&str>::new());
     assert_eq!(shared.document().text(), text, "no #glyph-source line");
-    assert_eq!(shared.document().count(), count);
+    // the count not saved counts Undo steps: the value, then unset
+    assert_eq!(shared.document().count(), count + 2);
 }
 
 #[test]

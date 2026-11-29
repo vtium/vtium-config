@@ -224,7 +224,10 @@ fn checked(finding: Finding) -> Problem {
 /// rule. The check judges fonts against the batch the system holds, so
 /// it calls a font the document activates not active until Save, and it
 /// warns of a font that only a layer names and that is not installed;
-/// neither is a problem of the configuration's.
+/// neither is a problem of the configuration's. A problem the check
+/// finds in several places, as a font set's missing font on each line
+/// that names the set, is one problem, at its first place and the count
+/// of the others (`merged`).
 pub fn gather(shared: &Shared) -> Vec<Problem> {
     let used = shared.fonts.used();
     let mut out: Vec<Problem> = shared
@@ -243,7 +246,32 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
             out.push(untrusted(&font.name(), check, *own));
         }
     }
-    out
+    merged(out)
+}
+
+/// `problems` with each problem that says the same and plays the same fix
+/// as an earlier one folded into that one, whose place then counts the
+/// places folded in, as "vtium.conf line 5 and 9 more". So a machine with
+/// dozens of looks that share one missing font lists it once.
+fn merged(problems: Vec<Problem>) -> Vec<Problem> {
+    let mut out: Vec<(Problem, usize)> = Vec::new();
+    for p in problems {
+        let same = out.iter_mut().find(|(q, _)| {
+            q.stops == p.stops && q.line == p.line && q.more == p.more && q.fix == p.fix
+        });
+        match same {
+            Some((_, more)) => *more = more.saturating_add(1),
+            None => out.push((p, 0)),
+        }
+    }
+    out.into_iter()
+        .map(|(mut p, more)| {
+            if more > 0 {
+                p.place = words::and_more(&p.place, more);
+            }
+            p
+        })
+        .collect()
 }
 
 /// The screen's state: the problems in their order, and the highlighted
@@ -371,16 +399,27 @@ impl Problems {
         Some((p.place.clone(), text))
     }
 
-    /// The line under the title: what the check found, and what to do.
+    /// The line under the title: what the check found, and what `[f]`
+    /// does with the highlighted problem. It says "fixes" only where the
+    /// fix makes the change, and "goes to" where it only goes to the
+    /// problem's place.
     fn summary(&self) -> String {
         let n = self.problems.len();
         let stop = self.problems.iter().filter(|p| p.stops).count();
-        match (n, stop) {
-            (0, _) if !self.checked => words::NOT_CHECKED.to_owned(),
-            (0, _) => words::NO_PROBLEMS.to_owned(),
+        let count = match (n, stop) {
+            (0, _) if !self.checked => return words::NOT_CHECKED.to_owned(),
+            (0, _) => return words::NO_PROBLEMS.to_owned(),
             (n, 0) => words::warnings(n),
             (n, s) => words::stopping(n, s),
-        }
+        };
+        let fixes = self.highlighted().is_some_and(|p| p.fix.row().automatic);
+        let f = match (n, fixes) {
+            (1, true) => words::F_FIXES_IT,
+            (1, false) => words::F_GOES_TO_IT,
+            (_, true) => words::F_FIXES_HIGHLIGHTED,
+            (_, false) => words::F_GOES_TO_HIGHLIGHTED,
+        };
+        format!("{count} {f}")
     }
 
     /// The screen's lines at `width` cells: the title and the summary,
@@ -398,18 +437,16 @@ impl Problems {
             return out;
         }
         let room = width.saturating_sub(TEXT_INDENT).max(8);
-        for (stops, heading, none) in [
-            (true, words::STOP_HEADING, words::NO_STOPS),
-            (false, words::WARN_HEADING, words::NO_WARNINGS),
-        ] {
-            out.push(Shown::plain(String::new(), Role::Row));
+        // a group with no problem has no heading, since the summary
+        // already says what stops Save
+        for (stops, heading) in [(true, words::STOP_HEADING), (false, words::WARN_HEADING)] {
             let group: Vec<usize> = (0..self.problems.len())
                 .filter(|&i| self.problems.get(i).is_some_and(|p| p.stops == stops))
                 .collect();
             if group.is_empty() {
-                out.push(Shown::plain(format!(" {none}"), Role::Dim));
                 continue;
             }
+            out.push(Shown::plain(String::new(), Role::Row));
             out.push(Shown::plain(format!(" {heading}"), Role::Heading));
             for i in group {
                 let Some(p) = self.problems.get(i) else {
@@ -624,6 +661,65 @@ mod tests {
             .collect::<Vec<_>>()
             .join(" ");
         assert!(joined.contains(&error), "{}", rows.join("\n"));
+    }
+
+    /// A problem found in several places, as a font set's missing font on
+    /// each line that names the set, lists once, at its first place with
+    /// the count of the others. A problem that says something else, or
+    /// plays another fix, stays apart.
+    #[test]
+    fn the_same_problem_in_several_places_lists_once() {
+        let missing = |line: usize| Problem {
+            place: words::conf_line(line),
+            goes: Goes::Line(line),
+            fix: Fix::with(Kind::FontMissing, "proof"),
+            ..problem(
+                false,
+                "looks",
+                "Font set proof needs the font JetBrains Mono.",
+            )
+        };
+        let other = Problem {
+            fix: Fix::with(Kind::FontMissing, "card"),
+            ..missing(20)
+        };
+        let list = merged(vec![missing(5), missing(8), missing(11), other]);
+        let places: Vec<&str> = list.iter().map(|p| p.place.as_str()).collect();
+        assert_eq!(
+            places,
+            [
+                words::and_more(&words::conf_line(5), 2).as_str(),
+                words::conf_line(20).as_str()
+            ]
+        );
+    }
+
+    /// The summary says that `[f]` fixes a problem only where its fix
+    /// makes the change, and that it goes to the problem where the fix
+    /// only goes to its place.
+    #[test]
+    fn the_summary_says_fixes_only_where_the_fix_makes_the_change() {
+        let fixes = Problem {
+            fix: Fix::new(Kind::FontsNotActive),
+            ..problem(false, "fonts", "a")
+        };
+        let goes = Problem {
+            fix: Fix::with(Kind::FontMissing, "proof"),
+            ..problem(false, "looks", "b")
+        };
+        let one = |p: &Problem| Problems::new(vec![p.clone()]).summary();
+        assert_eq!(
+            one(&fixes),
+            format!("{} {}", words::warnings(1), words::F_FIXES_IT)
+        );
+        assert_eq!(
+            one(&goes),
+            format!("{} {}", words::warnings(1), words::F_GOES_TO_IT)
+        );
+        let mut both = Problems::new(vec![fixes, goes]);
+        assert!(both.summary().ends_with(words::F_FIXES_HIGHLIGHTED));
+        both.step(1);
+        assert!(both.summary().ends_with(words::F_GOES_TO_HIGHLIGHTED));
     }
 
     #[test]

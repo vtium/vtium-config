@@ -171,13 +171,7 @@ pub const NOT_CHECKED: &str =
 pub const STOP_HEADING: &str = "Fix these before you save";
 
 /// The Problems screen's heading over the warnings.
-pub const WARN_HEADING: &str = "Warnings: Save still works";
-
-/// Under the heading over the problems that stop Save, when none does.
-pub const NO_STOPS: &str = "Nothing stops Save.";
-
-/// Under the heading over the warnings, when there is none.
-pub const NO_WARNINGS: &str = "No warnings.";
+pub const WARN_HEADING: &str = "Warnings";
 
 /// The Problems screen's line on the order of its list.
 pub const ORDER: &str =
@@ -187,23 +181,46 @@ pub const ORDER: &str =
 /// screen.
 pub const FIX_BUTTON: &str = "[f] Fix";
 
-/// The Problems screen's summary of `n` problems that are all warnings.
+/// The start of the Problems screen's summary, for `n` problems that are
+/// all warnings. What `[f]` does follows it.
 pub fn warnings(n: usize) -> String {
     match n {
-        1 => "1 warning. Save still works, and [f] fixes the warning.".to_owned(),
-        n => format!("{n} warnings. Save still works, and [f] fixes the highlighted one."),
+        1 => "1 warning, and Save still works.".to_owned(),
+        n => format!("{n} warnings, and Save still works."),
     }
 }
 
-/// The Problems screen's summary of `n` problems, `s` of which stop
-/// Save.
+/// The start of the Problems screen's summary, for `n` problems, `s` of
+/// which stop Save. What `[f]` does follows it.
 pub fn stopping(n: usize, s: usize) -> String {
     match (n, s) {
-        (1, _) => "1 problem stops Save. Fix it with [f], then save.".to_owned(),
-        (n, s) if s == n => format!("{n} problems stop Save. Fix each with [f], then save."),
-        (n, 1) => format!("{n} problems. 1 stops Save: fix it with [f], then save."),
-        (n, s) => format!("{n} problems. {s} stop Save: fix each with [f], then save."),
+        (1, _) => "1 problem stops Save.".to_owned(),
+        (n, s) if s == n => format!("{n} problems stop Save."),
+        (n, 1) => format!("{n} problems, and 1 stops Save."),
+        (n, s) => format!("{n} problems, and {s} stop Save."),
     }
+}
+
+/// The end of the Problems screen's summary, with one problem, whose fix
+/// makes the change.
+pub const F_FIXES_IT: &str = "[f] fixes it.";
+
+/// The end of the Problems screen's summary, with one problem, whose fix
+/// only goes to its place, since vtium-config cannot resolve it itself.
+pub const F_GOES_TO_IT: &str = "[f] goes to it.";
+
+/// The end of the Problems screen's summary, with several problems, when
+/// the highlighted one's fix makes the change.
+pub const F_FIXES_HIGHLIGHTED: &str = "[f] fixes the highlighted one.";
+
+/// The end of the Problems screen's summary, with several problems, when
+/// the highlighted one's fix only goes to its place.
+pub const F_GOES_TO_HIGHLIGHTED: &str = "[f] goes to the highlighted one.";
+
+/// A problem's place on the Problems screen and in Save's review, when
+/// the check finds the same problem in `n` more places.
+pub fn and_more(place: &str, n: usize) -> String {
+    format!("{place} and {n} more")
 }
 
 /// Where a problem is on the Problems screen: line `n` of vtium.conf.

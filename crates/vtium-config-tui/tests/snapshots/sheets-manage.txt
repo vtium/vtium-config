@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More       [Ctrl+C] Quit 
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [Esc] Close  [F1] Help  [Ctrl+F] Find     [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr......bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbbbbbbrrrrrr
 == sheets-manage on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [.] More  [Ctrl+C] Quit 
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [.] More              [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbrrrrrr.............bbbbbbbbrrrrrr
 == sheets-manage on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks  Flow                                            lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [Ctrl+Z] Undo  [.] More       [Ctrl+C] Quit 
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [Esc] Close  [F1] Help  [Ctrl+F] Find     [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..............................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr......bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....bbbbbbbbrrrrrr
 == sheets-manage on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks  Flow                        lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [r] Rename…  [Del] Delete…  [Esc] Close  [.] More  [Ctrl+C] Quit 
+ [Enter] Open  [F2] Rename…  [Del] Delete…  [.] More              [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B..........................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbbbrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbrrrrrrrrr.bbbbbrrrrrrrrr.bbbrrrrrr.............bbbbbbbbrrrrrr

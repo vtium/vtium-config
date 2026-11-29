@@ -1,5 +1,5 @@
 == changes-edit-again on map at 100×30
- File ▾  Actions ▾ │ Flow  Looks                                          workstation ● 10 not saved
+ File ▾  Actions ▾ │ Flow  Looks                                           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 the Flow tab's diagram                                                                              
                                                                                                     
@@ -61,7 +61,7 @@ the Flow tab's diagram
 ....................................................................................................
 .bbbrrrrr.bbbbbrrrrrrrr.............................................................................
 == changes-edit-again on map at 80×25
- File ▾  Actions ▾ │ Flow  Looks                      workstation ● 10 not saved
+ File ▾  Actions ▾ │ Flow  Looks                       workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
 the Flow tab's diagram                                                          
                                                                                 
@@ -113,7 +113,7 @@ the Flow tab's diagram
 ................................................................................
 .bbbrrrrr.bbbbbrrrrrrrr.........................................................
 == changes-edit-again on large at 100×30
- File ▾  Actions ▾ │ Flow  Looks                                                 lab ● 165 not saved
+ File ▾  Actions ▾ │ Flow  Looks                                                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 the Flow tab's diagram                                                                              
                                                                                                     
@@ -175,7 +175,7 @@ the Flow tab's diagram
 ....................................................................................................
 .bbbrrrrr.bbbbbrrrrrrrr.............................................................................
 == changes-edit-again on large at 80×25
- File ▾  Actions ▾ │ Flow  Looks                             lab ● 165 not saved
+ File ▾  Actions ▾ │ Flow  Looks                               lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
 the Flow tab's diagram                                                          
                                                                                 

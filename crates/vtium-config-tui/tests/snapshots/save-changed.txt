@@ -1,5 +1,5 @@
 == save-changed on map at 100x30
- File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 2 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  The file changed on disk since you opened it. Its change:                                       │
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbrrrrrrrr.bbbrrrrrrrrrrr.bbbrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbrrrrrr
 == save-changed on map at 80x25
- File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 2 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  The file changed on disk since you opened it. Its change:                   │
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbrrrrrrrr.bbbrrrrrrrrrrr.bbbrrrrrrrr.bbbbbrrrrrrrr.bbbrrrrrr........bbbrrrrrr
 == save-changed on large at 100x30
- File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 2 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  The file changed on disk since you opened it. Its change:                                       │
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbrrrrrrrr.bbbrrrrrrrrrrr.bbbrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbrrrrrr
 == save-changed on large at 80x25
- File ▾  Actions ▾ │ Fonts  Looks                              lab ● 2 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  The file changed on disk since you opened it. Its change:                   │

@@ -213,11 +213,11 @@ fn bar_node(sim: &Sim) -> &'static str {
 
 /// The action bar of the screen: every labelled row of the node, by the
 /// walk's own reading of the tables, is a button on the bar or behind
-/// More, or shares the button of another row of its key, Undo and Redo
-/// only while there is a step to take; every button it
-/// shows is on the bottom row as `[key] label`; and `[.] More` shows
-/// exactly when buttons are left out. A sheet over a tab names its own
-/// buttons, and the screen below the minimum size has no bar.
+/// More, or shares the button of another row of its key; Undo and Redo
+/// show only while there is a step to take, on a sheet's bar too; every
+/// button it shows is on the bottom row as `[key] label`; and `[.] More`
+/// shows exactly when buttons are left out. A sheet over a tab names its
+/// own buttons, and the screen below the minimum size has no bar.
 ///
 /// References:
 /// - ADR-1403 D11, "The action bar": one row of buttons, each naming its
@@ -280,6 +280,19 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
                     row.id, row.key, row.label
                 ));
             }
+        }
+    }
+    // Undo and Redo show only while there is a step to take, on a sheet's
+    // bar as on a tab's
+    for b in &layout.bar.buttons {
+        let Some(id) = b.action else { continue };
+        let stepless = id.starts_with("ctrl-z.") && history.to_undo().is_none()
+            || id.starts_with("ctrl-y.") && history.to_redo().is_none();
+        if stepless {
+            return Err(format!(
+                "the action bar of {node} shows [{}] {} with no step to take",
+                b.key, b.label
+            ));
         }
     }
     let places = layout.frame.places();

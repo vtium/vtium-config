@@ -64,6 +64,9 @@ pub enum Route {
     /// Ctrl-C, or `[q]` on the quit question: the shell quits without
     /// asking.
     QuitNow,
+    /// `u` on the screen below the minimum size: the console gets back the
+    /// font and size it had when vtium-config started or last saved.
+    GiveBack,
     /// `[s]` on the quit question: Save's review, then the quit once the
     /// save went through.
     SaveThenQuit,
@@ -133,6 +136,7 @@ pub fn route(id: &str) -> Route {
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
         "q.view" | "q.layer" | "q.too-small" => Route::Quit,
         "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        "u.too-small" => Route::GiveBack,
         super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
         READ_FONTS => Route::ReadFonts,
@@ -491,6 +495,7 @@ impl App {
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
             Route::Quit => self.ask_quit(),
             Route::QuitNow => self.quit(0),
+            Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
             Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
             Route::ReadFonts => self.read_fonts(),
