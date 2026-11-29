@@ -42,14 +42,12 @@ pub fn farewell(name: &str, n: usize) -> String {
 }
 
 /// The question on the message row when `q` would quit while `n` changes
-/// are not saved: Save, then quit; quit, which leaves them in the draft;
-/// or stay.
+/// are not saved: the fact, and that quitting leaves them in the draft.
+/// The action bar under it names the keys: Save, then quit; Quit; or
+/// Cancel, which stays.
 pub fn quit_question(n: usize) -> String {
     match n {
-        1 => "1 change is not saved. [s] Save, then quit  [q] Quit, the draft keeps it  [Esc] Stay"
-            .to_owned(),
-        n => format!(
-            "{n} changes are not saved. [s] Save, then quit  [q] Quit, the draft keeps them  [Esc] Stay"
-        ),
+        1 => "1 change is not saved. If you quit, the draft keeps it.".to_owned(),
+        n => format!("{n} changes are not saved. If you quit, the draft keeps them."),
     }
 }
