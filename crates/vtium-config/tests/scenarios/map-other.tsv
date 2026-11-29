@@ -6876,6 +6876,7 @@ other looks-resources(Color; undo) +unsaved	End	other looks-resources(Pointer; u
 other looks-resources(Color; undo) +unsaved	Enter	other looks.palette(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other looks-resources(Color; undo) +unsaved	F2	other looks.scheme-name(=Name; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
 other looks-resources(Color; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
@@ -7690,6 +7691,7 @@ other looks.scheme-edit +unsaved	Esc	other looks-resources(Pointer) +unsaved
 other looks.scheme-edit +unsaved	F1	other any.about +unsaved	
 other looks.scheme-edit +unsaved	Shrink	other any.too-small +unsaved	
 other looks.scheme-edit +unsaved	q	other left	exit 0
+other looks.scheme-edit(The; undo) +unsaved	#	other looks.scheme-edit.typing(The; undo) +unsaved	
 other looks.scheme-edit(The; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other looks.scheme-edit(The; undo) +unsaved	Click button	other looks.scheme-edit.list(The; undo) +unsaved	
 other looks.scheme-edit(The; undo) +unsaved	Ctrl-C	other left	exit 0

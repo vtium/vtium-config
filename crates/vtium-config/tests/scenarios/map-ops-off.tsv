@@ -6876,6 +6876,7 @@ ops-off looks-resources(Color; undo) +unsaved	End	ops-off looks-resources(Pointe
 ops-off looks-resources(Color; undo) +unsaved	Enter	ops-off looks.palette(undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off looks-resources(Color; undo) +unsaved	F2	ops-off looks.scheme-name(=Name; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Home	ops-off looks(Looks; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	PgDn	ops-off looks-resources(Pointer; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	Shift-Tab	ops-off effects(=Show:; undo) +unsaved	
@@ -7690,6 +7691,7 @@ ops-off looks.scheme-edit +unsaved	Esc	ops-off looks-resources(Pointer) +unsaved
 ops-off looks.scheme-edit +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.scheme-edit +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.scheme-edit +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit(The; undo) +unsaved	#	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Click button	ops-off looks.scheme-edit.list(The; undo) +unsaved	
 ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
