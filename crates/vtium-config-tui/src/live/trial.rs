@@ -4,6 +4,16 @@
 //! size the console showed before. The trial is a preview: it changes
 //! nothing in the document.
 //!
+//! The countdown starts only once the console's answer shows that the
+//! trial runs, with the font tried and, where the trial sets a size, at
+//! that size ([`heard`]). Until then the sheet says that vtium-config asks
+//! the console. Where the answer shows no trial, the message line says
+//! what happened instead: the console kept its font, which it names; the
+//! console cannot draw the font at the look's size; the console runs a
+//! vtium older than the trial's forms, which leaves the trial's query
+//! unanswered; or the console gave no answer within the countdown's first
+//! second.
+//!
 //! A tab answers `t` with the font set or the look its highlight is on
 //! ([`Change::Try`](vtium_config_core::ui::Change::Try) and
 //! [`Change::TryLook`](vtium_config_core::ui::Change::TryLook)), and update
@@ -22,13 +32,16 @@
 //! The switch names the font in the trial's own form of OSC 50,
 //! `trial:SIZE:NAME`, so the console remembers the size it drew before and
 //! lets the font set's helper open the trusted fonts the document
-//! activates. `k` sends `keep:NAME`, and the switch back `back:NAME`.
+//! activates, and then asks `trial:?`, which the console answers with the
+//! trial that runs. `k` sends `keep:NAME`, and the switch back
+//! `back:NAME`.
 //!
 //! References:
 //! - ADR-1201 D4, "The live trial, on a key": `t`, the countdown of ten
 //!   one-second waits, `k`, and any other key putting the font back and
 //!   doing nothing else.
 //! - ADR-1201 D4, its note of 2026-11-28: a trial always goes, refused only by a problem of the configuration or the console's own limits, and sends the font and the size.
+//! - ADR-1206 D2, "Every batch of queries ends with DA1": DA1's reply settles the trial's query as unanswered, which tells an older console.
 //! - ADR-1403 D11, "One flow for every change": the live trial is a
 //!   preview, never a change.
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": Try live
@@ -62,6 +75,26 @@ pub struct Trial {
     pub before: String,
     /// The seconds left.
     pub left: u8,
+    /// Whether the console's answer showed that the trial runs, which
+    /// starts the countdown.
+    pub answered: bool,
+}
+
+/// What the console's answers to the switch that starts a trial showed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Heard {
+    /// The trial runs, with the font tried and at the size asked for.
+    Taken,
+    /// No trial runs: the console kept its font, the one it named.
+    Kept(Option<String>),
+    /// The trial runs with the font, but the console kept its size where
+    /// the trial asked for this size in points.
+    SizeKept(u32),
+    /// The console left the trial's query unanswered while it named its
+    /// font: a vtium older than the trial's forms.
+    Older,
+    /// The console named no font.
+    Silent,
 }
 
 /// What a key does while a trial counts down.
@@ -171,16 +204,71 @@ fn begin(
         what,
         before,
         left: TICKS,
+        answered: false,
     });
+    // the wait is the console's time to answer, and the countdown starts
+    // once it does
     let mut out = follow(shared, state);
     out.push(Effect::Wait(TICK));
     out
+}
+
+/// What the console's answers to the switch that starts the trial of
+/// `asked` showed, `heard`. A trial the console runs starts its countdown;
+/// otherwise the trial ends, and the message line says what happened. A
+/// trial put back while its switch was in flight is already over, and
+/// only the console's state is kept.
+pub fn heard(shared: &mut Shared, state: &mut State, asked: &str, heard: Heard) -> Vec<Effect> {
+    let console = &mut shared.console;
+    if let Heard::Kept(_) = heard {
+        console.refused.insert(asked.to_owned());
+    }
+    let Some(t) = state.trial.as_mut().filter(|t| t.font == asked) else {
+        return Vec::new();
+    };
+    if heard == Heard::Taken {
+        t.answered = true;
+        t.left = TICKS;
+        return vec![Effect::Wait(TICK)];
+    }
+    let before = t.before.clone();
+    state.trial = None;
+    let shown = console.shown_font.clone();
+    let (message, want) = match heard {
+        Heard::Kept(kept) => {
+            let kept = kept.or_else(|| shown.clone()).unwrap_or_default();
+            (words::kept_its_font(&kept, asked), shown)
+        }
+        Heard::SizeKept(points) => {
+            // the console tries the font, and back: ends that trial
+            state.pending = Some(Pending::Back);
+            (words::size_kept(asked, points), Some(before))
+        }
+        Heard::Older => {
+            state.pending = None;
+            (words::older_console(), shown)
+        }
+        Heard::Silent | Heard::Taken => {
+            state.pending = None;
+            (words::no_answer(), shown)
+        }
+    };
+    shared.message = Some(message);
+    if want.is_some() {
+        shared.console.want = want;
+    }
+    Vec::new()
 }
 
 /// A key while the trial counts down.
 pub fn key(shared: &mut Shared, state: &mut State, key: &Key) -> Keyed {
     if *key == Key::char('k') {
         let mut out = Vec::new();
+        // until the console's answer shows the trial runs, there is
+        // nothing to keep yet
+        if state.trial.as_ref().is_some_and(|t| !t.answered) {
+            return Keyed::Kept(out);
+        }
         if let Some(t) = state.trial.take() {
             shared.message = Some(words::kept(&t.font));
             state.kept = true;
@@ -226,6 +314,7 @@ pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
         console.want = Some(t.before);
     }
     state.pending = None;
+    state.confirming = None;
     console.in_flight = None;
     shared.askers.forget(Asker::Switch);
     shared.message = Some(vtium_config_core::ui::Message {
@@ -235,11 +324,25 @@ pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
 }
 
 /// One second of the countdown: the next wait, or at its end, the font
-/// put back.
+/// put back. Before the console's answer showed the trial runs, it is the
+/// end of the wait for that answer: the trial ends, and the queries sent
+/// with its switch are forgotten, since no reply to them is awaited now.
 pub fn tick(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(t) = state.trial.as_mut() else {
         return Vec::new();
     };
+    if !t.answered {
+        let console = &mut shared.console;
+        if let Some(t) = state.trial.take() {
+            console.want = Some(t.before);
+        }
+        state.pending = None;
+        state.confirming = None;
+        console.in_flight = None;
+        shared.askers.forget(Asker::Switch);
+        shared.message = Some(words::no_answer());
+        return Vec::new();
+    }
     t.left = t.left.saturating_sub(1);
     if t.left == 0 {
         return put_back(shared, state);
@@ -286,12 +389,26 @@ mod tests {
         (shared, state)
     }
 
-    /// The trial's switch to `pt`, with the line a macro's live run logs.
+    /// The trial's switch to `pt`, then its two queries, with the line a
+    /// macro's live run logs.
     fn trial_switch(pt: &str, font: &str) -> Effect {
         Effect::Trial {
             command: words::trial_command(font),
-            bytes: format!("\x1b]50;{pt}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes(),
+            bytes: format!("\x1b]50;{pt}\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
+                .into_bytes(),
         }
+    }
+
+    /// The console's answers to a trial of `font` at `size` that it runs.
+    fn took(shared: &mut Shared, state: &mut State, font: &str, size: &str) -> Vec<Effect> {
+        let mut out = super::super::reply(shared, state, Reply::Font(font.into()));
+        out.extend(super::super::reply(
+            shared,
+            state,
+            Reply::Font(format!("trial:{size}:{font}")),
+        ));
+        out.extend(super::super::reply(shared, state, Reply::Attributes));
+        out
     }
 
     // A trial of the font set the console draws goes to the console and
@@ -310,12 +427,15 @@ mod tests {
             "{:?}",
             shared.message
         );
+        assert_eq!(state.trial.as_ref().map(|t| t.answered), Some(false));
+        assert_eq!(
+            took(&mut shared, &mut state, "proof", "11"),
+            [Effect::Wait(TICK)]
+        );
         assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS));
         assert_eq!(tick(&mut shared, &mut state), [Effect::Wait(TICK)]);
         assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS - 1));
         // the switch back names proof, which the console draws again
-        super::super::reply(&mut shared, &mut state, Reply::Font("proof".into()));
-        super::super::reply(&mut shared, &mut state, Reply::Attributes);
         assert_eq!(
             put_back(&mut shared, &mut state),
             [Effect::Write(
@@ -331,6 +451,7 @@ mod tests {
             "{:?}",
             shared.message
         );
+        took(&mut shared, &mut state, "proof", "16");
         assert_eq!(state.trial.as_ref().map(|t| t.left), Some(TICKS));
         assert_eq!(tick(&mut shared, &mut state), [Effect::Wait(TICK)]);
     }

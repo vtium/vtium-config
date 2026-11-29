@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- The console refused Terminus: it takes only trusted system fonts. [F1] says more.                  
+ The console kept unifont and did not take Terminus. [F1] says more.                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate missing  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- The console refused Terminus: it takes only trusted system fonts. [F1] says mo…
+ The console kept unifont and did not take Terminus. [F1] says more.            
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- The console refused Terminus: it takes only trusted system fonts. [F1] says more.                  
+ The console kept unifont and did not take Terminus. [F1] says more.                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate missing  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- The console refused Terminus: it takes only trusted system fonts. [F1] says mo…
+ The console kept unifont and did not take Terminus. [F1] says more.            
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

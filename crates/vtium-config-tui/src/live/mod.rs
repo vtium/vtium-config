@@ -17,7 +17,8 @@
 //! in flight ([`follow`]), so at most one switch is outstanding. A reply
 //! that names another font than the one asked for means the console
 //! refused it, and the font is marked refused. [`trial`] tries a font or a
-//! look, its font and its size, for ten seconds, and [`guard`] says which
+//! look, its font and its size, for ten seconds once the console's answer
+//! shows the trial runs, and [`guard`] says which
 //! problem of the configuration stops a trial. [`leave`] gives the console
 //! its start font back as the TUI leaves. Nothing here changes the
 //! document: the trial is a preview. [`machine`] reads the machine for the
@@ -100,6 +101,21 @@ pub struct State {
     /// the console its start font back even where it draws that font, to
     /// give back the size from before the trial too.
     pub kept: bool,
+    /// The switch that starts a trial, while its answers are due.
+    pub confirming: Option<Confirming>,
+}
+
+/// The switch that starts a trial, while the console's answers to it are
+/// due: the font query's, then the trial query's, which says whether the
+/// trial runs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Confirming {
+    /// The size in points the trial asked for, 0 for the automatic size,
+    /// or `None` for the size the console draws.
+    pub points: Option<u32>,
+    /// What the font query heard, once it has: the font the console
+    /// named, or `None` where it named none.
+    pub named: Option<Option<String>>,
 }
 
 /// A switch of the live trial's that waits to go, in the form of OSC 50 it
@@ -290,15 +306,33 @@ fn decide(console: &mut Console, state: &mut State) {
 /// or that the console left the query unanswered. A font the console did
 /// not take is marked refused, a trial of it ends, and the next switch
 /// goes now that none is in flight.
+///
+/// The switch that starts a trial waits for the answer to the trial's own
+/// query too, which [`trial::heard`] reads: the trial runs, the console
+/// kept its font, the console predates the trial's forms, or it named no
+/// font.
 fn switch_answer(shared: &mut Shared, state: &mut State, answer: Answer) -> Vec<Effect> {
     let shown = match answer {
+        Answer::Reply(Reply::Font(text)) if text.starts_with(queue::TRIAL) => {
+            let ran = text.strip_prefix(queue::TRIAL).map(str::to_owned);
+            return trial_answer(shared, state, ran);
+        }
+        Answer::Unanswered(Query::Trial) => return trial_answer(shared, state, None),
         Answer::Reply(Reply::Font(name)) => Some(name),
         Answer::Unanswered(Query::Font) => None,
         _ => return Vec::new(),
     };
+    if state.leaving.is_none()
+        && let Some(c) = state.confirming.as_mut()
+    {
+        // the trial's switch is settled once its trial query is
+        c.named = Some(shown);
+        return Vec::new();
+    }
     let console = &mut shared.console;
     let asked = console.in_flight.take();
     if state.leaving.is_some() {
+        state.confirming = None;
         console.shown_font = shown.or(console.shown_font.take());
         return Vec::new();
     }
@@ -309,14 +343,43 @@ fn switch_answer(shared: &mut Shared, state: &mut State, answer: Answer) -> Vec<
         if console.want.as_deref() == Some(asked.as_str()) {
             console.want = shown.clone().or_else(|| console.shown_font.clone());
         }
-        if state.trial.take_if(|t| t.font == asked).is_some() {
-            shared.message = Some(words::refused(&asked));
-        }
     }
     if shown.is_some() {
         shared.console.shown_font = shown;
     }
     follow(shared, state)
+}
+
+/// What the trial's own query heard: `ran`, the text after `trial:` that
+/// says which trial runs, empty for none, or `None` where the console left
+/// the query unanswered. The switch that started the trial is settled,
+/// and the next switch goes.
+fn trial_answer(shared: &mut Shared, state: &mut State, ran: Option<String>) -> Vec<Effect> {
+    let Some(c) = state.confirming.take() else {
+        return Vec::new();
+    };
+    if state.leaving.is_some() {
+        return Vec::new();
+    }
+    let asked = shared.console.in_flight.take().unwrap_or_default();
+    let named = c.named.flatten();
+    if named.is_some() {
+        shared.console.shown_font.clone_from(&named);
+    }
+    let heard = match (ran, named) {
+        (None, None) => trial::Heard::Silent,
+        (None, Some(_)) => trial::Heard::Older,
+        (Some(ran), named) => match ran.split_once(':') {
+            Some((size, name)) if name == asked => match c.points {
+                Some(p) if size != p.to_string() => trial::Heard::SizeKept(p),
+                _ => trial::Heard::Taken,
+            },
+            _ => trial::Heard::Kept(named),
+        },
+    };
+    let mut out = trial::heard(shared, state, &asked, heard);
+    out.extend(follow(shared, state));
+    out
 }
 
 /// The end of a wait. At start it is the deadline for a terminal that does
@@ -342,7 +405,7 @@ pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 /// whatever the console draws, so a trial of the font it draws, at its
 /// size or another, runs as any other; the switch that starts a trial goes
 /// as [`Effect::Trial`], with the line a macro's live run logs before the
-/// bytes go.
+/// bytes go, and asks after the font query whether the trial runs.
 pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let console = &shared.console;
     if console.live != Live::On || console.in_flight.is_some() {
@@ -358,7 +421,15 @@ pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
         return Vec::new();
     }
     let pt = osc_50(&name, pending);
-    let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, &pt));
+    let mut batch = switch(Asker::Switch, &pt);
+    if let Some(Pending::Trial(points)) = pending {
+        batch = batch.ask(Query::Trial);
+        state.confirming = Some(Confirming {
+            points,
+            named: None,
+        });
+    }
+    let bytes = queue::send(&mut shared.askers, batch);
     let effect = match pending {
         Some(Pending::Trial(_)) => Effect::Trial {
             command: words::trial_command(&name),
