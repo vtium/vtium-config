@@ -218,7 +218,7 @@ impl<'a> Resources<'a> {
     /// the lists'; each path batch.conf turns off; each resource the draft
     /// activates; and last one line for each entry in the folders of
     /// lists, as [`list_lines`] gives it. A path that a list activates
-    /// where no file is installed is [`NOT_INSTALLED`], and a state the
+    /// where no file is installed is [`words::NOT_INSTALLED`], and a state the
     /// draft makes comes from `the draft`.
     ///
     /// References:
