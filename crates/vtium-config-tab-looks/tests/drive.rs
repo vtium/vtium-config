@@ -111,6 +111,8 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.pointer",
         "looks.scheme-name",
         "looks.scheme-edit",
+        "looks.scheme-edit.list",
+        "looks.scheme-edit.typing",
     ];
     let ours = |n: &str| nodes.contains(&n) || n == "any.search";
     for (machine, build) in machines() {
@@ -190,6 +192,30 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
                         |i| matches!(i, Item::Scheme(s) if schemes::kind(&shared, s) == schemes::Kind::Own),
                     );
                     act(t, &shared, "e.view.resources");
+                }),
+            ),
+            (
+                "looks.scheme-edit.list",
+                Box::new(|t: &mut Looks| {
+                    go_to(
+                        t,
+                        &shared,
+                        |i| matches!(i, Item::Scheme(s) if schemes::kind(&shared, s) == schemes::Kind::Own),
+                    );
+                    act(t, &shared, "e.view.resources");
+                    act(t, &shared, "enter.layer.scheme-edit");
+                }),
+            ),
+            (
+                "looks.scheme-edit.typing",
+                Box::new(|t: &mut Looks| {
+                    go_to(
+                        t,
+                        &shared,
+                        |i| matches!(i, Item::Scheme(s) if schemes::kind(&shared, s) == schemes::Kind::Own),
+                    );
+                    act(t, &shared, "e.view.resources");
+                    act(t, &shared, "hash.layer.scheme-edit");
                 }),
             ),
         ];

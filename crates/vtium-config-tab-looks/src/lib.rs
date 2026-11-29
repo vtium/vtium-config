@@ -29,8 +29,9 @@
 //! [`list`] holds the list, [`card`] a look's lines and their choices,
 //! [`sizes`] the sizes a look's fonts supply, [`resources`] the font
 //! sets', color schemes' and pointer themes' facts, [`missing`] the fonts
-//! a look uses and Activate, [`schemes`] where a color scheme comes from
-//! and what the document does to it, [`view`] the screens, and [`draw`]
+//! a look uses and Activate, [`schemes`] where a color scheme comes from,
+//! what the document does to it and the editor that sets its colors,
+//! [`view`] the screens, and [`draw`]
 //! where each part goes. [`forms`] holds `n`'s new look and new font
 //! set's form, `r`'s removal of a font set, a color scheme's New, Copy,
 //! Edit, Rename and Remove, and the questions before a look is deleted,
@@ -167,7 +168,7 @@ pub struct Looks {
     walked: RefCell<Walked>,
     /// The new font set's form, open over the tab while it is shown.
     form: Option<forms::new_frit::Form>,
-    /// A color scheme's name being typed, or the editor's placeholder,
+    /// A color scheme's name being typed, or the color scheme editor,
     /// open over the list while it is shown.
     scheme: Option<forms::scheme::Form>,
 }
@@ -276,8 +277,17 @@ impl Looks {
     /// Where each part of the tab is drawn on `shared`, in the viewer
     /// last drawn.
     pub fn places(&self, shared: &Shared) -> Places {
-        if self.scheme.is_some() {
-            return Places::default();
+        if let Some(form) = &self.scheme {
+            let list = match form {
+                forms::scheme::Form::Editing(ed) => {
+                    schemes::screen::places(ed, shared, self.seen.get())
+                }
+                forms::scheme::Form::Naming { .. } => None,
+            };
+            return Places {
+                list,
+                ..Places::default()
+            };
         }
         match &self.form {
             Some(form) => {
@@ -412,11 +422,14 @@ impl Tab<Shared, Action, Command> for Looks {
         Some(self)
     }
 
-    /// The search of the open list box: a card line's, or a role's on the
-    /// new font set's form.
+    /// The search of the open list box: a card line's, a role's on the
+    /// new font set's form, or a color's in the color scheme editor.
     fn search(&self) -> Option<&Search> {
         if let Some(form) = &self.form {
             return form.search();
+        }
+        if let Some(forms::scheme::Form::Editing(ed)) = &self.scheme {
+            return ed.list().and_then(ListBox::filter);
         }
         match &self.open {
             Open::Card(Card {

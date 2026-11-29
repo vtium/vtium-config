@@ -1,24 +1,24 @@
 == map machine, 100×30: looks.scheme-edit (keys: 3 Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                                                    
+ Color scheme legacy-copy › Edit                                                     new, not saved 
                                                                                                     
-   Planned: the editor sets each color here. For now it shows them.                                 
+  The 16 colors                                                                                     
+   0 black          ██ #000000      8 bright black   ██ #7f7f7f                                     
+   1 red            ██ #cd0000      9 bright red     ██ #ff0000                                     
+   2 green          ██ #00cd00     10 bright green   ██ #00ff00                                     
+   3 yellow         ██ #cdcd00     11 bright yellow  ██ #ffff00                                     
+   4 blue           ██ #0000ee     12 bright blue    ██ #5c5cff                                     
+   5 magenta        ██ #cd00cd     13 bright magenta ██ #ff00ff                                     
+   6 cyan           ██ #00cdcd     14 bright cyan    ██ #00ffff                                     
+   7 white          ██ #e5e5e5     15 bright white   ██ #ffffff                                     
                                                                                                     
-   The 16 colors                                                                                    
-    0 ██ #000000   8 ██ #7f7f7f                                                                     
-    1 ██ #cd0000   9 ██ #ff0000                                                                     
-    2 ██ #00cd00  10 ██ #00ff00                                                                     
-    3 ██ #cdcd00  11 ██ #ffff00                                                                     
-    4 ██ #0000ee  12 ██ #5c5cff                                                                     
-    5 ██ #cd00cd  13 ██ #ff00ff                                                                     
-    6 ██ #00cdcd  14 ██ #00ffff                                                                     
-    7 ██ #e5e5e5  15 ██ #ffffff                                                                     
+  Foreground        ██ #e5e5e5     Background        ██ #000000                                     
+  Cursor            not set        Selection         not set                                        
                                                                                                     
-   Foreground   ██ #e5e5e5                                                                          
-   Background   ██ #000000                                                                          
-   Cursor       not set: the cell is drawn inverted                                                 
-   Selection    not set: the cell is drawn inverted                                                 
+                                                                                                    
+                                                                                                    
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -28,17 +28,14 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find         [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-...bbbbbbbbbbbbb....................................................................................
-....................................................................................................
-....................................................................................................
+..bbbbbbbbbbbbb.....................................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -59,43 +56,43 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
+....................................................................................................
+....................................................................................................
+....................................................................................................
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
 == map machine, 80×25: looks.scheme-edit (keys: 3 Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme legacy-copy › Edit                                                
+ Color scheme legacy-copy › Edit                                 new, not saved 
                                                                                 
-   Planned: the editor sets each color here. For now it shows them.             
+  The 16 colors                                                                 
+   0 black          ██ #000000      8 bright black   ██ #7f7f7f                 
+   1 red            ██ #cd0000      9 bright red     ██ #ff0000                 
+   2 green          ██ #00cd00     10 bright green   ██ #00ff00                 
+   3 yellow         ██ #cdcd00     11 bright yellow  ██ #ffff00                 
+   4 blue           ██ #0000ee     12 bright blue    ██ #5c5cff                 
+   5 magenta        ██ #cd00cd     13 bright magenta ██ #ff00ff                 
+   6 cyan           ██ #00cdcd     14 bright cyan    ██ #00ffff                 
+   7 white          ██ #e5e5e5     15 bright white   ██ #ffffff                 
                                                                                 
-   The 16 colors                                                                
-    0 ██ #000000   8 ██ #7f7f7f                                                 
-    1 ██ #cd0000   9 ██ #ff0000                                                 
-    2 ██ #00cd00  10 ██ #00ff00                                                 
-    3 ██ #cdcd00  11 ██ #ffff00                                                 
-    4 ██ #0000ee  12 ██ #5c5cff                                                 
-    5 ██ #cd00cd  13 ██ #ff00ff                                                 
-    6 ██ #00cdcd  14 ██ #00ffff                                                 
-    7 ██ #e5e5e5  15 ██ #ffffff                                                 
+  Foreground        ██ #e5e5e5     Background        ██ #000000                 
+  Cursor            not set        Selection         not set                    
                                                                                 
-   Foreground   ██ #e5e5e5                                                      
-   Background   ██ #000000                                                      
-   Cursor       not set: the cell is drawn inverted                             
-   Selection    not set: the cell is drawn inverted                             
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                   [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ................................................................................
-................................................................................
-................................................................................
-...bbbbbbbbbbbbb................................................................
-................................................................................
-................................................................................
+..bbbbbbbbbbbbb.................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -111,28 +108,31 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
+................................................................................
+................................................................................
+................................................................................
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
 == large machine, 100×30: looks.scheme-edit (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                                                      
+ Color scheme nord-copy › Edit                                                       new, not saved 
                                                                                                     
-   Planned: the editor sets each color here. For now it shows them.                                 
+  The 16 colors                                                                                     
+   0 black          ██ #3b4252      8 bright black   ██ #4c566a                                     
+   1 red            ██ #bf616a      9 bright red     ██ #bf616a                                     
+   2 green          ██ #a3be8c     10 bright green   ██ #a3be8c                                     
+   3 yellow         ██ #ebcb8b     11 bright yellow  ██ #ebcb8b                                     
+   4 blue           ██ #81a1c1     12 bright blue    ██ #81a1c1                                     
+   5 magenta        ██ #b48ead     13 bright magenta ██ #b48ead                                     
+   6 cyan           ██ #88c0d0     14 bright cyan    ██ #8fbcbb                                     
+   7 white          ██ #e5e9f0     15 bright white   ██ #eceff4                                     
                                                                                                     
-   The 16 colors                                                                                    
-    0 ██ #3b4252   8 ██ #4c566a                                                                     
-    1 ██ #bf616a   9 ██ #bf616a                                                                     
-    2 ██ #a3be8c  10 ██ #a3be8c                                                                     
-    3 ██ #ebcb8b  11 ██ #ebcb8b                                                                     
-    4 ██ #81a1c1  12 ██ #81a1c1                                                                     
-    5 ██ #b48ead  13 ██ #b48ead                                                                     
-    6 ██ #88c0d0  14 ██ #8fbcbb                                                                     
-    7 ██ #e5e9f0  15 ██ #eceff4                                                                     
+  Foreground        ██ #d8dee9     Background        ██ #2e3440                                     
+  Cursor            not set        Selection         not set                                        
                                                                                                     
-   Foreground   ██ #d8dee9                                                                          
-   Background   ██ #2e3440                                                                          
-   Cursor       not set: the cell is drawn inverted                                                 
-   Selection    not set: the cell is drawn inverted                                                 
+                                                                                                    
+                                                                                                    
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -142,17 +142,14 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                                       [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find         [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbb......................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-...bbbbbbbbbbbbb....................................................................................
-....................................................................................................
-....................................................................................................
+..bbbbbbbbbbbbb.....................................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,43 +170,43 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................................bbbrrrrrr
+....................................................................................................
+....................................................................................................
+....................................................................................................
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........bbbrrrrrr
 == large machine, 80×25: looks.scheme-edit (keys: 3 Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down c Enter e)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Color scheme nord-copy › Edit                                                  
+ Color scheme nord-copy › Edit                                   new, not saved 
                                                                                 
-   Planned: the editor sets each color here. For now it shows them.             
+  The 16 colors                                                                 
+   0 black          ██ #3b4252      8 bright black   ██ #4c566a                 
+   1 red            ██ #bf616a      9 bright red     ██ #bf616a                 
+   2 green          ██ #a3be8c     10 bright green   ██ #a3be8c                 
+   3 yellow         ██ #ebcb8b     11 bright yellow  ██ #ebcb8b                 
+   4 blue           ██ #81a1c1     12 bright blue    ██ #81a1c1                 
+   5 magenta        ██ #b48ead     13 bright magenta ██ #b48ead                 
+   6 cyan           ██ #88c0d0     14 bright cyan    ██ #8fbcbb                 
+   7 white          ██ #e5e9f0     15 bright white   ██ #eceff4                 
                                                                                 
-   The 16 colors                                                                
-    0 ██ #3b4252   8 ██ #4c566a                                                 
-    1 ██ #bf616a   9 ██ #bf616a                                                 
-    2 ██ #a3be8c  10 ██ #a3be8c                                                 
-    3 ██ #ebcb8b  11 ██ #ebcb8b                                                 
-    4 ██ #81a1c1  12 ██ #81a1c1                                                 
-    5 ██ #b48ead  13 ██ #b48ead                                                 
-    6 ██ #88c0d0  14 ██ #8fbcbb                                                 
-    7 ██ #e5e9f0  15 ██ #eceff4                                                 
+  Foreground        ██ #d8dee9     Background        ██ #2e3440                 
+  Cursor            not set        Selection         not set                    
                                                                                 
-   Foreground   ██ #d8dee9                                                      
-   Background   ██ #2e3440                                                      
-   Cursor       not set: the cell is drawn inverted                             
-   Selection    not set: the cell is drawn inverted                             
+                                                                                
+                                                                                
+                                                                                
                                                                                 
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                   [q] Quit 
+ [Enter] Change  [#] Type hex  [Esc] Back  [Ctrl+Z] Undo  [.] More     [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................
 ................................................................................
-................................................................................
-................................................................................
-...bbbbbbbbbbbbb................................................................
-................................................................................
-................................................................................
+..bbbbbbbbbbbbb.................................................................
+..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..................bbbrrrrrr
+................................................................................
+................................................................................
+................................................................................
+.bbbbbbbrrrrrrrr.bbbrrrrrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbrrrrrr
