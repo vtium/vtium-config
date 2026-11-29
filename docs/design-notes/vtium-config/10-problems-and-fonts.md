@@ -181,7 +181,7 @@ Enter on the Fonts by role line opens what the look still misses, with the reaso
 
 A font draws on the console only while the batch, the file that lists the active resources, holds it. So a look whose font set names a font that is installed but not active draws without that font, and Terminus has been missing from My-Look. vtium-config lists, for the open configuration, every font that its font sets would draw and that is installed and trusted but not active. A font that a `-PATH` line or a masked list turns off on purpose does not count. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) D4 says which fonts count.
 
-The Fonts tab's second row offers to activate them, with the count, and so does `[A] Activate missing (1)` on the action bar. The tab lists the fonts as a tree: Bitmap or Outline, then the class, then the family and its styles. Terminus sits under Bitmap › OpenType bitmaps, as one style, Regular 8×16, in the file ter-u16n.otb.
+The Fonts tab's second row offers to activate them, with the count, and so does `[A] Activate missing (1)` on the action bar. The tab lists the fonts as a tree: Bitmap or Outline, then the class, then the family and its styles. Terminus sits under Bitmap › OpenType bitmaps, as one style, Regular 8×16, in the file ter-u16n.otb. Once activated, it also joins Active fonts, the last group of the tree below a divider, marked `● not saved` until Save, beside the fonts that batch.conf and vtium-fonts.conf already activate.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
