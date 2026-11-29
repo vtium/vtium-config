@@ -69,7 +69,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    broken · removed at t… │ No font set of this name is installed or added.     
    latin1                 │                                                     
    minspec-16             │ Fonts by role                                       
-   proof                  │   No look uses it, so vtium-config does not check i 
+   proof                  │   No look uses it, so vtium-config does not check … 
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -183,7 +183,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    card2 · 1 font not ac… │ No font set of this name is installed or added.     
    card3 · 1 font not ac… │                                                     
    card4 · 1 font not ac… │ Fonts by role                                       
-   card5 · 1 font not ac… │   No look uses it, so vtium-config does not check i 
+   card5 · 1 font not ac… │   No look uses it, so vtium-config does not check … 
    card6 · 1 font not ac… │                                                     
    card7 · 1 font not ac… │                                                     
    card8 · 1 font not ac… │                                                     

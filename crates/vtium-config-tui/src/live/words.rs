@@ -72,6 +72,12 @@ pub fn look_of(look: &str, font: &str) -> String {
     format!("{look} ({font})")
 }
 
+/// What `u` says on the screen below the minimum size where vtium-config
+/// has not changed the console's font since it started or last saved, so
+/// there is nothing to put back.
+pub const NOTHING_TO_PUT_BACK: &str =
+    "Nothing to put back: vtium-config has not changed the console's font.";
+
 /// The line once the console shows `font` again after Use went back.
 pub fn put_back(font: &str) -> Message {
     let font = shown(font);

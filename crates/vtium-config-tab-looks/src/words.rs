@@ -417,13 +417,15 @@ pub fn no_match(entry: &str) -> String {
 /// F1's heading of a line's choices.
 pub const ITS_CHOICES: &str = "Its choices:";
 
-/// `w`'s question on the Size line, before it lets programs resize the
-/// grid.
-pub const WINDOW_OPS_QUESTION: &str = "Let programs resize the grid? This sets allow-window-ops = on: a program can then set the console's rows and columns, and the font size follows.";
+/// `w`'s question, before it lets programs resize the grid. It names the
+/// switch by the Settings tab's title for its group, Fonts and text ›
+/// Text area size set by programs, and by its key.
+pub const WINDOW_OPS_QUESTION: &str = "Turn on Text area size set by programs? This sets allow-window-ops = on, so a program can set the console's rows and columns, and the font size follows.";
 
 /// What `w` says on the message line where the document already lets
 /// programs resize the grid.
-pub const WINDOW_OPS_ON: &str = "Programs can already resize the grid: allow-window-ops is on.";
+pub const WINDOW_OPS_ON: &str =
+    "Text area size set by programs is already on: allow-window-ops = on.";
 
 /// The name of the change `w`'s yes makes.
 pub const WINDOW_OPS_STEP: &str = "allow-window-ops = on";

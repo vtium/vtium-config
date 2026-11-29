@@ -308,3 +308,65 @@ fn a_font_set_s_detail_cuts_a_long_path_before_the_mark() {
         }
     }
 }
+
+/// At 80×25, a fact beside the list that is wider than its pane ends with
+/// `…`, and F1 opens the whole of it. On the screen map's machine, the
+/// look big's pointer theme reads "vtium's own pictures, from vtium.conf",
+/// which the pane cuts.
+#[test]
+fn a_fact_cut_at_80_columns_ends_with_an_ellipsis() {
+    use vtium_config_widgets::tab::Tab;
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = Looks::new(true);
+    go_to(&mut tab, &shared, |i| *i == Item::Look("big".to_owned()));
+    let rows = rows_of(&screen(&tab, &shared, 80, 25, true));
+    let row = rows
+        .iter()
+        .find(|r| r.contains(words::LINE_POINTER))
+        .unwrap_or_else(|| panic!("no pointer theme:\n{}", rows.join("\n")));
+    let right = row.rsplit('│').next().unwrap_or_default().trim_end();
+    assert!(right.ends_with('…'), "{right:?}");
+    let f1 = tab.full_text(&shared).unwrap_or_default();
+    assert!(f1.contains("from vtium.conf"), "{f1}");
+}
+
+/// A font set's detail wraps what the set still misses, so the advice
+/// after the reason shows whole at 80×25 as at 100×30, at the line's own
+/// indent.
+#[test]
+fn a_font_set_s_detail_wraps_what_it_still_misses() {
+    use vtium_config_core::document::{Change, Edit, FontSetEdit};
+    use vtium_config_tab_looks::missing;
+    for (w, h) in SIZES {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        let edit = Edit::FontSet {
+            frit: "proof".to_owned(),
+            edit: FontSetEdit::Keep("source=font:No Such Font Anywhere\n".to_owned()),
+        };
+        assert!(shared.change(Change::new("missing", edit)).is_ok());
+        let mut tab = Looks::new(true);
+        go_to(&mut tab, &shared, |i| {
+            *i == Item::FontSet("proof".to_owned())
+        });
+        act(&mut tab, &shared, "enter.view.looks");
+        let rows = rows_of(&screen(&tab, &shared, w, h, true));
+        let at = rows
+            .iter()
+            .position(|r| r.contains(words::STILL_MISSES))
+            .unwrap_or_else(|| panic!("{w}×{h}: no {}:\n{}", words::STILL_MISSES, rows.join("\n")));
+        let shown = rows
+            .iter()
+            .skip(at + 1)
+            .map(|r| r.trim())
+            .collect::<Vec<_>>()
+            .join(" ");
+        for line in missing::set_misses(shared.fonts.used(), "proof") {
+            let words = line.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert!(
+                shown.contains(&words),
+                "{w}×{h}: {words:?} in\n{}",
+                rows.join("\n")
+            );
+        }
+    }
+}

@@ -19,8 +19,8 @@ frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Press w to resize grid.
-note vtium-config asks whether to let programs resize the grid.
+2. Press w for Text area size set by programs.
+note vtium-config asks whether to turn on Text area size set by programs, which lets programs resize the grid.
 3. Press y for yes.
 4. Press i to install.
 5. Press y for yes.

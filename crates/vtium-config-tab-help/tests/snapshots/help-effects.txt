@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Effects  lines 1 to 24 of 29  [PgUp] [PgDn]                                  
+ Help                │ Effects  lines 1 to 24 of 30  [PgUp] [PgDn]                                  
                      │                                                                              
   Fonts              │ The Effects tab: a line of filters, then one list in four groups, with a     
   Effects            │ preview of the console with the highlighted item applied. The vtlooks come   
@@ -16,7 +16,8 @@
                      │            theme is activated by its folder, with every file in it.          
                      │            Deactivating asks first when a look uses it. On the built-in font 
                      │            or a built-in color scheme, does nothing. On a vtlook or a filter 
-                     │            line, says why it does nothing there.                             
+                     │            line, says why it does nothing there. Shows on the bar only where 
+                     │            it acts.                                                          
                      │   [Enter]  On the filter line, shows the filters as a list. On a vtlook, a   
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
@@ -26,7 +27,6 @@
                      │   [PgUp]   Moves up by a page.                                               
                      │   [PgDn]   Moves down by a page.                                             
                      │                                                                              
-                     │ Everywhere                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -48,6 +48,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .........................bbbbbbb....................................................................
 ....................................................................................................
 .........................bbbb.......................................................................
@@ -57,13 +58,12 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 ....................................................................................................
-.......................bbbbbbbbbb...................................................................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 34  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 35  [PgUp] [PgDn]                 
                   │                                                             
   Fonts           │ The Effects tab: a line of filters, then one list in four   
   Effects         │ groups, with a preview of the console with the highlighted  
@@ -81,9 +81,9 @@
                   │            Deactivating asks first when a look uses it. On  
                   │            the built-in font or a built-in color scheme,    
                   │            does nothing. On a vtlook or a filter line, says 
-                  │            why it does nothing there.                       
+                  │            why it does nothing there. Shows on the bar only 
+                  │            where it acts.                                   
                   │   [Enter]  On the filter line, shows the filters as a list. 
-                  │            On a vtlook, a color map or a shader, opens its  
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -108,14 +108,14 @@
 ................................................................................
 ................................................................................
 ................................................................................
-......................bbbbbbb...................................................
 ................................................................................
+......................bbbbbbb...................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Effects  lines 1 to 24 of 29  [PgUp] [PgDn]                                  
+ Help                │ Effects  lines 1 to 24 of 30  [PgUp] [PgDn]                                  
                      │                                                                              
   Fonts              │ The Effects tab: a line of filters, then one list in four groups, with a     
   Effects            │ preview of the console with the highlighted item applied. The vtlooks come   
@@ -130,7 +130,8 @@
                      │            theme is activated by its folder, with every file in it.          
                      │            Deactivating asks first when a look uses it. On the built-in font 
                      │            or a built-in color scheme, does nothing. On a vtlook or a filter 
-                     │            line, says why it does nothing there.                             
+                     │            line, says why it does nothing there. Shows on the bar only where 
+                     │            it acts.                                                          
                      │   [Enter]  On the filter line, shows the filters as a list. On a vtlook, a   
                      │            color map or a shader, opens its detail.                          
                      │   [Up]     Moves to the item above.                                          
@@ -140,7 +141,6 @@
                      │   [PgUp]   Moves up by a page.                                               
                      │   [PgDn]   Moves down by a page.                                             
                      │                                                                              
-                     │ Everywhere                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -162,6 +162,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .........................bbbbbbb....................................................................
 ....................................................................................................
 .........................bbbb.......................................................................
@@ -171,13 +172,12 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 ....................................................................................................
-.......................bbbbbbbbbb...................................................................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 34  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 35  [PgUp] [PgDn]                 
                   │                                                             
   Fonts           │ The Effects tab: a line of filters, then one list in four   
   Effects         │ groups, with a preview of the console with the highlighted  
@@ -195,9 +195,9 @@
                   │            Deactivating asks first when a look uses it. On  
                   │            the built-in font or a built-in color scheme,    
                   │            does nothing. On a vtlook or a filter line, says 
-                  │            why it does nothing there.                       
+                  │            why it does nothing there. Shows on the bar only 
+                  │            where it acts.                                   
                   │   [Enter]  On the filter line, shows the filters as a list. 
-                  │            On a vtlook, a color map or a shader, opens its  
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -222,7 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-......................bbbbbbb...................................................
 ................................................................................
+......................bbbbbbb...................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr

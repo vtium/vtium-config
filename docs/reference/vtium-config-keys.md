@@ -161,7 +161,7 @@ Vtium-config's TUI, run at a terminal of at least 80×25.
 
 **Open it:** Vtium config with no command, at a terminal.
 
-**Leave it:** Q quits or asks; Ctrl-C saves and quits.
+**Leave it:** Q quits or asks; Ctrl-C quits, and the draft keeps every change.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -600,7 +600,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | u | use | On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
-| w | resize grid | Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so. |
+| w | text area size set by programs | Asks whether to turn on Text area size set by programs, the Settings tab's name for allow-window-ops, which lets programs resize the console's grid, while the draft leaves it off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -646,7 +646,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. Shows on the bar only where it acts. |
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
 | n | New | On a color scheme, lets you type the name of a new color scheme of your own, which starts from the colors of legacy, vtium's default scheme. [Enter] makes it, active, as one change, and [Esc] makes nothing. On a pointer theme, does nothing. |
 | c | Copy | On a color scheme, built in, shipped or your own, lets you type the name of a copy of it, with a name offered that no scheme has. [Enter] makes the copy, active, as one change. On a scheme that does not read, says why it cannot be copied. On a pointer theme, does nothing. |
@@ -704,7 +704,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 | Right | change | Steps the highlighted line to its next choice. |
 | Enter | choose | On the look's name, lets you type a new name. |
 | Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
-| A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. |
+| A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems screen: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | u | use | Uses this look on this console at once and asks whether to keep it, as [u] in the list does. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
@@ -1219,7 +1219,7 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. |
+| Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. Shows on the bar only where it acts. |
 | Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
@@ -1562,7 +1562,7 @@ The question before fonts from your own folders are installed as system fonts, w
 
 ## `any.question.window-ops`
 
-"Let programs resize the grid?"
+"Turn on Text area size set by programs?"
 
 **Open it:** W in looks while allow-window-ops is off.
 
@@ -1629,7 +1629,7 @@ The screen below 80×25, which draws no view.
 | Key | Shown as | What it does |
 |---|---|---|
 | q | quit | Quits vtium-config. With changes that are not saved, it asks first, as [q] does on a tab. |
-| u | undo | Where vtium-config changed the console's font, puts back the font and size the console had when vtium-config started or last saved. The screen then shows [u] Put the font back. |
+| u | undo | Where vtium-config changed the console's font, puts back the font and size the console had when vtium-config started or last saved. The screen then shows [u] Put the font back. Where vtium-config has not changed the font, says there is nothing to put back. |
 | any other key | - | Does nothing here. |
 | Esc | - | Does nothing here. |
 | Tab | - | Does nothing here. |

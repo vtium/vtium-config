@@ -433,7 +433,7 @@ fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bo
     let r = inset(area);
     title(buf, r, &d.title, &d.right, color);
     let mut y = r.y.saturating_add(LINES_AT);
-    for row in d.rows.iter().skip(top) {
+    for row in detail_rows(d, area).iter().skip(top) {
         if y >= r.bottom() {
             break;
         }
@@ -442,11 +442,37 @@ fn detail_screen(d: &Detail, top: usize, buf: &mut Buffer, area: Rect, color: bo
     }
 }
 
+/// The rows a detail shows over `area`. A row of one part that is wider
+/// than the detail wraps onto the rows below it at its own indent, so a
+/// sentence such as what a font set still misses shows whole. A row of
+/// several parts stays one row, cut with `…`.
+fn detail_rows(d: &Detail, area: Rect) -> Vec<DetailRow> {
+    let width = usize::from(inset(area).width.saturating_sub(2));
+    let mut out = Vec::new();
+    for row in &d.rows {
+        match row {
+            DetailRow::Text(parts) => match parts.as_slice() {
+                [(text, role)] if canvas::cells(text) > width => {
+                    let body = text.trim_start_matches(' ');
+                    let indent = text.len().saturating_sub(body.len());
+                    let pad = " ".repeat(indent);
+                    for line in draw::wrap(body, width.saturating_sub(indent), usize::MAX) {
+                        out.push(DetailRow::Text(vec![(format!("{pad}{line}"), *role)]));
+                    }
+                }
+                _ => out.push(row.clone()),
+            },
+            _ => out.push(row.clone()),
+        }
+    }
+    out
+}
+
 /// The rows a detail can scroll to, so its last row stays in sight in
 /// `area`.
 pub fn detail_last_top(d: &Detail, area: Rect) -> usize {
     let room = usize::from(area.height.saturating_sub(LINES_AT));
-    d.rows.len().saturating_sub(room)
+    detail_rows(d, area).len().saturating_sub(room)
 }
 
 /// `area` less a column at each side.

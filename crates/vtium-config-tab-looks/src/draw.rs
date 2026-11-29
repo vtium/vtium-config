@@ -87,9 +87,19 @@ impl Panes {
     }
 }
 
-/// Writes `text` at `x`, `y` in `style`, cut at `rect`'s right edge, and
-/// returns the column after it.
+/// Writes `text` at `x`, `y` in `style`, and returns the column after it.
+/// Text wider than the room left before `rect`'s right edge is cut there
+/// and ends with `…`, so a cut line shows that it goes on; F1 opens the
+/// whole of it.
 pub fn put(buf: &mut Buffer, x: u16, y: u16, text: &str, style: Style, rect: Rect) -> u16 {
+    let room = usize::from(rect.right().saturating_sub(x));
+    clip(buf, x, y, &canvas::fit(text, room), style, rect)
+}
+
+/// Writes `text` at `x`, `y` in `style`, cut at `rect`'s right edge with
+/// no mark, as the console cuts a line of its own picture, and returns the
+/// column after it.
+fn clip(buf: &mut Buffer, x: u16, y: u16, text: &str, style: Style, rect: Rect) -> u16 {
     if y < rect.top() || y >= rect.bottom() || x >= rect.right() {
         return x;
     }
@@ -99,7 +109,9 @@ pub fn put(buf: &mut Buffer, x: u16, y: u16, text: &str, style: Style, rect: Rec
 }
 
 /// Writes the parts of a line, each in its role, from `x`, `y`, and
-/// returns the column after them.
+/// returns the column after them. Where the parts go past `rect`'s right
+/// edge, the part that reaches the edge ends with `…`, and the parts after
+/// it are left out.
 pub fn put_parts(
     buf: &mut Buffer,
     x: u16,
@@ -109,8 +121,19 @@ pub fn put_parts(
     rect: Rect,
 ) -> u16 {
     let mut at = x;
-    for (text, role) in parts {
-        at = put(buf, at, y, text, role.style(color).cell(), rect);
+    for (i, (text, role)) in parts.iter().enumerate() {
+        let room = usize::from(rect.right().saturating_sub(at));
+        let cells = canvas::cells(text);
+        let more = parts
+            .iter()
+            .skip(i.saturating_add(1))
+            .any(|(t, _)| !t.is_empty());
+        let style = role.style(color).cell();
+        if cells > room || (cells == room && more) {
+            let cut = canvas::fit(&format!("{text}…"), room);
+            return clip(buf, at, y, &cut, style, rect);
+        }
+        at = clip(buf, at, y, text, style, rect);
     }
     at
 }
@@ -145,7 +168,7 @@ pub fn preview(buf: &mut Buffer, rect: Rect, title: &str, lines: Vec<Row>, color
             } else {
                 Role::Row.style(false).cell()
             };
-            x = put(buf, x, placed.row, &span.text, cell, rect);
+            x = clip(buf, x, placed.row, &span.text, cell, rect);
         }
     }
 }

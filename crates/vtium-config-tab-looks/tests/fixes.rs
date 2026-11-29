@@ -81,9 +81,12 @@ fn a_card_whose_fonts_are_not_active_offers_the_look_s_activate_then_the_fix_of_
     assert!(offers(&tab, &shared, "f.layer.look"));
     // once the card's Activate has activated Terminus, the font that fails
     // the trust rule is what the card still shows
+    assert!(offers(&tab, &shared, "shift-a.layer.look"));
     let made = act(&mut tab, &shared, "shift-a.layer.look");
     apply(&mut shared, &made);
     assert_eq!(tab.fix(&shared), Some(Fix::new(Kind::FontFailsTrust)));
+    // with nothing left that it can activate, the bar leaves Activate off
+    assert!(!offers(&tab, &shared, "shift-a.layer.look"));
     // the list shows no card, and so offers no fix
     act(&mut tab, &shared, "esc.layer.look");
     assert_eq!(tab.node(), "looks");
@@ -95,6 +98,8 @@ fn a_card_whose_font_is_not_installed_goes_to_its_font_set() {
     let (shared, look) = machine("source=font:No Such Font Anywhere\n");
     let tab = card(&shared, &look);
     assert_eq!(tab.fix(&shared), Some(Fix::with(Kind::FontMissing, "term")));
+    // a font that is not installed is nothing Activate can act on
+    assert!(!offers(&tab, &shared, "shift-a.layer.look"));
 }
 
 #[test]

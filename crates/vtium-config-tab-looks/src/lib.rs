@@ -303,20 +303,35 @@ impl Tab<Shared, Action, Command> for Looks {
 
     /// The node's buttons, less `[?] Search` while a list box shows every
     /// choice its line has, where `?` does nothing, less a color scheme's
-    /// buttons on a pointer theme, where they do nothing, and with Enter
-    /// named once on the new font set's form.
+    /// buttons on a pointer theme, where they do nothing, less
+    /// `[Space] Activate` on a built-in color scheme, which is always
+    /// active, less a card's `[A] Activate` while the look has no font it
+    /// can activate, and with Enter named once on the new font set's form.
     ///
     /// References:
     /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
     ///   search shows `[?] Search`.
+    /// - ADR-1403 D11, "Fonts the configuration uses but has not
+    ///   activated": a card's Activate acts on the fonts that are
+    ///   installed and trusted but not active.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         let mut rows = contract::buttons(self.node());
         let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
         if !searches {
             rows.retain(|r| r.id != "question.layer.list");
         }
-        if matches!(self.highlighted(shared), Some(Item::Pointer(_))) {
+        let highlighted = self.highlighted(shared);
+        if matches!(highlighted, Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
+        }
+        if matches!(highlighted, Some(Item::Scheme(list::Scheme::BuiltIn(_)))) {
+            rows.retain(|r| r.id != "space.view.resources");
+        }
+        let activates = self
+            .card()
+            .is_some_and(|c| missing::counts(shared.fonts.used(), &c.name).not_active > 0);
+        if !activates {
+            rows.retain(|r| r.id != "shift-a.layer.look");
         }
         if !matches!(self.highlighted(shared), Some(Item::FontSet(_))) {
             rows.retain(|r| !forms::set_name::ROWS.contains(&r.id));

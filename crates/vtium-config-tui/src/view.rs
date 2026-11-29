@@ -350,7 +350,8 @@ fn message(app: &App) -> Option<Message> {
 }
 
 /// The screen below the minimum size: one line that says how large the
-/// screen must be.
+/// screen must be, then `[u]` where it can put the console's font back,
+/// or else what the last key did there, or the question before quitting.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
     let style = Role::Row.style(app.color()).cell();
@@ -358,11 +359,20 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let width = usize::from(area.width);
     frame.buffer_mut().set_stringn(0, 0, &line, width, style);
     // where vtium-config changed the console's font, `u` puts it back,
-    // and the second row says so while no question asks there
-    if app.nav().question().is_none() && crate::live::leave::changed(app.shared(), app.live()) {
-        frame
-            .buffer_mut()
-            .set_stringn(0, 1, words::PUT_FONT_BACK, width, style);
+    // and the second row says so while no question asks there; otherwise
+    // the rows below say what the last key did, such as `u` with nothing
+    // to put back, broken between words to the screen's width
+    if app.nav().question().is_none() {
+        let below = if crate::live::leave::changed(app.shared(), app.live()) {
+            vec![words::PUT_FONT_BACK.to_owned()]
+        } else {
+            app.shared().message.as_ref().map_or_else(Vec::new, |m| {
+                joined(m.line.split(' ').map(str::to_owned), " ", width)
+            })
+        };
+        for (y, row) in (1..area.height).zip(below) {
+            frame.buffer_mut().set_stringn(0, y, &row, width, style);
+        }
     }
     // the question before quitting asks on the rows below, broken between
     // words to the screen's width, and the keys that answer it follow,

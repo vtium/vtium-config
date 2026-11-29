@@ -11,7 +11,7 @@
 
 mod common;
 
-use common::{act, apply, go_to, one_change, screen, type_in};
+use common::{act, apply, go_to, one_change, rows_of, screen, type_in};
 use vtium_config_core::document::{Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::fontset::{self, SetRole, ToFontSet};
@@ -63,6 +63,28 @@ fn kept(commands: &[Command], name: &str) -> String {
         }
     }
     find(&one_change(commands).edit, name).unwrap_or_else(|| panic!("no text kept for {name}"))
+}
+
+/// The form on a font set that Edit opens says which looks use the set,
+/// under its title, so the reach of the edit shows before Enter keeps it,
+/// at 100×30 and at 80×25.
+#[test]
+fn edit_s_form_says_which_looks_use_the_set() {
+    let shared = fixture::padnoir::shared();
+    let mut tab = on_set(&shared, "proof");
+    act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(tab.node(), "looks.new-frit");
+    // on the screen map's machine, the look big uses proof
+    let line = words::used_by_looks(&["big".to_owned()]);
+    assert_eq!(line, "Used by 1 look: big.");
+    for (w, h) in [(100, 30), (80, 25)] {
+        let rows = rows_of(&screen(&tab, &shared, w, h, true));
+        assert!(
+            rows.iter().any(|r| r.contains(&line)),
+            "{w}×{h}:\n{}",
+            rows.join("\n")
+        );
+    }
 }
 
 #[test]
