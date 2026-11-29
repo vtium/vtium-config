@@ -353,13 +353,13 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
 │    If vtium cannot use the file, it may fall back to its defaults.                               │
 │    The consoles running now keep their configuration until vtium restarts,                       │
-│    and you can decline the restart that vtium-config offers after saving.                        │
+│    and you can decline the restart that vtium-config offers before saving.                       │
 │    History keeps the file this replaces, and Use this version puts it back.                      │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
-│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -409,7 +409,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Ctrl+S on the review saves, and sudo asks for the password once. The message row says "Saved /etc/vtium/vtium.conf: 1 change.", and Terminus draws in My-Look from the next login.
+Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, which vtium reads at the next login, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change.", Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from the next login.
 
 After the save, vtium-config reads the batch again, because the save activated a font. So the Fonts tab shows Terminus as active, and the top row counts `padnoir · 2 problems`.
 
