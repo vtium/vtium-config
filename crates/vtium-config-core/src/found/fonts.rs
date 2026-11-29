@@ -130,6 +130,18 @@ impl Fonts {
         out
     }
 
+    /// Marks every file as not asked yet, keeping what the font helper said
+    /// of it, so the next [`Fonts::ask`] asks for every file again while
+    /// the list goes on showing each one as it was. A file that a package
+    /// upgrade replaced keeps its path, so reading the fonts again asks
+    /// about every file, and the describing step's cache answers for those
+    /// that did not change.
+    pub fn ask_again(&mut self) {
+        for f in &mut self.files {
+            f.asked = false;
+        }
+    }
+
     /// The files the font helper has not answered for yet, in the list's
     /// order.
     pub fn waiting(&self) -> impl Iterator<Item = &FontFile> {
