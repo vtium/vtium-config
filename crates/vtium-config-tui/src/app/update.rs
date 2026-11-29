@@ -219,11 +219,14 @@ impl App {
     /// read, the font helper's descriptions or another document opened, so
     /// every tab, sheet and question reads them as the event left them.
     /// Then the open tab gets the `?` search as it now stands, and its
-    /// preview is asked for.
+    /// preview is asked for. All of it measures text by the console's
+    /// `cluster-width` rule that the shared state read at start, so the
+    /// rows a list counts are the rows the view draws.
     ///
     /// References:
     /// - ADR-1206 D2, its note of 2026-11-28: one step of update recomputes the font states, and nothing else does.
     pub fn event(&mut self, event: Event) -> Vec<Effect> {
+        let _rule = self.shared.measure();
         let mut effects = self.handle(event);
         effects.extend(self.settle_save());
         self.shared.refresh_fonts();
@@ -241,6 +244,7 @@ impl App {
     /// beside it stay as they were, so the frame on the screen is current;
     /// otherwise the effects, after which the loop draws again.
     pub fn drawn(&mut self) -> Option<Vec<Effect>> {
+        let _rule = self.shared.measure();
         if self.leaving.is_some() {
             return None;
         }
