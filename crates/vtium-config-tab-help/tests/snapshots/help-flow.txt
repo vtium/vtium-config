@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 31  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow view: CONFIGURATION, NEW PATH and PARTS                             
   Effects            │                                                                              
@@ -24,9 +24,9 @@
                      │   [PgUp]   Scrolls up by a window.                                           
                      │   [PgDn]   Scrolls down by a window.                                         
                      │   [d]      Reads the connected displays and input devices again.             
-                     │   [t]      Says where a font set can be tried on this console: in the Looks  
-                     │            tab. Where this terminal is not a vtium console, or               
-                     │            allow-font-ops is off, it says why the trial is off.              
+                     │                                                                              
+                     │ Everywhere                                                                   
+                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next view           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -55,15 +55,15 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
-....................................................................................................
+.......................bbbbbbbbbb...................................................................
+.........................bbbbbbbb.......bbbbbbbb.......bbb.bbbbbbbb.......bbbbb.....................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 39  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow view: CONFIGURATION, NEW PATH and PARTS            
   Effects         │                                                             
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 31  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow view: CONFIGURATION, NEW PATH and PARTS                             
   Effects            │                                                                              
@@ -138,9 +138,9 @@
                      │   [PgUp]   Scrolls up by a window.                                           
                      │   [PgDn]   Scrolls down by a window.                                         
                      │   [d]      Reads the connected displays and input devices again.             
-                     │   [t]      Says where a font set can be tried on this console: in the Looks  
-                     │            tab. Where this terminal is not a vtium console, or               
-                     │            allow-font-ops is off, it says why the trial is off.              
+                     │                                                                              
+                     │ Everywhere                                                                   
+                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next view           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -169,15 +169,15 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
-.........................bbb........................................................................
 ....................................................................................................
-....................................................................................................
+.......................bbbbbbbbbb...................................................................
+.........................bbbbbbbb.......bbbbbbbb.......bbb.bbbbbbbb.......bbbbb.....................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 39  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow view: CONFIGURATION, NEW PATH and PARTS            
   Effects         │                                                             

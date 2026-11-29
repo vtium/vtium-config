@@ -5,8 +5,8 @@
 //! The lines are the content the pictures show, taken from where the
 //! pictures take it: the sample screen ([`sample_rows`]), or the detailed
 //! specimen's lines for the locale ([`crate::specimen::detail_lines`]).
-//! The console draws them in the font it draws now, so after `t` they show
-//! the font tried, and the sample screen's colors are the console's own
+//! The console draws them in the font it draws now, so after `u` they show
+//! the look's font, and the sample screen's colors are the console's own
 //! palette. Another terminal draws none of them: there the preview is a
 //! picture, or a line that describes the font.
 //!

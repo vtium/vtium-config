@@ -1,7 +1,7 @@
 //! The Fonts tab driven through its `Tab` methods on the screen map's
 //! machine and on the large one: every row of the tab's nodes, Space and
 //! Activate missing and the changes they return, the action bar's
-//! button and its count, Try live's command, the picture's switch and
+//! button and its count, that `t` sends nothing, the picture's switch and
 //! the preview, the filters, the shell's search handed to the tab, the
 //! detail and the install of a font of your own, the clicks on the places
 //! the tab returns, F1's text and Find's items, and that a key that
@@ -446,25 +446,20 @@ fn space_s_button_says_deactivate_only_on_an_active_font_file() {
     assert_eq!(space(&tab, &shared), None, "a built-in font is not a file");
 }
 
+// The Fonts tab previews a font and sends none to the console: its list
+// has no row for `t`, and the action of a `t` typed there makes nothing.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: a font reaches the console only through a look that is used.
 #[test]
-fn t_returns_the_font_s_path_for_the_trial_or_says_why_the_console_would_refuse_it() {
+fn t_sends_no_font_to_the_console() {
     let mut shared = map();
     every_state(&mut shared);
     let mut tab = Fonts::new(true);
     go_to(&mut tab, &shared, "cullet-mono.otf");
-    let made = act(&mut tab, &shared, "t.view.fonts");
-    assert_eq!(
-        made,
-        [Command::Change(Change::Try(
-            "/usr/share/vtium/fonts/cullet-mono.otf".to_owned()
-        ))]
-    );
-    go_to(&mut tab, &shared, "ter-u16n.otb");
-    let made = act(&mut tab, &shared, "t.view.fonts");
-    assert_eq!(said(&made), Some(words::try_inactive("ter-u16n.otb")));
-    go_to(&mut tab, &shared, "unifont");
-    let made = act(&mut tab, &shared, "t.view.fonts");
-    assert_eq!(made, [Command::Change(Change::Try("unifont".to_owned()))]);
+    let fonts = vtium_config_widgets::contract::node("fonts").expect("the fonts node");
+    assert!(fonts.rows().all(|r| r.key != "t"), "no row takes t");
+    assert_eq!(act(&mut tab, &shared, "t.view.fonts"), []);
 }
 
 #[test]

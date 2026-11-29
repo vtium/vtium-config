@@ -1,13 +1,13 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 43  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Try live, Read devices again, and Install as a system      
-  Settings           │ font, each greyed out with its reason where it cannot run                    
+  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
+  Settings           │ greyed out with its reason where it cannot run                               
   Help               │                                                                              
   Menus and Save     │   [?]          Opens the search row, which filters the list on this screen   
   Mouse              │                as you type.                                                  
@@ -15,8 +15,10 @@
   About              │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.                  
                      │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing  
                      │                to undo, says so.                                             
-                     │   [q]          Quits vtium-config at once. The draft keeps every change, and 
-                     │                vtium-config opens them again next time.                      
+                     │   [q]          Quits vtium-config. With changes that are not saved, it asks  
+                     │                first: [s] saves them and then quits, [q] quits and the draft 
+                     │                keeps them, and [Esc] stays. With nothing unsaved, it quits   
+                     │                at once.                                                      
                      │   [Tab]        Moves to the next view.                                       
                      │   [Shift+Tab]  Moves to the view before.                                     
                      │   [2]          Goes straight to the Effects tab.                             
@@ -25,8 +27,6 @@
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
                      │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
-                     │                console's font. The draft keeps every change.                 
-                     │   [.]          Opens the buttons the action bar has no room for as a small   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -48,6 +48,8 @@
 ....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
@@ -56,20 +58,18 @@
 .........................bbb........................................................................
 .........................bbb........................................................................
 .........................bbbbbbbb...................................................................
-....................................................................................................
-.........................bbb........................................................................
 ....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 53  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 55  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Try live, Read devices again, and Install 
-  Settings        │ as a system font, each greyed out with its reason where it  
+  Flow            │ The Actions menu: Read devices again and Install as a       
+  Settings        │ system font, each greyed out with its reason where it       
   Help            │ cannot run                                                  
   Menus and Save  │                                                             
   Mouse           │   [?]          Opens the search row, which filters the list 
@@ -79,11 +79,11 @@
                   │                saves.                                       
                   │   [Ctrl+Z]     Undoes the last change, and says what it     
                   │                undid. With nothing to undo, says so.        
-                  │   [q]          Quits vtium-config at once. The draft keeps  
-                  │                every change, and vtium-config opens them    
-                  │                again next time.                             
-                  │   [Tab]        Moves to the next view.                      
-                  │   [Shift+Tab]  Moves to the view before.                    
+                  │   [q]          Quits vtium-config. With changes that are    
+                  │                not saved, it asks first: [s] saves them and 
+                  │                then quits, [q] quits and the draft keeps    
+                  │                them, and [Esc] stays. With nothing unsaved, 
+                  │                it quits at once.                            
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -108,20 +108,20 @@
 ......................bbb.......................................................
 ................................................................................
 ................................................................................
-......................bbbbb.....................................................
-......................bbbbbbbbbbb...............................................
+................................................................................
+................................................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 43  [PgUp] [PgDn]                           
+ Help                │ Menus and Save  lines 1 to 24 of 45  [PgUp] [PgDn]                           
                      │                                                                              
   Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as  
   Effects            │ text, Revert to saved, History and Quit, with each item's letter and         
   Looks              │ shortcut                                                                     
-  Flow               │ The Actions menu: Try live, Read devices again, and Install as a system      
-  Settings           │ font, each greyed out with its reason where it cannot run                    
+  Flow               │ The Actions menu: Read devices again and Install as a system font, each      
+  Settings           │ greyed out with its reason where it cannot run                               
   Help               │                                                                              
   Menus and Save     │   [?]          Opens the search row, which filters the list on this screen   
   Mouse              │                as you type.                                                  
@@ -129,8 +129,10 @@
   About              │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.                  
                      │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing  
                      │                to undo, says so.                                             
-                     │   [q]          Quits vtium-config at once. The draft keeps every change, and 
-                     │                vtium-config opens them again next time.                      
+                     │   [q]          Quits vtium-config. With changes that are not saved, it asks  
+                     │                first: [s] saves them and then quits, [q] quits and the draft 
+                     │                keeps them, and [Esc] stays. With nothing unsaved, it quits   
+                     │                at once.                                                      
                      │   [Tab]        Moves to the next view.                                       
                      │   [Shift+Tab]  Moves to the view before.                                     
                      │   [2]          Goes straight to the Effects tab.                             
@@ -139,8 +141,6 @@
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
                      │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
-                     │                console's font. The draft keeps every change.                 
-                     │   [.]          Opens the buttons the action bar has no room for as a small   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -162,6 +162,8 @@
 ....................................................................................................
 .........................bbb........................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbbbb......................................................................
 .........................bbbbbbbbbbb................................................................
 .........................bbb........................................................................
@@ -171,19 +173,17 @@
 .........................bbb........................................................................
 .........................bbbbbbbb...................................................................
 ....................................................................................................
-.........................bbb........................................................................
-....................................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Menus and Save  lines 1 to 19 of 53  [PgUp] [PgDn]          
+ Help             │ Menus and Save  lines 1 to 19 of 55  [PgUp] [PgDn]          
                   │                                                             
   Fonts           │ The File menu: New, Open, Undo, Redo, Save, Show changes,   
   Effects         │ Problems, Edit as text, Revert to saved, History and Quit,  
   Looks           │ with each item's letter and shortcut                        
-  Flow            │ The Actions menu: Try live, Read devices again, and Install 
-  Settings        │ as a system font, each greyed out with its reason where it  
+  Flow            │ The Actions menu: Read devices again and Install as a       
+  Settings        │ system font, each greyed out with its reason where it       
   Help            │ cannot run                                                  
   Menus and Save  │                                                             
   Mouse           │   [?]          Opens the search row, which filters the list 
@@ -193,11 +193,11 @@
                   │                saves.                                       
                   │   [Ctrl+Z]     Undoes the last change, and says what it     
                   │                undid. With nothing to undo, says so.        
-                  │   [q]          Quits vtium-config at once. The draft keeps  
-                  │                every change, and vtium-config opens them    
-                  │                again next time.                             
-                  │   [Tab]        Moves to the next view.                      
-                  │   [Shift+Tab]  Moves to the view before.                    
+                  │   [q]          Quits vtium-config. With changes that are    
+                  │                not saved, it asks first: [s] saves them and 
+                  │                then quits, [q] quits and the draft keeps    
+                  │                them, and [Esc] stays. With nothing unsaved, 
+                  │                it quits at once.                            
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -222,7 +222,7 @@
 ......................bbb.......................................................
 ................................................................................
 ................................................................................
-......................bbbbb.....................................................
-......................bbbbbbbbbbb...............................................
+................................................................................
+................................................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr

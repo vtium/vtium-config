@@ -193,15 +193,8 @@ fn no_history() -> Vec<Entry> {
 
 /// The Actions menu, built from the items a tab hands it, so the menu
 /// draws what the `Tab` trait gives.
-fn actions_menu(try_live: Option<&str>, own_font: bool) -> Vec<Entry> {
+fn actions_menu(own_font: bool) -> Vec<Entry> {
     let items = [
-        MenuItem {
-            label: "Try live".to_owned(),
-            letter: Some('t'),
-            shortcut: Some("t"),
-            action: "t.view",
-            greyed: try_live.map(str::to_owned),
-        },
         MenuItem {
             label: "Read devices again".to_owned(),
             letter: Some('r'),
@@ -606,8 +599,10 @@ fn menu_screen(f: &Fixture, which: &str, w: u16, h: u16, color: bool) -> (Buffer
     let open = open_menu(f);
     let history = history_menu(f);
     let empty = no_history();
-    let actions = actions_menu(None, false);
-    let actions_greyed = actions_menu(Some("not a vtium console"), true);
+    // on a font of the person's own, nothing is greyed; elsewhere Install
+    // as a system font is greyed with its reason
+    let actions = actions_menu(true);
+    let actions_greyed = actions_menu(false);
     let (menu_name, tab, node) = match which {
         "actions" | "actions-greyed" => (Some(MenuName::Actions), 0, "any.menu.actions"),
         "more" | "sheet" => (None, 0, "fonts"),

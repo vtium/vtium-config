@@ -58,7 +58,7 @@ impl KeyRow {
     /// Whether the action bar shows the row as a button: a supported row
     /// with a label, whose first key does not move the highlight, scroll,
     /// go to a tab, type a letter, or click, since those act on what they
-    /// hit. The live trial's countdown moves nothing, so its keys are
+    /// hit. Use's countdown moves nothing, so its keys are
     /// buttons there.
     ///
     /// References:

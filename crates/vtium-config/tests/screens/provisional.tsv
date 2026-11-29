@@ -9,12 +9,6 @@ fonts-detail-100x30	the detail of the font NotoColorEmoji.ttf, which fails the t
 fonts-detail-80x25	the detail of the font NotoColorEmoji.ttf, which fails the trust rule, at 80×25; provisional until the maintainer accepts the new TUI's layout
 fonts-system-font-100x30	the question before Mine-Regular.ttf, a font in the person's own folder, is installed as a system font, at 100×30; provisional until the maintainer accepts the new TUI's layout
 fonts-system-font-80x25	the question before Mine-Regular.ttf, a font in the person's own folder, is installed as a system font, at 80×25; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-100x30	the live trial of DejaVuSansMono.ttf, counting down, at 100×30; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-80x25	the live trial of DejaVuSansMono.ttf, counting down, at 80×25; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-kept-100x30	the Fonts tab after the live trial of DejaVuSansMono.ttf is kept with [k], at 100×30; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-kept-80x25	the Fonts tab after the live trial of DejaVuSansMono.ttf is kept with [k], at 80×25; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-refused-100x30	the Fonts tab after the console refuses DejaVuSansMono.ttf for the live trial, at 100×30; provisional until the maintainer accepts the new TUI's layout
-fonts-trial-refused-80x25	the Fonts tab after the console refuses DejaVuSansMono.ttf for the live trial, at 80×25; provisional until the maintainer accepts the new TUI's layout
 effects-100x30	the Effects tab as it opens, at 100×30; provisional until the maintainer accepts the new TUI's layout
 effects-80x25	the Effects tab as it opens, at 80×25; provisional until the maintainer accepts the new TUI's layout
 effects-amber-100x30	the Effects tab with the preset vtlook amber highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout
@@ -27,6 +21,10 @@ looks-100x30	the Looks tab as it opens, the look big highlighted, at 100×30; pr
 looks-80x25	the Looks tab as it opens, the look big highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-card-100x30	the look big's card, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-card-80x25	the look big's card, at 80×25; provisional until the maintainer accepts the new TUI's layout
+looks-use-100x30	Use's question on the look big, counting down on the message row, at 100×30; provisional until the maintainer accepts the new TUI's layout
+looks-use-80x25	Use's question on the look big, counting down on the message row, at 80×25; provisional until the maintainer accepts the new TUI's layout
+looks-use-refused-100x30	the Looks tab after the console refuses the look big's font set, at 100×30; provisional until the maintainer accepts the new TUI's layout
+looks-use-refused-80x25	the Looks tab after the console refuses the look big's font set, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-card-name-100x30	the look big's card with its name being typed, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-card-name-80x25	the look big's card with its name being typed, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-card-list-100x30	the look big's card with its list of font sets open, at 100×30; provisional until the maintainer accepts the new TUI's layout

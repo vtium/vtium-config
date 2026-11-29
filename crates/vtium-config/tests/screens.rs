@@ -107,6 +107,8 @@ impl Start {
             Start::Map | Start::Refusing | Start::HandEdited => {
                 let mut shared = fixture::padnoir::shared();
                 fixture::padnoir::checked(&mut shared);
+                // a session of the terminal desk, as `VTIUM_HEAD` names it
+                shared.machine.head = Some("desk".to_owned());
                 shared
             }
             Start::Large => {
@@ -178,7 +180,7 @@ struct Bench {
     app: App,
     /// The font the stand-in console draws.
     font: String,
-    /// The live trial that runs, as the console's `trial:?` reports it.
+    /// The trial that runs for Use, as the console's `trial:?` reports it.
     trial: Option<String>,
     /// Whether the console takes a font the TUI asks it to switch to;
     /// one that refuses keeps the font it draws.
@@ -318,7 +320,7 @@ impl Bench {
 
     /// The stand-in console reads `bytes` and answers the TUI's queries in
     /// order: XTVERSION with vtium's name, DA1, each OSC 50 query with the
-    /// font it draws, and the live trial's query with the trial it runs. It takes each OSC 50 switch where it takes
+    /// font it draws, and the trial query with the trial it runs. It takes each OSC 50 switch where it takes
     /// fonts. It answers no kitty graphics query, so the previews show
     /// their written form.
     fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
@@ -534,15 +536,9 @@ const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
 /// Sans Mono, opened, and Right to its first style.
 const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
 
-/// The same, then `t`, which tries the font live.
-const FONTS_DEJAVU_T: &str = "Down*6 Right Down*2 Right Right t";
-
-/// The same, then `k`, which keeps the font tried.
-const FONTS_DEJAVU_T_K: &str = "Down*6 Right Down*2 Right Right t k";
-
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 53] = [
+const SCREENS: [Script; 52] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
@@ -559,14 +555,6 @@ const SCREENS: [Script; 53] = [
         "Down*7 Right Down Right Right Enter Enter",
         "any.question.system-font",
     ),
-    ("fonts-trial", Start::Map, FONTS_DEJAVU_T, "any.trial"),
-    ("fonts-trial-kept", Start::Map, FONTS_DEJAVU_T_K, "fonts"),
-    (
-        "fonts-trial-refused",
-        Start::Refusing,
-        FONTS_DEJAVU_T,
-        "fonts",
-    ),
     // the Effects tab
     ("effects", Start::Map, "2", "effects"),
     ("effects-amber", Start::Map, "2 Down*2", "effects"),
@@ -580,6 +568,8 @@ const SCREENS: [Script; 53] = [
     // the Looks tab
     ("looks", Start::Map, "3", "looks"),
     ("looks-card", Start::Map, "3 Enter", "looks.look"),
+    ("looks-use", Start::Map, "3 u", "any.use"),
+    ("looks-use-refused", Start::Refusing, "3 u", "looks"),
     (
         "looks-card-name",
         Start::Map,
@@ -957,7 +947,7 @@ fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
     }
 }
 
-/// The live trial an OSC 50 switch's `pt` starts, as the console's
+/// The trial an OSC 50 switch's `pt` starts, as the console's
 /// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
 /// where the trial names no size. A plain switch, `keep:` and `back:` end
 /// a trial and start none.
@@ -968,7 +958,7 @@ fn trial_of(pt: &str) -> Option<String> {
 }
 
 /// The font an OSC 50 switch's `pt` names, as the console reads it: the
-/// name itself, or the name after one of the live trial's forms,
+/// name itself, or the name after one of the trial's forms,
 /// `trial:SIZE:`, `keep:` or `back:`.
 fn named(pt: &str) -> &str {
     pt.strip_prefix("keep:")

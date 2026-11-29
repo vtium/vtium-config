@@ -43,8 +43,7 @@ pub enum Role {
     NotSaved,
     /// The problems count, and the mark beside a problem.
     Problems,
-    /// The attention color: LIVE while a live macro run plays, and the
-    /// mark that a live trial runs.
+    /// The attention color: LIVE while a live macro run plays.
     Live,
     /// The top row's "scratch copy" while a macro plays on a scratch copy.
     ScratchCopy,

@@ -210,10 +210,7 @@ mod tests {
         // the screen map's machine opens with changes not saved, so Show
         // changes and Revert to saved have something to act on
         let shared = vtium_config_core::fixture::padnoir::shared();
-        let cx = Context {
-            shared: &shared,
-            node: "flow",
-        };
+        let cx = Context { shared: &shared };
         let items: Vec<Choice> = lines(&cx)
             .iter()
             .filter_map(|l| l.choice().cloned())

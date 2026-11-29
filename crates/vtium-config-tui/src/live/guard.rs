@@ -1,25 +1,24 @@
-//! Whether Try live can draw a look or a font set as the open document
-//! configures it. The one guard on a trial is a problem of the
-//! configuration, judged the way Save judges it: the problems the check of
-//! the configuration finds on the look's lines or in its font set's file
-//! that stop Save, and the fonts the walk of the fonts in use finds not
-//! active or failing the trust rule. Each refusal is worded as its
-//! problem, and says where `[f] Fix` resolves it. A font that is not
-//! installed leaves Save working, as it leaves the trial: the console
-//! draws its characters from the font set's next font, as it does once the
-//! configuration is saved.
+//! Whether Use can draw a look as the open document configures it. The
+//! one guard on Use is a problem of the configuration, judged the way Save
+//! judges it: the problems the check of the configuration finds on the
+//! look's lines or in its font set's file that stop Save, and the fonts the
+//! walk of the fonts in use finds not active or failing the trust rule.
+//! Each refusal is worded as its problem, and says where `[f] Fix`
+//! resolves it. A font that is not installed leaves Save working, as it
+//! leaves Use: the console draws its characters from the font set's next
+//! font, as it does once the configuration is saved.
 //!
 //! A font the document activates counts as active, because the console's
-//! font helper may open a font that passes the trust rule while a trial
-//! runs, even before the installed batch lists it. A font set the document
-//! holds and Save has not installed is one the console cannot read yet.
-//! What the console draws now refuses nothing: a trial of the font set it
-//! draws, at the same size or another, runs as any other.
+//! font helper may open a font that passes the trust rule while Use's
+//! countdown runs, even before the installed batch lists it. A font set
+//! the document holds and Save has not installed is one the console
+//! cannot read yet. What the console draws now refuses nothing: Use of the
+//! font set it draws, at the same size or another, runs as any other.
 //!
 //! References:
-//! - ADR-1201 D4, its note of 2026-11-28: a trial is refused only by a problem of the configuration or by the console's own limits.
-//! - ADR-1205 D4, its note of 2026-11-28: a trial may draw trusted fonts the batch does not list yet.
-//! - ADR-1403 D11, "Problems and their fixes": the look's card and the font set's detail offer `[f] Fix`.
+//! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or by the console's own limits.
+//! - ADR-1205 D4, its note of 2026-11-28: the console may draw trusted fonts the batch does not list yet while the countdown runs.
+//! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
 
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::fontuse::{Font, State};
@@ -27,40 +26,18 @@ use vtium_config_core::ui::{Message, Shared};
 
 use super::words;
 
-/// What Try live tries, as the guard judges it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tried<'a> {
-    /// The look of this name, drawn with the font set `set`.
-    Look { look: &'a str, set: &'a str },
-    /// The font set of this name on its own.
-    FontSet(&'a str),
-}
-
-impl Tried<'_> {
-    /// The font set the trial draws with.
-    fn set(&self) -> &str {
-        match self {
-            Tried::Look { set, .. } | Tried::FontSet(set) => set,
-        }
-    }
-}
-
-/// Why Try live cannot draw `tried` as the open document configures it,
-/// `None` where it can.
-pub fn refusal(shared: &Shared, tried: Tried<'_>) -> Option<Message> {
-    let set = tried.set();
+/// Why Use cannot draw the look `look`, drawn with the font set `set`, as
+/// the open document configures it, `None` where it can.
+pub fn refusal(shared: &Shared, look: &str, set: &str) -> Option<Message> {
     let document = shared.document();
     if document.content().font_sets.kept.contains_key(set)
         && !document.installed().frits.contains_key(set)
     {
-        return Some(words::try_after_save(set));
+        return Some(words::use_after_save(set));
     }
     let used = shared.fonts.used();
     let text = document.text();
-    let lines = match tried {
-        Tried::Look { look, .. } => section(text, look),
-        Tried::FontSet(_) => None,
-    };
+    let lines = section(text, look);
     let file = format!("/{set}.vtfrit");
     let found = shared.findings().unwrap_or_default().into_iter().find(|f| {
         let ours = match (&f.file, f.line, &lines) {
@@ -77,27 +54,18 @@ pub fn refusal(shared: &Shared, tried: Tried<'_>) -> Option<Message> {
         .fonts
         .iter()
         .filter(|f| !f.optional_absent())
-        .filter(|f| {
-            f.users.iter().any(|u| match tried {
-                Tried::Look { look, .. } => u.look.as_deref() == Some(look),
-                Tried::FontSet(set) => u.font_set == set,
-            })
-        })
+        .filter(|f| f.users.iter().any(|u| u.look.as_deref() == Some(look)))
         .collect();
-    let what = match tried {
-        Tried::Look { look, .. } => words::Tried::Look(look),
-        Tried::FontSet(set) => words::Tried::FontSet(set),
-    };
     let inactive = fonts
         .iter()
         .filter(|f| matches!(f.state, State::NotActive))
         .count();
     if inactive > 0 {
-        return Some(words::fonts_not_active(what, inactive));
+        return Some(words::fonts_not_active(look, inactive));
     }
     fonts.iter().find_map(|f| match &f.state {
         State::FailsTrust { check, own } => {
-            Some(words::font_untrusted(what, &f.name(), check, *own))
+            Some(words::font_untrusted(look, &f.name(), check, *own))
         }
         _ => None,
     })

@@ -528,7 +528,6 @@ impl FlowTab {
                 let obj = card.obj.clone();
                 return self.revise(model, &obj);
             }
-            "t" => return try_look(shared, path),
             "click" => return self.card_click(shared, model, card, path, all, action),
             _ if is_enter(action) => return self.card_enter(shared, model, card, path, &line),
             _ => return Vec::new(),
@@ -691,17 +690,6 @@ impl FlowTab {
                 refused
             }
         }
-    }
-}
-
-/// `t` on a card: tries the card's look on the live console, or says why
-/// the live trial cannot run here.
-fn try_look(shared: &Shared, path: &Path) -> Vec<Command> {
-    match crate::live_refusal(shared.console.live) {
-        Some(refused) => refused,
-        None => vec![Command::Change(Change::TryLook(
-            path.look.clone().unwrap_or_else(|| "default".to_owned()),
-        ))],
     }
 }
 

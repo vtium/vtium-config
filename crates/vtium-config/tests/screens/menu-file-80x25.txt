@@ -8,14 +8,14 @@
 ├──────────────────────────────────┤2 active      │ described.
 │ Save…                   Ctrl+S   │2 active      │
 │ Show changes                     │ active       │ [Enter] lists the filters
-│ Edit as text…                    │ active       │
-├──────────────────────────────────┤ names it     │
-│ Revert to saved…                 │· big         │
+│ Problems                 Alt+P   │ active       │
+│ Edit as text…                    │ names it     │
+├──────────────────────────────────┤· big         │
+│ Revert to saved…                 │───────────── │
 │ History                        › │              │
-├──────────────────────────────────┤              │
-│ Quit                         q   │────────────┐ │
+├──────────────────────────────────┤────────────┐ │
+│ Quit                         q   │            │ │
 └──────────────────────────────────┘            │ │
-│                                               │ │
 │                                               │ │
 │                                               │ │
 │                                               │ │

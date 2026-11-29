@@ -1,6 +1,7 @@
 //! The view: the frame of every screen around the open tab, the search row
 //! where one is open, the sheets open over the tab, the message on the
-//! viewer's last row, and an open menu over everything. [`layout`] is the
+//! viewer's last row, which holds Use's question while its countdown runs,
+//! and an open menu over everything. [`layout`] is the
 //! one pure function that places it all, which [`draw`] draws from and
 //! which update reads where a click lands, so a click lands on what it
 //! hits.
@@ -123,7 +124,7 @@ fn layout_at(app: &App, size: Size) -> Layout {
     let find_rows = nav.sheets().last().map_or(0, |s| s.search_rows());
     let options = Options {
         search_rows: find_rows.max(u16::from(search_shown(app).is_some())),
-        message: shared.message.is_some() || nav.question().is_some(),
+        message: shared.message.is_some() || nav.question().is_some() || app.live().using.is_some(),
     };
     let frame = FrameLayout::new(area, options, &top, &bar);
     let places = frame.places();
@@ -142,11 +143,8 @@ fn layout_at(app: &App, size: Size) -> Layout {
         .collect();
     let menu = nav.menu().map(|open| {
         let tab = app.tabs().get(nav.tab());
-        let lines = app::menu_lines(shared, tab, tab_node, open.which, &more);
-        let cx = menus::Context {
-            shared,
-            node: tab_node,
-        };
+        let lines = app::menu_lines(shared, tab, open.which, &more);
+        let cx = menus::Context { shared };
         let sub = open
             .sub
             .map(|s| menus::submenu(s.which, &cx))
@@ -198,11 +196,11 @@ fn layout_at(app: &App, size: Size) -> Layout {
     }
 }
 
-/// The node the person is on, on a screen of `size`: the live trial's
-/// countdown while one runs, as [`App::node`] says at the App's own size.
+/// The node the person is on, on a screen of `size`: Use's countdown
+/// while one runs, as [`App::node`] says at the App's own size.
 fn node_at(app: &App, size: Size) -> &'static str {
-    if app.live().trial.is_some() && !size.too_small() {
-        return "any.trial";
+    if app.live().using.is_some() && !size.too_small() {
+        return crate::app::USING;
     }
     app.nav().node(app.tabs(), size.too_small())
 }
@@ -316,9 +314,21 @@ fn search_shown(app: &App) -> Option<&search::Search> {
         .or_else(|| app.tabs().get(nav.tab()).and_then(|t| t.search()))
 }
 
-/// The message on the viewer's last row: the question while one is open,
-/// or the message line's.
+/// The message on the viewer's last row: Use's question while its
+/// countdown runs, or the line that says vtium-config asks the console
+/// before it does; the question while one is open; or the message line's.
 fn message(app: &App) -> Option<Message> {
+    if let Some(u) = &app.live().using {
+        let text = if u.answered {
+            crate::live::words::keep_question(u.left)
+        } else {
+            crate::live::words::asking(&u.what)
+        };
+        return Some(Message {
+            text,
+            role: Role::Heading,
+        });
+    }
     if let Some(q) = app.nav().question() {
         return Some(Message {
             text: q.text.clone(),
@@ -337,9 +347,26 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
     let style = Role::Row.style(app.color()).cell();
     let area = frame.area();
-    frame
-        .buffer_mut()
-        .set_stringn(0, 0, &line, usize::from(area.width), style);
+    let width = usize::from(area.width);
+    frame.buffer_mut().set_stringn(0, 0, &line, width, style);
+    // the question before quitting asks on the rows below, broken between
+    // words to the screen's width
+    if let Some(q) = app.nav().question() {
+        let style = Role::Heading.style(app.color()).cell();
+        let mut rows: Vec<String> = Vec::new();
+        for word in q.text.split(' ') {
+            match rows.last_mut() {
+                Some(row) if row.chars().count() + 1 + word.chars().count() <= width => {
+                    row.push(' ');
+                    row.push_str(word);
+                }
+                _ => rows.push(word.to_owned()),
+            }
+        }
+        for (y, row) in (1..area.height).zip(rows) {
+            frame.buffer_mut().set_stringn(0, y, &row, width, style);
+        }
+    }
 }
 
 /// The action bar on `node`: the open tab's own bar, with the labels the

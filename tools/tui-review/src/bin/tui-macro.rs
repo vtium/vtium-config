@@ -23,8 +23,8 @@
 //! machines are the screen goldens' fixtures.
 //!
 //! `--console vtium` plays in a terminal that answers as a vtium console,
-//! so Try live is offered; the default plays in another terminal, where
-//! Try live is greyed out. A macro with `Set Live` plays live on the
+//! so Use applies a look to it; the default plays in another terminal,
+//! where Use says that this terminal is not a vtium console. A macro with `Set Live` plays live on the
 //! machine in memory; any other rehearses on a scratch copy. The exit
 //! status is the player's.
 

@@ -265,7 +265,10 @@ const GONE_ROWS: [&str; 28] = [
     "enter.layer.restore",
     "key-line.layer.file-view",
 ];
-const GONE_NODES: [&str; 3] = ["flow.file", "flow.restore", "any.question.quit"];
+// The quit question of D7, with its y and n, is gone; the question before
+// quitting with changes not saved comes back as any.question.quit, with
+// [s] and [q] (ADR-1403 D11, its note of 2026-11-29).
+const GONE_NODES: [&str; 2] = ["flow.file", "flow.restore"];
 
 /// The rows and nodes D11 takes out are not in the tables, no node names
 /// a row that went, and no row is about the file view or Restore's list.
@@ -312,20 +315,20 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
                 "Activate missing",
                 "Search",
                 "open",
-                "try live",
                 "Save",
-                "Undo"
+                "Undo",
+                "Quit"
             ][..]
         ),
         "{fonts:?}"
     );
     assert_eq!(
         keys("fonts").get(..7),
-        Some(&["Space", "A", "?", "Enter", "t", "Ctrl+S", "Ctrl+Z"][..])
+        Some(&["Space", "A", "?", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
     );
     assert_eq!(
         keys("looks").get(..9),
-        Some(&["Enter", "n", "r", "?", "t", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
+        Some(&["Enter", "n", "r", "?", "u", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
     );
     assert_eq!(
         keys("flow").get(..6),
@@ -596,4 +599,59 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
         assert_eq!(col(tab, "letter"), alt, "{view}");
     }
     Ok(())
+}
+
+// Try live is gone: no screen of a tab answers `t` or `k`, and the Actions
+// menu's letters no longer hold `t`. Use, on `u`, acts on the Looks tab's
+// list and on a look's card, and its countdown keeps a look on Enter.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live, and the Fonts and Effects tabs' previews alone.
+#[test]
+fn no_tab_answers_t_or_k_and_u_uses_a_look() {
+    let letters = |key: &str| -> Vec<String> {
+        key.split([',', ' '])
+            .filter(|k| !k.is_empty())
+            .map(str::to_owned)
+            .collect()
+    };
+    let tabs = [
+        "fonts",
+        "effects",
+        "looks",
+        "looks-resources",
+        "flow",
+        "settings",
+        "help",
+    ];
+    for node in contract::nodes() {
+        // the tabs' screens, Use's countdown and the Actions menu; a value
+        // being typed takes every letter, and Show changes' k scrolls
+        let tab = node.id.split('.').next().is_some_and(|t| tabs.contains(&t));
+        let shell = matches!(node.id, "any.use" | "any.menu.actions");
+        if !(tab || shell) || node.id.contains("typing") {
+            continue;
+        }
+        for row in node.rows().filter(|r| r.supported) {
+            // the menus' letters, which hold no t for Try live any more,
+            // are checked on the Actions menu alone
+            if row.id.starts_with("letters.layer.menu.") && row.id != "letters.layer.menu.actions" {
+                continue;
+            }
+            let keys = letters(row.key);
+            assert!(
+                !keys.iter().any(|k| k == "t" || k == "k"),
+                "{} answers {} on {}",
+                row.id,
+                row.key,
+                node.id
+            );
+        }
+    }
+    for (node, row) in [("looks", "u.view.looks"), ("looks.look", "u.layer.look")] {
+        let n = contract::node(node).expect("the node");
+        assert!(n.rows().any(|r| r.id == row), "{node} offers {row}");
+    }
+    let enter = contract::row("enter.use").expect("Use's Enter");
+    assert_eq!((enter.key, enter.state), ("Enter", "use"));
 }

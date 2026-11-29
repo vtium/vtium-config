@@ -81,9 +81,9 @@ enum Before {
     /// open, adding the line `line` above `version = 1`.
     HandEdit(&'static str),
     /// The macro's keys reach the TUI as a person's do on a vtium console,
-    /// so Try live sends its font to the stand-in console instead of
-    /// saying what it would try on a scratch copy. Save still installs the
-    /// document as a scratch copy's Save does.
+    /// so Use sends the look's font to the stand-in console instead of
+    /// saying what it would apply on a scratch copy. Save still installs
+    /// the document as a scratch copy's Save does.
     OnTheConsole,
 }
 
@@ -101,7 +101,7 @@ const SCENARIOS: [(&str, Start, Before); 8] = [
     ),
     ("jetbrains-mono", Start::Mine, Before::Nothing),
     ("restore-version", Start::Padnoir, Before::Nothing),
-    ("try-live", Start::Mine, Before::OnTheConsole),
+    ("use-look", Start::Mine, Before::OnTheConsole),
 ];
 
 /// The folder of the guide's macros.

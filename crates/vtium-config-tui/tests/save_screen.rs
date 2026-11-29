@@ -253,7 +253,8 @@ fn vt_numbers_read_as_runs() {
 }
 
 /// A vtium console's state as the TUI found it at start, drawing
-/// `unifont`, and then `k` kept Terminus for the session.
+/// `unifont`, and then Enter kept a look in Terminus, which is not saved
+/// yet.
 fn kept_terminus() -> App {
     let mut shared = Machine::Map.shared();
     shared.console.live = Live::On;
@@ -277,12 +278,13 @@ fn quitting_after_a_save_puts_no_font_back_and_after_a_failed_one_it_does() {
     app.event(restarted(&app, vec![3, 4, 5, 6, 12]));
     press(&mut app, plain(Code::Enter));
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
-    // the save failed: the font k kept for the session goes back
+    // the save failed: the font Enter kept goes back, on Ctrl+C, which
+    // quits without asking
     let mut app = kept_terminus();
     review_and_save(&mut app);
     app.event(Event::Save(Came::Saved(Err("stand-in".to_owned()))));
     press(&mut app, plain(Code::Enter));
-    let effects = press(&mut app, Key::char('q'));
+    let effects = press(&mut app, Key::ctrl('c'));
     assert_eq!(effects.first(), Some(&Effect::Write(switch("unifont"))));
 }
 
@@ -362,12 +364,12 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
         installed,
     };
     let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
-    // Ctrl+S opens the review, Ctrl+S saves, and Enter closes the last
-    // screen; a Plan that already has its answer asks nothing
+    // Ctrl+S opens the review, Ctrl+S saves, Enter closes the last screen,
+    // and Ctrl+C quits; a Plan that already has its answer asks nothing
     let mut port = Aside {
         script: common::Script::new(
             Size::grid(100, 30),
-            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r"), wake(b"q")],
+            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r"), wake(b"\x03")],
         ),
         aside: std::rc::Rc::clone(&aside),
     };

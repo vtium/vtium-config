@@ -14,8 +14,9 @@
 mod common;
 
 use common::{Machine, SIZES, alt, click, draw, keys, locate, plain, press, text};
-use vtium_config_core::ui::{Action, Carries, Effect};
+use vtium_config_core::ui::{Action, Carries, Effect, Op};
 use vtium_config_tui::app::update::{Route, route};
+use vtium_config_tui::app::{Event, words as words_app};
 use vtium_config_tui::menus::words;
 use vtium_config_tui::nav::menus::Which;
 use vtium_config_widgets::keys::{Code, Key};
@@ -53,7 +54,6 @@ fn alt_a_view_opens_the_actions_menu_with_the_tab_s_own_items_after_its_own() {
     assert_eq!(app.node(), "any.menu.actions");
     let screen = text(&app);
     for item in [
-        "Try live · still asking this terminal",
         words::READ_DEVICES_AGAIN,
         "Install as a system font… · on a font of your own",
         "Picture of the console",
@@ -162,8 +162,8 @@ fn letters_layer_menu_file_choose_their_items_and_a_greyed_one_does_nothing() {
         "Undo is greyed with nothing to undo, so u does nothing"
     );
     assert_eq!(message(&app), None);
-    let effects = press(&mut app, Key::char('q'));
-    assert_eq!(effects, [Effect::Exit(0)], "q chooses Quit");
+    assert!(press(&mut app, Key::char('q')).is_empty(), "q chooses Quit");
+    assert_eq!(app.node(), "any.question.quit", "which asks first");
 }
 
 #[test]
@@ -276,7 +276,8 @@ fn click_button_any_does_what_the_button_s_key_does() {
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
     keys(&mut app, &["Esc"]);
     let (x, y) = locate(&app, "[q] Quit");
-    assert_eq!(click(&mut app, x + 4, y), [Effect::Exit(0)]);
+    assert!(click(&mut app, x + 4, y).is_empty());
+    assert_eq!(app.node(), "any.question.quit", "the button asks as q does");
 }
 
 #[test]
@@ -430,8 +431,11 @@ fn the_bar_offers_undo_and_redo_only_while_there_is_a_step() {
 // Quitting.
 
 #[test]
-fn q_view_quits_at_once_and_the_farewell_counts_the_changes_not_saved() {
+fn q_view_asks_while_changes_are_not_saved_and_the_farewell_counts_them() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
+    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
+    assert_eq!(app.node(), "any.question.quit");
+    assert!(text(&app).contains(&words_app::quit_question(1)));
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
     assert_eq!(
         app.farewell().as_deref(),
@@ -442,7 +446,7 @@ fn q_view_quits_at_once_and_the_farewell_counts_the_changes_not_saved() {
         "nothing after leaving"
     );
     let (mut app, ..) = common::app(Machine::Map, MAP);
-    keys(&mut app, &["Space", "Space", "q"]);
+    keys(&mut app, &["Space", "Space", "q", "q"]);
     assert_eq!(
         app.farewell().as_deref(),
         Some(
@@ -466,6 +470,7 @@ fn q_layer_quits_from_a_level_too() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts.font");
+    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
@@ -482,11 +487,59 @@ fn q_typing_types_the_letter_and_ctrl_c_any_still_quits() {
 }
 
 #[test]
-fn file_quit_quits_at_once() {
+fn file_quit_asks_as_q_does() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, alt('f'));
     let (x, y) = locate(&app, "Quit ");
-    assert_eq!(click(&mut app, x, y), [Effect::Exit(0)]);
+    assert!(click(&mut app, x, y).is_empty(), "File › Quit asks first");
+    assert_eq!(app.node(), "any.question.quit");
+    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+}
+
+// With unsaved changes, q asks first; Esc stays, q quits and the draft
+// keeps them, and s saves, then quits once the save went through. With
+// nothing unsaved, q quits at once.
+//
+// References:
+// - ADR-1403 D11, its note of 2026-11-29 under "Quitting, Ctrl-C and the signals": the quit question and its three answers.
+#[test]
+fn q_with_unsaved_changes_asks_and_q_with_none_quits_at_once() {
+    use vtium_config_tui::save::{Came, Saved};
+    // Esc stays
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    assert!(press(&mut app, plain(Code::Escape)).is_empty());
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(app.leaving(), None);
+    // s saves, then quits
+    assert!(press(&mut app, Key::char('q')).is_empty());
+    assert_eq!(press(&mut app, Key::char('s')), [Effect::Desk(Op::Prepare)]);
+    let installed = app.shared().document().installed().clone();
+    app.event(Event::Save(Came::Read(Ok(installed))));
+    assert_eq!(app.node(), "any.save");
+    press(&mut app, Key::ctrl('s'));
+    let document = app.shared().document();
+    let installed =
+        vtium_config_tui::player::scratch::would_install(document.installed(), document.content());
+    app.event(Event::Save(Came::Saved(Ok(Saved::done(
+        installed,
+        String::new(),
+    )))));
+    assert_eq!(app.leaving(), None, "the last screen shows first");
+    assert_eq!(press(&mut app, plain(Code::Enter)), [Effect::Exit(0)]);
+    // s, then Esc on Save's review: vtium-config stays
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('q'));
+    press(&mut app, Key::char('s'));
+    let installed = app.shared().document().installed().clone();
+    app.event(Event::Save(Came::Read(Ok(installed))));
+    assert!(press(&mut app, plain(Code::Escape)).is_empty());
+    assert_eq!(app.leaving(), None, "leaving Save stays");
+    // nothing unsaved: the stand-in's n puts the installed text back
+    let (mut app, ..) = common::app(Machine::Map, MAP);
+    press(&mut app, Key::char('n'));
+    assert_eq!(app.shared().document().count(), 0);
+    assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
 #[test]
@@ -586,17 +639,11 @@ fn period_view_opens_more_with_what_the_bar_leaves_out_and_an_item_does_what_its
     press(&mut app, Key::char('.'));
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
     let screen = text(&app);
-    assert!(
-        screen.contains(vtium_config_tui::live::words::TRIAL_TITLE),
-        "{screen}"
-    );
-    let (x, y) = locate(&app, vtium_config_tui::live::words::TRIAL_TITLE);
+    assert!(screen.contains("Preview"), "{screen}");
+    let (x, y) = locate(&app, "Preview");
     click(&mut app, x, y);
-    assert_eq!(last(&fonts).map(|a| a.row), Some("t.view.fonts"));
-    assert_eq!(
-        message(&app).as_deref(),
-        Some("Try live waits for this terminal's answers. Try again in a moment.")
-    );
+    assert_eq!(last(&fonts).map(|a| a.row), Some("p.view.fonts"));
+    assert_eq!(app.nav().menu(), None, "the item closed More");
 }
 
 #[test]
@@ -635,6 +682,16 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     assert!(text(&app).starts_with("vtium-config needs 80×25; this screen is 60×20."));
     keys(&mut app, &["Tab"]);
     assert_eq!(app.nav().tab(), 0);
+    // one change is not saved, so q asks first, on the row below
+    assert!(press(&mut app, Key::char('q')).is_empty());
+    let screen = text(&app);
+    for part in [
+        "1 change is not saved.",
+        "[s] Save, then quit",
+        "[Esc] Stay",
+    ] {
+        assert!(screen.contains(part), "{part:?}:\n{screen}");
+    }
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
@@ -734,7 +791,7 @@ fn the_actions_menu_on_looks_at_both_sizes_with_both_fixtures() {
             keys(app, &["Alt-L", "Alt-A"]);
         },
         &[
-            vtium_config_tui::live::words::TRIAL_TITLE,
+            vtium_config_tui::menus::words::READ_DEVICES_AGAIN,
             "Picture of the console",
         ],
     );
@@ -796,6 +853,7 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
         vec![
             vec![Wake::Bytes(b" ".to_vec())],
             vec![Wake::Bytes(b"q".to_vec())],
+            vec![Wake::Bytes(b"q".to_vec())],
         ],
     );
     let left = drive(&mut port, app).expect("the loop runs");
@@ -832,7 +890,7 @@ fn mouse_reporting_is_on_while_the_tui_runs_and_off_after_q() {
     let reader = pty.reader();
     let mut tty = pty.tty();
     let (app, ..) = common::app(Machine::Map, MAP);
-    pty.type_keys(b"q");
+    pty.type_keys(b"qq");
     let left = vtium_config_tui::port::drive(&mut tty, app).expect("the loop runs");
     drop(tty);
     drop(pty);

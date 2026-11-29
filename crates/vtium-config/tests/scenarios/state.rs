@@ -35,7 +35,7 @@ pub enum StateKind {
     Typing,
     Menu,
     Question,
-    Trial,
+    Use,
     TooSmall,
     /// The TUI has exited.
     Left,
@@ -114,8 +114,8 @@ const ANY_TAB: [&str; 9] = [
 
 /// The kind of state the node `node` is.
 pub fn kind_of(node: &str) -> StateKind {
-    if node == "any.trial" {
-        return StateKind::Trial;
+    if node == "any.use" {
+        return StateKind::Use;
     }
     match levels::kind(node) {
         Kind::View => StateKind::View,

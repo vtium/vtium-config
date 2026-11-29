@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.                      
+ Use is off: allow-font-ops is off. Settings › Running vtium turns it on.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.  
+ Use is off: allow-font-ops is off. Settings › Running vtium turns it on.       
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.                      
+ Use is off: allow-font-ops is off. Settings › Running vtium turns it on.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.  
+ Use is off: allow-font-ops is off. Settings › Running vtium turns it on.       
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

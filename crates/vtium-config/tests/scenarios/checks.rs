@@ -147,7 +147,7 @@ fn one_node(sim: &Sim) -> Result<(), String> {
         || nav.question().is_some()
         || nav.search().is_some()
         || !nav.sheets().is_empty()
-        || app.live().trial.is_some()
+        || app.live().using.is_some()
     {
         return Ok(());
     }
@@ -167,7 +167,12 @@ fn one_node(sim: &Sim) -> Result<(), String> {
 
 /// When the TUI has left, the draft holds every change the configuration
 /// had, so the quit lost nothing, and a vtium console draws the font it
-/// drew at the start.
+/// drew at the start, or the font of a look the saved configuration gives
+/// it, which Use kept or a save made the configuration's: quitting gives
+/// back only what was not saved.
+///
+/// References:
+/// - ADR-1201 D4, its notes of 2026-11-28 and 2026-11-29: leaving gives back only what was not saved.
 fn left_well(sim: &Sim) -> Result<(), String> {
     if sim.exited.is_none() {
         return Ok(());
@@ -180,7 +185,11 @@ fn left_well(sim: &Sim) -> Result<(), String> {
             sim.draft().map(|c| c.text)
         ));
     }
-    if sim.term == Term::Vtium && sim.console_font != sim::START_FONT {
+    let saved = sim.app.shared().console.start_font.as_deref();
+    if sim.term == Term::Vtium
+        && sim.console_font != sim::START_FONT
+        && Some(sim.console_font.as_str()) != saved
+    {
         return Err(format!(
             "the TUI left a vtium console drawing {}, not its start font {}",
             sim.console_font,
@@ -217,7 +226,7 @@ fn bar_node(sim: &Sim) -> &'static str {
 ///   search shows `[?] Search`.
 fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
     let app = &sim.app;
-    if app.size().too_small() || app.node() == "any.trial" {
+    if app.size().too_small() || app.node() == "any.use" {
         return Ok(());
     }
     let node = bar_node(sim);

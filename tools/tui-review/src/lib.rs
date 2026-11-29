@@ -24,9 +24,9 @@ pub const CONSOLE_FONT: &str = "cullet-mono";
 /// The terminal a macro plays in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Console {
-    /// A terminal that is not a vtium console, so Try live is greyed out.
+    /// A terminal that is not a vtium console, where Use says so.
     Other,
-    /// A vtium console, so Try live is offered.
+    /// A vtium console, to which Use applies a look.
     Vtium,
 }
 

@@ -10,6 +10,7 @@
 mod answers;
 pub mod fix;
 mod install;
+pub(crate) mod keep;
 pub mod update;
 pub mod words;
 
@@ -28,6 +29,9 @@ pub const MIN_SIZE: (u16, u16) = (80, 25);
 /// The node of the tab the TUI opens on: Flow, the overview of the
 /// displays, the keyboards and what each one shows.
 pub const FIRST_NODE: &str = "flow";
+
+/// The node of Use's countdown, which takes every key while it runs.
+pub const USING: &str = "any.use";
 
 /// The screen's size: its grid, and its character cell in pixels where the
 /// terminal reports one.
@@ -80,10 +84,10 @@ pub enum Event {
     /// The person's editor exited: the copy's text and what the check
     /// found in it, or why the editor could not run.
     Edited(Result<crate::editor::Edited, String>),
-    /// Try live's switch did not go to the console, because a macro's live
-    /// run could not log it first: the reason. The trial ends, and the
+    /// Use's switch did not go to the console, because a macro's live run
+    /// could not log it first: the reason. The countdown ends, and the
     /// console keeps the font it showed.
-    TrialUnlogged(String),
+    UseUnlogged(String),
     /// A line for the message row from the macro player: where a macro
     /// stopped, ended or failed, with the failure report behind F1.
     Said(vtium_config_core::ui::Message),
@@ -114,8 +118,8 @@ pub struct App {
     color: bool,
     /// The exit status once the TUI is leaving.
     leaving: Option<u8>,
-    /// The live console's state: the questions at start, the trial, and
-    /// the font readied as a system font.
+    /// The live console's state: the questions at start, the look Use
+    /// applies, and the font readied as a system font.
     live: crate::live::State,
     /// What a macro's run makes of the document, which the top row says:
     /// a scratch copy, or LIVE. `None` while no macro plays.
@@ -128,6 +132,9 @@ pub struct App {
     /// The fix that `[f] Fix` asked for, which the loop plays next as a
     /// macro in this session.
     fix: Option<vtium_config_core::fixes::Fix>,
+    /// The Save the shell opened for a kept look or for the quit
+    /// question, until its screens close.
+    after_save: Option<keep::AfterSave>,
 }
 
 impl App {
@@ -152,19 +159,20 @@ impl App {
             fix: None,
             handed: None,
             checked: None,
+            after_save: None,
         }
     }
 
     /// Says on the top row that a macro plays on a scratch copy, or live,
-    /// and tells the live console whether Try live may act.
+    /// and tells the live console whether Use may act.
     ///
     /// References:
-    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row, and Try live
-    ///   that shows what it would try on a scratch copy.
+    /// - ADR-1208 D5: "scratch copy" or LIVE on the top row, and Use that
+    ///   says what it would apply on a scratch copy.
     pub fn set_macro_mode(&mut self, mode: Option<Mode>) {
         self.macro_mode = mode;
-        // on a scratch copy, Try live says what it would try and sends
-        // nothing to the console (ADR-1208 D5)
+        // on a scratch copy, Use says what it would apply and sends
+        // nothing to the console
         self.live.scratch = mode == Some(Mode::ScratchCopy);
     }
 
@@ -248,11 +256,11 @@ impl App {
         )
     }
 
-    /// The node of the interface tree the person is on: the live trial's
-    /// countdown while one runs, since it takes every key.
+    /// The node of the interface tree the person is on: Use's countdown
+    /// while one runs, since it takes every key.
     pub fn node(&self) -> &'static str {
-        if self.live.trial.is_some() && !self.size.too_small() {
-            return "any.trial";
+        if self.live.using.is_some() && !self.size.too_small() {
+            return USING;
         }
         self.nav.node(&self.tabs, self.size.too_small())
     }
@@ -284,17 +292,16 @@ impl App {
 pub(crate) fn menu_lines(
     shared: &Shared,
     tab: Option<&BoxTab>,
-    node: &'static str,
     which: Which,
     more: &[Line],
 ) -> Vec<Line> {
-    let cx = menus::Context { shared, node };
+    let cx = menus::Context { shared };
     match which {
         Which::File => menus::file::lines(&cx),
         Which::Actions => {
             let items = tab.map(|t| t.menu_items(shared)).unwrap_or_default();
             let own = tab.and_then(|t| t.own_font(shared));
-            menus::actions::lines(&cx, items, own.is_some())
+            menus::actions::lines(items, own.is_some())
         }
         Which::More => more.to_vec(),
     }

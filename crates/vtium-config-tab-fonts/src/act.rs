@@ -1,7 +1,6 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
-//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `t`
-//! and `p`, the list box of the filters, the detail's scroll and its
+//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `p`, the list box of the filters, the detail's scroll and its
 //! Enter, a click, and Find's request to highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
 //! nodes. The shell takes the keys of the `?` search's row, and the
@@ -35,7 +34,7 @@ use crate::layout::Panes;
 use crate::list::{self, Sel};
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level};
-use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, own, trial, words};
+use crate::{FilterChoices, Fonts, NODE_FILTERS, Open, ROW_SPACE, no_images, own, words};
 
 /// The step of Home and End: past either end of the list.
 const FAR: isize = isize::MAX / 2;
@@ -141,7 +140,6 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
             return Vec::new();
         }
         "shift-a.view.fonts" => return activate_missing(&tab.known(shared)),
-        "t.view.fonts" => return try_live(tab, shared),
         "p.view.fonts" => {
             if no_images(shared) {
                 return say(words::P_NO_IMAGES);
@@ -533,40 +531,6 @@ fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
         step, edit,
     ))));
     out
-}
-
-/// `t`: the highlighted font's path or name for the shell's live trial,
-/// or why the console would refuse it.
-fn try_live(tab: &Fonts, shared: &Shared) -> Vec<Command> {
-    let known = tab.known(shared);
-    let Some(item) = tab.sel.item() else {
-        return say(words::TRY_NO_FONT);
-    };
-    match item {
-        Item::BuiltIn(name) => vec![Command::Change(Change::Try(name.to_owned()))],
-        Item::Named(_) => {
-            let name = known
-                .position(item)
-                .and_then(|at| known.fields.get(at))
-                .map_or_else(String::new, |f| f[0].clone());
-            say(words::try_missing(&name))
-        }
-        Item::File(i) => {
-            let Some(f) = shared.found.fonts.files().get(i) else {
-                return Vec::new();
-            };
-            let Some(state) = known.position(item).and_then(|at| known.state(at)) else {
-                return Vec::new();
-            };
-            match trial::path_to_try(f, state) {
-                Ok(path) => vec![Command::Change(Change::Try(path))],
-                Err(why) => vec![Command::Change(Change::Say(Message {
-                    line: why.line,
-                    more: why.more,
-                }))],
-            }
-        }
-    }
 }
 
 /// The highlight follows the search's.

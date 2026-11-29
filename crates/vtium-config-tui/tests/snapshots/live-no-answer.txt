@@ -26,7 +26,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- The console gave no answer in time, so Try live stopped. [t] tries again.                          
+ The console gave no answer in time, so Use stopped. [u] tries again.                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@
                                                                                 
                                                                                 
                                                                                 
- The console gave no answer in time, so Try live stopped. [t] tries again.      
+ The console gave no answer in time, so Use stopped. [u] tries again.           
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@
                                                                                                     
                                                                                                     
                                                                                                     
- The console gave no answer in time, so Try live stopped. [t] tries again.                          
+ The console gave no answer in time, so Use stopped. [u] tries again.                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@
                                                                                 
                                                                                 
                                                                                 
- The console gave no answer in time, so Try live stopped. [t] tries again.      
+ The console gave no answer in time, so Use stopped. [u] tries again.           
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

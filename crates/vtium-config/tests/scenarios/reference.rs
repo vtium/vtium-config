@@ -51,8 +51,10 @@ pub enum Expect {
     Quits { at_once: bool },
     /// The question closes without acting, back to the node under it.
     LeavesQuestion,
-    /// The live trial ends, back to the node under it.
-    LeavesTrial,
+    /// Use's countdown ends, back to the node under it.
+    LeavesUse,
+    /// The TUI leaves, or asks first while changes are not saved.
+    QuitsOrAsks,
     /// The TUI is in one of these nodes, as `.` opens More's menu only
     /// where the bar has buttons it cannot show.
     OneOf(Vec<String>),
@@ -62,7 +64,7 @@ pub enum Expect {
 pub fn kind(id: &str) -> &'static str {
     match id {
         "left" => "left",
-        "any.trial" => "trial",
+        "any.use" => "use",
         "any.too-small" => "too-small",
         "any.search" | "any.find" => "typing",
         _ if id.starts_with("any.question.") => "question",
@@ -159,14 +161,17 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         "question" if matches!(key, "Esc" | "Ctrl-C") => return Some(Expect::LeavesQuestion),
         "question" if means("Does nothing") => return Some(Expect::At(from.to_owned())),
         "question" => return None,
-        "trial" if key.starts_with("Click") || key.starts_with("Wheel") => return None,
-        "trial" if means("Puts back") => return Some(Expect::LeavesTrial),
-        "trial" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: false }),
-        "trial" => return None,
+        "use" if key.starts_with("Click") || key.starts_with("Wheel") => return None,
+        "use" if key == "Ctrl-C" => return Some(Expect::Quits { at_once: false }),
+        "use" if means("Puts the console back") => return Some(Expect::LeavesUse),
+        "use" => return None,
         _ => {}
     }
     if means("Quits vtium-config at once") {
         return Some(Expect::Quits { at_once: true });
+    }
+    if key == "q" && means("Quits vtium-config. With changes that are not saved, it asks first") {
+        return Some(Expect::QuitsOrAsks);
     }
     if matches!(key, "q" | "Ctrl-C")
         && (means("Saves the changes") || means("Quits vtium-config once"))
@@ -268,7 +273,8 @@ pub fn agrees(want: &Expect, to: &str, exit: Option<u8>) -> Result<(), String> {
         Expect::InTab(tab) => exit.is_none() && kind(to) == "view" && tab_of(to) == *tab,
         Expect::Quits { at_once } => exit.is_some() && (!at_once || exit == Some(0)),
         Expect::LeavesQuestion => exit.is_none() && kind(to) != "question",
-        Expect::LeavesTrial => exit.is_none() && to != "any.trial",
+        Expect::LeavesUse => exit.is_none() && to != "any.use",
+        Expect::QuitsOrAsks => exit == Some(0) || to == "any.question.quit",
         Expect::OneOf(ids) => exit.is_none() && ids.iter().any(|id| id == to),
     };
     if ok {

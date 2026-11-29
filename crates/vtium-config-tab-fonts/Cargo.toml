@@ -23,8 +23,8 @@ vtium-config-core.workspace = true
 # A font's format and groups as the font helper describes them, which the
 # tab's words name; the crate vtium-config-core already links.
 vtium-font-helper.workspace = true
-# The rule for a font path the console takes on a live trial; the crate
-# vtium-config-core already links.
+# The batch's folders and where an activation comes from, which Active
+# fonts names; the crate vtium-config-core already links.
 vtium-settings.workspace = true
 # The layout, buffer and frame the tab draws into; the version the
 # workspace builds.

@@ -53,7 +53,8 @@ flowchart LR
     any_question_deactivate["any.question.deactivate"]
     any_question_system_font["any.question.system-font"]
     any_question_window_ops["any.question.window-ops"]
-    any_trial["any.trial"]
+    any_question_quit["any.question.quit"]
+    any_use["any.use"]
     any_too_small["any.too-small"]
     any_about["any.about"]
     any_search["any.search"]
@@ -121,7 +122,8 @@ flowchart LR
     any --> any_question_deactivate
     any --> any_question_system_font
     any --> any_question_window_ops
-    any --> any_trial
+    any --> any_question_quit
+    any --> any_use
     any --> any_too_small
     any --> any_about
     any --> any_search
@@ -178,7 +180,7 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | Esc | clear | Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
 | 1 | go to tab | Goes straight to the Fonts tab. |
@@ -199,7 +201,6 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | PgDn | scroll | Scrolls down by a window. |
 | d | read devices | Reads the connected displays and input devices again. |
 | p | preview | Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| t | trial | Says where a font set can be tried on this console: in the Looks tab. Where this terminal is not a vtium console, or allow-font-ops is off, it says why the trial is off. |
 | Click on a view's name | - | Switches to that view. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |
@@ -227,7 +228,7 @@ A part's detail on its label line: the part's name and label, with the choices t
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back, keep changes | Goes back, with the part highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -290,7 +291,7 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | PgUp | page up | Moves up by a page, as far as the label line. |
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Picks the part narrowed to the highlighted choice into NEW PATH, and closes the detail. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -316,7 +317,7 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -349,11 +350,10 @@ An added path's terminal card, in CONFIGURATION.
 | e | revise this path | Takes this path out of the configuration into NEW PATH, to change it. |
 | Esc | back, keep changes | Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
-| t | try live | Tries the card's look on this console for 10 seconds. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
@@ -386,7 +386,7 @@ The list box under a line of the card: its displays, devices, VTs, font set file
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -436,12 +436,11 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
-| t | try live | Tries the card's look on this console for 10 seconds. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | Shows the card's displays, devices or VTs as a list inside the card. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
 | Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
@@ -471,7 +470,7 @@ A part maker: a template's choices, or an empty place in NEW PATH.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -513,7 +512,7 @@ The filter picker: each value of a match with the devices it matches now, and Ot
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
 | Enter | choose | Shows the devices that each value matches as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -562,7 +561,7 @@ The folded list of the inputs that are neither keyboards nor pointers.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -592,12 +591,12 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | n | new | Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set. |
 | r | remove | On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
-| t | try live | Tries the highlighted look or font set on this console for 10 seconds. |
+| u | use | On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
 | w | resize grid | Asks whether to let programs resize the console's grid while the draft leaves allow-window-ops off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -632,7 +631,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 
 ## `looks-resources`
 
-The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it. On a color scheme, [n], [c], [e], [F2] and [r] make a new scheme, copy it, edit it, rename it and remove it, and [t] and [p], which act on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
+The Looks tab's list while a color scheme or a pointer theme is highlighted. [Space] activates or deactivates it. On a color scheme, [n], [c], [e], [F2] and [r] make a new scheme, copy it, edit it, rename it and remove it, and [u], which acts on a look, and [p], which acts on a look or a font set, do nothing. Its id has no dot because it is the Looks tab with nothing open, not a level open over it.
 
 **Open it:** Up, Down, Home, End, PgUp or PgDn in looks onto a color scheme or a pointer theme; Esc from looks.scheme-name or looks.scheme-edit, and Enter on a name typed for New, Copy or Rename.
 
@@ -650,7 +649,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -660,7 +659,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | 5 | go to tab | Goes straight to the Settings tab. |
 | 6 | go to tab | Goes straight to the Help tab. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
-| t, p | - | Does nothing here, because these keys act on a look or a font set. |
+| u, p | - | Does nothing here, because [u] acts on a look and [p] on a look or a font set. |
 | o | - | Does nothing here. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
@@ -700,9 +699,9 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 | Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. |
 | f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems screen: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
-| t | try live | Tries this look on this console for 10 seconds. |
+| u | use | Uses this look on this console at once and asks whether to keep it, as [u] in the list does. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -738,7 +737,7 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -783,7 +782,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems screen: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -809,7 +808,7 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -834,7 +833,7 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -888,7 +887,7 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 | Right | move | Moves to the color in the right column. |
 | Enter | change | Shows the highlighted color's choices as a list: Type a color as #rrggbb…, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. [Enter] keeps a color as one change, which [Ctrl+Z] takes back. |
 | # | type hex | Lets you type the highlighted color as # and six hex digits, such as #1e90ff. [Enter] keeps it as one change, and a text that is not a color stays typed while the message line says why. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -919,7 +918,7 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -964,7 +963,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -1027,7 +1026,7 @@ The list box under a role, with the active fonts that can fill it.
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1055,10 +1054,9 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts where it is open, else the one the highlighted row is in, and moves to it. |
-| t | try live | Tries the highlighted font on this console for 10 seconds, and [k] keeps it. A font that root has not installed, activated and trusted cannot be tried, and [t] says why. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Closes the highlighted bitmap or outline, class, family or Active fonts where it is open, else the one the highlighted row is in, and moves to it, as [Left] does. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1113,7 +1111,7 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1134,7 +1132,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -1165,7 +1163,7 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1216,7 +1214,7 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1237,7 +1235,7 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -1266,7 +1264,7 @@ The Settings view: the sections of vtium.conf's keys, as the shared list, then b
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1315,7 +1313,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
 | Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1374,7 +1372,7 @@ The list box under a key, with its allowed values.
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1401,7 +1399,7 @@ The Help view: the Help and About pages.
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
-| q | Quit | Quits vtium-config at once. The draft keeps every change, and vtium-config opens them again next time. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | - | Does nothing here. |
 | Tab | next view | Moves to the next view. |
 | Shift-Tab | view before | Moves to the view before. |
@@ -1439,7 +1437,7 @@ The Help view: the Help and About pages.
 
 ## `any`
 
-What opens over any view: questions, the live trial and the screen below the minimum size.
+What opens over any view: questions, Use's countdown and the screen below the minimum size.
 
 ## `any.question.confirm`
 
@@ -1521,24 +1519,43 @@ The question before fonts from your own folders are installed as system fonts, w
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 
-## `any.trial`
+## `any.question.quit`
 
-The live trial's countdown: a font set or a size tried on the console.
+The question before vtium-config quits with changes that are not saved: save them, then quit, or quit and keep them in the draft.
 
-**Open it:** T in looks or on a card's font set field; Enter on a size in looks.
+**Open it:** Q, or File › Quit, while changes are not saved.
 
-**Leave it:** K keeps it; any other key or the countdown's end puts it back; both return to where the trial began.
+**Leave it:** S opens any.save and quits once the save has gone through; q quits; Esc and Ctrl-C go back.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| k | keep | Keeps the font or size you are trying. |
-| any other key | put back | Puts back the console's font or size, and does nothing else. |
-| q | - | Puts back the console's font or size, and does nothing else. |
-| Esc | - | Puts back the console's font or size, and does nothing else. |
-| Tab | - | Puts back the console's font or size, and does nothing else. |
-| Shift-Tab | - | Puts back the console's font or size, and does nothing else. |
-| Ctrl-C | quit | Quits vtium-config once the console's font is back, without asking. The draft keeps every change. |
-| Click or wheel | - | Puts back the console's font or size, and does nothing else. |
+| s | Save, then quit | Opens Save's review, and quits vtium-config once the save has gone through and its last screen closes. If you leave Save, vtium-config stays open. |
+| q | Quit | Quits vtium-config. The draft keeps the changes, and vtium-config opens them again next time. |
+| Esc | cancel | Cancels the question. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
+| Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| any other key | - | Does nothing. The question stays until you answer it or cancel it. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+
+## `any.use`
+
+Use's countdown: a look used on the console, and the question on the message row whether to keep it.
+
+**Open it:** U on a look in looks or on its card in looks.look.
+
+**Leave it:** Enter keeps the look, makes it the console's terminal's look and opens any.save; Esc, any other key, a click or the countdown's end puts the console back and returns where Use began.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Enter | keep | Keeps the look: it becomes the look of this console's terminal, as one change, and Save's review opens at once, so that one Save makes the look saved and in use. If the save fails or you leave Save, the console goes back, and the change stays in the draft. |
+| Esc | go back | Puts the console back as it was before Use, and writes nothing: the draft and vtium.conf stay as they were. |
+| any other key | - | Puts the console back as it was before Use, and writes nothing, as [Esc] does. |
+| q | - | Puts the console back as it was before Use, and writes nothing, as [Esc] does. |
+| Tab | - | Puts the console back as it was before Use, and writes nothing, as [Esc] does. |
+| Shift-Tab | - | Puts the console back as it was before Use, and writes nothing, as [Esc] does. |
+| Ctrl-C | quit | Puts the console back as it was before Use, then quits vtium-config without asking. The draft keeps every change. |
+| Click or wheel | - | Puts the console back as it was before Use, and writes nothing, as [Esc] does. |
 
 ## `any.too-small`
 
@@ -1550,7 +1567,7 @@ The screen below 80×25, which draws no view.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| q | quit | Quits vtium-config. If changes are not saved, it asks first, on one row. |
+| q | quit | Quits vtium-config. With changes that are not saved, it asks first, as [q] does on a tab. |
 | u | undo | Puts back the font and size the console had when vtium-config started. |
 | any other key | - | Does nothing here. |
 | Esc | - | Does nothing here. |
@@ -1792,7 +1809,7 @@ Open's submenu: the configurations, the open one marked, and Manage configuratio
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens the draft you chose as the configuration, and keeps the one that was open. On Manage configurations…, opens the sheet that renames and deletes them. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1818,7 +1835,7 @@ History's submenu: the versions installed before, newest first.
 | Click on a menu item | - | Chooses the item. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Opens a sheet for the version you chose, with View changes and Use this version. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1830,7 +1847,7 @@ History's submenu: the versions installed before, newest first.
 
 ## `any.menu.actions`
 
-The Actions menu: Try live, Read devices again, and Install as a system font, each greyed out with its reason where it cannot run.
+The Actions menu: Read devices again and Install as a system font, each greyed out with its reason where it cannot run.
 
 **Open it:** Alt-A on a tab with nothing open, or a click on Actions.
 
@@ -1845,8 +1862,8 @@ The Actions menu: Try live, Read devices again, and Install as a system font, ea
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |
 | F10 | Menu | Closes the menu bar. |
-| t r i | - | Chooses the item whose letter is underlined: Try live, Read devices again, or Install as a system font. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| r i | - | Chooses the item whose letter is underlined: Read devices again or Install as a system font. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1872,7 +1889,7 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 | Esc | Close | Closes the screen. |
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1896,7 +1913,7 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 | Esc | Cancel | Cancels, and changes nothing. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1922,7 +1939,7 @@ Save's review when /etc/vtium/vtium.conf changed on disk after the configuration
 | Esc | Cancel | Cancels, and changes nothing. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1968,7 +1985,7 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 | o | Output | Shows everything the save printed, or the summary alone again. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1994,7 +2011,7 @@ Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks
 | Esc | back | Goes back, with the same item highlighted. |
 | Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U | move | Scrolls, as the file view's keys do. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |

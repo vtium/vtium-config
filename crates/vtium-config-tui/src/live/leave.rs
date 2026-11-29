@@ -1,12 +1,12 @@
 //! Leaving: the console gets back the font it showed when the TUI started,
 //! and the TUI waits up to one second for the replies still due, so that no
-//! late reply reaches the shell after it exits. A trial that counts down
-//! ends here with `back:NAME`, which also gives back the size from before
-//! it, and a font that `k` kept goes back too, as a plain switch, which
-//! makes the console give back the size it drew before the first kept
-//! trial. A save makes the font the console draws the configuration's:
-//! after it, leaving gives back only what a tryout changed since
-//! ([`saved`]).
+//! late reply reaches the shell after it exits. A look whose question
+//! still counts down ends here with `back:NAME`, which also gives back the
+//! size from before it, and a look that Enter kept goes back too, as a
+//! plain switch, which makes the console give back the size it drew
+//! before the first kept look. A save makes the font the console draws
+//! the configuration's: after it, leaving gives back only what Use changed
+//! since and no save made the configuration's ([`saved`]).
 //!
 //! References:
 //! - ADR-1201 D4, "Giving the console back": leaving switches the console
@@ -20,6 +20,7 @@
 //!   gives back its size, a plain switch after a kept trial gives back the
 //!   size, and after a save, the console's font is the saved
 //!   configuration's, and leaving puts nothing back.
+//! - ADR-1201 D4, its note of 2026-11-29 under "After saving": leaving gives back only a look that is not saved.
 
 use vtium_config_core::ui::{Asker, Console, Effect, Live, Shared};
 
@@ -31,17 +32,17 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
     if state.leaving.is_some() {
         return Vec::new();
     }
-    let running = state.trial.take().is_some();
+    let running = state.using.take().is_some();
     state.pending = None;
     state.leaving = Some(status);
     let console = &shared.console;
     // the font the console ends on once the switch in flight, if any, is
     // answered: the start font is sent where it is another, and where a
-    // trial runs or `k` kept one since the start or the last save. A trial
-    // alone goes back as `back:NAME`, which gives back the size from
-    // before it and nothing a save already made the configuration's; a
-    // kept one needs the plain switch, which also gives back the size from
-    // before the first kept trial
+    // countdown runs or Enter kept a look since the start or the last
+    // save. A countdown alone goes back as `back:NAME`, which gives back
+    // the size from before it and nothing a save already made the
+    // configuration's; a kept look needs the plain switch, which also
+    // gives back the size from before the first kept look
     let last = console.in_flight.as_ref().or(console.shown_font.as_ref());
     let back = last != console.start_font.as_ref() || running || state.kept;
     let form = (running && !state.kept).then_some(Pending::Back);
@@ -62,9 +63,9 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
 }
 
 /// A save went through: the font the console ends on is the saved
-/// configuration's, so it becomes the one leaving gives back, a trial `k`
+/// configuration's, so it becomes the one leaving gives back, a look Enter
 /// kept before is the configuration's too, and leaving switches the
-/// console only after a later tryout.
+/// console only after a later Use.
 pub fn saved(console: &mut Console, state: &mut State) {
     state.kept = false;
     let last = console
