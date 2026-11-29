@@ -25,6 +25,7 @@ mod bar;
 mod layout;
 mod places;
 mod top;
+pub mod words;
 
 pub use bar::{Bar, Button, Side};
 pub use layout::{Options, Regions, SEARCH_ROWS_MAX};

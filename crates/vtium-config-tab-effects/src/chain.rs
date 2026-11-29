@@ -252,7 +252,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
     } else {
         uses.iter()
             .map(|(look, through)| match through {
-                Some(v) => format!("{look}, through the vtlook {}", canvas::printable(v)),
+                Some(v) => words::used_through(look, &canvas::printable(v)),
                 None => look.clone(),
             })
             .collect::<Vec<_>>()

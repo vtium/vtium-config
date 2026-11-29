@@ -193,7 +193,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
     let used: Vec<String> = uses
         .iter()
         .map(|(look, through)| match through {
-            Some(v) => format!("{look} through vtlook {}", canvas::printable(v)),
+            Some(v) => words::detail_used_through(look, &canvas::printable(v)),
             None => look.clone(),
         })
         .collect();

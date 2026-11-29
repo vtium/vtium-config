@@ -28,8 +28,10 @@ use common::{
     SIZES, act, check_rows, check_without_color, every_state, machines, open_search, rows_of,
     screen, search_type, snapshot, snapshot_text, walk_all,
 };
+use vtium_config_core::fontuse::State;
+use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::ui::{Action, Shared};
-use vtium_config_tab_fonts::Fonts;
+use vtium_config_tab_fonts::{Fonts, words};
 use vtium_config_widgets::tab::Tab;
 
 /// Highlights the font whose file or family is `name`, as Find's Enter
@@ -124,10 +126,11 @@ fn the_list_shows_the_highlighted_font_s_facts_beside_it() {
 
 #[test]
 fn each_of_the_five_states_shows_its_mark_in_words() {
+    let not_active = State::NotActive.words();
     check_screen(
         "fonts-states",
         &[
-            "○ not active",
+            not_active.as_str(),
             "○ turned off",
             "not usable yet",
             "trust",
@@ -156,9 +159,9 @@ fn the_configuration_s_row_lists_what_activate_missing_activates() {
         "fonts-activate-row",
         &[
             "○ not all active",
-            "Activates:",
-            "Stays off on purpose:",
-            "Cannot be activated:",
+            words::ACTIVATES,
+            words::STAYS_OFF,
+            words::CANNOT,
         ],
         true,
         |tab, shared, w, h| {
@@ -173,7 +176,11 @@ fn the_configuration_s_row_lists_what_activate_missing_activates() {
 fn enter_on_the_filter_line_lists_the_filters_in_the_list_box() {
     check_screen(
         "fonts-filter",
-        &["All fonts", "Monospaced fonts", "Fonts for Latin"],
+        &[
+            words::filter_name(Filter::All).as_str(),
+            words::filter_name(Filter::Monospaced).as_str(),
+            "Fonts for Latin",
+        ],
         true,
         |tab, shared, w, h| {
             screen(tab, shared, w, h, true);
@@ -276,7 +283,7 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
     check_screen(
         "fonts-missing",
         &[
-            "Not installed",
+            words::NOT_INSTALLED,
             "JetBrains Mono",
             "✗ missing",
             "named   font:JetBrains Mono",
@@ -298,14 +305,15 @@ fn without_color_each_of_the_five_states_is_its_word() {
     every_state(&mut shared);
     let mut tab = Fonts::new(false);
     let rows = walk_all(&mut tab, &shared, 100, 30);
+    let not_active = State::NotActive.words();
     for word in [
         "● active",
-        "○ not active",
+        not_active.as_str(),
         "○ turned off on purpose",
         "○ not active · fails trust",
         "not usable yet",
         "✗ missing",
-        "● always active",
+        words::ALWAYS.0,
     ] {
         assert!(rows.contains(word), "no {word:?} without color\n{rows}");
     }
