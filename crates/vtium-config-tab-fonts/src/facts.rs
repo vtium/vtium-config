@@ -5,7 +5,7 @@
 //! what Space does to it; on bitmap, outline or a class, how many fonts
 //! and families it holds and why Space does nothing there. On the filter
 //! line the facts say what the filters do, and on the configuration's own
-//! row they list what Activate missing would activate and what it leaves.
+//! row they list what Activate needed fonts would activate and what it leaves.
 //!
 //! Each fact is one line, cut where the pane is narrower than the fact,
 //! and F1 opens the facts uncut. The same lines serve the pane and F1, so
@@ -21,7 +21,7 @@
 //!   beside the list, and moving through the fonts shows each one's
 //!   facts without Enter.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   the marks, and the fonts Activate missing leaves, named apart.
+//!   the marks, and the fonts Activate needed fonts leaves, named apart.
 //! - ADR-1205 D4, as amended on 2026-11-27: the line that says which
 //!   list activates a package's font.
 //! - crates/AGENTS.md, "Strings on screen", rule 7: one line where a
@@ -210,7 +210,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     out
 }
 
-/// What Activate missing activates, what it leaves off on purpose, and
+/// What Activate needed fonts activates, what it leaves off on purpose, and
 /// what it cannot activate, with why.
 fn activate(known: &Known) -> Vec<FactLine> {
     let (mark, role) = vtium_config_core::fontuse::NOT_ALL_ACTIVE;

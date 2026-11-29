@@ -1,5 +1,5 @@
 //! The list at the left: the filter line, the configuration's own row
-//! with Activate missing, and the fonts in their tree, each node with its
+//! with Activate needed fonts, and the fonts in their tree, each node with its
 //! counts and each font with its mark. The filter line and the
 //! configuration's row stay at the top while the tree scrolls under them.
 //!
@@ -16,7 +16,7 @@
 //! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet: the filter line
 //!   with its count, the tree, and each row's state.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   the list's first item, Activate missing fonts with its count.
+//!   the list's first item, Activate needed fonts with its count.
 //! - ADR-1205 D2: the tree's levels, and each family's styles and mark.
 //! - ADR-1205 D3: the filters, and that only All fonts keeps a font the
 //!   font helper has not described.
@@ -43,7 +43,7 @@ use crate::words;
 pub enum Sel {
     /// The filter line.
     Filter,
-    /// The configuration's row, Activate missing fonts.
+    /// The configuration's row, Activate needed fonts.
     Activate,
     /// A node of the tree: bitmap or outline, a class or a family.
     Node(NodeId),
@@ -421,7 +421,7 @@ impl ListPane<'_> {
         ]
     }
 
-    /// The configuration's own row: its mark, then Activate missing with
+    /// The configuration's own row: its mark, then Activate needed fonts with
     /// its count, or what keeps its fonts from being all active.
     fn activate_line(&self) -> Vec<(String, Role)> {
         let counts = &self.known.counts();

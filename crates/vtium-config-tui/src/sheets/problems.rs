@@ -8,7 +8,7 @@
 //! Fix`. `[f]`, Enter, or a click on a problem plays the problem's fix
 //! from the fixes table of vtium-config-core: a macro that goes to the
 //! problem's place and, where vtium-config can resolve the problem itself,
-//! makes the change, as Activate missing does for the fonts the
+//! makes the change, as Activate needed fonts does for the fonts the
 //! configuration uses that are not active. With no problem, the screen
 //! reads "No problems found."
 //!
@@ -35,7 +35,7 @@
 //!   which goes to the place and makes the change where it can, and each
 //!   problem says what to do, a missing font with its package.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   the fix of those fonts is Activate missing.
+//!   the fix of those fonts is Activate needed fonts.
 //! - ADR-1403 D11, "Fonts that cannot be activated": a font that fails
 //!   the trust rule gets a warning line with its reason, and Enter goes to
 //!   the Fonts tab.
@@ -119,7 +119,7 @@ impl Problem {
 }
 
 /// The line of `n` fonts the configuration uses that are not active, whose
-/// fix is Activate missing.
+/// fix is Activate needed fonts.
 pub fn inactive_fonts(n: usize) -> Problem {
     Problem {
         stops: false,

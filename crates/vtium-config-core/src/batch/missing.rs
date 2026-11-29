@@ -1,6 +1,6 @@
-//! `activate --missing`: Activate missing on the command line. It finds,
+//! `activate --missing`: Activate needed fonts on the command line. It finds,
 //! in the current draft, every font the configuration uses that is
-//! installed and trusted but not active, as the TUI's Activate missing
+//! installed and trusted but not active, as the TUI's Activate needed fonts
 //! finds them, and `activate` then activates them in the draft through
 //! the same path as `activate PATH...`.
 //!
@@ -14,7 +14,7 @@
 //! family by its name, as in the TUI before the font helper answers.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing as one change through the normal activation path, and fonts turned off on purpose staying off.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts as one change through the normal activation path, and fonts turned off on purpose staying off.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the fonts turned off on purpose and those that cannot be activated, each listed apart.
 
 use std::path::{Path, PathBuf};
@@ -36,13 +36,13 @@ pub(super) struct Missing {
     reads: FontReads,
     /// The fonts the draft uses, as the draft stood before the change.
     pub used: Used,
-    /// What Activate missing does with them.
+    /// What Activate needed fonts does with them.
     pub done: Activated,
 }
 
 impl Missing {
     /// The fonts the current draft of `session` uses, and what Activate
-    /// missing does with them.
+    /// needed fonts does with them.
     pub(super) fn find(session: &Session<'_>) -> Result<Missing, Fail> {
         let paths = session.paths;
         let document = OnDisk::open(session)?;

@@ -39,7 +39,7 @@ pub enum Side {
 pub struct Button {
     /// The key, as the bar writes it inside its brackets, such as `Ctrl+S`.
     pub key: String,
-    /// The action's name, such as `Save` or `Activate missing (3)`.
+    /// The action's name, such as `Save` or `Activate needed fonts (3)`.
     pub label: String,
     /// The id of the key table's row the button acts as, such as
     /// `ctrl-s.view`, where it comes from one.

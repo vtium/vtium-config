@@ -686,7 +686,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
         "{}",
         text(&app)
     );
-    // each line's fix is its own: Activate missing for the fonts not
+    // each line's fix is its own: Activate needed fonts for the fonts not
     // active, and the Fonts tab for the font that fails trust
     keys(&mut app, &["Esc"]);
     let fixes: Vec<Kind> = problems.iter().map(|p| p.fix.kind).collect();

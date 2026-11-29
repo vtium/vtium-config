@@ -21,7 +21,7 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
  Warnings: Save still works
    Fonts                                                                                    [f] Fix
      1 font the configuration uses is not active
-     To resolve this, activate it: [f] runs Activate missing.
+     To resolve this, activate it: [f] runs Activate needed fonts.
    Fonts                                                                                    [f] Fix
      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
      /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
@@ -53,7 +53,7 @@ Every problem offers its fix. `[f] Fix` on the action bar, Enter, or a click on 
 
 ```text
 # Fonts the configuration uses that are not active: the Fonts tab's
-# Activate missing activates them as one change.
+# Activate needed fonts activates them as one change.
 Alt+N
 Expect At fonts
 A
@@ -177,17 +177,17 @@ Enter on the Fonts by role line opens what the look still misses, with the reaso
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab.*
 
-## Activate missing
+## Activate needed fonts
 
 A font draws on the console only while the batch, the file that lists the active resources, holds it. So a look whose font set names a font that is installed but not active draws without that font, and Terminus has been missing from My-Look. vtium-config lists, for the open configuration, every font that its font sets would draw and that is installed and trusted but not active. A font that a `-PATH` line or a masked list turns off on purpose does not count. [ADR-1205](../../architecture/font/ADR-1205-a-look-is-assembled-from-the-active-resources-and-a-resource-can-be-activated-only-from-a-root-owned-folder-on-a-filesystem-that-stays-mounted.md) D4 says which fonts count.
 
-The Fonts tab's second row offers to activate them, with the count, and so does `[A] Activate missing (1)` on the action bar. The tab lists the fonts as a tree: Bitmap or Outline, then the class, then the family and its styles. Terminus sits under Bitmap › OpenType bitmaps, as one style, Regular 8×16, in the file ter-u16n.otb. Once activated, it also joins Active fonts, the last group of the tree below a divider, marked `● not saved` until Save, beside the fonts that batch.conf and vtium-fonts.conf already activate.
+The Fonts tab's second row offers to activate them, with the count, and so does `[A] Activate needed fonts (1)` on the action bar. The tab lists the fonts as a tree: Bitmap or Outline, then the class, then the family and its styles. Terminus sits under Bitmap › OpenType bitmaps, as one style, Regular 8×16, in the file ter-u16n.otb. Once activated, it also joins Active fonts, the last group of the tree below a divider, marked `● not saved` until Save, beside the fonts that batch.conf and vtium-fonts.conf already activate.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
@@ -213,7 +213,7 @@ The Fonts tab's second row offers to activate them, with the count, and so does 
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Space] Activate  [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ○ not active · My-Look`.*
@@ -255,7 +255,7 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ● active`.*
 
-The top row now counts two problems. The document itself activates Terminus, so both of its problems leave the screen: the TUI's own and the check's about ter-u16n.otb. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate missing.
+The top row now counts two problems. The document itself activates Terminus, so both of its problems leave the screen: the TUI's own and the check's about ter-u16n.otb. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate needed fonts.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
@@ -298,7 +298,7 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
@@ -322,9 +322,9 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
 │                                                           │ │
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
- Undid Activate missing, 1 font. [Ctrl+Y] redoes it.
+ Undid Activate needed fonts (1). [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Space] Activate  [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ○ not active · My-Look`.*

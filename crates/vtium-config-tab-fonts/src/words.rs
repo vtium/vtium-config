@@ -436,7 +436,7 @@ pub fn missing_hint(named: &str) -> String {
     format!("No font file is installed for {named}. {advice}")
 }
 
-/// The first item of the list: Activate missing, with its count.
+/// The first item of the list: Activate needed fonts, with its count.
 pub fn activate_row(n: usize) -> String {
     vtium_config_core::fontuse::activate::words::item(n)
 }
@@ -504,16 +504,16 @@ pub fn fail_trust(n: usize) -> String {
     }
 }
 
-/// The heading in the first item's facts over the fonts Activate missing
+/// The heading in the first item's facts over the fonts Activate needed fonts
 /// would activate.
 pub const ACTIVATES: &str = "Activates:";
 
 /// The heading in the first item's facts over the fonts that stay off on
-/// purpose, which Activate missing leaves as they are.
+/// purpose, which Activate needed fonts leaves as they are.
 pub const STAYS_OFF: &str = "Stays off on purpose:";
 
 /// The heading in the first item's facts over the fonts that Activate
-/// missing cannot activate.
+/// needed fonts cannot activate.
 pub const CANNOT: &str = "Cannot be activated:";
 
 /// The foot of the first item's facts: what A and Enter do there.

@@ -1,12 +1,12 @@
 //! The fonts a configuration uses but has not activated: each of the five
 //! states found on a test machine's folders, with a package's list, a `-`
 //! line, root's file that turns a list off, a font on removable storage
-//! and a listed file that is not installed; and Activate missing, one
+//! and a listed file that is not installed; and Activate needed fonts, one
 //! change and one undo step that leaves the fonts turned off on purpose
 //! off and counts them apart.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the function, the five states and Activate missing.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the function, the five states and Activate needed fonts.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the marks, the action's count and its message.
 
 use std::collections::BTreeMap;
@@ -371,7 +371,7 @@ fn each_state_shows_its_mark_in_words() {
     );
 }
 
-// Activate missing puts every font that is not active into the
+// Activate needed fonts puts every font that is not active into the
 // document's batch as one change: one undo step, which Undo takes back.
 // The fonts turned off on purpose stay off, and those that fail the trust
 // rule or are missing are never activated, each counted apart.

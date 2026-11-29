@@ -267,10 +267,10 @@ fn click_button_any_does_what_the_button_s_key_does() {
     let (x, y) = locate(&app, "[Space] Activate");
     click(&mut app, x + 9, y);
     assert_eq!(last(&fonts).map(|a| a.row), Some("space.view.fonts"));
-    let (x, y) = locate(&app, "[?] Search");
-    click(&mut app, x, y);
-    assert_eq!(app.node(), "any.search");
-    keys(&mut app, &["Esc"]);
+    // the label, not only the key, takes the click
+    let (x, y) = locate(&app, "[A] Activate");
+    click(&mut app, x + 8, y);
+    assert_eq!(last(&fonts).map(|a| a.row), Some("shift-a.view.fonts"));
     let (x, y) = locate(&app, "[.] More");
     click(&mut app, x, y);
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));

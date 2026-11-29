@@ -1,6 +1,6 @@
 //! The Fonts tab driven through its `Tab` methods on the screen map's
 //! machine and on the large one: every row of the tab's nodes, Space and
-//! Activate missing and the changes they return, the action bar's
+//! Activate needed fonts and the changes they return, the action bar's
 //! button and its count, that `t` sends nothing, the picture's switch and
 //! the preview, the filters, the shell's search handed to the tab, the
 //! detail and the install of a font of your own, the clicks on the places
@@ -14,7 +14,7 @@
 //! - ADR-1206 D3: the navigation state holds the search, and each tab
 //!   keeps the indexes that match.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   Activate missing, its count and its message, and fonts turned off on
+//!   Activate needed fonts, its count and its message, and fonts turned off on
 //!   purpose staying off.
 //! - ADR-1206 D10: nothing scans the font folders on a keypress.
 
@@ -384,7 +384,7 @@ fn enter_on_the_configuration_s_row_does_what_a_does() {
 }
 
 #[test]
-fn the_bar_counts_activate_missing_while_a_font_waits_and_drops_it_otherwise() {
+fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwise() {
     let mut shared = map();
     let tab = Fonts::new(true);
     screen(&tab, &shared, 100, 30, true);
@@ -414,14 +414,14 @@ fn the_bar_counts_activate_missing_while_a_font_waits_and_drops_it_otherwise() {
     );
     assert!(
         tab.bar_labels(&shared)
-            .contains(&("shift-a.view.fonts", "Activate missing (1)".to_owned())),
+            .contains(&("shift-a.view.fonts", "Activate needed fonts (1)".to_owned())),
         "{:?}",
         tab.bar_labels(&shared)
     );
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
-    assert!(labels(&tab, &shared).contains(&"[A] Activate missing (1)".to_owned()));
+    assert!(labels(&tab, &shared).contains(&"[A] Activate needed fonts (1)".to_owned()));
     let last = rows.last().cloned().unwrap_or_default();
-    assert!(last.contains("[A] Activate missing (1)"), "{last}");
+    assert!(last.contains("[A] Activate needed fonts (1)"), "{last}");
     // at 80 columns the bar moves it behind More, so it stays reachable
     let rows = rows_of(&screen(&tab, &shared, 80, 25, true));
     let last = rows.last().cloned().unwrap_or_default();

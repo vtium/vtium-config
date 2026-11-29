@@ -97,7 +97,7 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     }
 
     /// The labels the tab gives its buttons on `shared` in place of their
-    /// rows' own, by the row's id, such as `Activate missing (3)` for
+    /// rows' own, by the row's id, such as `Activate needed fonts (3)` for
     /// `shift-a.view.fonts`. A tab whose buttons say what their rows say
     /// gives none.
     fn bar_labels(&self, _shared: &S) -> Vec<(&'static str, String)> {

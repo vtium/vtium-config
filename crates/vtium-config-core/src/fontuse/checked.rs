@@ -3,7 +3,7 @@
 //!
 //! The console's check judges a font against the batch the system holds,
 //! and not the open document's own changes to the active resources. So
-//! after Activate missing, until Save installs the change, the check still
+//! after Activate needed fonts, until Save installs the change, the check still
 //! says that each font it activated is not active. The walk judges with
 //! the document's changes, and where it finds the font active, the line
 //! is no problem of the configuration's: Save makes it true.

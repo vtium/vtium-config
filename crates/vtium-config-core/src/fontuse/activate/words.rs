@@ -1,4 +1,4 @@
-//! The words of Activate missing wherever it shows: the change's name,
+//! The words of Activate needed fonts wherever it shows: the change's name,
 //! the message after it, the action bar's button, the Fonts list's first
 //! item, a look's mark and the Problems list's warning line.
 //!
@@ -17,8 +17,7 @@ fn fonts(n: usize) -> String {
 
 /// The change's name, which Undo and the File menu show.
 pub fn step(n: usize) -> String {
-    let fonts = fonts(n);
-    format!("Activate missing, {fonts}")
+    format!("Activate needed fonts ({n})")
 }
 
 /// How the message starts after the action activated `n` fonts.
@@ -71,14 +70,14 @@ pub fn both(n: usize, off: usize, cannot: usize) -> String {
     }
 }
 
-/// The action bar's button, `[A] Activate missing (3)`, by its label.
+/// The action bar's button, `[A] Activate needed fonts (3)`, by its label.
 pub fn button(n: usize) -> String {
-    format!("Activate missing ({n})")
+    format!("Activate needed fonts ({n})")
 }
 
 /// The Fonts list's first item.
 pub fn item(n: usize) -> String {
-    format!("Activate missing fonts ({n})")
+    format!("Activate needed fonts ({n})")
 }
 
 /// A look's mark beside its name, as in `My-Look · 2 fonts not

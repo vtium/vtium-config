@@ -1008,7 +1008,7 @@ mod console;
 
 /// `activate --missing` activates, in the draft, each font that the
 /// draft's font sets use and that is installed and trusted but not active,
-/// as the TUI's Activate missing does. A font turned off on purpose stays
+/// as the TUI's Activate needed fonts does. A font turned off on purpose stays
 /// off, and a font that is not installed cannot be activated: each gets a
 /// line of its own. The check here is the console this workspace builds.
 /// Until the install it still says `PATH is not active` of a font the
@@ -1016,7 +1016,7 @@ mod console;
 /// leaves that line out, because both read the console's own wording.
 ///
 /// References:
-/// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing through the normal activation path, and fonts turned off on purpose staying off.
+/// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts through the normal activation path, and fonts turned off on purpose staying off.
 #[test]
 fn activate_missing_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart() {
     let f = fixture("missing");
