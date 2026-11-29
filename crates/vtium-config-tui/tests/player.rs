@@ -613,7 +613,11 @@ fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
                 Some("Keys from the start: Alt+L Enter Down Down Enter Down Down"),
                 "{what}"
             );
-            assert_eq!(lines.next(), Some("The screen:"), "{what}");
+            assert_eq!(
+                lines.next(),
+                Some(vtium_config_tui::player::words::THE_SCREEN),
+                "{what}"
+            );
             assert_eq!(run.status, 1, "{what}");
             // headless play prints the report on standard output
             assert!(run.out.text().contains(&report), "{what}");

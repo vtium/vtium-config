@@ -33,6 +33,7 @@ use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods};
 use vtium_config_widgets::menu::Pick;
 
 use super::encode::press_of_bar;
+use super::words;
 use crate::app::App;
 use crate::view;
 
@@ -263,9 +264,10 @@ impl Found {
             })
         };
         let one = |k: Option<KeyPress>, what: &str| {
-            Some(k.map(|k| vec![k]).ok_or_else(|| {
-                format!("its key, {what}, has no name in a macro, so no step can press it.")
-            }))
+            Some(
+                k.map(|k| vec![k])
+                    .ok_or_else(|| words::key_has_no_name(what)),
+            )
         };
         match &self.place {
             Place::MenuItem {
@@ -275,7 +277,7 @@ impl Found {
                 &c.to_string(),
             ),
             Place::Button { key } => one(press_of_bar(key), key),
-            Place::Menu { letter } | Place::Tab { letter } => one(alt(*letter), "an Alt letter"),
+            Place::Menu { letter } | Place::Tab { letter } => one(alt(*letter), words::ALT_LETTER),
             Place::MenuItem { letter: None, .. } | Place::Line { .. } | Place::Box { .. } => None,
         }
     }
@@ -362,7 +364,7 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
                 }
             )
         });
-        if let Some(found) = one(hits, label, "the open menu")? {
+        if let Some(found) = one(hits, label, words::OPEN_MENU)? {
             return Ok(found);
         }
     }
@@ -392,7 +394,7 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
             cell: (r.x, r.y),
         });
     }
-    if let Some(found) = one(hits, label, "the action bar")? {
+    if let Some(found) = one(hits, label, words::ACTION_BAR)? {
         return Ok(found);
     }
     // the menus and tabs of the top row
@@ -418,15 +420,15 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
             });
         }
     }
-    if let Some(found) = one(hits, label, "the top row")? {
+    if let Some(found) = one(hits, label, words::TOP_ROW)? {
         return Ok(found);
     }
     // the lines and boxes of the viewer
     let hits = viewer_hits(screen, label);
-    if let Some(found) = one(hits, label, "the viewer")? {
+    if let Some(found) = one(hits, label, words::VIEWER)? {
         return Ok(found);
     }
-    Err(format!("the screen shows no {label:?} to click."))
+    Err(words::no_label(label))
 }
 
 /// The lines and boxes of the viewer that begin with `label`. A row inside
@@ -475,15 +477,8 @@ fn one(mut hits: Vec<Found>, label: &str, place: &str) -> Result<Option<Found>, 
         0 => Ok(None),
         1 => Ok(hits.pop()),
         _ => {
-            let at: Vec<String> = hits
-                .iter()
-                .take(2)
-                .map(|f| format!("row {} column {}", f.cell.1, f.cell.0))
-                .collect();
-            Err(format!(
-                "{place} shows {label:?} twice, at {}.",
-                at.join(" and at ")
-            ))
+            let at: Vec<(u16, u16)> = hits.iter().take(2).map(|f| (f.cell.1, f.cell.0)).collect();
+            Err(words::twice(place, label, &at))
         }
     }
 }

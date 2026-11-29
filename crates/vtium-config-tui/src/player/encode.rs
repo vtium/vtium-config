@@ -25,6 +25,7 @@ use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods as MacroMods
 use vtium_config_widgets::keys::{Button, Code, Decoder, Event, Key, Mods, Mouse};
 use vtium_term::{Key as TermKey, MouseButton, MouseEvent, Terminal};
 
+use super::words;
 use crate::port::MOUSE_ON;
 
 /// A vtium console's terminal, which turns a key into the bytes it sends.
@@ -70,17 +71,15 @@ impl Encoder {
     pub fn key(&mut self, press: KeyPress) -> Result<Key, String> {
         let bytes = self.bytes(press);
         if bytes.is_empty() {
-            return Err(format!(
-                "{press} cannot be pressed: a terminal sends nothing for it."
-            ));
+            return Err(words::sends_nothing(&press));
         }
         let events = Decoder::new().feed(&bytes);
         match events.as_slice() {
             [Event::Key(key)] => Ok(*key),
-            _ => Err(format!(
-                "{press} cannot be pressed: a terminal sends it as {}, which the TUI reads as {}.",
-                shown(&bytes),
-                read_as(&events)
+            _ => Err(words::sends_other(
+                &press,
+                &shown(&bytes),
+                &read_as(&events),
             )),
         }
     }
@@ -221,9 +220,9 @@ fn read_as(events: &[Event]) -> String {
         })
         .collect();
     match (events.len(), keys.len()) {
-        (0, _) => "no key".to_owned(),
-        (_, 0) => "no key, but a report or a reply".to_owned(),
-        (n, _) => format!("{n} inputs, {}", keys.join(" then ")),
+        (0, _) => words::NO_KEY.to_owned(),
+        (_, 0) => words::NO_KEY_BUT_REPORT.to_owned(),
+        (n, _) => words::inputs(n, &keys),
     }
 }
 

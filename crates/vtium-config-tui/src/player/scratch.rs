@@ -145,7 +145,7 @@ fn fresh(parent: &Path) -> Result<PathBuf, String> {
     }
     Err(words::cannot_copy(
         parent,
-        &std::io::Error::other("every name is taken"),
+        &std::io::Error::other(words::EVERY_NAME_TAKEN),
     ))
 }
 
@@ -276,22 +276,22 @@ pub fn said(name: &str, before: &Installed, after: &Installed) -> String {
     let mut files = vec![TARGET.to_owned()];
     for (frit, bytes) in &after.frits {
         if before.frits.get(frit) != Some(bytes) {
-            files.push(format!("the font set {frit}"));
+            files.push(words::scratch_font_set(frit));
         }
     }
     for frit in before.frits.keys() {
         if !after.frits.contains_key(frit) {
-            files.push(format!("the font set {frit}, removed"));
+            files.push(words::scratch_font_set_removed(frit));
         }
     }
     for (scheme, bytes) in &after.schemes {
         if before.schemes.get(scheme) != Some(bytes) {
-            files.push(format!("the color scheme {scheme}"));
+            files.push(words::scratch_scheme(scheme));
         }
     }
     for scheme in before.schemes.keys() {
         if !after.schemes.contains_key(scheme) {
-            files.push(format!("the color scheme {scheme}, removed"));
+            files.push(words::scratch_scheme_removed(scheme));
         }
     }
     words::scratch_saved(&words::save_command(name), &files)

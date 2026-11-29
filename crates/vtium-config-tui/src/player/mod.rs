@@ -37,6 +37,7 @@ pub mod headless;
 pub mod label;
 pub mod scratch;
 mod step;
+pub mod words;
 
 use std::collections::VecDeque;
 use std::io::{BufRead, Write};
@@ -371,7 +372,9 @@ impl Player {
     fn fail(&mut self, app: &App, line: usize, step: &Step, reason: &str) -> Next {
         let screen = Screen::of(app).rows();
         let mut report = failure_report(&self.options.file, line, step, reason, &self.path);
-        report.push_str("\nThe screen:\n");
+        report.push('\n');
+        report.push_str(words::THE_SCREEN);
+        report.push('\n');
         report.push_str(&screen.join("\n"));
         self.last = screen;
         if let Some(d) = &self.options.debug {
@@ -400,7 +403,7 @@ impl Player {
         if let Some(d) = &self.options.debug {
             let _ = d.step(line, &Screen::of(app).rows());
         }
-        let text = format!("{}:{line}: {step}: ok", self.options.file);
+        let text = words::step_ok(&self.options.file, line, step);
         self.say(&text);
     }
 
@@ -671,115 +674,5 @@ impl Source for Player {
             0 => status,
             failed => failed,
         }
-    }
-}
-
-/// The words the player puts on the screen and in its log.
-pub mod words {
-    /// A live run with changes not saved.
-    pub const LIVE_UNSAVED: &str = "vtium-config: the configuration has changes that are not saved: save or revert them before a live run.";
-
-    /// A live run with no log to write each real command to.
-    pub const NO_LOG: &str =
-        "vtium-config: a live run has no log to write its commands to, so it does not run.";
-
-    /// The line that refuses a live run asked for by one side alone, or
-    /// `None` where both or neither ask.
-    pub fn live_mismatch(file: &str, set_live: bool, flag: bool) -> Option<String> {
-        match (set_live, flag) {
-            (true, false) => Some(format!(
-                "vtium-config: {file} asks for a live run with Set Live, but --live is missing."
-            )),
-            (false, true) => Some(format!(
-                "vtium-config: --live asks for a live run, but {file} does not start with Set Live."
-            )),
-            _ => None,
-        }
-    }
-
-    /// The command Save runs, as a live run logs it.
-    pub fn save_command(name: &str) -> String {
-        format!(
-            "sudo vtium-config apply, saving {name} to {}",
-            crate::save::privileged::TARGET
-        )
-    }
-
-    /// The line a live run logs before a real command.
-    pub fn logged(file: &str, line: usize, command: &str) -> String {
-        format!("live macro {file} line {line} runs: {command}")
-    }
-
-    /// A real command whose line could not be logged.
-    pub fn unlogged(why: &str) -> String {
-        format!("vtium-config cannot log the command, so it does not run it: {why}")
-    }
-
-    /// The message row after a key from the terminal stopped the macro.
-    pub fn stopped(line: usize, step: &str) -> String {
-        if line == 0 {
-            return "A key from the terminal stopped the macro before its first step.".to_owned();
-        }
-        format!("A key from the terminal stopped the macro at line {line}: {step}.")
-    }
-
-    /// The message row once the macro ended, which fits one line at 80
-    /// columns for a file name of up to 40 characters.
-    pub fn ended(file: &str, line: usize) -> String {
-        format!("{file} ended after line {line}: every step passed.")
-    }
-
-    /// The message row after a step failed: the report's first line, and
-    /// F1 for the rest.
-    pub fn failed(first: &str) -> String {
-        format!("{first} [F1] says more.")
-    }
-
-    /// `Expect Saved` with changes not saved.
-    pub fn not_saved(n: usize) -> String {
-        let changes = if n == 1 { "change is" } else { "changes are" };
-        format!("{n} {changes} not saved.")
-    }
-
-    /// A scratch copy that could not be made.
-    pub fn cannot_copy(path: &std::path::Path, e: &std::io::Error) -> String {
-        format!(
-            "vtium-config cannot make the scratch copy in {}: {e}",
-            path.display()
-        )
-    }
-
-    /// Install as a system font… on a scratch copy.
-    pub fn scratch_font(source: &std::path::Path) -> String {
-        format!(
-            "On a scratch copy, vtium-config would ready {} as a system font, and changes nothing.",
-            source.display()
-        )
-    }
-
-    /// A Save on a scratch copy whose draft is missing.
-    pub fn scratch_no_draft(name: &str) -> String {
-        format!("The scratch copy holds no draft {name}.")
-    }
-
-    /// A Save on a scratch copy whose draft the check refuses, with what
-    /// the check found, which F1 shows.
-    pub fn scratch_refused(name: &str, problems: &[String]) -> String {
-        let mut out = format!(
-            "the check found problems in draft {name}. The scratch copy keeps your changes."
-        );
-        for line in problems {
-            out.push('\n');
-            out.push_str(line);
-        }
-        out
-    }
-
-    /// What a Save on a scratch copy says it would do.
-    pub fn scratch_saved(command: &str, files: &[String]) -> String {
-        format!(
-            "On a scratch copy, Save changes nothing. It would run {command}, which would change {}.",
-            files.join(", ")
-        )
     }
 }

@@ -21,6 +21,7 @@ use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
 
 use super::label::{self, Found, Place, Screen, begins};
+use super::words;
 use crate::app::{App, Event};
 
 /// The most keys one `Click` presses to move a highlight, so a list that
@@ -106,7 +107,7 @@ pub(super) fn typed(c: char) -> Result<KeyPress, String> {
     }
     Character::new(c)
         .map(|c| KeyPress::plain(MacroKey::Char(c)))
-        .ok_or_else(|| format!("{c:?} cannot be typed: it is no key a terminal sends."))
+        .ok_or_else(|| words::cannot_type(c))
 }
 
 /// The work of `Click "LABEL"`.
@@ -122,9 +123,7 @@ fn click(app: &App, label: &str) -> Begun {
         Place::MenuItem {
             greyed: Some(why), ..
         } => {
-            return Err(format!(
-                "{label:?} is greyed out ({why}) and has no letter to press."
-            ));
+            return Err(words::greyed(label, &why));
         }
         Place::MenuItem { pick, .. } => Toward::Menu(pick),
         Place::Button { .. } | Place::Menu { .. } | Place::Tab { .. } => return Ok(Vec::new()),
@@ -154,10 +153,7 @@ impl Seek {
             return Ok(None);
         };
         if self.last.as_ref() == Some(&here) || self.pressed >= SEEK_MAX {
-            return Err(format!(
-                "the highlight stops before it reaches {:?}.",
-                self.label
-            ));
+            return Err(words::stops_before(&self.label));
         }
         self.last = Some(here);
         self.pressed = self.pressed.saturating_add(1);
@@ -168,10 +164,7 @@ impl Seek {
     /// begins with the label, or no key on it.
     fn line(&self, screen: &Screen) -> Result<(String, Option<MacroKey>), String> {
         let Some(at) = screen.highlight() else {
-            return Err(format!(
-                "nothing in the viewer is highlighted, so no key moves to {:?}.",
-                self.label
-            ));
+            return Err(words::no_line_highlighted(&self.label));
         };
         let text = screen.viewer_line(at);
         if begins(&text, &self.label) {
@@ -183,7 +176,7 @@ impl Seek {
                 Place::Line { row } => Some(row),
                 _ => None,
             })
-            .ok_or_else(|| format!("no line of the viewer begins with {:?}.", self.label))?;
+            .ok_or_else(|| words::no_line_begins(&self.label))?;
         let key = if target > at {
             MacroKey::Down
         } else {
@@ -200,16 +193,10 @@ impl Seek {
             .filter(|f| matches!(f.place, Place::Box { .. }))
             .collect();
         let Some(target) = hits.first() else {
-            return Err(format!(
-                "no box of the viewer begins with {:?}.",
-                self.label
-            ));
+            return Err(words::no_box_begins(&self.label));
         };
         let Some(at) = screen.heavy_box() else {
-            return Err(format!(
-                "no box of the viewer is highlighted, so no key moves to {:?}.",
-                self.label
-            ));
+            return Err(words::no_box_highlighted(&self.label));
         };
         let Place::Box { row } = target.place else {
             return Ok((String::new(), None));
@@ -262,12 +249,12 @@ pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String>
             if Screen::of(app).shows(text.as_str()) {
                 Ok(())
             } else {
-                Err("the screen does not show it.".to_owned())
+                Err(words::DOES_NOT_SHOW.to_owned())
             }
         }
         Expectation::ShowsNot(text) => {
             if Screen::of(app).shows(text.as_str()) {
-                Err("the screen shows it.".to_owned())
+                Err(words::SHOWS.to_owned())
             } else {
                 Ok(())
             }
@@ -277,14 +264,14 @@ pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String>
             if at == node.as_str() {
                 Ok(())
             } else {
-                Err(format!("the TUI is at {at}."))
+                Err(words::is_at(at))
             }
         }
         Expectation::Saved if count == 0 => Ok(()),
-        Expectation::Saved => Err(super::words::not_saved(count)),
+        Expectation::Saved => Err(words::not_saved(count)),
         Expectation::Unsaved if count > 0 => Ok(()),
-        Expectation::Unsaved => Err("every change is saved.".to_owned()),
-        Expectation::Exited(_) => Err("the TUI has not exited.".to_owned()),
+        Expectation::Unsaved => Err(words::ALL_SAVED.to_owned()),
+        Expectation::Exited(_) => Err(words::NOT_EXITED.to_owned()),
     }
 }
 
@@ -293,11 +280,9 @@ pub(super) fn expect(app: &App, expectation: &Expectation) -> Result<(), String>
 pub(super) fn after_exit(step: &Step, status: u8) -> Result<(), String> {
     match step {
         Step::Expect(Expectation::Exited(n)) if *n == status => Ok(()),
-        Step::Expect(Expectation::Exited(_)) => {
-            Err(format!("the TUI exited with status {status}."))
-        }
+        Step::Expect(Expectation::Exited(_)) => Err(words::exited_with(status)),
         Step::Comment(_) | Step::Blank | Step::Sleep(_) => Ok(()),
-        _ => Err(format!("the TUI has exited, with status {status}.")),
+        _ => Err(words::has_exited(status)),
     }
 }
 
