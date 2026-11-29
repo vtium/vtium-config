@@ -45,9 +45,6 @@ pub enum Effect {
     Wait(Duration),
     /// Runs the privileged step that installs the plan: Save.
     Install(crate::draft::Plan),
-    /// Runs the privileged step that installs the font file the desk
-    /// readied as a system font.
-    InstallFont,
     /// Draws the detailed specimen of the font set `font` at `height`
     /// pixels, at most `max` pixels, its summary counted on the display
     /// `display`.
@@ -110,9 +107,10 @@ pub enum Op {
     Fonts,
     /// Lists the versions installed before.
     Versions,
-    /// Readies the install of the font file at this path, one of the
-    /// person's own, as a system font.
-    SystemFont(PathBuf),
+    /// Readies the install of the font files at `paths`, the person's own,
+    /// as system fonts, which the question names `name`: a family's name,
+    /// or a font's.
+    SystemFont { name: String, paths: Vec<PathBuf> },
 }
 
 /// A change to the shared state, which update makes in one place.

@@ -105,19 +105,13 @@ impl Machine for Helper {
         self.system.ready_font(source)
     }
 
-    fn install_font(&mut self) -> Result<(), String> {
-        // the new system font can change what a font set by its name draws
-        self.tools.forget();
-        self.system.install_font()
-    }
-
     fn installed(&mut self) -> Result<Installed, String> {
         self.system.installed()
     }
 
     fn save(&mut self, name: &str, plan: &Plan) -> Result<vtium_config_tui::save::Saved, String> {
-        // a save can write font sets, so a kept cell or picture of a font
-        // set by its name may no longer be what it draws
+        // a save can write font sets and system fonts, so a kept cell or
+        // picture of a font set by its name may no longer be what it draws
         self.tools.forget();
         self.system.save(name, plan)
     }

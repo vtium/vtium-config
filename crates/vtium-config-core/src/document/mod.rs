@@ -141,6 +141,15 @@ pub enum Edit {
         path: PathBuf,
         change: Option<batch::Change>,
     },
+    /// Makes the document install the font of the person's own at
+    /// `source` as a system font at `target`, or takes that install back
+    /// with `None`. Save copies the font with the draft's other files, so
+    /// an [`Edit::Active`] for `target` in the same [`Edit::All`] installs
+    /// and activates the font as one change.
+    Install {
+        source: PathBuf,
+        target: Option<PathBuf>,
+    },
     /// Drops every font set change, every color scheme change and every
     /// change to the active resources, as Revert to saved does.
     Drop,
@@ -185,6 +194,9 @@ pub struct Review {
     /// Each resource the save activates or deactivates, in the order the
     /// changes were made.
     pub active: Vec<(PathBuf, batch::Change)>,
+    /// Each font of the person's own the save installs as a system font,
+    /// with the path it installs the font at, in the order they were made.
+    pub installs: Vec<(PathBuf, PathBuf)>,
 }
 
 impl Review {
@@ -215,6 +227,7 @@ impl Review {
             .saturating_add(self.font_sets.len())
             .saturating_add(self.schemes.len())
             .saturating_add(self.active.len())
+            .saturating_add(self.installs.len())
     }
 }
 
@@ -314,6 +327,12 @@ impl Document {
                 .iter()
                 .map(|(p, c)| (p.to_path_buf(), c))
                 .collect(),
+            installs: self
+                .content
+                .active
+                .installs()
+                .map(|(s, t)| (s.to_path_buf(), t.to_path_buf()))
+                .collect(),
         }
     }
 
@@ -386,6 +405,9 @@ impl Content {
                 }
             }
             Edit::Active { path, change } => self.active.set(path.clone(), *change),
+            Edit::Install { source, target } => {
+                self.active.set_install(source.clone(), target.clone());
+            }
             Edit::Drop => {
                 self.font_sets.kept.clear();
                 self.font_sets.removed.clear();

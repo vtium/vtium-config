@@ -330,7 +330,7 @@ pub const CHANGE_PRESET: &str =
 /// A resource in the person's own folder, in its detail.
 pub fn own_detail(kind: &str) -> String {
     format!(
-        "in your own folder, so vtium cannot use it: copy it as root into {}, then activate it",
+        "in your own folder. vtium uses a {kind} from there once root copies it into {}",
         system_folder(kind)
     )
 }
@@ -356,12 +356,13 @@ pub const SPACE_ON_VTLOOK: &str =
 pub const SPACE_ON_KNOWN: &str =
     "A filter needs no activating: a vtlook uses one by naming it in a section.";
 
-/// Space on a resource in the person's own folder.
+/// Space on a resource in the person's own folder: the line, and what
+/// `[F1]` opens behind it, with the file's `path`.
 pub fn space_own(kind: &str, path: &str) -> (String, String) {
     (
-        format!("This {kind} is in your own folder, so vtium cannot use it. [F1] says how."),
+        format!("This {kind} is in your own folder. [F1] says how vtium can use it."),
         format!(
-            "This {kind} is in your own folder, so vtium cannot use it. Copy it as root into {}, then activate it here. {path}",
+            "{path} is in your own folder. vtium uses a {kind} from there once root copies it into {}. Activate the copy here.",
             system_folder(kind)
         ),
     )

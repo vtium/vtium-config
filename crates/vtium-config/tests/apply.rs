@@ -106,6 +106,7 @@ impl Fixture {
                 new: new.to_owned(),
             }],
             removals: Vec::new(),
+            system_fonts: Vec::new(),
             accepts: Accepts::Nothing,
         }
     }
@@ -231,6 +232,7 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
             },
         ],
         removals: Vec::new(),
+        system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
@@ -260,6 +262,7 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
 fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
     let f = fixture("anyway", Some("font-size=10\n"));
     let plan = |accepts| Plan {
+        system_fonts: Vec::new(),
         accepts,
         ..f.conf_plan("font-size=lots\n")
     };
@@ -356,6 +359,7 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
             new: "source=builtin:unifont\n".to_owned(),
         }],
         removals: Vec::new(),
+        system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
@@ -494,6 +498,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
             path: fonts.join(format!("{name}.vtfrit")),
             old: std::fs::read(fonts.join(format!("{name}.vtfrit"))).expect("the frit"),
         }],
+        system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
     };
     for (name, says) in [
@@ -726,6 +731,7 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
             new: "source=builtin:unscii-8\ncover=SECRET-TOKEN-4242\n".into(),
         }],
         removals: Vec::new(),
+        system_fonts: Vec::new(),
         accepts: Accepts::Nothing,
     });
     let (status, out, err) = f.apply(&draft);

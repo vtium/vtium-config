@@ -95,7 +95,8 @@ impl History {
 /// installed it is then no change, and one that `content` holds as the
 /// system held it before the save is now a change back. So undoing past a
 /// save brings back what the document held then, as a change that is not
-/// saved.
+/// saved. A font the save installed as a system font stays installed, so
+/// no step keeps its install.
 pub(super) fn rebase(content: &mut Content, saved: &Changes, was: &Installed, now: &Installed) {
     let sets = &mut content.font_sets;
     rebase_files(&mut sets.kept, &mut sets.removed, &was.frits, &now.frits);
@@ -106,6 +107,11 @@ pub(super) fn rebase(content: &mut Content, saved: &Changes, was: &Installed, no
         &was.schemes,
         &now.schemes,
     );
+    // a font the save installed as a system font stays installed, so no
+    // step installs it again or takes the install back
+    for (source, _) in saved.installs() {
+        content.active.set_install(source.to_path_buf(), None);
+    }
     // a resource is active or not, so the save's change tells what the
     // system held before it
     for (path, installed) in saved.iter() {

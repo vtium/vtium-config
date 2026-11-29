@@ -409,9 +409,6 @@ impl Desk for Slow {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err("no".to_owned())
     }
-    fn install_font(&mut self) -> Result<(), String> {
-        Err("no".to_owned())
-    }
     fn cell(&mut self, font: String, height: u32, back: &Back) {
         back.send(Helped::Celled {
             font,
@@ -584,9 +581,6 @@ impl Desk for Summaries {
         None
     }
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
-        Err("no".to_owned())
-    }
-    fn install_font(&mut self) -> Result<(), String> {
         Err("no".to_owned())
     }
     fn summary(&mut self, font: String, height: u32, _back: &Back) {

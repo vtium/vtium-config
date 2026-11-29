@@ -9,6 +9,7 @@
 
 mod answers;
 pub mod fix;
+mod install;
 pub mod update;
 
 use vtium_config_core::ui::Shared;
@@ -70,11 +71,9 @@ pub enum Event {
     /// The devices connected now, which the loop read for Read devices
     /// again, or `None` where it cannot read them.
     Devices(Option<vtium_config_core::flowmodel::Present>),
-    /// The font file the loop readied as a system font, or why it cannot
-    /// be one.
-    FontReady(Result<crate::live::machine::Ready, String>),
-    /// The install of the readied font ended, or why it failed.
-    FontInstalled(Result<(), String>),
+    /// The font files the loop readied as system fonts, or why one of
+    /// them cannot be one.
+    FontReady(Result<crate::live::machine::Readied, String>),
     /// What the loop read or did for Save.
     Save(crate::save::Came),
     /// The person's editor exited: the copy's text and what the check

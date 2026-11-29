@@ -199,10 +199,6 @@ impl Machine for Scratch<'_> {
         Err(words::scratch_font(source))
     }
 
-    fn install_font(&mut self) -> Result<(), String> {
-        Err(words::SCRATCH_INSTALL.to_owned())
-    }
-
     fn installed(&mut self) -> Result<Installed, String> {
         Ok(self.installed.clone())
     }

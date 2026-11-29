@@ -60,21 +60,26 @@ pub fn draw(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
         .nav()
         .question()
         .is_some_and(|q| q.then.row == super::INSTALL_FONT);
-    if let (true, Some(ready)) = (asking, &app.live().font) {
-        let mut lines = wrapped(&words::system_font_copy(ready), inner, Role::Row);
-        lines.push((String::new(), Role::Row));
-        // the command runs on over as many lines as it needs, unbroken by
-        // words, so it reads as it would be typed
-        let command: Vec<char> = ready.command.chars().collect();
-        for piece in command.chunks(inner.saturating_sub(2).max(1)) {
-            lines.push((
-                format!("  {}", piece.iter().collect::<String>()),
-                Role::Heading,
-            ));
+    if let (true, Some(readied)) = (asking, &app.live().font) {
+        let mut lines = Vec::new();
+        // the copies fill what the viewer leaves beside the sheet's other
+        // lines, and the rest are counted
+        let room = usize::from(within.height).saturating_sub(6).max(1);
+        let shown = if readied.fonts.len() > room {
+            room.saturating_sub(1)
+        } else {
+            room
+        };
+        for ready in readied.fonts.iter().take(shown) {
+            lines.extend(wrapped(&words::system_font_copy(ready), inner, Role::Row));
+        }
+        let more = readied.fonts.len().saturating_sub(shown);
+        if more > 0 {
+            lines.extend(wrapped(&words::system_font_more(more), inner, Role::Row));
         }
         lines.push((String::new(), Role::Row));
-        lines.extend(wrapped(words::SYSTEM_FONT_NOW, inner, Role::Dim));
-        let area = sheet::centered(within, w, rows(&lines));
+        lines.extend(wrapped(words::SYSTEM_FONT_SAVE, inner, Role::Dim));
+        let area = sheet::centered(within, w, rows(&lines).min(within.height));
         show(buf, area, words::SYSTEM_FONT_TITLE, &lines, color);
     }
 }

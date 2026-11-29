@@ -189,10 +189,6 @@ impl Machine for Demo {
     fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
         Err(NO_FONT.to_owned())
     }
-
-    fn install_font(&mut self) -> Result<(), String> {
-        Err(NO_FONT.to_owned())
-    }
 }
 
 /// Runs the TUI on `fixture` in this terminal until the person quits, and
