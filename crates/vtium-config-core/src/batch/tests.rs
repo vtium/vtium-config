@@ -390,3 +390,26 @@ fn the_first_write_from_a_fresh_install_copies_no_list() {
         format!("{HEADER}/f/one\n-{}\n", m.line("fonts/tiny5.bdf"))
     );
 }
+
+// A batch line's kind comes from its path alone: a pointer theme by its
+// `.svg` file or its folder in an icons folder, a color map, a shader and
+// a color scheme by their endings, and any other path is a font, a font
+// whose name holds "icons" among them.
+#[test]
+fn a_batch_line_s_kind_is_told_by_its_path() {
+    use crate::found::Kind;
+    for (path, kind) in [
+        ("/usr/share/icons/Adwaita", Kind::PointerTheme),
+        ("/usr/local/share/icons/Bibata-Modern", Kind::PointerTheme),
+        ("/home/user/.icons/Mine", Kind::PointerTheme),
+        ("/usr/share/vtium/pointers.svg", Kind::PointerTheme),
+        ("/etc/vtium/looks/warm.cube", Kind::ColorMap),
+        ("/etc/vtium/looks/crt.vtshader", Kind::Shader),
+        ("/srv/test/etc/palettes/dusk.palette", Kind::ColorScheme),
+        ("/usr/share/fonts/misc/unifont-icons.otf", Kind::Font),
+        ("/usr/share/kbd/consolefonts/ter-v16n.psf.gz", Kind::Font),
+        ("/usr/share/fonts/TTF/Hack-Regular.ttf", Kind::Font),
+    ] {
+        assert_eq!(named(Path::new(path)), kind, "{path}");
+    }
+}

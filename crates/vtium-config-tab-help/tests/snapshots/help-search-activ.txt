@@ -6,7 +6,7 @@
   Fonts            5 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, with a preview of the highlighted font  
-  Commands         4 │   [Space]  On a family, activates every file of it that passes the trust     
+  Commands         5 │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
                      │            change. On a style, activates its file, or deactivates it where   
                      │            it is active. Deactivating asks first when a look uses it. On     
@@ -68,7 +68,7 @@
   Fonts         5 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      4 │ trust mark, with a preview of the highlighted font          
+  Commands      5 │ trust mark, with a preview of the highlighted font          
                   │   [Space]  On a family, activates every file of it that     
                   │            passes the trust rule, or deactivates them where 
                   │            they are all active, as one change. On a style,  
@@ -120,7 +120,7 @@
   Fonts            5 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, with a preview of the highlighted font  
-  Commands         4 │   [Space]  On a family, activates every file of it that passes the trust     
+  Commands         5 │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
                      │            change. On a style, activates its file, or deactivates it where   
                      │            it is active. Deactivating asks first when a look uses it. On     
@@ -182,7 +182,7 @@
   Fonts         5 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      4 │ trust mark, with a preview of the highlighted font          
+  Commands      5 │ trust mark, with a preview of the highlighted font          
                   │   [Space]  On a family, activates every file of it that     
                   │            passes the trust rule, or deactivates them where 
                   │            they are all active, as one change. On a style,  
