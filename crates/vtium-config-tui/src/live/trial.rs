@@ -9,7 +9,7 @@
 //! [`Change::TryLook`](vtium_config_core::ui::Change::TryLook)), and update
 //! hands it here. A trial always goes to the console, whatever the
 //! console draws now. Two things stop it. One is a problem of the
-//! configuration, judged as Save judges it ([`guard`](super::guard)),
+//! configuration, judged as Save judges it ([`guard`]),
 //! which the message line says in that problem's words. The other is the
 //! console's own limits: this terminal is not a vtium console, the
 //! console has `allow-font-ops` off, or a macro plays on a scratch copy,
