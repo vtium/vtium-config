@@ -16,7 +16,7 @@
 //! frame hands it, never a fixed row.
 //!
 //! In a vtium console that vtium-config can switch, the Fonts and Looks
-//! tabs preview as the console's own text, so a font tried with `t` shows
+//! tabs preview as the console's own text, so a look used with `u` shows
 //! there; the Effects tab, a font file and a pointer theme's card still
 //! preview as pictures, since the console's text can show none of them
 //! ([`pointers`] holds the card). Where this terminal shows no
@@ -424,7 +424,7 @@ pub fn readable(shared: &Shared, name: &str) -> bool {
 }
 
 /// Whether the Fonts and Looks tabs preview as text the console draws: in
-/// a vtium console vtium-config can switch, so `t` shows a font on the
+/// a vtium console vtium-config can switch, so `u` shows a look on the
 /// console itself.
 pub fn text_preview(console: &Console) -> bool {
     console.live == Live::On
@@ -497,7 +497,7 @@ pub struct Preview<'a> {
     pub source: Source<'a>,
     /// The font set the preview stands for, where only the document adds
     /// it. The console reads only installed font sets, so the line beside
-    /// the console's own preview says that `t` can try it after Save.
+    /// the console's own preview says that Use can apply it after Save.
     pub in_document: Option<&'a str>,
 }
 

@@ -1,6 +1,6 @@
 //! A terminal with no screen that answers the TUI's questions as a vtium
 //! console does, so vtium-config takes this terminal for a vtium console
-//! and offers Try live. It answers XTVERSION with vtium's name, the query
+//! and Use applies a look to it. It answers XTVERSION with vtium's name, the query
 //! of OSC 50 with the font it shows, and DA1 as a VT220 with ANSI color;
 //! it takes OSC 50's font switch as the font it then shows. Everything
 //! else it hands to the headless port it wraps, as a macro's run with no

@@ -20,7 +20,7 @@ Screenshot 01-file
 Escape
 Alt+N
 Alt+A
-Expect "Try live"
+Expect "Read devices again"
 Screenshot 01-actions
 Escape
 Expect At fonts

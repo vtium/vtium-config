@@ -270,17 +270,6 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
-/// What `t` says where the live trial cannot run here, or `None` where it
-/// can.
-fn live_refusal(live: Live) -> Option<Vec<Command>> {
-    match live {
-        Live::On => None,
-        Live::OpsOff => Some(say_more(words::OPS_OFF, words::OPS_OFF_MORE)),
-        Live::Asking => Some(say(words::TRIAL_ASKING)),
-        Live::NotVtium => Some(say(words::NOT_VTIUM)),
-    }
-}
-
 /// A message with a longer text behind it, which F1 opens.
 fn say_more(line: impl Into<String>, more: impl Into<String>) -> Vec<Command> {
     vec![Command::Change(Change::Say(Message {
@@ -548,9 +537,6 @@ impl FlowTab {
                 say(words::NEW_PATH_CLEARED)
             }
             "d.view.flow" => vec![Command::Effect(Effect::Desk(Op::Devices))],
-            "t.view.flow" => {
-                live_refusal(shared.console.live).unwrap_or_else(|| say(words::LIVE_ON))
-            }
             "p.view.flow" => match shared.console.live {
                 Live::On | Live::OpsOff => {
                     say_more(words::PREVIEW_LATER, words::PREVIEW_LATER_MORE)

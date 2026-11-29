@@ -192,7 +192,7 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
             assert_eq!(item.place, "Help");
             assert!(!item.fact.is_empty());
         }
-        assert_eq!(items[0].fact, words::key_count(35));
+        assert_eq!(items[0].fact, words::key_count(34));
         assert_eq!(items[8].fact, words::command_count(29));
         assert!(
             items[0]
@@ -266,7 +266,7 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
             rows[2].contains(&format!(
                 "{}  {}",
                 words::TOPIC_FONTS,
-                words::lines_matching(7)
+                words::lines_matching(6)
             )),
             "{fixture}: {}",
             rows[2]
@@ -274,7 +274,7 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         assert_eq!(
             listed(&t, &shared),
             [
-                "Fonts            7",
+                "Fonts            6",
                 "Effects          2",
                 "Looks            4",
                 "Commands         5"
@@ -282,8 +282,8 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         );
         // Down moves the search's highlight among the lines that match
         // while the cursor stays, and the highlighted line's topic shows
-        search_keys(&mut t, &shared, &mut s, &[plain(Code::Down); 6]);
-        assert_eq!(t.topic(), 0, "{fixture}: Fonts has seven lines");
+        search_keys(&mut t, &shared, &mut s, &[plain(Code::Down); 5]);
+        assert_eq!(t.topic(), 0, "{fixture}: Fonts has six lines");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Down)]);
         assert_eq!(t.topic(), 1, "{fixture}");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Up)]);

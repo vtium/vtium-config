@@ -122,8 +122,7 @@ fn want(node: &str, row: &str) -> Want {
     match (node, row) {
         (
             "flow",
-            "space.view.flow" | "esc.view.flow" | "t.view.flow" | "p.view.flow" | "a.view.flow"
-            | "e.view.flow",
+            "space.view.flow" | "esc.view.flow" | "p.view.flow" | "a.view.flow" | "e.view.flow",
         ) => Want::Say,
         // Enter on the label line starts typing the label, Enter on a
         // choice picks it into NEW PATH, and e on a part of a path

@@ -105,9 +105,6 @@ impl Line {
 pub struct Context<'a> {
     /// The shared state: the document, its undo history and its desk.
     pub shared: &'a Shared,
-    /// The node of the tab under the menu, whose rows decide what the
-    /// Actions menu's Try live acts on.
-    pub node: &'static str,
 }
 
 /// The lines as vtium-config-widgets' menus draw them.

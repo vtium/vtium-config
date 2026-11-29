@@ -8,7 +8,7 @@
      Text          JetBrains Mono                    ✗ missing
 
    What it still misses
-     Text: JetBrains Mono is ✗ missing: it is not installed.
+     Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this, m
 
 
 

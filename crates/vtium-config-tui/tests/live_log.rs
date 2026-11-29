@@ -1,4 +1,4 @@
-//! A macro's live run logs each real command before it acts: Try live's
+//! A macro's live run logs each real command before it acts: Use's
 //! switch of the console, and Save's privileged step with the install
 //! bundle's folder. Install as a system font runs no command of its own:
 //! it is a change of the document, which Save installs. A command that cannot be logged
@@ -51,8 +51,9 @@ type Did = Rc<RefCell<Vec<String>>>;
 /// The font the stand-in console draws when the TUI starts.
 const START: &str = "terminus";
 
-/// The font set Try live tries.
-const TRIED: &str = "unifont";
+/// The font set of the look Use applies: the first look's, on either
+/// machine.
+const USED: &str = "proof";
 
 /// The person's own font file, which Install as a system font copies.
 const OWN: &str = "/home/user/.local/share/fonts/Mine-Regular.ttf";
@@ -60,14 +61,16 @@ const OWN: &str = "/home/user/.local/share/fonts/Mine-Regular.ttf";
 /// The install bundle's folder the stand-in machine names for Save.
 const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
 
-/// The macro: Try live and keep the font, Install as a system font, then
-/// a change and Save. The comments keep the steps' lines apart from the
-/// line numbers of the file, as a macro's own comments do.
+/// The macro: Use a look and keep it, which the saved configuration
+/// already gives the console's terminal, Install as a system font, then a
+/// change and Save. The comments keep the steps' lines apart from the line
+/// numbers of the file, as a macro's own comments do.
 const MACRO: &str = "\
-# Try live, Install as a system font, and Save, in a live run.
+# Use, Install as a system font, and Save, in a live run.
 Set Live
-t
-k
+u
+Enter
+Alt+N
 Alt+A
 i
 y
@@ -79,8 +82,45 @@ Enter
 /// The macro's name, as the log's lines give it.
 const FILE: &str = "live-log.vtmacro";
 
-/// The one tab: a font of the person's own, which `t` tries and Space
-/// marks in the document.
+/// The first tab, the Looks tab's stand-in: `u` uses the document's first
+/// look.
+struct Looks;
+
+impl Tab<Shared, Action, Command> for Looks {
+    fn name(&self) -> &'static str {
+        "Looks"
+    }
+
+    fn letter(&self) -> char {
+        'l'
+    }
+
+    fn node(&self) -> &'static str {
+        "looks"
+    }
+
+    fn draw(&self, _shared: &Shared, _frame: &mut Frame<'_>, _area: Rect) {}
+
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        match action.row {
+            "u.view.looks" => first_look(shared)
+                .map(|(look, _)| vec![Command::Change(Change::Use(look))])
+                .unwrap_or_default(),
+            _ => Vec::new(),
+        }
+    }
+}
+
+/// The document's first look, and its size in points.
+fn first_look(shared: &Shared) -> Option<(String, u32)> {
+    vtium_config_core::flowmodel::build(shared.document().text(), &shared.present, None)
+        .looks
+        .first()
+        .map(|l| (l.name.clone(), l.points))
+}
+
+/// The second tab: a font of the person's own, which Space marks in the
+/// document.
 struct Fonts;
 
 impl Tab<Shared, Action, Command> for Fonts {
@@ -100,7 +140,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         frame.buffer_mut().set_stringn(
             area.x,
             area.y,
-            format!("  {TRIED}   Mine-Regular.ttf"),
+            "  Mine-Regular.ttf",
             usize::from(area.width),
             ratatui_core::style::Style::default(),
         );
@@ -108,7 +148,6 @@ impl Tab<Shared, Action, Command> for Fonts {
 
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
         match action.row {
-            "t.view.fonts" => vec![Command::Change(Change::Try(TRIED.to_owned()))],
             "space.view.fonts" => {
                 let text = format!("{}# marked\n", shared.document().text());
                 vec![Command::Change(Change::Document(document::Change::new(
@@ -183,13 +222,13 @@ impl Log for Logged {
 }
 
 /// A vtium console: it answers XTVERSION, each OSC 50 query with the font
-/// it draws, the live trial's query with the trial that runs, and DA1,
+/// it draws, the trial query with the trial that runs, and DA1,
 /// takes each OSC 50 switch and records it, and ends each wait the update
 /// asks for at once.
 struct Console {
     size: Size,
     font: String,
-    /// The live trial that runs, as the console's `trial:?` reports it.
+    /// The trial that runs, as the console's `trial:?` reports it.
     trial: Option<String>,
     replies: VecDeque<u8>,
     armed: bool,
@@ -209,8 +248,8 @@ impl Console {
     }
 
     /// Reads one OSC 50 sequence's text as the console does: the font's
-    /// query, the live trial's query, or a switch it takes, plain or in
-    /// one of the live trial's forms.
+    /// query, the trial query, or a switch it takes, plain or in
+    /// one of the trial forms that Use sends.
     fn osc_50(&mut self, text: &str) {
         if text == "?" {
             let reply = format!("\x1b]50;{}\x1b\\", self.font);
@@ -296,7 +335,7 @@ impl Port for Console {
 
 /// `machine`'s shared state with its changes saved, as a live run needs.
 fn saved(machine: Machine) -> Shared {
-    let mut shared = machine.shared();
+    let mut shared = common::console_shared(machine);
     let content = shared.document().content().clone();
     let installed =
         vtium_config_tui::player::scratch::would_install(shared.document().installed(), &content);
@@ -319,7 +358,7 @@ fn play(machine: Machine, size: (u16, u16), refuse: bool) -> (Player, Vec<String
     let m = parse(MACRO).expect("the macro parses");
     let mut player = Player::new(&m, options).expect("a player");
     let grid = Size::grid(size.0, size.1);
-    let tabs: Vec<BoxTab> = vec![Box::new(Fonts)];
+    let tabs: Vec<BoxTab> = vec![Box::new(Looks), Box::new(Fonts)];
     let mut app = App::new(tabs, saved(machine), grid, false);
     player.start(&mut app).expect("the live run starts");
     let mut console = Console::new(grid, &did);
@@ -337,24 +376,22 @@ fn logged(line: usize, command: &str) -> String {
 }
 
 #[test]
-fn a_live_run_logs_try_live_and_save_s_folder_before_each_acts_and_the_font_s_install_waits_for_save()
- {
+fn a_live_run_logs_use_and_save_s_folder_before_each_acts_and_the_font_s_install_waits_for_save() {
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);
             let (player, did) = play(machine, size, false);
             assert_eq!(player.outcome(), &Outcome::Passed, "{what}: {did:?}");
-            let name = machine.shared().document().name().to_owned();
+            let shared = machine.shared();
+            let name = shared.document().name().to_owned();
+            let (_, points) = first_look(&shared).expect("a look");
             assert_eq!(
                 did,
                 vec![
-                    logged(
-                        3,
-                        &format!("Try live, which switches the console's font to {TRIED}")
-                    ),
-                    format!("console trial::{TRIED}"),
-                    format!("console keep:{TRIED}"),
-                    logged(10, &format!("sudo vtium-config apply {BUNDLE}")),
+                    logged(3, &vtium_config_tui::live::words::use_command(USED)),
+                    format!("console trial:{points}:{USED}"),
+                    format!("console keep:{USED}"),
+                    logged(11, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],
                 "{what}"
@@ -364,7 +401,7 @@ fn a_live_run_logs_try_live_and_save_s_folder_before_each_acts_and_the_font_s_in
 }
 
 #[test]
-fn a_trial_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_its_step() {
+fn a_switch_of_use_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_its_step() {
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);
@@ -374,7 +411,7 @@ fn a_trial_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_its_step
             };
             assert!(
                 report.starts_with(&format!(
-                    "{FILE}:3: t: vtium-config cannot log the command, so it does not run it: the journal is gone"
+                    "{FILE}:3: u: vtium-config cannot log the command, so it does not run it: the journal is gone"
                 )),
                 "{what}: {report}"
             );

@@ -37,9 +37,9 @@
 //! active, the list's first item and the action bar's `[A] Activate
 //! missing (3)` activate them all as one change, leaving the fonts turned
 //! off on purpose off. Enter opens a font's full detail, where Enter on a
-//! font of your own starts its install as a system font too. `t` returns the
-//! font's path for the shell's live trial, or says why the console would
-//! refuse it.
+//! font of your own starts its install as a system font too. A font
+//! reaches the console only through a look that the Looks tab uses, so
+//! the tab previews fonts and sends none to the console.
 //!
 //! The tab draws only into the viewer the frame gives it and reads the
 //! shared state only. [`tree`] lays out the tree once for each change of
@@ -49,8 +49,7 @@
 //! so a key that moves, opens, filters or searches reads no folder.
 //! [`list`] holds the list,
 //! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
-//! font of your own, [`trial`] the path a live trial sends, and
-//! [`layout`] where each part goes.
+//! font of your own, and [`layout`] where each part goes.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait
@@ -77,7 +76,6 @@ pub mod list;
 pub mod own;
 pub mod states;
 pub mod tree;
-pub mod trial;
 pub mod words;
 
 mod act;

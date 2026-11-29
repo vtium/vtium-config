@@ -187,7 +187,7 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
         None => "the font it uses now".to_owned(),
     };
     line(format!(
-        "The console draws this in {font}; [t] tries the highlighted font set."
+        "The console draws this in {font}; [u] on a look uses its font set."
     ))
 }
 
@@ -197,7 +197,7 @@ pub const CONSOLE_SIZE_CAPTION: &str =
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
-/// sets, so `t` can try it once the document is saved. Under a list of
+/// sets, so Use can apply a look in it once the document is saved. Under a list of
 /// sizes, `sized`, the full text also says when a size takes effect.
 pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
     let size = if sized {
@@ -206,9 +206,9 @@ pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
         ""
     };
     with_more(
-        format!("The font set {name} is not saved yet; [t] can try it after [Ctrl+S] Save."),
+        format!("The font set {name} is not saved yet; [Ctrl+S] Save installs it."),
         format!(
-            "The console draws this in its current font. The font set {name} is in the document and not saved yet, so [t] can try it once [Ctrl+S] Save installs it.{size}"
+            "The console draws this in its current font. The font set {name} is in the document and not saved yet, so [u] can use a look in it once [Ctrl+S] Save installs it.{size}"
         ),
     )
 }

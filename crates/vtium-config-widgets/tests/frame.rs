@@ -438,7 +438,7 @@ fn the_bar_drops_the_lowest_first_as_the_book_draws_it() {
         ("A", "Activate missing (1)"),
         ("?", "Search"),
         ("Enter", "Detail"),
-        ("t", "Try live"),
+        ("p", "Preview"),
         ("Ctrl+S", "Save"),
     ]);
     let looks = bar(&[
@@ -446,7 +446,7 @@ fn the_bar_drops_the_lowest_first_as_the_book_draws_it() {
         ("n", "New"),
         ("r", "Remove"),
         ("?", "Search"),
-        ("t", "Try live"),
+        ("u", "Use"),
         ("p", "Picture"),
         ("w", "Resize grid"),
         ("Ctrl+S", "Save"),
@@ -456,25 +456,25 @@ fn the_bar_drops_the_lowest_first_as_the_book_draws_it() {
             &fonts,
             100u16,
             " [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit",
-            vec!["Search", "Detail", "Try live"],
+            vec!["Search", "Detail", "Preview"],
         ),
         (
             &fonts,
             80,
             " [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit",
-            vec!["Activate missing (1)", "Search", "Detail", "Try live"],
+            vec!["Activate missing (1)", "Search", "Detail", "Preview"],
         ),
         (
             &looks,
             100,
             " [Enter] Edit  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit",
-            vec!["Try live", "Picture", "Resize grid"],
+            vec!["Use", "Picture", "Resize grid"],
         ),
         (
             &looks,
             80,
             " [Enter] Edit  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit",
-            vec!["Remove", "Search", "Try live", "Picture", "Resize grid"],
+            vec!["Remove", "Search", "Use", "Picture", "Resize grid"],
         ),
     ];
     for (bar, w, want, hidden) in cases {

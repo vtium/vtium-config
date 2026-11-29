@@ -16,10 +16,11 @@
 //! menu's item for that row then stops being greyed out.
 //!
 //! A reply, the end of a wait and the first resize go to the live
-//! console's module, [`crate::live`]. While a live trial counts down, it
-//! takes every key and click before the navigation module does. Quitting
-//! gives the console its start font back first, and from then on only the
-//! replies due, the end of the wait and a signal still count.
+//! console's module, [`crate::live`]. While Use's question counts down, it
+//! takes every key and click before the navigation module does. `q` asks
+//! first while changes are not saved (`app/keep.rs`). Quitting gives the
+//! console its start font back first, and from then on only the replies
+//! due, the end of the wait and a signal still count.
 //!
 //! References:
 //! - ADR-1206 D2: update hands a key to the navigation module, routes the
@@ -28,15 +29,16 @@
 //!   change passes the one place that records it.
 //! - ADR-1403 D11, "Undo and redo": Ctrl+Z and Ctrl+Y act on the document
 //!   and do nothing while a value is typed, in a menu or in Save's review.
-//! - ADR-1403 D11, "Quitting, Ctrl-C and the signals": `q`, File › Quit,
-//!   Ctrl-C and the signals quit without asking.
+//! - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of
+//!   2026-11-29: `q` and File › Quit ask first while changes are not
+//!   saved, and Ctrl-C and the signals quit without asking.
 //! - ADR-1201 D4, "Giving the console back": the start font goes back as
 //!   the TUI leaves.
 
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
 
 use super::{App, Event, menu_lines, words};
-use crate::live::{self, leave, trial};
+use crate::live::{self, leave, using};
 use crate::menus::{self, Line, Submenu, actions};
 use crate::nav::menus::Which;
 use crate::nav::{Here, Step, pressed};
@@ -56,8 +58,15 @@ pub enum Route {
     Undo,
     /// The shell redoes the change the last undo took back.
     Redo,
-    /// The shell quits, giving the console its start font back first.
+    /// `q` or File › Quit: the shell quits, giving the console its start
+    /// font back first, and asks first while changes are not saved.
     Quit,
+    /// Ctrl-C, or `[q]` on the quit question: the shell quits without
+    /// asking.
+    QuitNow,
+    /// `[s]` on the quit question: Save's review, then the quit once the
+    /// save went through.
+    SaveThenQuit,
     /// Actions › Read devices again: the loop reads the devices and the
     /// resources again.
     Devices,
@@ -122,7 +131,9 @@ pub fn route(id: &str) -> Route {
     match id {
         "ctrl-z.view" | "ctrl-z.layer" => Route::Undo,
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
-        "q.view" | "q.layer" | "q.too-small" | "ctrl-c.any" | "ctrl-c.too-small" => Route::Quit,
+        "q.view" | "q.layer" | "q.too-small" => Route::Quit,
+        "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
         actions::READ_DEVICES => Route::Devices,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
@@ -214,6 +225,7 @@ impl App {
     /// - ADR-1206 D2, its note of 2026-11-28: one step of update recomputes the font states, and nothing else does.
     pub fn event(&mut self, event: Event) -> Vec<Effect> {
         let mut effects = self.handle(event);
+        effects.extend(self.settle_save());
         self.shared.refresh_fonts();
         if self.leaving.is_none() {
             self.hand_search();
@@ -258,8 +270,8 @@ impl App {
                 if !(more && key == Key::plain(Code::F(1))) {
                     self.shared.message = None;
                 }
-                if self.live.trial.is_some() {
-                    return self.trial_key(&key);
+                if self.live.using.is_some() {
+                    return self.use_key(&key);
                 }
                 let step = self.navigate(|nav, here, _| nav.key(&key, here));
                 self.follow(step)
@@ -269,10 +281,10 @@ impl App {
                     return Vec::new();
                 };
                 self.shared.message = None;
-                // a click while the trial counts down puts the font back
-                // and does nothing else
-                if self.live.trial.is_some() {
-                    return trial::put_back(&mut self.shared, &mut self.live);
+                // a click while Use's question counts down puts the
+                // console back and does nothing else
+                if self.live.using.is_some() {
+                    return using::put_back(&mut self.shared, &mut self.live);
                 }
                 let step = self.navigate(|nav, here, shown| {
                     nav.click(
@@ -288,7 +300,15 @@ impl App {
             Event::Resize(size) => {
                 self.size = size;
                 let grid = (usize::from(size.cols), usize::from(size.rows));
-                live::resized(&mut self.shared, &mut self.live, grid)
+                // below the minimum size Use's question cannot show, so
+                // the console goes back, as Esc would put it
+                let mut out = if size.too_small() {
+                    using::put_back(&mut self.shared, &mut self.live)
+                } else {
+                    Vec::new()
+                };
+                out.extend(live::resized(&mut self.shared, &mut self.live, grid));
+                out
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
             Event::Reply(reply) => {
@@ -316,6 +336,7 @@ impl App {
                 Vec::new()
             }
             Event::Save(came) => {
+                self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
                 let mut out = save::came(
                     came,
@@ -328,8 +349,8 @@ impl App {
                 out.extend(self.describe_found());
                 out
             }
-            Event::TrialUnlogged(why) => {
-                trial::unlogged(&mut self.shared, &mut self.live, why);
+            Event::UseUnlogged(why) => {
+                using::unlogged(&mut self.shared, &mut self.live, why);
                 Vec::new()
             }
             Event::Said(said) => {
@@ -388,13 +409,18 @@ impl App {
         self.handed = now.map(|s| (tab, s.clone()));
     }
 
-    /// A key while the live trial counts down: `k` keeps the font, Ctrl+C
-    /// quits, and any other key puts the font back and does nothing else.
-    fn trial_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
-        match trial::key(&mut self.shared, &mut self.live, key) {
-            trial::Keyed::Kept(effects) => effects,
-            trial::Keyed::PutBack(effects) => effects,
-            trial::Keyed::Quit => self.quit(0),
+    /// A key while Use's question counts down: Enter keeps the look and
+    /// opens Save, Ctrl+C quits, and any other key puts the console back
+    /// and does nothing else.
+    fn use_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
+        match using::key(&mut self.shared, &mut self.live, key) {
+            using::Keyed::Kept(mut effects, kept) => {
+                effects.extend(self.keep(kept));
+                effects
+            }
+            using::Keyed::Waits => Vec::new(),
+            using::Keyed::PutBack(effects) => effects,
+            using::Keyed::Quit => self.quit(0),
         }
     }
 
@@ -412,18 +438,10 @@ impl App {
             size,
             ..
         } = self;
-        let tab_node = nav.tab_node(tabs);
         let open = tabs.get(nav.tab());
-        let menu = |which: Which| menu_lines(shared, open, tab_node, which, &shown.more);
-        let submenu = |which: Submenu| -> Vec<Line> {
-            menus::submenu(
-                which,
-                &menus::Context {
-                    shared,
-                    node: tab_node,
-                },
-            )
-        };
+        let menu = |which: Which| menu_lines(shared, open, which, &shown.more);
+        let submenu =
+            |which: Submenu| -> Vec<Line> { menus::submenu(which, &menus::Context { shared }) };
         let here = Here {
             tabs,
             menu: &menu,
@@ -467,7 +485,9 @@ impl App {
         match route(action.row) {
             Route::Undo => self.apply(vec![Command::Change(Change::Undo)]),
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
-            Route::Quit => self.quit(0),
+            Route::Quit => self.ask_quit(),
+            Route::QuitNow => self.quit(0),
+            Route::SaveThenQuit => self.save_then_quit(),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
             Route::ReadFonts => self.read_fonts(),
             Route::SystemFont => {
@@ -594,8 +614,8 @@ impl App {
     /// The one place a change reaches the shared state. A change to the
     /// document goes through its one change function, which writes the
     /// draft and records one step of the undo history; a refusal goes on
-    /// the message line. A live trial changes the console's state, never
-    /// the document, and returns the switch for the loop to write.
+    /// the message line. Use changes the console's state, never the
+    /// document, and returns the switch for the loop to write.
     fn change(&mut self, change: Change) -> Vec<Effect> {
         match change {
             Change::Document(change) => {
@@ -612,11 +632,9 @@ impl App {
             }
             Change::Say(message) => self.shared.message = Some(message),
             Change::Quiet => self.shared.message = None,
-            Change::Try(font) => return trial::try_font(&mut self.shared, &mut self.live, font),
-            Change::TryLook(look) => {
-                return trial::try_look(&mut self.shared, &mut self.live, &look);
+            Change::Use(look) => {
+                return using::use_look(&mut self.shared, &mut self.live, &look);
             }
-            Change::TrySize { .. } => self.shared.message = Some(live::words::size_not_built()),
         }
         Vec::new()
     }
@@ -645,11 +663,11 @@ impl App {
         self.tabs.iter().position(|t| tab_of(t.node()) == tab)
     }
 
-    /// Leaves with `status`. The draft already holds every change, so
-    /// nothing is asked. Where a trial changed the console's font, the
-    /// console gets its start font back first, and the TUI leaves once the
-    /// console answers or the wait ends.
-    fn quit(&mut self, status: u8) -> Vec<Effect> {
+    /// Leaves with `status`. The draft already holds every change. Where
+    /// Use changed the console's font and no save made it the
+    /// configuration's, the console gets its start font back first, and
+    /// the TUI leaves once the console answers or the wait ends.
+    pub(super) fn quit(&mut self, status: u8) -> Vec<Effect> {
         self.leaving = Some(status);
         leave::leave(&mut self.shared, &mut self.live, status)
     }
@@ -891,7 +909,7 @@ impl App {
 impl App {
     /// Reads every open Show changes again after a change to the document,
     /// so its diff follows each change, undo and redo.
-    fn refresh(&mut self) {
+    pub(super) fn refresh(&mut self) {
         crate::changes::refresh(self.nav.sheets_mut(), &self.shared);
     }
 

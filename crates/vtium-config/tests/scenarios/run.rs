@@ -85,7 +85,7 @@ impl RefState {
             }
             Expect::Quits { .. } => next.left = true,
             Expect::LeavesQuestion => next.node = next.under.pop()?,
-            Expect::LeavesTrial | Expect::OneOf(_) => return None,
+            Expect::LeavesUse | Expect::QuitsOrAsks | Expect::OneOf(_) => return None,
         }
         Some(next)
     }

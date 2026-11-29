@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 46  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 50  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
-  Looks              │ with its active mark and trust mark, with a preview of the highlighted font
-  Flow               │
-  Settings           │   [Space]  On a family, activates every file of it that passes the trust
-  Help               │            rule, or deactivates them where they are all active, as one
-  Menus and Save     │            change. On a style, activates its file, or deactivates it where
-  Mouse              │            it is active. Deactivating asks first when a look uses it. On a
-  Commands           │            family or a style of your own, asks whether to install every file
-  About              │            of it that is not installed yet as a system font and activate it,
-                     │            as one change. On bitmap or outline and on a class, does nothing,
-                     │            since a whole group is too wide to activate, and the action bar
-                     │            does not offer it there.
+  Looks              │ with its active mark and trust mark, then below a divider Active fonts,
+  Flow               │ every font the configuration presents to vtium by family and style, each
+  Settings           │ with where its activation comes from, with a preview of the highlighted font
+  Help               │
+  Menus and Save     │   [Space]  On a family, activates every file of it that passes the trust
+  Mouse              │            rule, or deactivates them where they are all active, as one
+  Commands           │            change. On a style, activates its file, or deactivates it where
+  About              │            it is active. Deactivating asks first when a look uses it. On a
+                     │            family or a style of your own, asks whether to install every file
+                     │            of it that is not installed yet as a system font and activate it,
+                     │            as one change. Under Active fonts, deactivates the style or the
+                     │            family in the same way, as one change, so it leaves the list. On
+                     │            bitmap or outline, on a class and on Active fonts itself, does
+                     │            nothing, since a whole group is too wide to activate, and the
+                     │            action bar does not offer it there.
                      │   [A]      Activates the fonts the configuration uses that are installed and
                      │            trusted but not active, as one change, which Undo takes back and
                      │            Save makes real. Says what it activated.
                      │   [Enter]  On the filter line, shows the filters as a list. On bitmap or
-                     │            outline, a class or a family, opens it to show what is in it, or
-                     │            closes it where it is open. On a style or another font, opens its
-                     │            detail: its files, what it covers, its sizes, its trust mark and
-                     │            the looks that use it. On Activate missing fonts, activates them
-                     │            as [A] does.
-                     │   [Right]  Opens the highlighted bitmap or outline, class or family, and on
-                     │            an open one moves to its first row.
+                     │            outline, a class, a family or Active fonts, opens it to show what
+                     │            is in it, or closes it where it is open. On a style or another
+                     │            font, opens its detail: its files, what it covers, its sizes, its
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit

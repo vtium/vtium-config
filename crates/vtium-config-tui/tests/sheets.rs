@@ -98,7 +98,7 @@ impl Tab<Shared, Action, Command> for Fonts {
                 Vec::new()
             }
             "enter.view.fonts" => vec![Command::Request(Request::Open("fonts.font"))],
-            "t.view.fonts" => vec![Command::Change(Change::Say(Message {
+            "p.view.fonts" => vec![Command::Change(Change::Say(Message {
                 line: "The console refused DejaVuSansMono.ttf (F1).".to_owned(),
                 more: Some(MORE.to_owned()),
             }))],
@@ -345,7 +345,7 @@ fn a_click_on_a_match_goes_to_it() {
 #[test]
 fn f1_opens_the_rest_of_the_message_first() {
     let (mut app, ..) = app(Machine::Map);
-    press(&mut app, Key::char('t'));
+    press(&mut app, Key::char('p'));
     assert!(message(&app).is_some_and(|m| m.ends_with("(F1).")));
     press(&mut app, plain(Code::F(1)));
     assert_eq!(app.node(), "any.about");

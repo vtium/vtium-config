@@ -429,7 +429,7 @@ pub enum Live {
 /// The live console's state.
 ///
 /// References:
-/// - ADR-1201 D4: the live trial, and finding out what the terminal is.
+/// - ADR-1201 D4: Use's switch of the console, and finding out what the terminal is.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Console {
     pub live: Live,
@@ -443,7 +443,7 @@ pub struct Console {
     /// The font the console last said it draws.
     pub shown_font: Option<String>,
     /// The font the console is to draw, which a switch is sent for once
-    /// no other is in flight: the live trial's, or the one it puts back.
+    /// no other is in flight: Use's, or the one that puts the console back.
     pub want: Option<String>,
     /// The switch sent whose answer has not come.
     pub in_flight: Option<String>,
@@ -458,9 +458,10 @@ pub enum Query {
     Version,
     /// OSC 50's query, which names the font in use.
     Font,
-    /// OSC 50's `trial:?`, which says whether a vtium console runs a live
-    /// trial, of which font and at which size. A console that predates
-    /// the live trial's forms leaves it unanswered.
+    /// OSC 50's `trial:?`, which says whether a vtium console runs the
+    /// trial that carries Use's countdown, of which font and at which
+    /// size. A console that predates the trial's forms leaves it
+    /// unanswered.
     Trial,
     /// kitty graphics' query, which says whether the terminal shows
     /// pictures.
@@ -476,8 +477,8 @@ pub enum Query {
 pub enum Asker {
     /// The requests at start, which find out what the terminal is.
     Start,
-    /// A font switch while the TUI runs: the live trial's, or the one that
-    /// puts the start font back.
+    /// A font switch while the TUI runs: Use's, or the one that puts the
+    /// console back.
     Switch,
     /// The switch that gives the start font back as the TUI leaves.
     Leave,

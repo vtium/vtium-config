@@ -82,12 +82,20 @@ impl Machine {
 
     /// The shared state at start, with what `vtium check-config` finds in
     /// the open configuration, as the loop records it after its first
-    /// check.
+    /// check, in a session of the console's terminal, which `VTIUM_HEAD`
+    /// names: the terminal of the first display.
     pub fn shared(self) -> Shared {
         let mut shared = match self {
             Machine::Map => fixture::padnoir::shared(),
             Machine::Large => fixture::large::shared(),
         };
+        shared.machine.head = Some(
+            match self {
+                Machine::Map => "desk",
+                Machine::Large => "gpu0",
+            }
+            .to_owned(),
+        );
         match self {
             Machine::Map => fixture::padnoir::checked(&mut shared),
             Machine::Large => fixture::large::checked(&mut shared),
@@ -176,8 +184,8 @@ pub struct Sim {
     pub bench: Bench,
     /// The font the stand-in console draws.
     pub console_font: String,
-    /// The live trial the stand-in console runs, as its `trial:?` reports
-    /// it.
+    /// The trial the stand-in console runs for Use, as its `trial:?`
+    /// reports it.
     pub console_trial: Option<String>,
     /// Mouse reporting as the terminal has it: on from the start, as the
     /// port turns it on, and off once the TUI leaves.
@@ -479,7 +487,7 @@ impl Sim {
     /// terminal of the VT100 line does. XTVERSION gets the terminal's name
     /// from a vtium console. A vtium console that switches fonts takes
     /// each OSC 50 switch and answers each OSC 50 query with the font it
-    /// draws, and the live trial's query with the trial it runs. DA1 gets
+    /// draws, and the trial query with the trial it runs. DA1 gets
     /// its reply in every terminal.
     fn terminal(&mut self, bytes: &[u8], did: &mut Did) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
@@ -812,7 +820,7 @@ pub fn outcome(after: After) -> Option<Outcome> {
     })
 }
 
-/// The live trial an OSC 50 switch's `pt` starts, as the console's
+/// The trial an OSC 50 switch's `pt` starts, as the console's
 /// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
 /// where the trial names no size. A plain switch, `keep:` and `back:` end
 /// a trial and start none.
@@ -823,7 +831,7 @@ fn trial_of(pt: &str) -> Option<String> {
 }
 
 /// The font an OSC 50 switch's `pt` names, as the console reads it: the
-/// name itself, or the name after one of the live trial's forms,
+/// name itself, or the name after one of the trial's forms,
 /// `trial:SIZE:`, `keep:` or `back:`.
 fn named(pt: &str) -> &str {
     pt.strip_prefix("keep:")

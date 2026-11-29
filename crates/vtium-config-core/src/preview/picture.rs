@@ -16,7 +16,7 @@
 //!
 //! The steps return an [`Answer`]: the effects for the loop, the picture
 //! to show at its place or the one to delete, and a message for the
-//! message line, which the shell puts there unless the live trial's
+//! message line, which the shell puts there unless Use's
 //! countdown holds it. Nothing is asked while vtium-config still asks
 //! this terminal what it is or runs the privileged step, and the shell
 //! hands the pictures no answer while vtium-config is leaving.
@@ -120,7 +120,7 @@ pub struct Answer {
     pub delete: bool,
     /// The picture to show in its place.
     pub show: Option<Show>,
-    /// A message for the message line, unless the live trial's countdown
+    /// A message for the message line, unless Use's countdown
     /// holds it.
     pub say: Option<String>,
 }

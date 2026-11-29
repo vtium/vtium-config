@@ -1,0 +1,44 @@
+kind how-do-i
+title How do I leave vtium-config after using a look without saving it yet?
+intro Use applies a look to the console, and Enter keeps it and opens Save's review. When you leave the review, the console goes back and the draft keeps the look. When you quit, the draft keeps your changes, and the console keeps its installed settings until you save the draft.
+see install-and-restore/save-on-quit-and-install-from-the-command-line
+
+file etc/vtium.conf
+    version = 1
+    font-name = unifont
+    [head console]
+    vt = 5
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+1. Go to the Looks tab.
+2. Choose New look.
+3. Erase the name.
+4. Type big.
+5. Press Enter.
+6. Set Font set to mono.
+7. Press Esc.
+8. Press u to use the look.
+at the look in use
+check console draws mono
+check screen shows "Keep this look?"
+9. Press Enter to keep it.
+note Save's review opens, and the terminal console uses big in the draft.
+10. Press Esc.
+at the review left
+note The console goes back, and the draft keeps the look.
+check console draws unifont
+
+11. Press q to quit.
+at the quit question
+check screen shows "[s] Save, then quit"
+12. Press q to quit, the draft keeps them.
+at the end
+check exited 0
+check draft look big font-name mono
+check installed lacks "big"
+# The console draws the font it drew before vtium-config started.
+check console draws unifont

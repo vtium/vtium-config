@@ -12,7 +12,8 @@
 //!
 //! References:
 //! - ADR-1201 D8: the binary's own tests on a pty.
-//! - ADR-1201 D4: the requests at start, the live trial and the font given back on leaving.
+//! - ADR-1201 D4: the requests at start, Use and the font given back on leaving.
+//! - ADR-1201 D4, its note of 2026-11-29: Use on a look, its question, and Enter that keeps the look and opens Save.
 //! - ADR-1403 D11: the tabs, the Alt letters, Save through its review, and quitting.
 
 #[path = "common/home.rs"]
@@ -154,7 +155,7 @@ impl Console {
                         while !rest.is_empty() {
                             let taken = t.input(rest);
                             // as the console does: a font it takes, and
-                            // the live trial that its `trial:?` reports
+                            // the trial that its `trial:?` reports
                             if let Some(request) = t.take_font_switch() {
                                 let name = request.name;
                                 let ok = takes.contains(&name.as_str());
@@ -268,7 +269,7 @@ impl Console {
     }
 
     /// The OSC 50 switches the TUI wrote, the queries of the font and of
-    /// the live trial apart.
+    /// the trial apart.
     fn switches(&self) -> Vec<String> {
         String::from_utf8_lossy(&self.written())
             .split("\x1b]50;")
@@ -279,16 +280,16 @@ impl Console {
     }
 }
 
-/// What the trial's sheet shows once its countdown runs, which starts when
-/// the console's answer shows the trial runs.
-const COUNTING: &str = " s left.";
+/// What the message row asks once Use's countdown runs, which starts when
+/// the console's answer shows the look's font runs.
+const COUNTING: &str = "Keep this look?";
 
 /// The kitty graphics query and XTWINOPS 14 of the requests at start.
 const GRAPHICS_QUERY: &str = "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[14t";
 
 /// Checks that DA1 ends each batch of queries in `written`, and that
 /// `written` holds `batches` OSC 50 queries: each query is followed by
-/// DA1, after a live trial's switch by the trial's query and then DA1, or
+/// DA1, after Use's switch by the trial's query and then DA1, or
 /// at start by kitty's graphics query, XTWINOPS 14 and then DA1.
 fn each_batch_ends_with_da1(written: &[u8], batches: usize) {
     let text = String::from_utf8_lossy(written);
@@ -338,6 +339,18 @@ fn fixture(name: &str) -> (PathBuf, PathBuf) {
     (root, fonts)
 }
 
+/// The fixture's vtium.conf with one look, eight, in the built-in font
+/// unscii-8, which the built-in terminal does not use yet. A built-in font
+/// is always active, so the configuration lets Use draw the look.
+const LOOKS: &str = "font-name=unifont\nversion = 1\n[look eight]\nfont-name = unscii-8\n";
+
+/// [`fixture`], with [`LOOKS`] as its vtium.conf.
+fn looks_fixture(name: &str) -> (PathBuf, PathBuf) {
+    let (root, fonts) = fixture(name);
+    std::fs::write(root.join("vtium.conf"), LOOKS).expect("vtium.conf");
+    (root, fonts)
+}
+
 /// The TUI on `slave`, with the slave as its controlling terminal.
 fn tui(slave: &File, root: &Path, fonts: &Path) -> Child {
     let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
@@ -372,20 +385,12 @@ const TAKES: &[&str] = &[
     "unscii-8",
     "unscii-icons",
 ];
-const DOWN: &[u8] = b"\x1b[B";
 
 /// Alt-L, which goes to the Looks tab from any tab.
 const LOOKS_TAB: &[u8] = b"\x1bl";
 
 /// Ctrl-S, which opens Save's review, and saves from it.
 const SAVE: &[u8] = b"\x13";
-
-/// The keys that highlight jetbrains-mono, then tiny5, in the Looks tab.
-/// The fixture has no look, so the tab opens on its row for no look yet,
-/// and its font sets follow in the order of their names: Down once
-/// reaches jetbrains-mono and twice reaches tiny5.
-const TO_JETBRAINS_MONO: &[u8] = DOWN;
-const TO_TINY5: &[u8] = b"\x1b[B\x1b[B";
 
 /// The action bar's last button, which every tab's screen shows.
 const QUIT: &str = "[q] Quit";
@@ -402,11 +407,27 @@ fn to_looks(c: &mut Console) {
     c.until("showed the looks", |s| s.screen.contains(" Font sets"));
 }
 
-/// Waits until the card beside the Looks tab's list names the font set
-/// `name`, which says the highlight is on it.
-fn highlighted(c: &Console, name: &str) {
-    let card = format!("│ Font set {name} ");
-    c.until(&format!("highlighted {name}"), |s| s.screen.contains(&card));
+/// Waits until the card beside the Looks tab's list names the look `look`
+/// at its top, which says the highlight is on it.
+fn highlighted(c: &Console, look: &str) {
+    let card = format!("│ {look} ");
+    c.until(&format!("highlighted {look}"), |s| s.screen.contains(&card));
+}
+
+/// Enter on Use's question keeps the look and opens Save's review, and
+/// Esc leaves the review without saving, so the console goes back with a
+/// plain switch; then `q` asks, since the look's change waits in the
+/// draft, and `q` again quits.
+fn keep_then_leave_save(c: &mut Console) {
+    c.key(b"\r");
+    c.until("Save's review", |s| s.screen.contains("[w] Whole file"));
+    c.key(b"\x1b");
+    c.until("went back", |s| s.font == "unifont");
+    c.key(b"q");
+    c.until("asked before quitting", |s| {
+        s.screen.contains("[s] Save, then quit")
+    });
+    c.key(b"q");
 }
 
 /// Starts the TUI against a console of `kind` and goes to the Looks tab,
@@ -414,7 +435,7 @@ fn highlighted(c: &Console, name: &str) {
 /// any key the test types (see [`to_looks`]).
 fn started(name: &str, kind: Kind, cols: u16, rows: u16) -> (Console, Child, File) {
     let (master, slave) = pair(cols, rows);
-    let (root, fonts) = fixture(name);
+    let (root, fonts) = looks_fixture(name);
     let mut console = Console::start(master, cols.into(), rows.into(), kind, TAKES);
     let child = tui(&slave, &root, &fonts);
     to_looks(&mut console);
@@ -481,26 +502,27 @@ fn the_tui_starts_on_the_alternate_screen_with_the_requests_at_start() {
 }
 
 #[test]
-fn t_tries_the_highlighted_font_and_q_gives_the_start_font_back() {
+fn u_uses_the_highlighted_look_and_a_kept_look_that_is_not_saved_goes_back() {
     let (mut c, child, slave) = started("browse", Kind::Vtium { ops: true }, 80, 25);
     assert_eq!(c.font(), "unifont");
     // the highlight alone sends the console nothing (ADR-1201 D4)
-    c.key(TO_TINY5);
-    highlighted(&c, "tiny5");
+    highlighted(&c, "eight");
     assert_eq!(c.switches(), Vec::<String>::new());
-    c.key(b"t");
-    c.until("switched to tiny5", |s| {
+    c.key(b"u");
+    c.until("switched to unscii-8", |s| {
         String::from_utf8_lossy(&s.written)
-            .contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
+            .contains("\x1b]50;trial:0:unscii-8\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
     });
-    c.until("drew tiny5", |s| s.font == "tiny5");
-    // the countdown starts once the console's answer shows the trial runs
+    c.until("drew unscii-8", |s| s.font == "unscii-8");
+    // the countdown starts once the console's answer shows the look runs
     c.until("counted down", |s| s.screen.contains(COUNTING));
-    c.key(b"k");
-    c.key(b"q");
+    keep_then_leave_save(&mut c);
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "keep:tiny5", "unifont"]);
+    assert_eq!(
+        c.switches(),
+        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
+    );
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
     assert!(cooked(&slave));
@@ -509,14 +531,13 @@ fn t_tries_the_highlighted_font_and_q_gives_the_start_font_back() {
 #[test]
 fn ctrl_c_gives_the_start_font_back() {
     let (mut c, child, slave) = started("ctrl-c", Kind::Vtium { ops: true }, 80, 25);
-    c.key(TO_TINY5);
-    c.key(b"t");
-    c.until("drew tiny5", |s| s.font == "tiny5");
-    // Ctrl-C quits without asking, as q does
+    c.key(b"u");
+    c.until("drew unscii-8", |s| s.font == "unscii-8");
+    // Ctrl-C quits without asking
     c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
+    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
 }
@@ -524,14 +545,13 @@ fn ctrl_c_gives_the_start_font_back() {
 #[test]
 fn sigterm_from_another_terminal_gives_the_start_font_back() {
     let (mut c, child, slave) = started("sigterm", Kind::Vtium { ops: true }, 80, 25);
-    c.key(TO_TINY5);
-    c.key(b"t");
-    c.until("drew tiny5", |s| s.font == "tiny5");
+    c.key(b"u");
+    c.until("drew unscii-8", |s| s.font == "unscii-8");
     let pid = rustix::process::Pid::from_raw(child.id() as i32).expect("a pid");
     rustix::process::kill_process(pid, rustix::process::Signal::TERM).expect("kill");
     assert_eq!(status(child), 143);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
+    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
     assert!(cooked(&slave));
@@ -540,15 +560,14 @@ fn sigterm_from_another_terminal_gives_the_start_font_back() {
 #[test]
 fn a_terminal_that_answers_only_da1_gets_no_osc_50_switch() {
     let (mut c, child, slave) = started("da1", Kind::Da1Only, 80, 25);
-    c.key(TO_TINY5);
-    highlighted(&c, "tiny5");
-    c.key(b"t");
-    // the live console's module says why it tries nothing, in the words
-    // every screen uses
+    highlighted(&c, "eight");
+    c.key(b"u");
+    // the live console's module says why Use applies nothing, in the
+    // words every screen uses
     let off = vtium_config_tui::live::words::off(Live::NotVtium)
         .expect("off")
         .line;
-    c.until("said the trial is off", |s| s.screen.contains(&off));
+    c.until("said Use is off", |s| s.screen.contains(&off));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
@@ -565,13 +584,12 @@ fn a_terminal_that_answers_only_da1_gets_no_osc_50_switch() {
 #[test]
 fn with_font_operations_off_no_osc_50_switch_goes() {
     let (mut c, child, slave) = started("ops-off", Kind::Vtium { ops: false }, 80, 25);
-    c.key(TO_TINY5);
-    highlighted(&c, "tiny5");
-    c.key(b"t");
+    highlighted(&c, "eight");
+    c.key(b"u");
     let off = vtium_config_tui::live::words::off(Live::OpsOff)
         .expect("off")
         .line;
-    c.until("said the trial is off", |s| s.screen.contains(&off));
+    c.until("said Use is off", |s| s.screen.contains(&off));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
@@ -649,7 +667,7 @@ fn set_sends_nothing_to_a_terminal_that_is_not_vtium() {
     let (status, out, switches) = set("tiny5", Kind::Da1Only);
     assert_eq!(status, 1, "{out}");
     assert!(
-        out.contains(vtium_config_tui::live::words::NOT_VTIUM),
+        out.contains(&vtium_config_core::words::use_frit_not_a_console("tiny5")),
         "{out}"
     );
     assert_eq!(switches, Vec::<String>::new());
@@ -751,7 +769,8 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     c.until("back", |s| {
         s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
     });
-    c.key(b"q");
+    // Ctrl-C quits without asking, whatever the stand-in left unsaved
+    c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     // the look written, the old file kept, and sudo never asked
@@ -778,7 +797,7 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
 /// draft with `vtium check-config`, which this stand-in for vtium starts
 /// only after 1.5 s, longer than the TUI waits for answers. On a loaded
 /// machine the real check took that long, and the old TUI then said the
-/// console was not a vtium console, so the person lost the live trial.
+/// console was not a vtium console, so the person lost Use.
 ///
 /// The stand-in sleeps rather than computing, so the test leaves the
 /// machine's cores free.
@@ -786,7 +805,7 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
 fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     use std::os::unix::fs::PermissionsExt;
     let (master, slave) = pair(80, 25);
-    let (root, fonts) = fixture("slow-check");
+    let (root, fonts) = looks_fixture("slow-check");
     let vtium = console_bin::vtium();
     let slow = root.join("slow-vtium");
     std::fs::write(
@@ -814,19 +833,17 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
         ],
     );
     to_looks(&mut c);
-    c.key(TO_JETBRAINS_MONO);
-    highlighted(&c, "jetbrains-mono");
-    c.key(b"t");
-    c.until("drew jetbrains-mono", |s| s.font == "jetbrains-mono");
+    highlighted(&c, "eight");
+    c.key(b"u");
+    c.until("drew unscii-8", |s| s.font == "unscii-8");
     c.until("counted down", |s| s.screen.contains(COUNTING));
-    // k ends the countdown, during which q would only put the font back
-    c.key(b"k");
-    c.key(b"q");
+    // Enter ends the countdown, during which q would only put the font back
+    keep_then_leave_save(&mut c);
     assert_eq!(status(child), 0);
     c.drained(&slave);
     assert_eq!(
         c.switches(),
-        ["trial::jetbrains-mono", "keep:jetbrains-mono", "unifont"]
+        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
     );
 }
 
@@ -883,7 +900,8 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
         s.screen.contains("the stand-in installs nothing")
     });
     c.key(b"\r");
-    c.key(b"q");
+    // Ctrl-C quits without asking, whatever the stand-in left unsaved
+    c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     // sudo's own -n, since the TUI holds the terminal, then the command a
@@ -1007,7 +1025,8 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
         "{manifest}"
     );
     c.key(b"\r");
-    c.key(b"q");
+    // Ctrl-C quits without asking, whatever the stand-in left unsaved
+    c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     let written = String::from_utf8_lossy(&c.written()).into_owned();
@@ -1066,7 +1085,8 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
         s.screen.contains("Saved /etc/vtium/vtium.conf: ")
     });
     c.key(b"\r");
-    c.key(b"q");
+    // Ctrl-C quits without asking, whatever the stand-in left unsaved
+    c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     assert_eq!(
@@ -1149,10 +1169,10 @@ fn the_command_line_install_at_a_terminal_asks_as_the_tui_does() {
 #[test]
 fn two_keys_at_once_send_one_switch_and_the_next_after_its_reply() {
     let (mut c, child, slave) = started("in-flight", Kind::Vtium { ops: true }, 80, 25);
-    // in one write: Down to jetbrains-mono, t to try it, and a key that
-    // puts unifont back, which waits for jetbrains-mono's reply
-    c.key(&[TO_JETBRAINS_MONO, b"t", b"x"].concat());
-    c.until("drew jetbrains-mono and then unifont", |s| {
+    // in one write: u to use the look eight, and a key that puts unifont
+    // back, which waits for unscii-8's reply
+    c.key(b"ux");
+    c.until("drew unscii-8 and then unifont", |s| {
         s.font == "unifont"
             && String::from_utf8_lossy(&s.written)
                 .matches("\x1b]50;back:unifont\x1b\\")
@@ -1162,7 +1182,7 @@ fn two_keys_at_once_send_one_switch_and_the_next_after_its_reply() {
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::jetbrains-mono", "back:unifont"]);
+    assert_eq!(c.switches(), ["trial:0:unscii-8", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     let per_read = c.seen.0.lock().expect("the lock").switches_per_read.clone();
     assert!(
@@ -1177,14 +1197,17 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
     for (signal, n) in [(Signal::HUP, 1), (Signal::INT, 2), (Signal::QUIT, 3)] {
         let (mut c, child, slave) =
             started(&format!("signal-{n}"), Kind::Vtium { ops: true }, 80, 25);
-        c.key(TO_TINY5);
-        c.key(b"t");
-        c.until("drew tiny5", |s| s.font == "tiny5");
+        c.key(b"u");
+        c.until("drew unscii-8", |s| s.font == "unscii-8");
         let pid = rustix::process::Pid::from_raw(child.id() as i32).expect("a pid");
         rustix::process::kill_process(pid, signal).expect("kill");
         assert_eq!(status(child), 128 + n, "signal {n}");
         c.drained(&slave);
-        assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"], "signal {n}");
+        assert_eq!(
+            c.switches(),
+            ["trial:0:unscii-8", "back:unifont"],
+            "signal {n}"
+        );
         each_batch_ends_with_da1(&c.written(), 3);
         assert_eq!(c.font(), "unifont", "signal {n}");
         assert!(cooked(&slave), "signal {n}");
@@ -1195,7 +1218,7 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
 fn a_terminal_that_closes_ends_the_tui() {
     // the test answers on the master itself, then closes it
     let (mut master, slave) = pair(80, 25);
-    let (root, fonts) = fixture("closed");
+    let (root, fonts) = looks_fixture("closed");
     let mut child = tui(&slave, &root, &fonts);
     drop(slave);
     let mut got = Vec::new();
@@ -1207,11 +1230,10 @@ fn a_terminal_that_closes_ends_the_tui() {
     master
         .write_all(b"\x1bP>|vtium(test)\x1b\\\x1b]50;unifont\x1b\\\x1b[?62c")
         .expect("the answers");
-    // the TUI opens on the fonts: the Looks tab, then a font set
+    // the TUI opens on the Flow tab: the Looks tab, then a look
     master.write_all(LOOKS_TAB).expect("Alt-L");
-    master.write_all(TO_TINY5).expect("the keys");
-    master.write_all(b"t").expect("the trial key");
-    while !got.windows(16).any(|w| w == b"\x1b]50;trial::tiny") {
+    master.write_all(b"u").expect("Use's key");
+    while !got.windows(17).any(|w| w == b"\x1b]50;trial:0:unsc") {
         let n = master.read(&mut buf).expect("the switch");
         got.extend_from_slice(&buf[..n]);
     }
@@ -1241,7 +1263,7 @@ fn a_terminal_that_closes_ends_the_tui() {
 #[test]
 fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
     let (master, slave) = pair(80, 25);
-    let (root, fonts) = fixture("silent-helper");
+    let (root, fonts) = looks_fixture("silent-helper");
     // A stand-in for the helper, which never answers. The shell lists the
     // descriptors it inherited before it becomes sleep, because sleep holds
     // descriptors of its own while it starts (the dynamic loader holds each
@@ -1327,18 +1349,16 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
         "no terminal: {fds:?}"
     );
     // a key reaches the TUI while the helper is silent
-    c.key(TO_TINY5);
-    c.key(b"t");
-    c.until("switched", |s| s.font == "tiny5");
+    c.key(b"u");
+    c.until("switched", |s| s.font == "unscii-8");
     c.until("counted down", |s| s.screen.contains(COUNTING));
-    c.key(b"k");
-    c.until("kept", |s| {
-        s.screen.contains(QUIT) && !s.screen.contains("[k] Keep")
-    });
-    c.key(b"q");
+    keep_then_leave_save(&mut c);
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::tiny5", "keep:tiny5", "unifont"]);
+    assert_eq!(
+        c.switches(),
+        ["trial:0:unscii-8", "keep:unscii-8", "unifont"]
+    );
 }
 
 /// Now, for a wait bounded only so the test fails instead of hanging.

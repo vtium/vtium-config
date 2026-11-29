@@ -289,15 +289,15 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
-Alt+A opens Actions. Try live and Read devices again act at once, outside the document. They never wait for Save, and they never count as a change. Install as a system font asks first, and its answer is a change to the document, which Save makes real. Try live is live, because padnoir's console is a vtium console. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
+Alt+A opens Actions. Read devices again acts at once, outside the document. It never waits for Save, and it never counts as a change. Install as a system font asks first, and its answer is a change to the document, which Save makes real. A look reaches the console through Use, `u` in the Looks tab, which [chapter 2](02-font-and-size.md) shows. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────┌────────────────────────────────────────────────────────┐──────────────────────────────────
- Show: A│ Try live                                           t   │fonts found
- ○ not a│ Read devices again                                 d   │
- ▾ Bitma│ Install as a system font… · on a font of your own      │filter other than All fonts
-   ▸ Ope└────────────────────────────────────────────────────────┘aves out each font the font
+ Show: A│ Read devices again                                 d   │fonts found
+ ○ not a│ Install as a system font… · on a font of your own      │
+ ▾ Bitma└────────────────────────────────────────────────────────┘filter other than All fonts
+   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
    ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
@@ -324,7 +324,7 @@ Alt+A opens Actions. Try live and Read devices again act at once, outside the do
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, T of Try live, R of Read devices again. Highlighted: the Actions menu.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, R of Read devices again. Highlighted: the Actions menu.*
 
 Esc closes the menu, and the Fonts tab is open again.
 
@@ -351,7 +351,7 @@ vtium-config is designed for a terminal of 100×30, the size of most screens in 
    solarized              │ │-rw-r--r--┌────────────────────────────┐4 plan.tx│
    solarized-black        │ │-rwxr-xr-x│ Remove                 r   │0 build.s│
    solarized-white        │ │user@desk:│ Search                 ?   │         │
-   soft-black             │ │red green │ Try live               t   │         │
+   soft-black             │ │red green │ Use                    u   │         │
    base16-dark            │ │grey red g│ Picture | sample       p   │         │
    base16-light           │ │Bold text │ Resize grid            w   │ext.     │
    paper                  │ └──────────│ Help                  F1   │─────────┘

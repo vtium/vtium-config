@@ -117,10 +117,11 @@ fn chapter_one_s_screens_are_the_book_s() {
     );
 }
 
-/// In a vtium console the Actions menu offers Try live; in another
-/// terminal it greys Try live out and says why.
+/// The Actions menu offers the same items in a vtium console and in
+/// another terminal, and no Try live: a look reaches the console through
+/// Use, on the Looks tab.
 #[test]
-fn only_the_vtium_console_offers_try_live() {
+fn the_actions_menu_is_the_same_in_every_terminal_and_offers_no_try_live() {
     let actions = |console, name| {
         let out = scratch(name);
         chapter_one(console, &out.0)
@@ -129,9 +130,10 @@ fn only_the_vtium_console_offers_try_live() {
             .map(|(_, shot)| shot)
             .unwrap_or_default()
     };
-    let greyed = "Try live · not a vtium console";
-    assert!(!actions(Console::Vtium, "on-vtium").contains(greyed));
-    assert!(actions(Console::Other, "on-other").contains(greyed));
+    let on_vtium = actions(Console::Vtium, "on-vtium");
+    assert!(on_vtium.contains("Read devices again"), "{on_vtium}");
+    assert!(!on_vtium.contains("Try live"), "{on_vtium}");
+    assert_eq!(on_vtium, actions(Console::Other, "on-other"));
 }
 
 /// The book's laptop asks Save's restart question only where the save

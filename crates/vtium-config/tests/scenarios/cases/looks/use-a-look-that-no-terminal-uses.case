@@ -1,6 +1,6 @@
 kind i-want-to
-title I want to try a look that no terminal uses yet.
-intro A look changes what a terminal shows only once a terminal uses it. When the console's terminal names no look, vtium-config gives it the look you are making and says so. You can try the look on the console before you install it.
+title I want to use a look that no terminal uses yet.
+intro A look changes what a terminal shows only once a terminal uses it. When the console's terminal names no look, vtium-config gives it the look you are making and says so. You can use the look on the console, and keep it, before you install it.
 see looks/make-a-look-and-use-it-on-the-console
 
 # vtium.conf already sets the font set mono for everything.
@@ -31,8 +31,8 @@ at the look is made
 check screen shows "Terminal console uses it."
 check screen lacks "already"
 
-11. Press t to try live.
-at the trial
+11. Press u to use the look.
+at Use
 check screen lacks "already"
 12. Press Esc.
 
