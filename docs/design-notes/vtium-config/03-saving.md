@@ -56,14 +56,14 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
 ├──────────────────────────────────┤─────────────────────────┘  ┆        └────────────────────────┘
 │ Save…                   Ctrl+S   │                            └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes                     │
-│ Edit as text…                    │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-├──────────────────────────────────┤ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-│ Revert to saved…                 │terminal on screen       ┆           │ mice, touchpads, trac… │
-│ History                        › │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
-├──────────────────────────────────┤path yet.
-│ Quit                         q   │───────────────────────────────────────────────────────────────
-└──────────────────────────────────┘splay, then [a] adds the path.
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+│ Problems                 Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+│ Edit as text…                    │ve terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+├──────────────────────────────────┤terminal on screen       ┆           │ mice, touchpads, trac… │
+│ Revert to saved…                 │┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+│ History                        › │path yet.
+├──────────────────────────────────┤───────────────────────────────────────────────────────────────
+│ Quit                         q   │splay, then [a] adds the path.
+└──────────────────────────────────┘═════════════════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -78,7 +78,7 @@ Alt+F opens File. Undo has nothing to undo, although padnoir holds a change. vti
  [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, each item's letter is marked: N, O, S, c, E, R, H and Q. Undo and Redo are greyed out, so their letters are not marked. Highlighted: the Flow tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, each item's letter is marked: N, O, S, c, P, E, R, H and Q. Undo and Redo are greyed out, so their letters are not marked. Highlighted: the Flow tab.*
 
 ## Show changes
 
@@ -158,7 +158,7 @@ File › Show changes, or its letter `c`, shows the document's changes against `
 
 ## Save's review
 
-Ctrl+S opens Save's review over the tab, and so do File › Save… and a click on `[Ctrl+S] Save`. Its title names the file that Save writes. The review shows exactly what saving changes: the lines of vtium.conf with their context, and the fonts the save activates or deactivates, here `fonts unchanged`. Then come the problems the check reports, each beside the place it comes from: a font set's file and line, vtium.conf, or the Fonts tab. The four problems are warnings, so saving still works with them. The line under them names Alt+P, which opens the Problems screen from a tab. The review also says when the change takes effect: each terminal uses it at its next login.
+Ctrl+S opens Save's review over the tab, and so do File › Save… and a click on `[Ctrl+S] Save`. Its title names the file that Save writes. The review shows exactly what saving changes: the lines of vtium.conf with their context, and the fonts the save activates or deactivates, here `fonts unchanged`. Then come the problems the check reports, each beside the place it comes from: a font set's file and line, vtium.conf, or the Fonts tab. The four problems are warnings, so saving still works with them. The line under them names Alt+P, which opens the Problems screen from a tab. The review also says when the change takes effect: vtium reads vtium.conf when it starts, and after saving, vtium-config offers to restart vtium where it runs.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
@@ -177,12 +177,12 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.  │
+│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Each terminal uses the change at its next login. sudo asks for your password once.              │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium reads vtium.conf when it starts.                                                          │
+│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -253,14 +253,14 @@ With nothing changed since the save, File's items that act on changes are greyed
 ├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
 │ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes · none                          │
-│ Edit as text…                                │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-├──────────────────────────────────────────────┤             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-│ Revert to saved… · nothing to drop           │screen       ┆           │ mice, touchpads, trac… │
-│ History                                    › │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
-├──────────────────────────────────────────────┤
-│ Quit                                     q   │───────────────────────────────────────────────────
-└──────────────────────────────────────────────┘[a] adds the path.
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+│ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+│ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+├──────────────────────────────────────────────┤screen       ┆           │ mice, touchpads, trac… │
+│ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+│ History                                    › │
+├──────────────────────────────────────────────┤───────────────────────────────────────────────────
+│ Quit                                     q   │[a] adds the path.
+└──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -275,6 +275,6 @@ With nothing changed since the save, File's items that act on changes are greyed
  [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab.*
 
 Where it leaves you: the save of 2026-11-28 at 09:40 wrote `font-size = 11` into `/etc/vtium/vtium.conf`, and the console draws 11 pt: `padnoir · 4 problems`. History holds one version, the file of 2026-11-12 08:53 that the save replaced. History lists each version by when a save replaced it, so this one reads 2026-11-28 09:40.

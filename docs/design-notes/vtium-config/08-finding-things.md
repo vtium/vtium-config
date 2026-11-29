@@ -177,7 +177,7 @@ Enter goes to the highlighted item, here the key `term` in Settings, as if the p
    Displays                  12  │ Scrollback
    Power and blanking         5  │   sb-size           1000                    default
    Images                    12  │   sb-size-cap       unset                   default
-   Running vtium              5  │   sb-memory         5373952                 default
+   Running vtium              5  │   sb-memory         4915200                 default
    ───────────────────────────── │ Bell
    Changed settings           0  │   bell              off                     default
                                  │ Synchronized updates
@@ -280,18 +280,19 @@ Menus and Save lists what the File and Actions menus hold. Then come the keys th
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Menus and Save  lines 1 to 24 of 42  [PgUp] [PgDn]
+ Help                │ Menus and Save  lines 1 to 24 of 43  [PgUp] [PgDn]
                      │
-  Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Edit as text,
-  Effects            │ Revert to saved, History and Quit, with each item's letter and shortcut
-  Looks              │ The Actions menu: Try live, Read devices again, and Install as a system
-  Flow               │ font, each greyed out with its reason where it cannot run
-  Settings           │
-  Help               │   [?]          Opens the search row, which filters the list on this screen
-  Menus and Save     │                as you type.
-  Mouse              │   [Ctrl+S]     Opens Save's review of what saving changes in
-  Commands           │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.
-  About              │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing
+  Fonts              │ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as
+  Effects            │ text, Revert to saved, History and Quit, with each item's letter and
+  Looks              │ shortcut
+  Flow               │ The Actions menu: Try live, Read devices again, and Install as a system
+  Settings           │ font, each greyed out with its reason where it cannot run
+  Help               │
+  Menus and Save     │   [?]          Opens the search row, which filters the list on this screen
+  Mouse              │                as you type.
+  Commands           │   [Ctrl+S]     Opens Save's review of what saving changes in
+  About              │                /etc/vtium/vtium.conf. [Ctrl+S] there saves.
+                     │   [Ctrl+Z]     Undoes the last change, and says what it undid. With nothing
                      │                to undo, says so.
                      │   [q]          Quits vtium-config at once. The draft keeps every change, and
                      │                vtium-config opens them again next time.
@@ -305,7 +306,6 @@ Menus and Save lists what the File and Actions menus hold. Then come the keys th
                      │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the
                      │                console's font. The draft keeps every change.
                      │   [.]          Opens the buttons the action bar has no room for as a small
-                     │                menu. Does nothing where every button fits.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
 ```
@@ -354,7 +354,7 @@ Commands lists the commands, which work from a shell in a terminal of any size, 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 1 to 24 of 102  [PgUp] [PgDn]
+ Help                │ Commands  lines 1 to 24 of 105  [PgUp] [PgDn]
                      │
   Fonts              │ Each command works from a shell, in a terminal of any size, as vtium-config
   Effects            │ COMMAND.
@@ -433,7 +433,7 @@ Help answers `?` too. The search matches each topic's lines, and the left pane k
   Fonts            5 │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font
   Looks            4 │ with its active mark and trust mark, with a preview of the highlighted font
-  Commands         4 │   [Space]  On a family, activates every file of it that passes the trust
+  Commands         5 │   [Space]  On a family, activates every file of it that passes the trust
                      │            rule, or deactivates them where they are all active, as one
                      │            change. On a style, activates its file, or deactivates it where
                      │            it is active. Deactivating asks first when a look uses it. On

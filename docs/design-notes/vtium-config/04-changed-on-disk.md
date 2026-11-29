@@ -69,16 +69,16 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │      5 +font-size = 12                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  2 warnings: you can save with them, or fix them first.                                          │
-│    Fonts  1 font the configuration uses is not active                                            │
-│    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                       │
+│  4 warnings: you can save with them, or fix them first.                                          │
+│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
+│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
+│    Fonts                      1 font the configuration uses is not active                        │
+│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Each terminal uses the change at its next login. sudo asks for your password once.              │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium reads vtium.conf when it starts.                                                          │
+│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -91,7 +91,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, line 5's `-` row is red and its `+` row green.*
 
-This review lists the two warnings vtium-config finds itself, because it was drawn before the check had judged the merged file. The check runs once the person pauses, and when it comes back, the review lists all four problems, as the top row counts them.
+The review lists all four problems, as the top row counts them, because it shows what the check found in the merged file.
 
 Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. The person restarts vtium on VT 1, and the console draws 12 pt.
 
@@ -108,14 +108,14 @@ The undo history survives the save, so File's first step still names the merge: 
 ├───────────────────────────────────────────────┤  No filter
 │ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
 │ Show changes · none                           │  ○ 3 fonts not active
-│ Edit as text…                                 │  [Enter] says which and why
-├───────────────────────────────────────────────┤
-│ Revert to saved… · nothing to drop            │┌──────────────────────┐─────────────────────────┐
+│ Problems                              Alt+P   │  [Enter] says which and why
+│ Edit as text…                                 │
+├───────────────────────────────────────────────┤ole draws it ────────────────────────────────────┐
+│ Revert to saved… · nothing to drop            │┌──────────────────────┐                         │
 │ History                                     › ││ 2026-11-28 10:20     │                         │
 ├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │                         │
 │ Quit                                      q   │└──────────────────────┘                         │
 └───────────────────────────────────────────────┘                                                 │
-   solarized-white                │ │                                                             │
    soft-black                     │ │                                                             │
    base16-dark                    │ │                                                             │
    base16-light                   │ │                                                             │
@@ -130,7 +130,7 @@ The undo history survives the save, so File's first step still names the merge: 
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, U, E, H and Q. The greyed items' letters are not marked. Highlighted: the Looks tab, and `History  ›` in the menu.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, U, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Looks tab, and `History  ›` in the menu.*
 
 ## When both sides changed the same line
 
