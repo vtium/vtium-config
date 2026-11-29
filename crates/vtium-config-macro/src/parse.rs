@@ -11,12 +11,10 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::io::{BufRead, Read};
 
-use crate::bounds::{
-    COUNT_MAX, FILE_MAX, LABEL_MAX, LINE_MAX, NAME_MAX, SLEEP_MAX, STEPS_MAX, TYPE_MAX,
-};
+use crate::bounds::{FILE_MAX, LABEL_MAX, LINE_MAX, SLEEP_MAX, STEPS_MAX, TYPE_MAX};
 use crate::{
     Character, Comment, Count, Expectation, Key, KeyPress, KeyStep, Label, Macro, Mods, Name, Node,
-    Pause, QUOTES, Step, Text,
+    Pause, QUOTES, Step, Text, words,
 };
 
 /// The first error in a macro: the number of its line, counted from 1,
@@ -55,7 +53,7 @@ impl Error {
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "line {}: {}", self.line, self.message)
+        words::at_line(f, self.line, &self.message)
     }
 }
 
@@ -143,7 +141,7 @@ impl Parser {
             }
             Err(e) => {
                 let n = self.lines.saturating_add(1);
-                Err(Error::new(n, format!("This line cannot be read: {e}.")))
+                Err(Error::new(n, words::line_unreadable(&e)))
             }
         };
         self.stopped = step.is_err();
@@ -160,18 +158,11 @@ impl Parser {
         };
         let raw = raw.strip_suffix(b"\r").unwrap_or(raw);
         if raw.len() > LINE_MAX {
-            return Err(Error::new(
-                n,
-                format!("This line is longer than {LINE_MAX} bytes, the most a line holds."),
-            ));
+            return Err(Error::new(n, words::line_too_long()));
         }
-        let text =
-            std::str::from_utf8(raw).map_err(|_| Error::new(n, "This line is not UTF-8 text."))?;
+        let text = std::str::from_utf8(raw).map_err(|_| Error::new(n, words::LINE_NOT_UTF8))?;
         if text.chars().any(|c| c.is_control() && c != '\t') {
-            return Err(Error::new(
-                n,
-                "This line holds a control character other than a tab.",
-            ));
+            return Err(Error::new(n, words::LINE_HOLDS_CONTROL));
         }
         let step = step(text).map_err(|m| Error::new(n, m))?;
         self.check(n, &step)?;
@@ -184,10 +175,7 @@ impl Parser {
         let len = step.to_string().len();
         let n = self.count(len)?;
         if len > LINE_MAX {
-            return Err(Error::new(
-                n,
-                format!("This line is longer than {LINE_MAX} bytes, the most a line holds."),
-            ));
+            return Err(Error::new(n, words::line_too_long()));
         }
         self.check(n, step)
     }
@@ -200,16 +188,10 @@ impl Parser {
         self.bytes = self.bytes.map(|b| b.saturating_add(len).saturating_add(1));
         if self.bytes.is_some_and(|b| b > FILE_MAX) {
             let mib = FILE_MAX / (1024 * 1024);
-            return Err(Error::new(
-                n,
-                format!("The macro is larger than {mib} MiB, the most a macro holds."),
-            ));
+            return Err(Error::new(n, words::macro_too_large(mib)));
         }
         if n > STEPS_MAX {
-            return Err(Error::new(
-                n,
-                format!("The macro has more than {STEPS_MAX} lines, the most a macro holds."),
-            ));
+            return Err(Error::new(n, words::macro_too_long()));
         }
         Ok(n)
     }
@@ -218,19 +200,13 @@ impl Parser {
     /// any step that acts, and that a screenshot's name is new.
     fn check(&mut self, n: usize, step: &Step) -> Result<(), Error> {
         if *step == Step::SetLive && self.acted {
-            return Err(Error::new(
-                n,
-                "Set Live must be the first step. Only comments and blank lines may come before it.",
-            ));
+            return Err(Error::new(n, words::SET_LIVE_FIRST));
         }
         if let Step::Screenshot(name) = step {
             if let Some(first) = self.names.get(name.as_str()) {
                 return Err(Error::new(
                     n,
-                    format!(
-                        "Screenshot {} uses the name of the Screenshot on line {first}, so its file would overwrite that one. Choose another name.",
-                        name.as_str()
-                    ),
+                    words::screenshot_name_used(name.as_str(), *first),
                 ));
             }
             self.names.insert(name.as_str().to_owned(), n);
@@ -266,12 +242,6 @@ pub fn parse_bytes(data: &[u8]) -> Result<Macro, Error> {
 
 /// The spaces and tabs that separate the words of a line.
 const SPACE: [char; 2] = [' ', '\t'];
-
-/// What a step can be, for the message about a word that is not one.
-const STEPS: &str = "A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.";
-
-/// What a key can be, for the message about a word that is not one.
-const KEYS: &str = "A key is Enter, Escape, Tab, Space, Backspace, Delete, an arrow, PageUp, PageDown, Home, End, F1 to F12, or one character.";
 
 /// The steps of VHS's tapes that macros do not have.
 const VHS_STEPS: [&str; 9] = [
@@ -330,7 +300,7 @@ fn step(line: &str) -> Result<Step, String> {
     if let Some(comment) = text.strip_prefix('#') {
         return Comment::new(comment)
             .map(Step::Comment)
-            .ok_or_else(|| "This comment cannot be read.".to_owned());
+            .ok_or_else(|| words::COMMENT_UNREADABLE.to_owned());
     }
     let text = text.trim_end_matches(SPACE);
     if text.is_empty() {
@@ -339,55 +309,42 @@ fn step(line: &str) -> Result<Step, String> {
     let (word, rest) = split_word(text);
     match word {
         "Type" => {
-            let text = quoted(
-                rest,
-                "Type",
-                "Type needs its text in quotes, as in Type \"cullet\".",
-                "text",
-            )?;
+            let text = quoted(rest, "Type", words::TYPE_NEEDS_QUOTES, words::QUOTED_TEXT)?;
             let len = text.chars().count();
             if text.contains('\t') {
-                Err("The text after Type holds a tab. Press Tab as a key step instead.".to_owned())
+                Err(words::TYPE_HOLDS_TAB.to_owned())
             } else if len > TYPE_MAX {
-                Err(format!(
-                    "The text after Type is longer than {TYPE_MAX} characters, the most one step types."
-                ))
+                Err(words::type_too_long())
             } else {
                 Text::new(text)
                     .map(Step::Type)
-                    .ok_or_else(|| "The text after Type cannot be typed.".to_owned())
+                    .ok_or_else(|| words::TYPE_UNTYPABLE.to_owned())
             }
         }
         "Click" => match split_word(rest) {
             ("Mouse", rest) => label(
                 rest,
-                "Click Mouse",
-                "Click Mouse needs a label in quotes, as in Click Mouse \"Save\".",
-                "label",
+                "Click Mouse", // not on screen: a step's name in the macro's syntax
+                words::CLICK_MOUSE_NEEDS_LABEL,
+                words::QUOTED_LABEL,
             )
             .map(Step::ClickMouse),
-            _ => label(
-                rest,
-                "Click",
-                "Click needs a label in quotes, as in Click \"Save\".",
-                "label",
-            )
-            .map(Step::Click),
+            _ => {
+                label(rest, "Click", words::CLICK_NEEDS_LABEL, words::QUOTED_LABEL).map(Step::Click)
+            }
         },
         "Expect" => expect(rest).map(Step::Expect),
         "Sleep" => sleep(rest).map(Step::Sleep),
         "Screenshot" => {
             if !Name::plain(rest) {
-                return Err(format!(
-                    "Screenshot needs a name for its file, as in Screenshot after-save. A name is up to {NAME_MAX} letters, digits, -, _ and ., and does not start with a dot."
-                ));
+                return Err(words::screenshot_needs_name());
             }
-            Name::new(rest).map(Step::Screenshot).ok_or_else(|| {
-                format!("Screenshot {rest} would overwrite a file that debug mode writes itself. Choose another name.")
-            })
+            Name::new(rest)
+                .map(Step::Screenshot)
+                .ok_or_else(|| words::screenshot_name_reserved(rest))
         }
         "Set" if rest == "Live" => Ok(Step::SetLive),
-        "Set" => Err("Set takes only Live in a macro, as in Set Live.".to_owned()),
+        "Set" => Err(words::SET_TAKES_ONLY_LIVE.to_owned()),
         _ => {
             let press =
                 parse_key(word).map_err(|e| pace(word).unwrap_or_else(|| e.message(word)))?;
@@ -397,9 +354,7 @@ fn step(line: &str) -> Result<Step, String> {
                     .and_then(|n| u8::try_from(n).ok())
                     .and_then(Count::new),
             };
-            let count = count.ok_or_else(|| {
-                format!("A key takes only a count from 1 to {COUNT_MAX} after it, as in Down 3.")
-            })?;
+            let count = count.ok_or_else(words::key_count)?;
             KeyStep::new(press, count)
                 .map(Step::Key)
                 .map_err(|u| u.message(&shown(word)))
@@ -413,14 +368,7 @@ fn pace(word: &str) -> Option<String> {
     let (name, speed) = word.split_once('@')?;
     let step = ["Type", "Click", "Expect", "Sleep", "Screenshot", "Set"].contains(&name);
     let named = !name.is_empty() && !speed.is_empty() && (step || parse_key(name).is_ok());
-    named.then(|| {
-        format!(
-            "{} gives the step a speed. A macro sets no speed for a step, because the player sets its own pace. Write {} without @{}.",
-            shown(word),
-            shown(name),
-            shown(speed)
-        )
-    })
+    named.then(|| words::step_speed(&shown(word), &shown(name), &shown(speed)))
 }
 
 /// The text between the quotes after a step's name. `missing` is the
@@ -435,12 +383,12 @@ fn quoted<'a>(rest: &'a str, step: &str, missing: &str, what: &str) -> Result<&'
     let (text, after) = chars
         .as_str()
         .split_once(q)
-        .ok_or_else(|| format!("The {what} after {step} has no closing quote."))?;
+        .ok_or_else(|| words::no_closing_quote(what, step))?;
     if !after.trim_start_matches(SPACE).is_empty() {
-        return Err(format!("Only the text in quotes may follow {step}."));
+        return Err(words::only_quoted_text(step));
     }
     if text.is_empty() {
-        return Err(format!("The {what} after {step} is empty."));
+        return Err(words::quoted_empty(what, step));
     }
     Ok(text)
 }
@@ -449,38 +397,40 @@ fn quoted<'a>(rest: &'a str, step: &str, missing: &str, what: &str) -> Result<&'
 fn label(rest: &str, step: &str, missing: &str, what: &str) -> Result<Label, String> {
     let text = quoted(rest, step, missing, what)?;
     if text.contains('\t') {
-        return Err(format!(
-            "The {what} after {step} holds a tab. Write the words with one space between each."
-        ));
+        return Err(words::label_holds_tab(what, step));
     }
     if text.chars().count() > LABEL_MAX {
-        return Err(format!(
-            "The {what} after {step} is longer than {LABEL_MAX} characters, the most a label holds."
-        ));
+        return Err(words::label_too_long(what, step));
     }
-    Label::new(text).ok_or_else(|| {
-        format!("The {what} after {step} has a space at its start or end, or two spaces in a row. The screen is read with one space between words, so it would never match.")
-    })
+    Label::new(text).ok_or_else(|| words::label_spacing(what, step))
 }
 
 /// The words after `Expect`.
 fn expect(rest: &str) -> Result<Expectation, String> {
     if rest.starts_with(QUOTES) {
-        return label(rest, "Expect", "", "text").map(Expectation::Shows);
+        return label(rest, "Expect", "", words::QUOTED_TEXT).map(Expectation::Shows);
     }
     match split_word(rest) {
-        ("Not", rest) => label(rest, "Expect Not", "Expect Not needs a text in quotes, as in Expect Not \"problems\".", "text").map(Expectation::ShowsNot),
+        ("Not", rest) => label(
+            rest,
+            "Expect Not", // not on screen: a step's name in the macro's syntax
+            words::EXPECT_NOT_NEEDS_TEXT,
+            words::QUOTED_TEXT,
+        )
+        .map(Expectation::ShowsNot),
         ("At", rest) => Node::new(rest)
             .map(Expectation::At)
-            .ok_or_else(|| format!("Expect At needs a place in the TUI, as in Expect At looks.look. A place is lowercase words joined by dots, at most {NAME_MAX} bytes.")),
-        (word @ ("Saved" | "Unsaved"), rest) if !rest.is_empty() => Err(format!("Expect {word} takes nothing after it.")),
+            .ok_or_else(words::expect_at_needs_place),
+        (word @ ("Saved" | "Unsaved"), rest) if !rest.is_empty() => {
+            Err(words::expect_takes_nothing(word))
+        }
         ("Saved", _) => Ok(Expectation::Saved),
         ("Unsaved", _) => Ok(Expectation::Unsaved),
         ("Exited", rest) => digits(rest)
             .and_then(|n| u8::try_from(n).ok())
             .map(Expectation::Exited)
-            .ok_or_else(|| "Expect Exited needs a status from 0 to 255, as in Expect Exited 0.".to_owned()),
-        _ => Err("Expect takes a text in quotes, Not and a text, At and a place, Saved, Unsaved, or Exited and a status, as in Expect \"11 pt\".".to_owned()),
+            .ok_or_else(|| words::EXPECT_EXITED_NEEDS_STATUS.to_owned()),
+        _ => Err(words::EXPECT_TAKES.to_owned()),
     }
 }
 
@@ -489,10 +439,7 @@ fn expect(rest: &str) -> Result<Expectation, String> {
 /// `0.5` as VHS reads it. A number of seconds has at most three digits
 /// after its point, because a pause counts whole milliseconds.
 fn sleep(rest: &str) -> Result<Pause, String> {
-    let form = || {
-        "Sleep takes a number of seconds or a whole number of milliseconds, as in Sleep 2, Sleep 0.5s or Sleep 500ms."
-            .to_owned()
-    };
+    let form = || words::SLEEP_TAKES.to_owned();
     let ms = match rest.strip_suffix("ms") {
         Some(n) => digits(n).ok_or_else(form)?,
         None => {
@@ -501,7 +448,7 @@ fn sleep(rest: &str) -> Result<Pause, String> {
             let whole = digits(whole).ok_or_else(form)?;
             let frac_ms = digits(frac).ok_or_else(form)?;
             if frac.len() > 3 {
-                return Err("This Sleep is finer than a millisecond. Write at most three digits after the point, as in Sleep 0.25.".to_owned());
+                return Err(words::SLEEP_TOO_FINE.to_owned());
             }
             // "5" after the point is 500 ms, "25" is 250 ms.
             let scale = match frac.len() {
@@ -515,17 +462,12 @@ fn sleep(rest: &str) -> Result<Pause, String> {
         }
     };
     if ms == 0 {
-        return Err("This Sleep lasts no time. A Sleep lasts at least 1 ms.".to_owned());
+        return Err(words::SLEEP_NO_TIME.to_owned());
     }
     u32::try_from(ms)
         .ok()
         .and_then(Pause::from_millis)
-        .ok_or_else(|| {
-            format!(
-                "This Sleep lasts longer than {} seconds, the longest a macro waits.",
-                SLEEP_MAX.as_secs()
-            )
-        })
+        .ok_or_else(|| words::sleep_too_long(SLEEP_MAX.as_secs()))
 }
 
 /// Why a word is not a key.
@@ -549,30 +491,16 @@ impl KeyError {
     pub(crate) fn message(&self, word: &str) -> String {
         let w = shown(word);
         match self {
-            KeyError::Twice(m, false) => format!("{w} names {m} more than once."),
-            KeyError::Twice(m, true) => format!(
-                "{w} names {m} more than once. A chord holds {m} once, on the left or the right."
-            ),
-            KeyError::NoKey => {
-                format!("{w} has no key after its last +. Write a key after it, as in Ctrl+S.")
-            }
+            KeyError::Twice(m, false) => words::modifier_twice(&w, m),
+            KeyError::Twice(m, true) => words::modifier_twice_sided(&w, m),
+            KeyError::NoKey => words::no_key_after_plus(&w),
             KeyError::NotModifier(m) => match mod_words().find(|w| w.eq_ignore_ascii_case(m)) {
-                Some(right) => format!(
-                    "{} is not a modifier. A modifier is written with its capitals, as in {right}.",
-                    shown(m)
-                ),
-                None => format!(
-                    "{} is not a modifier. A key takes Ctrl, Alt and Shift, as in Ctrl+S, and RCtrl, RAlt and RShift for the right-hand key.",
-                    shown(m)
-                ),
+                Some(right) => words::modifier_capitals(&shown(m), right),
+                None => words::not_a_modifier(&shown(m)),
             },
-            KeyError::Modifier => {
-                format!("{w} is a modifier and needs a key after it, as in Ctrl+S.")
-            }
-            KeyError::NotKey(k) if VHS_KEYS.contains(&k.as_str()) => {
-                format!("{k} is not a key that macros can press. {KEYS}")
-            }
-            KeyError::NotKey(k) => format!("{} is not a key. {KEYS}", shown(k)),
+            KeyError::Modifier => words::modifier_alone(&w),
+            KeyError::NotKey(k) if VHS_KEYS.contains(&k.as_str()) => words::key_not_pressable(k),
+            KeyError::NotKey(k) => words::not_a_key(&shown(k)),
             KeyError::NotStep => not_step(word),
         }
     }
@@ -583,10 +511,10 @@ impl KeyError {
 fn not_step(word: &str) -> String {
     let w = shown(word);
     if VHS_STEPS.contains(&word) {
-        return format!("{w} is a step of VHS's tapes that macros do not have. {STEPS}");
+        return words::vhs_step(&w);
     }
     if VHS_KEYS.contains(&word) {
-        return format!("{w} is not a key that macros can press. {KEYS}");
+        return words::key_not_pressable(&w);
     }
     let names = ["Type", "Click", "Expect", "Sleep", "Screenshot", "Set"]
         .into_iter()
@@ -597,10 +525,8 @@ fn not_step(word: &str) -> String {
         .into_iter()
         .find(|name| name.eq_ignore_ascii_case(word))
     {
-        Some(right) => format!(
-            "{w} is not a step. Steps and key names start with a capital letter, as in {right}."
-        ),
-        None => format!("{w} is not a step. {STEPS}"),
+        Some(right) => words::step_capitals(&w, right),
+        None => words::not_a_step(&w),
     }
 }
 

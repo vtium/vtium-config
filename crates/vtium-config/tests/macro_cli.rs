@@ -142,7 +142,7 @@ fn a_failing_step_prints_its_report_and_exits_1() {
         said(&out)
     );
     assert!(
-        stdout.contains("Keys from the start: Alt+N"),
+        stdout.contains(&vtium_config_macro::words::keys_from_start("Alt+N")),
         "{}",
         said(&out)
     );
@@ -179,7 +179,7 @@ fn wrong_options_exit_2() {
             .expect("setsid runs");
         assert_eq!(out.status.code(), Some(2), "{args:?}: {}", said(&out));
         assert!(
-            text(&out.stderr).contains("Try vtium-config --help."),
+            text(&out.stderr).contains(vtium_config::words::TRY_HELP),
             "{args:?}: {}",
             said(&out)
         );

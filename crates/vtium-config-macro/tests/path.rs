@@ -6,7 +6,7 @@
 
 use vtium_config_macro::{
     Character, Count, Key, KeyPath, KeyPress, KeyStep, Label, Mods, Step, Text, failure_name,
-    failure_report, parse,
+    failure_report, parse, words,
 };
 
 fn ch(mods: Mods, c: char) -> KeyPress {
@@ -66,11 +66,11 @@ fn a_key_path_reads_back_from_its_text() {
     assert_eq!("".parse::<KeyPath>().unwrap(), KeyPath::new());
     assert_eq!(
         "Up  Clik".parse::<KeyPath>().unwrap_err(),
-        "Clik is not a key in a key path."
+        words::not_in_key_path("Clik")
     );
     assert_eq!(
         "Up Ctrl+".parse::<KeyPath>().unwrap_err(),
-        "Ctrl+ is not a key in a key path."
+        words::not_in_key_path("Ctrl+")
     );
     // A digit is a key of its own, not a count.
     assert_eq!("Down 3".parse::<KeyPath>().unwrap().keys().len(), 2);
@@ -85,7 +85,7 @@ fn failure_name_reads_as_the_scenario_tests_name_one() {
     );
     assert_eq!(
         failure_name("vtium 80×25", &KeyPath::new()),
-        "vtium 80×25: no keys"
+        words::no_keys("vtium 80×25")
     );
 }
 
@@ -103,7 +103,10 @@ fn failure_report_names_the_file_the_line_the_step_and_the_keys() {
     );
     assert_eq!(
         report,
-        "refuse-builtin.vtmacro:6: Expect \"always active\": the screen does not show it.\nKeys from the start: Alt+N Down Down Space"
+        format!(
+            "refuse-builtin.vtmacro:6: Expect \"always active\": the screen does not show it.\n{}",
+            words::keys_from_start("Alt+N Down Down Space")
+        )
     );
     let none = failure_report(
         "a.vtmacro",
@@ -112,7 +115,8 @@ fn failure_report_names_the_file_the_line_the_step_and_the_keys() {
         "the screen does not show it.",
         &KeyPath::new(),
     );
-    assert!(none.ends_with("\nKeys from the start: none."), "{none}");
+    let keys = words::keys_from_start(words::NO_KEY_YET);
+    assert!(none.ends_with(&format!("\n{keys}")), "{none}");
 }
 
 #[test]
@@ -149,8 +153,5 @@ fn a_key_path_too_long_for_one_macro_says_so() {
         }));
     }
     let e = p.to_macro().unwrap_err();
-    assert_eq!(
-        e.message(),
-        "The macro has more than 10000 lines, the most a macro holds."
-    );
+    assert_eq!(e.message(), words::macro_too_long());
 }

@@ -22,7 +22,7 @@
 //!   Ctrl+I, Ctrl+M, Ctrl+H and Ctrl+[ arrive as Tab, Enter, Backspace and
 //!   Escape, and the player refuses what the TUI's reader cannot make.
 
-use crate::{Key, KeyPress, Mods};
+use crate::{Key, KeyPress, Mods, words};
 
 /// Why a key step cannot press a key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -37,7 +37,7 @@ impl Unpressable {
     /// macro types the key instead.
     pub fn message(self, _written: &str) -> String {
         match self {
-            Unpressable::Hash => "Type # with Type \"#\".".to_owned(),
+            Unpressable::Hash => words::TYPE_HASH.to_owned(),
         }
     }
 }

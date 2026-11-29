@@ -18,6 +18,7 @@ use vtium_config_core::ui::Shared;
 use vtium_config_tui::BoxTab;
 
 use crate::helper::Helper;
+use crate::words;
 
 /// Where the TUI opens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,10 +112,7 @@ pub fn ready(
     // the TUI runs as the user from start to end (ADR-1201 D5); main
     // refuses root before this, and so does this
     if rustix::process::geteuid().is_root() {
-        let _ = writeln!(
-            err,
-            "vtium-config: do not run this as root. Run it as yourself; it asks for sudo when it installs."
-        );
+        let _ = writeln!(err, "{}", words::says(words::START_NOT_AS_ROOT));
         return Err(2);
     }
     let conf = vtium_config_core::places::read_conf(&paths.configdir.join("vtium.conf"))
@@ -129,7 +127,7 @@ pub fn ready(
     let shared = match shared(paths, devices, &mut helper) {
         Ok(shared) => shared,
         Err((why, code)) => {
-            let _ = writeln!(err, "vtium-config: {why}");
+            let _ = writeln!(err, "{}", words::says(&why));
             return Err(code);
         }
     };
@@ -170,7 +168,8 @@ pub fn run(
     ) {
         Ok(status) => status,
         Err(e) => {
-            let _ = writeln!(err, "vtium-config: cannot use this terminal: {e}");
+            let msg = words::says(&words::cannot_use_terminal(&e));
+            let _ = writeln!(err, "{msg}");
             1
         }
     }

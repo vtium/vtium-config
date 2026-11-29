@@ -43,6 +43,7 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 | `src/parse.rs` | `parse`, `parse_bytes`, `Parser` and `Error`: the text of a macro to its steps, the bounded reader of a stream, and the messages of each error. |
 | `src/write.rs` | The canonical text of a key, a step and a macro. |
 | `src/path.rs` | `KeyPath`, `failure_name` and `failure_report`. |
+| `src/words.rs` | What the errors say: each line's message, and the words of the key path and the failure report. The step names and key names are the macro's syntax and stay in the code that reads and writes it. `make strings-check` holds the crate to ADR-1514's rules. |
 | `tests/grammar.rs` | Each row of the grammar, parsed and written back. |
 | `tests/errors.rs` | Each error and each bound, with its line and its message. |
 | `tests/examples.rs` | Both example macros of ADR-1208, step for step. |

@@ -12,8 +12,19 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
+use vtium_config::words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// How the font helper makes unifont's superscripts and subscripts at
+/// 12 points: its own characters, scaled. vtium-config-core's preview
+/// words say it.
+const SCALED: &str = "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.";
+
+/// The start of unifont's line at 12 points, with its 8x16 cell.
+fn unifont_cell() -> String {
+    format!("unifont\t{}\tcharacter cell 8x16", words::points(12))
+}
 
 /// A configuration directory holding `conf` as vtium.conf, if any, and the
 /// shipped frits.
@@ -74,11 +85,18 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
     // the helper made the superscripts and subscripts (ADR-1202 D14):
     // unifont's at its own size scaled, and unscii-8's, drawn at 2x in the
     // 16-pixel row, from unscii-8 at 1x
+    let size = words::points(12);
     assert_eq!(
         lines,
         [
-            "unifont\t12 pt\tcharacter cell 8x16\tcan display 323 of the preview's 323 characters\tSuperscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.",
-            "unscii-8\t12 pt\tcharacter cell 8x8\tcan display 296 of the preview's 323 characters\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+            format!(
+                "unifont\t{size}\t{}\t{SCALED}",
+                words::cell_summary(8, 16, 323, 323)
+            ),
+            format!(
+                "unscii-8\t{size}\t{}\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+                words::cell_summary(8, 8, 296, 323)
+            ),
         ]
     );
     assert!(!out.contains('\x1b'), "no picture to a pipe");
@@ -91,9 +109,11 @@ fn the_size_is_vtium_conf_s_font_size_else_twelve_points() {
         return;
     }
     let (_, out, _) = preview(&fixture("conf-size", Some("font-size=20\n")), &["unifont"]);
-    assert!(out.starts_with("unifont\t20 pt\t"), "{out}");
+    let size = words::points(20);
+    assert!(out.starts_with(&format!("unifont\t{size}\t")), "{out}");
     let (_, out, _) = preview(&fixture("auto-size", Some("font-size=0\n")), &["unifont"]);
-    assert!(out.starts_with("unifont\t12 pt\t"), "{out}");
+    let size = words::points(12);
+    assert!(out.starts_with(&format!("unifont\t{size}\t")), "{out}");
 }
 
 #[test]
@@ -154,7 +174,11 @@ fn the_display_s_edid_sets_the_density_and_its_mode_the_grid() {
     assert_eq!(status, 0, "{err}");
     assert_eq!(
         out,
-        "unifont\t12 pt\tcharacter cell 8x16, console 240x67 characters\tcan display 323 of the preview's 323 characters\tSuperscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.\n"
+        format!(
+            "unifont\t{}\t{}\t{SCALED}\n",
+            words::points(12),
+            words::cell_summary_on_console(8, 16, 240, 67, 323, 323)
+        )
     );
 }
 
@@ -184,7 +208,7 @@ fn the_locale_adds_a_line_in_its_script() {
     // the Russian line's 18 letters the detailed specimen's Cyrillic line
     // lacks, after its 323 characters
     assert!(
-        lines[0].contains("\tcan display 341 of the preview's 341 characters\t"),
+        lines[0].contains(&format!("\t{}\t", words::cell_summary(8, 16, 341, 341))),
         "{out}"
     );
     assert!(
@@ -274,10 +298,7 @@ fn a_terminal_that_answers_nothing_or_da1_alone_gets_no_picture() {
             written.contains("\x1b_Gi=31,s=1,v=1,a=q"),
             "asked: {written:?}"
         );
-        assert!(
-            written.contains("unifont\t12 pt\tcharacter cell 8x16"),
-            "{written:?}"
-        );
+        assert!(written.contains(&unifont_cell()), "{written:?}");
         assert!(!written.contains("a=T"), "no picture: {written:?}");
     }
 }
@@ -362,9 +383,6 @@ mod pictures {
             assert!(!keys.contains("C=1"), "the cursor moves: {keys}");
         }
         assert_eq!(t.screen().placements().len(), 2);
-        assert!(
-            text.contains("unifont\t12 pt\tcharacter cell 8x16"),
-            "{text:?}"
-        );
+        assert!(text.contains(&unifont_cell()), "{text:?}");
     }
 }

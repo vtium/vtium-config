@@ -74,7 +74,7 @@ impl fmt::Display for Step {
                 quoted(f, l.as_str())
             }
             Step::ClickMouse(l) => {
-                f.write_str("Click Mouse ")?;
+                f.write_str("Click Mouse ")?; // not on screen: a step in the macro's own syntax
                 quoted(f, l.as_str())
             }
             Step::Expect(e) => match e {
@@ -83,20 +83,20 @@ impl fmt::Display for Step {
                     quoted(f, l.as_str())
                 }
                 Expectation::ShowsNot(l) => {
-                    f.write_str("Expect Not ")?;
+                    f.write_str("Expect Not ")?; // not on screen: a step in the macro's own syntax
                     quoted(f, l.as_str())
                 }
-                Expectation::At(n) => write!(f, "Expect At {}", n.as_str()),
-                Expectation::Saved => f.write_str("Expect Saved"),
-                Expectation::Unsaved => f.write_str("Expect Unsaved"),
-                Expectation::Exited(n) => write!(f, "Expect Exited {n}"),
+                Expectation::At(n) => write!(f, "Expect At {}", n.as_str()), // not on screen: a step in the macro's own syntax
+                Expectation::Saved => f.write_str("Expect Saved"), // not on screen: a step in the macro's own syntax
+                Expectation::Unsaved => f.write_str("Expect Unsaved"), // not on screen: a step in the macro's own syntax
+                Expectation::Exited(n) => write!(f, "Expect Exited {n}"), // not on screen: a step in the macro's own syntax
             },
             Step::Sleep(p) => match p.millis() {
-                ms if ms % 1000 == 0 => write!(f, "Sleep {}s", ms / 1000),
-                ms => write!(f, "Sleep {ms}ms"),
+                ms if ms % 1000 == 0 => write!(f, "Sleep {}s", ms / 1000), // not on screen: a step in the macro's own syntax
+                ms => write!(f, "Sleep {ms}ms"), // not on screen: a step in the macro's own syntax
             },
-            Step::Screenshot(n) => write!(f, "Screenshot {}", n.as_str()),
-            Step::SetLive => f.write_str("Set Live"),
+            Step::Screenshot(n) => write!(f, "Screenshot {}", n.as_str()), // not on screen: a step in the macro's own syntax
+            Step::SetLive => f.write_str("Set Live"), // not on screen: a step in the macro's own syntax
             Step::Comment(c) => write!(f, "#{}", c.as_str()),
             Step::Blank => Ok(()),
         }

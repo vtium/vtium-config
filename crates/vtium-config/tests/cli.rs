@@ -10,6 +10,8 @@ use std::fs;
 use std::io::{Read, Write};
 use std::process::{Command, Output, Stdio};
 
+use vtium_config::words;
+
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
 fn stdout(o: &Output) -> String {
@@ -130,7 +132,7 @@ fn the_store_commands_are_gone() {
         let o = home::command(BIN).arg(command).output().unwrap();
         assert_eq!(status(&o), 2, "{command}: {}", stderr(&o));
         assert!(
-            stderr(&o).contains(&format!("unknown command {command}")),
+            stderr(&o).contains(&words::unknown_command(command)),
             "{command}: {}",
             stderr(&o)
         );
@@ -144,7 +146,7 @@ fn the_store_commands_are_gone() {
 fn as_root_every_path_and_program_option_is_refused() {
     use std::ffi::OsString;
     use vtium_config::cli::root_refusal;
-    let args = |words: &[&str]| words.iter().map(OsString::from).collect::<Vec<_>>();
+    let args = |w: &[&str]| w.iter().map(OsString::from).collect::<Vec<_>>();
     let flagged: Vec<&str> = vtium_config::cli::VALUE_OPTIONS
         .iter()
         .filter(|o| o.path)
@@ -154,7 +156,7 @@ fn as_root_every_path_and_program_option_is_refused() {
     for option in flagged {
         let why = root_refusal(0, &args(&[option, "/tmp/x", "apply", "/tmp/d"]))
             .unwrap_or_else(|| panic!("{option} is refused as root"));
-        assert!(why.contains(option) && why.contains("/etc/vtium"), "{why}");
+        assert_eq!(why, words::option_as_root(option));
         let glued = format!("{option}=/tmp/x");
         assert!(
             root_refusal(0, &args(&[&glued, "apply", "/tmp/d"])).is_some(),
@@ -166,7 +168,10 @@ fn as_root_every_path_and_program_option_is_refused() {
         );
     }
     let unblock = vtium_config_tui::port::signals::UNBLOCK_ARG;
-    assert!(root_refusal(0, &args(&[unblock, "/bin/sh"])).is_some());
+    assert_eq!(
+        root_refusal(0, &args(&[unblock, "/bin/sh"])),
+        Some(words::internal_step_as_root(unblock))
+    );
     assert_eq!(root_refusal(1000, &args(&[unblock, "/bin/sh"])), None);
     // the one command sudo runs, and the other commands, pass
     assert_eq!(root_refusal(0, &args(&["apply", "/home/me/d"])), None);
@@ -182,16 +187,16 @@ fn as_root_every_path_and_program_option_is_refused() {
 fn as_root_the_tui_does_not_open() {
     use std::ffi::OsString;
     use vtium_config::cli::root_refusal;
-    let args = |words: &[&str]| words.iter().map(OsString::from).collect::<Vec<_>>();
-    for words in [&["tui"][..], &["--no-banner", "tui"], &["new-frit"]] {
-        let why = root_refusal(0, &args(words)).expect("refused as root");
-        assert!(why.contains("as yourself") && why.contains("sudo"), "{why}");
-        assert_eq!(root_refusal(1000, &args(words)), None);
+    let args = |w: &[&str]| w.iter().map(OsString::from).collect::<Vec<_>>();
+    for given in [&["tui"][..], &["--no-banner", "tui"], &["new-frit"]] {
+        let why = root_refusal(0, &args(given)).expect("refused as root");
+        assert_eq!(why, words::TUI_NOT_AS_ROOT);
+        assert_eq!(root_refusal(1000, &args(given)), None);
     }
     assert_eq!(root_refusal(0, &args(&["--version"])), None);
     // with no command, vtium-config prints its help, which root may read
-    for words in [&[][..], &[""], &["--", ""]] {
-        assert_eq!(root_refusal(0, &args(words)), None, "{words:?}");
+    for given in [&[][..], &[""], &["--", ""]] {
+        assert_eq!(root_refusal(0, &args(given)), None, "{given:?}");
     }
 }
 
@@ -203,8 +208,8 @@ fn as_root_the_tui_does_not_open() {
 fn as_root_the_commands_that_run_as_the_user_are_refused() {
     use std::ffi::OsString;
     use vtium_config::cli::root_refusal;
-    let args = |words: &[&str]| words.iter().map(OsString::from).collect::<Vec<_>>();
-    for (words, says) in [
+    let args = |w: &[&str]| w.iter().map(OsString::from).collect::<Vec<_>>();
+    for (given, says) in [
         (&["check", "/etc/shadow"][..], "check"),
         (&["fonts"], "fonts"),
         (&["preview", "unifont"], "preview"),
@@ -214,18 +219,18 @@ fn as_root_the_commands_that_run_as_the_user_are_refused() {
             "new-frit --from",
         ),
     ] {
-        let why = root_refusal(0, &args(words)).unwrap_or_else(|| panic!("{words:?}"));
-        assert!(why.contains(says) && why.contains("as yourself"), "{why}");
-        assert_eq!(root_refusal(1000, &args(words)), None, "{words:?}");
+        let why = root_refusal(0, &args(given)).unwrap_or_else(|| panic!("{given:?}"));
+        assert_eq!(why, words::command_as_root(says));
+        assert_eq!(root_refusal(1000, &args(given)), None, "{given:?}");
     }
     // the commands that change the system's files from text they build
     // themselves still run as root
-    for words in [
+    for given in [
         &["set", "font-size", "12"][..],
         &["new-frit", "kbd:lat0-16", "--name", "lat"],
         &["remove-frit", "old"],
     ] {
-        assert_eq!(root_refusal(0, &args(words)), None, "{words:?}");
+        assert_eq!(root_refusal(0, &args(given)), None, "{given:?}");
     }
 }
 
@@ -264,20 +269,29 @@ fn the_binary_run_as_root_refuses_paths_programs_and_the_tui() {
     for (args, says) in [
         (
             &["--configdir", "/tmp/x", "apply", "/tmp/d"][..],
-            "--configdir",
+            words::option_as_root("--configdir"),
         ),
-        (&["--vtium", "/bin/true", "apply", "/tmp/d"], "--vtium"),
-        (&["--run-with-signals", "/bin/sh"], "--run-with-signals"),
-        (&["tui"], "as yourself"),
-        (&["new-frit"], "as yourself"),
-        (&["check", "/etc/shadow"], "as yourself"),
-        (&["new-frit", "--from", "/etc/shadow"], "as yourself"),
+        (
+            &["--vtium", "/bin/true", "apply", "/tmp/d"],
+            words::option_as_root("--vtium"),
+        ),
+        (
+            &["--run-with-signals", "/bin/sh"],
+            words::internal_step_as_root("--run-with-signals"),
+        ),
+        (&["tui"], words::TUI_NOT_AS_ROOT.to_owned()),
+        (&["new-frit"], words::TUI_NOT_AS_ROOT.to_owned()),
+        (&["check", "/etc/shadow"], words::command_as_root("check")),
+        (
+            &["new-frit", "--from", "/etc/shadow"],
+            words::command_as_root("new-frit --from"),
+        ),
     ] {
         let Some(o) = as_namespace_root(args) else {
             return;
         };
         assert_eq!(status(&o), 2, "{args:?}: {}", stderr(&o));
-        assert!(stderr(&o).contains(says), "{args:?}: {}", stderr(&o));
+        assert_eq!(stderr(&o), format!("{}\n", words::says(&says)), "{args:?}");
     }
     // and takes the one command sudo runs, failing on the draft alone
     let Some(o) = as_namespace_root(&["apply", "/nonexistent-draft"]) else {

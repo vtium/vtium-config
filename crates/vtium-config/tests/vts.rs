@@ -696,7 +696,7 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
         .find("A head is")
         .expect("the step after the install")..];
     assert!(
-        after.contains(vtium_config::words::RESTART_CHOSEN),
+        after.contains(vtium_config_core::words::RESTART_CHOSEN),
         "{after}"
     );
     assert!(
