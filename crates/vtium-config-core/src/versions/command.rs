@@ -21,6 +21,7 @@ use crate::places::Paths;
 use crate::store::{Store, valid_name};
 
 use super::base::{Disk, disk, recover};
+use super::merge::Both;
 use super::words;
 
 /// Whether this module runs `command` with its `words`: `update`,
@@ -55,9 +56,9 @@ pub fn run(
     match ran {
         Ok(()) => 0,
         Err(fail) => {
-            let _ = writeln!(err, "vtium-config: {}", fail.text());
+            let _ = writeln!(err, "{}", words::failed(&fail.text()));
             if fail.code() == 2 {
-                let _ = writeln!(err, "Try vtium-config --help.");
+                let _ = writeln!(err, "{}", words::TRY_HELP);
             }
             fail.code()
         }
@@ -69,7 +70,7 @@ fn update(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Result
     let dry_run = match args {
         [] => false,
         [d] if d == "--dry-run" => true,
-        _ => return Err(Fail::Usage("update takes only --dry-run".to_owned())),
+        _ => return Err(Fail::Usage(words::UPDATE_TAKES.to_owned())),
     };
     let store = &session.store;
     let (name, text) = session.current()?;
@@ -105,7 +106,7 @@ fn update(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Result
                 .map_err(|why| Fail::Check(words::cannot_merge(why, &name)))?;
             let Some(merged) = merge.text() else {
                 for both in merge.both() {
-                    let _ = write!(out, "{}", words::both_lines(both, &name, &shown));
+                    let _ = write!(out, "{}", both_lines(both, &name, &shown));
                 }
                 return Err(Fail::Check(words::both_changed(
                     merge.settled().0,
@@ -124,7 +125,7 @@ fn update(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Result
             crate::drafts::diff(
                 &draft.to_string_lossy(),
                 &text,
-                &format!("{} (after update)", draft.display()),
+                &words::after_update(&draft.display()),
                 &merged
             )
         );
@@ -150,9 +151,7 @@ fn install(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Resul
             "--overwrite" => {}
             "--force" => force = true,
             _ => {
-                return Err(Fail::Usage(
-                    "install takes only --force and --overwrite".to_owned(),
-                ));
+                return Err(Fail::Usage(words::INSTALL_TAKES.to_owned()));
             }
         }
     }
@@ -179,10 +178,27 @@ fn install(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Resul
     )
 }
 
+/// One place both sides changed, as `update` lists it: where it is, then
+/// the draft's lines and the installed file's, each after its side's name.
+fn both_lines(both: &Both, name: &str, installed: &dyn std::fmt::Display) -> String {
+    let mut out = format!("{}\n", words::both_place(both, name, installed));
+    let side = |out: &mut String, who: &str, text: &str| {
+        if text.is_empty() {
+            out.push_str(&format!("  {who:<9}  {}\n", words::NO_LINES));
+        }
+        for line in text.lines() {
+            out.push_str(&format!("  {who:<9}  {line}\n"));
+        }
+    };
+    side(&mut out, "draft", &both.mine);
+    side(&mut out, "installed", &both.installed);
+    out
+}
+
 /// `draft rename NAME NEW`.
 fn rename(store: &Store, args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
     let [name, new] = args else {
-        return Err(Fail::Usage("draft rename takes NAME and NEW".to_owned()));
+        return Err(Fail::Usage(words::RENAME_TAKES.to_owned()));
     };
     if !valid_name(new) {
         return Err(Fail::Usage(words::bad_name(new)));
