@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 3 active │ ○ not all active                    
- ○ not all active · Activate missing fonts (1)                │                                     
+ ○ not all active · Activate needed fonts (1)                 │                                     
  ▾ Bitmap                         3 fonts · 2 active          │ Activates:                          
    ▸ OpenType bitmaps             1 font · 0 active           │   ter-u16n.otb                      
    ▸ Built into vtium             2 fonts · 2 active          │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [A] Activate needed fonts (1)  [?] Search  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,12 +59,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             7 fonts · 3 active │ ○ not all active            
- ○ not all active · Activate missing fonts (1)    │                             
+ ○ not all active · Activate needed fonts (1)     │                             
  ▾ Bitmap                 3 fonts · 2 active      │ Activates:                  
    ▸ OpenType bitmaps     1 font · 0 active       │   ter-u16n.otb              
    ▸ Built into vtium     2 fonts · 2 active      │                             
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,12 +111,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3002 fonts · 901 active │ ○ not all active                    
- ○ not all active · Activate missing fonts (1)                │                                     
+ ○ not all active · Activate needed fonts (1)                 │                                     
  ▾ Bitmap                         1202 fonts · 402 active     │ Activates:                          
    ▸ Console fonts (PSF)          350 fonts · 300 active      │   Family0005-Regular.ttf            
    ▸ Proportional                 500 fonts · 100 active      │                                     
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [A] Activate needed fonts (1)  [?] Search  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,12 +173,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...........bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3002 fonts · 901 active │ ○ not all active            
- ○ not all active · Activate missing fonts (1)    │                             
+ ○ not all active · Activate needed fonts (1)     │                             
  ▾ Bitmap                 1202 fonts · 402 active │ Activates:                  
    ▸ Console fonts (PSF)  350 fonts · 300 active  │   Family0005-Regular.ttf    
    ▸ Proportional         500 fonts · 100 active  │                             
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [A] Activate needed fonts (1)  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr

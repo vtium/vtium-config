@@ -28,7 +28,7 @@
                                                                                                     
  Read devices again: connected HDMI-A-9.                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-read-devices on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
  Read devices again: connected HDMI-A-9.                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [A] Activate missing  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [Space] Activate  [A] Activate needed fonts  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B.......................................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-read-devices on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
