@@ -277,7 +277,7 @@ fn w_and_a_click_on_the_pair_switch_to_the_whole_file_and_back() {
         screen.contains(" north's vtium.conf  as it will be saved"),
         "{screen}"
     );
-    assert!(screen.contains("  Changes only  ✓ Whole file"), "{screen}");
+    assert!(screen.contains(words::WHOLE_FILE_CHECKED), "{screen}");
     assert!(screen.contains("[w] Changes only"), "{screen}");
     // every line of the document, the removed one where it stood
     let file: Vec<&str> = changes(&app)
@@ -908,10 +908,10 @@ fn show_changes_at_both_sizes_with_both_fixtures() {
         "changes-only",
         &|app| show_changes(app),
         &[
-            "Changes not saved",
+            words::CHANGES,
             "✓ Changes only",
             "@@ ",
-            "Fonts unchanged",
+            words::UNCHANGED,
             "[w] Whole file",
             "[Esc] Back",
         ],

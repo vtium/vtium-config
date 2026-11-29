@@ -27,6 +27,8 @@ use vtium_config_core::drafts::FritEdit;
 use vtium_config_core::versions::diff::{Diff, Line, Mark};
 use vtium_config_widgets::roles::Role;
 
+use super::words;
+
 /// The cells the checked pair takes: `✓ Changes only    Whole file`.
 pub const PAIR_CELLS: u16 = 28;
 
@@ -282,9 +284,9 @@ pub fn draw(buf: &mut Buffer, area: Rect, page: &Page<'_>, color: bool) -> usize
         );
     }
     let pair = if page.whole {
-        "  Changes only  ✓ Whole file"
+        words::WHOLE_FILE_CHECKED
     } else {
-        "✓ Changes only    Whole file"
+        words::CHANGES_ONLY_CHECKED
     };
     put(buf, area, head.pair, 0, pair, Role::Row, color);
     let room = usize::from(area.height.saturating_sub(2));
@@ -394,32 +396,5 @@ fn clear(buf: &mut Buffer, area: Rect) {
                 cell.reset();
             }
         }
-    }
-}
-
-/// The words of Show changes' lines.
-pub mod words {
-    /// The heading over the font set changes.
-    pub const FONT_SETS: &str = "Font sets";
-
-    /// The heading over the color scheme changes.
-    pub const SCHEMES: &str = "Color schemes";
-
-    /// The heading over the active resources of `kind` the document
-    /// changes, as "Active fonts" or "Active pointer themes".
-    pub fn active(kind: vtium_config_core::found::Kind) -> String {
-        format!("Active {}", kind.plural())
-    }
-
-    /// After a font set or a color scheme that replaces the installed one.
-    pub const REPLACES: &str = " · replaces the installed one";
-
-    /// The line where the document changes no font set, no color scheme
-    /// and no active resource.
-    pub const UNCHANGED: &str = "Fonts unchanged";
-
-    /// The last row while the lines do not fit.
-    pub fn lines(first: usize, last: usize, of: usize) -> String {
-        format!("lines {first} to {last} of {of}")
     }
 }
