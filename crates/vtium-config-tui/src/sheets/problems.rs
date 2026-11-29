@@ -563,6 +563,69 @@ mod tests {
         }
     }
 
+    /// A `policy` line one edit from `open`: the check's line on it,
+    /// which asks whether the file meant `open`, shows whole on the
+    /// Problems screen at 80×25 as the problem of its line, stopping Save,
+    /// with what the error drops behind it.
+    #[test]
+    fn a_policy_typo_shows_the_checks_question_whole_at_80_columns() {
+        use vtium_config_core::drafts::{Checked, Verdict};
+        use vtium_config_core::fixture;
+        let text = "version = 1\npolicy = opne\n[head desk]\n[rules]\ndisplay * -> desk\n"; // not on screen: the test's vtium.conf
+        let reading = vtium_settings::reading(text.as_bytes());
+        let error = reading
+            .errors
+            .errors
+            .iter()
+            .find(|e| matches!(e.problem, vtium_settings::Problem::UnreadablePolicy(_)))
+            .map(|e| e.problem.to_string())
+            .unwrap_or_default();
+        assert!(
+            error.contains("Did you mean `open`?"), // not on screen: the check's own words
+            "{error}"
+        );
+        let mut shared = fixture::padnoir::shared();
+        let shown = fixture::shown(fixture::padnoir::NAME);
+        let at = shown.display();
+        shared.checked(
+            Checked {
+                verdict: Verdict::Failed,
+                problems: vec![
+                    format!("{at}:2: {error}"),
+                    format!("{at}:2: {}", vtium_settings::Drops::Closed),
+                ],
+                notes: Vec::new(),
+            },
+            shown.clone(),
+        );
+        let list = Problems::of(&shared);
+        let drops = vtium_settings::Drops::Closed.to_string();
+        let typo = list.problems().iter().find(|p| p.line == error);
+        assert!(
+            typo.is_some_and(|p| p.stops
+                && p.goes == Goes::Line(2)
+                && p.more.as_deref() == Some(drops.as_str())),
+            "{:?}",
+            list.problems()
+        );
+        let area = Rect::new(0, 0, 80, 25);
+        let mut buf = Buffer::empty(area);
+        list.draw(&mut buf, area, false);
+        let rows: Vec<String> = (0..area.height)
+            .map(|y| {
+                (0..area.width)
+                    .map(|x| buf[(x, y)].symbol().to_owned())
+                    .collect::<String>()
+            })
+            .collect();
+        let joined = rows
+            .iter()
+            .flat_map(|r| r.split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(joined.contains(&error), "{}", rows.join("\n"));
+    }
+
     #[test]
     fn with_no_problem_the_screen_reads_no_problems_found() {
         let list = Problems::new(Vec::new());
