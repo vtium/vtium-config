@@ -840,8 +840,7 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
             |f| words::font_set_box(&f),
         );
     let look = match (&path.look, section) {
-        (None, Some(_)) => words::DEFAULT_LOOK.to_owned(),
-        (None, None) => words::DEFAULT_LOOK_BOX.to_owned(),
+        (None, _) => words::DEFAULT_LOOK.to_owned(),
         (Some(l), Some(_)) => words::look_box(l),
         (Some(l), None) => words::look_box(&words::missing_look(l)),
     };

@@ -150,11 +150,7 @@ fn a_vtlook_s_chain_reads_left_to_right_beside_the_list() {
             ),
             (
                 "large",
-                &[
-                    "look-004",
-                    "scanlines (planned)",
-                    "planned, ADR-1304 slice 4",
-                ],
+                &["look-004", "scanlines (planned)", "scanlines  planned"],
             ),
         ],
         |tab, shared, machine, w, h| {
@@ -223,7 +219,7 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                     "File",
                     words::COLOR_LAYER,
                     words::D_REQUIRES,
-                    "planned, ADR-1304 slice 7",
+                    words::REQUIRES_NOT_SHOWN,
                 ],
             ),
             (
@@ -241,8 +237,7 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                 &[
                     "vtlook look-004",
                     words::SPATIAL_LAYER,
-                    "scanlines",
-                    "planned, ADR-1304 slice 4",
+                    "scanlines  planned",
                 ],
             ),
         ],
@@ -340,9 +335,9 @@ fn a_shader_waits_for_the_spatial_layer_as_planned() {
                 "large",
                 &[
                     "Shader shader-03.glsl",
-                    "planned (slice 4)",
-                    "planned, ADR-1304 slice 11: Ghostty's",
-                    "planned, ADR-1304 slice 4",
+                    "Shaders  planned",
+                    "planned: Ghostty's",
+                    "planned, GPU only",
                 ],
             ),
         ],
@@ -369,7 +364,7 @@ fn a_planned_filter_s_facts_say_it_does_nothing_yet() {
                 "*",
                 &[
                     "Filters",
-                    "scanlines  spatial filter · planned, slice 4",
+                    "scanlines  spatial filter · planned",
                     "Darkens the last row of every period rows",
                     words::DOES_PLANNED,
                     "period     3",

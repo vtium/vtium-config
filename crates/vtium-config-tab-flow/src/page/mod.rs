@@ -128,8 +128,19 @@ impl State {
     /// Puts the highlight back on its box in `layout`, or on the box
     /// nearest where it was when the box is gone, and scrolls so the
     /// highlighted box is at the same height in a viewer `window` rows
-    /// tall, or as near it as keeps the box in sight.
+    /// tall, or as near it as keeps the box in sight. Where the viewer
+    /// docks NEW PATH at its foot ([`Layout::dock`]), the box stays in
+    /// sight above the dock.
     pub fn settle(&mut self, layout: &Layout, window: usize) {
+        self.settle_in(layout, window);
+        let docked = layout.dock(self.top, window, self.at.as_ref());
+        if docked > 0 {
+            self.settle_in(layout, window.saturating_sub(docked));
+        }
+    }
+
+    /// [`State::settle`] in a window of `window` rows with nothing docked.
+    fn settle_in(&mut self, layout: &Layout, window: usize) {
         let found = self.at.as_ref().and_then(|o| layout.find(o));
         let b = match found {
             Some(b) => Some(b),
@@ -190,7 +201,9 @@ impl State {
         } else {
             self.top.saturating_sub(window)
         };
-        let end = self.top.saturating_add(window);
+        // the rows a dock of NEW PATH would cover do not count as seen
+        let docked = layout.dock(self.top, window, None);
+        let end = self.top.saturating_add(window.saturating_sub(docked));
         let rows_seen = |b: &Boxed| b.bottom().min(end).saturating_sub(b.y.max(self.top));
         let here = self.at.as_ref().and_then(|o| layout.find(o));
         if !here.is_some_and(|b| b.y >= self.top && b.bottom() <= end) {

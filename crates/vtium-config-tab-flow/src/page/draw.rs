@@ -444,7 +444,8 @@ fn edge_labels(
 
 /// Draws the window on the document into `area`: the rows of the document
 /// from `top`, with `at` highlighted and a label where a line leaves the
-/// window.
+/// window, and NEW PATH's rows at the foot where the viewer docks them
+/// ([`Layout::dock`]).
 pub fn draw_page(
     flow: &Flow,
     layout: &Layout,
@@ -455,14 +456,30 @@ pub fn draw_page(
     color: bool,
 ) {
     let (cols, height) = (usize::from(area.width), usize::from(area.height));
-    let mut doc = window(layout, cols, at, top, height, color);
-    for (x, y, text) in edge_labels(flow, layout, top, height) {
+    let docked = layout.dock(top, height, at);
+    let rows = height.saturating_sub(docked);
+    let mut doc = window(layout, cols, at, top, rows, color);
+    for (x, y, text) in edge_labels(flow, layout, top, rows) {
         doc.put(x, y, &text, Role::Heading.style(color));
     }
     Clear.render(area, buf);
-    for i in 0..height {
+    blit(&doc, top, rows, buf, area, 0);
+    if docked > 0 {
+        let start = layout.new_path.start;
+        let dock = window(layout, cols, at, start, docked, color);
+        blit(&dock, start, docked, buf, area, rows);
+    }
+}
+
+/// Copies the document's rows `top` to `top + rows` from `doc` into
+/// `area`, from its row `at`.
+fn blit(doc: &Grid, top: usize, rows: usize, buf: &mut Buffer, area: Rect, at: usize) {
+    let cols = usize::from(area.width);
+    for i in 0..rows {
         let y = top.saturating_add(i);
-        let row = area.y.saturating_add(u16::try_from(i).unwrap_or(u16::MAX));
+        let row = area
+            .y
+            .saturating_add(u16::try_from(at.saturating_add(i)).unwrap_or(u16::MAX));
         let mut x = 0usize;
         while x < cols {
             let Some((symbol, style)) = doc.cell(x, y) else {

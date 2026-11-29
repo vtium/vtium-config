@@ -62,13 +62,9 @@ pub fn known(item: Item) -> Option<Known> {
     }
 }
 
-/// The slice of ADR-1304 that builds the filter `k`, `None` for one vtium
-/// draws.
-pub fn planned_slice(k: &Known) -> Option<u8> {
-    match k.built {
-        Built::Planned { slice } => Some(slice),
-        Built::Built | Built::Unknown => None,
-    }
+/// Whether vtium plans the filter `k` and does not draw it yet.
+pub const fn planned(k: &Known) -> bool {
+    matches!(k.built, Built::Planned { .. })
 }
 
 /// The vtlooks that name the filter `k` in a section, each once, by the
@@ -242,7 +238,7 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
         Item::Map(_) | Item::Shader(_) => resource(effects, item)
             .map_or((String::new(), Role::Dim), |r| resource_marks(shared, r)),
         Item::Filter(_) => known(item).map_or((String::new(), Role::Dim), |k| {
-            let built = planned_slice(&k).is_none();
+            let built = !planned(&k);
             let role = if built { Role::Row } else { Role::Dim };
             (words::filter_marks(k.declaration.layer, built), role)
         }),
@@ -461,7 +457,7 @@ impl Pane<'_> {
         let note = if total == 0 {
             Some(words::NONE_INSTALLED.to_owned())
         } else if g == Group::Shaders {
-            Some(words::shaders_planned())
+            Some(words::PLANNED.to_owned())
         } else {
             None
         };

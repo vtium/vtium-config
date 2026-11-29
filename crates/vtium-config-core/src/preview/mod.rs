@@ -618,7 +618,7 @@ impl<'a> Preview<'a> {
                 )),
                 (Source::Size { .. }, None) => Some(Message {
                     line: words::CONSOLE_SIZE_CAPTION.to_owned(),
-                    more: None,
+                    more: Some(words::CONSOLE_SIZE_MORE.to_owned()),
                 }),
                 (Source::Effect { .. } | Source::Pointers { .. } | Source::Nothing, _) => None,
             };

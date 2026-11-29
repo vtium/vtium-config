@@ -289,9 +289,7 @@ impl Pane<'_> {
         if let Some(title) = self.title {
             put(buf, used.saturating_add(1), rect.y, title, dim, rect);
         }
-        // `  NAME  COUNT `: two blanks before the name, the count's three
-        // columns and a blank after it
-        let name_cells = width.saturating_sub(8);
+        let name_cells = name_room(width);
         let line_cells = width.saturating_sub(1);
         for (i, shown) in self.rows.iter().skip(self.offset).enumerate() {
             let Ok(dy) = u16::try_from(i) else { break };
@@ -320,6 +318,13 @@ impl Pane<'_> {
             put(buf, rect.x.saturating_add(1), y, &line, style, rect);
         }
     }
+}
+
+/// How many cells a section's name has in a left pane `width` cells wide:
+/// a row reads `  NAME  COUNT `, two blanks before the name, the count's
+/// three columns and a blank after it, inside the pane's margin.
+pub const fn name_room(width: usize) -> usize {
+    width.saturating_sub(8)
 }
 
 /// How many rows of sections the left pane in `rect` shows at once.

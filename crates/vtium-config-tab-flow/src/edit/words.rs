@@ -150,7 +150,8 @@ pub const SWITCH_ON: &str = "on";
 pub const LOGIN_OTHER: &str = "Other\u{2026}";
 /// A display or an input line of the card whose device is connected.
 pub const CONNECTED: &str = "connected";
-/// The Look line's choice that leaves the terminal at the default look.
+/// The Look line's choice that leaves the terminal at the default look,
+/// and the subflow's look box while the terminal has no look of its own.
 pub const DEFAULT_LOOK: &str = "default look";
 /// The foot of the new path's card: how its parts join and leave.
 pub const NEW_PATH_NOTE: &str =
@@ -234,8 +235,6 @@ pub fn setting(line: &str, value: &str, head: &str) -> String {
 pub const SUBFLOW_TITLE: &str = "WHAT THIS TERMINAL DRAWS";
 /// The subflow's font set box while the look names no font set.
 pub const FONT_SET_FROM_CONF: &str = "Font set from vtium.conf";
-/// The subflow's look box while the terminal has no look of its own.
-pub const DEFAULT_LOOK_BOX: &str = "default look (built in)";
 /// The subflow's display box while the path has no display.
 pub const NO_DISPLAY_BOX: &str = "no display";
 /// The subflow's effects line while the look names no vtlook.

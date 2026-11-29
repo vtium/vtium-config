@@ -191,9 +191,14 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
     ))
 }
 
-/// The line beside the console's own preview under a list of sizes.
-pub const CONSOLE_SIZE_CAPTION: &str =
-    "The console draws this in its current font; a size takes effect when vtium starts again.";
+/// The line beside the console's own preview under a list of sizes: the
+/// look card's own sentence, so it fits the row at 80 columns.
+pub const CONSOLE_SIZE_CAPTION: &str = "A size applies when vtium starts again.";
+
+/// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
+/// not show the size.
+pub const CONSOLE_SIZE_MORE: &str =
+    "The console draws this preview in its current font. A size applies when vtium starts again.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
