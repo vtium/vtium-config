@@ -105,14 +105,10 @@ impl App {
     }
 
     /// Whether the batch the system holds lists `path` already, with no
-    /// change of the document's to it, so activating it changes nothing.
+    /// change of the document's to it, so activating it changes nothing,
+    /// as the shared font states read the batch.
     fn active(&self, path: &Path) -> bool {
         let content = self.shared.document().content();
-        content.active.get(path).is_none()
-            && self
-                .shared
-                .in_use
-                .reads()
-                .is_some_and(|r| r.view.batch().holds(path))
+        content.active.get(path).is_none() && self.shared.fonts.held(path)
     }
 }

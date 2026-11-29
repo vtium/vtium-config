@@ -401,8 +401,14 @@ fn a_look_whose_fonts_are_not_all_active_says_so_and_activates_them_as_one_chang
     let mut tab = card_on(&shared, 0);
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(all.contains("1 font not active · [A] Activate"), "{all}");
-    assert!(all.contains(words::NOT_ACTIVE), "{all}");
-    assert!(all.contains(words::FAILS_TRUST), "{all}");
+    assert!(
+        all.contains(vtium_config_core::fontuse::words::NOT_ACTIVE),
+        "{all}"
+    );
+    assert!(
+        all.contains(vtium_config_core::fontuse::words::FAILS_TRUST),
+        "{all}"
+    );
     let made = act(&mut tab, &shared, "shift-a.layer.look");
     let change = one_change(&made);
     let Edit::All(edits) = &change.edit else {
@@ -442,7 +448,7 @@ fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
     // the loop reads the batch again, which now activates the Terminus
     // strike, and the card judges against it without a change of the
     // document
-    let Some(reads) = shared.in_use.reads().cloned() else {
+    let Some(reads) = shared.fonts.reads().cloned() else {
         panic!("the fixture holds no batch");
     };
     let start = Start {

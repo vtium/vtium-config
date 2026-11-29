@@ -202,11 +202,19 @@ impl App {
     /// Acts on `event`, and returns what the loop is to do. The first
     /// resize, which the loop hands over before anything else, asks the
     /// terminal what it is. While the TUI leaves, only the replies due, the
-    /// end of the wait and a signal still count. After each event the open
-    /// tab gets the `?` search as it now stands, and its preview is asked
-    /// for.
+    /// end of the wait and a signal still count. After each event the font
+    /// states are worked out again where the event changed what they judge
+    /// from, such as a change of the document, Undo, a Save's end, F5's
+    /// read, the font helper's descriptions or another document opened, so
+    /// every tab, sheet and question reads them as the event left them.
+    /// Then the open tab gets the `?` search as it now stands, and its
+    /// preview is asked for.
+    ///
+    /// References:
+    /// - ADR-1206 D2, its note of 2026-11-28: one step of update recomputes the font states, and nothing else does.
     pub fn event(&mut self, event: Event) -> Vec<Effect> {
         let mut effects = self.handle(event);
+        self.shared.refresh_fonts();
         if self.leaving.is_none() {
             self.hand_search();
             effects.extend(self.preview());

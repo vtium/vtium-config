@@ -91,6 +91,7 @@ mod tests {
             named: "font:Noto Color Emoji".to_owned(),
             state,
             users: vec![user(Some("noto-emoji"))],
+            copy: None,
         };
         assert!(answered(&used(vec![font(State::Active)]), NOT_ACTIVE));
         assert!(!answered(&used(vec![font(State::NotActive)]), NOT_ACTIVE));
@@ -113,6 +114,7 @@ mod tests {
             named: named.to_owned(),
             state: State::Missing,
             users: vec![user(layer)],
+            copy: None,
         };
         let family = "Symbols Nerd Font Mono";
         let named = format!("font:{family}");

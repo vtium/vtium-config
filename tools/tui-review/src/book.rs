@@ -244,6 +244,7 @@ fn reads(found: &Found) -> FontReads {
         view: View::new(Some(batch.as_bytes()), &start),
         layers: None,
         kbd_dirs: Vec::new(),
+        system_fonts: None,
         euid: 1000,
     }
 }
@@ -288,20 +289,12 @@ fn check(
     reads: &FontReads,
     extra: &[String],
 ) -> Checked {
-    use vtium_config_core::fontuse::{State, Used};
+    use vtium_config_core::fontuse::State;
     use vtium_settings::fonts_report::{self, Named};
     let mut content = document.content().clone();
     content.active = installed_batch.clone();
     let document = Document::new(document.name(), content, document.installed().clone());
-    let judge = |path: &Path| vtium_config_core::batch::trusted(path, reads.euid);
-    let machine = vtium_config_core::fontuse::Machine {
-        fonts: &found.fonts,
-        view: &reads.view,
-        layers: reads.layers.as_deref(),
-        kbd_dirs: &reads.kbd_dirs,
-        judge: &judge,
-    };
-    let used = Used::of(&document, &machine);
+    let used = reads.walk(&document, &found.fonts);
     let batch = vtium_settings::batch::BATCH_FILE;
     let activate = format!(
         "A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change."

@@ -61,8 +61,8 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
             }
         },
         Open::Detail { item, top } => {
-            let used = tab.used(shared);
-            if let Some(d) = resources::detail(shared, item, &used) {
+            let used = shared.fonts.used();
+            if let Some(d) = resources::detail(shared, item, used) {
                 detail_screen(&d, *top, buf, area, color);
             }
         }
@@ -92,8 +92,8 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
     let color = tab.color;
     let panes = Panes::of(area);
     let (items, rows, offset) = list_rows(tab, shared, area);
-    let used = tab.used(shared);
-    let marks = |name: &str| missing::mark(&used, name);
+    let used = shared.fonts.used();
+    let marks = |name: &str| missing::mark(used, name);
     let highlight = rows
         .contains(&Row::Item(tab.highlight))
         .then_some(tab.highlight);
@@ -123,7 +123,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
     match item {
         Item::Look(name) => {
             if let Some(look) = list::look(shared.document().text(), name) {
-                side_card(shared, &look, &used, buf, panes.card, color);
+                side_card(shared, &look, used, buf, panes.card, color);
                 look_preview(tab, shared, buf, &panes);
                 caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
             }
@@ -147,7 +147,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
             );
         }
         _ => {
-            let Some(d) = resources::detail(shared, item, &used) else {
+            let Some(d) = resources::detail(shared, item, used) else {
                 return;
             };
             side_facts(&d, buf, panes.card, color);
@@ -506,8 +506,8 @@ fn card_screen(
         return None;
     };
     title(buf, r, &look.name, &users_line(shared, &look.name), color);
-    let used = tab.used(shared);
-    let roles = missing::roles(&used, &look.name);
+    let used = shared.fonts.used();
+    let roles = missing::roles(used, &look.name);
     let rows = card_rows(area, roles.len());
     let mut cursor = None;
     for (rect, i) in &rows {
@@ -566,7 +566,7 @@ fn card_screen(
         Role::Heading.style(color).cell(),
         r,
     );
-    let counts = missing::counts(&used, &look.name);
+    let counts = missing::counts(used, &look.name);
     let right = if counts.not_active > 0 {
         words::activate_line(counts.not_active)
     } else if counts.all_active() {
@@ -663,7 +663,7 @@ fn misses_screen(tab: &Looks, shared: &Shared, c: &Card, top: usize, buf: &mut B
         Role::Heading.style(color).cell(),
         r,
     );
-    let lines = misses_lines(tab, shared, &c.name, usize::from(r.width).saturating_sub(4));
+    let lines = misses_lines(shared, &c.name, usize::from(r.width).saturating_sub(4));
     let mut y = r.y.saturating_add(LINES_AT);
     for line in lines.iter().skip(top) {
         if y >= r.bottom() {
@@ -683,13 +683,13 @@ fn misses_screen(tab: &Looks, shared: &Shared, c: &Card, top: usize, buf: &mut B
 
 /// The lines of what the look `name` misses, wrapped to `width`, and the
 /// line that says what `[A]` does where a font can be activated.
-pub fn misses_lines(tab: &Looks, shared: &Shared, name: &str, width: usize) -> Vec<String> {
-    let used = tab.used(shared);
+pub fn misses_lines(shared: &Shared, name: &str, width: usize) -> Vec<String> {
+    let used = shared.fonts.used();
     let mut out = Vec::new();
-    for line in missing::misses(&used, name) {
+    for line in missing::misses(used, name) {
         out.extend(draw::wrap(&line, width, 6));
     }
-    let n = missing::counts(&used, name).not_active;
+    let n = missing::counts(used, name).not_active;
     if n > 0 {
         out.push(String::new());
         out.push(words::activate_hint(n));
@@ -719,8 +719,8 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
             }
         }
         Open::Card(c) => {
-            let used = tab.used(shared);
-            let roles = missing::roles(&used, &c.name).len();
+            let used = shared.fonts.used();
+            let roles = missing::roles(used, &c.name).len();
             let list = match &c.open {
                 CardOpen::List { list, line } => {
                     list::look(shared.document().text(), &c.name).map(|look| {
@@ -746,13 +746,13 @@ pub fn places(tab: &Looks, shared: &Shared, area: Rect) -> Places {
 
 /// F1's text for what is highlighted, or nothing while a name is typed.
 pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
-    let used = tab.used(shared);
+    let used = shared.fonts.used();
     match &tab.open {
         Open::Nothing => {
             let text = match tab.highlighted(shared)? {
-                Item::Look(name) => Some(look_text(shared, &name, &used)),
+                Item::Look(name) => Some(look_text(shared, &name, used)),
                 Item::NoLooks => Some(words::NO_LOOKS_NOTE.to_owned()),
-                item => resources::detail(shared, &item, &used).map(|d| d.text()),
+                item => resources::detail(shared, &item, used).map(|d| d.text()),
             };
             match (text, caption_text(tab, shared)) {
                 (Some(text), Some(caption)) => Some(format!("{}\n\n{caption}", text.trim_end())),
@@ -762,23 +762,20 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
         }
         Open::Card(c) => match &c.open {
             CardOpen::Typing(_) => None,
-            CardOpen::Missing { .. } => {
-                drop(used);
-                Some(misses_lines(tab, shared, &c.name, usize::MAX).join("\n"))
-            }
+            CardOpen::Missing { .. } => Some(misses_lines(shared, &c.name, usize::MAX).join("\n")),
             CardOpen::List { .. } | CardOpen::Nothing => {
                 let look = list::look(shared.document().text(), &c.name)?;
                 match c.line() {
                     Some(line) => Some(line_text(shared, &look, line)),
                     None => {
-                        let roles = missing::roles(&used, &c.name);
+                        let roles = missing::roles(used, &c.name);
                         let role = roles.get(c.row.saturating_sub(Line::ALL.len()))?;
                         Some(role_text(role))
                     }
                 }
             }
         },
-        Open::Detail { item, .. } => resources::detail(shared, item, &used).map(|d| d.text()),
+        Open::Detail { item, .. } => resources::detail(shared, item, used).map(|d| d.text()),
     }
 }
 

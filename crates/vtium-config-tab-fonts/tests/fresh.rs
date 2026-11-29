@@ -36,8 +36,8 @@ fn settled(tab: &Fonts, shared: &Shared, set: &str) {
     screen(tab, shared, 100, 30, true);
     let known = tab.known(shared);
     assert!(known.to_activate().is_empty(), "{set}: a font still waits");
-    assert!(known.counts.all_active(), "{set}: {:?}", known.counts);
-    for font in &known.used.fonts {
+    assert!(known.counts().all_active(), "{set}: {:?}", known.counts());
+    for font in &known.used().fonts {
         assert!(
             font.state == State::Active || font.optional_absent(),
             "{set}: {font:?}"

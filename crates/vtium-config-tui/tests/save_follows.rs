@@ -125,7 +125,7 @@ impl Loop for Counting {
     }
     fn font_reads(&mut self) -> Option<FontReads> {
         *self.reads.borrow_mut() += 1;
-        self.shared.in_use.reads().cloned()
+        self.shared.fonts.reads().cloned()
     }
 }
 

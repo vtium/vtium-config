@@ -1,5 +1,5 @@
-//! Where every font the tab lists stands, worked out once for each state
-//! of the document and of the fonts found, and kept until either changes.
+//! Where every font the tab lists stands, as the shared state's font
+//! states hold it, and the tree the tab builds over them.
 //!
 //! The tab lists three kinds of font: the files the scan found, the fonts
 //! built into vtium, and the fonts a font set of the configuration names
@@ -9,17 +9,15 @@
 //! `● always active`, so the list, the facts and the detail mark a font in
 //! the same words as every other screen.
 //!
-//! The states of the fonts the configuration uses come from the shared
-//! state's walk of the fonts in use ([`Shared::fonts_used`]), which also
-//! gives Activate missing its list. The shared state judges every other
-//! file by the same rule against the same batch ([`Shared::font_state`]).
-//! Until the loop has read the batch, the tab judges a file as not active.
-//! [`Known`] adds to the tree's layout the fonts a font set names that the
-//! scan did not find, and counts each node's fonts and active fonts. It
-//! is built again only when the document or the fonts found change,
-//! never on a key that only moves, opens a node, filters or searches.
-//! [`builds`] counts the builds, which the tests check stays put while the
-//! person types.
+//! The shared state works every font's state out once, after each message
+//! that changes what the states judge from ([`Shared::fonts`]), and the
+//! tab judges no font itself. [`Known`] holds those states, the one value
+//! the shared state holds and not a copy, and adds to the tree's layout
+//! the fonts a font set names that the scan did not find, and counts each
+//! node's fonts and active fonts. It is built again only when the shared
+//! state's font states were worked out again, never on a key that only
+//! moves, opens a node, filters or searches. [`builds`] counts the
+//! builds, which the tests check stays put while the person types.
 //!
 //! References:
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the
@@ -28,16 +26,14 @@
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   every place a font appears marks it in the same words.
 //! - ADR-1206 D10: nothing scans the font folders on a keypress.
+//! - ADR-1206 D2, its note of 2026-11-28: the tab reads the font states from `shared` and keeps no copy.
 
 use std::cell::Cell;
-use std::collections::BTreeMap;
-use std::collections::hash_map::DefaultHasher;
-use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
-use vtium_config_core::batch::Change;
-use vtium_config_core::fontuse::{self, Counts, State, Used};
+use vtium_config_core::fontuse::{self, Counts, State, Table, Used};
 use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::ui::Shared;
 
@@ -58,14 +54,16 @@ pub enum Item {
     Named(usize),
 }
 
-/// What the tab knows of each font, for one state of the document and of
-/// the fonts found.
+/// What the tab knows of each font, for one working out of the shared
+/// state's font states.
 #[derive(Clone, Debug, Default)]
 pub struct Known {
-    /// The state it was built for, `None` before the first build.
-    key: Option<u64>,
-    /// The fonts the configuration uses, with their states and users.
-    pub used: Used,
+    /// The revision of the font states it was built for, `None` before
+    /// the first build.
+    revision: Option<u64>,
+    /// The shared state's font states: each file's state, the fonts the
+    /// configuration uses with their states and users, and the counts.
+    pub fonts: Arc<Table>,
     /// The tree of the fonts found, which this adds to.
     pub layout: Rc<Layout>,
     /// The whole tree: the layout's entries, then those of the fonts a
@@ -76,8 +74,6 @@ pub struct Known {
     pub items: Vec<Item>,
     /// The spots of the fonts after the layout's.
     pub more: Vec<Spot>,
-    /// Each item's state; `None` for a built-in font.
-    pub states: Vec<Option<State>>,
     /// Each item's family and file name, which the search matches.
     pub fields: Vec<[String; 2]>,
     /// Where each active item's activation comes from; `None` for an
@@ -86,29 +82,22 @@ pub struct Known {
     /// How many fonts are under each entry of the tree, and how many of
     /// them are active.
     pub counts_of: Vec<(usize, usize)>,
-    /// Where each file the configuration uses sits in `used`.
-    pub used_at: BTreeMap<PathBuf, usize>,
-    /// How many fonts the configuration uses in each state but active.
-    pub counts: Counts,
-    /// What the batch view says of each path a draft does not change:
-    /// whether the installed batch holds it.
-    pub installed: BTreeMap<PathBuf, bool>,
 }
 
 thread_local! {
     static BUILDS: Cell<usize> = const { Cell::new(0) };
 }
 
-/// How many times this thread has built what the tab knows: judged every
-/// font against the batch and the fonts the configuration uses.
+/// How many times this thread has built what the tab knows: the tree over
+/// the font states, and each node's counts.
 pub fn builds() -> usize {
     BUILDS.with(Cell::get)
 }
 
 impl Known {
-    /// Whether this was built for the state `shared` is in now.
+    /// Whether this was built for the font states `shared` holds now.
     pub fn holds(&self, shared: &Shared) -> bool {
-        self.key == Some(key(shared))
+        self.revision == Some(shared.fonts.revision())
     }
 
     /// Everything the tab knows for `shared` as it is now, over the
@@ -116,36 +105,9 @@ impl Known {
     pub fn of(shared: &Shared, layout: Rc<Layout>) -> Known {
         BUILDS.with(|b| b.set(b.get().saturating_add(1)));
         let fonts = &shared.found.fonts;
-        let used = shared.fonts_used();
-        let used_at: BTreeMap<PathBuf, usize> = used
-            .fonts
-            .iter()
-            .enumerate()
-            .filter_map(|(i, f)| f.path.clone().map(|p| (p, i)))
-            .collect();
-
-        let mut items: Vec<Item> = Vec::new();
-        let mut states: Vec<Option<State>> = Vec::new();
-        for (item, _) in &layout.fonts {
-            let state = match *item {
-                Item::File(i) => {
-                    let path = fonts.files().get(i).map(FontFile::path);
-                    let state = match path
-                        .and_then(|p| used_at.get(p))
-                        .and_then(|&u| used.fonts.get(u))
-                    {
-                        Some(u) => u.state.clone(),
-                        None => path
-                            .and_then(|p| shared.font_state(p))
-                            .unwrap_or(State::NotActive),
-                    };
-                    Some(state)
-                }
-                _ => None,
-            };
-            items.push(*item);
-            states.push(state);
-        }
+        let table = Arc::clone(shared.fonts.table());
+        let used = &table.used;
+        let mut items: Vec<Item> = layout.fonts.iter().map(|(item, _)| *item).collect();
         // the fonts a font set names that the scan did not find, those not
         // installed first
         let mut named: Vec<(Top, usize)> = used
@@ -169,23 +131,19 @@ impl Known {
             .collect();
         named.sort_by_key(|(top, _)| *top);
         let more: Vec<Spot> = named.iter().map(|(top, _)| Spot::at_top(*top)).collect();
-        for (_, u) in &named {
-            items.push(Item::Named(*u));
-            states.push(used.fonts.get(*u).map(|f| f.state.clone()));
-        }
+        items.extend(named.iter().map(|(_, u)| Item::Named(*u)));
         let first = layout.fonts.len();
         let spots: Vec<&Spot> = more.iter().collect();
         let mut entries = tree::build(&spots, first, layout.entries.len());
         let fields: Vec<[String; 2]> = items
             .iter()
-            .map(|item| fields_of(shared, &used, *item))
+            .map(|item| fields_of(shared, used, *item))
             .collect();
         let sources: Vec<Option<Source>> = items
             .iter()
-            .zip(&states)
-            .map(|(item, state)| {
-                let active = state.as_ref().is_none_or(|s| *s == State::Active);
-                active.then(|| active::source(shared, &used, *item))
+            .map(|item| {
+                let active = state_of(&table, *item).is_none_or(|s| *s == State::Active);
+                active.then(|| active::source(shared, used, *item))
             })
             .collect();
         // every active font a second time, under Active fonts at the end
@@ -194,30 +152,29 @@ impl Known {
         let refs: Vec<(&Spot, usize)> = listed.iter().map(|(s, at)| (s, *at)).collect();
         entries.extend(tree::build_of(&refs, base));
         let tree = Tree::new(&layout, entries, items.len());
-
-        let batch = shared.batch().map(|view| view.batch());
-        let mut installed = BTreeMap::new();
-        for f in fonts.files() {
-            let holds = batch.is_some_and(|b| b.holds(f.path()));
-            installed.insert(f.path().to_path_buf(), holds);
-        }
         let mut known = Known {
-            key: Some(key(shared)),
-            counts: used.counts(),
+            revision: Some(shared.fonts.revision()),
+            fonts: table,
             items,
             more,
-            states,
             fields,
             sources,
             counts_of: Vec::new(),
-            used_at,
-            installed,
-            used,
             layout,
             tree,
         };
         known.counts_of = known.count_nodes();
         known
+    }
+
+    /// The fonts the configuration uses, with their states and users.
+    pub fn used(&self) -> &Used {
+        &self.fonts.used
+    }
+
+    /// How many fonts the configuration uses in each state but active.
+    pub fn counts(&self) -> Counts {
+        self.fonts.counts
     }
 
     /// How many fonts are under each entry, and how many of them are
@@ -291,15 +248,12 @@ impl Known {
 
     /// The fonts the configuration uses that Activate missing activates.
     pub fn to_activate(&self) -> Vec<PathBuf> {
-        self.used.to_activate()
+        self.fonts.used.to_activate()
     }
 
     /// The users of the file at `path`, where the configuration uses it.
     pub fn users_of(&self, path: &Path) -> &[fontuse::User] {
-        self.used_at
-            .get(path)
-            .and_then(|&u| self.used.fonts.get(u))
-            .map_or(&[], |f| f.users.as_slice())
+        self.fonts.users(path)
     }
 
     /// The users of `item`.
@@ -311,7 +265,12 @@ impl Known {
                 .files()
                 .get(i)
                 .map_or(&[], |f| self.users_of(f.path())),
-            Item::Named(u) => self.used.fonts.get(u).map_or(&[], |f| f.users.as_slice()),
+            Item::Named(u) => self
+                .fonts
+                .used
+                .fonts
+                .get(u)
+                .map_or(&[], |f| f.users.as_slice()),
             Item::BuiltIn(_) => &[],
         }
     }
@@ -321,18 +280,30 @@ impl Known {
         self.items.iter().position(|i| *i == item)
     }
 
-    /// The state of the item at `at` in the list.
+    /// The state of the item at `at` in the list; `None` for a built-in
+    /// font.
     pub fn state(&self, at: usize) -> Option<&State> {
-        self.states.get(at).and_then(Option::as_ref)
+        state_of(&self.fonts, *self.items.get(at)?)
     }
 
     /// Whether the item at `at` is active, the built-in fonts included.
     pub fn active(&self, at: usize) -> bool {
-        match self.states.get(at) {
-            Some(None) => true,
-            Some(Some(s)) => *s == State::Active,
+        match self.items.get(at) {
+            Some(Item::BuiltIn(_)) => true,
+            Some(item) => state_of(&self.fonts, *item).is_some_and(|s| *s == State::Active),
             None => false,
         }
+    }
+}
+
+/// The state of `item` in the font states `table`: a file's by its place
+/// among the files the scan found, a named font's by its place among the
+/// fonts the configuration uses, and none for a built-in font.
+fn state_of(table: &Table, item: Item) -> Option<&State> {
+    match item {
+        Item::File(i) => table.file(i),
+        Item::Named(u) => table.used.fonts.get(u).map(|f| &f.state),
+        Item::BuiltIn(_) => None,
     }
 }
 
@@ -410,30 +381,4 @@ fn fields_of(shared: &Shared, used: &Used, item: Item) -> [String; 2] {
             [family, file]
         }
     }
-}
-
-/// A digest of what the states depend on: the document's text, its font
-/// sets and its changes to the active resources, what is installed, the
-/// fonts found with what the font helper has said of them, and each read
-/// of the batch the loop handed the shared state.
-fn key(shared: &Shared) -> u64 {
-    let mut h = DefaultHasher::new();
-    let document = shared.document();
-    let content = document.content();
-    document.name().hash(&mut h);
-    content.text.hash(&mut h);
-    content.font_sets.kept.hash(&mut h);
-    content.font_sets.removed.hash(&mut h);
-    for (path, change) in content.active.iter() {
-        path.hash(&mut h);
-        matches!(change, Change::Activate).hash(&mut h);
-    }
-    let installed = document.installed();
-    installed.text.hash(&mut h);
-    installed.frits.hash(&mut h);
-    let fonts = &shared.found.fonts;
-    fonts.files().len().hash(&mut h);
-    fonts.waiting().count().hash(&mut h);
-    shared.in_use.read().hash(&mut h);
-    h.finish()
 }

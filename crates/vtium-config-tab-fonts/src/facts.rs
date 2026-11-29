@@ -225,7 +225,7 @@ fn activate(known: &Known) -> Vec<FactLine> {
     };
     let named = |pick: &dyn Fn(&State) -> bool| -> Vec<FactLine> {
         known
-            .used
+            .used()
             .fonts
             .iter()
             .filter(|f| pick(&f.state))
@@ -246,7 +246,7 @@ fn activate(known: &Known) -> Vec<FactLine> {
         named(&|s: &State| matches!(s, State::TurnedOff(_))),
     );
     group(words::CANNOT, named(&|s: &State| s.reason().is_some()));
-    if known.counts.not_active > 0 {
+    if known.counts().not_active > 0 {
         out.push(vec![(words::ACTIVATE_FOOT.to_owned(), Role::Dim)]);
     }
     out
@@ -380,7 +380,7 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
             }
         }
         Item::Named(u) => {
-            let Some(font) = known.used.fonts.get(u) else {
+            let Some(font) = known.used().fonts.get(u) else {
                 return out;
             };
             let title = known

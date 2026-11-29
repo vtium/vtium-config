@@ -308,26 +308,6 @@ pub fn fg_bg(fg: &str, bg: &str) -> String {
 /// The heading of a scheme's colors.
 pub const COLORS_HEADING: &str = "Its 16 colors, then its foreground and background";
 
-/// The mark of an active resource, in the words of ADR-1403 D11's table.
-pub const ACTIVE: &str = "● active";
-
-/// The mark of a resource that is not active.
-pub const NOT_ACTIVE: &str = "○ not active";
-
-/// The mark of a resource that is not active, before the mark that says
-/// it fails trust.
-pub const NOT_ACTIVE_DOT: &str = "○ not active · ";
-
-/// The mark of a resource turned off on purpose.
-pub const TURNED_OFF: &str = "○ turned off on purpose";
-
-/// The mark of a resource that fails the trust rule.
-pub const FAILS_TRUST: &str = "fails trust";
-
-/// The mark of a resource in the person's own folder, which vtium does
-/// not use.
-pub const NOT_USABLE_YET: &str = "not usable yet";
-
 /// The mark of a resource built into vtium, which is always active.
 pub const ALWAYS_ACTIVE: &str = "● always active";
 
