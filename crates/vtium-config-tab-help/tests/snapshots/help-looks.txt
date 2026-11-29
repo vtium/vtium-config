@@ -12,8 +12,8 @@
   Menus and Save     │            pointer theme, opens its detail.                                  
   Mouse              │   [n]      Among the looks, makes a new look and lets you type its name.     
   Commands           │            Among the font sets, opens the form for a new font set.           
-  About              │   [r]      On a look, asks whether to delete it. On a font set, marks it for 
-                     │            removal at the next install, or takes the mark back.              
+  About              │   [r]      On a look, asks whether to remove it. On a font set, marks it for 
+                     │            removal at the next save, or takes the mark back.                 
                      │   [e]      On a font set of your own, opens the form for a new font set      
                      │            filled in with its roles, read from its file. [Enter] on the      
                      │            form's last row writes the changed font set into the              
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 118  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 117  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -77,9 +77,9 @@
   About           │   [n]      Among the looks, makes a new look and lets you   
                   │            type its name. Among the font sets, opens the    
                   │            form for a new font set.                         
-                  │   [r]      On a look, asks whether to delete it. On a font  
-                  │            set, marks it for removal at the next install,   
-                  │            or takes the mark back.                          
+                  │   [r]      On a look, asks whether to remove it. On a font  
+                  │            set, marks it for removal at the next save, or   
+                  │            takes the mark back.                             
                   │   [e]      On a font set of your own, opens the form for a  
                   │            new font set filled in with its roles, read from 
                   │            its file. [Enter] on the form's last row writes  
@@ -126,8 +126,8 @@
   Menus and Save     │            pointer theme, opens its detail.                                  
   Mouse              │   [n]      Among the looks, makes a new look and lets you type its name.     
   Commands           │            Among the font sets, opens the form for a new font set.           
-  About              │   [r]      On a look, asks whether to delete it. On a font set, marks it for 
-                     │            removal at the next install, or takes the mark back.              
+  About              │   [r]      On a look, asks whether to remove it. On a font set, marks it for 
+                     │            removal at the next save, or takes the mark back.                 
                      │   [e]      On a font set of your own, opens the form for a new font set      
                      │            filled in with its roles, read from its file. [Enter] on the      
                      │            form's last row writes the changed font set into the              
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 118  [PgUp] [PgDn]                  
+ Help             │ Looks  lines 1 to 19 of 117  [PgUp] [PgDn]                  
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -191,9 +191,9 @@
   About           │   [n]      Among the looks, makes a new look and lets you   
                   │            type its name. Among the font sets, opens the    
                   │            form for a new font set.                         
-                  │   [r]      On a look, asks whether to delete it. On a font  
-                  │            set, marks it for removal at the next install,   
-                  │            or takes the mark back.                          
+                  │   [r]      On a look, asks whether to remove it. On a font  
+                  │            set, marks it for removal at the next save, or   
+                  │            takes the mark back.                             
                   │   [e]      On a font set of your own, opens the form for a  
                   │            new font set filled in with its roles, read from 
                   │            its file. [Enter] on the form's last row writes  
