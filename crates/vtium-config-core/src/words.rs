@@ -70,6 +70,15 @@ pub fn installed(name: &str) -> String {
     format!("Installed draft {name}. The console uses it after vtium restarts.")
 }
 
+/// What `apply` says, as root, before it starts and restarts vtium
+/// because the person answered yes to Save's question in the TUI.
+pub const RESTART_CHOSEN: &str =
+    "You chose before saving to start and restart vtium, so vtium-config does that now.";
+
+/// What `apply` says, as root, when the person answered no to Save's
+/// question in the TUI.
+pub const RESTART_DECLINED: &str = "You chose before saving not to start or restart vtium.";
+
 /// `3 lines added, 1 removed`.
 fn lines(added: usize, removed: usize) -> String {
     crate::drafts::lines(added, removed)

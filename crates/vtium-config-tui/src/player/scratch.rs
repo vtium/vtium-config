@@ -234,10 +234,7 @@ impl Machine for Scratch<'_> {
         for (path, change) in content.active.iter() {
             self.saved.set(path.to_path_buf(), Some(change));
         }
-        Ok(Saved {
-            installed: after,
-            said: text,
-        })
+        Ok(Saved::done(after, text))
     }
 
     fn check(&mut self, document: &Document) -> Result<(Checked, PathBuf), String> {

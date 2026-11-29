@@ -1,4 +1,7 @@
-//! The words of Save's screens and lines.
+//! The words of Save's screens and lines: the review, the screen for a
+//! file changed on disk, settling the lines both sides changed, the
+//! question whether to restart vtium, and the screen that says what the
+//! save did.
 
 use std::path::Path;
 
@@ -108,7 +111,8 @@ pub fn takes_effect(parts: Parts) -> Vec<String> {
     if parts.system {
         if read.is_some() {
             out.push(
-                "After saving, vtium-config offers to restart vtium where it runs.".to_owned(),
+                "Before saving, vtium-config asks whether to restart vtium where it runs."
+                    .to_owned(),
             );
         }
         if parts.batch {
@@ -228,7 +232,7 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
             "  The consoles running now keep their configuration until vtium restarts,".to_owned(),
         );
         out.push(
-            "  and you can decline the restart that vtium-config offers after saving.".to_owned(),
+            "  and you can decline the restart that vtium-config offers before saving.".to_owned(),
         );
     }
     out.push(
@@ -259,3 +263,172 @@ pub fn anyway_question(review: &super::review::Review) -> String {
     };
     format!("Save anyway, with {problems}? vtium may fall back to its defaults.")
 }
+
+/// VT numbers as Save's screens name them, a run of three or more as one
+/// range: "VT 4", "VTs 4 and 5", "VTs 3 to 6", or "VTs 2, 3 to 6, and 12".
+pub fn vts(vts: &[u16]) -> String {
+    let mut sorted = vts.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    let mut runs: Vec<(u16, u16)> = Vec::new();
+    for vt in sorted {
+        match runs.last_mut() {
+            Some((_, last)) if last.checked_add(1) == Some(vt) => *last = vt,
+            _ => runs.push((vt, vt)),
+        }
+    }
+    let mut parts: Vec<String> = Vec::new();
+    for (first, last) in runs {
+        match last.saturating_sub(first) {
+            0 => parts.push(first.to_string()),
+            1 => parts.extend([first.to_string(), last.to_string()]),
+            _ => parts.push(format!("{first} to {last}")),
+        }
+    }
+    let one = parts.len() == 1 && !parts.iter().any(|p| p.contains(' '));
+    let list = match parts.as_slice() {
+        [] => return String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [first @ .., last] => format!("{}, and {last}", first.join(", ")),
+    };
+    if one {
+        format!("VT {list}")
+    } else {
+        format!("VTs {list}")
+    }
+}
+
+/// The restart question's title, the first line of its screen.
+pub const RESTART_TITLE: &str = "Restart vtium so that the new file applies now?";
+
+/// Why the question is asked, under its title.
+pub const RESTART_WHY: &str =
+    "vtium reads vtium.conf, font sets and color schemes only when it starts.";
+
+/// What `[y]` does on the restart question: start vtium on the VTs
+/// `start` and restart it on the VTs `restart`.
+pub fn restart_yes(start: &[u16], restart: &[u16]) -> String {
+    match (start.is_empty(), restart.is_empty()) {
+        (false, false) => format!(
+            "[y] Yes: start vtium on {}, and restart it on {}.",
+            vts(start),
+            vts(restart)
+        ),
+        (false, true) => format!("[y] Yes: start vtium on {}.", vts(start)),
+        _ => format!("[y] Yes: restart vtium on {}.", vts(restart)),
+    }
+}
+
+/// What a restart does to the sessions, under `[y]` where it restarts
+/// vtium somewhere.
+pub const RESTART_KEEPS: &str = "    Sessions keep running, but each screen loses its scrollback.";
+
+/// What starting vtium on VT `vt` stops: `other`, what runs there now.
+pub fn restart_ends(vt: u16, other: &str) -> String {
+    format!("    Starting vtium on VT {vt} stops {other} and ends its sessions.")
+}
+
+/// What `[n]` does on the restart question.
+pub const RESTART_NO: &str =
+    "[n] No: the new file applies on each VT when vtium next starts there.";
+
+/// What happens whatever the answer: vtium-config enables vtium on each
+/// VT of `enable` for the heads that name it.
+pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
+    let each: Vec<String> = enable
+        .iter()
+        .map(|(vt, heads)| {
+            let heads = match heads.as_slice() {
+                [one] => format!("head {one}"),
+                many => format!("heads {}", many.join(", ")),
+            };
+            format!("VT {vt} for {heads}")
+        })
+        .collect();
+    format!(
+        "Either way, vtium-config enables vtium on {}.",
+        each.join(", ")
+    )
+}
+
+/// The restart question's last line, where vtium-config runs as a user
+/// other than root: sudo asks once, after the answer.
+pub const RESTART_SUDO: &str = "sudo asks for your password once, after you answer.";
+
+/// The first line of the screen after a save of `n` changes to
+/// `target`.
+pub fn done_saved(n: usize, target: &Path) -> String {
+    format!("Saved {}: {}.", shown(target), changes(n))
+}
+
+/// The first line of the screen after a save on a macro's scratch copy,
+/// which leaves `target` as it was.
+pub fn done_scratch(n: usize, target: &Path) -> String {
+    format!(
+        "Saved the scratch copy: {}. {} is unchanged.",
+        changes(n),
+        shown(target)
+    )
+}
+
+/// The screen's line once vtium started or restarted on `vts`.
+pub fn done_applied(vts_now: &[u16]) -> String {
+    format!("vtium now runs with the new file on {}.", vts(vts_now))
+}
+
+/// The screen's line after a no to the restart question.
+pub const DONE_DECLINED: &str =
+    "vtium was not restarted. The new file applies on each VT when vtium next starts there.";
+
+/// The screen's line when systemctl failed to start or restart vtium.
+pub const DONE_FAILED: &str =
+    "systemctl could not start or restart vtium on every VT. [o] shows what it printed.";
+
+/// What to do after systemctl failed.
+pub const DONE_FAILED_DO: &str = "Run vtium console status to see where vtium runs now.";
+
+/// The screen's line when `vtium console status` failed.
+pub const DONE_UNREAD: &str =
+    "vtium-config cannot tell where vtium runs, so it started and restarted nothing.";
+
+/// The screen's line when the save took no step on the VTs, after a save
+/// of the system's file.
+pub const DONE_AT_START: &str = "vtium reads the new file when it next starts on a VT.";
+
+/// The screen's line after a save to a folder that `--configdir` names.
+pub const DONE_ELSEWHERE: &str =
+    "The vtium on each VT does not read this folder, so nothing restarts.";
+
+/// The screen's line for a VT `vtium console` did not enable vtium on,
+/// with the heads that name it.
+pub fn done_refused(vt: u16, heads: &[String]) -> String {
+    let heads = match heads {
+        [] => "its heads".to_owned(),
+        [one] => format!("head {one}"),
+        many => format!("heads {}", many.join(", ")),
+    };
+    format!("vtium is not enabled on VT {vt}, so {heads} does not appear there until it is free.")
+}
+
+/// The line under what the save did: History keeps the old file.
+pub const DONE_HISTORY: &str = "History keeps the file this save replaced.";
+
+/// The screen's first line after a save that failed: the first line of
+/// what the step said.
+pub fn done_not_saved(why: &str) -> String {
+    let first = why.lines().next().unwrap_or_default().trim();
+    format!("Nothing saved: {first}")
+}
+
+/// The line under a failure.
+pub const DONE_KEPT: &str = "Your changes are kept, and the next start opens them as they were.";
+
+/// The hint at the foot of the screen, while the full output is hidden.
+pub const DONE_MORE: &str = "[o] shows everything the save printed.";
+
+/// The heading over everything the save printed, after `[o]`.
+pub const DONE_OUTPUT: &str = "What the save printed:";
+
+/// Why a save that needs sudo's password could not ask for it.
+pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password, and vtium-config has no terminal it can ask on. Run vtium config install at a terminal, or as root.";

@@ -1,7 +1,9 @@
 //! Leaving: the console gets back the font it showed when the TUI started,
 //! and the TUI waits up to one second for the replies still due, so that no
 //! late reply reaches the shell after it exits. A trial that counts down
-//! ends here, and a font that `k` kept goes back too.
+//! ends here, and a font that `k` kept goes back too, unless a save made
+//! it the configuration's: after a save, leaving gives back only what a
+//! tryout changed since ([`saved`]).
 //!
 //! References:
 //! - ADR-1201 D4, "Giving the console back": leaving switches the console
@@ -11,8 +13,10 @@
 //!   the replies still due when the TUI leaves.
 //! - ADR-1201 D11: a switch the TUI could not give back lasts until the
 //!   console's session ends.
+//! - ADR-1201 D4, its note of 2026-11-28: after a save, the console's font
+//!   is the saved configuration's, and leaving puts nothing back.
 
-use vtium_config_core::ui::{Asker, Effect, Live, Shared};
+use vtium_config_core::ui::{Asker, Console, Effect, Live, Shared};
 
 use super::{State, WAIT, queue, switch, words};
 
@@ -41,5 +45,18 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
         // reaching the shell
         _ if shared.askers.awaiting() => vec![Effect::Wait(WAIT)],
         _ => vec![Effect::Exit(status)],
+    }
+}
+
+/// A save went through: the font the console ends on is the saved
+/// configuration's, so it becomes the one leaving gives back, and leaving
+/// switches the console only after a later tryout.
+pub fn saved(console: &mut Console) {
+    let last = console
+        .in_flight
+        .clone()
+        .or_else(|| console.shown_font.clone());
+    if last.is_some() {
+        console.start_font = last;
     }
 }

@@ -19,10 +19,11 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::terminal::Terminal;
 use vtium_config_core::apply::Placement;
 use vtium_config_core::document::{Content, Installed};
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{After, Plan};
 use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_core::vts::{Applied, Outcome, Question};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
@@ -30,7 +31,7 @@ use vtium_config_tui::live::machine::Ready;
 use vtium_config_tui::player::Pace;
 use vtium_config_tui::player::fix::Playing;
 use vtium_config_tui::port::{Next, Source};
-use vtium_config_tui::save::{Came, Saved};
+use vtium_config_tui::save::{Came, Saved, Step};
 use vtium_config_widgets::keys::{Button, Key, Mouse, Reply};
 
 /// The kinds of terminal the TUI tells apart (ADR-1201 D4).
@@ -407,21 +408,31 @@ impl Sim {
                 }
                 Effect::Install(plan) => {
                     did.effects.push("install".into());
-                    self.bench.saves = self.bench.saves.saturating_add(1);
-                    let installed = if self.scratch_copy {
-                        let content = self.app.shared().document().content();
-                        vtium_config_tui::player::scratch::would_install(
-                            &self.bench.installed,
-                            content,
-                        )
+                    // the system's file: the step reads where vtium runs
+                    // and asks first, and saves nothing yet
+                    if plan.after == After::Caller && !self.scratch_copy {
+                        Event::Save(Came::Saved(Ok(Saved {
+                            installed: self.bench.installed.clone(),
+                            said: String::new(),
+                            step: Step::Asks(question()),
+                        })))
                     } else {
-                        installed_after(&self.bench.installed, &plan)
-                    };
-                    self.bench.installed = installed.clone();
-                    Event::Save(Came::Saved(Ok(Saved {
-                        installed,
-                        said: "vtium-config apply: installed.".into(),
-                    })))
+                        self.bench.saves = self.bench.saves.saturating_add(1);
+                        let installed = if self.scratch_copy {
+                            let content = self.app.shared().document().content();
+                            vtium_config_tui::player::scratch::would_install(
+                                &self.bench.installed,
+                                content,
+                            )
+                        } else {
+                            installed_after(&self.bench.installed, &plan)
+                        };
+                        self.bench.installed = installed.clone();
+                        let mut saved =
+                            Saved::done(installed, "vtium-config apply: installed.".into());
+                        saved.step = Step::Done(outcome(plan.after));
+                        Event::Save(Came::Saved(Ok(saved)))
+                    }
                 }
                 // the stand-in editor saves the copy with one line more,
                 // which the check passes
@@ -769,4 +780,31 @@ fn heavy_box_heading(buf: &Buffer) -> Option<String> {
         }
     }
     None
+}
+
+/// The stand-in machine's answer to where vtium runs, before Save saves
+/// the system's file: vtium runs on VTs 2 to 6, and a head names VT 12,
+/// where a getty runs.
+pub fn question() -> Question {
+    Question {
+        enable: vec![(12, vec!["side".to_owned()])],
+        start: vec![12],
+        restart: vec![2, 3, 4, 5, 6],
+        ends: vec![(12, "getty@tty12".to_owned())],
+    }
+}
+
+/// What became of the VTs after the stand-in's save, as the answer
+/// `after` chose: started and restarted after a yes, nothing after a no.
+pub fn outcome(after: After) -> Option<Outcome> {
+    let applied = match after {
+        After::Caller => return None,
+        After::Restart => Applied::Done(vec![2, 3, 4, 5, 6, 12]),
+        After::Enable => Applied::Declined,
+    };
+    Some(Outcome {
+        refused: Vec::new(),
+        applied,
+        unread: false,
+    })
 }

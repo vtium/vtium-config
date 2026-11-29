@@ -158,7 +158,7 @@ File › Show changes, or its letter `c`, shows the document's changes against `
 
 ## Save's review
 
-Ctrl+S opens Save's review over the tab, and so do File › Save… and a click on `[Ctrl+S] Save`. Its title names the file that Save writes. The review shows exactly what saving changes: the lines of vtium.conf with their context, and the fonts the save activates or deactivates, here `fonts unchanged`. Then come the problems the check reports, each beside the place it comes from: a font set's file and line, vtium.conf, or the Fonts tab. The four problems are warnings, so saving still works with them. The line under them names Alt+P, which opens the Problems screen from a tab. The review also says when the change takes effect: each terminal uses it at its next login.
+Ctrl+S opens Save's review over the tab, and so do File › Save… and a click on `[Ctrl+S] Save`. Its title names the file that Save writes. The review shows exactly what saving changes: the lines of vtium.conf with their context, and the fonts the save activates or deactivates, here `fonts unchanged`. Then come the problems the check reports, each beside the place it comes from: a font set's file and line, vtium.conf, or the Fonts tab. The four problems are warnings, so saving still works with them. The line under them names Alt+P, which opens the Problems screen from a tab. The review also says when the change takes effect: vtium reads vtium.conf when it starts, so vtium-config asks before it saves whether to restart vtium where it runs.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
@@ -177,12 +177,12 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
 │    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.  │
+│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Each terminal uses the change at its next login. sudo asks for your password once.              │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium reads vtium.conf when it starts.                                                          │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -195,11 +195,85 @@ Ctrl+S opens Save's review over the tab, and so do File › Save… and a click 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab. In color, line 4's `-` row is red and its `+` row green.*
 
-Esc goes back and changes nothing. Ctrl+S again, Enter or a click on Save saves through the same steps as `vtium config install`: the check, the install bundle built from the draft, and `sudo vtium-config apply` with the bundle's folder. vtium-config steps aside to the shell while sudo asks for the password. It first prints `vtium-config is saving padnoir to /etc/vtium/vtium.conf. It runs:` and the command on the next line. Then sudo asks for the password, the one password prompt of a save. The root side checks the file again before it writes it.
+Esc goes back and changes nothing. Ctrl+S again, Enter or a click on Save saves through the same steps as `vtium config install`: the check, the install bundle built from the draft, and `sudo vtium-config apply` with the bundle's folder. The root side checks the file again before it writes it.
 
-vtium reads vtium.conf only when it starts on a VT, so the step goes on to offer a restart, still in the shell. A restart keeps each session running, because systemd holds its terminal open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. The question names the VTs where vtium runs and ends `Restart vtium on VT 1? [y/N]`. The person answers `y`. This part runs in the shell, outside the TUI, so the chapter shows no screen of it.
+vtium reads vtium.conf only when it starts on a VT, so before sudo runs, Save asks whether to restart vtium. vtium-config reads where vtium runs with `vtium console status`, as the person, and changes nothing yet. The question is a screen of the TUI. A yes restarts vtium on the VTs it names once the new file is written. A restart keeps each session running, because systemd holds its terminal open while vtium starts again, but each screen loses its scrollback. A no leaves the new file for the next time vtium starts on each VT. Esc goes back to the review and saves nothing.
 
-Then the TUI takes the screen back. The top row has lost its ●, and the message row says what the save did. The message is cut at the screen's edge, and F1 shows it in full: `Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT; History keeps the old file. [F1] More`
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  Restart vtium so that the new file applies now?                                                 │
+│  vtium reads vtium.conf, font sets and color schemes only when it starts.                        │
+│                                                                                                  │
+│  [y] Yes: restart vtium on VT 1.                                                                 │
+│      Sessions keep running, but each screen loses its scrollback.                                │
+│  [n] No: the new file applies on each VT when vtium next starts there.                           │
+│                                                                                                  │
+│  sudo asks for your password once, after you answer.                                             │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [y] Restart  [n] Not now  [Esc] Back  [F1] Help  [Ctrl+F] Find                       [Ctrl+C] Quit
+```
+
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
+
+The person presses `[y]`. The install bundle records the answer, as it records a yes to Save anyway, and the privileged step writes the file and then restarts vtium itself, as root. So sudo asks for the password once, and only then. The TUI keeps its screen: it steps aside to the shell only while sudo asks for the password, and comes back as soon as the password is in. What the step prints never shows on the terminal.
+
+Save's last screen says what the save did: the file it saved, and that vtium now runs with it on VT 1. Had systemctl failed, or had `vtium console` refused a VT, the screen would say so and what to do. `[o]` shows everything the step printed.
+
+```text
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
+────────────────────────────────────────────────────────────────────────────────────────────────────
+┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
+│  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
+│  vtium now runs with the new file on VT 1.                                                       │
+│  History keeps the file this save replaced.                                                      │
+│                                                                                                  │
+│  [o] shows everything the save printed.                                                          │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Done  [o] Output  [F1] Help  [Ctrl+F] Find                                        [q] Quit
+```
+
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
+
+Enter goes back to the tab. The top row has lost its ●, and the message row says what the save did. The message is cut at the screen's edge, and F1 shows it in full: `Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT; History keeps the old file. [F1] More`
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

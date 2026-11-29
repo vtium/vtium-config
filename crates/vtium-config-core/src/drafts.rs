@@ -9,7 +9,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::apply::{Ask, Runner};
-use crate::draft::{Accepts, FileEdit, Plan, changes};
+use crate::draft::{Accepts, After, FileEdit, Plan, changes};
 use crate::outcome::Fail;
 use crate::places::Paths;
 use crate::store::{Store, hash};
@@ -815,6 +815,7 @@ impl Session<'_> {
                 files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
                 accepts,
+                after: After::Caller,
             },
             replaced: if same { None } else { installed },
             conf: !same,
@@ -964,10 +965,33 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
+        self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)
+    }
+
+    /// [`Session::install_over`], with `after` the person's answer to
+    /// Save's question in the TUI, which the install bundle records, so
+    /// the privileged step itself takes the step on the VTs and this one
+    /// takes none. With [`After::Caller`] it is [`Session::install_over`].
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "install_over's arguments, and the answer Save asked for"
+    )]
+    pub fn install_after(
+        &self,
+        name: &str,
+        text: &str,
+        over: Over,
+        unrouted: Unrouted<'_>,
+        after: After,
+        run: Runner<'_>,
+        ask: Option<Ask<'_>>,
+        out: &mut dyn Write,
+    ) -> Result<(), Fail> {
         let anyway = matches!(unrouted, Unrouted::Anyway);
-        let Some(ready) = self.prepare_over(name, text, over, anyway, out)? else {
+        let Some(mut ready) = self.prepare_over(name, text, over, anyway, out)? else {
             return Ok(());
         };
+        ready.plan.after = after;
         if ready.plan.accepts == Accepts::NoRoute {
             match unrouted {
                 Unrouted::Install | Unrouted::Anyway => {}
@@ -998,8 +1022,9 @@ impl Session<'_> {
         self.finish(name, text, ready.replaced.as_deref(), out)?;
         // vtium reads the batch file again at each login, so an install
         // that writes only the batch file needs no step that starts or
-        // restarts vtium
-        if ready.restarts() {
+        // restarts vtium; and the bundle that records Save's answer had
+        // the privileged step take it
+        if ready.restarts() && after == After::Caller {
             self.after(text, run, ask, out);
         }
         Ok(())
@@ -1319,6 +1344,7 @@ mod tests {
                 files,
                 removals: Vec::new(),
                 accepts: Accepts::Nothing,
+                after: After::Caller,
             },
             replaced: None,
             conf,

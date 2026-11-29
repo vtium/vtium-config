@@ -38,7 +38,7 @@ use vtium_config_tui::port::{self, Wake};
 use vtium_config_tui::save::review::Review;
 use vtium_config_tui::save::{Came, Saved};
 use vtium_config_widgets::frame::Mode;
-use vtium_config_widgets::keys::Key;
+use vtium_config_widgets::keys::{Code, Key};
 
 use common::{Machine, Script, app_on, keys, press, text};
 
@@ -75,10 +75,10 @@ fn review_and_save(app: &mut App) -> Vec<Effect> {
 /// save installs.
 fn saved(app: &App) -> Saved {
     let document = app.shared().document();
-    Saved {
-        installed: would_install(document.installed(), document.content()),
-        said: "vtium-config apply: installed.".to_owned(),
-    }
+    Saved::done(
+        would_install(document.installed(), document.content()),
+        "vtium-config apply: installed.".to_owned(),
+    )
 }
 
 #[test]
@@ -121,10 +121,10 @@ impl Loop for Counting {
     }
     fn save(&mut self, _name: &str, _plan: &Plan) -> Result<Saved, String> {
         let document = self.shared.document();
-        Ok(Saved {
-            installed: would_install(document.installed(), document.content()),
-            said: String::new(),
-        })
+        Ok(Saved::done(
+            would_install(document.installed(), document.content()),
+            String::new(),
+        ))
     }
     fn font_reads(&mut self) -> Option<FontReads> {
         *self.reads.borrow_mut() += 1;
@@ -162,6 +162,7 @@ fn a_save_on_a_scratch_copy_says_that_the_file_is_unchanged() {
     review_and_save(&mut app);
     let done = saved(&app);
     app.event(Event::Save(Came::Saved(Ok(done))));
+    press(&mut app, Key::plain(Code::Enter));
     let line = app.shared().message.clone().expect("a done line").line;
     assert_eq!(
         line,
@@ -173,6 +174,7 @@ fn a_save_on_a_scratch_copy_says_that_the_file_is_unchanged() {
     review_and_save(&mut app);
     let done = saved(&app);
     app.event(Event::Save(Came::Saved(Ok(done))));
+    press(&mut app, Key::plain(Code::Enter));
     let line = app.shared().message.clone().expect("a done line").line;
     assert!(
         line.starts_with("Saved /etc/vtium/vtium.conf: 1 change."),
@@ -367,6 +369,6 @@ fn the_review_says_sudo_asks_only_where_sudo_runs() {
     assert_ne!(lines, sudo);
     assert_eq!(
         lines,
-        " After saving, vtium-config offers to restart vtium where it runs."
+        " Before saving, vtium-config asks whether to restart vtium where it runs."
     );
 }

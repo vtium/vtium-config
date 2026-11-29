@@ -37,15 +37,17 @@ use ratatui_core::backend::TestBackend;
 use ratatui_core::terminal::Terminal;
 use vtium_config_core::apply::Placement;
 use vtium_config_core::document::{Base, Content, Document, Documents, InMemory, Installed};
+use vtium_config_core::draft::After;
 use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_core::vts::{Applied, Outcome, Question};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
 use vtium_config_tui::live::machine::Ready;
 use vtium_config_tui::port::Painter;
-use vtium_config_tui::save::{Came, Saved};
+use vtium_config_tui::save::{Came, Saved, Step};
 use vtium_config_widgets::keys::{Key, Reply};
 use vtium_settings::{Class, Edid, Identity};
 
@@ -267,10 +269,34 @@ impl Bench {
                 Effect::Desk(Op::SystemFont(path)) => Event::FontReady(Ok(ready(&path))),
                 Effect::InstallFont => Event::FontInstalled(Ok(())),
                 Effect::Desk(Op::Prepare) => Event::Save(Came::Read(Ok(self.installed.clone()))),
-                Effect::Install(_) => Event::Save(Came::Saved(Ok(Saved {
-                    installed: self.installed.clone(),
-                    said: "vtium-config apply: installed.".into(),
-                }))),
+                // the system's file: the step asks first, as sim.rs's
+                // stand-in does, and saves nothing yet
+                Effect::Install(plan) if plan.after == After::Caller => {
+                    Event::Save(Came::Saved(Ok(Saved {
+                        installed: self.installed.clone(),
+                        said: String::new(),
+                        step: Step::Asks(Question {
+                            enable: vec![(12, vec!["side".to_owned()])],
+                            start: vec![12],
+                            restart: vec![2, 3, 4, 5, 6],
+                            ends: vec![(12, "getty@tty12".to_owned())],
+                        }),
+                    })))
+                }
+                Effect::Install(plan) => {
+                    let mut saved = Saved::done(
+                        self.installed.clone(),
+                        "vtium-config apply: installed.".into(),
+                    );
+                    if plan.after == After::Restart {
+                        saved.step = Step::Done(Some(Outcome {
+                            refused: Vec::new(),
+                            applied: Applied::Done(vec![2, 3, 4, 5, 6, 12]),
+                            unread: false,
+                        }));
+                    }
+                    Event::Save(Came::Saved(Ok(saved)))
+                }
                 Effect::Editor { text, .. } => Event::Edited(Ok(Edited {
                     text,
                     problems: Vec::new(),
