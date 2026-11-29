@@ -703,7 +703,6 @@ impl App {
         out.extend(self.describe_found());
         out
     }
-
 }
 
 /// The columns of the viewer that F1's sheet keeps for its box and its
