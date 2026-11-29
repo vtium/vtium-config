@@ -130,7 +130,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed fonts (1)  [?] Search  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: All fonts ▾`.*
