@@ -69,7 +69,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbb.........................................
    latin1                 │ Size           11 pt                                
    minspec-16             │ Color scheme   legacy, from vtium.conf              
    proof                  │ vtlook         No filter                            
-   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.con 
+   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.co… 
  Color schemes            │ Fonts          ○ 1 font not active                  
    legacy                 │                [Enter] says which and why           
    vga                    │                                                     
@@ -183,7 +183,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbb.......................................
    card3 · 1 font not ac… │ Size           11 pt                                
    card4 · 1 font not ac… │ Color scheme   legacy, from vtium.conf              
    card5 · 1 font not ac… │ vtlook         No filter                            
-   card6 · 1 font not ac… │ Pointer theme  vtium's own pictures, from vtium.con 
+   card6 · 1 font not ac… │ Pointer theme  vtium's own pictures, from vtium.co… 
    card7 · 1 font not ac… │ Fonts          ○ 1 font not active                  
    card8 · 1 font not ac… │                [Enter] says which and why           
    card9 · 1 font not ac… │                                                     

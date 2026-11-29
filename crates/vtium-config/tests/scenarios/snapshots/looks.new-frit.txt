@@ -2,7 +2,7 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Edit the font set broken                                                                           
-                                                                                                    
+ Used by no look.                                                                                   
    Text font          unifont                                                                       
    Box drawing        vtium's own lines, unless the text font has them all                          
    Scripts            none                                                                          
@@ -64,7 +64,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Edit the font set broken                                                       
-                                                                                
+ Used by no look.                                                               
    Text font          unifont                                                   
    Box drawing        vtium's own lines, unless the text font has them all      
    Scripts            none                                                      

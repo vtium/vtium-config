@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    own-11                 │ Pointer theme Theme-00                              
    scheme-12              │                                                     
    own-13                 │ Folder    /usr/share/icons/Theme-00                 
-   own-14                 │           every file in it is active while the fold 
+   own-14                 │           every file in it is active while the fol… 
    own-15                 │ State     ● active · trusted                        
    own-16                 │ Used by   no look                                   
    own-17                 │                                                     
