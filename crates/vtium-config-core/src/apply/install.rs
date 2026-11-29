@@ -1,0 +1,413 @@
+//! `apply DIR` itself: the draft read and checked, file by file, then
+//! written in its order, and the step on the VTs after it.
+//!
+//! References:
+//! - ADR-1201 D5: `apply` as the privileged step that checks a draft and installs it.
+//! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the step `apply` takes on the VTs as root.
+
+use std::io::{self, Write};
+use std::os::unix::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
+
+use rustix::fs::{Mode, OFlags};
+
+use crate::draft::Accepts;
+use crate::frit::{FRIT_BYTES_MAX, Frit};
+use crate::places::CONF_MAX;
+use crate::schemes::install as schemes;
+use crate::specimen::Helper;
+
+use super::check::{BundleSchemes, check_batch, console_check, scheme_stem};
+use super::held::FritsDir;
+use super::manifest::{
+    BATCH, Entry, MANIFEST, MANIFEST_MAX, SYSTEM_FONT, entries, system_font_name, target,
+};
+use super::owners::{owned, owners, read_at};
+use super::system_font::{described, install_system_font};
+use super::words;
+use super::{CONF_MODE, Staged, Targets, hash};
+
+/// The installed file at `path` as it is now: its hash, or `None` when
+/// there is none.
+fn installed(path: &Path) -> Result<Option<String>, String> {
+    match std::fs::read(path) {
+        Ok(bytes) => Ok(Some(hash(&bytes))),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// What names `name` with the key `key` and so keeps it from being
+/// removed, in vtium.conf's text `conf`: the top level's `key`, or a
+/// look's `key` in its `[look NAME]` section (ADR-1403 D5), named with its
+/// line; `None` when nothing does. A frit is named by `font-name` and a
+/// color scheme by `palette`. The sections are read as the console reads
+/// them, what survives their errors included.
+pub fn naming(key: &str, name: &str, conf: Option<&str>) -> Option<String> {
+    let conf = conf?;
+    if vtium_settings::setting(conf, key).as_deref() == Some(name) {
+        return Some(words::named_at_top(key));
+    }
+    let config = vtium_settings::sections(conf.as_bytes())?.parsed.config;
+    config.looks.iter().find_map(|look| {
+        look.settings
+            .iter()
+            .find(|s| s.key.name == key && s.value == name)
+            .map(|s| words::named_in_look(key, &look.name, s.line))
+    })
+}
+
+/// Checks the draft in `dir` and installs it: `Ok(true)` when every file
+/// was written, `Ok(false)` when a write failed after the checks, and the
+/// reason when the draft was refused before anything was written. The
+/// private folder for the check's copies of the draft's frits goes under
+/// `runtime` ([`runtime_dir`]).
+pub(super) fn apply(
+    dir: &Path,
+    targets: &Targets,
+    helper: &Helper,
+    runtime: &Result<PathBuf, String>,
+    out: &mut dyn Write,
+) -> Result<bool, String> {
+    // a trailing slash makes the kernel follow a link whatever O_NOFOLLOW
+    // says, so the draft's own name is opened, without one
+    let named = dir.as_os_str().as_encoded_bytes();
+    let end = named
+        .iter()
+        .rposition(|&b| b != b'/')
+        .map_or(1.min(named.len()), |i| i.saturating_add(1));
+    let dir = Path::new(std::ffi::OsStr::from_bytes(
+        named.get(..end).unwrap_or(named),
+    ));
+    let draft = rustix::fs::open(
+        dir,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .map_err(|e| format!("{}: {e}", dir.display()))?;
+    let owners = owners()?;
+    owned(&draft, &dir.display().to_string(), &owners)?;
+    let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
+    let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
+    let entries = entries(&manifest)?;
+    let mut frits = Vec::new();
+    let mut batch = None;
+    let mut conf = None;
+    let mut removals = Vec::new();
+    let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
+    let mut scheme_removals: Vec<PathBuf> = Vec::new();
+    let mut system_fonts: Vec<Staged> = Vec::new();
+    // the widest acceptance the manifest records: every problem covers a
+    // missing route too
+    let accepts = if entries.contains(&Entry::Accept(Accepts::Problems)) {
+        Accepts::Problems
+    } else if entries.contains(&Entry::Accept(Accepts::NoRoute)) {
+        Accepts::NoRoute
+    } else {
+        Accepts::Nothing
+    };
+    // the system fonts the draft writes go in before the batch file, so
+    // its check counts them as there, and their trust is checked once
+    // each is written
+    let is_system_font =
+        |e: &Entry| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some());
+    let fonts_only = entries
+        .iter()
+        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_)));
+    let new_fonts: Vec<PathBuf> = entries
+        .iter()
+        .filter_map(|e| match e {
+            Entry::Write { name, .. } if is_system_font(e) => target(targets, name).ok(),
+            _ => None,
+        })
+        .collect();
+    // the frits' directory passes the console's own walk before apply
+    // reads anything in it, step 2's look at an installed frit included,
+    // and whether or not the bundle holds vtium.conf
+    let frits_dir = if entries.iter().any(|e| match e {
+        Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
+        Entry::Accept(_) | Entry::After(_) => false,
+    }) {
+        Some(FritsDir::open(
+            targets.frits.as_ref().map_err(Clone::clone)?,
+        )?)
+    } else {
+        None
+    };
+    // the palette folder passes the same walk, and the schemes the bundle
+    // writes are known before the batch file that may activate them is
+    // checked
+    let is_scheme = |e: &Entry| match e {
+        Entry::Write { name, .. } | Entry::Remove { name, .. } => {
+            schemes::draft_name(name).is_some()
+        }
+        Entry::Accept(_) | Entry::After(_) => false,
+    };
+    let mut schemes_dir = if entries.iter().any(is_scheme) {
+        Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
+    } else {
+        None
+    };
+    let new_schemes: Vec<PathBuf> = entries
+        .iter()
+        .filter_map(|e| match e {
+            Entry::Write { name, .. } if is_scheme(e) => target(targets, name).ok(),
+            _ => None,
+        })
+        .collect();
+    for entry in &entries {
+        let (name, was) = match entry {
+            Entry::Write { name, was } => (name, was.clone()),
+            Entry::Remove { name, was } => (name, Some(was.clone())),
+            Entry::Accept(_) | Entry::After(_) => continue,
+        };
+        let path = target(targets, name)?;
+        // step 2: a file changed since the draft was made is never lost
+        let scheme = schemes::draft_name(name).is_some();
+        let now = match (&frits_dir, &schemes_dir) {
+            (_, Some(held)) if scheme => held.installed(&path)?,
+            (Some(held), _) if name.starts_with("fonts/") => held.installed(&path)?,
+            _ => installed(&path)?,
+        };
+        if now != was {
+            return Err(words::would_undo(path.display()));
+        }
+        let Entry::Write { .. } = entry else {
+            if scheme {
+                scheme_removals.push(path);
+            } else {
+                removals.push(path);
+            }
+            continue;
+        };
+        if scheme {
+            let bytes = schemes::read(&draft, name, |folder, file, max| {
+                owned(folder, schemes::DRAFT_FOLDER, &owners)?;
+                read_at(folder, file, max, &owners)
+            })?;
+            scheme_writes.push((path, bytes));
+            continue;
+        }
+        if let Some(font) = system_font_name(name) {
+            let folder = rustix::fs::openat(
+                &draft,
+                SYSTEM_FONT,
+                OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                Mode::empty(),
+            )
+            .map_err(|e| format!("{SYSTEM_FONT}: {e}"))?;
+            owned(&folder, SYSTEM_FONT, &owners)?;
+            let bytes = read_at(&folder, font, crate::outline::OUTLINE_BYTES_MAX, &owners)
+                .map_err(|e| format!("{SYSTEM_FONT}/{e}"))?;
+            described(helper, name, font, &bytes)?;
+            system_fonts.push(Staged {
+                target: path,
+                bytes: Some(bytes),
+                frit: false,
+            });
+            continue;
+        }
+        let bytes = match name.strip_prefix("fonts/") {
+            Some(file) => {
+                // a set of the catalog's name is never installed beside it,
+                // and the name is looked up through the checked directory,
+                // never by its path, which a link in a category folder
+                // could lead elsewhere
+                if let (Some(held), Some(stem)) = (&frits_dir, file.strip_suffix(".vtfrit")) {
+                    crate::switch::unheld_at(&held.dir, &held.path, stem)?;
+                }
+                let fonts = rustix::fs::openat(
+                    &draft,
+                    "fonts",
+                    OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                    Mode::empty(),
+                )
+                .map_err(|e| format!("fonts: {e}"))?; // not on screen: a folder's name and the error, which no words surround
+                owned(&fonts, "fonts", &owners)?;
+                let bytes = read_at(
+                    &fonts,
+                    file,
+                    u64::try_from(FRIT_BYTES_MAX).unwrap_or(0),
+                    &owners,
+                )
+                .map_err(|e| format!("fonts/{e}"))?;
+                let stem = file.strip_suffix(".vtfrit").unwrap_or(file);
+                Frit::parse(&bytes, &path, stem).map_err(|e| match e.line {
+                    0 => words::not_a_font_set(name),
+                    n => words::bad_font_set_line(name, n),
+                })?;
+                bytes
+            }
+            None if name == BATCH => {
+                let bytes = read_at(
+                    &draft,
+                    name,
+                    u64::try_from(vtium_settings::batch::BATCH_MAX).unwrap_or(0),
+                    &owners,
+                )?;
+                let new: Vec<PathBuf> = new_schemes.iter().chain(&new_fonts).cloned().collect();
+                check_batch(&bytes, &path, &new)?;
+                bytes
+            }
+            None => read_at(&draft, name, CONF_MAX, &owners)?,
+        };
+        let staged = Staged {
+            target: path,
+            bytes: Some(bytes),
+            frit: name.starts_with("fonts/"),
+        };
+        match name.as_str() {
+            "vtium.conf" => conf = Some(staged),
+            BATCH => batch = Some(staged),
+            _ => frits.push(staged),
+        }
+    }
+    if fonts_only && !system_fonts.is_empty() {
+        let mut failed = false;
+        for font in &system_fonts {
+            install_system_font(font, &mut failed, out);
+        }
+        return Ok(!failed);
+    }
+    // a draft that moves the frits' directory writes or removes no frit,
+    // whose path was taken from the directory before the move
+    if let Some(c) = &conf
+        && !(frits.is_empty() && removals.is_empty())
+    {
+        let key = vtium_settings::keys::FONT_FRITS.name;
+        let after = vtium_settings::setting(
+            &String::from_utf8_lossy(c.bytes.as_deref().unwrap_or_default()),
+            key,
+        );
+        let before = std::fs::read(targets.configdir.join("vtium.conf"))
+            .ok()
+            .and_then(|bytes| vtium_settings::setting(&String::from_utf8_lossy(&bytes), key));
+        if after != before {
+            return Err(words::FRITS_MOVE_FIRST.to_owned());
+        }
+    }
+    // a frit vtium.conf names after the save is never removed. This
+    // refusal comes before the console's check, which would refuse the
+    // same removal as a font-name that names no font, in fewer words
+    let conf_text = match &conf {
+        Some(c) => String::from_utf8_lossy(c.bytes.as_deref().unwrap_or_default()).into_owned(),
+        None => std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default(),
+    };
+    for path in &removals {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default();
+        if let Some(by) = naming(vtium_settings::keys::FONT_NAME.name, stem, Some(&conf_text)) {
+            return Err(words::not_removed(path.display(), &by));
+        }
+    }
+    for path in &scheme_removals {
+        let stem = scheme_stem(path);
+        if let Some(by) = crate::schemes::naming(&stem, &conf_text) {
+            return Err(crate::schemes::words::named(&stem, &by));
+        }
+    }
+    // step 3: the console's own check, on copies root made, so what is
+    // checked is what is written. A bundle that changes font sets or color
+    // schemes but holds no vtium.conf is checked too, with the installed
+    // vtium.conf, since a font set or a scheme it adds, replaces or removes
+    // can change the verdict
+    let schemes = BundleSchemes {
+        writes: &scheme_writes,
+        removals: &scheme_removals,
+    };
+    if conf.is_some() || !(frits.is_empty() && removals.is_empty() && schemes.is_empty()) {
+        console_check(
+            dir,
+            targets,
+            runtime,
+            (&frits, &removals),
+            schemes,
+            conf.as_ref(),
+            accepts,
+            out,
+        )?;
+    }
+    // what the person chose for the VTs, and whether this install writes
+    // anything vtium reads only when it starts: the batch file alone it
+    // reads again at the next login
+    let after = entries.iter().find_map(|e| match e {
+        Entry::After(after) => Some(*after),
+        _ => None,
+    });
+    let restarts = conf.is_some()
+        || !frits.is_empty()
+        || !removals.is_empty()
+        || !scheme_writes.is_empty()
+        || !scheme_removals.is_empty();
+    // step 4: system fonts, color schemes, frits, the batch file,
+    // vtium.conf, then the frits' removals and the schemes' removals
+    let order: Vec<Staged> = frits
+        .into_iter()
+        .chain(batch)
+        .chain(conf)
+        .chain(removals.into_iter().map(|target| Staged {
+            target,
+            bytes: None,
+            frit: true,
+        }))
+        .collect();
+    let mut failed = false;
+    for font in &system_fonts {
+        install_system_font(font, &mut failed, out);
+    }
+    if let Some(held) = &mut schemes_dir {
+        held.write_each(&scheme_writes, &mut failed, out);
+    }
+    for staged in order {
+        let path = staged.target.display();
+        if failed {
+            let _ = writeln!(out, "{}", words::not_written(&path));
+            continue;
+        }
+        let result = match (&staged.bytes, staged.frit.then_some(frits_dir.as_ref())) {
+            (Some(bytes), None) => {
+                vtium_settings::install_file(&staged.target, bytes, CONF_MODE).map(|()| "wrote")
+            }
+            (Some(bytes), Some(Some(held))) => {
+                held.install(&staged.target, bytes).map(|()| "wrote")
+            }
+            (None, Some(Some(held))) => held.remove(&staged.target).map(|()| "removed"),
+            // apply holds the frits' directory whenever it writes or
+            // removes a frit, so neither of these happens
+            (None, None) | (_, Some(None)) => {
+                Err(io::Error::other("the frits' directory is not open")) // not on screen: apply never reaches this case, as the comment above says
+            }
+        };
+        match result {
+            Ok(done) => {
+                let _ = writeln!(out, "{done}\t{path}");
+            }
+            Err(e) => {
+                let _ = writeln!(out, "failed\t{path}\t{e}");
+                failed = true;
+            }
+        }
+    }
+    if let Some(held) = &schemes_dir {
+        held.remove_each(&scheme_removals, &mut failed, out);
+    }
+    // step 6: only the system's vtium.conf is read by vtium on the VTs
+    if let Some(after) = after
+        && !failed
+        && restarts
+        && targets.is_system()
+    {
+        let conf =
+            std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
+        crate::vts::after_apply(
+            after,
+            &conf,
+            &targets.vtium,
+            &mut crate::drafts::run_child,
+            out,
+        );
+    }
+    Ok(!failed)
+}

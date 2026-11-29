@@ -1,0 +1,428 @@
+//! A frit's specimen as the font helper draws it at one height: the
+//! glyphs asked for, the faces they are drawn with, the specimen as a
+//! picture, the picture of the console a shot asks for, and the summary
+//! for a terminal that draws no pictures.
+//!
+//! References:
+//! - ADR-1201 D4: the specimen and the picture of the console with a change applied.
+//! - ADR-1200 D7: the built-in font draws every character the frit does not give.
+//! - ADR-1202 D14: the superscripts and subscripts, and how the helper made each.
+
+use std::sync::Arc;
+
+use vtium_font::set::{Set, SetFace, builtin, builtin_name};
+use vtium_font::{Cell, Face, Script, Style};
+
+use crate::made::Made;
+use crate::serve::FritText;
+
+use super::draw::{lay_out, origin, over};
+use super::helper::{ask_cell, ask_glyphs, ask_made, with_helper};
+use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
+use super::shot::{Shot, shown, shown_text};
+#[cfg(doc)]
+use super::{DETAIL, SCRIPT_LINE};
+use super::{Helper, Origin, PICTURE_MAX, Picture};
+
+/// A frit's specimen as the helper drew it at one height: the glyphs it
+/// sent at the frit's cell there, and what they are drawn with.
+pub struct Sample {
+    /// The specimen's lines.
+    pub lines: Vec<&'static str>,
+    /// The frit's cell at the height asked.
+    pub cell: Cell,
+    /// The height the faces are drawn at.
+    pub(super) face_height: u32,
+    /// The frit's glyphs, each set the helper sent.
+    pub(super) sets: Vec<Arc<Set>>,
+    /// Whether the detailed picture draws [`SCRIPT_LINE`] after `lines`.
+    pub(super) script_line: bool,
+    /// The superscript and subscript glyphs of [`SCRIPT_LINE`]'s
+    /// characters, each set the helper sent with its script.
+    pub(super) scripts: Vec<(Script, Arc<Set>)>,
+    /// How the helper made each of those glyphs (ADR-1202 D14), by its
+    /// script and its codepoint.
+    pub(super) made: Vec<(Script, u32, Made)>,
+    /// The locale, which chooses the built-in font that draws what the
+    /// frit lacks, as the console chooses it.
+    pub(super) locale: String,
+}
+
+/// What a size gives, for a terminal that draws no pictures (ADR-1201 D4):
+/// the cell, the grid it gives on a display, how many of the specimen's
+/// characters the frit draws itself, and how it makes its superscripts and
+/// subscripts.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Summary {
+    pub cell: Cell,
+    /// The columns and rows the cell gives on the display measured, where
+    /// one was.
+    pub grid: Option<(u32, u32)>,
+    pub covered: usize,
+    pub of: usize,
+    /// How the helper made the superscripts and subscripts of
+    /// [`SCRIPT_LINE`] (ADR-1202 D14), the way of the first that the frit
+    /// draws itself: none when the frit draws none of them.
+    pub script: Option<Made>,
+}
+
+/// `frit`'s cell at `height` pixels, as the helper at `helper` gives it,
+/// and the height its faces are drawn at.
+pub fn own_cell(helper: &Helper, frit: &FritText, height: u32) -> Result<(Cell, u32), String> {
+    let frit = frit.clone();
+    with_helper(helper, move |stdin, stdout| {
+        ask_cell(stdin, stdout, &frit, height)
+    })
+}
+
+/// Asks the helper at `helper` for `frit`'s cell at `height` pixels and
+/// then for the glyphs of `locale`'s specimen at that cell.
+pub fn sample(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+    locale: &str,
+) -> Result<Sample, String> {
+    sample_of(helper, frit, height, locale, (lines(locale), false))
+}
+
+/// The detailed specimen of `frit` at `height` pixels, [`DETAIL`] and the
+/// locale's line where it has one, then [`SCRIPT_LINE`], as the helper at
+/// `helper` draws it: what the TUI's Fonts view and `preview` show of what
+/// a font covers (ADR-1201 D4, D9), and of its superscripts and subscripts
+/// (ADR-1202 D14).
+pub fn detail(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+    locale: &str,
+) -> Result<Sample, String> {
+    sample_of(helper, frit, height, locale, (detail_lines(locale), true))
+}
+
+/// `lines` of `frit` at `height` pixels, as the helper at `helper` draws
+/// them, [`SCRIPT_LINE`] after them where `script_line` says: its cell,
+/// then the glyphs of the lines' characters at that cell, then the
+/// superscript and subscript glyphs of [`SCRIPT_LINE`]'s characters and how
+/// the helper made each, which the summary names (ADR-1202 D14).
+fn sample_of(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+    locale: &str,
+    (lines, script_line): (Vec<&'static str>, bool),
+) -> Result<Sample, String> {
+    let codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
+    let frit = frit.clone();
+    let (sets, scripts, made, cell, face_height) = with_helper(helper, move |stdin, stdout| {
+        let (cell, face_height) = ask_cell(stdin, stdout, &frit, height)?;
+        let sets = ask_glyphs(stdin, stdout, &frit, cell, codepoints)?;
+        // the console asks for a script glyph at the cell it draws, a
+        // bitmap frit's own cell at the whole multiple the faces draw it
+        // at, where a smaller multiple can give it (ADR-1202 D3)
+        let drawn = drawn_cell(cell, face_height);
+        let (mut scripts, mut made) = (Vec::new(), Vec::new());
+        for script in [Script::Super, Script::Sub] {
+            let want = script_characters(script)
+                .into_iter()
+                .map(u32::from)
+                .collect();
+            let (sets, how) = ask_made(stdin, stdout, &frit, (drawn, script), want)?;
+            scripts.extend(sets.into_iter().map(|set| (script, set)));
+            made.extend(how.into_iter().map(|(c, how)| (script, c, how)));
+        }
+        Ok((sets, scripts, made, cell, face_height))
+    })?;
+    Ok(Sample {
+        lines,
+        cell,
+        face_height,
+        sets,
+        script_line,
+        scripts,
+        made,
+        locale: locale.to_owned(),
+    })
+}
+
+/// The cell that `cell` is drawn at by a face of `height` pixels: `cell`
+/// at the whole multiple [`SetFace::new`] scales it by, the largest whose
+/// height is not over `height`, at least 1 and with no side past
+/// [`vtium_font::CELL_SIDE_MAX`]. The helper's cell answer for a bitmap
+/// font set is the font's own cell and the height asked for, so this is
+/// the cell the console draws that set in at that height.
+pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
+    let fit = vtium_font::CELL_SIDE_MAX
+        .checked_div(cell.width.max(cell.height))
+        .unwrap_or(1);
+    let k = height
+        .checked_div(cell.height)
+        .unwrap_or(1)
+        .clamp(1, fit.max(1));
+    Cell {
+        width: cell.width.saturating_mul(k),
+        height: cell.height.saturating_mul(k),
+    }
+}
+
+/// The picture `shot` asks for, its glyphs drawn by the helper at
+/// `helper` in `locale`.
+pub fn screen(
+    helper: &Helper,
+    frit: &FritText,
+    shot: &Shot,
+    locale: &str,
+) -> Result<Picture, String> {
+    let mut chars: Vec<char> = Vec::new();
+    for row in &shot.screen {
+        for span in row {
+            for c in shown_text(span).chars() {
+                if c != ' ' && !c.is_control() && !chars.contains(&c) {
+                    chars.push(c);
+                }
+            }
+        }
+    }
+    let codepoints: Vec<u32> = chars.into_iter().map(u32::from).collect();
+    let frit = frit.clone();
+    let cell = shot.cell;
+    let sets = with_helper(helper, move |stdin, stdout| {
+        ask_glyphs(stdin, stdout, &frit, cell, codepoints)
+    })?;
+    let sample = Sample {
+        lines: Vec::new(),
+        cell,
+        face_height: shot.face_height,
+        sets,
+        script_line: false,
+        scripts: Vec::new(),
+        made: Vec::new(),
+        locale: locale.to_owned(),
+    };
+    sample.screen(shot)
+}
+
+/// The specimen of `frit` at `height` pixels in `locale`, drawn by the
+/// helper at `helper`, as many whole lines and columns of it as fit in
+/// `max` pixels across and down, and at most [`PICTURE_MAX`].
+pub fn draw(
+    helper: &Helper,
+    frit: &FritText,
+    height: u32,
+    max: (u32, u32),
+    locale: &str,
+) -> Result<Picture, String> {
+    let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
+    if height > max.1 || height == 0 {
+        return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
+    }
+    sample(helper, frit, height, locale)?.picture(max)
+}
+
+impl Sample {
+    /// The faces the specimen is drawn with: the frit's, then the built-in
+    /// font, which draws every character the frit does not give, as the
+    /// console draws it (ADR-1200 D7).
+    fn faces(&self) -> Vec<SetFace> {
+        let mut faces = self.frit_faces();
+        let cell_height = faces.first().map_or(self.face_height, |f| f.cell().height);
+        if let Some(face) = builtin(builtin_name(cell_height, &self.locale))
+            .and_then(|set| SetFace::new(set, self.face_height))
+        {
+            faces.push(face);
+        }
+        faces
+    }
+
+    /// Where each character of the specimen is drawn from, each once, in
+    /// order: the frit, the built-in font, or neither.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn origins(&self) -> Vec<(char, Origin)> {
+        let faces = self.faces();
+        let own = self.frit_faces().len();
+        characters(&self.lines)
+            .into_iter()
+            .map(|c| (c, origin(&faces, own, c)))
+            .collect()
+    }
+
+    /// The specimen as a picture that shows which characters the font has: a
+    /// character the frit draws in the ink, one the built-in font draws in
+    /// grey, and one neither draws as an empty grey box, so a gap shows
+    /// (ADR-1201 D4).
+    /// The detailed specimen ends with [`SCRIPT_LINE`], its superscripts
+    /// and subscripts the glyphs the helper made for them (ADR-1202 D14).
+    pub fn detailed(&self, max: (u32, u32)) -> Result<Picture, String> {
+        let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
+        let mut lines = plain(&self.lines);
+        if self.script_line {
+            lines.push(script_line());
+        }
+        let own = self.frit_faces().len();
+        lay_out(
+            &self.faces(),
+            (own, true),
+            &lines,
+            &self.script_faces(),
+            max,
+        )
+    }
+
+    /// The faces of the frit's own superscript and subscript glyphs, each
+    /// with its script.
+    fn script_faces(&self) -> Vec<(Script, SetFace)> {
+        self.scripts
+            .iter()
+            .filter_map(|(script, s)| {
+                Some((*script, SetFace::new(Arc::clone(s), self.face_height)?))
+            })
+            .collect()
+    }
+
+    /// The faces of the frit's own glyphs.
+    fn frit_faces(&self) -> Vec<SetFace> {
+        self.sets
+            .iter()
+            .filter_map(|s| SetFace::new(Arc::clone(s), self.face_height))
+            .collect()
+    }
+
+    /// The specimen as a picture, as many whole lines and columns of it as
+    /// fit in `max` pixels, and at most [`PICTURE_MAX`].
+    pub fn picture(&self, max: (u32, u32)) -> Result<Picture, String> {
+        let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
+        let own = self.frit_faces().len();
+        lay_out(&self.faces(), (own, false), &plain(&self.lines), &[], max)
+    }
+
+    /// The picture `shot` asks for: its screen laid out cell by cell in its
+    /// cell on its display, each cell in its colors from the palette the
+    /// shot names, the rest of the display in the palette's background.
+    /// One pixel of the console is one pixel of the picture, and the
+    /// picture is as many whole character cells of the screen's content,
+    /// from its top left, as the shot's `max` holds: the sizing of the
+    /// detailed specimen, [`shown`] (ADR-1201 D4).
+    pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
+        let (width, height) = shown(shot)?;
+        let faces = self.faces();
+        let cell = shot.cell;
+        let palette = vtium_term::Palette::named(&shot.palette).unwrap_or_default();
+        let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
+        // the grid's last column and row, and the display past them, are
+        // the background, as is a cell the screen has no text for
+        let paper = rgb(palette.bg());
+        let mut picture = Picture {
+            width,
+            height,
+            rgba: std::iter::repeat_n([paper[0], paper[1], paper[2], 255], {
+                usize::try_from(u64::from(width).saturating_mul(u64::from(height))).unwrap_or(0)
+            })
+            .flatten()
+            .collect(),
+        };
+        let (grid_w, grid_h) = (
+            u32::try_from(shot.grid.0)
+                .unwrap_or(0)
+                .saturating_mul(cell.width)
+                .min(width),
+            u32::try_from(shot.grid.1)
+                .unwrap_or(0)
+                .saturating_mul(cell.height)
+                .min(height),
+        );
+        let mut drawn: std::collections::BTreeMap<char, Option<vtium_font::Glyph>> =
+            std::collections::BTreeMap::new();
+        for (row, line) in shot.screen.iter().take(shot.grid.1).enumerate() {
+            let top = u32::try_from(row)
+                .unwrap_or(u32::MAX)
+                .saturating_mul(cell.height);
+            if top >= grid_h {
+                break;
+            }
+            let mut col = 0usize;
+            let mut cells: Vec<(char, [u8; 3], [u8; 3], usize)> = Vec::new();
+            for span in line {
+                let style = span.style;
+                let pick = |c: Option<vtium_config_widgets::color::Color>,
+                            default: vtium_term::Rgb| match c {
+                    Some(c) if shot.color => rgb(palette.color(c.index())),
+                    _ => rgb(default),
+                };
+                let (mut ink, mut back) =
+                    (pick(style.fg, palette.fg()), pick(style.bg, palette.bg()));
+                if style.reverse {
+                    std::mem::swap(&mut ink, &mut back);
+                }
+                for c in shown_text(span).chars() {
+                    let wide = vtium_config_widgets::canvas::width(&c.to_string()).clamp(1, 2);
+                    cells.push((c, ink, back, wide));
+                }
+            }
+            for (c, ink, back, wide) in cells {
+                let left = u32::try_from(col)
+                    .unwrap_or(u32::MAX)
+                    .saturating_mul(cell.width);
+                if col >= shot.grid.0 || left >= grid_w {
+                    break;
+                }
+                let span = cell.width.saturating_mul(u32::try_from(wide).unwrap_or(1));
+                let glyph = drawn.entry(c).or_insert_with(|| {
+                    if c == ' ' || c.is_control() {
+                        return None;
+                    }
+                    faces
+                        .iter()
+                        .find(|f| f.has_glyph(c))
+                        .and_then(|f| f.draw(&[c], Style::default()))
+                });
+                for y in 0..cell.height {
+                    for x in 0..span {
+                        let (px, py) = (left.saturating_add(x), top.saturating_add(y));
+                        if px >= grid_w || py >= grid_h {
+                            continue;
+                        }
+                        let color = glyph.as_ref().map_or(back, |g| over(g, x, y, ink, back));
+                        picture.put(px, py, color);
+                    }
+                }
+                col = col.saturating_add(wide);
+            }
+        }
+        Ok(picture)
+    }
+
+    /// The specimen as text for a terminal that draws no pictures: its
+    /// cell, the grid it gives on a display of `display` pixels, how many
+    /// of its characters the frit draws itself, and how the helper made the
+    /// superscripts and subscripts of [`SCRIPT_LINE`] that the frit draws.
+    pub fn summary(&self, display: Option<(u32, u32)>) -> Summary {
+        let chars = characters(&self.lines);
+        let own = self.frit_faces();
+        let covered = chars
+            .iter()
+            .filter(|&&c| own.iter().any(|f| f.has_glyph(c)))
+            .count();
+        let grid = display.and_then(|(w, h)| {
+            Some((
+                w.checked_div(self.cell.width)?,
+                h.checked_div(self.cell.height)?,
+            ))
+        });
+        let script = script_line()
+            .into_iter()
+            .filter(|&(c, _)| own.iter().any(|f| f.has_glyph(c)))
+            .find_map(|(c, s)| {
+                self.made
+                    .iter()
+                    .find(|(at, code, _)| *at == s && *code == u32::from(c))
+                    .map(|(_, _, how)| how.clone())
+            });
+        Summary {
+            cell: self.cell,
+            grid,
+            covered,
+            of: chars.len(),
+            script,
+        }
+    }
+}

@@ -1,0 +1,873 @@
+use rustix::fs::{FileType, Mode, OFlags};
+
+use crate::draft::Accepts;
+use crate::frit::FRIT_BYTES_MAX;
+
+use super::check::*;
+use super::held::*;
+use super::manifest::*;
+use super::system_font::*;
+use super::*;
+use std::os::unix::fs::DirBuilderExt;
+
+/// A fresh directory of a test's own under the system's temporary
+/// directory, standing in for `/tmp`. The test removes it when it drops
+/// the guard, whether the test passes or fails.
+struct Base(PathBuf);
+
+impl std::ops::Deref for Base {
+    type Target = Path;
+    fn deref(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for Base {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn base(test: &str) -> Base {
+    let base = std::env::temp_dir().join(format!(
+        "vtium-config-scratch-{test}-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir(&base).unwrap();
+    Base(base)
+}
+
+/// [`base`] for a test whose frits' directory must pass the ownership
+/// check that apply makes of it before it writes the check's copies
+/// there: beside the test's own binary, in the build's target
+/// directory, since others can write the system's temporary directory.
+fn trusted_base(test: &str) -> Base {
+    let exe = std::env::current_exe().unwrap();
+    let base = exe.parent().unwrap().join(format!(
+        "vtium-config-scratch-{test}-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir(&base).unwrap();
+    Base(base)
+}
+
+/// A line that vtium ignores and that the installed batch file does
+/// not hold is refused: vtium-config never writes one itself, so it
+/// came from somewhere else.
+#[test]
+fn a_new_line_that_vtium_ignores_is_refused() {
+    let base = base("check-batch");
+    let path = base.join("batch.conf");
+    let refused = check_batch(b"# a comment\nfonts/x.ttf\n", &path, &[]).unwrap_err();
+    assert!(
+        refused.ends_with(
+            "batch.conf:2: This line does not hold an absolute path, one that starts with /. Because of this, vtium ignores the line."
+        ),
+        "{refused}"
+    );
+}
+
+/// A new line that vtium ignores is refused even past the first 64
+/// lines that vtium names, which the installed file already holds.
+#[test]
+fn a_new_line_past_the_named_ones_is_refused() {
+    // the installed file must pass the trust rule, which a file
+    // under the world-writable temporary folder does not
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target")
+        .join(format!(
+            "vtium-config-check-batch-more-{}",
+            std::process::id()
+        ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let path = root.canonicalize().unwrap().join("batch.conf");
+    let held: String = (0..70).map(|n| format!("held/{n}.ttf\n")).collect();
+    std::fs::write(&path, &held).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    let new = format!("{held}new/x.ttf\n");
+    let refused = check_batch(new.as_bytes(), &path, &[]).unwrap_err();
+    let line = 71;
+    assert!(
+        refused.contains(&format!(
+            "batch.conf:{line}: This line does not hold an absolute path"
+        )),
+        "{refused}"
+    );
+}
+
+/// The targets of a test whose configuration directory is `dir`.
+fn targets_in(dir: &Path) -> Targets {
+    Targets {
+        configdir: dir.to_path_buf(),
+        frits: Err("no frits".to_owned()),
+        vtium: "/bin/false".into(),
+    }
+}
+
+/// "Install as a system font" writes into `/usr/local/share/fonts` for
+/// the system's directories, and never under `/usr/share/fonts`, which
+/// the packages own.
+#[test]
+fn a_system_font_goes_to_the_administrators_folder_alone() {
+    let system = local_fonts(&Targets::system());
+    assert_eq!(system, Path::new("/usr/local/share/fonts"));
+    assert!(!system.starts_with("/usr/share/fonts"));
+    let base = base("local-fonts");
+    assert_eq!(local_fonts(&targets_in(&base)), base.join("local-fonts"));
+    assert_eq!(
+        target(&targets_in(&base), "system-font/A.ttf").unwrap(),
+        base.join("local-fonts/A.ttf")
+    );
+}
+
+/// Fonts that vtium itself or kbd installed are system fonts already,
+/// as a package's are, so none is copied into the system fonts folder
+/// as a duplicate.
+#[test]
+fn vtium_s_own_fonts_and_kbd_s_console_fonts_are_not_installed_again() {
+    let base = base("system-font-owned");
+    for (folder, said) in [
+        ("vtium-fonts", "vtium installed this font in "),
+        ("console-fonts", "kbd installed this console font in "),
+    ] {
+        let font = base.join(folder).join("A.psf");
+        std::fs::create_dir_all(font.parent().unwrap()).unwrap();
+        std::fs::write(&font, b"\x36\x04").unwrap();
+        let why = SystemFont::read(&font, &targets_in(&base)).unwrap_err();
+        assert!(why.contains(said), "{why}");
+        assert!(why.contains("so it is a system font already"), "{why}");
+    }
+    let system: Vec<PathBuf> = owned_font_folders(&Targets::system())
+        .into_iter()
+        .map(|(p, _)| p)
+        .collect();
+    for folder in [
+        "/usr/share/fonts",
+        "/usr/share/vtium/fonts",
+        "/usr/share/kbd/consolefonts",
+        "/usr/lib/kbd/consolefonts",
+        "/lib/kbd/consolefonts",
+        "/usr/share/consolefonts",
+    ] {
+        assert!(
+            system.contains(&PathBuf::from(folder)),
+            "{folder}: {system:?}"
+        );
+    }
+}
+
+/// The system's directories are decided in one place: only the
+/// system's configuration directory and frits' directory together
+/// install through sudo into the system's folders. A trial that names
+/// its own frits' directory beside `/etc/vtium` installs as the user,
+/// and so writes its fonts and its batch file beside its own files,
+/// never into `/usr/local/share/fonts`.
+#[test]
+fn the_system_s_directories_are_the_system_s_configdir_and_frits_together() {
+    let trial = Targets {
+        configdir: crate::places::default_configdir(),
+        frits: Ok(PathBuf::from("/tmp/my-frits")),
+        vtium: VTIUM.into(),
+    };
+    assert_eq!(route(&trial, &"sudo".into()), Route::User);
+    assert!(!trial.is_system());
+    assert_eq!(local_fonts(&trial), trial.configdir.join("local-fonts"));
+    assert_eq!(package_fonts(&trial), trial.configdir.join("package-fonts"));
+    assert_eq!(
+        crate::batch::batch_file(&trial),
+        trial.configdir.join("batch.conf")
+    );
+    let system = Targets::system();
+    assert!(system.is_system());
+    assert_eq!(route(&system, &"sudo".into()), Route::Sudo("sudo".into()));
+    assert_eq!(local_fonts(&system), Path::new("/usr/local/share/fonts"));
+}
+
+#[test]
+fn a_system_font_has_the_name_of_a_font_file() {
+    for yes in ["A.ttf", "ter-v16n.psf.gz", "My Font.otf"] {
+        assert!(valid_font_name(yes), "{yes}");
+        assert!(known(&format!("system-font/{yes}")), "{yes}");
+    }
+    for no in [
+        "",
+        ".hidden.ttf",
+        "a/b.ttf",
+        "notes.txt",
+        "a\u{1b}.ttf",
+        "fonts.dir",
+    ] {
+        assert!(!valid_font_name(no), "{no:?}");
+    }
+    assert!(!known("system-font/../vtium.conf"));
+}
+
+/// Each name a system font may not have is refused with its own
+/// reason.
+#[test]
+fn a_name_a_system_font_may_not_have_says_why() {
+    for (name, why) in [
+        (".hidden.ttf", "starts with a dot"),
+        ("a\u{1b}[31m.ttf", "holds a control character"),
+        ("notes.txt", "does not end like a font file's"),
+        ("Font.ttf.gz", "does not end like a font file's"),
+        ("a/b.ttf", "not the name of a file"),
+    ] {
+        let said = font_name_refusal(name).unwrap_or_default();
+        assert!(said.contains(why), "{name:?}: {said}");
+    }
+    let long = format!("{}.ttf", "a".repeat(252));
+    assert!(font_name_refusal(&long).unwrap().contains("255 bytes"));
+    assert_eq!(font_name_refusal("ter-v16n.psf.gz"), None);
+}
+
+/// A FIFO named like a font is refused at once: vtium-config never
+/// waits for a writer that may never come.
+#[test]
+fn a_fifo_named_like_a_font_is_refused_at_once() {
+    let base = base("system-font-fifo");
+    let fifo = base.join("Pipe.ttf");
+    rustix::fs::mknodat(
+        rustix::fs::CWD,
+        &fifo,
+        rustix::fs::FileType::Fifo,
+        Mode::from_raw_mode(0o600),
+        0,
+    )
+    .unwrap();
+    let targets = targets_in(&base);
+    let (done, read) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = done.send(SystemFont::read(&fifo, &targets).map(|_| ()));
+    });
+    let got = read
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .expect("reading a FIFO waited on a writer");
+    assert!(got.unwrap_err().contains("not a regular file"));
+}
+
+/// A font that a package installed is a system font already, also
+/// through a link to it, so it is never installed a second time.
+#[test]
+fn a_packages_own_font_is_not_installed_again() {
+    let base = base("system-font-packaged");
+    let packaged = base.join("package-fonts/TTF/Theirs.ttf");
+    std::fs::create_dir_all(packaged.parent().unwrap()).unwrap();
+    std::fs::write(&packaged, b"OTTO").unwrap();
+    let link = base.join("Linked.ttf");
+    std::os::unix::fs::symlink(&packaged, &link).unwrap();
+    for source in [&packaged, &link] {
+        let why = SystemFont::read(source, &targets_in(&base)).unwrap_err();
+        assert!(why.contains("a system font already"), "{why}");
+    }
+    assert_eq!(
+        package_fonts(&Targets::system()),
+        Path::new("/usr/share/fonts")
+    );
+}
+
+/// `apply` never follows a link inside the draft: neither a
+/// `system-font` folder that is a link, nor a font in it that is one.
+#[test]
+fn a_system_font_that_is_a_link_is_refused() {
+    let base = base("system-font-link");
+    let elsewhere = base.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    std::fs::write(elsewhere.join("A.ttf"), b"OTTO").unwrap();
+    // the folder is a link
+    let dir = base.join("draft-folder");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, dir.join("system-font")).unwrap();
+    std::fs::write(dir.join(MANIFEST), "write\tsystem-font/A.ttf\tnew\n").unwrap();
+    let why = apply(
+        &dir,
+        &targets_in(&base),
+        &no_helper(),
+        &runtime_dir(),
+        &mut Vec::new(),
+    )
+    .unwrap_err();
+    assert!(why.starts_with("system-font: "), "{why}");
+    // the font is a link
+    let dir = base.join("draft-file");
+    std::fs::create_dir_all(dir.join("system-font")).unwrap();
+    std::os::unix::fs::symlink(elsewhere.join("A.ttf"), dir.join("system-font/A.ttf")).unwrap();
+    std::fs::write(dir.join(MANIFEST), "write\tsystem-font/A.ttf\tnew\n").unwrap();
+    let why = apply(
+        &dir,
+        &targets_in(&base),
+        &no_helper(),
+        &runtime_dir(),
+        &mut Vec::new(),
+    )
+    .unwrap_err();
+    assert!(why.starts_with("system-font/A.ttf"), "{why}");
+    assert!(!base.join("local-fonts").exists());
+}
+
+/// A draft may install a system font beside its other files: `apply`
+/// reads the font and asks the font helper about it, where it once
+/// refused such a draft for its shape, and writes nothing when the
+/// helper refuses the font.
+#[test]
+fn a_system_font_travels_beside_the_draft_s_other_files() {
+    let base = base("system-font-beside");
+    let dir = base.join("draft");
+    std::fs::create_dir_all(dir.join("system-font")).unwrap();
+    std::fs::write(dir.join("system-font/A.ttf"), b"OTTO").unwrap();
+    std::fs::write(dir.join("vtium.conf"), "font-size = 12\n").unwrap();
+    std::fs::write(
+        dir.join(MANIFEST),
+        "write\tsystem-font/A.ttf\tnew\nwrite\tvtium.conf\tnew\n",
+    )
+    .unwrap();
+    let why = apply(
+        &dir,
+        &targets_in(&base),
+        &no_helper(),
+        &runtime_dir(),
+        &mut Vec::new(),
+    )
+    .unwrap_err();
+    assert!(why.starts_with("system-font/A.ttf"), "{why}");
+    assert!(!base.join("local-fonts").exists());
+    assert!(!base.join("vtium.conf").exists());
+}
+
+/// A font helper that cannot start, for the checks that refuse a draft
+/// before any font is read.
+fn no_helper() -> Helper {
+    Helper::at("/nonexistent/vtium-config")
+}
+
+/// `apply` installs only a font the font helper describes, so a font
+/// whose helper cannot start is refused, and nothing is written. The
+/// integration tests drive the real helper.
+#[test]
+fn a_system_font_the_font_helper_cannot_describe_is_refused() {
+    let base = base("system-font-text");
+    let dir = base.join("draft");
+    std::fs::create_dir_all(dir.join("system-font")).unwrap();
+    std::fs::write(dir.join("system-font/A.ttf"), b"OTTO").unwrap();
+    std::fs::write(dir.join(MANIFEST), "write\tsystem-font/A.ttf\tnew\n").unwrap();
+    let why = apply(
+        &dir,
+        &targets_in(&base),
+        &no_helper(),
+        &runtime_dir(),
+        &mut Vec::new(),
+    )
+    .unwrap_err();
+    assert!(
+        why.starts_with("system-font/A.ttf: vtium-config does not install this file as a system font, because the font helper gave no description of it: cannot start the font helper /nonexistent/vtium-config: "),
+        "{why}"
+    );
+    assert!(!base.join("local-fonts").exists());
+}
+
+/// The font helper runs as `nobody` when `apply` runs as root, as
+/// `/etc/passwd` names it, and never as an account with uid or gid 0.
+#[test]
+fn the_font_helper_runs_as_nobody_from_passwd() {
+    let passwd = "root:x:0:0::/root:/bin/bash\nnobody:x:65534:65534:Nobody:/:/usr/bin/nologin\n";
+    assert_eq!(nobody(passwd), Some((65534, 65534)));
+    assert_eq!(nobody("root:x:0:0::/root:/bin/bash\n"), None);
+    assert_eq!(nobody("nobody:x:0:65534::/:/bin/false\n"), None);
+    assert_eq!(nobody("nobody:x:65534:0::/:/bin/false\n"), None);
+    assert_eq!(nobody("nobody:x:many:65534::/:/bin/false\n"), None);
+}
+
+/// The names a test's name source gives, in turn, and then `last`.
+fn names(list: &'static [&'static str]) -> impl FnMut() -> String {
+    let mut it = list.iter();
+    move || (*it.next().unwrap_or(&"last")).to_owned()
+}
+
+fn euid() -> u32 {
+    rustix::process::geteuid().as_raw()
+}
+
+/// The entries of `dir`, sorted.
+fn entries_of(dir: &Path) -> Vec<String> {
+    let mut out: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    out.sort();
+    out
+}
+
+/// A name a local user made first, as this same user and with the
+/// check's own mode, is never taken as the check's directory: its
+/// files are not the check's, and the next name is tried.
+#[test]
+fn a_name_already_taken_is_never_reused() {
+    let base = base("taken");
+    let taken = base.join("vtium-config-apply-taken");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&taken)
+        .unwrap();
+    std::fs::write(taken.join("vtium.conf"), "planted\n").unwrap();
+    let scratch = Scratch::new(&base, &mut names(&["taken", "free"]), euid()).unwrap();
+    assert_eq!(scratch.path, base.join("vtium-config-apply-free"));
+    scratch.write("vtium.conf", b"checked\n").unwrap();
+    assert_eq!(
+        std::fs::read_to_string(taken.join("vtium.conf")).unwrap(),
+        "planted\n"
+    );
+    drop(scratch);
+    assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
+    // every name taken: the check refuses, and leaves what it found
+    let why = Scratch::new(&base, &mut || "taken".to_owned(), euid())
+        .err()
+        .expect("no free name");
+    assert!(why.contains("no free directory"), "{why}");
+    assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
+}
+
+/// A directory made but not held, here one whose owner is not the uid
+/// asked for, is removed, so a failed check leaves nothing under
+/// `/tmp`.
+#[test]
+fn a_directory_made_but_not_held_is_removed() {
+    let base = base("not-held");
+    let why = Scratch::new(&base, &mut names(&["made"]), euid().wrapping_add(1))
+        .err()
+        .expect("another owner's directory is not held");
+    assert!(
+        why.contains("is not a directory this process made"),
+        "{why}"
+    );
+    assert!(entries_of(&base).is_empty(), "{:?}", entries_of(&base));
+}
+
+/// Root's change, installed at once: the draft goes into a directory of
+/// its own and through apply's steps, its files land in the targets,
+/// the directory is gone afterwards, and a failing check writes
+/// nothing. Run as the user, apply takes the user's own draft.
+#[test]
+fn root_s_change_installs_through_a_draft_of_its_own_and_leaves_nothing_behind() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("install-now");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    std::fs::write(etc.join("vtium.conf"), "font-size=12\n").unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let run = base.join("run");
+    std::fs::DirBuilder::new().mode(0o700).create(&run).unwrap();
+    let runtime = Ok(run.clone());
+    let targets = |vtium: &str| Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: vtium.into(),
+    };
+    let scratch = || Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let plan = |frit: &str, conf: &str| Plan {
+        after: Default::default(),
+        files: vec![
+            FileEdit {
+                path: fonts.join("mine.vtfrit"),
+                old: None,
+                new: frit.to_owned(),
+            },
+            FileEdit {
+                path: etc.join("vtium.conf"),
+                old: Some("font-size=12\n".to_owned()),
+                new: conf.to_owned(),
+            },
+        ],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    // a check that fails, the console's or the frit reader's, writes
+    // nothing
+    let mut out = Vec::new();
+    let refused = install_under(
+        scratch(),
+        &plan("source=builtin:unifont\n", "font-size=13\n"),
+        &targets("/bin/false"),
+        &no_helper(),
+        &runtime,
+        &mut out,
+    );
+    assert!(refused.is_err(), "{refused:?}");
+    let refused = install_under(
+        scratch(),
+        &plan("colour=red\n", "font-size=13\n"),
+        &targets("/bin/true"),
+        &no_helper(),
+        &runtime,
+        &mut out,
+    );
+    assert!(refused.is_err(), "{refused:?}");
+    assert!(!fonts.join("mine.vtfrit").exists());
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=12\n"
+    );
+    assert!(entries_of(&drafts).is_empty(), "{:?}", entries_of(&drafts));
+    // a set named as a set of the catalog's category folders is not
+    // installed, because a name stays unique across every folder
+    // (ADR-1204 D9)
+    let console = fonts.join("console");
+    std::fs::create_dir(&console).unwrap();
+    std::fs::write(console.join("mine.vtfrit"), "source=builtin:unifont\n").unwrap();
+    let refused = install_under(
+        scratch(),
+        &plan("source=builtin:unifont\n", "font-size=13\n"),
+        &targets("/bin/true"),
+        &no_helper(),
+        &runtime,
+        &mut out,
+    );
+    let why = refused.unwrap_err();
+    assert!(why.contains("already installed as"), "{why}");
+    assert!(!fonts.join("mine.vtfrit").exists());
+    std::fs::remove_dir_all(&console).unwrap();
+    // a change every check takes lands in the targets
+    let written = install_under(
+        scratch(),
+        &plan("source=builtin:unifont\n", "font-size=13\n"),
+        &targets("/bin/true"),
+        &no_helper(),
+        &runtime,
+        &mut out,
+    );
+    assert_eq!(written, Ok(true), "{}", String::from_utf8_lossy(&out));
+    assert_eq!(
+        std::fs::read_to_string(fonts.join("mine.vtfrit")).unwrap(),
+        "source=builtin:unifont\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(entries_of(&drafts).is_empty(), "{:?}", entries_of(&drafts));
+    assert!(entries_of(&run).is_empty(), "{:?}", entries_of(&run));
+}
+
+/// The review's case: the frits' directory `open/l/fonts` is reached
+/// through a link `l` in a folder `open` that others can write, so
+/// whoever can write `open` can point `l` elsewhere. The console refuses
+/// every font set there, and apply refuses the directory the same way,
+/// naming `open`. Once `open` is closed to others, apply holds the
+/// directory, and a frit it installs and one it removes after `l` moves
+/// still act in the folder it checked.
+#[test]
+fn a_frits_directory_reached_through_a_link_in_an_open_folder_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+    let trust = vtium_settings::Trust::running_as(euid());
+    let base = trusted_base("link-in-open");
+    let open = base.join("open");
+    std::fs::create_dir(&open).unwrap();
+    std::fs::set_permissions(&open, std::fs::Permissions::from_mode(0o777)).unwrap();
+    for d in ["real/fonts", "evil/fonts"] {
+        std::fs::create_dir_all(base.join(d)).unwrap();
+    }
+    std::os::unix::fs::symlink(base.join("real"), open.join("l")).unwrap();
+    let path = open.join("l/fonts");
+    std::fs::write(
+        base.join("real/fonts/old.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .unwrap();
+    std::fs::write(
+        base.join("evil/fonts/old.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .unwrap();
+    let console = vtium_settings::inspect(&path.join("old.vtfrit"), &trust)
+        .unwrap()
+        .unwrap();
+    assert!(console.trusted.is_err(), "the console refuses the frit");
+    let why = FritsDir::open(&path)
+        .err()
+        .expect("apply refuses the directory");
+    assert!(
+        why.contains("so the install writes none there: other users can change")
+            && why.contains(&format!("{:?}", open.display().to_string())),
+        "{why}"
+    );
+    std::fs::set_permissions(&open, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let held = FritsDir::open(&path).unwrap();
+    // the link moves after the check
+    std::fs::remove_file(open.join("l")).unwrap();
+    std::os::unix::fs::symlink(base.join("evil"), open.join("l")).unwrap();
+    held.install(&path.join("new.vtfrit"), b"source=builtin:unscii-8\n")
+        .unwrap();
+    held.remove(&path.join("old.vtfrit")).unwrap();
+    assert_eq!(
+        entries_of(&base.join("real/fonts")),
+        ["new.vtfrit", "old.vtfrit.bak"]
+    );
+    assert_eq!(entries_of(&base.join("evil/fonts")), ["old.vtfrit"]);
+    // a frit replaced keeps the one it replaces as NAME.bak
+    held.install(&path.join("new.vtfrit"), b"source=builtin:unifont\n")
+        .unwrap();
+    assert_eq!(
+        std::fs::read_to_string(base.join("real/fonts/new.vtfrit.bak")).unwrap(),
+        "source=builtin:unscii-8\n"
+    );
+    let mode = std::fs::metadata(base.join("real/fonts/new.vtfrit"))
+        .unwrap()
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o7777, 0o644);
+    // anything at the name but a regular file is refused and left
+    std::os::unix::fs::symlink(
+        base.join("evil/fonts/old.vtfrit"),
+        base.join("real/fonts/link.vtfrit"),
+    )
+    .unwrap();
+    let why = held
+        .install(&path.join("link.vtfrit"), b"x\n")
+        .unwrap_err()
+        .to_string();
+    assert_eq!(
+        why,
+        format!(
+            "{} is not a regular file, so it cannot be replaced",
+            path.join("link.vtfrit").display()
+        )
+    );
+    assert!(base.join("real/fonts/link.vtfrit").is_symlink());
+    assert_eq!(
+        std::fs::read_to_string(base.join("evil/fonts/old.vtfrit")).unwrap(),
+        "source=builtin:unifont\n"
+    );
+}
+
+/// The security review's probe of step 2: apply checks the frits'
+/// directory before it reads an installed frit there. With the
+/// directory open to others, a link at `old.vtfrit` to a file outside
+/// is refused in the walk's words whether the manifest's hash of that
+/// file is right or wrong, so the refusal tells nothing about the
+/// file, and a FIFO at the name is refused at once. In a directory the
+/// walk approves, a link, a FIFO and a file larger than a font set may
+/// be are each refused as they are found, the same way for a right
+/// and a wrong hash, and apply never waits on the FIFO.
+#[test]
+fn step_two_reads_an_installed_frit_only_through_the_checked_directory() {
+    use std::os::unix::fs::PermissionsExt;
+    let base = trusted_base("step-two");
+    let fonts = base.join("fonts");
+    std::fs::create_dir(&fonts).unwrap();
+    std::fs::create_dir(base.join("etc")).unwrap();
+    let secret = base.join("secret");
+    std::fs::write(&secret, "the secret\n").unwrap();
+    std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o600)).unwrap();
+    let targets = Targets {
+        configdir: base.join("etc"),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    let draft = base.join("draft");
+    std::fs::create_dir(&draft).unwrap();
+    let runtime = Ok(base.to_path_buf());
+    // apply in a thread of its own, so a read that blocks fails the
+    // test instead of hanging it
+    let run = |was: &str| {
+        std::fs::write(
+            draft.join(MANIFEST),
+            format!("remove\tfonts/old.vtfrit\t{was}\n"),
+        )
+        .unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (d, t, r) = (draft.clone(), targets.clone(), runtime.clone());
+        std::thread::spawn(move || {
+            let _ = tx.send(apply(&d, &t, &no_helper(), &r, &mut Vec::new()));
+        });
+        rx.recv_timeout(std::time::Duration::from_secs(10))
+            .expect("apply returns without waiting on the frit")
+    };
+    let right = hash(b"the secret\n");
+    let wrong = hash(b"a guess\n");
+    let open_to_others = format!(
+        "vtium reads no font set in {}, so the install writes none there: other users can change",
+        fonts.display()
+    );
+    let not_regular = format!(
+        "{} is not a regular file, so the install does not read or replace it",
+        fonts.join("old.vtfrit").display()
+    );
+    let release = |fifo: &Path| {
+        // a reader stuck on the FIFO returns once a writer opens it
+        drop(rustix::fs::open(
+            fifo,
+            OFlags::WRONLY | OFlags::NONBLOCK,
+            Mode::empty(),
+        ));
+    };
+    for mode in [0o777, 0o755] {
+        std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(mode)).unwrap();
+        let expected = if mode == 0o777 {
+            &open_to_others
+        } else {
+            &not_regular
+        };
+        std::os::unix::fs::symlink(&secret, fonts.join("old.vtfrit")).unwrap();
+        let (a, b) = (run(&right), run(&wrong));
+        assert_eq!(a, b, "a right and a wrong hash read alike");
+        let why = a.unwrap_err();
+        assert!(why.starts_with(expected.as_str()), "{why}");
+        std::fs::remove_file(fonts.join("old.vtfrit")).unwrap();
+        let fifo = fonts.join("old.vtfrit");
+        rustix::fs::mknodat(
+            rustix::fs::CWD,
+            &fifo,
+            FileType::Fifo,
+            Mode::from_raw_mode(0o644),
+            0,
+        )
+        .unwrap();
+        let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&right)));
+        release(&fifo);
+        let why = got.unwrap().unwrap_err();
+        assert!(why.starts_with(expected.as_str()), "{why}");
+        std::fs::remove_file(&fifo).unwrap();
+    }
+    // a file larger than a font set may be is not read whole
+    let big = vec![b'#'; FRIT_BYTES_MAX + 1];
+    std::fs::write(fonts.join("old.vtfrit"), &big).unwrap();
+    let why = run(&hash(&big)).unwrap_err();
+    assert!(why.contains("is larger than a font set may be"), "{why}");
+    assert_eq!(entries_of(&fonts), ["old.vtfrit"]);
+}
+
+/// A frit that becomes a FIFO between apply's look at the name and its
+/// open is refused once it is open, so apply never hashes what the
+/// FIFO gives as if it were the frit.
+#[test]
+fn a_frit_replaced_between_the_look_and_the_open_is_refused() {
+    let base = trusted_base("look-then-open");
+    let fonts = base.join("fonts");
+    std::fs::create_dir(&fonts).unwrap();
+    let old = fonts.join("old.vtfrit");
+    std::fs::write(&old, "source=builtin:unifont\n").unwrap();
+    let held = FritsDir::open(&fonts).unwrap();
+    let swapped = held.installed_after(&old, || {
+        std::fs::remove_file(&old).unwrap();
+        rustix::fs::mknodat(
+            rustix::fs::CWD,
+            &old,
+            FileType::Fifo,
+            Mode::from_raw_mode(0o644),
+            0,
+        )
+        .unwrap();
+    });
+    assert_eq!(
+        swapped,
+        Err(format!(
+            "{} is not a regular file, so the install does not read or replace it",
+            old.display()
+        ))
+    );
+}
+
+/// The re-review's probe of a new frit's name: apply looks the name up
+/// in the catalog's folders through the frits' directory it holds
+/// open, without following a link. A link at `console/probe.vtfrit`
+/// gives the same refusal whether the file it points to exists or not,
+/// and so does a category folder that is itself a link, whether or not
+/// the folder behind it holds the name. Nothing is installed.
+#[test]
+fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
+    use std::os::unix::fs::symlink;
+    let base = trusted_base("unheld");
+    let fonts = base.join("fonts");
+    std::fs::create_dir_all(fonts.join("console")).unwrap();
+    std::fs::create_dir(base.join("etc")).unwrap();
+    let secret = base.join("secret");
+    std::fs::write(&secret, "the secret\n").unwrap();
+    let elsewhere = base.join("elsewhere");
+    std::fs::create_dir(&elsewhere).unwrap();
+    let targets = Targets {
+        configdir: base.join("etc"),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    let draft = base.join("draft");
+    std::fs::create_dir_all(draft.join("fonts")).unwrap();
+    std::fs::write(
+        draft.join("fonts/probe.vtfrit"),
+        "source=builtin:unscii-8\n",
+    )
+    .unwrap();
+    std::fs::write(draft.join(MANIFEST), "write\tfonts/probe.vtfrit\tnew\n").unwrap();
+    let run = || {
+        let got = apply(
+            &draft,
+            &targets,
+            &no_helper(),
+            &Ok(base.to_path_buf()),
+            &mut Vec::new(),
+        );
+        let installed = fonts.join("probe.vtfrit").exists();
+        let _ = std::fs::remove_file(fonts.join("probe.vtfrit"));
+        (got, installed)
+    };
+    let link = fonts.join("console/probe.vtfrit");
+    symlink(&secret, &link).unwrap();
+    let to_a_file = run();
+    std::fs::remove_file(&link).unwrap();
+    symlink(base.join("missing"), &link).unwrap();
+    let to_nothing = run();
+    assert_eq!(to_a_file, to_nothing, "a link's target changes nothing");
+    let why = to_a_file.0.unwrap_err();
+    assert_eq!(
+        why,
+        format!(
+            "The font set probe is already installed as {}, a set of vtium's catalog. Give your font set another name.",
+            link.display()
+        )
+    );
+    assert!(!to_a_file.1);
+    std::fs::remove_file(&link).unwrap();
+    // a category folder that is a link, to a folder that holds the
+    // name and to one that does not
+    let code = fonts.join("code");
+    symlink(&elsewhere, &code).unwrap();
+    std::fs::write(elsewhere.join("probe.vtfrit"), "source=builtin:unifont\n").unwrap();
+    let holding = run();
+    std::fs::remove_file(elsewhere.join("probe.vtfrit")).unwrap();
+    let empty = run();
+    assert_eq!(
+        holding, empty,
+        "what the linked folder holds changes nothing"
+    );
+    let why = holding.0.unwrap_err();
+    assert!(
+        why.starts_with(&format!(
+            "The catalog folder {} is a symbolic link.",
+            code.display()
+        )),
+        "{why}"
+    );
+    assert!(!holding.1);
+}
+
+/// The system's names cannot be told in advance from the process's id
+/// or a count, so a local user cannot make them all first.
+#[test]
+fn the_system_s_names_are_not_predictable() {
+    let pid = std::process::id().to_string();
+    let drawn: Vec<String> = (0..8).map(|_| scratch_name()).collect();
+    for name in &drawn {
+        assert_eq!(name.len(), 16, "{name}");
+        assert!(name.bytes().all(|b| b.is_ascii_hexdigit()), "{name}");
+        assert!(!name.contains(&pid), "{name}");
+    }
+    let mut unique = drawn.clone();
+    unique.sort();
+    unique.dedup();
+    assert_eq!(unique.len(), drawn.len(), "{drawn:?}");
+}
