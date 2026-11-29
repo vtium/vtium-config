@@ -30,6 +30,8 @@ use crate::serve::{
     PointerAsk, PointerFile, shape_code,
 };
 
+pub mod words;
+
 /// The shapes the card shows, in order, each with the word the line
 /// beside the card names it by.
 pub const SHAPES: [(PointerShape, &str); 5] = [
@@ -97,10 +99,7 @@ fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     if bytes.len() > limit {
-        return Err(format!(
-            "{} is larger than the {limit} bytes a pointer file may hold",
-            path.display()
-        ));
+        return Err(words::too_large(&path.display(), limit));
     }
     Ok(Some(bytes))
 }
@@ -110,7 +109,7 @@ fn read(path: &Path, limit: usize) -> Result<Option<Vec<u8>>, String> {
 fn asks(theme: &Path, size: u32) -> Result<Vec<(PointerShape, Tries)>, String> {
     if !is_folder(theme) {
         let bytes = read(theme, POINTER_SVG_BYTES_MAX)?
-            .ok_or_else(|| format!("there is no pointer file {}", theme.display()))?;
+            .ok_or_else(|| words::no_pointer_file(&theme.display()))?;
         return Ok(SHAPES
             .iter()
             .map(|&(shape, _)| {
@@ -165,7 +164,7 @@ fn word(b: &[u8], i: usize) -> Option<u32> {
 /// the shape asked for, sides from 1 to [`POINTER_SIDE_MAX`], and exactly
 /// that many pixels.
 fn picture_of(payload: &[u8], shape: PointerShape) -> Result<Drawn, String> {
-    let bad = || "the font helper sent a pointer picture that does not read".to_owned();
+    let bad = || words::BAD_PICTURE.to_owned();
     let numbers: Option<Vec<u32>> = (0..6).map(|i| word(payload, i)).collect();
     let Some([code, _size, width, height, _hx, _hy]) = numbers.as_deref() else {
         return Err(bad());
@@ -198,7 +197,7 @@ fn ask_pointer(
     let sent = stdin
         .write_all(&ask.encode())
         .and_then(|()| stdin.flush())
-        .map_err(|e| format!("the font helper: {e}"));
+        .map_err(|e| words::helper_failed(&e));
     if let Err(why) = sent {
         return Err(super::failure_sent(stdout).unwrap_or(why));
     }
@@ -217,7 +216,7 @@ fn ask_pointer(
             FRAME_DONE => return Ok(got),
             FRAME_FAILED => return Err(text(&payload)),
             FRAME_POINTER | FRAME_SANDBOX => {}
-            _ => return Err("the font helper sent an unexpected answer".to_owned()),
+            _ => return Err(words::UNEXPECTED.to_owned()),
         }
     }
 }
@@ -347,12 +346,6 @@ pub fn card(helper: &Helper, theme: &Path, size: u32, max: (u32, u32)) -> Result
             .map(|(shape, d)| (shape, d.map_or_else(|got| got, |_| Got::Drawn)))
             .collect(),
     })
-}
-
-/// The words of the card's refusals.
-pub mod words {
-    /// Why the card has no picture where the preview area is too small.
-    pub const NO_ROOM: &str = "the preview area is too small to show the pointers at this size";
 }
 
 #[cfg(test)]

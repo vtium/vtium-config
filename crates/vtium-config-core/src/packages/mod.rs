@@ -18,6 +18,7 @@
 //!   do, and names its package where vtium knows it.
 
 mod table;
+pub mod words;
 
 /// The package that installs the font `font`, named as a font set's
 /// `source=` line names it, such as `font:JetBrains Mono`, or by its name
@@ -39,18 +40,6 @@ pub fn advice(font: &str) -> String {
     match of(font) {
         Some(package) => format!("{} {}", words::MAKE_AVAILABLE, words::install(package)),
         None => words::MAKE_AVAILABLE.to_owned(),
-    }
-}
-
-/// The words of the advice.
-pub mod words {
-    /// What resolves a font that is named but not found.
-    pub const MAKE_AVAILABLE: &str =
-        "To resolve this, make the font files available on this machine.";
-
-    /// The package that installs a missing font.
-    pub fn install(package: &str) -> String {
-        format!("Install the package {package}.")
     }
 }
 
@@ -127,11 +116,12 @@ mod tests {
     fn the_advice_names_the_package_where_the_catalog_names_the_font() {
         assert_eq!(
             advice("font:JetBrains Mono"),
-            "To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
+            format!(
+                "{} {}",
+                words::MAKE_AVAILABLE,
+                words::install("ttf-jetbrains-mono")
+            )
         );
-        assert_eq!(
-            advice("font:Nothing Like It"),
-            "To resolve this, make the font files available on this machine."
-        );
+        assert_eq!(advice("font:Nothing Like It"), words::MAKE_AVAILABLE);
     }
 }

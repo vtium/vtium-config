@@ -35,6 +35,8 @@ use vtium_config_macro::{Macro, parse};
 
 use crate::ui::shared::Finding;
 
+pub mod words;
+
 /// Each kind of problem the Problems screen shows, and the screens that show
 /// a problem in place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -224,6 +226,15 @@ impl Kind {
     }
 }
 
+/// The words of vtium check-config's lines that tell its problems apart,
+/// which vtium-config matches in the lines and never shows itself.
+const NOT_ACTIVE: &str = " is not active"; // not on screen: the check's words, matched in its line
+const FONT_SET: &str = "Font set "; // not on screen: the check's words, matched in its line
+const NEEDS_FONT: &str = " needs the font "; // not on screen: the check's words, matched in its line
+const USES_FONT_SET: &str = " uses the font set "; // not on screen: the check's words, matched in its line
+const USES_DEFAULT_LOOK: &str = " uses the default look, because "; // not on screen: the check's words, matched in its line
+const CANNOT_BE: &str = "` cannot be "; // not on screen: the check's words, matched in its line
+
 /// The text of `text` after `head` and before the first `tail`, where
 /// `text` starts with `head` and what lies between is one word.
 fn between<'a>(text: &'a str, head: &str, tail: &str) -> Option<&'a str> {
@@ -237,9 +248,7 @@ fn between<'a>(text: &'a str, head: &str, tail: &str) -> Option<&'a str> {
 /// Mono` of "Font set jetbrains-mono needs the font JetBrains Mono, and no
 /// font of that name is installed."; `None` for any other line.
 pub fn missing_font(text: &str) -> Option<&str> {
-    let (_, rest) = text
-        .strip_prefix("Font set ")?
-        .split_once(" needs the font ")?;
+    let (_, rest) = text.strip_prefix(FONT_SET)?.split_once(NEEDS_FONT)?;
     let font = rest.split_once(',').map_or(rest, |(font, _)| font);
     let font = font.strip_suffix('.').unwrap_or(font);
     (!font.is_empty()).then_some(font)
@@ -277,16 +286,16 @@ impl Fix {
         if finding.route {
             return Fix::new(Kind::NoRoute);
         }
-        if text.contains(" is not active") {
+        if text.contains(NOT_ACTIVE) {
             return Fix::new(Kind::FontsNotActive);
         }
-        if let Some(set) = between(text, "Font set ", " needs the font ") {
+        if let Some(set) = between(text, FONT_SET, NEEDS_FONT) {
             return Fix::with(Kind::FontMissing, set);
         }
-        if let Some(look) = between(text, "Look ", " uses the font set ") {
+        if let Some(look) = between(text, "Look ", USES_FONT_SET) {
             return Fix::with(Kind::LookFontSetMissing, look);
         }
-        if text.starts_with("Head ") && text.contains(" uses the default look, because ") {
+        if text.starts_with("Head ") && text.contains(USES_DEFAULT_LOOK) {
             return Fix::new(Kind::HeadLookMissing);
         }
         match &finding.file {
@@ -294,7 +303,7 @@ impl Fix {
             Some(_) => return Fix::new(Kind::OtherFile),
             None => {}
         }
-        if let Some(key) = between(text, "`", "` cannot be ") {
+        if let Some(key) = between(text, "`", CANNOT_BE) {
             return Fix::with(Kind::BadSetting, key);
         }
         Fix::new(Kind::ConfLine)
@@ -334,46 +343,6 @@ fn fits(value: &str) -> bool {
         && !value
             .chars()
             .any(|c| matches!(c, '"' | '\'' | '`') || c.is_whitespace() || c.is_control())
-}
-
-/// The table's words: what to do at the place a fix that cannot make the
-/// change goes to, and why a fix cannot run.
-pub mod words {
-    pub const FAILS_TRUST: &str =
-        "No automatic fix: the font's owner or mode must change ([F1] on the font says how).";
-    pub const OWN_FOLDER: &str =
-        "No automatic fix: [Enter] on the font installs it as a system font.";
-    pub const FONT_MISSING: &str = "No automatic fix: make the font files available on this machine, or pick another font set.";
-    pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
-    pub const LOOK_MISSING: &str =
-        "No automatic fix: give the head a look that vtium.conf has, or add the look.";
-    pub const NO_ROUTE: &str =
-        "No automatic fix: wire a display to an input here, then [Ctrl+S] saves it.";
-    pub const BAD_SETTING: &str =
-        "No automatic fix: [Enter] on the key changes its value to one vtium can take.";
-    pub const CONF_LINE: &str = "No automatic fix: [e] opens the configuration in your editor.";
-    pub const FONT_SET_FILE: &str =
-        "No automatic fix: the font set's file needs a change in your editor.";
-    pub const OTHER_FILE: &str =
-        "No automatic fix: vtium-config does not edit this file, which the problem names.";
-
-    /// A fix whose macro needs an item that the problem does not name.
-    pub const NO_ITEM: &str = "The fix cannot run: the problem does not name its item.";
-
-    /// An item no macro step can hold.
-    pub fn unquotable(item: &str) -> String {
-        format!("The fix cannot run: {item:?} cannot be written in a macro.")
-    }
-
-    /// A macro of the table that does not parse.
-    pub fn unreadable(why: &str) -> String {
-        format!("The fix cannot run: {why}")
-    }
-
-    /// A fix whose macro stopped at a step.
-    pub fn failed(why: &str) -> String {
-        format!("The fix cannot run here: {why}")
-    }
 }
 
 #[cfg(test)]
