@@ -501,7 +501,11 @@ mod tests {
                 multiple: 1,
             }),
         };
-        let says = "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.";
+        let says = script_caption(&Made::Height {
+            height: 8,
+            multiple: 1,
+        });
+        let says = says.as_str();
         let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
         let text = no_pictures(Some(&Ok(summary.clone())));
         for m in [&detail, &text] {

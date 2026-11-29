@@ -427,10 +427,7 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
     // the message counts each kind apart, in one line at 80 columns, and
     // F1 says why each one that cannot be activated cannot
     let message = done.message();
-    assert_eq!(
-        message.line,
-        "Activated 4 fonts. 2 stay off on purpose, and 4 cannot be activated ([F1])."
-    );
+    assert_eq!(message.line, fontuse::activate::words::both(4, 2, 4));
     let more = message.more.expect("the reasons");
     assert!(more.contains("cjk.ttc: not installed"), "{more}");
     assert!(more.contains("is on removable storage"), "{more}");

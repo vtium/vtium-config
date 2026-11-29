@@ -309,7 +309,7 @@ fn the_detailed_specimen_is_one_step_and_a_failure_says_why() {
         let failed = pictures.detailed(&preview, place, "proof".into(), 16, Err("gone".into()));
         assert_eq!(
             failed.say.as_deref(),
-            Some("No picture of the console: gone")
+            Some(vtium_config_core::preview::words::no_picture("gone").as_str())
         );
         assert_eq!(pictures.unpictured, Some(Unpictured::Failed));
     }
@@ -342,9 +342,9 @@ fn a_terminal_with_no_pictures_gets_a_line() {
     );
     pictures.summarized("proof".into(), 16, Err("too small".into()));
     let line = preview.line(&pictures).expect("a line").line;
-    assert!(
-        line.starts_with("This terminal shows no pictures"),
-        "{line}"
+    assert_eq!(
+        line,
+        vtium_config_core::preview::words::no_pictures(Some(&Err("too small".into()))).line
     );
     let effect = Preview::of(
         &shared,

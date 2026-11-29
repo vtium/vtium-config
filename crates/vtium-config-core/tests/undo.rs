@@ -291,12 +291,12 @@ fn the_message_line_says_what_undo_and_redo_did() {
     shared.undo();
     assert_eq!(
         said(&shared).as_deref(),
-        Some("Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.")
+        Some(words::undid("font-size = 11 in My-Look").as_str())
     );
     shared.redo();
     assert_eq!(
         said(&shared).as_deref(),
-        Some("Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.")
+        Some(words::redid("font-size = 11 in My-Look").as_str())
     );
 }
 
