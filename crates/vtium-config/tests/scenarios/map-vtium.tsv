@@ -2606,24 +2606,56 @@ vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +u
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	
 vtium any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	change
-vtium any.save +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	install
+vtium any.save +unsaved	Click button	vtium any.save.restart +unsaved	install
 vtium any.save +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.save +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.save +unsaved	Ctrl-S	vtium flow(DISPLAYS) +unsaved	install
-vtium any.save +unsaved	Enter	vtium flow(DISPLAYS) +unsaved	install
+vtium any.save +unsaved	Ctrl-S	vtium any.save.restart +unsaved	install
+vtium any.save +unsaved	Enter	vtium any.save.restart +unsaved	install
 vtium any.save +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.save +unsaved	F1	vtium any.about +unsaved	
 vtium any.save +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium any.save +unsaved	q	vtium left	exit 0
-vtium any.save(undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	install
+vtium any.save(undo) +unsaved	Click button	vtium any.save.restart(undo) +unsaved	install
 vtium any.save(undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.save(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.save(undo) +unsaved	Ctrl-S	vtium flow(NEW; undo) +unsaved	install
-vtium any.save(undo) +unsaved	Enter	vtium flow(NEW; undo) +unsaved	install
+vtium any.save(undo) +unsaved	Ctrl-S	vtium any.save.restart(undo) +unsaved	install
+vtium any.save(undo) +unsaved	Enter	vtium any.save.restart(undo) +unsaved	install
 vtium any.save(undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
 vtium any.save(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium any.save(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium any.save(undo) +unsaved	q	vtium left	exit 0
+vtium any.save.done +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.save.done +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.save.done +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.save.done +unsaved	Enter	vtium flow(DISPLAYS) +unsaved	
+vtium any.save.done +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
+vtium any.save.done +unsaved	F1	vtium any.about +unsaved	
+vtium any.save.done +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.save.done +unsaved	q	vtium left	exit 0
+vtium any.save.done(undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
+vtium any.save.done(undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.save.done(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.save.done(undo) +unsaved	Enter	vtium flow(NEW; undo) +unsaved	
+vtium any.save.done(undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
+vtium any.save.done(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium any.save.done(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.save.done(undo) +unsaved	q	vtium left	exit 0
+vtium any.save.restart +unsaved	Click button	vtium any.save.done +unsaved	install
+vtium any.save.restart +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.save.restart +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.save.restart +unsaved	Esc	vtium any.save +unsaved	
+vtium any.save.restart +unsaved	F1	vtium any.about +unsaved	
+vtium any.save.restart +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.save.restart +unsaved	n	vtium any.save.done +unsaved	install
+vtium any.save.restart +unsaved	y	vtium any.save.done +unsaved	install
+vtium any.save.restart(undo) +unsaved	Click button	vtium any.save.done(undo) +unsaved	install
+vtium any.save.restart(undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.save.restart(undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.save.restart(undo) +unsaved	Esc	vtium any.save(undo) +unsaved	
+vtium any.save.restart(undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium any.save.restart(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.save.restart(undo) +unsaved	n	vtium any.save.done(undo) +unsaved	install
+vtium any.save.restart(undo) +unsaved	y	vtium any.save.done(undo) +unsaved	install
 vtium any.search	Backspace	vtium effects(=Show:)	
 vtium any.search	Backspace	vtium fonts(=Show:)	
 vtium any.search	Backspace	vtium help(Help)	

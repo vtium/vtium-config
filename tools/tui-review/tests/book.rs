@@ -133,3 +133,35 @@ fn only_the_vtium_console_offers_try_live() {
     assert!(!actions(Console::Vtium, "on-vtium").contains(greyed));
     assert!(actions(Console::Other, "on-other").contains(greyed));
 }
+
+/// The book's laptop asks Save's restart question only where the save
+/// writes what vtium reads when it starts, as the real step decides: a
+/// draft whose vtium.conf is the installed one, and that changes no font
+/// set or color scheme, saves at once and takes no step on the VTs.
+#[test]
+fn the_book_s_laptop_asks_about_a_restart_only_for_what_vtium_reads_at_start() {
+    use vtium_config_core::draft::Plan;
+    use vtium_config_tui::live::machine::Machine;
+    use vtium_config_tui::save::Step;
+    let changed = format!("{}# one more line\n", book::PADNOIR_CONF);
+    let setup = Setup {
+        drafts: vec![
+            ("same".to_owned(), book::PADNOIR_CONF.to_owned()),
+            ("changed".to_owned(), changed),
+        ],
+        ..Setup::chapter_one()
+    };
+    let (_shared, mut machine) = book::book(setup);
+    let same = machine
+        .save("same", &Plan::default())
+        .expect("the save of the same file");
+    assert_eq!(same.step, Step::Done(None));
+    let changed = machine
+        .save("changed", &Plan::default())
+        .expect("the question");
+    assert!(
+        matches!(changed.step, Step::Asks(ref q) if q.restart == [1]),
+        "{:?}",
+        changed.step
+    );
+}

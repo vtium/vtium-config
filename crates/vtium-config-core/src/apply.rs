@@ -13,7 +13,10 @@
 //! file it replaces as it was when the draft was made, or `new`. A last
 //! line, `accept` and `no-complete-route`, records that the person
 //! confirmed a vtium.conf that wires no complete route, or ran `install
-//! --force`.
+//! --force`. A line `after` and `enable` or `restart` records the
+//! person's answer to Save's question in the TUI: once every file is
+//! written, `apply` enables vtium on each VT a head names, and after a yes
+//! starts and restarts it there ([`crate::vts::after_apply`]).
 //!
 //! `apply` runs as root through `sudo vtium-config apply DIR`, and takes
 //! no option that names a path or a program (`crate::cli::root_refusal`).
@@ -71,7 +74,11 @@
 //!    when it wrote them all. After it writes a system font, it checks the
 //!    font against the trust rule and prints `untrusted PATH` with the
 //!    reason when it fails, writes none of the files after it, and exits
-//!    1.
+//!    1;
+//! 6. for the system's directories, when the manifest records Save's
+//!    answer and it wrote vtium.conf, a frit or a color scheme, takes the
+//!    step on the VTs that answer chose, with the console the build names,
+//!    and prints what became of it in lines `crate::vts` reads back.
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
@@ -81,6 +88,7 @@
 //! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
+//! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
 
 use std::ffi::OsString;
 use std::fs::File;
@@ -92,7 +100,7 @@ use std::path::{Path, PathBuf};
 use rustix::fs::{FileType, Mode, OFlags};
 use vtium_font::{Sha256, sha256_hex};
 
-use crate::draft::{Accepts, Plan};
+use crate::draft::{Accepts, After, Plan};
 use crate::drafts::Verdict;
 use crate::frit::{FRIT_BYTES_MAX, Frit, valid_name};
 use crate::places::CONF_MAX;
@@ -125,6 +133,14 @@ const ACCEPT_NO_ROUTE: &str = "accept\tno-complete-route";
 /// The manifest line's words that accept every problem the check reports,
 /// after Save anyway (ADR-1403 D8, its note of 2026-11-28).
 const ACCEPT_PROBLEMS: &str = "accept\tproblems";
+
+/// The manifest line's words for Save's no: enable vtium on the VTs the
+/// heads name, and start and restart nothing.
+const AFTER_ENABLE: &str = "after\tenable";
+
+/// The manifest line's words for Save's yes: enable vtium on the VTs the
+/// heads name, then start and restart it.
+const AFTER_RESTART: &str = "after\trestart";
 
 /// What `apply` prints when it installs a vtium.conf that wires no
 /// complete route, because the person confirmed it.
@@ -181,6 +197,8 @@ enum Entry {
     /// What the person accepts from the check: a vtium.conf that wires
     /// no complete route, or every problem.
     Accept(Accepts),
+    /// What the person chose for the VTs once the files are written.
+    After(After),
 }
 
 fn hash(bytes: &[u8]) -> String {
@@ -407,6 +425,17 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
         }
         Accepts::Problems => {
             manifest.push_str(ACCEPT_PROBLEMS);
+            manifest.push('\n');
+        }
+    }
+    match plan.after {
+        After::Caller => {}
+        After::Enable => {
+            manifest.push_str(AFTER_ENABLE);
+            manifest.push('\n');
+        }
+        After::Restart => {
+            manifest.push_str(AFTER_RESTART);
             manifest.push('\n');
         }
     }
@@ -797,6 +826,8 @@ fn entries(text: &str) -> Result<Vec<Entry>, String> {
         let entry = match fields.as_slice() {
             ["accept", "no-complete-route"] => Entry::Accept(Accepts::NoRoute),
             ["accept", "problems"] => Entry::Accept(Accepts::Problems),
+            ["after", "enable"] => Entry::After(After::Enable),
+            ["after", "restart"] => Entry::After(After::Restart),
             ["write", name, was] if known(name) => Entry::Write {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
@@ -1154,7 +1185,7 @@ fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_) => false,
+        Entry::Accept(_) | Entry::After(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -1169,7 +1200,7 @@ fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_) => false,
+        Entry::Accept(_) | Entry::After(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -1187,7 +1218,7 @@ fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_) => continue,
+            Entry::Accept(_) | Entry::After(_) => continue,
         };
         let path = target(targets, name)?;
         // step 2: a file changed since the draft was made is never lost
@@ -1360,6 +1391,18 @@ fn apply(
             out,
         )?;
     }
+    // what the person chose for the VTs, and whether this install writes
+    // anything vtium reads only when it starts: the batch file alone it
+    // reads again at the next login
+    let after = entries.iter().find_map(|e| match e {
+        Entry::After(after) => Some(*after),
+        _ => None,
+    });
+    let restarts = conf.is_some()
+        || !frits.is_empty()
+        || !removals.is_empty()
+        || !scheme_writes.is_empty()
+        || !scheme_removals.is_empty();
     // step 4: system fonts, color schemes, frits, the batch file,
     // vtium.conf, then the frits' removals and the schemes' removals
     let order: Vec<Staged> = frits
@@ -1411,6 +1454,22 @@ fn apply(
     }
     if let Some(held) = &schemes_dir {
         held.remove_each(&scheme_removals, &mut failed, out);
+    }
+    // step 6: only the system's vtium.conf is read by vtium on the VTs
+    if let Some(after) = after
+        && !failed
+        && restarts
+        && targets.is_system()
+    {
+        let conf =
+            std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
+        crate::vts::after_apply(
+            after,
+            &conf,
+            &targets.vtium,
+            &mut crate::drafts::run_child,
+            out,
+        );
     }
     Ok(!failed)
 }
@@ -2744,6 +2803,7 @@ mod tests {
         };
         let scratch = || Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
         let plan = |frit: &str, conf: &str| Plan {
+            after: Default::default(),
             files: vec![
                 FileEdit {
                     path: fonts.join("mine.vtfrit"),

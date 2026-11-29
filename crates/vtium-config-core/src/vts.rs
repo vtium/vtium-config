@@ -7,6 +7,11 @@
 //! whether to start vtium on those VTs and restart it where it runs, so
 //! that the new file applies now.
 //!
+//! In the TUI, Save asks before sudo instead ([`ahead`] reads what to
+//! ask from the status and the new file), and `apply` takes the step the
+//! answer chose as root ([`after_apply`]), printing what became of it in
+//! lines that [`Outcome::read`] reads back for Save's last screen.
+//!
 //! `vtium console` decides whether vtium can have a VT, with its own
 //! checks of what holds the VT; vtium-config checks nothing itself and
 //! shows what `vtium console` prints, refusals included. Each command that
@@ -19,6 +24,7 @@ use std::ffi::OsString;
 use std::io::Write;
 
 use crate::apply::{Ask, Runner};
+use crate::draft::After;
 
 /// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -179,6 +185,157 @@ pub struct Outcome {
     /// heads that name it.
     pub refused: Vec<(u16, Vec<String>)>,
     pub applied: Applied,
+    /// `vtium console status` failed, so nothing was enabled, started or
+    /// restarted.
+    pub unread: bool,
+}
+
+/// The first word of each line [`Outcome::write`] prints.
+const OUTCOME: &str = "vts";
+
+impl Outcome {
+    /// Writes what became of the step to `out`, one line each, as
+    /// `apply` prints it after its `wrote PATH` lines: `vts applied 2 12`,
+    /// `vts declined`, `vts failed` or `vts nothing`, then `vts unread`
+    /// where the status could not be read, and `vts refused 7` for each
+    /// VT `vtium console` refused.
+    pub fn write(&self, out: &mut dyn Write) {
+        let applied = match &self.applied {
+            Applied::Done(vts) => {
+                let vts: Vec<String> = vts.iter().map(u16::to_string).collect();
+                format!("{OUTCOME} applied {}", vts.join(" "))
+            }
+            Applied::Declined => format!("{OUTCOME} declined"),
+            Applied::Failed => format!("{OUTCOME} failed"),
+            Applied::Nothing => format!("{OUTCOME} nothing"),
+        };
+        say(out, &applied);
+        if self.unread {
+            say(out, &format!("{OUTCOME} unread"));
+        }
+        for (vt, _) in &self.refused {
+            say(out, &format!("{OUTCOME} refused {vt}"));
+        }
+    }
+
+    /// Reads the lines [`Outcome::write`] printed in `said`, with the
+    /// heads that name each refused VT read from `conf`, the vtium.conf
+    /// the step applied. `None` where `said` holds none of them, as after
+    /// an install that took no step on the VTs.
+    pub fn read(said: &str, conf: &str) -> Option<Outcome> {
+        let heads = named(conf);
+        let mut outcome = None::<Outcome>;
+        for line in said.lines() {
+            let mut words = line.split(' ');
+            if words.next() != Some(OUTCOME) {
+                continue;
+            }
+            let o = outcome.get_or_insert_with(Outcome::default);
+            let numbers = |words: std::str::Split<'_, char>| -> Option<Vec<u16>> {
+                words.map(|w| w.parse::<u16>().ok()).collect()
+            };
+            match words.next() {
+                Some("applied") => o.applied = Applied::Done(numbers(words)?),
+                Some("declined") => o.applied = Applied::Declined,
+                Some("failed") => o.applied = Applied::Failed,
+                Some("nothing") => o.applied = Applied::Nothing,
+                Some("unread") => o.unread = true,
+                Some("refused") => {
+                    let vt = numbers(words)?.first().copied()?;
+                    o.refused
+                        .push((vt, heads.get(&vt).cloned().unwrap_or_default()));
+                }
+                _ => return None,
+            }
+        }
+        outcome
+    }
+}
+
+/// What Save asks before sudo: what the step after the install would do,
+/// read from `vtium console status` and the heads of the new file.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Question {
+    /// Each VT a head names where vtium is not enabled, with the heads
+    /// that name it: the step enables vtium there, whatever the answer.
+    pub enable: Vec<(u16, Vec<String>)>,
+    /// The VTs a yes starts vtium on: those it enables where vtium does
+    /// not run yet.
+    pub start: Vec<u16>,
+    /// The VTs a yes restarts vtium on: each one it runs on now.
+    pub restart: Vec<u16>,
+    /// What else runs on a VT to start, which starting vtium stops.
+    pub ends: Vec<(u16, String)>,
+}
+
+impl Question {
+    /// Whether there is nothing to start or restart, so nothing to ask.
+    pub fn is_empty(&self) -> bool {
+        self.start.is_empty() && self.restart.is_empty()
+    }
+}
+
+/// What Save asks before it installs the vtium.conf `conf` on a machine
+/// whose `vtium console status` reads `status`: the same VTs that
+/// [`reach`] enables, starts and restarts, where `vtium console` refuses
+/// none.
+pub fn ahead(conf: &str, status: &Status) -> Question {
+    let enable = missing(conf, status);
+    let start: Vec<u16> = enable
+        .iter()
+        .map(|(vt, _)| *vt)
+        .filter(|vt| !status.running.contains_key(vt))
+        .collect();
+    let ends = start
+        .iter()
+        .filter_map(|vt| status.others.get(vt).map(|other| (*vt, other.clone())))
+        .collect();
+    Question {
+        enable,
+        start,
+        restart: status.running.keys().copied().collect(),
+        ends,
+    }
+}
+
+/// Each VT a head of `conf` names where `status` says vtium is not
+/// enabled, with the heads that name it.
+fn missing(conf: &str, status: &Status) -> Vec<(u16, Vec<String>)> {
+    named(conf)
+        .into_iter()
+        .filter(|(vt, _)| !status.enabled.contains_key(vt))
+        .collect()
+}
+
+/// The step after an install that `apply` takes as root, once it wrote
+/// the system's vtium.conf `conf`, as `after` recorded the person's answer
+/// to Save's question: [`reach`] with the console `vtium` and no route,
+/// answering its question with `after`, and then the lines of
+/// [`Outcome::write`]. Everything goes to `out`.
+pub fn after_apply(
+    after: After,
+    conf: &str,
+    vtium: &OsString,
+    run: Runner<'_>,
+    out: &mut dyn Write,
+) -> Outcome {
+    let yes = match after {
+        After::Caller => return Outcome::default(),
+        After::Enable => false,
+        After::Restart => true,
+    };
+    let mut answer = |out: &mut dyn Write, _question: &str| -> bool {
+        let chose = if yes {
+            crate::words::RESTART_CHOSEN
+        } else {
+            crate::words::RESTART_DECLINED
+        };
+        say(out, chose);
+        yes
+    };
+    let outcome = reach(conf, vtium, &[], run, Some(&mut answer), out);
+    outcome.write(out);
+    outcome
 }
 
 /// What became of the start and restart that apply the new file.
@@ -293,6 +450,7 @@ pub fn reach(
         _ => None,
     };
     let Some(status) = status else {
+        outcome.unread = true;
         say(out, STATUS_UNREADABLE);
         say(out, &shown(&argv));
         match ran {
@@ -301,10 +459,7 @@ pub fn reach(
         }
         return outcome;
     };
-    let missing: Vec<(u16, Vec<String>)> = named(conf)
-        .into_iter()
-        .filter(|(vt, _)| !status.enabled.contains_key(vt))
-        .collect();
+    let missing = missing(conf, &status);
     let mut offer = Offer {
         via: via.to_vec(),
         start: Vec::new(),
@@ -505,10 +660,6 @@ pub fn question(offer: &Offer, status: &Status) -> String {
     text.push_str(&ask);
     text
 }
-
-/// What the TUI says before it takes its screen back, when the step wrote
-/// something after its last question.
-pub const PRESS_ENTER: &str = "Press Enter to go back to vtium-config.";
 
 /// What vtium-config says when the person answers no.
 pub const NOT_RESTARTED: &str = "Nothing was started or restarted.";

@@ -15,9 +15,16 @@
 //! - [`settle`]: Update found lines both sides changed, and lists them one
 //!   at a time for `[m]` mine or `[i]` installed.
 //!
+//! Saving the system's file asks first, before sudo, whether to restart
+//! vtium so that the new file applies now ([`restart`]), and the answer
+//! goes into the install bundle. Every save ends on the screen that says
+//! what it did ([`done`]), with `[o]` for everything it printed.
+//!
 //! [`privileged`] is the step that saves: the check, the install bundle
-//! and `vtium-config apply` through sudo, which the loop runs while the
-//! TUI steps aside, so sudo asks for the password on the terminal once.
+//! and `vtium-config apply` through sudo. The loop runs it with the TUI on
+//! screen, and steps aside only where sudo needs the password, so sudo
+//! asks for it on the terminal once. What the step prints comes back for
+//! the last screen and never reaches the terminal.
 //!
 //! The functions behind these screens are vtium-config-core's: the
 //! document's review, `versions` for the change on disk, and `drafts` for
@@ -38,11 +45,19 @@
 //!   route": what the check refuses a file with no complete route for.
 //! - ADR-1403 D11, "One flow for every change": one Save makes the
 //!   document real, and nothing reaches `/etc` another way.
+//! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the
+//!   restart question before sudo, the answer in the bundle, the TUI
+//!   stepping aside only for sudo's password, and the screen that says
+//!   what the save did.
 //! - ADR-1201 D5: the privileged step `vtium-config apply DIR`, and where
 //!   vtium reads the file it writes.
+//! - ADR-1201 D4, its note of 2026-11-28: after a save, leaving gives
+//!   back only what a tryout changed since.
 
 pub mod changed;
+pub mod done;
 pub mod privileged;
+pub mod restart;
 pub mod review;
 pub mod settle;
 pub mod words;
@@ -52,10 +67,13 @@ use std::path::PathBuf;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
+use vtium_config_core::batch::Change;
 use vtium_config_core::document::Installed;
+use vtium_config_core::draft::After;
 use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
 use vtium_config_core::versions::{self, base::Disk, merge::Side};
+use vtium_config_core::vts::{Outcome, Question};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::Bar;
 use vtium_config_widgets::keys::{Code, Key};
@@ -93,6 +111,12 @@ pub enum Press {
     Reverted,
     /// `[m]` or `[i]`, which settles the lines on screen.
     Settle(Side),
+    /// `[y]` or `[n]` on the restart question: saves, and restarts vtium
+    /// after a yes.
+    Restart(bool),
+    /// Enter or Esc on the last screen: back to the tab, with the done
+    /// line on its message row.
+    Done,
 }
 
 /// What the loop hands back for Save.
@@ -106,14 +130,43 @@ pub enum Came {
     Saved(Result<Saved, String>),
 }
 
-/// A save that went through.
+/// What the privileged step hands back when it does not fail: a save
+/// that went through, or what it needs before it saves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Saved {
     /// What is installed after the save, which the document now counts
-    /// against.
+    /// against; what is installed now where the step saved nothing yet.
     pub installed: Installed,
-    /// Everything the step printed, which F1 opens behind the done line.
+    /// Everything the step printed, which `[o]` shows on the last screen
+    /// and F1 opens behind the done line.
     pub said: String,
+    /// Where the step stands.
+    pub step: Step,
+}
+
+impl Saved {
+    /// A save that went through and took no step on the VTs, as a save to
+    /// another folder or on a scratch copy.
+    pub fn done(installed: Installed, said: String) -> Saved {
+        Saved {
+            installed,
+            said,
+            step: Step::Done(None),
+        }
+    }
+}
+
+/// Where the privileged step stands when it hands back.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Step {
+    /// The files are installed. What became of the step on the VTs, which
+    /// `apply` took as the answer chose; `None` where it took none.
+    Done(Option<Outcome>),
+    /// Nothing is installed yet: Save asks this before sudo.
+    Asks(Question),
+    /// Nothing is installed yet: sudo needs the password, so the loop
+    /// steps aside and runs the step again on the terminal it hands back.
+    Password,
 }
 
 /// Save's sheet: the screen it shows, what is installed as Save read it,
@@ -123,6 +176,9 @@ pub struct Save {
     screen: Screen,
     installed: Installed,
     target: PathBuf,
+    /// What the person accepted from the check when they saved, which the
+    /// restart question keeps for the save it starts.
+    accepts: Accepts,
     /// The first line in view.
     top: usize,
     /// The rows the sheet drew its lines in last, 0 before it drew, so
@@ -137,6 +193,8 @@ pub enum Screen {
     Review(review::Review),
     Changed(changed::Changed),
     Settle(settle::Settle),
+    Restart(restart::Restart),
+    Done(done::Done),
 }
 
 impl Save {
@@ -147,6 +205,7 @@ impl Save {
             screen,
             installed,
             target,
+            accepts: Accepts::Nothing,
             top: 0,
             rows: Cell::new(0),
         }
@@ -167,6 +226,8 @@ impl Save {
             Screen::Review(_) => "any.save",
             Screen::Changed(_) => "any.save.changed",
             Screen::Settle(_) => "any.save.settle",
+            Screen::Restart(_) => "any.save.restart",
+            Screen::Done(_) => "any.save.done",
         }
     }
 
@@ -188,6 +249,8 @@ impl Save {
             Screen::Review(r) => r.lines(),
             Screen::Changed(c) => c.lines(),
             Screen::Settle(s) => s.lines(),
+            Screen::Restart(r) => r.lines(),
+            Screen::Done(d) => d.lines(),
         }
     }
 
@@ -216,6 +279,22 @@ impl Save {
                 Act::Stay
             }
             "esc.layer.save" => Act::Close,
+            // Esc on the restart question goes back to the review, and
+            // nothing is saved
+            "esc.layer.save-restart" => {
+                if let Screen::Restart(r) = &self.screen {
+                    self.screen = Screen::Review(r.back());
+                    self.top = 0;
+                }
+                Act::Stay
+            }
+            "o.layer.save-done" => {
+                if let Screen::Done(d) = &mut self.screen {
+                    d.toggle();
+                    self.top = 0;
+                }
+                Act::Stay
+            }
             // Esc while settling cancels the update: the document stays as
             // it was, and the screen for the file changed on disk is back
             "esc.layer.save-settle" => {
@@ -294,7 +373,24 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
     match press {
         Press::Open => open(shared),
         Press::Save => save(shared, nav),
-        Press::Anyway => install(shared, Accepts::Problems),
+        Press::Anyway => install(shared, nav, Accepts::Problems, After::Caller),
+        Press::Done => {
+            let line = match top(nav).map(|s| &s.screen) {
+                Some(Screen::Done(d)) => d.message(),
+                _ => return Vec::new(),
+            };
+            nav.close_sheet();
+            shared.message = line;
+            Vec::new()
+        }
+        Press::Restart(yes) => {
+            let accepts = match top(nav).map(|s| &s.screen) {
+                Some(Screen::Restart(r)) => r.accepts(),
+                _ => return Vec::new(),
+            };
+            let after = if yes { After::Restart } else { After::Enable };
+            install(shared, nav, accepts, after)
+        }
         Press::Update => update(shared, nav),
         Press::Overwrite => {
             if let Some(s) = top(nav) {
@@ -356,43 +452,125 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool
         Came::Read(Err(why)) => shared.say(why),
         Came::Saved(done) => {
             shared.installs.running = false;
-            while matches!(nav.sheets().last(), Some(Sheet::Save(_))) {
-                nav.close_sheet();
-            }
-            let mut effects = Vec::new();
-            shared.message = Some(match done {
-                Ok(saved) => {
-                    let n = shared.document().count();
-                    let active = &shared.document().content().active;
-                    if !active.is_empty() {
-                        effects.push(Effect::Desk(Op::Fonts));
-                    }
-                    // a save that installed system fonts changed the fonts
-                    // found, which the lists read again
-                    let installed = active.installs().next().is_some();
-                    shared.documents.saved(saved.installed);
-                    if installed {
-                        shared.found.again();
-                    }
-                    let target = &shared.installs.target;
-                    Message {
-                        line: if scratch {
-                            words::saved_scratch(n, target)
-                        } else {
-                            words::saved(n, target)
-                        },
-                        more: Some(saved.said),
-                    }
-                }
-                Err(why) => Message {
-                    line: words::not_saved(&why),
-                    more: Some(why),
-                },
-            });
-            return effects;
+            return saved(done, shared, nav, scratch);
         }
     }
     Vec::new()
+}
+
+/// The privileged step handed back `done`: the restart question before
+/// anything is saved, or the last screen, which says what the save did,
+/// and leaves the done line on the tab's message row once it closes.
+fn saved(
+    done: Result<Saved, String>,
+    shared: &mut Shared,
+    nav: &mut Nav,
+    scratch: bool,
+) -> Vec<Effect> {
+    let done = match done {
+        Ok(Saved {
+            step: Step::Asks(question),
+            ..
+        }) => {
+            ask_restart(question, shared, nav);
+            return Vec::new();
+        }
+        // the loop steps aside for the password, so a step that still
+        // needs it had no terminal to ask on
+        Ok(Saved {
+            step: Step::Password,
+            ..
+        }) => Err(words::NO_PASSWORD_TERMINAL.to_owned()),
+        done => done,
+    };
+    while matches!(nav.sheets().last(), Some(Sheet::Save(_))) {
+        nav.close_sheet();
+    }
+    let target = shared.installs.target.clone();
+    let mut effects = Vec::new();
+    let (message, screen) = match done {
+        Ok(saved) => {
+            let n = shared.document().count();
+            let active = &shared.document().content().active;
+            if !active.is_empty() {
+                effects.push(Effect::Desk(Op::Fonts));
+            }
+            // a save that installed system fonts changed the fonts found,
+            // which the lists read again, and the last screen counts them
+            // and the copies it activated
+            let fonts = active.installs().count();
+            let activated = active
+                .installs()
+                .filter(|(_, copy)| active.get(copy) == Some(Change::Activate))
+                .count();
+            let installed = fonts > 0;
+            shared.documents.saved(saved.installed.clone());
+            if installed {
+                shared.found.again();
+            }
+            // the console now draws the saved configuration's font, so
+            // leaving gives back only what a tryout changes after this
+            crate::live::leave::saved(&mut shared.console);
+            let outcome = match saved.step {
+                Step::Done(outcome) => outcome,
+                Step::Asks(_) | Step::Password => None,
+            };
+            let (line, first) = if scratch {
+                (
+                    words::saved_scratch(n, &target),
+                    words::done_scratch(n, &target),
+                )
+            } else {
+                (words::saved(n, &target), words::done_saved(n, &target))
+            };
+            let system = !scratch && review::system(shared);
+            (
+                Message {
+                    line,
+                    more: Some(saved.said.clone()),
+                },
+                done::Done::saved(first, outcome, system, saved.said)
+                    .with_fonts(if scratch { 0 } else { fonts }, activated),
+            )
+        }
+        Err(why) => (
+            Message {
+                line: words::not_saved(&why),
+                more: Some(why.clone()),
+            },
+            done::Done::failed(&why),
+        ),
+    };
+    let installed = shared.document().installed().clone();
+    nav.open_sheet(Sheet::Save(Box::new(Save::new(
+        Screen::Done(screen.with_message(message)),
+        installed,
+        target,
+    ))));
+    effects
+}
+
+/// The restart question, on Save's sheet in place of the review it was
+/// saved from: nothing is saved until the person answers.
+fn ask_restart(question: Question, shared: &mut Shared, nav: &mut Nav) {
+    let sudo = shared.installs.euid != 0;
+    let review = match top(nav).map(|s| &s.screen) {
+        Some(Screen::Review(r)) => r.clone(),
+        _ => review::Review::of(shared, None),
+    };
+    let accepts = top(nav).map_or(Accepts::Nothing, |s| s.accepts);
+    let screen = Screen::Restart(restart::Restart::new(question, accepts, sudo, review));
+    match top(nav) {
+        Some(s) => {
+            s.screen = screen;
+            s.top = 0;
+        }
+        None => {
+            let target = shared.installs.target.clone();
+            let installed = shared.document().installed().clone();
+            nav.open_sheet(Sheet::Save(Box::new(Save::new(screen, installed, target))));
+        }
+    }
 }
 
 /// The check judged the open document: a review on screen lists the
@@ -477,7 +655,7 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
         return Vec::new();
     };
     if !r.refused() {
-        return install(shared, Accepts::Nothing);
+        return install(shared, nav, Accepts::Nothing, After::Caller);
     }
     let question = words::anyway_question(r);
     s.show_refused();
@@ -485,12 +663,18 @@ fn save(shared: &mut Shared, nav: &mut Nav) -> Vec<Effect> {
     Vec::new()
 }
 
-/// The privileged step, with `accepts` what the person said yes to, which
-/// the install bundle records.
-fn install(shared: &mut Shared, accepts: Accepts) -> Vec<Effect> {
+/// The privileged step, with `accepts` what the person said yes to and
+/// `after` their answer to the restart question, which the install bundle
+/// records. [`After::Caller`] has the step ask the question first, where
+/// it has one, and save nothing yet.
+fn install(shared: &mut Shared, nav: &mut Nav, accepts: Accepts, after: After) -> Vec<Effect> {
+    if let Some(s) = top(nav) {
+        s.accepts = accepts;
+    }
     shared.installs.running = true;
     vec![Effect::Install(Plan {
         accepts,
+        after,
         ..Plan::default()
     })]
 }

@@ -2917,24 +2917,56 @@ other any.question.system-font(yes y.question.system-font; undo) below 80×25 +u
 other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	other any.question.system-font(yes y.question.system-font; undo) +unsaved	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	other any.too-small(undo) +unsaved	
 other any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	y	other any.too-small(undo) +unsaved	change
-other any.save +unsaved	Click button	other flow(DISPLAYS) +unsaved	install
+other any.save +unsaved	Click button	other any.save.restart +unsaved	install
 other any.save +unsaved	Ctrl-C	other left	exit 0
 other any.save +unsaved	Ctrl-F	other any.find +unsaved	
-other any.save +unsaved	Ctrl-S	other flow(DISPLAYS) +unsaved	install
-other any.save +unsaved	Enter	other flow(DISPLAYS) +unsaved	install
+other any.save +unsaved	Ctrl-S	other any.save.restart +unsaved	install
+other any.save +unsaved	Enter	other any.save.restart +unsaved	install
 other any.save +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.save +unsaved	F1	other any.about +unsaved	
 other any.save +unsaved	Shrink	other any.too-small +unsaved	
 other any.save +unsaved	q	other left	exit 0
-other any.save(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	install
+other any.save(undo) +unsaved	Click button	other any.save.restart(undo) +unsaved	install
 other any.save(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.save(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.save(undo) +unsaved	Ctrl-S	other flow(NEW; undo) +unsaved	install
-other any.save(undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	install
+other any.save(undo) +unsaved	Ctrl-S	other any.save.restart(undo) +unsaved	install
+other any.save(undo) +unsaved	Enter	other any.save.restart(undo) +unsaved	install
 other any.save(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.save(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.save(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.save(undo) +unsaved	q	other left	exit 0
+other any.save.done +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.save.done +unsaved	Ctrl-C	other left	exit 0
+other any.save.done +unsaved	Ctrl-F	other any.find +unsaved	
+other any.save.done +unsaved	Enter	other flow(DISPLAYS) +unsaved	
+other any.save.done +unsaved	Esc	other flow(DISPLAYS) +unsaved	
+other any.save.done +unsaved	F1	other any.about +unsaved	
+other any.save.done +unsaved	Shrink	other any.too-small +unsaved	
+other any.save.done +unsaved	q	other left	exit 0
+other any.save.done(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.save.done(undo) +unsaved	Ctrl-C	other left	exit 0
+other any.save.done(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.save.done(undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	
+other any.save.done(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
+other any.save.done(undo) +unsaved	F1	other any.about(undo) +unsaved	
+other any.save.done(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.save.done(undo) +unsaved	q	other left	exit 0
+other any.save.restart +unsaved	Click button	other any.save.done +unsaved	install
+other any.save.restart +unsaved	Ctrl-C	other left	exit 0
+other any.save.restart +unsaved	Ctrl-F	other any.find +unsaved	
+other any.save.restart +unsaved	Esc	other any.save +unsaved	
+other any.save.restart +unsaved	F1	other any.about +unsaved	
+other any.save.restart +unsaved	Shrink	other any.too-small +unsaved	
+other any.save.restart +unsaved	n	other any.save.done +unsaved	install
+other any.save.restart +unsaved	y	other any.save.done +unsaved	install
+other any.save.restart(undo) +unsaved	Click button	other any.save.done(undo) +unsaved	install
+other any.save.restart(undo) +unsaved	Ctrl-C	other left	exit 0
+other any.save.restart(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.save.restart(undo) +unsaved	Esc	other any.save(undo) +unsaved	
+other any.save.restart(undo) +unsaved	F1	other any.about(undo) +unsaved	
+other any.save.restart(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.save.restart(undo) +unsaved	n	other any.save.done(undo) +unsaved	install
+other any.save.restart(undo) +unsaved	y	other any.save.done(undo) +unsaved	install
 other any.search	Backspace	other effects(=Show:)	
 other any.search	Backspace	other fonts(=Show:)	
 other any.search	Backspace	other help(Help)	

@@ -1,10 +1,19 @@
-//! The step that saves, which the loop runs while the TUI steps aside, so
-//! sudo asks for the password on the terminal. It runs the same steps as
-//! `vtium config install`: the check, the install bundle built from the
-//! draft and its base, `sudo vtium-config apply DIR`, the history of the
-//! file it replaces, and then, for the system's vtium.conf, the step that
-//! enables vtium on the VTs its heads name and asks whether to start and
-//! restart it there. It names the command before sudo asks.
+//! The step that saves. It runs the same steps as `vtium config install`:
+//! the check, the install bundle built from the draft and its base, `sudo
+//! vtium-config apply DIR`, and the history of the file it replaces. For
+//! the system's vtium.conf it first reads where vtium runs, as the user,
+//! and hands back the question whether to restart vtium where there is
+//! something to start or restart; the answer goes into the install
+//! bundle, and `apply` itself enables, starts and restarts vtium as root
+//! (vtium-config-core's `vts::after_apply`).
+//!
+//! The loop runs the step with the TUI on screen, its terminal raw, so
+//! sudo cannot ask for a password there: sudo runs with `-n`, and where it
+//! needs the password the step hands back [`Step::Password`] having saved
+//! nothing. The loop then steps aside and runs the step again, on the
+//! terminal in its line mode, where sudo asks. What the commands print
+//! never reaches the terminal: it comes back in [`Saved::said`] for Save's
+//! last screen.
 //!
 //! [`installed`] reads what is installed now, for the review. [`step`] and
 //! [`read`] take a [`Session`], so a test runs them over a machine in a
@@ -17,7 +26,10 @@
 //!
 //! References:
 //! - ADR-1403 D8, "Save: the review, then sudo once": Save saves through
-//!   the steps of `vtium config install`, and sudo asks once.
+//!   the steps of `vtium config install`, and sudo asks once; its note of
+//!   2026-11-28 on Save's last screen: the question before sudo, the
+//!   answer in the bundle, the TUI stepping aside only for the password,
+//!   and the output kept off the terminal.
 //! - ADR-1201 D5: `vtium-config apply DIR` through sudo, the root side's
 //!   check of the file again before it writes it, and the step after it
 //!   on the VTs.
@@ -29,15 +41,15 @@
 use std::ffi::OsString;
 use std::io::Write;
 
-use vtium_config_core::apply::{Ask, Runner};
+use vtium_config_core::apply::Runner;
 use vtium_config_core::document::{Installed, OnDisk};
-use vtium_config_core::draft::{Accepts, Plan};
-use vtium_config_core::drafts::{Over, Session, Unrouted, run_child};
+use vtium_config_core::draft::{Accepts, After, Plan};
+use vtium_config_core::drafts::{Over, Session, Unrouted};
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
-use vtium_config_core::vts;
+use vtium_config_core::vts::{self, Outcome, Question};
 
-use super::Saved;
+use super::{Saved, Step};
 
 /// What a save hands each command before it runs it, as the command is
 /// shown: `Err` says why the command must not run, and the save stops
@@ -61,91 +73,182 @@ pub fn read(session: &Session<'_>) -> Result<Installed, String> {
         .map_err(|f| f.text().to_owned())
 }
 
-/// Saves the configuration `name` on this machine, on the terminal the
-/// loop handed back: sudo asks for the password there, and so does the
-/// question whether to restart vtium. Each command goes to `before`
-/// first, as [`step_logged`] says. What the step prints shows on the
-/// terminal and comes back in [`Saved::said`]. Where something follows
-/// the last question, the step waits for Enter, so the person reads it
-/// before the TUI's screen comes back.
+/// Saves the configuration `name` on this machine. Where the terminal is
+/// the TUI's, raw, sudo runs with `-n`, and a sudo that needs the password
+/// hands back [`Step::Password`]; on the terminal the loop handed back, in
+/// its line mode, sudo asks for the password there. Each command goes to
+/// `before` first, as [`step_logged`] says.
 pub fn save(paths: &Paths, name: &str, plan: &Plan, before: Before<'_>) -> Result<Saved, String> {
     let store = Store::system().map_err(|f| f.text().to_owned())?;
     let session = Session { store, paths };
-    let mut out = Tee::default();
-    let answered = std::cell::Cell::new(0usize);
-    let ran = std::cell::Cell::new(false);
-    let mut run = |argv: &[OsString]| {
-        ran.set(true);
-        run_child(&crate::port::signals::released(argv))
+    let asks = line_mode();
+    let mut run = |argv: &[OsString]| run_child(&crate::port::signals::released(argv), asks);
+    let sudo = if asks { Sudo::Asks } else { Sudo::Quiet };
+    step_logged(&session, name, plan, sudo, &mut run, before)
+}
+
+/// sudo's option that has it fail where it would ask for a password.
+const QUIET: &str = "-n";
+
+/// How sudo runs in a save.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sudo {
+    /// sudo may ask for the password on the terminal.
+    Asks,
+    /// sudo runs with `-n`, because the terminal is the TUI's.
+    Quiet,
+}
+
+/// Whether the terminal on standard input is in its line mode, as the
+/// loop hands it back when it steps aside, so that sudo can read a
+/// password there. The TUI holds it raw.
+fn line_mode() -> bool {
+    rustix::termios::tcgetattr(std::io::stdin())
+        .is_ok_and(|t| t.local_modes.contains(rustix::termios::LocalModes::ICANON))
+}
+
+/// Whether what sudo printed says it needs a password, or another way to
+/// tell who the person is, that `-n` forbade it to ask for: sudo's own
+/// words, and those of sudo-rs and doas.
+pub fn wants_password(said: &str) -> bool {
+    said.lines().any(|l| {
+        let l = l.to_ascii_lowercase();
+        l.contains("a password is required")
+            || l.contains("authentication is required")
+            || l.contains("authentication required")
+    })
+}
+
+/// Runs `argv` as a child, with what it prints captured, never shown on
+/// the terminal: whether it succeeded, and what it printed. Where `asks`
+/// holds, its standard input is the terminal's, so sudo can ask there;
+/// otherwise it reads nothing, since the TUI reads the terminal.
+fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
+    if asks {
+        return vtium_config_core::drafts::run_child(argv);
+    }
+    let Some((program, args)) = argv.split_first() else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "no command to install with",
+        ));
     };
-    let mut ask = |out: &mut dyn Write, question: &str| -> bool {
-        let yes = vts::ask_line(out, question);
-        answered.set(usize::MAX);
-        yes
-    };
-    let refused = std::cell::Cell::new(false);
-    let mut noted = |command: &str| {
-        let fine = before(command);
-        refused.set(refused.get() || fine.is_err());
-        fine
-    };
-    let done = step_logged(
-        &session, name, plan, &mut run, &mut ask, &mut noted, &mut out,
+    let ran = std::process::Command::new(program)
+        .args(args)
+        .stdin(std::process::Stdio::null())
+        .output()?;
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&ran.stdout),
+        String::from_utf8_lossy(&ran.stderr)
     );
-    // a save whose first command `before` refused ran nothing and printed
-    // only its first line, so the TUI comes back at once with the reason
-    if let (Err(why), true, false) = (&done, refused.get(), ran.get()) {
-        return Err(why.clone());
+    Ok((ran.status.success(), said))
+}
+
+/// The question Save asks before it saves the draft `name` through
+/// `session`, read from `vtium console status` run through `run` as the
+/// user: `None` where there is nothing to ask, because the save does not
+/// write the system's files, writes only what vtium reads again at the
+/// next login, finds nothing to start or restart, or cannot read where
+/// vtium runs. The status command goes to `before` first.
+fn question(
+    session: &Session<'_>,
+    name: &str,
+    text: &str,
+    run: Runner<'_>,
+    before: Before<'_>,
+) -> Result<Option<Question>, String> {
+    if session.via().is_none() || !restarts(session, name, text)? {
+        return Ok(None);
     }
-    if answered.get() == 0 || done.is_err() {
-        let _ = writeln!(out, "{}", vts::PRESS_ENTER);
-        let mut line = String::new();
-        let _ = std::io::BufRead::read_line(&mut std::io::stdin().lock(), &mut line);
+    let argv: Vec<OsString> = vec![
+        session.paths.vtium.clone(),
+        "console".into(),
+        "status".into(),
+    ];
+    before(&vts::shown(&argv))?;
+    let status = match run(&argv) {
+        Ok((true, printed)) => vts::read_status(&printed),
+        _ => None,
+    };
+    Ok(status
+        .map(|status| vts::ahead(text, &status))
+        .filter(|q| !q.is_empty()))
+}
+
+/// Whether saving the draft `name`, `text`, writes something vtium reads
+/// only when it starts: vtium.conf, a font set or a color scheme.
+fn restarts(session: &Session<'_>, name: &str, text: &str) -> Result<bool, String> {
+    let fail = |f: vtium_config_core::outcome::Fail| f.text().to_owned();
+    if session.installed().map_err(fail)?.as_deref() != Some(text) {
+        return Ok(true);
     }
-    let said = String::from_utf8_lossy(&out.kept).into_owned();
-    match done {
-        Ok(installed) => Ok(Saved { installed, said }),
-        Err(why) => Err(format!("{why}\n{}", said.trim_end())),
-    }
+    let (frits, _) = session.frit_changes(name).map_err(fail)?;
+    let schemes = session.scheme_changes(name).map_err(fail)?;
+    Ok(!frits.is_empty() || !schemes.is_empty())
 }
 
 /// Saves the draft `name` through `session`, as [`step_logged`] does,
-/// with nothing to hand each command to first.
+/// with sudo free to ask and nothing to hand each command to first.
 pub fn step(
     session: &Session<'_>,
     name: &str,
     plan: &Plan,
     run: Runner<'_>,
-    ask: Ask<'_>,
-    out: &mut dyn Write,
-) -> Result<Installed, String> {
-    step_logged(session, name, plan, run, ask, &mut |_| Ok(()), out)
+) -> Result<Saved, String> {
+    step_logged(session, name, plan, Sudo::Asks, run, &mut |_| Ok(()))
 }
 
-/// Saves the draft `name` through `session`: names the save and its
-/// first command, then installs the draft as `vtium config install`
-/// does, through `run` and `ask`, writing what it does to `out`. A yes to
-/// Save anyway is `plan.accepts`.
-/// Each command goes to `before` as it is shown, once the install bundle
-/// it names is built, and runs only once `before` lets it; run as root,
-/// the step that writes the files goes to `before` first instead. Where
+/// Saves the draft `name` through `session`. Where `plan.after` is
+/// [`After::Caller`], the person has not answered the restart question:
+/// for the system's file the step first reads where vtium runs, and
+/// hands the question back with nothing saved where there is something
+/// to start or restart. Otherwise it names the save and its first
+/// command, then installs the draft as `vtium config install` does,
+/// through `run`, with the answer in the install bundle, so the
+/// privileged step takes the step on the VTs. With [`Sudo::Quiet`], sudo
+/// runs with `-n`, and where it says it needs the password the step hands
+/// back [`Step::Password`], having installed nothing. A yes to Save
+/// anyway is `plan.accepts`.
+///
+/// Each command goes to `before` as it runs, once the install bundle it
+/// names is built, and runs only once `before` lets it; run as root, the
+/// step that writes the files goes to `before` first instead. Where
 /// `before` refuses the first command, nothing is installed and the step
 /// fails with the refusal's reason. Returns what is installed after the
-/// save.
+/// save, everything the step printed, and what became of vtium on the
+/// VTs, which it reads from what the privileged step printed.
 pub fn step_logged(
     session: &Session<'_>,
     name: &str,
     plan: &Plan,
+    sudo: Sudo,
     run: Runner<'_>,
-    ask: Ask<'_>,
     before: Before<'_>,
-    out: &mut dyn Write,
-) -> Result<Installed, String> {
+) -> Result<Saved, String> {
     let text = session
         .store
         .read_draft(name)
         .map_err(|f| f.text().to_owned())?
         .unwrap_or_default();
+    // the question comes first, and nothing is saved until the person
+    // answers it; with nothing to ask, the privileged step still enables
+    // vtium on the VTs the heads name
+    let after = match plan.after {
+        After::Caller => match question(session, name, &text, run, before)? {
+            Some(question) => {
+                return Ok(Saved {
+                    installed: read(session)?,
+                    said: String::new(),
+                    step: Step::Asks(question),
+                });
+            }
+            None if session.via().is_some() => After::Enable,
+            None => After::Caller,
+        },
+        after => after,
+    };
+    let mut out = Vec::new();
     let _ = writeln!(
         out,
         "vtium-config is saving {name} to {}. It runs:",
@@ -159,16 +262,25 @@ pub fn step_logged(
             session.installed_path().display()
         ))?;
     }
-    // the first command is the privileged step, which the person sees
-    // before sudo asks; the commands after it print themselves
+    // the first command is the privileged step, which the output names
+    // before what it prints
     let mut first = true;
     let shown = std::cell::RefCell::new(Vec::new());
     // why `before` refused the first command, which the step then fails
     // with in place of the install's own words for a command that did not
     // start
     let mut refused = None;
+    // sudo, run with -n, said it needs the password
+    let mut password = false;
     let mut named = |argv: &[OsString]| {
-        let command = vts::shown(argv);
+        // sudo runs with -n where the terminal is the TUI's, and `before`
+        // sees the command as it runs
+        let mut argv = argv.to_vec();
+        let quiet = sudo == Sudo::Quiet && argv.first() == Some(&session.paths.sudo);
+        if quiet {
+            argv.insert(1, QUIET.into());
+        }
+        let command = vts::shown(&argv);
         if let Err(why) = before(&command) {
             if first {
                 refused = Some(why.clone());
@@ -179,28 +291,54 @@ pub fn step_logged(
             first = false;
             let _ = writeln!(shown.borrow_mut(), "  {command}");
         }
-        run(argv)
+        let ran = run(&argv);
+        if quiet && let Ok((false, said)) = &ran {
+            password = password || wants_password(said);
+        }
+        ran
     };
     let unrouted = match plan.accepts {
         Accepts::Nothing => Unrouted::Refuse,
         Accepts::NoRoute => Unrouted::Install,
         Accepts::Problems => Unrouted::Anyway,
     };
-    let mut buffered = Buffered { shown: &shown, out };
-    let installed = session.install_over(
+    let mut buffered = Buffered {
+        shown: &shown,
+        out: &mut out,
+    };
+    let installed = session.install_after(
         name,
         &text,
         Over::Refuse,
         unrouted,
+        after,
         &mut named,
-        Some(ask),
+        None,
         &mut buffered,
     );
     if let Some(why) = refused {
         return Err(why);
     }
-    installed.map_err(|f| f.text().to_owned())?;
-    read(session)
+    if password {
+        return Ok(Saved {
+            installed: read(session)?,
+            said: String::new(),
+            step: Step::Password,
+        });
+    }
+    let said = String::from_utf8_lossy(&out).into_owned();
+    if let Err(f) = installed {
+        return Err(format!("{}\n{}", f.text(), said.trim_end()));
+    }
+    let outcome = match after {
+        After::Caller => None,
+        After::Enable | After::Restart => Outcome::read(&said, &text),
+    };
+    Ok(Saved {
+        installed: read(session)?,
+        said,
+        step: Step::Done(outcome),
+    })
 }
 
 /// A writer that writes first the lines the runner kept, the command the
@@ -219,25 +357,5 @@ impl Write for Buffered<'_> {
 
     fn flush(&mut self) -> std::io::Result<()> {
         self.out.flush()
-    }
-}
-
-/// The terminal, with a copy of everything written to it.
-#[derive(Default)]
-struct Tee {
-    kept: Vec<u8>,
-}
-
-impl Write for Tee {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.kept.extend_from_slice(buf);
-        let mut terminal = std::io::stdout().lock();
-        terminal.write_all(buf)?;
-        terminal.flush()?;
-        Ok(buf.len())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        std::io::stdout().flush()
     }
 }

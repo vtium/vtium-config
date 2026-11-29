@@ -97,8 +97,7 @@ impl Review {
             font_sets: !font_sets.is_empty(),
             schemes: !schemes.is_empty(),
             batch: !active.is_empty(),
-            system: shared.installs.target.parent()
-                == Some(vtium_config_core::places::default_configdir().as_path()),
+            system: system(shared),
             // root writes the files itself, with no sudo
             sudo: shared.installs.euid != 0,
         };
@@ -276,6 +275,13 @@ impl Review {
 /// route is a problem the check refuses the file for, though it stops
 /// nothing in the Problems list, since Save asks about it as about the
 /// rest.
+/// Whether Save writes the system's vtium.conf, which the vtium on each
+/// VT reads, rather than one in a folder that `--configdir` names.
+pub fn system(shared: &Shared) -> bool {
+    shared.installs.target.parent()
+        == Some(vtium_config_core::places::default_configdir().as_path())
+}
+
 fn refuses(problem: &Problem) -> bool {
     problem.stops || says_no_route(&problem.line)
 }

@@ -26,6 +26,7 @@ Expect "11 pt"
 Escape
 Ctrl+S
 Ctrl+S
+y
 Expect Saved
 ```
 
@@ -49,7 +50,7 @@ user@padnoir:~$ _
 
 The person copies the macro to `cullet-11-rehearse.vtmacro` without its `Set Live` line, and plays it with `vtium config tui --macro cullet-11-rehearse.vtmacro`. The player plays on a scratch copy, a copy of the open configuration in a folder that goes when the TUI leaves. It pauses 100 milliseconds between keys, so the person can follow, and any key from the terminal stops it. The top row says "scratch copy" while it plays.
 
-On a scratch copy, Save shows its review and then runs nothing. It counts the scratch copy as saved, so `Expect Saved` passes. The TUI stays open where the macro ended, and the message row says "cullet-11-rehearse.vtmacro ended after line 15: every step passed." Here the person has pressed F1 on Save's message, which says what a real Save would have run.
+On a scratch copy, Save shows its review and then runs nothing. It asks nothing about a restart, so `y` at line 15 changes nothing. Save counts the scratch copy as saved, so `Expect Saved` passes, and its last screen says so. The TUI stays open where the macro ended, and the message row says "cullet-11-rehearse.vtmacro ended after line 16: every step passed." Here the person has pressed Enter on Save's last screen, then F1 on Save's message, which says what a real Save would have run.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help padnoir · scratch copy · 2 problems
@@ -171,7 +172,7 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
-│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -185,9 +186,9 @@ A live run starts only from a saved configuration, so its Save installs only wha
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen plays the run on a configuration in memory, and its top row leaves LIVE out. A real live run's top row also shows LIVE. It starts with Terminus not active, so it lists four warnings where padnoir lists two.*
 
-Ctrl+S at line 15 saves. A live run runs the real commands, and it changes nothing about privilege. sudo asks for the password as it always does, and the player waits while sudo reads the terminal. Before vtium-config runs a real command, it logs one line that names the macro, the step's line and the command. Here the line starts "live macro cullet-11.vtmacro line 15 runs:", followed by the sudo command with the folder of the install bundle. The line goes to the system journal, where sudo writes its own line for the same command. On a machine with no journal it goes to standard error. vtium-config never runs a command it could not log.
+Ctrl+S at line 15 asks whether to restart vtium, as in [chapter 3](03-saving.md), and `y` at line 16 answers yes and saves. A live run runs the real commands, and it changes nothing about privilege. sudo asks for the password as it always does, and the player waits while sudo reads the terminal. Before vtium-config runs a real command, it logs one line that names the macro, the step's line and the command. Here the line for the install starts "live macro cullet-11.vtmacro line 16 runs:", followed by the sudo command with the folder of the install bundle. The line goes to the system journal, where sudo writes its own line for the same command. On a machine with no journal it goes to standard error. vtium-config never runs a command it could not log.
 
-`Expect Saved` at line 16 passes, and the macro ends with the TUI open on the Looks tab, My-Look at 11 pt.
+`Expect Saved` at line 17 passes, and the macro ends on Save's last screen, which says that vtium now runs with the new file on VT 1. Enter there goes back to the Looks tab, My-Look at 11 pt.
 
 ### Who may run live
 

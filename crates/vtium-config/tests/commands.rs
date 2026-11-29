@@ -1340,6 +1340,136 @@ fn a_font_of_yours_installs_and_activates_with_the_draft() {
     assert!(!changes.exists(), "the draft keeps no change it installed");
 }
 
+/// One Save in the TUI carries a font of the person's own and the answer
+/// to the restart question in the same install bundle: the privileged
+/// step runs once, installs the font with the font helper before the
+/// batch file that activates it, and finds the answer in the bundle's
+/// manifest, where root's `apply` acts on it for the system's files. The
+/// fixture's directories are not the system's, so this `apply` writes the
+/// files and takes no step on the VTs.
+///
+/// References:
+/// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
+/// - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the bundle records the answer, so sudo asks once.
+#[test]
+fn one_save_installs_a_font_of_yours_and_carries_the_restart_answer() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    use std::ffi::OsString;
+    use vtium_config::draft::{After, Plan};
+    let f = fixture("system-font-restart", Some("font-size=12\n"));
+    let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
+    test_font(&mine, "Version 1.0");
+    let target = f.etc().join("local-fonts/MyMono.ttf");
+    let set = f.run(&["set", "font-size", "13"]);
+    assert_eq!(set.status, 0, "{}{}", set.out, set.err);
+    let ran = f.run(&["draft", "list"]);
+    let name = ran
+        .out
+        .lines()
+        .find_map(|l| l.strip_prefix("* "))
+        .and_then(|l| l.split('\t').next())
+        .expect("a current draft")
+        .to_owned();
+    let changes = f.root.join(format!("config/vtium/drafts/{name}.batch"));
+    std::fs::write(
+        &changes,
+        format!(
+            "install {}\t{}\nactivate {}\n",
+            mine.display(),
+            target.display(),
+            target.display()
+        ),
+    )
+    .expect("the draft's changes");
+    // the TUI's save step, with the fixture's directories and the real
+    // font helper
+    let root = f.root.clone();
+    let store = vtium_config::store::Store::locate(
+        rustix::process::geteuid().as_raw(),
+        move |var: &str| match var {
+            "HOME" => Some(root.join("home").into()),
+            "XDG_CONFIG_HOME" => Some(root.join("config").into()),
+            "XDG_STATE_HOME" => Some(root.join("state").into()),
+            _ => None,
+        },
+        |_| None,
+    )
+    .expect("the store");
+    let paths = vtium_config::places::Paths {
+        configdir: f.etc(),
+        frits: Ok(f.etc().join("fonts")),
+        drafts: f.root.join("state/vtium/drafts"),
+        sudo: "sudo".into(),
+        vtium: vtium().into(),
+        helper: vtium_config::specimen::Helper::at(BIN),
+        sys: f.root.join("sys"),
+    };
+    let session = vtium_config::drafts::Session {
+        store,
+        paths: &paths,
+    };
+    // each run of the privileged step, which the test runs as the binary
+    // with the fixture's runtime folder, and the bundle it was given
+    let mut applies: Vec<PathBuf> = Vec::new();
+    let mut run = |argv: &[OsString]| -> std::io::Result<(bool, String)> {
+        let (program, args) = argv.split_first().expect("a command");
+        assert!(
+            args.iter().any(|a| a == "apply"),
+            "{program:?} {args:?} is no apply"
+        );
+        applies.push(PathBuf::from(args.last().expect("the bundle")));
+        let o = home::command(BIN)
+            .args(args)
+            .env("XDG_RUNTIME_DIR", f.root.join("run"))
+            .output()?;
+        Ok((
+            o.status.success(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            ),
+        ))
+    };
+    let yes = Plan {
+        after: After::Restart,
+        ..Plan::default()
+    };
+    let saved = vtium_config_tui::save::privileged::step(&session, &name, &yes, &mut run)
+        .expect("the save");
+    drop(run);
+    assert_eq!(applies.len(), 1, "{}", saved.said);
+    assert!(
+        saved.said.contains(&format!("wrote\t{}", target.display())),
+        "{}",
+        saved.said
+    );
+    assert_eq!(
+        std::fs::read(&target).expect("the copy"),
+        std::fs::read(&mine).expect("the font")
+    );
+    let batch = std::fs::read_to_string(f.etc().join("batch.conf")).expect("the batch file");
+    assert!(
+        batch.lines().any(|l| l == target.to_str().expect("a path")),
+        "{batch}"
+    );
+    // the one bundle holds the font and the answer
+    let bundle = &applies[0];
+    assert!(
+        bundle.join("system-font/MyMono.ttf").is_file(),
+        "{bundle:?}"
+    );
+    let manifest = std::fs::read_to_string(bundle.join("MANIFEST")).expect("the manifest");
+    assert!(
+        manifest.lines().any(|l| l == "after\trestart"),
+        "{manifest}"
+    );
+    assert!(!changes.exists(), "the draft keeps no change it installed");
+}
+
 /// The system fonts folder that `apply` makes, and every folder above it
 /// that it makes, can be read by every user, whatever umask `apply` runs
 /// under: `sudo` keeps the person's umask, and with 077 neither the font

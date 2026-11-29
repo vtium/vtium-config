@@ -713,13 +713,21 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
         s.screen.contains("[Ctrl+S] Save  [w] Whole file") && s.screen.contains(&title)
     });
     c.key(SAVE);
-    // the save prints on the plain terminal, and waits for Enter
-    c.until("saved", |s| {
-        s.screen.contains("installed draft") && s.screen.contains(vtium_config::vts::PRESS_ENTER)
+    // the last screen says what the save did, and [o] shows what the
+    // step printed, which never reached the terminal by itself
+    let done = format!("Saved {}:", vtium_config_tui::save::words::shown(&target));
+    let shown = c.until("saved", |s| {
+        s.screen.contains(&done) && s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
+    });
+    assert!(!shown.contains("installed draft"), "{shown}");
+    c.key(b"o");
+    c.until("the step's output", |s| {
+        s.screen.contains("installed draft")
     });
     c.key(b"\r");
-    let done = format!("Saved {}:", vtium_config_tui::save::words::shown(&target));
-    c.until("back", |s| s.screen.contains(&done));
+    c.until("back", |s| {
+        s.screen.contains(&done) && !s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
+    });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
@@ -732,11 +740,12 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
         conf
     );
     assert!(!root.join("sudo.ran").exists(), "the save ran sudo");
-    // the TUI left its screen for the save and came back
+    // the TUI kept its screen through the save and left only at the end
     let written = String::from_utf8_lossy(&c.written()).into_owned();
-    assert!(
-        written.matches("\x1b[?1049l").count() >= 2,
-        "left for the save and at the end"
+    assert_eq!(
+        written.matches("\x1b[?1049l").count(),
+        1,
+        "left only at the end"
     );
 }
 
@@ -815,8 +824,10 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
         .expect("the settings");
     let mut c = Console::start(master, 80, 25, Kind::Vtium { ops: true }, TAKES);
-    // the check runs the console this build made, never the host's
-    let vtium = console_bin::vtium();
+    // the check runs the console this build made, never the host's, and
+    // where vtium runs cannot be read, so Save asks nothing whatever runs
+    // on this machine
+    let vtium = no_status(&root);
     let child = tui_with(
         &slave,
         &root,
@@ -833,24 +844,38 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     new_look(&mut c);
     let program = env!("CARGO_BIN_EXE_vtium-config");
     save(&mut c);
-    // the failure, with what the stand-in printed, on the plain terminal
-    c.until("failed", |s| {
+    // the failure on Save's last screen, and what the stand-in printed
+    // behind [o]
+    let failed = c.until("failed", |s| s.screen.contains(" Nothing saved: "));
+    assert!(
+        !failed.contains("the stand-in installs nothing"),
+        "{failed}"
+    );
+    c.key(b"o");
+    c.until("the output", |s| {
         s.screen.contains("the stand-in installs nothing")
-            && s.screen.contains(vtium_config::vts::PRESS_ENTER)
     });
     c.key(b"\r");
-    c.until("said so", |s| s.screen.contains(" Nothing saved: "));
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
+    // sudo's own -n, since the TUI holds the terminal, then the command a
+    // sudo rule names whole
     let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
     let argv: Vec<&str> = argv.lines().collect();
-    assert_eq!(argv.len(), 3, "{argv:?}");
-    assert_eq!(argv[0], program);
-    assert_eq!(argv[1], "apply");
+    assert_eq!(argv.len(), 4, "{argv:?}");
+    assert_eq!(argv[0], "-n");
+    assert_eq!(argv[1], program);
+    assert_eq!(argv[2], "apply");
     assert!(
-        argv[2].starts_with(root.join("state/vtium").to_str().expect("a path")),
+        argv[3].starts_with(root.join("state/vtium").to_str().expect("a path")),
         "{argv:?}"
+    );
+    let written = String::from_utf8_lossy(&c.written()).into_owned();
+    assert_eq!(
+        written.matches("\x1b[?1049l").count(),
+        1,
+        "left only at the end"
     );
     // the command runs with no signal held, so Ctrl-C at sudo's password
     // prompt, and SIGTERM to what it runs, reach it: the TUI starts it
@@ -871,7 +896,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nif [ \"$2\" = apply ]; then echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
@@ -913,15 +938,17 @@ fn ran(root: &Path) -> String {
     std::fs::read_to_string(root.join("ran")).expect("the stand-ins ran")
 }
 
-/// Saving the system's vtium.conf from the TUI enables vtium on the VT a
-/// head names, through sudo, and asks on the terminal before it starts and
-/// restarts vtium.
+/// Saving the system's vtium.conf from the TUI asks on a screen of its
+/// own, before sudo, whether to restart vtium, reading where it runs as
+/// the user and changing nothing; the answer goes into the install
+/// bundle, and the TUI keeps its screen throughout.
 ///
 /// References:
 /// - ADR-1201 D5: the step after the install, and its question.
-/// - ADR-1403 D8, "Save: the review, then sudo once": Save runs the steps of `vtium config install`.
+/// - ADR-1403 D8, its note of 2026-11-28 on Save's last screen.
 #[test]
-fn installing_the_system_s_file_enables_the_head_s_vt_and_asks_before_a_restart() {
+fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keeps_the_answer() {
+    use vtium_config_tui::save::words;
     let (master, slave) = pair(100, 30);
     let (root, options) = system_install("save-vts");
     let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
@@ -931,33 +958,117 @@ fn installing_the_system_s_file_enables_the_head_s_vt_and_asks_before_a_restart(
         s.screen.contains(QUIT) && s.screen.contains(" pty")
     });
     save(&mut c);
-    // the plain terminal, with vtium console's words and the question; the
-    // terminal wraps the long lines, so their rows are read joined
-    let asked = c
-        .until("asked to restart", |s| s.screen.contains("[y/N]"))
-        .replace('\n', "");
+    let yes = words::restart_yes(&[12], &[2]);
+    c.until("asked to restart", |s| {
+        s.screen.contains(words::RESTART_TITLE) && s.screen.contains(&yes)
+    });
     assert!(
-        asked.contains("vtium is enabled in direct mode on VT 12."),
-        "{asked}"
+        !root.join("ran").exists(),
+        "nothing changes before the answer"
     );
     assert!(
-        asked.contains("Start vtium on VT 12, and restart it on VT 2? [y/N]"),
-        "{asked}"
+        !root.join("manifest").exists(),
+        "sudo runs after the answer"
     );
+    c.key(b"y");
+    c.until("saved", |s| {
+        s.screen.contains("Saved /etc/vtium/vtium.conf: ")
+    });
+    let manifest = std::fs::read_to_string(root.join("manifest")).expect("the bundle");
+    assert!(
+        manifest.lines().any(|l| l == "after\trestart"),
+        "{manifest}"
+    );
+    c.key(b"\r");
+    c.key(b"q");
+    assert_eq!(status(child), 0);
+    c.drained(&slave);
+    let written = String::from_utf8_lossy(&c.written()).into_owned();
     assert_eq!(
-        ran(&root),
-        "enable --direct 12\n",
-        "nothing restarts before the answer"
+        written.matches("\x1b[?1049l").count(),
+        1,
+        "left only at the end"
     );
-    c.key(b"y\r");
-    c.until("back", |s| s.screen.contains(" Saved "));
+    assert!(
+        !written.contains("[y/N]"),
+        "no question on the plain terminal"
+    );
+}
+
+/// Where sudo needs the password, the TUI steps aside only for sudo's
+/// prompt, which sudo reads from the terminal itself, and takes its
+/// screen back for Save's last screen; what the step printed never shows
+/// on the terminal.
+#[test]
+fn the_tui_steps_aside_only_for_sudo_s_password() {
+    let (master, slave) = pair(100, 30);
+    let (root, _fonts) = fixture("save-password");
+    // the stand-in for sudo needs a password: with -n it says so, and
+    // without it reads one from the terminal, then "installs"
+    let sudo = root.join("sudo");
+    script::executable(
+        &sudo,
+        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho \"$pw\" > \"$0.pw\"\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+    );
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
+    let drafts = root.join("config/vtium/drafts");
+    std::fs::create_dir_all(&drafts).expect("the store");
+    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
+        .expect("the settings");
+    let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+    let vtium = no_status(&root);
+    let child = tui_with(
+        &slave,
+        &root,
+        &[
+            "--sudo".as_ref(),
+            sudo.as_os_str(),
+            "--vtium".as_ref(),
+            vtium.as_os_str(),
+        ],
+    );
+    to_looks(&mut c);
+    new_look(&mut c);
+    save(&mut c);
+    c.until("sudo's prompt", |s| {
+        s.screen.contains("[sudo] password for test:")
+    });
+    c.key(b"secret\r");
+    c.until("saved", |s| {
+        s.screen.contains("Saved /etc/vtium/vtium.conf: ")
+    });
+    c.key(b"\r");
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
     assert_eq!(
-        ran(&root),
-        "enable --direct 12\nsystemctl start vtium@tty12\nsystemctl restart vtium@tty2\n"
+        std::fs::read_to_string(root.join("sudo.pw")).expect("sudo read it"),
+        "secret\n"
     );
+    let written = String::from_utf8_lossy(&c.written()).into_owned();
+    assert_eq!(
+        written.matches("\x1b[?1049l").count(),
+        2,
+        "aside once for the password, and at the end"
+    );
+    assert!(!written.contains("wrote /etc/vtium"), "{written}");
+    assert!(!written.contains("password is required"), "{written}");
+}
+
+/// A stand-in for vtium under `root` that runs this build's console for
+/// everything but `vtium console status`, which it fails, so a save of
+/// the system's file asks nothing whatever runs on this machine.
+fn no_status(root: &Path) -> PathBuf {
+    let stand_in = root.join("vtium-no-status");
+    script::executable(
+        &stand_in,
+        &format!(
+            "#!/bin/sh\n[ \"$1 $2\" = 'console status' ] && {{ echo 'vtium console status: not here' >&2; exit 1; }}\nexec '{}' \"$@\"\n",
+            console_bin::vtium().display()
+        ),
+    );
+    stand_in
 }
 
 /// `vtium config install` at a terminal does what the TUI's Save does:

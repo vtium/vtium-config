@@ -150,6 +150,9 @@ pub fn route(id: &str) -> Route {
         save::REVERTED => Route::Save(Press::Reverted),
         "m.layer.save-settle" => Route::Save(Press::Settle(Side::Mine)),
         "i.layer.save-settle" => Route::Save(Press::Settle(Side::Installed)),
+        "y.layer.save-restart" => Route::Save(Press::Restart(true)),
+        "n.layer.save-restart" => Route::Save(Press::Restart(false)),
+        "enter.layer.save-done" => Route::Save(Press::Done),
         _ if id.starts_with("ctrl-s.") => Route::Save(Press::Open),
         // F1 does nothing while a value is typed, in a menu, over its own
         // help, and on the Help tab, whose topics are in view
