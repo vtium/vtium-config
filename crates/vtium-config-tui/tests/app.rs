@@ -846,7 +846,8 @@ fn the_search_row_at_both_sizes_with_both_fixtures() {
 #[test]
 fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
     use vtium_config_tui::app::Size;
-    use vtium_config_tui::port::{Wake, drive};
+    use vtium_config_tui::live::machine::Nowhere;
+    use vtium_config_tui::port::{Wake, drive_on};
     let (app, ..) = common::app(Machine::Map, MAP);
     let mut port = common::Script::new(
         Size::grid(100, 30),
@@ -856,7 +857,7 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
             vec![Wake::Bytes(b"q".to_vec())],
         ],
     );
-    let left = drive(&mut port, app).expect("the loop runs");
+    let left = drive_on(&mut port, &mut Nowhere, app).expect("the loop runs");
     assert_eq!(left.status, 0);
     assert_eq!(
         left.line.as_deref(),
@@ -878,10 +879,16 @@ fn the_loop_draws_after_each_turn_and_leaves_on_q_with_the_farewell() {
 #[test]
 fn the_loop_leaves_when_the_terminal_hangs_up() {
     use vtium_config_tui::app::Size;
-    use vtium_config_tui::port::drive;
+    use vtium_config_tui::live::machine::Nowhere;
+    use vtium_config_tui::port::drive_on;
     let (app, ..) = common::app(Machine::Map, MAP);
     let mut port = common::Script::new(Size::grid(100, 30), Vec::new());
-    assert_eq!(drive(&mut port, app).expect("the loop runs").status, 129);
+    assert_eq!(
+        drive_on(&mut port, &mut Nowhere, app)
+            .expect("the loop runs")
+            .status,
+        129
+    );
 }
 
 #[test]
@@ -891,7 +898,12 @@ fn mouse_reporting_is_on_while_the_tui_runs_and_off_after_q() {
     let mut tty = pty.tty();
     let (app, ..) = common::app(Machine::Map, MAP);
     pty.type_keys(b"qq");
-    let left = vtium_config_tui::port::drive(&mut tty, app).expect("the loop runs");
+    let left = vtium_config_tui::port::drive_on(
+        &mut tty,
+        &mut vtium_config_tui::live::machine::Nowhere,
+        app,
+    )
+    .expect("the loop runs");
     drop(tty);
     drop(pty);
     let bytes = reader.join().expect("the reader");

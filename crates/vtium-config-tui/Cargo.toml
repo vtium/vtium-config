@@ -44,7 +44,18 @@ vtium-platform.workspace = true
 # already links.
 vtium-settings.workspace = true
 
+[features]
+# What only the tests read: the bytes that turn mouse reporting off and
+# the player's last screen. Only [dev-dependencies] lines turn it on, so
+# no shipped binary carries them.
+#
+# References:
+# - ADR-1515: code that only tests name stays out of the shipped build.
+test-hooks = []
+
 [dev-dependencies]
+# The crate's own test hooks, for its integration tests.
+vtium-config-tui = { path = ".", features = ["test-hooks"] }
 # The screen map's machine and the large machine that the shell's tests
 # drive the App over, and the console's font sets that the test of a fresh
 # install walks.

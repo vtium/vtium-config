@@ -351,6 +351,7 @@ impl Player {
     }
 
     /// The screen as the run ended, one line for each row.
+    #[cfg(any(test, feature = "test-hooks"))]
     pub fn last_screen(&self) -> &[String] {
         &self.last
     }
