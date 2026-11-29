@@ -21,7 +21,7 @@ use vtium_config_core::commands::value_text;
 use vtium_config_core::document::{ConfEdit, Done, Edit};
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
-use vtium_config_tab_settings::Settings;
+use vtium_config_tab_settings::{Settings, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::input::Key;
 use vtium_config_widgets::keys::{self as widget_keys, Code};
@@ -373,10 +373,7 @@ fn a_search_that_matches_nothing_says_so_and_enter_opens_nothing() {
         true,
     ))
     .join("\n");
-    assert!(
-        text.contains("No setting matches. [Esc] clears the search."),
-        "{text}"
-    );
+    assert!(text.contains(words::NO_MATCH), "{text}");
     search_key(&mut tab, &shared, &mut search, &plain(Code::Enter));
     assert!(act(&mut tab, &shared, "enter.layer.settings-section").is_empty());
     assert_eq!(tab.node(), "settings.section");
@@ -417,12 +414,20 @@ fn f1_on_a_key_opens_its_whole_help_with_its_default_and_its_value_now() {
         .expect("font-name");
     go_to(&mut tab, &shared, at);
     let text = tab.full_text(&shared).expect("F1 has text on a key");
-    assert!(text.starts_with("Settings › Fonts and text › font-name\n"));
+    let place = words::place(&["Fonts and text", "font-name"]);
+    assert!(text.starts_with(&format!("{place}\n")));
     for paragraph in keys::FONT_NAME.paragraphs() {
         assert!(text.contains(paragraph), "{paragraph}");
     }
-    assert!(text.contains("Default    unset"), "{text}");
-    assert!(text.contains("Now        unset, default"), "{text}");
+    let default = format!("{:<11}{}", words::LABEL_DEFAULT, words::UNSET);
+    let now = format!(
+        "{:<11}{}, {}",
+        words::LABEL_NOW,
+        words::UNSET,
+        words::DEFAULT
+    );
+    assert!(text.contains(&default), "{text}");
+    assert!(text.contains(&now), "{text}");
     snapshot("settings-about-key", &(text + "\n"));
 }
 
@@ -434,7 +439,8 @@ fn f1_on_a_section_whose_description_the_foot_cut_opens_it_whole() {
     let text = tab
         .full_text(&shared)
         .expect("the description is cut at 80 columns");
-    assert!(text.starts_with("Settings › Fonts and text\n\n"));
+    let place = words::place(&["Fonts and text"]);
+    assert!(text.starts_with(&format!("{place}\n\n")));
     assert!(text.ends_with(keys::SECTIONS[0].about));
 }
 
@@ -449,7 +455,7 @@ fn find_lists_every_key_and_its_enter_highlights_the_key_in_its_section() {
             .iter()
             .find(|i| i.name == "display-depth")
             .expect("display-depth is found");
-        assert_eq!(item.place, "Settings › Displays");
+        assert_eq!(item.place, words::place(&["Displays"]));
         assert_eq!(item.fact, "auto, default");
         assert!(
             item.description
@@ -635,7 +641,7 @@ fn the_shell_holds_the_tab_as_a_trait_object_with_its_search() {
     let tab: Box<dyn Tab<Shared, Action, Command>> = Box::new(Settings::new(true));
     assert_eq!(
         (tab.name(), tab.letter(), tab.node()),
-        ("Settings", 's', "settings")
+        (words::SETTINGS, 's', "settings")
     );
     let search = tab.searchable().expect("Settings offers the search");
     assert_eq!(search.fields(), ["key", "description"]);

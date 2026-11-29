@@ -191,7 +191,7 @@ mod tests {
     fn a_switch_offers_on_and_off_with_its_default_marked() -> Result<(), String> {
         let v = Values::of(&keys::ALLOW_FONT_OPS, "").ok_or("a switch has values")?;
         let texts: Vec<String> = (0..v.count()).map(|c| v.text(c).into_owned()).collect();
-        assert_eq!(texts, ["on (default)", "off"]);
+        assert_eq!(texts, [words::default_choice("on"), "off".to_owned()]);
         assert_eq!(v.current(), Some(0));
         assert_eq!(v.keep(1), Pick::Set(Some("off".to_owned())));
         Ok(())
@@ -201,7 +201,8 @@ mod tests {
     fn a_choice_left_unset_offers_unset_first() -> Result<(), String> {
         let v = Values::of(&keys::GLYPH_SOURCE, "glyph-source = auto\n").ok_or("a choice")?;
         let texts: Vec<String> = (0..v.count()).map(|c| v.text(c).into_owned()).collect();
-        assert_eq!(texts, ["unset (default)", "font", "sprites", "auto"]);
+        let unset = words::default_choice(words::UNSET);
+        assert_eq!(texts, [unset.as_str(), "font", "sprites", "auto"]);
         assert_eq!(v.current(), Some(3));
         assert_eq!(v.keep(0), Pick::Set(None));
         Ok(())
@@ -224,7 +225,7 @@ mod tests {
             .find(|k| k.kind == Kind::KeyBinding)
             .ok_or("a key binding")?;
         assert_eq!(typed_value(binding, ""), Some(String::new()));
-        assert_eq!(typed_value(binding, "default"), None);
+        assert_eq!(typed_value(binding, words::BINDING_DEFAULT), None);
         Ok(())
     }
 }

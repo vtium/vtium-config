@@ -16,13 +16,13 @@
 mod common;
 
 use common::{
-    CHANGES, Machine, act, click, fresh, large_changed, open_search, padnoir_changed, repeat,
-    rows_of, screen, screen_searching, search_key, search_type,
+    CHANGES, Machine, act, click, fresh, large_changed, open_search, opening, padnoir_changed,
+    repeat, rows_of, screen, screen_searching, search_key, search_type,
 };
 use vtium_config_core::document::Done;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Change, Command, Shared};
-use vtium_config_tab_settings::{Settings, sections};
+use vtium_config_tab_settings::{Settings, sections, words};
 use vtium_config_widgets::keys::{self as widget_keys, Code};
 use vtium_config_widgets::search::Search;
 use vtium_config_widgets::tab::{Searchable, Tab};
@@ -179,7 +179,7 @@ fn changed_settings_sits_below_a_divider_after_the_last_section() {
             assert!(divider.contains("────"), "{divider:?}");
             let row = &rows[usize::from(changed.y)];
             assert!(
-                row.contains("Changed settings") && row.contains('4'),
+                row.contains(words::CHANGED_SETTINGS) && row.contains('4'),
                 "{row:?}"
             );
             // Up goes back over the divider to the last section
@@ -259,7 +259,7 @@ fn the_last_changed_key_set_back_leaves_the_empty_list_and_its_sentence() {
     let made = act(&mut tab, &shared, "enter.layer.list");
     assert_eq!(apply(&mut shared, made), [Ok(Done::Made)]);
     let text = rows_of(&screen(&tab, &shared, 80, 25, true)).join(" ");
-    assert!(text.contains("No setting has changed"), "{text}");
+    assert!(text.contains(&opening(words::NO_CHANGE)), "{text}");
     assert_eq!(tab.key(), None);
     // the next key acts on the list of sections, as nothing is left to
     // highlight
@@ -282,10 +282,7 @@ fn an_empty_list_says_no_setting_has_changed_and_enter_stays_on_the_sections() {
                 .filter(|r| !r.is_empty())
                 .collect::<Vec<_>>()
                 .join(" ");
-            assert!(
-                text.contains("No setting has changed since the configuration was loaded."),
-                "{machine} {w}×{h}: {text}"
-            );
+            assert!(text.contains(words::NO_CHANGE), "{machine} {w}×{h}: {text}");
             assert!(act(&mut tab, &shared, "enter.view.settings").is_empty());
             assert_eq!(tab.node(), "settings", "{machine}");
             assert_eq!(Searchable::highlighted(&tab), None);
@@ -314,7 +311,7 @@ fn the_search_on_changed_settings_filters_the_changed_keys_and_stays_there() {
         assert_eq!(lit(&tab), Some("glyph-source"));
         let buf = screen_searching(&tab, &shared, search.as_ref(), 100, 30, true);
         let text = rows_of(&buf).join("\n");
-        assert!(text.contains("1 of 4 settings"), "{text}");
+        assert!(text.contains(&words::matching_count(1, 4)), "{text}");
         assert!(!text.contains("glyph-source-box"), "{text}");
         // a pattern that every changed key matches: Up and Down in the row
         // move through the changed keys and stay on Changed settings
@@ -390,11 +387,14 @@ fn f1_on_changed_settings_and_on_its_keys() {
     let about = tab
         .full_text(&shared)
         .expect("the foot cuts the entry's line at 80 columns");
-    assert!(about.starts_with("Settings › Changed settings"), "{about}");
+    assert!(
+        about.starts_with(&words::place(&[words::CHANGED_SETTINGS])),
+        "{about}"
+    );
     act(&mut tab, &shared, "enter.view.settings");
     let help = tab.full_text(&shared).expect("a key's whole help");
     assert!(
-        help.starts_with("Settings › Fonts and text › glyph-source"),
+        help.starts_with(&words::place(&["Fonts and text", "glyph-source"])),
         "{help}"
     );
     assert!(help.contains("auto, changed"), "{help}");
