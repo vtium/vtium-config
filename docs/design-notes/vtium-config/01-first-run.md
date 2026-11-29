@@ -204,7 +204,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ │└──────────┴──────────┘                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ The console draws this in its current font; a size takes effec…
+   Adwaita                        │ A size applies when vtium starts again.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
 ```
@@ -216,31 +216,31 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Fonts and text                                       24 settings
-                                 │
-   Fonts and text            24  │ Font
-   Colors                    22  │   font-name              unset                   default
-   Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
-   Key bindings              18  │   font-paths             unset                   default
-   Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         off                     default
-   On-screen display and no… 10  │ Font size and spacing
-   Displays                  12  │   font-size              0                       default
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           unset                   default
-   Changed settings           0  │   glyph-source-box       unset                   default
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
+ Settings                            │ Fonts and text                                   24 settings
+                                     │
+   Fonts and text                24  │ Font
+   Colors                        22  │   font-name              unset                   default
+   Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
+   Key bindings                  18  │   font-paths             unset                   default
+   Session and terminal          10  │   font-engine            unset                   default
+   Consoles and the VT            4  │   font-ligatures         off                     default
+   On-screen display and notices 10  │ Font size and spacing
+   Displays                      12  │   font-size              0                       default
+   Power and blanking             5  │   font-hinting           unset                   default
+   Images                        12  │   font-line-spacing      unset                   default
+   Running vtium                  5  │ Box drawing and block characters
+   ───────────────────────────────── │   glyph-source           unset                   default
+   Changed settings               0  │   glyph-source-box       unset                   default
+                                     │   glyph-source-block     unset                   default
+                                     │   glyph-source-braille   unset                   default
+                                     │   glyph-source-sextants  unset                   default
+                                     │   glyph-source-octants   unset                   default
+                                     │   glyph-source-legacy    unset                   default
+                                     │ Missing characters
+                                     │   missing                box                     default
+                                     │ Blinking
+                                     │   blink                  on                      default
+                                     │   blink-text             partial                 default
   The console's font and its size, who draws box-drawing and block characters, how blinking text l…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit

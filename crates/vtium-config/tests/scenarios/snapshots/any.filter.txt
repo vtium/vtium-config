@@ -24,7 +24,7 @@
                                   │ ││ name     │ size     │                                      │ 
                                   │ │├──────────┼──────────┤                                      │ 
                                   │ └─────────────────────────────────────────────────────────────┘ 
-                                  │ The console draws this in its current font; a size takes effec… 
+                                  │ A size applies when vtium starts again.                         
  No automatic fix: make the font files available on this machine, or pick another font set.         
  ? ^proof $proof                                      ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
                           │ │user@desk:~/notes$ colors                        │ 
                           │ │red green yellow magenta cyan white              │ 
                           │ └─────────────────────────────────────────────────┘ 
-                          │ The console draws this in its current font; a size… 
+                          │ A size applies when vtium starts again.             
  No automatic fix: make the font files available on this machine, or pick anoth…
  ? ^proof $proof                  ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────

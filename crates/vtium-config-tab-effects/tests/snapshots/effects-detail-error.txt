@@ -16,8 +16,8 @@
  Color layer, in order                                                                              
    1  glow       not a filter vtium knows                                                           
                                                                                                     
- Requires   planned, ADR-1304 slice 7                                                               
- Displays   planned, ADR-1304 slice 7                                                               
+ Requires   in the file's [requires] section, not shown here yet                                    
+ Displays   not shown here yet                                                                      
                                                                                                     
                                                                                                     
                                                                                                     
@@ -79,8 +79,8 @@ bbbbbbbbbbbbb...................................................................
  Color layer, in order                                                          
    1  glow       not a filter vtium knows                                       
                                                                                 
- Requires   planned, ADR-1304 slice 7                                           
- Displays   planned, ADR-1304 slice 7                                           
+ Requires   in the file's [requires] section, not shown here yet                
+ Displays   not shown here yet                                                  
                                                                                 
                                                                                 
                                                                                 
@@ -126,14 +126,14 @@ bbbbbbbbbbbbb...................................................................
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
  Spatial layer, in order                                                                            
-   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3                                
-   2  bloom      planned, ADR-1304 slice 4                                                          
+   1  scanlines  planned · period 3 · strength 0.3                                                  
+   2  bloom      planned                                                                            
  Color layer, in order                                                                              
    1  gamma      gamma 1.2                                                                          
    2  tint       color 255,176,0 · amount 1 · floor 0                                               
                                                                                                     
- Requires   planned, ADR-1304 slice 7                                                               
- Displays   planned, ADR-1304 slice 7                                                               
+ Requires   in the file's [requires] section, not shown here yet                                    
+ Displays   not shown here yet                                                                      
                                                                                                     
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
                                                                                                     
@@ -189,14 +189,14 @@ bbbbbbbbbbbbbbbb................................................................
  says where.                                                                    
                                                                                 
  Spatial layer, in order                                                        
-   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3            
-   2  bloom      planned, ADR-1304 slice 4                                      
+   1  scanlines  planned · period 3 · strength 0.3                              
+   2  bloom      planned                                                        
  Color layer, in order                                                          
    1  gamma      gamma 1.2                                                      
    2  tint       color 255,176,0 · amount 1 · floor 0                           
                                                                                 
- Requires   planned, ADR-1304 slice 7                                           
- Displays   planned, ADR-1304 slice 7                                           
+ Requires   in the file's [requires] section, not shown here yet                
+ Displays   not shown here yet                                                  
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More         [q] Quit 

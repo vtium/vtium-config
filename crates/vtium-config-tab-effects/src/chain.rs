@@ -52,10 +52,11 @@ pub fn lines(shared: &Shared, item: Option<Item>, width: usize) -> Vec<Spans> {
 /// vtlooks that name it.
 fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
     let d = k.declaration;
-    let planned = list::planned_slice(k);
-    let (state, role) = match planned {
-        Some(_) => (words::DOES_PLANNED, Role::Dim),
-        None => (words::DOES_BUILT, Role::Row),
+    let planned = list::planned(k);
+    let (state, role) = if planned {
+        (words::DOES_PLANNED, Role::Dim)
+    } else {
+        (words::DOES_BUILT, Role::Row)
     };
     let mut out = vec![
         vec![
@@ -223,8 +224,8 @@ fn filter_line(f: &Filter) -> Spans {
     match f.built {
         Built::Built => vec![(name, Role::Row), (set, Role::Row)],
         // the mark comes first, so a narrow pane still shows it
-        Built::Planned { slice } => {
-            let mut s = vec![(name, Role::Dim), (words::planned_slice(slice), Role::Dim)];
+        Built::Planned { .. } => {
+            let mut s = vec![(name, Role::Dim), (words::PLANNED.to_owned(), Role::Dim)];
             if !set.is_empty() {
                 s.push((format!(" · {set}"), Role::Dim));
             }

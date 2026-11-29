@@ -1,7 +1,7 @@
 == map machine, 100×30: effects.effect (keys: 2 Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook No filter   built into vtium   used by no look                                              
+ vtlook No filter   built into vtium   used by the default look, big                                
                                                                                                     
    File      none: built into vtium                                                                 
    Reads     without errors                                                                         
@@ -63,7 +63,7 @@ bbbbbbbbbbbbbbbbb...............................................................
 == map machine, 80×25: effects.effect (keys: 2 Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- vtlook No filter   built into vtium   used by no look                          
+ vtlook No filter   built into vtium   used by the default look, big            
                                                                                 
    File      none: built into vtium                                             
    Reads     without errors                                                     
@@ -115,14 +115,14 @@ bbbbbbbbbbbbbbbbb...............................................................
 == large machine, 100×30: effects.effect (keys: 2 Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- vtlook No filter   built into vtium   used by no look                                              
+ vtlook No filter   built into vtium   used by card0, card1, card2, card3, card4, card5, card6,     
+ card7, card8, card9                                                                                
                                                                                                     
    File      none: built into vtium                                                                 
    Reads     without errors                                                                         
                                                                                                     
  Spatial layer   none                                                                               
  Color layer     none                                                                               
-                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -177,14 +177,14 @@ bbbbbbbbbbbbbbbbb...............................................................
 == large machine, 80×25: effects.effect (keys: 2 Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
- vtlook No filter   built into vtium   used by no look                          
+ vtlook No filter   built into vtium   used by card0, card1, card2, card3,      
+ card4, card5, card6, card7, card8, card9                                       
                                                                                 
    File      none: built into vtium                                             
    Reads     without errors                                                     
                                                                                 
  Spatial layer   none                                                           
  Color layer     none                                                           
-                                                                                
                                                                                 
                                                                                 
                                                                                 

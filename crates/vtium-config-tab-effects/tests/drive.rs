@@ -148,10 +148,7 @@ fn the_large_machine_s_list_scrolls_to_its_last_item_and_back() {
             screen(&tab, &shared, w, h, true);
             assert!(seen(&tab), "the highlighted item left the window");
         }
-        assert!(
-            text.contains("spatial filter · planned, slice 11"),
-            "{text}"
-        );
+        assert!(text.contains("spatial filter · planned"), "{text}");
         act(&mut tab, &shared, "pgup.view");
         act(&mut tab, &shared, "home.view");
         assert_eq!(tab.highlighted(&shared), None);
@@ -259,6 +256,28 @@ fn a_search_that_matches_nothing_highlights_and_previews_nothing() {
     assert_eq!(tab.node(), "effects");
 }
 
+/// A look that names no vtlook, with none at the top level either, draws
+/// the built-in vtlook, so No filter's pane names it among its users, as
+/// the look's card says it draws No filter.
+///
+/// References:
+/// - ADR-1304 D5: the look's vtlook wins, then the top level's, then the built-in one.
+#[test]
+fn no_filter_is_used_by_each_look_that_names_no_vtlook() {
+    let shared = fixture::padnoir::shared();
+    let text = shared.document().text();
+    assert!(
+        !text.lines().any(|l| l.trim_start().starts_with("vtlook")),
+        "the map machine names a vtlook:\n{text}"
+    );
+    let users = list::vtlook_users(&shared, vtium_settings::vtlook::DEFAULT);
+    assert!(users.contains(&"big".to_owned()), "{users:?}");
+    let tab = on(&shared, words::NO_FILTER);
+    let pane = rows_of(&screen(&tab, &shared, 100, 30, false)).join("\n");
+    assert!(pane.contains(&words::used_by(&users)), "{pane}");
+    assert!(!pane.contains(&words::used_by(&[])), "{pane}");
+}
+
 #[test]
 fn the_list_of_groups_shows_one_group() {
     for (machine, build) in machines() {
@@ -359,7 +378,7 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     for said in [
         "Show: Filters ▾",
-        "scanlines  spatial filter · planned, slice 4",
+        "scanlines  spatial filter · planned",
         words::DOES_PLANNED,
         "period     3",
         "in no vtlook",
@@ -384,7 +403,7 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
     for said in [
         "Filter scanlines",
         "spatial: runs on the GPU path only, before the turn",
-        "does nothing with it until ADR-1304 slice 4 builds it",
+        "vtium reads it but does not",
         words::D_NAMED,
     ] {
         assert!(detail.contains(said), "{said:?}\n{detail}");
@@ -658,8 +677,8 @@ fn a_planned_filter_is_marked_planned_without_color() {
     assert_eq!(list::marks(&shared, broken).0, "preset, planned, error");
     let all = text.join("\n");
     assert!(all.contains("scanlines (planned)"), "{all}");
-    assert!(all.contains("planned, ADR-1304 slice 4"), "{all}");
+    assert!(all.contains("scanlines  planned"), "{all}");
     act(&mut tab, &shared, "enter.view.effects");
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
-    assert!(all.contains("planned, ADR-1304 slice 4"), "{all}");
+    assert!(all.contains("scanlines  planned"), "{all}");
 }

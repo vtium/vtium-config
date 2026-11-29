@@ -11,9 +11,10 @@
 
 use ratatui_core::layout::Rect;
 
-/// The left pane's width at 100 columns and more, as the approved mock-up
-/// draws it.
-const LEFT_WIDE: u16 = 33;
+/// The left pane's width at 100 columns and more: wide enough for the
+/// longest section's name, On-screen display and notices, beside its
+/// count, so no section's name is cut at the design size.
+const LEFT_WIDE: u16 = 37;
 
 /// The narrowest the left pane gets, which still shows a section's name
 /// and its count.
@@ -34,7 +35,7 @@ pub struct Panes {
 
 impl Panes {
     /// The regions of the viewer `area`. The left pane takes a third of a
-    /// screen narrower than 100 columns, and 33 columns at 100 and more.
+    /// screen narrower than 100 columns, and 37 columns at 100 and more.
     pub fn of(area: Rect) -> Panes {
         let foot_rows = u16::from(area.height >= 2);
         let body = area.height.saturating_sub(foot_rows);
@@ -62,12 +63,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn at_100_columns_the_rule_stands_at_column_33() {
+    fn at_100_columns_the_rule_stands_at_column_37() {
         let p = Panes::of(Rect::new(0, 2, 100, 26));
-        assert_eq!(p.left, Rect::new(0, 2, 33, 25));
-        assert_eq!(p.rule, Rect::new(33, 2, 1, 25));
-        assert_eq!(p.right, Rect::new(35, 2, 64, 25));
+        assert_eq!(p.left, Rect::new(0, 2, 37, 25));
+        assert_eq!(p.rule, Rect::new(37, 2, 1, 25));
+        assert_eq!(p.right, Rect::new(39, 2, 60, 25));
         assert_eq!(p.foot, Rect::new(0, 27, 100, 1));
+    }
+
+    #[test]
+    fn at_100_columns_every_section_s_name_fits_beside_its_count() {
+        let p = Panes::of(Rect::new(0, 2, 100, 26));
+        let room = crate::sections::name_room(usize::from(p.left.width));
+        for s in vtium_settings::keys::SECTIONS {
+            let cells = vtium_config_widgets::canvas::cells(s.title);
+            assert!(cells <= room, "{}: {cells} cells, room for {room}", s.title);
+        }
     }
 
     #[test]

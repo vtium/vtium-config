@@ -11,7 +11,7 @@
 //! - crates/AGENTS.md, strings on screen, rules 7 and 8: one line where
 //!   a paragraph was, and each key in brackets.
 
-use vtium_config_core::found::effects::{Dialect, From, SPATIAL_SLICE};
+use vtium_config_core::found::effects::{Dialect, From};
 use vtium_render::filter::{Given, Kind, Layer};
 
 /// The tab's name on the top row.
@@ -63,12 +63,6 @@ pub fn window(first: usize, last: usize, of: usize) -> String {
 /// A group with nothing in it.
 pub const NONE_INSTALLED: &str = "none installed";
 
-/// The mark beside the shaders' heading: the spatial layer they run in is
-/// planned.
-pub fn shaders_planned() -> String {
-    format!("planned (slice {SPATIAL_SLICE})")
-}
-
 /// The name the list gives the built-in vtlook.
 pub const NO_FILTER: &str = "No filter";
 
@@ -99,7 +93,9 @@ pub const HIDDEN: &str = "hidden";
 pub const ERROR: &str = "error";
 
 /// The mark a vtlook's row adds after where it comes from while it names
-/// a planned filter, and a planned filter's mark in the list and in Find.
+/// a planned filter, a planned filter's mark in the list, in Find, in a
+/// vtlook's chain and in its detail, and the mark beside the shaders'
+/// heading, whose spatial layer is planned.
 pub const PLANNED: &str = "planned";
 
 /// An active color map's or shader's mark in its row and on the state
@@ -161,12 +157,6 @@ pub fn chain_unknown(name: &str) -> String {
     format!("{name} (unknown)")
 }
 
-/// What a planned filter's line adds: the slice of ADR-1304 that builds
-/// it.
-pub fn planned_slice(slice: u8) -> String {
-    format!("planned, ADR-1304 slice {slice}")
-}
-
 /// What an unknown filter's line says.
 pub const UNKNOWN: &str = "not a filter vtium knows";
 
@@ -210,9 +200,10 @@ pub fn detail_used_through(look: &str, vtlook: &str) -> String {
 /// What a resource's line of looks says when no look uses it.
 pub const NO_LOOK: &str = "no look";
 
-/// The name of a look, `None` for the top level of vtium.conf.
+/// The name of a look, `None` for the default look, the settings at the
+/// top of vtium.conf, which the Flow tab calls the same.
 pub fn look_name(look: Option<&str>) -> String {
-    look.map_or_else(|| "the top level".to_owned(), str::to_owned)
+    look.map_or_else(|| "the default look".to_owned(), str::to_owned)
 }
 
 /// The picture's frame title for an effect.
@@ -249,21 +240,11 @@ pub fn filter_marks(layer: Layer, built: bool) -> String {
 const BUILT: &str = "built";
 
 /// A filter's kind and state, after its name beside the list: as
-/// "spatial filter · planned, slice 4".
-pub fn filter_kind(layer: Layer, planned: Option<u8>) -> String {
+/// "spatial filter · planned".
+pub fn filter_kind(layer: Layer, planned: bool) -> String {
     let layer = layer.word();
-    match planned {
-        Some(slice) => {
-            let planned = planned_short(slice);
-            format!("{layer} filter · {planned}")
-        }
-        None => format!("{layer} filter · {BUILT}"),
-    }
-}
-
-/// A planned filter's mark with the slice of ADR-1304 that builds it.
-fn planned_short(slice: u8) -> String {
-    format!("{PLANNED}, slice {slice}")
+    let state = if planned { PLANNED } else { BUILT };
+    format!("{layer} filter · {state}")
 }
 
 /// What vtium does with a planned filter, in one line beside the list.
@@ -273,12 +254,11 @@ pub const DOES_PLANNED: &str = "planned: vtium reads it and does nothing yet";
 pub const DOES_BUILT: &str = "built: vtium draws it on the CPU and the GPU";
 
 /// What vtium does with a filter, whole, in its detail.
-pub fn does_whole(planned: Option<u8>) -> String {
-    match planned {
-        Some(slice) => format!(
-            "planned: a vtlook can name it, and vtium reads its settings and does nothing with it until ADR-1304 slice {slice} builds it"
-        ),
-        None => "built: vtium draws it".to_owned(),
+pub const fn does_whole(planned: bool) -> &'static str {
+    if planned {
+        "planned: a vtlook can name it, and vtium reads it but does not draw it yet"
+    } else {
+        "built: vtium draws it"
     }
 }
 
@@ -351,18 +331,14 @@ pub const D_NONE: &str = "none";
 pub fn dialect(dialect: Dialect) -> String {
     match dialect {
         Dialect::Vtium => "vtium's own format".to_owned(),
-        Dialect::Ghostty => {
-            let planned = planned_slice(11);
-            format!("{planned}: Ghostty's")
-        }
+        Dialect::Ghostty => format!("{PLANNED}: Ghostty's"),
     }
 }
 
 /// What a shader's line says about when it runs: on the GPU path, once
 /// the spatial layer is built.
 pub fn shader_runs() -> String {
-    let planned = planned_slice(SPATIAL_SLICE);
-    format!("{planned}, GPU only")
+    format!("{PLANNED}, GPU only")
 }
 
 /// The label of a resource's file in its facts beside the list.
@@ -446,11 +422,13 @@ pub const MAPS_NAMED: &str = "Color maps it names";
 /// Where a color map a vtlook names stands.
 pub const MAP_MISSING: &str = "✗ not installed";
 
-/// The requirements and the displays a vtlook applies to, which ADR-1304
-/// slice 7 builds.
-pub fn requires_planned() -> String {
-    planned_slice(7)
-}
+/// What a vtlook's detail says beside Requires: vtium-config does not
+/// show the requirements of the file's `[requires]` section yet.
+pub const REQUIRES_NOT_SHOWN: &str = "in the file's [requires] section, not shown here yet";
+
+/// What a vtlook's detail says beside Displays: vtium-config does not
+/// show yet which displays meet the vtlook's requirements.
+pub const DISPLAYS_NOT_SHOWN: &str = "not shown here yet";
 
 /// What a preset's detail says about changing it.
 pub const CHANGE_PRESET: &str =

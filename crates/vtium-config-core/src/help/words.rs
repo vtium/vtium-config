@@ -10,7 +10,7 @@
 
 /// What vtium-config is, the usage's first paragraph and the first of
 /// vtium-config(1)'s description.
-pub const SETS_UP: &str = "Sets up the vtium console's fonts and settings, and can preview each font live on a vtium console.";
+pub const SETS_UP: &str = "Sets up the vtium console's fonts and settings, and can use a look on a vtium console, with 10 seconds to keep it.";
 
 /// The usage's second paragraph and vtium-config(1)'s: what vtium-config
 /// does with no command, and how to open the TUI.
@@ -292,7 +292,7 @@ pub const HEAD_ACTIVE_DOES: &str = "make NAME the active head of the running vti
 
 /// What `head` does, its arguments and its options, in whole sentences:
 /// the body of `--help head` and of its part of vtium-config(1).
-pub const HEAD_DETAIL: &str = "Adds, changes or deletes a [head NAME] section in the draft. A head is a screen: one or more displays that show the same consoles. --name renames the head and every rule that names it. head rm keeps the rules that send to the head; the check reports them until you change or remove each one. head active does not work yet (vtium has no way to receive the request), and exits 2. Each change takes --dry-run and --install.";
+pub const HEAD_DETAIL: &str = "Adds, changes or deletes a [head NAME] section in the draft. A head is a terminal for one or more displays. --name renames the head and every rule that names it. head rm keeps the rules that send to the head; the check reports them until you change or remove each one. head active does not work yet (vtium has no way to receive the request), and exits 2. Each change takes --dry-run and --install.";
 
 /// The example `--help head` and vtium-config(1) give of `head`.
 pub const HEAD_EXAMPLE: &str = "vtium-config head set desk --look big";
@@ -324,7 +324,7 @@ pub const LOOK_RM_DOES: &str = "delete a look";
 
 /// What `look` does, its arguments and its options, in whole sentences:
 /// the body of `--help look` and of its part of vtium-config(1).
-pub const LOOK_DETAIL: &str = "Adds, changes or deletes a [look NAME] section in the draft. A look is a font and its size, which heads use. --frit sets its font-name, --size its font-size and --cell its character cell; --engine, --hinting, --line-spacing and --ligatures set font-engine, font-hinting, font-line-spacing and font-ligatures; --display-depth, --display-dpi, --login-image, --login-image-fit, --login-image-rows, --login-image-position, --login-image-scale, --palette, --pointer-theme, --smooth-scroll, --partial-row and --vtlook set the keys of the same name. look add takes the same options as look set. A setting a look leaves out comes from the top of vtium.conf, and in one look a font-size other than 0 overrides cell. look rm does not delete a look a head uses, and names those heads, unless --force switches them to the default look. Each takes --dry-run and --install.";
+pub const LOOK_DETAIL: &str = "Adds, changes or deletes a [look NAME] section in the draft. A look is what a head draws with: its font set, size and other font settings, its color scheme, and its vtlook (a file of frame filters). --frit sets its font-name, --size its font-size and --cell its character cell; --engine, --hinting, --line-spacing and --ligatures set font-engine, font-hinting, font-line-spacing and font-ligatures; --display-depth, --display-dpi, --login-image, --login-image-fit, --login-image-rows, --login-image-position, --login-image-scale, --palette, --pointer-theme, --smooth-scroll, --partial-row and --vtlook set the keys of the same name. look add takes the same options as look set. A setting a look leaves out comes from the top of vtium.conf, and in one look a font-size other than 0 overrides cell. look rm does not delete a look a head uses, and names those heads, unless --force switches them to the default look. Each takes --dry-run and --install.";
 
 /// The example `--help look` and vtium-config(1) give of `look`.
 pub const LOOK_EXAMPLE: &str = "vtium-config look add big --frit monoid --size 14";
@@ -594,7 +594,7 @@ pub const TUI_MACRO_LIVE_DOES: &str =
 
 /// What `tui` does, its arguments and its options, in whole sentences:
 /// the body of `--help tui` and of its part of vtium-config(1).
-pub const TUI_DETAIL: &str = "Opens the full-screen tool, where you set up the console's displays, keyboards, fonts and settings, and preview fonts live on a vtium console. It runs as you, never as root, asks for sudo when it installs, and needs a terminal on both standard input and standard output. --macro plays a macro, a .vtmacro file of keys and checks, one step a line, and any key you press stops it. A macro plays on a scratch copy of your draft, so its Save and its actions only say what they would do. With no terminal, as under ssh without one, the macro plays without a screen and prints each step's result. --macro-debug writes the screen after each step into the new folder DIR. --live plays on the real configuration and runs the real commands, Save and the actions included, and the macro must also start with Set Live. A live run logs each real command in the system journal before it runs it. allow-macro-live in /etc/vtium/vtium.conf can turn live runs off. The exit status is 0 when every step passed, 1 when a step failed or the run was refused, and 2 when the macro does not parse.";
+pub const TUI_DETAIL: &str = "Opens the full-screen tool, where you set up the console's displays, keyboards, fonts and settings, and use a look on a vtium console, with 10 seconds to keep it. It runs as you, never as root, asks for sudo when it installs, and needs a terminal on both standard input and standard output. --macro plays a macro, a .vtmacro file of keys and checks, one step a line, and any key you press stops it. A macro plays on a scratch copy of your draft, so its Save and its actions only say what they would do. With no terminal, as under ssh without one, the macro plays without a screen and prints each step's result. --macro-debug writes the screen after each step into the new folder DIR. --live plays on the real configuration and runs the real commands, Save and the actions included, and the macro must also start with Set Live. A live run logs each real command in the system journal before it runs it. allow-macro-live in /etc/vtium/vtium.conf can turn live runs off. The exit status is 0 when every step passed, 1 when a step failed or the run was refused, and 2 when the macro does not parse.";
 
 /// The example `--help tui` and vtium-config(1) give of `tui`.
 pub const TUI_EXAMPLE: &str = "vtium-config tui --macro cullet-11.vtmacro";
