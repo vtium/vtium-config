@@ -100,6 +100,7 @@ impl Fixture {
     /// The plan that replaces vtium.conf with `new`.
     fn conf_plan(&self, new: &str) -> Plan {
         Plan {
+            after: Default::default(),
             files: vec![FileEdit {
                 path: self.conf_path(),
                 old: std::fs::read_to_string(self.conf_path()).ok(),
@@ -219,6 +220,7 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
     let f = fixture("check", Some("font-size=10\n"));
     let frit = f.fonts().join("made.vtfrit");
     let plan = Plan {
+        after: Default::default(),
         files: vec![
             FileEdit {
                 path: frit.clone(),
@@ -353,6 +355,7 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
     let f = fixture("no-frits-dir", Some("font-frits=fonts\n"));
     let fonts = f.fonts();
     let plan = Plan {
+        after: Default::default(),
         files: vec![FileEdit {
             path: fonts.join("made.vtfrit"),
             old: None,
@@ -493,6 +496,7 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
     std::fs::write(fonts.join("desk.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     std::fs::write(fonts.join("spare.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     let removal = |name: &str| Plan {
+        after: Default::default(),
         files: Vec::new(),
         removals: vec![Removal {
             path: fonts.join(format!("{name}.vtfrit")),
@@ -725,6 +729,7 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
     let f = fixture("frit-secret", Some("font-size=10\n"));
     let frit = f.fonts().join("leaky.vtfrit");
     let draft = f.draft(&Plan {
+        after: Default::default(),
         files: vec![FileEdit {
             path: frit.clone(),
             old: None,

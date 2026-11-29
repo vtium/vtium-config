@@ -2917,24 +2917,56 @@ ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	ops-off any.too-small(undo) +unsaved	
 ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
-ops-off any.save +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	install
+ops-off any.save +unsaved	Click button	ops-off any.save.restart +unsaved	install
 ops-off any.save +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.save +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off any.save +unsaved	Ctrl-S	ops-off flow(DISPLAYS) +unsaved	install
-ops-off any.save +unsaved	Enter	ops-off flow(DISPLAYS) +unsaved	install
+ops-off any.save +unsaved	Ctrl-S	ops-off any.save.restart +unsaved	install
+ops-off any.save +unsaved	Enter	ops-off any.save.restart +unsaved	install
 ops-off any.save +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
 ops-off any.save +unsaved	F1	ops-off any.about +unsaved	
 ops-off any.save +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off any.save +unsaved	q	ops-off left	exit 0
-ops-off any.save(undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	install
+ops-off any.save(undo) +unsaved	Click button	ops-off any.save.restart(undo) +unsaved	install
 ops-off any.save(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.save(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off any.save(undo) +unsaved	Ctrl-S	ops-off flow(NEW; undo) +unsaved	install
-ops-off any.save(undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	install
+ops-off any.save(undo) +unsaved	Ctrl-S	ops-off any.save.restart(undo) +unsaved	install
+ops-off any.save(undo) +unsaved	Enter	ops-off any.save.restart(undo) +unsaved	install
 ops-off any.save(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
 ops-off any.save(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off any.save(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.save(undo) +unsaved	q	ops-off left	exit 0
+ops-off any.save.done +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.save.done +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.save.done +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.save.done +unsaved	Enter	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.save.done +unsaved	Esc	ops-off flow(DISPLAYS) +unsaved	
+ops-off any.save.done +unsaved	F1	ops-off any.about +unsaved	
+ops-off any.save.done +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off any.save.done +unsaved	q	ops-off left	exit 0
+ops-off any.save.done(undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.save.done(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off any.save.done(undo) +unsaved	q	ops-off left	exit 0
+ops-off any.save.restart +unsaved	Click button	ops-off any.save.done +unsaved	install
+ops-off any.save.restart +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.save.restart +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off any.save.restart +unsaved	Esc	ops-off any.save +unsaved	
+ops-off any.save.restart +unsaved	F1	ops-off any.about +unsaved	
+ops-off any.save.restart +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off any.save.restart +unsaved	n	ops-off any.save.done +unsaved	install
+ops-off any.save.restart +unsaved	y	ops-off any.save.done +unsaved	install
+ops-off any.save.restart(undo) +unsaved	Click button	ops-off any.save.done(undo) +unsaved	install
+ops-off any.save.restart(undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off any.save.restart(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off any.save.restart(undo) +unsaved	Esc	ops-off any.save(undo) +unsaved	
+ops-off any.save.restart(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off any.save.restart(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off any.save.restart(undo) +unsaved	n	ops-off any.save.done(undo) +unsaved	install
+ops-off any.save.restart(undo) +unsaved	y	ops-off any.save.done(undo) +unsaved	install
 ops-off any.search	Backspace	ops-off effects(=Show:)	
 ops-off any.search	Backspace	ops-off fonts(=Show:)	
 ops-off any.search	Backspace	ops-off help(Help)	

@@ -709,7 +709,7 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf and font sets when it starts.                                            │
-│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -721,6 +721,6 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-Ctrl+S again saves, through sudo. The line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
+Ctrl+S again asks whether to restart vtium, as in [chapter 3](03-saving.md), and the person answers `y`. The save goes through sudo, and Save's last screen says that vtium now runs with the new file on VT 1. Enter goes back to the tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
 
 Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.

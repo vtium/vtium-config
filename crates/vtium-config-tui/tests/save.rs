@@ -17,18 +17,19 @@ mod common;
 use std::ffi::OsString;
 
 use vtium_config_core::document::{Base, Change, Documents, Edit, Installed, OnDisk};
-use vtium_config_core::draft::{Accepts, Plan};
+use vtium_config_core::draft::{Accepts, After, Plan};
 use vtium_config_core::drafts::Session;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
 use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_core::vts::Question;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{Machine as Loop, Ready};
 use vtium_config_tui::port::{self, Wake};
 use vtium_config_tui::save::review::Review;
-use vtium_config_tui::save::{Came, Save, Saved, Screen, privileged};
+use vtium_config_tui::save::{Came, Save, Saved, Screen, Step, privileged};
 use vtium_config_tui::sheets::Sheet;
 use vtium_config_tui::sheets::problems::{Goes, Problem};
 use vtium_config_widgets::frame::{Options, Regions};
@@ -194,7 +195,7 @@ fn the_review_says_a_change_to_vtium_conf_applies_when_vtium_restarts() {
         takes_effect(&shared),
         [
             " vtium reads vtium.conf when it starts.",
-            " After saving, vtium-config offers to restart vtium where it runs.",
+            " Before saving, vtium-config asks whether to restart vtium where it runs.",
             " sudo asks for your password once.",
         ]
     );
@@ -232,7 +233,7 @@ fn the_review_says_when_each_part_of_a_mixed_save_applies() {
         takes_effect(&shared),
         [
             " vtium reads vtium.conf when it starts.",
-            " After saving, vtium-config offers to restart vtium where it runs.",
+            " Before saving, vtium-config asks whether to restart vtium where it runs.",
             " What it activates or deactivates takes effect at the next login.",
             " sudo asks for your password once.",
         ]
@@ -458,11 +459,11 @@ fn a_save_that_went_through_moves_the_base_and_the_mark_goes() {
         open(&mut app, read);
         press(&mut app, ctrl_s());
         let now = app.shared().document().text().to_owned();
-        let saved = Saved {
-            installed: on_disk(&app, &now),
-            said: "installed draft".to_owned(),
-        };
+        let saved = Saved::done(on_disk(&app, &now), "installed draft".to_owned());
         app.event(Event::Save(Came::Saved(Ok(saved))));
+        // the last screen says what the save did, and Enter goes back
+        assert_eq!(app.node(), "any.save.done");
+        press(&mut app, plain(Code::Enter));
         let shared = app.shared();
         assert_eq!(shared.document().count(), 0);
         assert_eq!(shared.document().content().base, Base::of(Some(&now)));
@@ -501,11 +502,9 @@ fn review_and_save(app: &mut App) -> (String, String) {
     let review = text(app);
     press(app, ctrl_s());
     let now = app.shared().document().text().to_owned();
-    let saved = Saved {
-        installed: on_disk(app, &now),
-        said: "installed draft".to_owned(),
-    };
+    let saved = Saved::done(on_disk(app, &now), "installed draft".to_owned());
     app.event(Event::Save(Came::Saved(Ok(saved))));
+    press(app, plain(Code::Enter));
     let line = app.shared().message.as_ref().expect("the done line");
     (review, line.line.clone())
 }
@@ -562,6 +561,8 @@ fn a_save_that_failed_keeps_the_changes_and_says_why() {
         "Nothing installed: sudo refused to run vtium-config apply.\n[sudo] password for user:";
     app.event(Event::Save(Came::Saved(Err(why.to_owned()))));
     assert_eq!(app.shared().document().count(), 1);
+    assert_eq!(app.node(), "any.save.done");
+    press(&mut app, plain(Code::Enter));
     assert_eq!(app.node(), "fonts");
     let message = app.shared().message.as_ref().expect("the line");
     assert_eq!(
@@ -879,6 +880,25 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
                 "{what}"
             );
             assert!(app.shared().installs.running, "{what}");
+            // the restart question keeps the yes for the save it starts
+            app.event(Event::Save(Came::Saved(Ok(Saved {
+                installed: installed(&app),
+                said: String::new(),
+                step: Step::Asks(Question {
+                    restart: vec![2],
+                    ..Question::default()
+                }),
+            }))));
+            assert_eq!(app.node(), "any.save.restart", "{what}");
+            assert_eq!(
+                press(&mut app, Key::char('n')),
+                vec![Effect::Install(Plan {
+                    accepts: Accepts::Problems,
+                    after: After::Enable,
+                    ..Plan::default()
+                })],
+                "{what}"
+            );
         }
     }
 }
@@ -1053,17 +1073,20 @@ impl Loop for Folder {
             out.extend(err);
             Ok((status == 0, String::from_utf8_lossy(&out).into_owned()))
         };
-        let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
-        let mut said = Vec::new();
         let session = Session {
             store: self.store.clone(),
             paths: &self.paths,
         };
-        let done =
-            privileged::step_logged(&session, name, plan, &mut run, &mut ask, before, &mut said);
+        let done = privileged::step_logged(
+            &session,
+            name,
+            plan,
+            privileged::Sudo::Asks,
+            &mut run,
+            before,
+        );
         self.ran.extend(ran);
-        let said = String::from_utf8_lossy(&said).into_owned();
-        done.map(|installed| Saved { installed, said })
+        done
     }
 }
 
@@ -1105,7 +1128,10 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
         ran: Vec::new(),
     };
     let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
-    assert_eq!(script.asides, 1, "sudo's step runs once, stepped aside");
+    assert_eq!(
+        script.asides, 0,
+        "a save that needs no password runs with the TUI on screen"
+    );
     assert_eq!(machine.ran.len(), 1, "{:?}", machine.ran);
     let apply = machine.ran.first().expect("the step");
     assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
@@ -1149,15 +1175,7 @@ fn save_anyway_installs_through_apply_a_file_the_check_refuses() {
         .expect("changed");
     // without the yes, the step refuses the file and installs nothing
     let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> { Ok((true, String::new())) };
-    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
-    let refused = privileged::step(
-        &session,
-        &name,
-        &Plan::default(),
-        &mut run,
-        &mut ask,
-        &mut Vec::new(),
-    );
+    let refused = privileged::step(&session, &name, &Plan::default(), &mut run);
     assert!(refused.is_err(), "{refused:?}");
     assert_eq!(
         std::fs::read_to_string(session.installed_path()).expect("installed"),
@@ -1219,25 +1237,15 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
         ran += 1;
         Ok((true, String::new()))
     };
-    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
-    let mut said = Vec::new();
-    let done = privileged::step(
-        &session,
-        &name,
-        &Plan::default(),
-        &mut run,
-        &mut ask,
-        &mut said,
-    );
+    let done = privileged::step(&session, &name, &Plan::default(), &mut run);
     let why = done.expect_err("refused");
     assert!(why.contains("changed after draft"), "{why}");
     assert_eq!(ran, 0, "nothing reached sudo");
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
     assert_eq!(now, DISK);
-    let said = String::from_utf8_lossy(&said);
     assert!(
-        said.starts_with(&format!("vtium-config is saving {name} to ")),
-        "{said}"
+        why.contains(&format!("\nvtium-config is saving {name} to ")),
+        "{why}"
     );
 }
 
@@ -1301,16 +1309,13 @@ fn the_step_hands_its_command_to_before_once_the_bundle_is_built() {
             .push(format!("before {command} {}", bundle_there(command)));
         Ok(())
     };
-    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
-    let mut said = Vec::new();
     privileged::step_logged(
         &session,
         &name,
         &Plan::default(),
+        privileged::Sudo::Asks,
         &mut run,
-        &mut ask,
         &mut before,
-        &mut said,
     )
     .expect("saved");
     let did = did.borrow();
@@ -1338,16 +1343,13 @@ fn a_command_before_refuses_does_not_run_and_the_step_fails_with_why() {
         Ok((true, String::new()))
     };
     let mut before = |_: &str| -> Result<(), String> { Err("the journal is gone".to_owned()) };
-    let mut ask = |_: &mut dyn std::io::Write, _: &str| false;
-    let mut said = Vec::new();
     let done = privileged::step_logged(
         &session,
         &name,
         &Plan::default(),
+        privileged::Sudo::Asks,
         &mut run,
-        &mut ask,
         &mut before,
-        &mut said,
     );
     assert_eq!(done, Err("the journal is gone".to_owned()));
     assert_eq!(ran, 0, "nothing reached sudo");

@@ -43,6 +43,38 @@ pub struct Plan {
     /// because the person confirmed it. The draft's `MANIFEST` records it,
     /// and `apply` then accepts the same from the check.
     pub accepts: Accepts,
+    /// What the privileged step does on the VTs once the files are
+    /// written. The draft's `MANIFEST` records the person's answer to
+    /// Save's question, and `apply` then enables, starts and restarts
+    /// vtium itself.
+    pub after: After,
+}
+
+/// What the privileged step does on the VTs once it wrote the system's
+/// vtium.conf, a font set or a color scheme: vtium reads them only when it
+/// starts on a VT.
+///
+/// References:
+/// - ADR-1201 D5, "The VTs a head names, and the restart that applies the
+///   file": enabling vtium on each VT a head names, and the start and
+///   restart that apply the file, only after a yes.
+/// - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the TUI
+///   asks before sudo, and the bundle records the answer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum After {
+    /// Nothing: whoever runs the install takes the step afterwards, as
+    /// `vtium config install` does, asking at the terminal. In the TUI a
+    /// plan with this value has not had Save's question yet. A bundle
+    /// records nothing for it.
+    #[default]
+    Caller,
+    /// The person answered no: `apply` enables vtium on each VT a head
+    /// names where it is not enabled, and starts and restarts nothing.
+    Enable,
+    /// The person answered yes: `apply` enables vtium as for
+    /// [`After::Enable`], then starts it on those VTs and restarts it on
+    /// each VT it runs on.
+    Restart,
 }
 
 /// What an install accepts from `vtium check-config` beyond a pass, or a

@@ -20,7 +20,9 @@
 //! document once the document changed and the person paused for
 //! [`CHECK_QUIET`], so a run of keys runs no check. It runs the install of a system font while it steps aside, so
 //! sudo can ask for the password on the terminal, and runs the person's
-//! editor for Edit as text the same way. It hands the App what the previews
+//! editor for Edit as text the same way. It runs Save's privileged step
+//! with the TUI on screen, and steps aside only where sudo needs the
+//! password. It hands the App what the previews
 //! read of the machine at start, on Read devices again and after each
 //! check.
 //!
@@ -80,7 +82,7 @@ use crate::live::helper::{Back, Waker};
 use crate::live::machine::{Machine, Nowhere};
 use crate::player::Pace;
 use crate::player::fix::Playing;
-use crate::save::Came;
+use crate::save::{Came, Step};
 use crate::view;
 pub use wake::Wake;
 
@@ -308,24 +310,33 @@ pub fn drive_with(
                         let read = machine.installed();
                         queue.extend(app.event(Event::Save(Came::Read(read))));
                     }
-                    // sudo asks for the password on the terminal, so Save's
-                    // privileged step runs while the TUI steps aside, and
-                    // the next frame is drawn whole. The step hands each
-                    // command to the source as it runs it, once the install
-                    // bundle it names is built, and a command the source
-                    // refuses does not run.
+                    // Save's privileged step runs with the TUI on screen,
+                    // and what it prints comes back for Save's last screen.
+                    // Where sudo needs the password, the step saves nothing
+                    // and says so, and runs again while the TUI steps
+                    // aside, so sudo asks on the terminal. A restart of
+                    // vtium on this VT clears the screen and its modes, so
+                    // the TUI takes the screen again and the next frame is
+                    // drawn whole. The step hands each command to the
+                    // source as it runs it, once the install bundle it
+                    // names is built, and a command the source refuses
+                    // does not run.
                     Effect::Install(plan) => {
                         let name = app.shared().document().name().to_owned();
                         port.write(&painter.frame(&app)?)?;
-                        let mut done = Err(String::new());
-                        port.step_aside(&mut || {
-                            let mut before = |command: &str| match source.as_deref_mut() {
-                                Some(s) => s.before_real(command),
-                                None => Ok(()),
-                            };
-                            done = machine.save_logged(&name, &plan, &mut before);
-                            Ok(())
-                        })?;
+                        let mut before = |command: &str| match source.as_deref_mut() {
+                            Some(s) => s.before_real(command),
+                            None => Ok(()),
+                        };
+                        let mut done = machine.save_logged(&name, &plan, &mut before);
+                        if matches!(&done, Ok(s) if s.step == Step::Password) {
+                            port.step_aside(&mut || {
+                                done = machine.save_logged(&name, &plan, &mut before);
+                                Ok(())
+                            })?;
+                        } else if matches!(&done, Ok(s) if matches!(s.step, Step::Done(_))) {
+                            port.write(ENTER)?;
+                        }
                         port.write(&painter.forget()?)?;
                         queue.extend(app.event(Event::Save(Came::Saved(done))));
                     }

@@ -24,15 +24,16 @@ use std::rc::Rc;
 
 use vtium_config_core::batch::{Changes, Folders, Start, View};
 use vtium_config_core::document::{Base, Content, Desk, Document, Documents, Installed, Version};
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{After, Plan};
 use vtium_config_core::drafts::{Checked, Verdict};
 use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::found::{Found, Origin};
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
+use vtium_config_core::vts::{Applied, Outcome, Question};
 use vtium_config_tui::live::machine::{Machine, Ready};
-use vtium_config_tui::save::Saved;
+use vtium_config_tui::save::{Saved, Step};
 use vtium_settings::{Class, Identity};
 
 /// Chapter 1's configuration: the `/etc/vtium/vtium.conf` padnoir holds
@@ -509,7 +510,7 @@ impl Machine for Book {
         Ok(self.installed.clone())
     }
 
-    fn save(&mut self, name: &str, _plan: &Plan) -> Result<Saved, String> {
+    fn save(&mut self, name: &str, plan: &Plan) -> Result<Saved, String> {
         let desk = self
             .desk
             .clone()
@@ -521,6 +522,24 @@ impl Machine for Book {
             .get(name)
             .cloned()
             .ok_or_else(|| format!("no draft {name}"))?;
+        // vtium reads vtium.conf, font sets and color schemes only when it
+        // starts, and the batch file again at each login, as the real step
+        // decides
+        let restarts = self.installed.text.as_deref() != Some(content.text.as_str())
+            || !content.font_sets.is_empty()
+            || !content.schemes.is_empty();
+        // the laptop runs vtium on VT 1, so a save that restarts asks
+        // first, before sudo, and saves nothing yet
+        if restarts && plan.after == After::Caller {
+            return Ok(Saved {
+                installed: self.installed.clone(),
+                said: String::new(),
+                step: Step::Asks(Question {
+                    restart: vec![1],
+                    ..Question::default()
+                }),
+            });
+        }
         let after = vtium_config_tui::player::scratch::would_install(&self.installed, &content);
         if let Some(old) = &self.installed.text {
             let mut kept = desk.0.borrow_mut();
@@ -538,9 +557,21 @@ impl Machine for Book {
         self.saves = self.saves.saturating_add(1);
         self.saved_batch = content.active.clone();
         self.installed = after.clone();
+        // a save that restarts nothing prints no line on the VTs
+        let outcome = restarts.then(|| Outcome {
+            refused: Vec::new(),
+            applied: match plan.after {
+                After::Restart => Applied::Done(vec![1]),
+                After::Enable | After::Caller => Applied::Declined,
+            },
+            unread: false,
+        });
         Ok(Saved {
             installed: after,
-            said: String::new(),
+            said: format!(
+                "vtium-config is saving {name} to /etc/vtium/vtium.conf. It runs:\n  sudo -n /usr/bin/vtium-config apply /home/user/.local/state/vtium/drafts/{name}\nwrote\t/etc/vtium/vtium.conf\n"
+            ),
+            step: Step::Done(outcome),
         })
     }
 

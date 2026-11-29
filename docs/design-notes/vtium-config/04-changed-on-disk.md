@@ -77,7 +77,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
-│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
