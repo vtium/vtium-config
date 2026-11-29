@@ -1,0 +1,255 @@
+//! What the sheets over a tab say on screen: F1's sheet with a message in
+//! full and the keys of a screen, Ctrl+F's Find, the Problems screen, File
+//! › New…, Manage configurations…, and the message lines after a
+//! configuration opens or is made.
+//!
+//! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
+//! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where
+//!   a paragraph was, and every key named for pressing in brackets.
+
+/// The title of F1's sheet that holds the rest of a message.
+pub const MESSAGE: &str = "The message in full";
+
+/// The title of F1's sheet that lists every key of the screen called
+/// `screen`.
+pub fn keys_of(screen: &str) -> String {
+    format!("Keys of {screen}")
+}
+
+/// Find's count row with nothing typed: what Find searches, `among` the
+/// tabs' names as a list.
+pub fn find_searches(among: &str) -> String {
+    format!("Find searches the names in {among}.")
+}
+
+/// Find's count row when nothing matches what is typed.
+pub fn found_nothing(among: &str) -> String {
+    format!("Nothing found in {among}.")
+}
+
+/// Find's count row: how many names match what is typed.
+pub fn found(n: usize, among: &str) -> String {
+    format!("{n} found in {among}")
+}
+
+/// The tabs' names as Find's count row lists them: `Fonts`, `Fonts and
+/// Looks`, or `Fonts, Looks and Flow`.
+pub fn among(names: &[&str]) -> String {
+    match names {
+        [] => "no tab".to_owned(),
+        [one] => (*one).to_owned(),
+        [rest @ .., last] => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last}")
+        }
+    }
+}
+
+/// The title of the sheet of Manage configurations….
+pub const MANAGE_TITLE: &str = "Manage configurations";
+
+/// A configuration's state on the Manage sheet, with `n` changes not
+/// saved.
+pub fn not_saved(n: usize) -> String {
+    format!("● {n} not saved")
+}
+
+/// The mark on the Manage sheet beside the configuration that is open.
+pub const OPEN_NOW: &str = "open now";
+
+/// The line under the Manage sheet's list: where the configurations
+/// live, and which file holds what is saved.
+pub const WHERE: &str =
+    "They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.";
+
+/// Why the name typed on File › New… or for a rename on the Manage sheet
+/// cannot be a configuration's name.
+pub const BAD_NAME: &str =
+    "A name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot start with '.' or '-'.";
+
+/// The Manage sheet's line after a rename.
+pub fn renamed(from: &str, to: &str) -> String {
+    format!("Renamed {from} to {to}.")
+}
+
+/// The Manage sheet's line after a delete.
+pub fn deleted(name: &str) -> String {
+    format!("Deleted {name}. /etc/vtium/vtium.conf is untouched.")
+}
+
+/// Delete's one question on the Manage sheet, naming what is lost with
+/// `count` changes not saved, and what stays, in one line at 80 columns
+/// for a short name.
+pub fn delete(name: &str, count: usize) -> String {
+    match count {
+        0 => format!("Delete {name}? Its text and font sets are lost; /etc is untouched."),
+        1 => format!(
+            "Delete {name}? Its 1 change not saved and font sets are lost; /etc is untouched."
+        ),
+        n => format!(
+            "Delete {name}? Its {n} changes not saved and font sets are lost; /etc is untouched."
+        ),
+    }
+}
+
+/// The title of the sheet of File › New….
+pub const NEW_TITLE: &str = "New configuration";
+
+/// File › New…'s line on what the open configuration `open`, with `n`
+/// changes not saved, keeps.
+pub fn new_keeps(open: &str, n: usize) -> String {
+    match n {
+        0 => format!("{open} stays under File › Open."),
+        1 => format!("{open} keeps its 1 change, not saved; File › Open brings it back."),
+        n => format!("{open} keeps its {n} changes, not saved; File › Open brings them back."),
+    }
+}
+
+/// File › New…'s name field: the name typed, then the cursor.
+pub fn name_field(name: &str, cursor: &str) -> String {
+    format!("Name    {name}{cursor}")
+}
+
+/// File › New…'s first choice of where to start, after its label.
+pub fn start_field(saved: &str) -> String {
+    format!("Start   {saved}")
+}
+
+/// File › New…'s choice to start from the installed file.
+pub const FROM_SAVED: &str = "from what is saved, /etc/vtium/vtium.conf";
+
+/// Beside that choice, greyed, when nothing is installed.
+pub const NOTHING_SAVED: &str = "nothing is saved yet";
+
+/// File › New…'s choice to start from vtium's defaults.
+pub const FROM_DEFAULTS: &str =
+    "from vtium's defaults: every setting at its default and one look, named default";
+
+/// Why File › New… cannot make a configuration with the name typed.
+pub fn taken(name: &str) -> String {
+    format!("{name} is taken: another configuration has that name.")
+}
+
+/// The message line when File › Open names a configuration that does not
+/// exist.
+pub fn no_such(name: &str) -> String {
+    format!("There is no configuration named {name}.")
+}
+
+/// The message line after a configuration opens: `name` is open, and
+/// `was`, the one open before, keeps its `kept` changes.
+pub fn opened(name: &str, was: &str, kept: usize) -> String {
+    match kept {
+        0 => format!("Opened {name}. {was} stays under File › Open."),
+        1 => format!("Opened {name}. {was} keeps its 1 change, not saved."),
+        n => format!("Opened {name}. {was} keeps its {n} changes, not saved."),
+    }
+}
+
+/// The message line after File › New… made a configuration: `name` is
+/// open, and `was`, the one open before, keeps its `kept` changes.
+pub fn made(name: &str, was: &str, kept: usize) -> String {
+    match kept {
+        0 => format!("Made {name}. {was} stays under File › Open."),
+        1 => format!("Made {name}. {was} keeps its 1 change, not saved."),
+        n => format!("Made {name}. {was} keeps its {n} changes, not saved."),
+    }
+}
+
+/// The Problems screen's summary when the check found nothing.
+pub const NO_PROBLEMS: &str = "No problems found.";
+
+/// The Problems screen's summary before the check has run on the
+/// configuration as it is now.
+pub const NOT_CHECKED: &str =
+    "No problems listed yet: the check has not run on the configuration as it is now.";
+
+/// The Problems screen's heading over the problems that stop Save.
+pub const STOP_HEADING: &str = "Fix these before you save";
+
+/// The Problems screen's heading over the warnings.
+pub const WARN_HEADING: &str = "Warnings: Save still works";
+
+/// Under the heading over the problems that stop Save, when none does.
+pub const NO_STOPS: &str = "Nothing stops Save.";
+
+/// Under the heading over the warnings, when there is none.
+pub const NO_WARNINGS: &str = "No warnings.";
+
+/// The Problems screen's line on the order of its list.
+pub const ORDER: &str =
+    "Problems that stop Save come first, then warnings, each group in the tabs' order.";
+
+/// The key at the end of each problem's first line on the Problems
+/// screen.
+pub const FIX_BUTTON: &str = "[f] Fix";
+
+/// The Problems screen's summary of `n` problems that are all warnings.
+pub fn warnings(n: usize) -> String {
+    match n {
+        1 => "1 warning. Save still works, and [f] fixes the warning.".to_owned(),
+        n => format!("{n} warnings. Save still works, and [f] fixes the highlighted one."),
+    }
+}
+
+/// The Problems screen's summary of `n` problems, `s` of which stop
+/// Save.
+pub fn stopping(n: usize, s: usize) -> String {
+    match (n, s) {
+        (1, _) => "1 problem stops Save. Fix it with [f], then save.".to_owned(),
+        (n, s) if s == n => format!("{n} problems stop Save. Fix each with [f], then save."),
+        (n, 1) => format!("{n} problems. 1 stops Save: fix it with [f], then save."),
+        (n, s) => format!("{n} problems. {s} stop Save: fix each with [f], then save."),
+    }
+}
+
+/// Where a problem is on the Problems screen: line `n` of vtium.conf.
+pub fn conf_line(n: usize) -> String {
+    format!("vtium.conf line {n}")
+}
+
+/// Where a problem is on the Problems screen: line `n` of the file
+/// `file`.
+pub fn file_line(file: &str, n: usize) -> String {
+    format!("{file} line {n}")
+}
+
+/// A problem on the Problems screen: a font that fails the trust rule,
+/// which Activate missing leaves.
+pub fn fails_trust(name: &str) -> String {
+    format!("{name} cannot be activated: it fails the trust rule.")
+}
+
+/// What resolves a font that fails the trust rule, after `check`, the
+/// check it failed.
+pub fn fails_trust_advice(check: &str) -> String {
+    format!(
+        "{check} To resolve this, make root the owner of the file and of each folder above it, and let nobody else write them."
+    )
+}
+
+/// A problem on the Problems screen: a font in the person's own folders,
+/// which vtium takes only once it is installed as a system font.
+pub fn own_font(name: &str) -> String {
+    format!("{name} is not usable yet: it is in your own fonts folder.")
+}
+
+/// What resolves a font in the person's own folders, after `check`, what
+/// the check says of it.
+pub fn own_font_advice(check: &str) -> String {
+    format!(
+        "{check} To resolve this, install it as a system font: [f] goes to the font, and [Enter] there installs it."
+    )
+}
+
+/// What resolves the `n` fonts the configuration uses that are not
+/// active.
+pub fn inactive_advice(n: usize) -> String {
+    match n {
+        1 => "To resolve this, activate it: [f] runs Activate missing.".to_owned(),
+        _ => "To resolve this, activate them: [f] runs Activate missing.".to_owned(),
+    }
+}

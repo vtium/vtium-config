@@ -33,6 +33,7 @@
 //!   and its diff shows one change fewer.
 
 pub mod draw;
+pub mod words;
 
 use std::cell::Cell;
 
@@ -336,40 +337,5 @@ pub fn refresh(sheets: &mut [Sheet], shared: &Shared) {
         if let Sheet::Changes(c) = sheet {
             c.refresh(shared);
         }
-    }
-}
-
-/// The words Show changes puts on the screen.
-pub mod words {
-    /// The title of Changes only.
-    pub const CHANGES: &str = "Changes not saved";
-
-    /// The grey words after it.
-    pub const AGAINST: &str = "against /etc/vtium/vtium.conf";
-
-    /// The grey words after the whole file's title.
-    pub const AS_SAVED: &str = "as it will be saved";
-
-    /// The grey words after a version's title.
-    pub const READ_ONLY: &str = "against the open document, read-only";
-
-    /// The toggle's label while the whole file shows.
-    pub const CHANGES_ONLY: &str = "Changes only";
-
-    /// Changes only, with nothing changed.
-    pub const NOTHING: &str =
-        "Nothing is changed: the configuration is what /etc/vtium/vtium.conf holds.";
-
-    /// A version with the open document's text.
-    pub const SAME_VERSION: &str = "This version holds the text the open document holds.";
-
-    /// The whole file's title.
-    pub fn file(name: &str) -> String {
-        format!("{name}'s vtium.conf")
-    }
-
-    /// A version's title, by when it was replaced.
-    pub fn version(when: &str) -> String {
-        format!("Version {when}")
     }
 }

@@ -29,7 +29,7 @@ use vtium_config_core::ui::{Action, Carries, Change, Command, Message, Request, 
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
 use vtium_config_tui::sheets::problems::{Goes, Problem, inactive_fonts};
-use vtium_config_tui::sheets::{Act, Problems, Sheet};
+use vtium_config_tui::sheets::{Act, Problems, Sheet, words};
 use vtium_config_widgets::frame::{Options, Regions};
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::tab::{FindItem, Tab};
@@ -1032,10 +1032,10 @@ fn the_problems_screen_in_its_order_at_both_sizes() {
             &mono,
             &[
                 "1 stops Save",
-                "Fix these before you save",
-                "Warnings: Save still works",
+                words::STOP_HEADING,
+                words::WARN_HEADING,
                 "Looks › big",
-                "[f] Fix",
+                words::FIX_BUTTON,
                 "Problems that stop Save come first",
             ],
             &mut out,
@@ -1053,7 +1053,7 @@ fn file_new_at_both_sizes_with_both_fixtures() {
             press(app, plain(Code::Down));
         },
         &[
-            "New configuration",
+            words::NEW_TITLE,
             "kiosk-test",
             "from what is saved",
             "[Enter] Make",
@@ -1070,8 +1070,8 @@ fn manage_configurations_at_both_sizes_with_both_fixtures() {
             keys(app, &["d"]);
         },
         &[
-            "Manage configurations",
-            "open now",
+            words::MANAGE_TITLE,
+            words::OPEN_NOW,
             "open another first",
             "[Del] Delete…",
         ],

@@ -69,8 +69,8 @@ pub fn run_with_signals(argv: &[OsString]) -> u8 {
     };
     let why = std::process::Command::new(program).args(args).exec();
     eprintln!(
-        "vtium-config: cannot run {}: {why}",
-        program.to_string_lossy()
+        "{}",
+        super::words::cannot_run(&program.to_string_lossy(), &why)
     );
     127
 }

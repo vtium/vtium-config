@@ -183,7 +183,7 @@ impl Review {
             parts.push(part);
         }
         let fonts = if parts.is_empty() {
-            "fonts unchanged".to_owned()
+            words::FONTS_UNCHANGED.to_owned()
         } else {
             parts.join(", ")
         };
@@ -196,23 +196,23 @@ impl Review {
         }
         out.push((String::new(), Role::Row));
         if self.whole {
-            out.push((" The whole file:".to_owned(), Role::Heading));
+            out.push((format!(" {}", words::WHOLE_FILE), Role::Heading));
             for line in diff::whole_file(&self.installed, &self.text) {
                 out.push(super::diff_line(&line));
             }
         } else {
             let d = diff::diff(&self.installed, &self.text);
             if d.is_empty() {
-                out.push((" vtium.conf is unchanged.".to_owned(), Role::Dim));
+                out.push((format!(" {}", words::CONF_UNCHANGED), Role::Dim));
             }
             super::hunks(&d, &mut out);
         }
         if !self.font_sets.is_empty() {
-            out.push((" Font sets it changes".to_owned(), Role::Heading));
+            out.push((format!(" {}", words::FONT_SETS_CHANGED), Role::Heading));
             out.extend(self.font_sets.iter().map(|l| (l.clone(), Role::Row)));
         }
         if !self.schemes.is_empty() {
-            out.push((" Color schemes it changes".to_owned(), Role::Heading));
+            out.push((format!(" {}", words::SCHEMES_CHANGED), Role::Heading));
             out.extend(self.schemes.iter().map(|l| (l.clone(), Role::Row)));
         }
         for (kind, lines) in &self.active {
@@ -234,7 +234,7 @@ impl Review {
         let stop = self.refusing();
         let warn: Vec<&Problem> = self.problems.iter().filter(|p| !refuses(p)).collect();
         if stop.is_empty() && warn.is_empty() {
-            out.push((" The check reports no problems.".to_owned(), Role::Dim));
+            out.push((format!(" {}", words::NO_PROBLEMS), Role::Dim));
             return None;
         }
         let place_w = self
@@ -299,15 +299,11 @@ const PLACE_COLUMNS: usize = 28;
 /// name each kind. `None` where there is none.
 fn active_count(active: &[(Kind, Vec<String>)]) -> Option<String> {
     let n: usize = active.iter().map(|(_, lines)| lines.len()).sum();
-    let what = match active {
-        [] => return None,
-        [(kind, _)] => format!("the active {}", kind.plural()),
-        _ => "what is active".to_owned(),
-    };
-    Some(match n {
-        1 => format!("1 change to {what}"),
-        n => format!("{n} changes to {what}"),
-    })
+    match active {
+        [] => None,
+        [(kind, _)] => Some(words::active_changes(n, Some(kind.plural()))),
+        _ => Some(words::active_changes(n, None)),
+    }
 }
 
 /// The heading over the resources of `kind` the save activates or
@@ -316,9 +312,10 @@ fn active_heading(kind: Kind) -> String {
     let plural = kind.plural();
     let mut letters = plural.chars();
     let first = letters.next().map(|c| c.to_ascii_uppercase());
-    format!(
-        " {}{} it activates or deactivates",
+    let kinds = format!(
+        "{}{}",
         first.map(String::from).unwrap_or_default(),
         letters.as_str()
-    )
+    );
+    format!(" {}", words::activates_heading(&kinds))
 }

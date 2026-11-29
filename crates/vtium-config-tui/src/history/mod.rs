@@ -19,6 +19,7 @@
 
 pub mod sheet;
 pub mod view;
+pub mod words;
 
 use vtium_config_core::document::{Change, Version};
 use vtium_config_core::ui::Shared;
@@ -48,18 +49,4 @@ pub fn use_version(version: &Version) -> (Change, String) {
         vtium_config_core::versions::history::use_version(version),
         words::used(&crate::menus::file::when(version.when)),
     )
-}
-
-/// The words History puts on the screen.
-pub mod words {
-    /// The one line of History's submenu with no earlier version.
-    pub const NONE: &str = "No earlier version";
-
-    /// Why there is none, beside it.
-    pub const NONE_WHY: &str = "no save replaced one yet";
-
-    /// After Use this version.
-    pub fn used(when: &str) -> String {
-        format!("Using the version of {when}: one change, not saved. [Ctrl+Z] takes it back.")
-    }
 }

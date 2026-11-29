@@ -16,8 +16,7 @@ use vtium_config_core::ui::{Action, Live};
 use vtium_config_widgets::menu::Item;
 use vtium_config_widgets::tab::MenuItem;
 
-use super::{Choice, Context, Line, Then};
-use crate::live::words;
+use super::{Choice, Context, Line, Then, words};
 use crate::nav::levels;
 
 /// The row of Read devices again, which the shell acts on from any tab.
@@ -38,18 +37,22 @@ pub fn lines(cx: &Context<'_>, tab_items: Vec<MenuItem<Action>>, own_font: bool)
         .filter(|r| r.id.starts_with("t."))
         .map(|r| r.id);
     let try_greyed = match cx.shared.console.live {
-        Live::NotVtium => Some(words::NOT_VTIUM),
-        Live::OpsOff => Some(words::OPS_OFF),
-        Live::Asking => Some(words::ASKING),
-        Live::On => try_row.is_none().then_some(words::NOTHING_TO_TRY),
+        Live::NotVtium => Some(crate::live::words::NOT_VTIUM),
+        Live::OpsOff => Some(crate::live::words::OPS_OFF),
+        Live::Asking => Some(crate::live::words::ASKING),
+        Live::On => try_row
+            .is_none()
+            .then_some(crate::live::words::NOTHING_TO_TRY),
     };
-    let mut try_live = Item::new("Try live").letter('t').shortcut("t");
+    let mut try_live = Item::new(crate::live::words::TRIAL_TITLE)
+        .letter('t')
+        .shortcut("t");
     if let Some(why) = try_greyed {
         try_live = try_live.greyed(why);
     }
-    let mut install = Item::new("Install as a system font…").letter('i');
+    let mut install = Item::new(words::INSTALL_SYSTEM_FONT).letter('i');
     if !own_font {
-        install = install.greyed(words::NOT_OWN);
+        install = install.greyed(crate::live::words::NOT_OWN);
     }
     let mut lines = vec![
         Line::Choice(Choice {
@@ -57,7 +60,9 @@ pub fn lines(cx: &Context<'_>, tab_items: Vec<MenuItem<Action>>, own_font: bool)
             then: try_row.map_or(Then::Nothing, |row| Then::Act(Action::of(row))),
         }),
         Line::Choice(Choice {
-            item: Item::new("Read devices again").letter('r').shortcut("d"),
+            item: Item::new(words::READ_DEVICES_AGAIN)
+                .letter('r')
+                .shortcut("d"),
             then: Then::Act(Action::of(READ_DEVICES)),
         }),
         Line::Choice(Choice {

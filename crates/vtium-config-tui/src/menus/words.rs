@@ -1,0 +1,39 @@
+//! What the File and Actions menus say: their items' names of more than
+//! one word, and the reasons beside a greyed item.
+//!
+//! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
+//! - ADR-1403 D11, "The menus": an item with nothing to act on is greyed
+//!   out with its reason.
+
+/// The reason beside an item whose action no card has built yet.
+pub const NOT_BUILT: &str = "not built yet";
+
+/// The reason beside Undo with nothing to undo.
+pub const NOTHING_TO_UNDO: &str = "nothing to undo";
+
+/// The reason beside Redo with nothing to redo.
+pub const NOTHING_TO_REDO: &str = "nothing to redo";
+
+/// The reason beside Save… with nothing changed since the last save.
+pub const NOTHING_TO_SAVE: &str = "nothing to save";
+
+/// File › Show changes.
+pub const SHOW_CHANGES: &str = "Show changes";
+
+/// File › Edit as text….
+pub const EDIT_AS_TEXT: &str = "Edit as text…";
+
+/// File › Revert to saved….
+pub const REVERT_TO_SAVED: &str = "Revert to saved…";
+
+/// The last item of File › Open ›, which opens the Manage sheet.
+pub const MANAGE_CONFIGURATIONS: &str = "Manage configurations…";
+
+/// Actions › Install as a system font….
+pub const INSTALL_SYSTEM_FONT: &str = "Install as a system font…";
+
+/// Actions › Read devices again.
+pub const READ_DEVICES_AGAIN: &str = "Read devices again";

@@ -26,7 +26,7 @@ use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
-use super::Act;
+use super::{Act, words};
 
 /// The keys that work everywhere, by their rows, in the order F1's list
 /// gives them after the screen's own.
@@ -44,9 +44,6 @@ const EVERYWHERE: &[&str] = &[
     "shift-tab.view",
     "q.view",
 ];
-
-/// The title of the sheet that holds the rest of a message.
-pub const MESSAGE: &str = "The message in full";
 
 /// The heading of the keys that work everywhere.
 const EVERYWHERE_HEADING: &str = "Everywhere";
@@ -78,7 +75,7 @@ impl About {
     /// tab's topic for it lays `lines` out, each in its role.
     pub fn topic(screen: &str, lines: Vec<(String, Role)>) -> About {
         About {
-            title: format!("Keys of {screen}"),
+            title: words::keys_of(screen),
             lines,
             top: 0,
         }
@@ -107,7 +104,7 @@ impl About {
             lines.extend(key_lines(row));
         }
         About {
-            title: format!("Keys of {screen}"),
+            title: words::keys_of(screen),
             lines,
             top: 0,
         }

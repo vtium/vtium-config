@@ -716,7 +716,7 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     c.key(SAVE);
     // the last screen says what the save did, and [o] shows what the
     // step printed, which never reached the terminal by itself
-    let done = format!("Saved {}:", vtium_config_tui::save::words::shown(&target));
+    let done = format!("Saved {}:", vtium_config_tui::save::shown(&target));
     let shown = c.until("saved", |s| {
         s.screen.contains(&done) && s.screen.contains(vtium_config_tui::save::words::DONE_MORE)
     });

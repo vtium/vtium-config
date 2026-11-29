@@ -49,7 +49,7 @@ use vtium_config_core::places::Paths;
 use vtium_config_core::store::Store;
 use vtium_config_core::vts::{self, Outcome, Question};
 
-use super::{Saved, Step};
+use super::{Saved, Step, words};
 
 /// What a save hands each command before it runs it, as the command is
 /// shown: `Err` says why the command must not run, and the save stops
@@ -113,9 +113,9 @@ fn line_mode() -> bool {
 pub fn wants_password(said: &str) -> bool {
     said.lines().any(|l| {
         let l = l.to_ascii_lowercase();
-        l.contains("a password is required")
-            || l.contains("authentication is required")
-            || l.contains("authentication required")
+        l.contains("a password is required") // not on screen: matched in what sudo printed
+            || l.contains("authentication is required") // not on screen: matched in what sudo printed
+            || l.contains("authentication required") // not on screen: matched in what sudo printed
     })
 }
 
@@ -130,7 +130,7 @@ fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "no command to install with",
+            words::NO_COMMAND,
         ));
     };
     let ran = std::process::Command::new(program)
@@ -249,18 +249,11 @@ pub fn step_logged(
         after => after,
     };
     let mut out = Vec::new();
-    let _ = writeln!(
-        out,
-        "vtium-config is saving {name} to {}. It runs:",
-        session.installed_path().display()
-    );
+    let _ = writeln!(out, "{}", words::saving(name, &session.installed_path()));
     // run as root, the save writes the files itself and runs no command
     // for the first step, so `before` gets the step as root runs it
     if rustix::process::geteuid().is_root() {
-        before(&format!(
-            "vtium-config apply as root, saving {name} to {}",
-            session.installed_path().display()
-        ))?;
+        before(&words::saving_as_root(name, &session.installed_path()))?;
     }
     // the first command is the privileged step, which the output names
     // before what it prints

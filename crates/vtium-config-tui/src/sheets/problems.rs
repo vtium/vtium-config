@@ -55,7 +55,7 @@ use vtium_config_widgets::canvas::cells;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
-use super::{Act, bar_row, put, window};
+use super::{Act, bar_row, put, window, words};
 use vtium_config_widgets::canvas;
 
 /// The sheet's title.
@@ -180,11 +180,11 @@ fn checked(finding: Finding) -> Problem {
                 item: None,
             },
         ),
-        (None, Some(n)) => (words::line(n), Goes::Line(n)),
+        (None, Some(n)) => (words::conf_line(n), Goes::Line(n)),
         (None, None) => ("vtium.conf".to_owned(), Goes::Line(1)),
         (Some(file), line) => {
             let place = match line {
-                Some(n) => format!("{} line {n}", name(file)),
+                Some(n) => words::file_line(&name(file), n),
                 None => name(file),
             };
             let goes = if file.ends_with(".vtfrit") {
@@ -378,7 +378,7 @@ impl Problems {
         let stop = self.problems.iter().filter(|p| p.stops).count();
         match (n, stop) {
             (0, _) if !self.checked => words::NOT_CHECKED.to_owned(),
-            (0, _) => words::NONE.to_owned(),
+            (0, _) => words::NO_PROBLEMS.to_owned(),
             (n, 0) => words::warnings(n),
             (n, s) => words::stopping(n, s),
         }
@@ -513,79 +513,6 @@ const PAGE: isize = 10;
 /// Where a problem's text starts, under its place.
 const TEXT_INDENT: usize = 5;
 
-/// The screen's words.
-mod words {
-    pub const NONE: &str = "No problems found.";
-    pub const NOT_CHECKED: &str =
-        "No problems listed yet: the check has not run on the configuration as it is now.";
-    pub const STOP_HEADING: &str = "Fix these before you save";
-    pub const WARN_HEADING: &str = "Warnings: Save still works";
-    pub const NO_STOPS: &str = "Nothing stops Save.";
-    pub const NO_WARNINGS: &str = "No warnings.";
-    pub const ORDER: &str =
-        "Problems that stop Save come first, then warnings, each group in the tabs' order.";
-
-    /// The key at the end of each problem's first line.
-    pub const FIX_BUTTON: &str = "[f] Fix";
-
-    /// The summary of `n` problems that are all warnings.
-    pub fn warnings(n: usize) -> String {
-        match n {
-            1 => "1 warning. Save still works, and [f] fixes the warning.".to_owned(),
-            n => format!("{n} warnings. Save still works, and [f] fixes the highlighted one."),
-        }
-    }
-
-    /// The summary of `n` problems, `s` of which stop Save.
-    pub fn stopping(n: usize, s: usize) -> String {
-        match (n, s) {
-            (1, _) => "1 problem stops Save. Fix it with [f], then save.".to_owned(),
-            (n, s) if s == n => format!("{n} problems stop Save. Fix each with [f], then save."),
-            (n, 1) => format!("{n} problems. 1 stops Save: fix it with [f], then save."),
-            (n, s) => format!("{n} problems. {s} stop Save: fix each with [f], then save."),
-        }
-    }
-
-    /// Where a line of vtium.conf is.
-    pub fn line(n: usize) -> String {
-        format!("vtium.conf line {n}")
-    }
-
-    /// A font that fails the trust rule, which Activate missing leaves.
-    pub fn fails_trust(name: &str) -> String {
-        format!("{name} cannot be activated: it fails the trust rule.")
-    }
-
-    /// What resolves a font that fails the trust rule, after the check it
-    /// failed.
-    pub fn fails_trust_advice(check: &str) -> String {
-        format!(
-            "{check} To resolve this, make root the owner of the file and of each folder above it, and let nobody else write them."
-        )
-    }
-
-    /// A font in the person's own folders, which vtium takes only once it
-    /// is installed as a system font.
-    pub fn own_font(name: &str) -> String {
-        format!("{name} is not usable yet: it is in your own fonts folder.")
-    }
-
-    /// What resolves a font in the person's own folders.
-    pub fn own_font_advice(check: &str) -> String {
-        format!(
-            "{check} To resolve this, install it as a system font: [f] goes to the font, and [Enter] there installs it."
-        )
-    }
-
-    /// What resolves fonts the configuration uses that are not active.
-    pub fn inactive_advice(n: usize) -> String {
-        match n {
-            1 => "To resolve this, activate it: [f] runs Activate missing.".to_owned(),
-            _ => "To resolve this, activate them: [f] runs Activate missing.".to_owned(),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -628,7 +555,8 @@ mod tests {
             );
             assert!(rows.iter().all(|r| cells(r) == usize::from(width)));
             assert!(
-                rows.iter().any(|r| r.trim_end().ends_with("[f] Fix")),
+                rows.iter()
+                    .any(|r| r.trim_end().ends_with(words::FIX_BUTTON)),
                 "{}",
                 rows.join("\n")
             );

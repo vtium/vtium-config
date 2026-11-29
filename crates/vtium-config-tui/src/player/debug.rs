@@ -13,6 +13,8 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_macro::Name;
 
+use super::words;
+
 /// The folder of one debug run.
 #[derive(Debug)]
 pub struct Debug {
@@ -24,10 +26,7 @@ impl Debug {
     /// missing. `Err` says why: `dir` exists already, or cannot be made.
     pub fn create(dir: &Path) -> Result<Debug, String> {
         if dir.symlink_metadata().is_ok() {
-            return Err(format!(
-                "vtium-config: {} exists already: --macro-debug needs a folder that does not exist yet.",
-                dir.display()
-            ));
+            return Err(words::debug_exists(dir));
         }
         if let Some(parent) = dir.parent().filter(|p| !p.as_os_str().is_empty()) {
             std::fs::create_dir_all(parent).map_err(|e| cannot(dir, &e))?;
@@ -85,5 +84,5 @@ fn screen_text(rows: &[String]) -> String {
 }
 
 fn cannot(path: &Path, e: &std::io::Error) -> String {
-    format!("vtium-config cannot write {}: {e}", path.display())
+    words::cannot_write(path, e)
 }

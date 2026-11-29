@@ -414,10 +414,13 @@ fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
     open(&mut app, read);
     keys(&mut app, &["w"]);
     let screen = text(&app);
-    assert!(screen.contains("The whole file:"), "{screen}");
+    assert!(
+        screen.contains(vtium_config_tui::save::words::WHOLE_FILE),
+        "{screen}"
+    );
     assert!(screen.contains("[head desk]"), "{screen}");
     keys(&mut app, &["w"]);
-    assert!(!text(&app).contains("The whole file:"));
+    assert!(!text(&app).contains(vtium_config_tui::save::words::WHOLE_FILE));
     assert!(press(&mut app, plain(Code::Escape)).is_empty());
     assert_eq!(app.node(), "fonts");
     assert_eq!(app.shared().document().count(), 1);
@@ -584,9 +587,13 @@ fn nothing_to_save_greys_save_and_ctrl_s_says_so() {
         assert_eq!(app.shared().document().count(), 0);
         assert!(press(&mut app, ctrl_s()).is_empty());
         let message = app.shared().message.as_ref().expect("the line");
-        assert_eq!(message.line, "Nothing to save.");
+        assert_eq!(message.line, vtium_config_tui::save::words::NOTHING);
         keys(&mut app, &["Alt-F"]);
-        assert!(text(&app).contains("nothing to save"), "{}", text(&app));
+        assert!(
+            text(&app).contains(vtium_config_tui::menus::words::NOTHING_TO_SAVE),
+            "{}",
+            text(&app)
+        );
     }
     screens("save-nothing", |app, _| {
         let now = app.shared().document().text().to_owned();
@@ -720,7 +727,7 @@ fn revert_asks_then_starts_again_from_the_file_on_disk() {
     assert_eq!(app.shared().document().count(), 0);
     assert_eq!(
         app.shared().message.as_ref().map(|m| m.line.as_str()),
-        Some("Reverted to the file on disk. [Ctrl+Z] brings your changes back.")
+        Some(vtium_config_tui::save::words::REVERTED)
     );
 }
 

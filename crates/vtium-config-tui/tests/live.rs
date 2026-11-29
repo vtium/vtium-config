@@ -440,10 +440,7 @@ fn k_keeps_the_font_for_the_session_and_leaving_gives_the_start_font_back() {
         [Effect::Write(switch(START)), Effect::Wait(WAIT)]
     );
     assert_eq!(app.leaving(), Some(0));
-    assert_eq!(
-        message(&app).as_deref(),
-        Some("Giving the console its font back…")
-    );
+    assert_eq!(message(&app).as_deref(), Some(live_words::LEAVING));
     // keys no longer count, and the answer lets it leave
     assert!(press(&mut app, Key::char('t')).is_empty());
     assert!(reply(&mut app, Reply::Font(START.into())).is_empty());
@@ -584,8 +581,8 @@ fn t_says_why_where_the_trial_cannot_run_and_sends_nothing() {
 #[test]
 fn the_actions_menu_greys_each_item_with_its_reason() {
     for (terminal, reason) in [
-        (Terminal::Other, Some("not a vtium console")),
-        (Terminal::OpsOff, Some("allow-font-ops is off")),
+        (Terminal::Other, Some(live_words::NOT_VTIUM)),
+        (Terminal::OpsOff, Some(live_words::OPS_OFF)),
         (Terminal::Vtium, None),
     ] {
         let mut app = app(Machine::Map, MAP);
@@ -624,13 +621,13 @@ fn actions_read_devices_again_says_what_came_and_what_went() {
         Some("Read devices again: nothing came or went.")
     );
     let mut fewer = old.clone();
-    let gone = fewer.devices.pop().expect("a device");
+    let gone = fewer.devices.pop().expect("a device that goes");
     app.event(Event::Devices(Some(fewer)));
     let name = gone
         .connector
         .clone()
         .or(gone.name.clone())
-        .unwrap_or_else(|| "a device".to_owned());
+        .unwrap_or_else(|| vtium_config_tui::app::words::A_DEVICE.to_owned());
     assert_eq!(
         message(&app),
         Some(format!("Read devices again: disconnected {name}."))
@@ -845,7 +842,11 @@ fn the_actions_menu_on_a_vtium_console() {
             started(app, Terminal::Vtium);
             keys(app, &["Alt-A"]);
         },
-        &["Try live", "Read devices again", "on a font of your own"],
+        &[
+            live_words::TRIAL_TITLE,
+            vtium_config_tui::menus::words::READ_DEVICES_AGAIN,
+            live_words::NOT_OWN,
+        ],
     );
 }
 
@@ -860,7 +861,7 @@ fn the_actions_menu_where_try_live_cannot_run() {
         },
         &[
             "Try live · not a vtium console",
-            "Install as a system font…",
+            vtium_config_tui::menus::words::INSTALL_SYSTEM_FONT,
         ],
     );
 }
@@ -1013,7 +1014,7 @@ fn read_devices_again_names_what_came() {
             started(app, Terminal::Vtium);
             keys(app, &["Alt-A", "r"]);
             let mut now = app.shared().present.clone();
-            let mut more = now.devices.first().cloned().expect("a device");
+            let mut more = now.devices.first().cloned().expect("the first device");
             more.connector = Some("HDMI-A-9".to_owned());
             more.name = Some("Logitech USB Receiver".to_owned());
             now.devices.push(more);

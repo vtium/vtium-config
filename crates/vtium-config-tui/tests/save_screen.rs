@@ -243,11 +243,13 @@ fn a_save_that_failed_says_why_on_the_last_screen() {
 
 #[test]
 fn vt_numbers_read_as_runs() {
-    assert_eq!(words::vts(&[4]), "VT 4");
-    assert_eq!(words::vts(&[5, 4]), "VTs 4 and 5");
-    assert_eq!(words::vts(&[3, 4, 5, 6]), "VTs 3 to 6");
-    assert_eq!(words::vts(&[2, 3, 4, 5, 6, 12]), "VTs 2 to 6 and 12");
-    assert_eq!(words::vts(&[2, 7, 9]), "VTs 2, 7, and 9");
+    // the screen after a save names the VTs as Save's screens list them
+    let on = |vts: &[u16]| words::done_applied(vts);
+    assert!(on(&[4]).ends_with(" on VT 4."), "{}", on(&[4]));
+    assert!(on(&[5, 4]).ends_with(" on VTs 4 and 5."));
+    assert!(on(&[3, 4, 5, 6]).ends_with(" on VTs 3 to 6."));
+    assert!(on(&[2, 3, 4, 5, 6, 12]).ends_with(" on VTs 2 to 6 and 12."));
+    assert!(on(&[2, 7, 9]).ends_with(" on VTs 2, 7, and 9."));
 }
 
 /// A vtium console's state as the TUI found it at start, drawing

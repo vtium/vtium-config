@@ -16,6 +16,7 @@ mod common;
 use common::{Machine, SIZES, alt, click, draw, keys, locate, plain, press, text};
 use vtium_config_core::ui::{Action, Carries, Effect};
 use vtium_config_tui::app::update::{Route, route};
+use vtium_config_tui::menus::words;
 use vtium_config_tui::nav::menus::Which;
 use vtium_config_widgets::keys::{Code, Key};
 
@@ -53,7 +54,7 @@ fn alt_a_view_opens_the_actions_menu_with_the_tab_s_own_items_after_its_own() {
     let screen = text(&app);
     for item in [
         "Try live · still asking this terminal",
-        "Read devices again",
+        words::READ_DEVICES_AGAIN,
         "Install as a system font… · on a font of your own",
         "Picture of the console",
     ] {
@@ -107,11 +108,11 @@ fn updown_layer_menu_moves_past_separators_and_greyed_items() {
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(6), "Save…, past the greyed Undo and Redo");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(7), "Show changes");
+    assert_eq!(at(&app), Some(7), "File › Show changes");
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(8), "Problems");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(9), "Edit as text");
+    assert_eq!(at(&app), Some(9), "File › Edit as text…");
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(11), "Revert to saved, past the separator");
     press(&mut app, plain(Code::Down));
@@ -579,8 +580,11 @@ fn period_view_opens_more_with_what_the_bar_leaves_out_and_an_item_does_what_its
     press(&mut app, Key::char('.'));
     assert_eq!(app.nav().menu().map(|m| m.which), Some(Which::More));
     let screen = text(&app);
-    assert!(screen.contains("Try live"), "{screen}");
-    let (x, y) = locate(&app, "Try live");
+    assert!(
+        screen.contains(vtium_config_tui::live::words::TRIAL_TITLE),
+        "{screen}"
+    );
+    let (x, y) = locate(&app, vtium_config_tui::live::words::TRIAL_TITLE);
     click(&mut app, x, y);
     assert_eq!(last(&fonts).map(|a| a.row), Some("t.view.fonts"));
     assert_eq!(
@@ -605,7 +609,12 @@ fn every_item_of_the_file_menu_acts() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, alt('f'));
     let screen = text(&app);
-    for item in ["Save…", "Show changes", "Edit as text…", "Revert to saved…"] {
+    for item in [
+        "Save…",
+        words::SHOW_CHANGES,
+        words::EDIT_AS_TEXT,
+        words::REVERT_TO_SAVED,
+    ] {
         assert!(
             !screen.contains(&format!("{item} · ")),
             "{item:?} acts:\n{screen}"
@@ -696,7 +705,7 @@ fn the_file_menu_s_open_submenu_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Alt-F", "o"]);
         },
-        &["Manage configurations…"],
+        &[words::MANAGE_CONFIGURATIONS],
     );
 }
 
@@ -718,7 +727,10 @@ fn the_actions_menu_on_looks_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Alt-L", "Alt-A"]);
         },
-        &["Try live", "Picture of the console"],
+        &[
+            vtium_config_tui::live::words::TRIAL_TITLE,
+            "Picture of the console",
+        ],
     );
 }
 

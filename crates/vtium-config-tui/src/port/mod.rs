@@ -66,6 +66,7 @@
 pub mod signals;
 pub mod tty;
 pub mod wake;
+pub mod words;
 
 use std::io;
 use std::time::Duration;

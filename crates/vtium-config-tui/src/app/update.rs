@@ -35,8 +35,8 @@
 
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
 
-use super::{App, Event, menu_lines};
-use crate::live::{self, leave, trial, words};
+use super::{App, Event, menu_lines, words};
+use crate::live::{self, leave, trial};
 use crate::menus::{self, Line, Submenu, actions};
 use crate::nav::menus::Which;
 use crate::nav::{Here, Step, pressed};
@@ -476,10 +476,7 @@ impl App {
                         paths: vec![path],
                     })],
                     None => {
-                        self.shared.say(format!(
-                            "Install as a system font… acts {}.",
-                            words::NOT_OWN
-                        ));
+                        self.shared.say(words::install_acts(live::words::NOT_OWN));
                         Vec::new()
                     }
                 }
@@ -560,7 +557,7 @@ impl App {
             }
             Route::Nothing => Vec::new(),
             Route::Unbuilt(what) => {
-                self.shared.say(format!("{what} is not built yet."));
+                self.shared.say(words::not_built(what));
                 Vec::new()
             }
             Route::Tab => self.follow(Step::Tab(action)),
@@ -611,7 +608,7 @@ impl App {
             Change::TryLook(look) => {
                 return trial::try_look(&mut self.shared, &mut self.live, &look);
             }
-            Change::TrySize { .. } => self.shared.message = Some(words::size_not_built()),
+            Change::TrySize { .. } => self.shared.message = Some(live::words::size_not_built()),
         }
         Vec::new()
     }
@@ -660,14 +657,14 @@ impl App {
     ///   and on no key.
     fn devices(&mut self, present: Option<vtium_config_core::flowmodel::Present>) {
         let Some(present) = present else {
-            self.shared.message = Some(words::devices_unread());
+            self.shared.message = Some(live::words::devices_unread());
             return;
         };
         let name = |d: &vtium_settings::Identity| {
             d.connector
                 .clone()
                 .or_else(|| d.name.clone())
-                .unwrap_or_else(|| "a device".to_owned())
+                .unwrap_or_else(|| words::A_DEVICE.to_owned())
         };
         let old = &self.shared.present.devices;
         let came: Vec<String> = present
@@ -683,7 +680,7 @@ impl App {
             .collect();
         self.shared.present = present;
         self.shared.found.again();
-        self.shared.message = Some(words::devices(&came, &went));
+        self.shared.message = Some(live::words::devices(&came, &went));
     }
 
     /// `[F5]` on the Fonts tab: reads every folder again, says how many
@@ -707,7 +704,7 @@ impl App {
         let after = paths(&self.shared.found.fonts);
         let came = after.difference(&before).count();
         let went = before.difference(&after).count();
-        self.shared.message = Some(words::fonts_read(came, went));
+        self.shared.message = Some(live::words::fonts_read(came, went));
         let mut out = vec![Effect::Desk(Op::Fonts)];
         out.extend(self.describe_found());
         out
@@ -739,7 +736,7 @@ impl App {
             .saturating_sub(ABOUT_MARGIN);
         let cols = usize::from(width);
         let about = if let Some(more) = more {
-            sheets::About::text(sheets::about::MESSAGE, &more, cols)
+            sheets::About::text(sheets::words::MESSAGE, &more, cols)
         } else if let Some(sheet) = top {
             match sheet.full_text() {
                 Some((title, text)) => sheets::About::text(title, &text, cols),

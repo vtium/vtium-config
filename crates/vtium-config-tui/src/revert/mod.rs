@@ -14,8 +14,9 @@
 //! - ADR-1403 D11, "Undo and redo": Revert to saved is one step.
 
 use vtium_config_core::document::{Change, Document};
-use vtium_config_core::versions::revert::{self, Lost};
-use vtium_config_core::versions::words as said;
+use vtium_config_core::versions::revert;
+
+pub mod words;
 
 /// The action of File › Revert to saved…, which opens it.
 pub const OPEN: &str = "file.revert";
@@ -50,31 +51,4 @@ pub fn revert(document: &Document) -> (Change, String) {
         revert::revert(document.installed().text.as_deref()),
         words::done(n),
     )
-}
-
-/// The words Revert to saved puts on the screen.
-pub mod words {
-    use super::{Lost, said};
-
-    /// The File menu's reason, and the line, with nothing to drop.
-    pub const NOTHING: &str = "Nothing to revert: the configuration is what is saved.";
-
-    /// The File menu's reason beside the greyed item.
-    pub const NOTHING_TO_DROP: &str = "nothing to drop";
-
-    /// The question, which counts what is lost.
-    pub fn question(lost: &Lost) -> String {
-        format!("{} {}", said::REVERT_QUESTION, said::lost(lost))
-    }
-
-    /// After the revert of `n` changes.
-    pub fn done(n: usize) -> String {
-        let back = match n {
-            1 => "the change".to_owned(),
-            n => format!("the {n} changes"),
-        };
-        format!(
-            "Reverted to saved, as /etc/vtium/vtium.conf holds it. [Ctrl+Z] brings back {back}."
-        )
-    }
 }

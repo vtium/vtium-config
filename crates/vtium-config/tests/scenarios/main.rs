@@ -565,7 +565,8 @@ fn lit_row(buf: &ratatui_core::buffer::Buffer) -> Option<String> {
 #[test]
 fn every_file_and_actions_item_is_routed() {
     use vtium_config_tui::app::update::{Route, route};
-    use vtium_config_tui::menus::{self, Context, Line, NOT_BUILT, Submenu, Then};
+    use vtium_config_tui::menus::words::NOT_BUILT;
+    use vtium_config_tui::menus::{self, Context, Line, Submenu, Then};
     let sim = Sim::start(Term::Vtium, sim::Machine::Map, 100, 30);
     let shared = sim.app.shared();
     let mut failures = BTreeSet::new();

@@ -17,6 +17,7 @@ use vtium_config_core::ui::Shared;
 use vtium_config_core::{drafts, ops};
 
 use super::new::Start;
+use super::words;
 
 /// Opens the configuration `name` in place of the open one, and returns
 /// the message line's words; `None` where it is open already.
@@ -86,28 +87,4 @@ pub fn states(shared: &Shared) -> Vec<(String, usize)> {
             (name, count)
         })
         .collect()
-}
-
-/// The words of opening and making a configuration.
-mod words {
-    pub fn no_such(name: &str) -> String {
-        format!("There is no configuration named {name}.")
-    }
-
-    /// What the one left keeps, as the end of a message.
-    fn keeps(was: &str, kept: usize) -> String {
-        match kept {
-            0 => format!("{was} stays under File › Open."),
-            1 => format!("{was} keeps its 1 change, not saved."),
-            n => format!("{was} keeps its {n} changes, not saved."),
-        }
-    }
-
-    pub fn opened(name: &str, was: &str, kept: usize) -> String {
-        format!("Opened {name}. {}", keeps(was, kept))
-    }
-
-    pub fn made(name: &str, was: &str, kept: usize) -> String {
-        format!("Made {name}. {}", keeps(was, kept))
-    }
 }
