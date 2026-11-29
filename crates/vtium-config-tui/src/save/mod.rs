@@ -443,8 +443,15 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 /// `scratch` holds. A save that activated or deactivated a resource asks
 /// the loop to read the batch again, since the fonts' marks and the
 /// problems are judged against it, and a save that installed system fonts
-/// finds the fonts again.
-pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool) -> Vec<Effect> {
+/// finds the fonts again. `live` is the live trial's state, which a save
+/// tells what leaving gives back.
+pub(crate) fn came(
+    came: Came,
+    shared: &mut Shared,
+    nav: &mut Nav,
+    live: &mut crate::live::State,
+    scratch: bool,
+) -> Vec<Effect> {
     match came {
         Came::Read(Ok(installed)) => {
             read(installed, shared, nav);
@@ -452,7 +459,7 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool
         Came::Read(Err(why)) => shared.say(why),
         Came::Saved(done) => {
             shared.installs.running = false;
-            return saved(done, shared, nav, scratch);
+            return saved(done, shared, nav, live, scratch);
         }
     }
     Vec::new()
@@ -465,6 +472,7 @@ fn saved(
     done: Result<Saved, String>,
     shared: &mut Shared,
     nav: &mut Nav,
+    live: &mut crate::live::State,
     scratch: bool,
 ) -> Vec<Effect> {
     let done = match done {
@@ -510,7 +518,7 @@ fn saved(
             }
             // the console now draws the saved configuration's font, so
             // leaving gives back only what a tryout changes after this
-            crate::live::leave::saved(&mut shared.console);
+            crate::live::leave::saved(&mut shared.console, live);
             let outcome = match saved.step {
                 Step::Done(outcome) => outcome,
                 Step::Asks(_) | Step::Password => None,

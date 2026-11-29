@@ -14,7 +14,7 @@
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
 use vtium_config_core::ui::{
-    Action, Carries, Change as UiChange, Command, Live, Message, Request, Shared,
+    Action, Carries, Change as UiChange, Command, Message, Request, Shared,
 };
 use vtium_config_widgets::input::{self, Button};
 use vtium_config_widgets::keys::{Code, Key, Mods};
@@ -142,7 +142,7 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
         ("pgdn", ..) => step(tab, shared, page(tab)),
         ("enter", ..) => return open(tab, item),
         (_, "space.view.resources", Some(i)) => return resources::space(shared, i),
-        (_, "t.view.looks", Some(i)) => return try_live(tab, shared, i),
+        (_, "t.view.looks", Some(i)) => return try_live(i),
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
@@ -224,51 +224,17 @@ fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
     }
 }
 
-/// `t`: tries the look or the font set on the live console, or says why
-/// it cannot: the font set only the document adds, or it does not read.
-/// Where this terminal cannot try anything, the trial goes to the live
-/// console's module all the same, which says why in the words every
-/// screen uses.
+/// `t`: tries the look or the font set on the live console. The live
+/// console's module decides whether the trial can run, and says why where
+/// it cannot, in the words every screen uses.
 ///
 /// References:
-/// - ADR-1403 D8, "The live trial": a font set only the document holds can be tried once it is saved.
-fn try_live(tab: &Looks, shared: &Shared, item: &Item) -> Vec<Command> {
-    let font = match item {
-        Item::Look(name) => {
-            list::look(shared.document().text(), name).and_then(|l| card::font_set(shared, &l))
-        }
-        Item::FontSet(name) => Some(name.clone()),
-        _ => return Vec::new(),
-    };
-    if shared.console.live == Live::On
-        && let Some(name) = &font
-        && let Some(why) = untried(tab, shared, name)
-    {
-        return say(why);
-    }
+/// - ADR-1201 D4, its note of 2026-11-28: a trial is refused only by a problem of the configuration or by the console's own limits.
+fn try_live(item: &Item) -> Vec<Command> {
     match item {
         Item::Look(name) => vec![Command::Change(UiChange::TryLook(name.clone()))],
-        _ => font
-            .map(|f| vec![Command::Change(UiChange::Try(f))])
-            .unwrap_or_default(),
-    }
-}
-
-/// Why the console cannot try the font set `name`: only the document adds
-/// it, or it does not read. `None` where it can.
-fn untried(_tab: &Looks, shared: &Shared, name: &str) -> Option<String> {
-    if vtium_font_helper::frit::RESERVED.contains(&name) {
-        return None;
-    }
-    let document = shared.document();
-    if document.content().font_sets.kept.contains_key(name)
-        && !document.installed().frits.contains_key(name)
-    {
-        return Some(words::try_after_save(name));
-    }
-    match crate::sizes::font_set(shared, name) {
-        Some(Ok(_)) | None => None,
-        Some(Err(_)) => Some(words::try_does_not_read(name)),
+        Item::FontSet(name) => vec![Command::Change(UiChange::Try(name.clone()))],
+        _ => Vec::new(),
     }
 }
 
@@ -382,7 +348,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
             }
         }
         "shift-a.layer.look" => return missing::activate(&tab.used(shared), &look.name),
-        "t.layer.look" => return try_live(tab, shared, &Item::Look(look.name.clone())),
+        "t.layer.look" => return try_live(&Item::Look(look.name.clone())),
         row if verb(action) == "enter" || row.starts_with("list.") => {
             return enter_card(tab, shared, look);
         }

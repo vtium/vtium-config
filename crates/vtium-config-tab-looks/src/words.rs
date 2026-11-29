@@ -373,16 +373,6 @@ pub fn no_match(entry: &str) -> String {
 /// F1's heading of a line's choices.
 pub const ITS_CHOICES: &str = "Its choices:";
 
-/// Why `t` cannot try a look or a font set the console could otherwise
-/// try.
-pub fn try_after_save(name: &str) -> String {
-    format!("{name} can be tried after [Ctrl+S] Save, which installs it.")
-}
-
-pub fn try_does_not_read(name: &str) -> String {
-    format!("The console cannot try {name}: the font set does not read ([Enter] says why).")
-}
-
 /// `w`'s question, and what it says where the document already lets
 /// programs resize the grid.
 pub const WINDOW_OPS_QUESTION: &str = "Let programs resize the grid? This sets allow-window-ops = on: a program can then set the console's rows and columns, and the font size follows.";

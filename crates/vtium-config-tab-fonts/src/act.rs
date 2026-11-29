@@ -561,8 +561,7 @@ fn try_live(tab: &Fonts, shared: &Shared) -> Vec<Command> {
             let Some(state) = known.position(item).and_then(|at| known.state(at)) else {
                 return Vec::new();
             };
-            let installed = known.installed.get(f.path()).copied().unwrap_or(false);
-            match trial::path_to_try(shared.document().text(), f, state, installed) {
+            match trial::path_to_try(f, state) {
                 Ok(path) => vec![Command::Change(Change::Try(path))],
                 Err(why) => vec![Command::Change(Change::Say(Message {
                     line: why.line,
