@@ -277,6 +277,12 @@ pub fn screen_searching(
     terminal.backend().buffer().clone()
 }
 
+/// The first three words of `text`, which a screen shows on one row
+/// however it wraps the rest, so a test finds a wrapped text by them.
+pub fn opening(text: &str) -> String {
+    text.split(' ').take(3).collect::<Vec<_>>().join(" ")
+}
+
 /// The text of each row of `buf`. A cell that a wide character covers, by
 /// the console's width rule, adds nothing.
 pub fn rows_of(buf: &Buffer) -> Vec<String> {

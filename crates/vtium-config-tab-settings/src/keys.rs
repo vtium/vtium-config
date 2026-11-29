@@ -470,9 +470,9 @@ pub fn full_help(table: &Table, at: usize, document: &Document) -> Option<String
 /// The values a key takes, where its kind says them in a few words.
 fn takes(key: &Key) -> Option<String> {
     match key.kind {
-        Kind::Switch => Some("on, off".to_owned()),
-        Kind::Choice(words) => Some(words.join(", ")),
-        Kind::Name(names) => Some(format!("{}, or a file's name", names.join(", "))),
+        Kind::Switch => Some(words::SWITCH_TAKES.to_owned()),
+        Kind::Choice(choices) => Some(choices.join(", ")),
+        Kind::Name(names) => Some(words::names_or_a_file(&names.join(", "))),
         Kind::Number {
             min,
             max,

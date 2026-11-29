@@ -22,12 +22,12 @@ mod common;
 
 use common::{
     Machine, SIZES, act, check_rows, check_without_color, fresh, large_changed, machines,
-    open_search, padnoir_changed, repeat, rows_of, screen, screen_searching, search_type, snapshot,
-    snapshot_text, type_in,
+    open_search, opening, padnoir_changed, repeat, rows_of, screen, screen_searching, search_type,
+    snapshot, snapshot_text, type_in,
 };
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Change, Command, Shared};
-use vtium_config_tab_settings::Settings;
+use vtium_config_tab_settings::{Settings, words};
 use vtium_config_widgets::search::Search;
 
 /// Goes from the list of sections to the key `name`, with the keys'
@@ -134,7 +134,7 @@ fn a_key_s_values_open_in_the_list_box_under_its_line() {
     check_screen(
         "settings-values",
         &[
-            "unset (default)",
+            &words::default_choice(words::UNSET),
             "sprites",
             "auto",
             "glyph-source: who draws",
@@ -189,7 +189,7 @@ fn the_search_for_bright_keeps_display_depth_by_its_description() {
         "settings-search",
         &[
             "display-depth",
-            "matching *bright",
+            &words::matching("*bright"),
             "brightness",
             "? *bright",
         ],
@@ -219,8 +219,8 @@ fn changed_settings_lists_each_changed_key_with_its_section_and_both_values() {
         "settings-changed-list",
         &CHANGED,
         &[
-            "Changed settings",
-            "4 settings",
+            words::CHANGED_SETTINGS,
+            &words::settings_count(4),
             "Fonts and text",
             "Key bindings",
             "Displays",
@@ -242,7 +242,7 @@ fn a_changed_key_takes_the_highlight_with_its_line_at_the_foot() {
     check_screen_on(
         "settings-changed-key",
         &CHANGED,
-        &["blink: ", "Changed settings", "→ off"],
+        &["blink: ", words::CHANGED_SETTINGS, "→ off"],
         |tab, shared, w, h| {
             go_to_changed(tab, shared, w, h);
             act(tab, shared, "enter.view.settings");
@@ -257,7 +257,7 @@ fn a_changed_key_s_values_open_in_the_list_box_under_its_row() {
     check_screen_on(
         "settings-changed-values",
         &CHANGED,
-        &["unset (default)", "sprites", "auto"],
+        &[&words::default_choice(words::UNSET), "sprites", "auto"],
         |tab, shared, w, h| {
             go_to_changed(tab, shared, w, h);
             act(tab, shared, "enter.view.settings");
@@ -272,7 +272,11 @@ fn with_no_setting_changed_the_list_says_so() {
     check_screen_on(
         "settings-changed-none",
         &[("fresh", fresh), ("map", fixture::padnoir::shared)],
-        &["Changed settings", "0 settings", "No setting has changed"],
+        &[
+            words::CHANGED_SETTINGS,
+            &words::settings_count(0),
+            &opening(words::NO_CHANGE),
+        ],
         |tab, shared, w, h| {
             go_to_changed(tab, shared, w, h);
             None
@@ -286,8 +290,8 @@ fn the_search_on_changed_settings_keeps_the_changed_keys_it_matches() {
         "settings-changed-search",
         &CHANGED,
         &[
-            "matching *glyph",
-            "1 of 4 settings",
+            &words::matching("*glyph"),
+            &words::matching_count(1, 4),
             "glyph-source",
             "? *glyph",
         ],
