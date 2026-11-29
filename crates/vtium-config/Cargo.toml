@@ -84,7 +84,7 @@ libc = "=0.2.191"
 vtium-config-core = { workspace = true, features = ["fixture"] }
 # The TrueType test font writer the tests build their outline fonts with,
 # which tier 2's ink test font shares (vtium/vtium#339).
-vtium-testfont = { path = "../../tools/testfont" }
+vtium-testfont = { path = "../../tools/testfont", features = ["test-hooks"] }
 # The stand-in programs the tests write and copy, put in place so that
 # the kernel never refuses to run one as busy.
 vtium-testscript = { path = "../../tools/testscript" }
