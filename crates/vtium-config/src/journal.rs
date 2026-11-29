@@ -26,6 +26,8 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_tui::player::Log;
 
+use crate::words;
+
 /// The journal's native socket on a machine that runs systemd's journal.
 pub const SOCKET: &str = "/run/systemd/journal/socket";
 
@@ -67,7 +69,7 @@ impl Journal {
         if sent == datagram.len() {
             Ok(())
         } else {
-            Err(std::io::Error::other("the journal took part of the line"))
+            Err(std::io::Error::other(words::JOURNAL_TOOK_PART))
         }
     }
 }
@@ -78,14 +80,9 @@ impl Log for Journal {
             Ok(()) => return Ok(()),
             Err(e) => e,
         };
-        writeln!(self.err, "vtium-config: {line}")
+        writeln!(self.err, "{}", words::says(line))
             .and_then(|()| self.err.flush())
-            .map_err(|e| {
-                format!(
-                    "the journal at {} cannot take it ({journal}), and standard error cannot either ({e})",
-                    self.socket.display()
-                )
-            })
+            .map_err(|e| words::journal_and_stderr_refused(&self.socket, &journal, &e))
     }
 }
 
@@ -193,7 +190,7 @@ mod tests {
         let err = Shared::default();
         let mut w = Journal::new(&d.join("socket"), Box::new(err.clone()));
         w.line(LINE).unwrap();
-        assert_eq!(err.text(), format!("vtium-config: {LINE}\n"));
+        assert_eq!(err.text(), format!("{}\n", words::says(LINE)));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -203,7 +200,11 @@ mod tests {
         let d = dir("neither");
         let mut w = Journal::new(&d.join("socket"), Box::new(Closed));
         let why = w.line(LINE).unwrap_err();
-        assert!(why.contains("standard error cannot either"), "{why}");
+        let closed = std::io::Error::from(std::io::ErrorKind::BrokenPipe);
+        assert!(
+            why.ends_with(&format!(", and standard error cannot either ({closed})")),
+            "{why}"
+        );
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -7,7 +7,7 @@ use std::fmt;
 
 use crate::bounds::COUNT_MAX;
 use crate::parse::parse_key;
-use crate::{Count, Error, KeyPress, KeyStep, Macro, Step, Text, Unpressable};
+use crate::{Count, Error, KeyPress, KeyStep, Macro, Step, Text, Unpressable, words};
 
 /// The keys pressed from the start of a run, in order.
 ///
@@ -85,7 +85,7 @@ impl std::str::FromStr for KeyPath {
     fn from_str(s: &str) -> Result<KeyPath, String> {
         let keys = s
             .split_whitespace()
-            .map(|w| parse_key(w).map_err(|_| format!("{w} is not a key in a key path.")))
+            .map(|w| parse_key(w).map_err(|_| words::not_in_key_path(w)))
             .collect::<Result<_, _>>()?;
         Ok(KeyPath { keys })
     }
@@ -96,7 +96,7 @@ impl std::str::FromStr for KeyPath {
 /// start, as in `vtium 80×25: Up Up Enter Down r q l`.
 pub fn failure_name(scene: &str, path: &KeyPath) -> String {
     if path.keys.is_empty() {
-        return format!("{scene}: no keys");
+        return words::no_keys(scene);
     }
     format!("{scene}: {path}")
 }
@@ -124,9 +124,10 @@ pub fn failure_report(
     path: &KeyPath,
 ) -> String {
     let keys = if path.keys.is_empty() {
-        "none.".to_owned()
+        words::NO_KEY_YET.to_owned()
     } else {
         path.to_string()
     };
-    format!("{file}:{line}: {step}: {reason}\nKeys from the start: {keys}")
+    let keys = words::keys_from_start(&keys);
+    format!("{file}:{line}: {step}: {reason}\n{keys}")
 }

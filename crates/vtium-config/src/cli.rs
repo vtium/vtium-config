@@ -6,6 +6,7 @@ use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 
 use crate::help::Command;
+use crate::words;
 
 // The table of options and the directory of vtium.conf, which the
 // configuration's modules use too, at the paths they had in this module.
@@ -145,12 +146,10 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             .map(|o| o.name)
             .find(|o| a == *o || a.strip_prefix(*o).is_some_and(|r| r.starts_with('=')));
         match named {
-            Some(option) => Some(format!(
-                "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
-            )),
-            None if a == vtium_config_tui::port::signals::UNBLOCK_ARG => Some(format!(
-                "{a} cannot be used as root: it is an internal step of the full-screen tool, which runs as your user"
-            )),
+            Some(option) => Some(words::option_as_root(option)),
+            None if a == vtium_config_tui::port::signals::UNBLOCK_ARG => {
+                Some(words::internal_step_as_root(&a))
+            }
             None => None,
         }
     });
@@ -162,7 +161,7 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             [w, ..] => w == "tui",
             _ => false,
         })
-        .then(|| "do not run this as root. Run vtium config as yourself; it asks for sudo when it installs.".to_owned());
+        .then(|| words::TUI_NOT_AS_ROOT.to_owned());
     // a command that reads a file the user names, or runs the glyph helper,
     // which refuses root, runs as the user: as root it would read any file
     // and could print what is in it
@@ -174,11 +173,7 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             }
             _ => None,
         };
-        user_only.map(|c| {
-            format!(
-                "run vtium config {c} as yourself, not as root: it needs no root, and as root it could read files that only you should choose"
-            )
-        })
+        user_only.map(|c| words::command_as_root(&c))
     });
     // root's report writes no file: what it prints, the user's own shell
     // saves (ADR-1200 D24)
@@ -203,13 +198,13 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
     let text = |a: &OsString| {
         a.to_str()
             .map(str::to_owned)
-            .ok_or_else(|| Usage(format!("{} is not UTF-8", a.to_string_lossy())))
+            .ok_or_else(|| Usage(words::not_utf8(&a.to_string_lossy())))
     };
     while let Some(arg) = it.next() {
         let arg = text(arg)?;
         let mut value = |name: &str| {
             it.next()
-                .ok_or_else(|| Usage(format!("{name} needs a value")))
+                .ok_or_else(|| Usage(words::needs_value(name)))
                 .and_then(text)
         };
         if let Some(option) = VALUE_OPTIONS.iter().find(|v| v.name == arg) {
@@ -232,7 +227,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
                 && o.words.is_empty()
                 && !matches!(a, "--help" | "--version") =>
             {
-                return Err(Usage(format!("unknown option {a}")));
+                return Err(Usage(words::unknown_option(a)));
             }
             _ => o.words.push(arg),
         }
@@ -245,10 +240,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let o = match parse_args(args) {
         Ok(o) => o,
-        Err(Usage(why)) => {
-            let _ = writeln!(err, "vtium-config: {why}\nTry vtium-config --help.");
-            return 2;
-        }
+        Err(Usage(why)) => return usage_error(err, &why),
     };
     let (command, rest) = match o.words.split_first() {
         Some((c, rest)) => (c.as_str(), rest.to_vec()),
@@ -261,7 +253,7 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             Some(topic) => match crate::help::topic(topic, cli.out) {
                 Ok(()) => 0,
                 Err(why) => {
-                    let _ = writeln!(cli.err, "vtium-config: {why}");
+                    let _ = writeln!(cli.err, "{}", words::says(&why));
                     2
                 }
             },
@@ -270,7 +262,7 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         "" => cli.say(crate::help::usage().trim_end()),
         other => match Command::from_name(other) {
             Some(c) => cli.command(c, &rest),
-            None => cli.usage(&format!("unknown command {other}")),
+            None => cli.usage(&words::unknown_command(other)),
         },
     }
 }
@@ -304,9 +296,7 @@ impl Cli<'_> {
                         self.err,
                     )
                 } else {
-                    self.usage(
-                        "new-frit takes FONT..., --from FILE or --template away from a terminal",
-                    )
+                    self.usage(&words::fonts_away_from_terminal(command.name()))
                 }
             }
             Command::NewFrit => {
@@ -316,7 +306,7 @@ impl Cli<'_> {
             Command::UseFrit => match o.paths().frits {
                 Ok(frits) => crate::switch::command(rest, &frits, self.out, self.err),
                 Err(why) => {
-                    let _ = writeln!(self.err, "vtium-config: {why}");
+                    let _ = writeln!(self.err, "{}", words::says(&why));
                     1
                 }
             },
@@ -338,17 +328,25 @@ impl Cli<'_> {
                 Ok(Some(asked)) => {
                     crate::macros::run(&asked, &o.paths(), &o.devices(), self.out, self.err)
                 }
-                Ok(None) => self.usage("tui takes no argument"),
+                Ok(None) => self.usage(words::TUI_TAKES_NO_ARGUMENT),
                 Err(why) => self.usage(&why),
             },
             Command::Tui if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() => {
                 crate::start::run(&o.paths(), o.devices(), crate::start::Start::Tabs, self.err)
             }
-            Command::Tui => self.usage("tui needs a terminal, or --macro FILE to play with none"),
+            Command::Tui => self.usage(words::TUI_NEEDS_TERMINAL),
             // the flow's commands are dispatched above
-            _ => self.usage("this command works on the draft"),
+            _ => self.usage(words::WORKS_ON_DRAFT),
         }
     }
+}
+
+/// Writes the usage error `why` on `err`, with the line that points at
+/// the help, and returns the exit status of a usage error.
+pub(crate) fn usage_error(err: &mut dyn Write, why: &str) -> u8 {
+    let _ = writeln!(err, "{}", words::says(why));
+    let _ = writeln!(err, "{}", words::TRY_HELP);
+    2
 }
 
 struct Cli<'a> {
@@ -364,8 +362,7 @@ impl Cli<'_> {
     }
 
     fn usage(&mut self, why: &str) -> u8 {
-        let _ = writeln!(self.err, "vtium-config: {why}\nTry vtium-config --help.");
-        2
+        usage_error(self.err, why)
     }
 
     /// `serve`: the helper the console starts (ADR-1301 D2), its kbd and
@@ -378,13 +375,13 @@ impl Cli<'_> {
     ///   the setting it carries.
     fn serve(&mut self, rest: &[String]) -> u8 {
         if !rest.is_empty() {
-            return self.usage("serve takes no argument");
+            return self.usage(words::SERVE_TAKES_NO_ARGUMENT);
         }
         let sandboxed = match self.o.sandbox.as_deref() {
             None | Some("on") => true,
             Some("off") => false,
             Some(other) => {
-                return self.usage(&format!("--sandbox is on or off, and {other:?} is neither"));
+                return self.usage(&words::sandbox_on_or_off(other));
             }
         };
         let o = self.o;
@@ -462,10 +459,7 @@ mod tests {
         ] {
             let why =
                 root_refusal(0, &args(refused)).unwrap_or_else(|| panic!("root takes {refused:?}"));
-            assert!(
-                why.contains("do not run this as root"),
-                "{refused:?}: {why}"
-            );
+            assert_eq!(why, words::TUI_NOT_AS_ROOT, "{refused:?}");
         }
         assert_eq!(
             root_refusal(1000, &args(&["tui", "--macro", "m.vtmacro"])),

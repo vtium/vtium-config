@@ -34,6 +34,7 @@ pub mod preview;
 #[cfg(test)]
 mod scratch;
 pub mod start;
+pub mod words;
 
 // The font helper's modules, which vtium-font-helper holds, at the paths
 // they had in this crate.
@@ -47,5 +48,4 @@ pub use vtium_font_helper::{
 pub use vtium_config_core::{
     apply, banner, batch, commands, discover, draft, drafts, flow, flowcli, flowmodel, fontlist,
     help, library, ops, options, outcome, places, report, shell, specimen, store, switch, vts,
-    words,
 };

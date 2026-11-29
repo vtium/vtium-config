@@ -24,6 +24,7 @@ use vtium_config_core::specimen::{Helper, Picture, Shot, Sources};
 use vtium_config_tui::live::machine::{Back, Helped};
 
 use super::facts::frit_text;
+use super::words;
 
 /// What the steps read: the font sets' folder, the font helper, the locale
 /// the specimen's lines follow, the folder the color maps are read from,
@@ -314,9 +315,9 @@ fn find_sources(
         .into_iter()
         .map(|(name, text)| {
             let found = match text {
-                Ok(_) => answers.next().unwrap_or_else(|| {
-                    Sources::Unknown("the font helper did not answer".to_owned())
-                }),
+                Ok(_) => answers
+                    .next()
+                    .unwrap_or_else(|| Sources::Unknown(words::FONT_HELPER_NO_ANSWER.to_owned())),
                 Err(why) => Sources::DrawsNothing(why, Vec::new()),
             };
             (name, found)
@@ -358,7 +359,7 @@ mod tests {
             found,
             [(
                 "proof".to_owned(),
-                Sources::DrawsNothing("there is no font set proof".to_owned(), Vec::new())
+                Sources::DrawsNothing(words::no_font_set("proof"), Vec::new())
             )]
         );
     }
@@ -388,7 +389,7 @@ mod tests {
             [Helped::Celled {
                 font: "proof".to_owned(),
                 height: 16,
-                cell: Err("there is no font set proof".to_owned()),
+                cell: Err(words::no_font_set("proof")),
             }]
         );
     }
