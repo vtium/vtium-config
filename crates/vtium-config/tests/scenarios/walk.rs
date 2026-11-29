@@ -46,6 +46,9 @@ fn large_seeds() -> Vec<Vec<&'static str>> {
         looks(32, &[]),
         // the copy of nord, whose e edits it
         looks(32, &["c", "Enter"]),
+        // the editor of the copy of nord, whose Enter opens a color's list
+        // box and whose # types a color
+        looks(32, &["c", "Enter", "e"]),
         // the detail of a font in the person's own folder, found by the
         // search, whose Enter asks to install it as a system font
         vec!["1", "?", "M", "i", "n", "e", "Enter", "Enter"],
