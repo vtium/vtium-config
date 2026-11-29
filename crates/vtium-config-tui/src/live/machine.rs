@@ -127,7 +127,7 @@ pub trait Machine {
     /// `Err` says why the check could not run; a machine with no check
     /// says so.
     fn check(&mut self, _document: &Document) -> Result<(Checked, PathBuf), String> {
-        Err(NO_CHECK.to_owned())
+        Err(super::words::NO_CHECK.to_owned())
     }
 
     /// Runs `vtium check-config` on `document` as [`Machine::check`] does,
@@ -139,7 +139,7 @@ pub trait Machine {
         _document: &Document,
         _store: &vtium_config_core::store::Store,
     ) -> Result<(Checked, PathBuf), String> {
-        Err(NO_CHECK.to_owned())
+        Err(super::words::NO_CHECK.to_owned())
     }
 
     /// What the walk of the fonts in use reads on this machine besides the
@@ -230,9 +230,6 @@ pub trait Machine {
     fn describe(&mut self, _paths: Vec<PathBuf>, _back: &Back) {}
 }
 
-/// Why a machine with no check of its own checks nothing.
-pub const NO_CHECK: &str = "vtium-config cannot run vtium check-config here.";
-
 /// A machine with nothing to read or install.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Nowhere;
@@ -243,7 +240,7 @@ impl Machine for Nowhere {
     }
 
     fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
-        Err("vtium-config cannot install fonts here.".to_owned())
+        Err(super::words::NO_INSTALL.to_owned())
     }
 }
 

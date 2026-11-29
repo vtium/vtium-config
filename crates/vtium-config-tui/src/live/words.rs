@@ -9,6 +9,9 @@
 //!   a paragraph was, and keys in brackets.
 //! - ADR-1201 D4, "The live trial, on a key": the countdown, `k`, and the
 //!   font put back.
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 
 use vtium_config_core::ui::Message;
 
@@ -34,8 +37,9 @@ pub const NOT_OWN: &str = "on a font of your own";
 pub const LEAVING: &str = "Giving the console its font back…";
 
 /// How a font reads on the screen: a font file by its file's name, and a
-/// font set or a built-in font by its name.
-pub fn shown(font: &str) -> &str {
+/// font set or a built-in font by its name. Each line here that names a
+/// font names it through this.
+fn shown(font: &str) -> &str {
     if font.starts_with('/') {
         font.rsplit('/').next().unwrap_or(font)
     } else {
@@ -81,17 +85,20 @@ pub fn countdown(what: &str, left: u8) -> Message {
 /// What a trial is of: a font, or a look and its font set.
 pub fn trial_of(font: &str, look: Option<&str>) -> String {
     match look {
-        Some(look) => format!("{look} ({})", shown(font)),
+        Some(look) => {
+            let font = shown(font);
+            format!("{look} ({font})")
+        }
         None => shown(font).to_owned(),
     }
 }
 
 /// The line after `k` kept the font `font`.
 pub fn kept(font: &str) -> Message {
+    let font = shown(font);
     Message {
         line: format!(
-            "The console keeps {} until you quit. To keep it after, choose it and save.",
-            shown(font)
+            "The console keeps {font} until you quit. To keep it after, choose it and save."
         ),
         more: None,
     }
@@ -99,18 +106,19 @@ pub fn kept(font: &str) -> Message {
 
 /// The line once the console shows `font` again after a trial.
 pub fn put_back(font: &str) -> Message {
+    let font = shown(font);
     Message {
-        line: format!("The console shows {} again.", shown(font)),
+        line: format!("The console shows {font} again."),
         more: None,
     }
 }
 
 /// The line when the console refused to switch to `font`.
 pub fn refused(font: &str) -> Message {
+    let font = shown(font);
     Message {
         line: format!(
-            "The console refused {}: it takes only trusted system fonts. [F1] says more.",
-            shown(font)
+            "The console refused {font}: it takes only trusted system fonts. [F1] says more."
         ),
         more: Some(
             "The console takes only fonts that root installed and trusts, in the folders it reads fonts from. Its log names the check the font failed."
@@ -240,16 +248,14 @@ pub fn size_not_built() -> Message {
 
 /// The line after Read devices again: what came and what went.
 pub fn devices(came: &[String], went: &[String]) -> Message {
-    let list = |names: &[String]| names.join(", ");
+    let (connected, disconnected) = (came.join(", "), went.join(", "));
     let line = match (came.is_empty(), went.is_empty()) {
         (true, true) => "Read devices again: nothing came or went.".to_owned(),
-        (false, true) => format!("Read devices again: connected {}.", list(came)),
-        (true, false) => format!("Read devices again: disconnected {}.", list(went)),
-        (false, false) => format!(
-            "Read devices again: connected {}; disconnected {}.",
-            list(came),
-            list(went)
-        ),
+        (false, true) => format!("Read devices again: connected {connected}."),
+        (true, false) => format!("Read devices again: disconnected {disconnected}."),
+        (false, false) => {
+            format!("Read devices again: connected {connected}; disconnected {disconnected}.")
+        }
     };
     Message { line, more: None }
 }
@@ -257,19 +263,18 @@ pub fn devices(came: &[String], went: &[String]) -> Message {
 /// The line after `[F5]` on the Fonts tab read the font folders again,
 /// with how many font files `came` and `went` since they were read last.
 pub fn fonts_read(came: usize, went: usize) -> Message {
-    let files = |n: usize| match n {
-        1 => "1 font file is".to_owned(),
-        n => format!("{n} font files are"),
-    };
     let line = match (came, went) {
         (0, 0) => "Read fonts again: no font file came or went.".to_owned(),
-        (came, 0) => format!("Read fonts again: {} new.", files(came)),
-        (0, went) => format!("Read fonts again: {} gone.", files(went)),
-        (came, went) => format!(
-            "Read fonts again: {} new, and {went} {} gone.",
-            files(came),
-            if went == 1 { "is" } else { "are" }
-        ),
+        (1, 0) => "Read fonts again: 1 font file is new.".to_owned(),
+        (came, 0) => format!("Read fonts again: {came} font files are new."),
+        (0, 1) => "Read fonts again: 1 font file is gone.".to_owned(),
+        (0, went) => format!("Read fonts again: {went} font files are gone."),
+        (1, 1) => "Read fonts again: 1 font file is new, and 1 is gone.".to_owned(),
+        (1, went) => format!("Read fonts again: 1 font file is new, and {went} are gone."),
+        (came, 1) => format!("Read fonts again: {came} font files are new, and 1 is gone."),
+        (came, went) => {
+            format!("Read fonts again: {came} font files are new, and {went} are gone.")
+        }
     };
     Message { line, more: None }
 }
@@ -282,7 +287,8 @@ pub fn devices_unread() -> Message {
     }
 }
 
-/// The title of the trial's sheet.
+/// Try live's name: the Actions menu's item, and the title of the
+/// trial's sheet.
 pub const TRIAL_TITLE: &str = "Try live";
 
 /// The title of the sheet before a system font is installed.
@@ -302,7 +308,10 @@ pub fn system_font_save(n: usize) -> String {
 /// what the install copies where.
 pub fn system_font_question(name: &str, n: usize) -> String {
     match n {
-        1 => format!("Install {} as a system font and activate it?", shown(name)),
+        1 => {
+            let font = shown(name);
+            format!("Install {font} as a system font and activate it?")
+        }
         n => format!("Install the {n} fonts of {name} as system fonts and activate them?"),
     }
 }
@@ -310,12 +319,13 @@ pub fn system_font_question(name: &str, n: usize) -> String {
 /// A line of the sheet: what the install copies where.
 pub fn system_font_copy(ready: &super::machine::Ready) -> String {
     let source = ready.source.display().to_string();
+    let source = shown(&source);
     let target = ready.target.display();
     match ready.placement {
         vtium_config_core::apply::Placement::Replaces => {
-            format!("Replace {target} with {}.", shown(&source))
+            format!("Replace {target} with {source}.")
         }
-        _ => format!("Copy {} to {target}.", shown(&source)),
+        _ => format!("Copy {source} to {target}."),
     }
 }
 
@@ -331,7 +341,10 @@ pub fn system_font_more(n: usize) -> String {
 /// `name`, `n` of them, installed and activated.
 pub fn install_activate_step(name: &str, n: usize) -> String {
     match n {
-        1 => format!("Install and activate {}", shown(name)),
+        1 => {
+            let font = shown(name);
+            format!("Install and activate {font}")
+        }
         n => format!("Install and activate {name} ({n} fonts)"),
     }
 }
@@ -340,18 +353,19 @@ pub fn install_activate_step(name: &str, n: usize) -> String {
 /// `name`, `n` of them, installed and left not active.
 pub fn install_step(name: &str, n: usize) -> String {
     match n {
-        1 => format!("Install {}", shown(name)),
+        1 => {
+            let font = shown(name);
+            format!("Install {font}")
+        }
         n => format!("Install {name} ({n} fonts)"),
     }
 }
 
 /// The line after the question's yes: what Save then does.
 pub fn install_activated(name: &str) -> Message {
+    let font = shown(name);
     Message {
-        line: format!(
-            "Save installs {} as a system font and activates it.",
-            shown(name)
-        ),
+        line: format!("Save installs {font} as a system font and activates it."),
         more: None,
     }
 }
@@ -359,11 +373,9 @@ pub fn install_activated(name: &str) -> Message {
 /// The line after the question's `[n]`: what Save then does, and the key
 /// that activates the font.
 pub fn install_only(name: &str) -> Message {
+    let font = shown(name);
     Message {
-        line: format!(
-            "Save installs {} as a system font. [Space] activates it.",
-            shown(name)
-        ),
+        line: format!("Save installs {font} as a system font. [Space] activates it."),
         more: None,
     }
 }
@@ -383,3 +395,9 @@ pub fn system_font_failed(why: &str) -> Message {
         more: Some(why.to_owned()),
     }
 }
+
+/// Why a machine with no check of its own checks nothing.
+pub const NO_CHECK: &str = "vtium-config cannot run vtium check-config here.";
+
+/// Why a machine with nothing to read or install cannot ready a font.
+pub const NO_INSTALL: &str = "vtium-config cannot install fonts here.";
