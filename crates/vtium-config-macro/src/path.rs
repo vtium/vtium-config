@@ -91,16 +91,6 @@ impl std::str::FromStr for KeyPath {
     }
 }
 
-/// The name of a failure, as the scenario tests write one: the scene,
-/// such as the kind of terminal and the grid, then the keys from the
-/// start, as in `vtium 80×25: Up Up Enter Down r q l`.
-pub fn failure_name(scene: &str, path: &KeyPath) -> String {
-    if path.keys.is_empty() {
-        return words::no_keys(scene);
-    }
-    format!("{scene}: {path}")
-}
-
 /// The report of a failed step: the file and the line, the step as the
 /// macro writes it, why it failed, and the keys from the start on a line
 /// of their own.
