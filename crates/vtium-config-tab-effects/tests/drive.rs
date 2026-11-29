@@ -496,6 +496,25 @@ fn space_says_why_it_does_nothing_on_a_vtlook_the_filter_line_and_a_file_it_cann
     assert!(m.line.contains("your own folder"), "{}", m.line);
 }
 
+/// The bar offers `[Space] Activate` only on a color map or a shader,
+/// where Space can act, and leaves it off on the filter line, a vtlook and
+/// a filter, where Space only says why it does nothing.
+#[test]
+fn the_bar_offers_space_only_where_it_can_activate() {
+    let shared = fixture::padnoir::shared();
+    let offers = |tab: &Effects| {
+        tab.bar(&shared)
+            .iter()
+            .any(|r| r.id == "space.view.resources")
+    };
+    let tab = Effects::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    assert!(!offers(&tab), "the filter line");
+    assert!(!offers(&on(&shared, "amber")), "a vtlook");
+    assert!(!offers(&on(&shared, "scanlines")), "a filter");
+    assert!(offers(&on(&shared, "warm.cube")), "a color map");
+}
+
 #[test]
 fn a_click_highlights_a_row_and_a_second_click_opens_it() {
     let shared = fixture::padnoir::shared();

@@ -494,6 +494,13 @@ fn space_activates_a_scheme_file_and_a_built_in_scheme_is_always_active() {
         matches!(i, Item::Scheme(Scheme::BuiltIn("vga")))
     });
     assert_eq!(tab.node(), "looks-resources");
+    let offers_space = |tab: &Looks| {
+        tab.bar(&shared)
+            .iter()
+            .any(|r| r.id == "space.view.resources")
+    };
+    // Space cannot act on a built-in scheme, so the bar leaves it off
+    assert!(!offers_space(&tab));
     let made = act(&mut tab, &shared, "space.view.resources");
     assert_eq!(said(&made), ["vga is built in and always active."]);
     // the pointer theme Adwaita is trusted and not active
@@ -506,6 +513,7 @@ fn space_activates_a_scheme_file_and_a_built_in_scheme_is_always_active() {
     for _ in 0..adwaita {
         act(&mut tab, &shared, "down.view");
     }
+    assert!(offers_space(&tab));
     let made = act(&mut tab, &shared, "space.view.resources");
     let change = one_change(&made);
     assert_eq!(

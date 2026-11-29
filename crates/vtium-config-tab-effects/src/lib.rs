@@ -69,6 +69,7 @@ use ratatui_widgets::borders::Borders;
 use vtium_config_core::found::effects::Group;
 use vtium_config_core::preview::{Applied, Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
@@ -362,6 +363,24 @@ impl Tab<Shared, Action, Command> for Effects {
 
     fn letter(&self) -> char {
         'e'
+    }
+
+    /// The node's buttons, less `[Space] Activate` where Space cannot
+    /// activate anything: on the filter line, a vtlook or a filter, where
+    /// it only says why it does nothing.
+    ///
+    /// References:
+    /// - ADR-1403's key table, `space.view.resources`: Space acts on a
+    ///   color map or a shader, and says why it does nothing elsewhere.
+    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
+        let mut rows = contract::buttons(self.node());
+        if !matches!(
+            self.highlighted(shared),
+            Some(Item::Map(_) | Item::Shader(_))
+        ) {
+            rows.retain(|r| r.id != "space.view.resources");
+        }
+        rows
     }
 
     /// The list, the list of groups, an item's detail, or the search row
