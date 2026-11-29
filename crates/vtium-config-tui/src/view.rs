@@ -350,23 +350,39 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let width = usize::from(area.width);
     frame.buffer_mut().set_stringn(0, 0, &line, width, style);
     // the question before quitting asks on the rows below, broken between
-    // words to the screen's width
+    // words to the screen's width, and the keys that answer it follow,
+    // since this screen has no action bar to name them
     if let Some(q) = app.nav().question() {
         let style = Role::Heading.style(app.color()).cell();
-        let mut rows: Vec<String> = Vec::new();
-        for word in q.text.split(' ') {
-            match rows.last_mut() {
-                Some(row) if row.chars().count() + 1 + word.chars().count() <= width => {
-                    row.push(' ');
-                    row.push_str(word);
-                }
-                _ => rows.push(word.to_owned()),
-            }
-        }
+        let mut rows = joined(q.text.split(' ').map(str::to_owned), " ", width);
+        let keys = buttons_of(app, app.node(), "")
+            .buttons
+            .into_iter()
+            .map(|b| format!("[{key}] {label}", key = b.key, label = b.label));
+        rows.extend(joined(keys, "  ", width));
         for (y, row) in (1..area.height).zip(rows) {
             frame.buffer_mut().set_stringn(0, y, &row, width, style);
         }
     }
+}
+
+/// `parts` laid out in rows of at most `width` characters, with `gap`
+/// between two parts of a row; a part wider than `width` takes a row of
+/// its own.
+fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<String> {
+    let mut rows: Vec<String> = Vec::new();
+    for part in parts {
+        match rows.last_mut() {
+            Some(row)
+                if row.chars().count() + gap.chars().count() + part.chars().count() <= width =>
+            {
+                row.push_str(gap);
+                row.push_str(&part);
+            }
+            _ => rows.push(part),
+        }
+    }
+    rows
 }
 
 /// The action bar on `node`: the open tab's own bar, with the labels the

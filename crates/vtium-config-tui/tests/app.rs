@@ -688,7 +688,8 @@ fn below_the_minimum_size_the_screen_says_so_and_q_quits() {
     for part in [
         "1 change is not saved.",
         "[s] Save, then quit",
-        "[Esc] Stay",
+        "[Esc] Cancel",
+        "[q] Quit",
     ] {
         assert!(screen.contains(part), "{part:?}:\n{screen}");
     }
