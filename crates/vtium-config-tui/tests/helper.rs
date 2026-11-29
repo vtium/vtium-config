@@ -385,6 +385,54 @@ fn the_descriptions_of_the_fonts_found_reach_the_fonts_tab() {
     }
 }
 
+/// `[F5]` on the Fonts tab reads the fonts again: it asks the font helper
+/// about every font file again, so a file a package upgrade replaced is
+/// described anew, while each font keeps its description on screen until
+/// the answer comes, and it reads the batch again and says what came and
+/// went.
+#[test]
+fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
+    let described = Machine::Map.shared().found.fonts;
+    let mut shared = Machine::Map.shared();
+    shared.found.fonts = fixture::found::padnoir_fonts();
+    let (mut app, _, _) = app_on(shared, (100, 30));
+    app.event(Event::Resize(app.size()));
+    let effects = app.event(Event::Timeout);
+    let asked: Vec<PathBuf> = effects
+        .iter()
+        .find_map(|e| match e {
+            Effect::Describe(paths) => Some(paths.clone()),
+            _ => None,
+        })
+        .expect("the fonts found are described");
+    let answers = asked
+        .iter()
+        .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
+        .collect();
+    app.event(Event::Helped(Helped::Described(answers)));
+    press(&mut app, plain(Code::Char('1')));
+    assert_eq!(app.node(), "fonts");
+    let shown = text(&app);
+    let effects = press(&mut app, plain(Code::F(5)));
+    assert_eq!(
+        effects,
+        [
+            Effect::Desk(vtium_config_core::ui::Op::Fonts),
+            Effect::Describe(asked)
+        ]
+    );
+    assert_eq!(app.shared().found.fonts.waiting().count(), 0);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some("Read fonts again: no font file came or went.")
+    );
+    let family = described.files()[0].family().expect("a family");
+    assert!(
+        text(&app).contains(&format!("first font: {family}")),
+        "{shown}"
+    );
+}
+
 #[test]
 fn the_sources_each_font_set_lacks_go_into_the_shared_state() {
     let (mut app, _, _) = app(Machine::Map, (100, 30), true);

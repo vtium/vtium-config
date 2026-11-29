@@ -66,6 +66,7 @@ impl Helper {
             locale: locale(),
             looks: vtium_config_core::found::effects::Folders::system(None).looks,
             euid,
+            fonts_cache: vtium_config_core::found::cache::system_file(),
             kept: Arc::default(),
         };
         let mut helper = Helper {

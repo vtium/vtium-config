@@ -1,7 +1,7 @@
 //! The words the live console's module puts on the screen: the trial's
 //! countdown and its end, its refusals, the line while vtium-config gives
-//! the console its font back, the results of the Actions menu's items, and
-//! the reasons beside a greyed item. Each message is one line at 80
+//! the console its font back, the results of the Actions menu's items and
+//! of reading the fonts again, and the reasons beside a greyed item. Each message is one line at 80
 //! columns, and the rest of it moves behind F1.
 //!
 //! References:
@@ -171,6 +171,26 @@ pub fn devices(came: &[String], went: &[String]) -> Message {
             "Read devices again: connected {}; disconnected {}.",
             list(came),
             list(went)
+        ),
+    };
+    Message { line, more: None }
+}
+
+/// The line after `[F5]` on the Fonts tab read the font folders again,
+/// with how many font files `came` and `went` since they were read last.
+pub fn fonts_read(came: usize, went: usize) -> Message {
+    let files = |n: usize| match n {
+        1 => "1 font file is".to_owned(),
+        n => format!("{n} font files are"),
+    };
+    let line = match (came, went) {
+        (0, 0) => "Read fonts again: no font file came or went.".to_owned(),
+        (came, 0) => format!("Read fonts again: {} new.", files(came)),
+        (0, went) => format!("Read fonts again: {} gone.", files(went)),
+        (came, went) => format!(
+            "Read fonts again: {} new, and {went} {} gone.",
+            files(came),
+            if went == 1 { "is" } else { "are" }
         ),
     };
     Message { line, more: None }

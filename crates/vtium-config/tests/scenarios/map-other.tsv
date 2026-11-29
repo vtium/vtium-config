@@ -379,7 +379,7 @@ other any.menu.actions(item 0)	Right	other any.menu.file(item 0)
 other any.menu.actions(item 0)	Shrink	other any.too-small	
 other any.menu.actions(item 0)	Up	other any.menu.actions(item 1)	
 other any.menu.actions(item 0)	Up	other any.menu.actions(item 2)	
-other any.menu.actions(item 0)	Up	other any.menu.actions(item 3)	
+other any.menu.actions(item 0)	Up	other any.menu.actions(item 4)	
 other any.menu.actions(item 0)	Up	other any.menu.actions(item 6)	
 other any.menu.actions(item 0)	i	other any.menu.actions(item 2)	
 other any.menu.actions(item 0)	q	other left	exit 0
@@ -435,6 +435,7 @@ other any.menu.actions(item 0) +unsaved	Shrink	other any.too-small +unsaved
 other any.menu.actions(item 0) +unsaved	Up	other any.menu.actions(item 1) +unsaved	
 other any.menu.actions(item 0) +unsaved	Up	other any.menu.actions(item 2) +unsaved	
 other any.menu.actions(item 0) +unsaved	Up	other any.menu.actions(item 3) +unsaved	
+other any.menu.actions(item 0) +unsaved	Up	other any.menu.actions(item 4) +unsaved	
 other any.menu.actions(item 0) +unsaved	Up	other any.menu.actions(item 6) +unsaved	
 other any.menu.actions(item 0) +unsaved	i	other any.menu.actions(item 2) +unsaved	
 other any.menu.actions(item 0) +unsaved	q	other left	exit 0
@@ -490,7 +491,7 @@ other any.menu.actions(item 0; undo)	Shrink	other any.too-small(undo)
 other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 1; undo)	
 other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 2; undo)	
 other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 3; undo)	
-other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 4; undo)	
+other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 5; undo)	
 other any.menu.actions(item 0; undo)	Up	other any.menu.actions(item 7; undo)	
 other any.menu.actions(item 0; undo)	i	other any.menu.actions(item 2; undo)	
 other any.menu.actions(item 0; undo)	q	other left	exit 0
@@ -552,7 +553,7 @@ other any.menu.actions(item 0; undo) +unsaved	Shrink	other any.too-small(undo) +
 other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 1; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 2; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 3; undo) +unsaved	
-other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 4; undo) +unsaved	
+other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 5; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	Up	other any.menu.actions(item 7; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	i	other any.menu.actions(item 2; undo) +unsaved	
 other any.menu.actions(item 0; undo) +unsaved	q	other left	exit 0
@@ -1020,9 +1021,8 @@ other any.menu.actions(item 3)	Click tab	other fonts(=Show:)
 other any.menu.actions(item 3)	Click tab	other looks(Looks)	
 other any.menu.actions(item 3)	Ctrl-C	other left	exit 0
 other any.menu.actions(item 3)	Ctrl-F	other any.find	
-other any.menu.actions(item 3)	Down	other any.menu.actions(item 0)	
 other any.menu.actions(item 3)	Down	other any.menu.actions(item 4)	
-other any.menu.actions(item 3)	Enter	other any.find	
+other any.menu.actions(item 3)	Enter	other any.about	
 other any.menu.actions(item 3)	Enter	other flow(DISPLAYS)	devices
 other any.menu.actions(item 3)	Enter	other looks(^Font)	
 other any.menu.actions(item 3)	Esc	other flow(DISPLAYS)	
@@ -1051,6 +1051,7 @@ other any.menu.actions(item 3) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 3) +unsaved	Ctrl-F	other any.find +unsaved	
 other any.menu.actions(item 3) +unsaved	Down	other any.menu.actions(item 0) +unsaved	
 other any.menu.actions(item 3) +unsaved	Down	other any.menu.actions(item 4) +unsaved	
+other any.menu.actions(item 3) +unsaved	Enter	other any.about +unsaved	
 other any.menu.actions(item 3) +unsaved	Enter	other any.find +unsaved	
 other any.menu.actions(item 3) +unsaved	Enter	other flow(DISPLAYS) +unsaved	devices
 other any.menu.actions(item 3) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
@@ -1083,9 +1084,9 @@ other any.menu.actions(item 3; undo)	Ctrl-C	other left	exit 0
 other any.menu.actions(item 3; undo)	Ctrl-F	other any.find(undo)	
 other any.menu.actions(item 3; undo)	Down	other any.menu.actions(item 0; undo)	
 other any.menu.actions(item 3; undo)	Down	other any.menu.actions(item 4; undo)	
-other any.menu.actions(item 3; undo)	Enter	other any.about(undo)	
 other any.menu.actions(item 3; undo)	Enter	other any.find(undo)	
 other any.menu.actions(item 3; undo)	Enter	other flow(DISPLAYS) +unsaved	change
+other any.menu.actions(item 3; undo)	Enter	other fonts(=Show:; undo)	fonts
 other any.menu.actions(item 3; undo)	Enter	other looks(^Font; undo)	
 other any.menu.actions(item 3; undo)	Esc	other effects(=Show:; undo)	
 other any.menu.actions(item 3; undo)	Esc	other flow(DISPLAYS; undo)	
@@ -1123,9 +1124,9 @@ other any.menu.actions(item 3; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 3; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Down	other any.menu.actions(item 0; undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Down	other any.menu.actions(item 4; undo) +unsaved	
-other any.menu.actions(item 3; undo) +unsaved	Enter	other any.about(undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Enter	other any.find(undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Enter	other flow +unsaved	change
+other any.menu.actions(item 3; undo) +unsaved	Enter	other fonts(=Show:; undo) +unsaved	fonts
 other any.menu.actions(item 3; undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 3; undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
@@ -1139,36 +1140,52 @@ other any.menu.actions(item 3; undo) +unsaved	Up	other any.menu.actions(item 2; 
 other any.menu.actions(item 3; undo) +unsaved	q	other left	exit 0
 other any.menu.actions(item 4)	Click File	other any.menu.file(item 0)	
 other any.menu.actions(item 4)	Click button	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	Click button	other fonts(=Show:)	
 other any.menu.actions(item 4)	Click button	other looks(Looks)	
 other any.menu.actions(item 4)	Click outside	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	Click outside	other fonts(=Show:)	
 other any.menu.actions(item 4)	Click outside	other looks(Looks)	
 other any.menu.actions(item 4)	Click row	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	Click row	other fonts(=Show:)	
 other any.menu.actions(item 4)	Click row	other looks(Looks)	
 other any.menu.actions(item 4)	Click tab	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	Click tab	other fonts(=Show:)	
 other any.menu.actions(item 4)	Click tab	other looks(Looks)	
 other any.menu.actions(item 4)	Ctrl-C	other left	exit 0
 other any.menu.actions(item 4)	Ctrl-F	other any.find	
+other any.menu.actions(item 4)	Down	other any.menu.actions(item 0)	
 other any.menu.actions(item 4)	Down	other any.menu.actions(item 5)	
+other any.menu.actions(item 4)	Enter	other any.find	
 other any.menu.actions(item 4)	Enter	other any.question.confirm(yes window-ops.view.looks)	
 other any.menu.actions(item 4)	Enter	other flow(DISPLAYS)	
 other any.menu.actions(item 4)	Esc	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	Esc	other fonts(=Show:)	
 other any.menu.actions(item 4)	Esc	other looks(Looks)	
 other any.menu.actions(item 4)	F10	other flow(DISPLAYS)	
+other any.menu.actions(item 4)	F10	other fonts(=Show:)	
 other any.menu.actions(item 4)	F10	other looks(Looks)	
 other any.menu.actions(item 4)	Shrink	other any.too-small	
 other any.menu.actions(item 4)	Up	other any.menu.actions(item 3)	
 other any.menu.actions(item 4)	q	other left	exit 0
 other any.menu.actions(item 4) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other any.menu.actions(item 4) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	Click button	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	Click outside	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	Click row	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	Click row	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	Click tab	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 4) +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.actions(item 4) +unsaved	Down	other any.menu.actions(item 0) +unsaved	
 other any.menu.actions(item 4) +unsaved	Down	other any.menu.actions(item 5) +unsaved	
+other any.menu.actions(item 4) +unsaved	Enter	other any.find +unsaved	
 other any.menu.actions(item 4) +unsaved	Enter	other flow(DISPLAYS) +unsaved	
 other any.menu.actions(item 4) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	Esc	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	F10	other flow(DISPLAYS) +unsaved	
+other any.menu.actions(item 4) +unsaved	F10	other fonts(=Show:) +unsaved	
 other any.menu.actions(item 4) +unsaved	Shrink	other any.too-small +unsaved	
 other any.menu.actions(item 4) +unsaved	Up	other any.menu.actions(item 3) +unsaved	
 other any.menu.actions(item 4) +unsaved	q	other left	exit 0
@@ -1187,9 +1204,8 @@ other any.menu.actions(item 4; undo)	Click tab	other fonts(=Show:; undo)
 other any.menu.actions(item 4; undo)	Click tab	other looks(Looks; undo)	
 other any.menu.actions(item 4; undo)	Ctrl-C	other left	exit 0
 other any.menu.actions(item 4; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.actions(item 4; undo)	Down	other any.menu.actions(item 0; undo)	
 other any.menu.actions(item 4; undo)	Down	other any.menu.actions(item 5; undo)	
-other any.menu.actions(item 4; undo)	Enter	other any.find(undo)	
+other any.menu.actions(item 4; undo)	Enter	other any.about(undo)	
 other any.menu.actions(item 4; undo)	Enter	other any.question.confirm(yes window-ops.view.looks; undo)	
 other any.menu.actions(item 4; undo)	Enter	other flow(DISPLAYS; undo)	devices
 other any.menu.actions(item 4; undo)	Esc	other flow(DISPLAYS; undo)	
@@ -1214,9 +1230,8 @@ other any.menu.actions(item 4; undo) +unsaved	Click tab	other flow(NEW; undo) +u
 other any.menu.actions(item 4; undo) +unsaved	Click tab	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 4; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 4; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.actions(item 4; undo) +unsaved	Down	other any.menu.actions(item 0; undo) +unsaved	
 other any.menu.actions(item 4; undo) +unsaved	Down	other any.menu.actions(item 5; undo) +unsaved	
-other any.menu.actions(item 4; undo) +unsaved	Enter	other any.find(undo) +unsaved	
+other any.menu.actions(item 4; undo) +unsaved	Enter	other any.about(undo) +unsaved	
 other any.menu.actions(item 4; undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	devices
 other any.menu.actions(item 4; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 4; undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
@@ -1261,37 +1276,54 @@ other any.menu.actions(item 5) +unsaved	Up	other any.menu.actions(item 4) +unsav
 other any.menu.actions(item 5) +unsaved	q	other left	exit 0
 other any.menu.actions(item 5; undo)	Click File	other any.menu.file(item 0; undo)	
 other any.menu.actions(item 5; undo)	Click button	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	Click button	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	Click button	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	Click outside	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	Click outside	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	Click outside	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	Click row	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	Click row	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	Click row	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	Click tab	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	Click tab	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	Click tab	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	Ctrl-C	other left	exit 0
 other any.menu.actions(item 5; undo)	Ctrl-F	other any.find(undo)	
+other any.menu.actions(item 5; undo)	Down	other any.menu.actions(item 0; undo)	
 other any.menu.actions(item 5; undo)	Down	other any.menu.actions(item 6; undo)	
+other any.menu.actions(item 5; undo)	Enter	other any.find(undo)	
 other any.menu.actions(item 5; undo)	Enter	other flow(DISPLAYS; undo)	
 other any.menu.actions(item 5; undo)	Enter	other looks(Looks) +unsaved	change
 other any.menu.actions(item 5; undo)	Esc	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	Esc	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	Esc	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	F10	other flow(DISPLAYS; undo)	
+other any.menu.actions(item 5; undo)	F10	other fonts(=Show:; undo)	
 other any.menu.actions(item 5; undo)	F10	other looks(Looks; undo)	
 other any.menu.actions(item 5; undo)	Shrink	other any.too-small(undo)	
 other any.menu.actions(item 5; undo)	Up	other any.menu.actions(item 4; undo)	
 other any.menu.actions(item 5; undo)	q	other left	exit 0
 other any.menu.actions(item 5; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Click button	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Click facts	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Click outside	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Click row	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Click tab	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 5; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Down	other any.menu.actions(item 0; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Down	other any.menu.actions(item 6; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Enter	other any.find(undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
+other any.menu.actions(item 5; undo) +unsaved	F10	other fonts(=Show:; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	Up	other any.menu.actions(item 4; undo) +unsaved	
 other any.menu.actions(item 5; undo) +unsaved	q	other left	exit 0
