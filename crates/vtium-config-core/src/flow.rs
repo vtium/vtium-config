@@ -382,7 +382,7 @@ impl Flow {
                 .get(d)
                 .map(|d| d.name.clone())
                 .unwrap_or_default(),
-            Item::Rule(r) => format!("rule {}", r.saturating_add(1)),
+            Item::Rule(r) => crate::words::rule_number(r.saturating_add(1)),
             Item::Head(h) => self
                 .heads
                 .get(h)
@@ -399,7 +399,7 @@ impl Flow {
                 .map(|l| l.name.clone())
                 .unwrap_or_default(),
             Item::Special(s) => s.name().into(),
-            Item::Policy => format!("policy {}", self.policy),
+            Item::Policy => crate::words::policy(&self.policy),
             Item::New(_) => String::new(),
         }
     }

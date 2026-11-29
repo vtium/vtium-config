@@ -11,6 +11,8 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+pub mod words;
+
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -52,12 +54,12 @@ impl Args {
             if valued.contains(&w.as_str()) {
                 let v = it
                     .next()
-                    .ok_or_else(|| Fail::Usage(format!("{w} needs a value")))?;
+                    .ok_or_else(|| Fail::Usage(words::needs_a_value(w)))?;
                 out.options.insert(w.clone(), Some(v.clone()));
             } else if switches.contains(&w.as_str()) {
                 out.options.insert(w.clone(), None);
             } else if w.starts_with("--") {
-                return Err(Fail::Usage(format!("unknown option {w}")));
+                return Err(Fail::Usage(words::unknown_option(w)));
             } else {
                 out.words.push(w.clone());
             }
@@ -79,11 +81,7 @@ fn number(word: &str) -> Result<usize, Fail> {
     word.parse::<usize>()
         .ok()
         .filter(|n| *n > 0)
-        .ok_or_else(|| {
-            Fail::Usage(format!(
-                "{word:?} is not a rule number; rules are numbered from 1"
-            ))
-        })
+        .ok_or_else(|| Fail::Usage(words::not_a_rule_number(word)))
 }
 
 /// The options every command that changes the configuration takes.
@@ -153,9 +151,9 @@ pub fn font_set(
 
 /// Prints `fail` and gives its exit code.
 fn report(fail: &Fail, err: &mut dyn Write) -> u8 {
-    let _ = writeln!(err, "vtium-config: {}", fail.text());
+    let _ = writeln!(err, "{}", crate::words::program_error(fail.text()));
     if fail.code() == 2 {
-        let _ = writeln!(err, "Try vtium-config --help.");
+        let _ = writeln!(err, "{}", crate::words::TRY_HELP);
     }
     fail.code()
 }
@@ -187,7 +185,7 @@ impl Command<'_, '_> {
             "restore" => self.restore(words),
             "library" => self.library(words),
             "edit" => self.edit(words),
-            other => Err(Fail::Usage(format!("unknown command {other}"))),
+            other => Err(Fail::Usage(words::unknown_command(other))),
         }
     }
 
@@ -219,7 +217,7 @@ impl Command<'_, '_> {
     fn flow(&mut self, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--json"], &[])?;
         if !args.words.is_empty() {
-            return Err(Fail::Usage("flow takes only --json".to_owned()));
+            return Err(Fail::Usage(words::FLOW_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
         let (flow, state, checked) = self.judged(&name, &text)?;
@@ -247,7 +245,7 @@ impl Command<'_, '_> {
     /// - ADR-1403 D8: `diff` shows the changes that wait beside the draft too.
     fn diff(&mut self, words: &[String]) -> Result<(), Fail> {
         if !words.is_empty() {
-            return Err(Fail::Usage("diff takes no argument".to_owned()));
+            return Err(Fail::Usage(words::DIFF_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
         let installed = self.session.installed()?.unwrap_or_default();
@@ -266,7 +264,7 @@ impl Command<'_, '_> {
             let shown = diff(
                 &path,
                 edit.old.as_deref().unwrap_or_default(),
-                &format!("{path} (after install)"),
+                &words::after_install(&path),
                 &edit.new,
             );
             let _ = write!(self.out, "{shown}");
@@ -291,7 +289,7 @@ impl Command<'_, '_> {
             let shown = diff(
                 &path,
                 &old,
-                &format!("{path} (after install)"),
+                &words::after_install(&path),
                 new.as_deref().unwrap_or_default(),
             );
             let _ = write!(self.out, "{shown}");
@@ -316,7 +314,7 @@ impl Command<'_, '_> {
     fn install(&mut self, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--force"], &[])?;
         if !args.words.is_empty() {
-            return Err(Fail::Usage("install takes only --force".to_owned()));
+            return Err(Fail::Usage(words::INSTALL_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
         let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
@@ -361,7 +359,7 @@ impl Command<'_, '_> {
     /// comes from, the draft or the default.
     fn get(&mut self, words: &[String]) -> Result<(), Fail> {
         let [key] = words else {
-            return Err(Fail::Usage("get takes one key".to_owned()));
+            return Err(Fail::Usage(words::GET_TAKES.to_owned()));
         };
         let key = crate::commands::conf_key(key).map_err(Fail::Usage)?;
         let (_, text) = self.session.current()?;
@@ -377,9 +375,7 @@ impl Command<'_, '_> {
         match (args.has("--unset"), args.words.as_slice()) {
             (true, [key]) => self.change(&args, |t| ops::unset_top(t, key)),
             (false, [key, value]) => self.change(&args, |t| ops::set_top(t, key, value)),
-            _ => Err(Fail::Usage(
-                "set takes KEY VALUE, or --unset KEY".to_owned(),
-            )),
+            _ => Err(Fail::Usage(words::SET_TAKES.to_owned())),
         }
     }
 
@@ -424,17 +420,17 @@ impl Command<'_, '_> {
             let checked = self.session.check(name, new, &path)?;
             self.print_check(&checked);
             self.say(if checked.verdict == Verdict::Passed {
-                "the check passes; nothing was saved (--dry-run)"
+                words::DRY_RUN_PASSES
             } else {
-                "the check finds problems; nothing was saved (--dry-run)"
+                words::DRY_RUN_PROBLEMS
             });
             return Ok(());
         }
         if new == old {
-            self.say(&format!("draft {name} unchanged"));
+            self.say(&words::unchanged(name));
         } else {
             self.session.store.write_draft(name, new)?;
-            self.say(&format!("wrote {}", path.display()));
+            self.say(&words::wrote(path.display()));
         }
         self.after_write(name, new, install)
     }
@@ -485,7 +481,7 @@ impl Command<'_, '_> {
         match change {
             FontSetChange::Keep(frit_text) => {
                 store.keep_frit(&name, frit, &frit_text)?;
-                self.say(&format!("wrote {}", file(".vtfrit")));
+                self.say(&words::wrote(file(".vtfrit")));
             }
             FontSetChange::Remove => {
                 let frits = self
@@ -496,14 +492,12 @@ impl Command<'_, '_> {
                     .map_err(|e| Fail::File(e.clone()))?;
                 if frits.join(format!("{frit}.vtfrit")).is_file() {
                     store.keep_removal(&name, frit)?;
-                    self.say(&format!("wrote {}", file(".removed")));
+                    self.say(&words::wrote(file(".removed")));
                 } else if store.frit_changes(&name)?.kept.contains_key(frit) {
                     store.forget_frit(&name, frit)?;
-                    self.say(&format!("removed {}", file(".vtfrit")));
+                    self.say(&words::removed(file(".vtfrit")));
                 } else {
-                    return Err(Fail::Check(format!(
-                        "There is no font set named {frit} to remove: no installed font set has that name, and draft {name} does not add one."
-                    )));
+                    return Err(Fail::Check(words::nothing_to_remove(frit, &name)));
                 }
             }
         }
@@ -521,7 +515,7 @@ impl Command<'_, '_> {
     fn reset(&mut self, command: &str, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--dry-run"], &[])?;
         if !args.words.is_empty() {
-            return Err(Fail::Usage(format!("{command} takes only --dry-run")));
+            return Err(Fail::Usage(words::takes_only_dry_run(command)));
         }
         let (name, text) = self.session.current()?;
         let installed = self.session.installed()?;
@@ -533,15 +527,12 @@ impl Command<'_, '_> {
         };
         if args.has("--dry-run") {
             let (added, removed) = crate::drafts::counts(&new, &text);
-            let batch: String = self
-                .beside(&name)?
-                .words()
-                .into_iter()
-                .map(|w| format!(", and {w}"))
-                .collect();
-            self.say(&format!(
-                "{command} would lose {} of draft {name}{batch}",
-                crate::drafts::lines(added, removed)
+            let beside = self.beside(&name)?.words();
+            self.say(&words::would_lose(
+                command,
+                &crate::drafts::lines(added, removed),
+                &name,
+                &beside,
             ));
             return Ok(());
         }
@@ -562,15 +553,12 @@ impl Command<'_, '_> {
     fn rule(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
-            .ok_or_else(|| Fail::Usage("rule takes add, set, move or rm".to_owned()))?;
+            .ok_or_else(|| Fail::Usage(words::RULE_TAKES.to_owned()))?;
         match sub.as_str() {
             "add" => {
                 let args = Args::parse(rest, &CHANGE, &["--before"])?;
                 let [rule] = args.words.as_slice() else {
-                    return Err(Fail::Usage(
-                        "rule add takes one rule, such as 'input class:keyboard -> roaming'"
-                            .to_owned(),
-                    ));
+                    return Err(Fail::Usage(words::RULE_ADD_TAKES.to_owned()));
                 };
                 let before = args.value("--before").map(number).transpose()?;
                 self.change(&args, |t| ops::rule_add(t, rule, before))
@@ -586,10 +574,7 @@ impl Command<'_, '_> {
                         target: args.value("--target").map(str::to_owned),
                     },
                     _ => {
-                        return Err(Fail::Usage(
-                            "rule set takes N and a rule, or N with --selector or --target"
-                                .to_owned(),
-                        ));
+                        return Err(Fail::Usage(words::RULE_SET_TAKES.to_owned()));
                     }
                 };
                 let n = number(args.words.first().map_or("", String::as_str))?;
@@ -598,18 +583,14 @@ impl Command<'_, '_> {
             "move" => {
                 let args = Args::parse(rest, &[&CHANGE[..], &["--last"]].concat(), &["--before"])?;
                 let [n] = args.words.as_slice() else {
-                    return Err(Fail::Usage(
-                        "rule move takes N with --before M or --last".to_owned(),
-                    ));
+                    return Err(Fail::Usage(words::RULE_MOVE_TAKES.to_owned()));
                 };
                 let n = number(n)?;
                 let to = match (args.value("--before"), args.has("--last")) {
                     (Some(m), false) => To::Before(number(m)?),
                     (None, true) => To::Last,
                     _ => {
-                        return Err(Fail::Usage(
-                            "rule move takes --before M or --last".to_owned(),
-                        ));
+                        return Err(Fail::Usage(words::RULE_MOVE_WHERE.to_owned()));
                     }
                 };
                 self.change(&args, |t| ops::rule_move(t, n, to))
@@ -617,14 +598,12 @@ impl Command<'_, '_> {
             "rm" => {
                 let args = Args::parse(rest, &CHANGE, &[])?;
                 let [n] = args.words.as_slice() else {
-                    return Err(Fail::Usage("rule rm takes N".to_owned()));
+                    return Err(Fail::Usage(words::RULE_RM_TAKES.to_owned()));
                 };
                 let n = number(n)?;
                 self.change(&args, |t| ops::rule_rm(t, n))
             }
-            other => Err(Fail::Usage(format!(
-                "rule takes add, set, move or rm, not {other}"
-            ))),
+            other => Err(Fail::Usage(words::rule_not(other))),
         }
     }
 
@@ -632,12 +611,12 @@ impl Command<'_, '_> {
     fn head(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
-            .ok_or_else(|| Fail::Usage("head takes add, set, rm or active".to_owned()))?;
+            .ok_or_else(|| Fail::Usage(words::HEAD_TAKES.to_owned()))?;
         match sub.as_str() {
             "add" => {
                 let args = Args::parse(rest, &CHANGE, &["--look"])?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage("head add takes NAME".to_owned()));
+                    return Err(Fail::Usage(words::HEAD_ADD_TAKES.to_owned()));
                 };
                 let look = args.value("--look").map(str::to_owned);
                 self.change(&args, |t| ops::head_add(t, name, look.as_deref()))
@@ -654,7 +633,7 @@ impl Command<'_, '_> {
                 let valued: Vec<&str> = KEYS.iter().map(|(o, _)| *o).chain(["--name"]).collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage("head set takes NAME and the settings to change".to_owned()));
+                    return Err(Fail::Usage(words::HEAD_SET_TAKES.to_owned()));
                 };
                 let mut keys: Vec<(&str, Option<&str>)> = KEYS
                     .iter()
@@ -668,9 +647,8 @@ impl Command<'_, '_> {
                             Some("yes") => Some("yes"),
                             Some("no") => None,
                             other => {
-                                return Err(Fail::Usage(format!(
-                                    "--switch-on-enter takes yes or no, not {}.",
-                                    other.unwrap_or_default()
+                                return Err(Fail::Usage(words::yes_or_no(
+                                    other.unwrap_or_default(),
                                 )));
                             }
                         };
@@ -678,7 +656,7 @@ impl Command<'_, '_> {
                 }
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {
-                    return Err(Fail::Usage("head set needs at least one setting to change".to_owned()));
+                    return Err(Fail::Usage(words::HEAD_SET_NEEDS.to_owned()));
                 }
                 self.change(&args, |t| {
                     let set = ops::head_keys(t, name, &keys)?;
@@ -691,23 +669,18 @@ impl Command<'_, '_> {
             "rm" => {
                 let args = Args::parse(rest, &CHANGE, &[])?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage("head rm takes NAME".to_owned()));
+                    return Err(Fail::Usage(words::HEAD_RM_TAKES.to_owned()));
                 };
                 let (_, text) = self.session.current()?;
                 let broken = ops::rules_to(&text, name);
                 if !broken.is_empty() && !args.has("--dry-run") {
                     let shown: Vec<String> = broken.iter().map(usize::to_string).collect();
-                    self.say(&format!(
-                        "rules {} still send to {name}; the check reports them until you change or remove each one",
-                        shown.join(", ")
-                    ));
+                    self.say(&words::rules_still_send(&shown.join(", "), name));
                 }
                 self.change(&args, |t| ops::head_rm(t, name))
             }
-            "active" => Err(Fail::Usage(
-                "head active does not work yet: the running vtium has no way to receive the request".to_owned(),
-            )),
-            other => Err(Fail::Usage(format!("head takes add, set, rm or active, not {other}"))),
+            "active" => Err(Fail::Usage(words::HEAD_ACTIVE_NOT_YET.to_owned())),
+            other => Err(Fail::Usage(words::head_not(other))),
         }
     }
 
@@ -715,7 +688,7 @@ impl Command<'_, '_> {
     fn look(&mut self, words: &[String]) -> Result<(), Fail> {
         let (sub, rest) = words
             .split_first()
-            .ok_or_else(|| Fail::Usage("look takes add, set or rm".to_owned()))?;
+            .ok_or_else(|| Fail::Usage(words::LOOK_TAKES.to_owned()))?;
         match sub.as_str() {
             "add" => {
                 let valued: Vec<&str> = ops::LOOK_KEYS
@@ -725,7 +698,7 @@ impl Command<'_, '_> {
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage("look add takes NAME".to_owned()));
+                    return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
                 let keys = look_keys(&args);
                 self.change(&args, |t| ops::look_add(t, name, &keys))
@@ -738,16 +711,12 @@ impl Command<'_, '_> {
                     .collect();
                 let args = Args::parse(rest, &CHANGE, &valued)?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage(
-                        "look set takes NAME and the settings to change".to_owned(),
-                    ));
+                    return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
                 let keys = look_keys(&args);
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {
-                    return Err(Fail::Usage(
-                        "look set needs at least one setting to change".to_owned(),
-                    ));
+                    return Err(Fail::Usage(words::LOOK_SET_NEEDS.to_owned()));
                 }
                 self.change(&args, |t| {
                     let set = ops::section_keys(t, Of::Look(name), &keys)?;
@@ -760,14 +729,12 @@ impl Command<'_, '_> {
             "rm" => {
                 let args = Args::parse(rest, &[&CHANGE[..], &["--force"]].concat(), &[])?;
                 let [name] = args.words.as_slice() else {
-                    return Err(Fail::Usage("look rm takes NAME".to_owned()));
+                    return Err(Fail::Usage(words::LOOK_RM_TAKES.to_owned()));
                 };
                 let force = args.has("--force");
                 self.change(&args, |t| ops::look_rm(t, name, force))
             }
-            other => Err(Fail::Usage(format!(
-                "look takes add, set or rm, not {other}"
-            ))),
+            other => Err(Fail::Usage(words::look_not(other))),
         }
     }
 
@@ -776,14 +743,18 @@ impl Command<'_, '_> {
         let store = &self.session.store;
         let (sub, rest) = words
             .split_first()
-            .ok_or_else(|| Fail::Usage("draft takes list, new, switch or rm".to_owned()))?;
+            .ok_or_else(|| Fail::Usage(words::DRAFT_TAKES.to_owned()))?;
         match (sub.as_str(), rest) {
             ("list", []) => {
                 let current = store.settings()?.draft;
                 for name in store.drafts()? {
                     let text = store.read_draft(&name)?.unwrap_or_default();
                     let state = self.session.state(&name, &text)?;
-                    let mark = if current.as_deref() == Some(name.as_str()) { '*' } else { ' ' };
+                    let mark = if current.as_deref() == Some(name.as_str()) {
+                        '*'
+                    } else {
+                        ' '
+                    };
                     self.say(&format!("{mark} {name}\t{}", state.words()));
                 }
                 Ok(())
@@ -793,13 +764,13 @@ impl Command<'_, '_> {
                 let name = match args.words.as_slice() {
                     [] => store.free_name(&crate::store::hostname())?,
                     [name] if !valid_name(name) => {
-                        return Err(Fail::Usage(format!("{name:?} cannot be a draft's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-'")));
+                        return Err(Fail::Usage(words::bad_draft_name(name)));
                     }
                     [name] if store.read_draft(name)?.is_some() => {
-                        return Err(Fail::Usage(format!("a draft named {name} already exists, and vtium-config never overwrites a draft")));
+                        return Err(Fail::Usage(crate::words::draft_exists(name)));
                     }
                     [name] => name.clone(),
-                    _ => return Err(Fail::Usage("draft new takes at most one name".to_owned())),
+                    _ => return Err(Fail::Usage(words::DRAFT_NEW_TAKES.to_owned())),
                 };
                 let from = match args.value("--from") {
                     None | Some("installed") => From::Installed,
@@ -807,36 +778,36 @@ impl Command<'_, '_> {
                     Some(other) => From::Draft(other.to_owned()),
                 };
                 self.session.make(&name, from)?;
-                self.say(&format!("wrote {}", store.draft_path(&name)?.display()));
-                self.say(&format!("draft {name} is now current"));
+                self.say(&words::wrote(store.draft_path(&name)?.display()));
+                self.say(&words::now_current(&name));
                 Ok(())
             }
             ("switch", [name]) => {
                 if store.read_draft(name)?.is_none() {
-                    return Err(Fail::Usage(format!("there is no draft named {name}")));
+                    return Err(Fail::Usage(crate::words::no_draft(name)));
                 }
                 self.session.seen(name)?;
                 store.set_current(Some(name))?;
-                self.say(&format!("draft {name} is now current"));
+                self.say(&words::now_current(name));
                 Ok(())
             }
             ("rm", [] | [_]) => {
                 let current = store.settings()?.draft;
                 let name = match rest.first().or(current.as_ref()) {
                     Some(name) => name.clone(),
-                    None => return Err(Fail::Usage("there is no current draft to remove".to_owned())),
+                    None => return Err(Fail::Usage(words::NO_CURRENT_DRAFT.to_owned())),
                 };
                 if store.read_draft(&name)?.is_none() {
-                    return Err(Fail::Usage(format!("there is no draft named {name}")));
+                    return Err(Fail::Usage(crate::words::no_draft(&name)));
                 }
                 store.remove_draft(&name)?;
                 if current.as_deref() == Some(name.as_str()) {
                     store.set_current(None)?;
                 }
-                self.say(&format!("removed draft {name}"));
+                self.say(&words::removed_draft(&name));
                 Ok(())
             }
-            _ => Err(Fail::Usage("draft takes list, new [NAME] [--from installed|empty|DRAFT], switch NAME or rm [NAME]".to_owned())),
+            _ => Err(Fail::Usage(words::DRAFT_FORMS.to_owned())),
         }
     }
 
@@ -844,7 +815,7 @@ impl Command<'_, '_> {
     /// says no install has replaced a vtium.conf yet.
     fn history(&mut self, words: &[String]) -> Result<(), Fail> {
         if !words.is_empty() {
-            return Err(Fail::Usage("history takes no argument".to_owned()));
+            return Err(Fail::Usage(words::HISTORY_TAKES.to_owned()));
         }
         let history = self.session.store.history()?;
         if history.is_empty() {
@@ -868,17 +839,13 @@ impl Command<'_, '_> {
         let n = match args.words.as_slice() {
             [] => 1,
             [n] => number(n)?,
-            _ => return Err(Fail::Usage("restore takes at most one number".to_owned())),
+            _ => return Err(Fail::Usage(words::RESTORE_TAKES.to_owned())),
         };
         let history = self.session.store.history()?;
         let file = n
             .checked_sub(1)
             .and_then(|i| history.get(i))
-            .ok_or_else(|| {
-                Fail::Usage(format!(
-                    "there is no earlier file {n}; vtium config history lists them"
-                ))
-            })?;
+            .ok_or_else(|| Fail::Usage(words::no_earlier_file(n)))?;
         let restored = crate::places::read_conf(&file.path)
             .map_err(Fail::File)?
             .unwrap_or_default();
@@ -894,8 +861,14 @@ impl Command<'_, '_> {
             .unwrap_or_default();
         let (sub, rest) = words
             .split_first()
-            .ok_or_else(|| Fail::Usage("library takes list, add, take or rm".to_owned()))?;
-        match (sub.as_str(), rest.iter().map(String::as_str).collect::<Vec<_>>().as_slice()) {
+            .ok_or_else(|| Fail::Usage(words::LIBRARY_TAKES.to_owned()))?;
+        match (
+            sub.as_str(),
+            rest.iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .as_slice(),
+        ) {
             ("list", []) => {
                 for line in crate::library::list(&library) {
                     self.say(&line);
@@ -907,7 +880,7 @@ impl Command<'_, '_> {
                 let of = of(kind, name);
                 let new = crate::library::copy(&text, &library, of)?;
                 crate::store::write(&path, &new)?;
-                self.say(&format!("wrote {}", path.display()));
+                self.say(&words::wrote(path.display()));
                 Ok(())
             }
             ("take", [kind @ ("look" | "head"), name]) => {
@@ -921,7 +894,7 @@ impl Command<'_, '_> {
                 let new = vtium_settings::add_rule(&library, &rule.line(), None)
                     .map_err(|e| Fail::Usage(e.to_string()))?;
                 crate::store::write(&path, &new)?;
-                self.say(&format!("wrote {}", path.display()));
+                self.say(&words::wrote(path.display()));
                 Ok(())
             }
             ("take", ["rule", n]) => {
@@ -937,10 +910,10 @@ impl Command<'_, '_> {
                 }
                 .map_err(|e| Fail::Usage(e.to_string()))?;
                 crate::store::write(&path, &new)?;
-                self.say(&format!("wrote {}", path.display()));
+                self.say(&words::wrote(path.display()));
                 Ok(())
             }
-            _ => Err(Fail::Usage("library takes list, add look|head NAME, add rule N, take look|head NAME, take rule N or rm look|head NAME or rm rule N".to_owned())),
+            _ => Err(Fail::Usage(words::LIBRARY_FORMS.to_owned())),
         }
     }
 
@@ -949,7 +922,7 @@ impl Command<'_, '_> {
     fn edit(&mut self, words: &[String]) -> Result<(), Fail> {
         let args = Args::parse(words, &["--install"], &[])?;
         if !args.words.is_empty() {
-            return Err(Fail::Usage("edit takes only --install".to_owned()));
+            return Err(Fail::Usage(words::EDIT_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
         let copy = self.session.store.edit_copy(&name)?;
@@ -977,36 +950,32 @@ impl Command<'_, '_> {
                 .status()
                 .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
             if !status.success() {
-                return Err(Fail::File(format!(
-                    "the editor {editor} failed, so the draft is unchanged"
-                )));
+                return Err(Fail::File(words::editor_failed(&editor)));
             }
             let edited = crate::places::read_conf(copy)
                 .map_err(Fail::File)?
                 .unwrap_or_default();
             if edited == draft {
-                self.say(&format!("draft {name} unchanged"));
+                self.say(&words::unchanged(name));
                 return Ok(());
             }
             self.session.store.write_draft(name, &edited)?;
             draft = edited;
             let path = self.session.store.draft_path(name)?;
-            self.say(&format!("wrote {}", path.display()));
+            self.say(&words::wrote(path.display()));
             let checked = self.session.check(name, &draft, &path)?;
             self.print_check(&checked);
             // a missing font is shown, and never asks for another edit
             if checked.clears() {
                 break;
             }
-            let _ = write!(self.out, "The check found problems. Edit again? [y/N] ");
+            let _ = write!(self.out, "{} ", words::EDIT_AGAIN);
             let _ = self.out.flush();
             let mut answer = String::new();
             let _ = std::io::stdin().lock().read_line(&mut answer);
             if !matches!(answer.trim(), "y" | "Y" | "yes") {
                 if install {
-                    return Err(Fail::Check(format!(
-                        "nothing installed: the check found problems in draft {name}. The draft keeps your changes."
-                    )));
+                    return Err(Fail::Check(crate::words::check_found_problems(name)));
                 }
                 return Ok(());
             }

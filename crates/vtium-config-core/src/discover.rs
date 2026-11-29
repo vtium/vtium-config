@@ -87,9 +87,9 @@ impl Place {
         match self {
             Place::System => "system",
             Place::Vtium => "vtium",
-            Place::Console => "console fonts",
+            Place::Console => crate::words::CONSOLE_FONTS,
             Place::FontPaths => "font-paths",
-            Place::User => "your folder",
+            Place::User => crate::words::YOUR_FOLDER,
         }
     }
 }
@@ -230,9 +230,9 @@ impl Duplicate {
     pub fn words(&self) -> String {
         let of = crate::onscreen::path(&self.of);
         if self.same_bytes {
-            format!("a package installed the same file as {of}")
+            crate::words::package_same_file(&of)
         } else {
-            format!("a package installed a font file of the same name, {of}")
+            crate::words::package_same_name(&of)
         }
     }
 }
@@ -514,9 +514,9 @@ fn answer(from: &mut dyn Read) -> Result<Described, String> {
                 return Ok(Described::NotAFont(bytes(&payload)));
             }
             FRAME_FAILED => {
-                return Err(format!("the font helper failed: {}", bytes(&payload)));
+                return Err(crate::words::helper_failed(bytes(&payload)));
             }
-            other => return Err(format!("the font helper sent a frame of kind {other}")),
+            other => return Err(crate::words::helper_frame_kind(other)),
         }
     }
 }
@@ -565,9 +565,7 @@ fn describe_in_one(
                 break;
             }
             Err(_) => {
-                each(Described::Unknown(
-                    "the font helper did not answer in time".to_owned(),
-                ));
+                each(Described::Unknown(crate::words::HELPER_TOO_SLOW.to_owned()));
                 break;
             }
         }
@@ -610,7 +608,7 @@ impl FileFacts {
                 .faces
                 .first()
                 .map(|f| (f.family.clone(), f.version.clone()))
-                .ok_or_else(|| "the font helper found no face in it".to_owned()),
+                .ok_or_else(|| crate::words::NO_FACE.to_owned()),
             Described::NotAFont(why) | Described::Unknown(why) => Err(why.clone()),
         };
         FileFacts {
@@ -626,15 +624,17 @@ impl FileFacts {
     pub fn line(&self) -> String {
         use crate::onscreen::text;
         let font = match &self.font {
-            Ok((family, Some(version))) => format!("{}, version {}", text(family), text(version)),
-            Ok((family, None)) => format!("{}, no version stated", text(family)),
-            Err(why) => format!("the font helper cannot read it: {}", text(why)),
+            Ok((family, Some(version))) => {
+                crate::words::family_version(&text(family), &text(version))
+            }
+            Ok((family, None)) => crate::words::family_no_version(&text(family)),
+            Err(why) => crate::words::helper_cannot_read(&text(why)),
         };
-        format!(
-            "{}: {} bytes, changed {} UTC, {font}",
-            crate::onscreen::path(&self.path),
+        crate::words::file_facts(
+            &crate::onscreen::path(&self.path),
             self.size,
-            crate::report::utc_text(self.modified)
+            &crate::report::utc_text(self.modified),
+            &font,
         )
     }
 }
@@ -651,10 +651,10 @@ pub fn row(found: &Found, described: &Described) -> String {
     let state = if found.usable() {
         found.state.words().to_owned()
     } else {
-        "not usable: install it as a system font first".to_owned()
+        crate::words::NOT_USABLE.to_owned()
     };
     let trust = match &found.trust {
-        Ok(()) => "passes the trust rule".to_owned(),
+        Ok(()) => crate::words::PASSES_TRUST.to_owned(),
         Err(why) => why.clone(),
     };
     let mut cols = vec![
@@ -666,7 +666,7 @@ pub fn row(found: &Found, described: &Described) -> String {
     match described {
         Described::Font(d) => cols.extend(face_columns(d)),
         Described::NotAFont(why) | Described::Unknown(why) => {
-            cols.push(format!("the font helper cannot describe it: {why}"));
+            cols.push(crate::words::helper_cannot_describe(why));
             cols.extend(std::iter::repeat_n(String::new(), 4));
         }
     }
@@ -695,7 +695,8 @@ fn face_columns(d: &Description) -> Vec<String> {
         .collect::<Vec<_>>()
         .join(" ");
     if d.faces.len() > 1 {
-        name.push_str(&format!(" and {} more faces", d.faces.len() - 1));
+        name.push(' ');
+        name.push_str(&crate::words::more_faces(d.faces.len() - 1));
     }
     let strikes: Vec<String> = face
         .strikes
@@ -703,9 +704,9 @@ fn face_columns(d: &Description) -> Vec<String> {
         .map(|s| format!("{}×{}", s.width, s.height))
         .collect();
     let sizes = match (face.outline, strikes.is_empty()) {
-        (true, true) => "outline, any size".to_owned(),
-        (true, false) => format!("outline, any size, bitmaps {}", strikes.join(" ")),
-        (false, _) => format!("bitmap {}", strikes.join(" ")),
+        (true, true) => crate::words::OUTLINE.to_owned(),
+        (true, false) => crate::words::outline_and_bitmaps(&strikes.join(" ")),
+        (false, _) => crate::words::bitmaps(&strikes.join(" ")),
     };
     let spacing = if face.monospaced {
         "monospaced"
@@ -789,10 +790,7 @@ mod tests {
         assert_eq!(got[0].folder.place, Place::User);
         assert!(!got[0].usable());
         let row = row(&got[0], &Described::Unknown("x".to_owned()));
-        assert!(
-            row.contains("not usable: install it as a system font first"),
-            "{row}"
-        );
+        assert!(row.contains(crate::words::NOT_USABLE), "{row}");
     }
 
     #[test]
@@ -937,7 +935,7 @@ mod tests {
             .collect();
         let got = describe(&dying_helper(&s), &paths);
         let one = Described::NotAFont("one".to_owned());
-        let stopped = Described::Unknown("the font helper stopped without answering".to_owned());
+        let stopped = Described::Unknown(crate::words::HELPER_STOPPED.to_owned());
         // each fresh helper answers one file and stops on the next
         assert_eq!(got, [one.clone(), stopped.clone(), one, stopped]);
     }

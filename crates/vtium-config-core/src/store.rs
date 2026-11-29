@@ -75,9 +75,7 @@ pub fn named(name: &str) -> Result<&str, Fail> {
     if valid_name(name) {
         Ok(name)
     } else {
-        Err(Fail::Usage(format!(
-            "{name:?} cannot be a draft's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot start with '.' or '-'"
-        )))
+        Err(Fail::Usage(crate::words::bad_draft_name(name)))
     }
 }
 
@@ -223,14 +221,10 @@ impl FritChanges {
 /// `frit` when it is a name a frit can have and no built-in font's.
 fn frit_name(frit: &str) -> Result<&str, Fail> {
     if crate::frit::RESERVED.contains(&frit) {
-        return Err(Fail::Usage(format!(
-            "{frit} is a built-in font, not a font set"
-        )));
+        return Err(Fail::Usage(crate::words::built_in_not_set(frit)));
     }
     if !crate::frit::valid_name(frit) {
-        return Err(Fail::Usage(format!(
-            "{frit:?} is not a name a font set can have"
-        )));
+        return Err(Fail::Usage(crate::words::bad_font_set_name(frit)));
     }
     Ok(frit)
 }
@@ -251,12 +245,11 @@ fn read_bounded(path: &Path) -> Result<String, String> {
         })
         .map_err(|e| e.to_string())?;
     if bytes.len() > crate::frit::FRIT_BYTES_MAX {
-        return Err(format!(
-            "this font set is larger than {} bytes",
-            crate::frit::FRIT_BYTES_MAX
+        return Err(crate::words::font_set_too_large(
+            crate::frit::FRIT_BYTES_MAX,
         ));
     }
-    String::from_utf8(bytes).map_err(|_| "this font set is not UTF-8 text".to_owned())
+    String::from_utf8(bytes).map_err(|_| crate::words::FONT_SET_NOT_UTF8.to_owned())
 }
 
 /// Removes `path`; a file already gone is no failure.
@@ -280,9 +273,7 @@ impl Store {
         home_of: impl Fn(u32) -> Option<PathBuf>,
     ) -> Result<Store, String> {
         if euid == 0 {
-            let home = home_of(0).ok_or_else(|| {
-                "vtium-config has nowhere to keep root's draft: the password database gives root no home directory".to_owned()
-            })?;
+            let home = home_of(0).ok_or_else(|| crate::words::NO_HOME_FOR_ROOT.to_owned())?;
             return Ok(Store {
                 config: home.join(".config/vtium"),
                 state: home.join(".local/state/vtium"),
@@ -294,11 +285,7 @@ impl Store {
             set(xdg)
                 .or_else(|| home.as_ref().map(|h| h.join(fallback)))
                 .map(|d| d.join("vtium"))
-                .ok_or_else(|| {
-                    format!(
-                        "vtium-config has nowhere to keep its drafts: neither {xdg} nor HOME is set"
-                    )
-                })
+                .ok_or_else(|| crate::words::no_home(xdg))
         };
         Ok(Store {
             config: under("XDG_CONFIG_HOME", ".config")?,
@@ -331,10 +318,7 @@ impl Store {
         };
         let real = [home.join(".config/vtium"), home.join(".local/state/vtium")];
         if real.contains(&self.config) || real.contains(&self.state) {
-            return Err(format!(
-                "run under cargo, vtium-config refuses the real user's store under {}: a test sets HOME, XDG_CONFIG_HOME and XDG_STATE_HOME to a directory of its own",
-                home.display()
-            ));
+            return Err(crate::words::real_store_under_cargo(home.display()));
         }
         Ok(())
     }
@@ -424,7 +408,7 @@ impl Store {
             match (frit(".vtfrit"), frit(".removed")) {
                 _ if !regular => changes
                     .problems
-                    .push(problem("this is not a regular file, so it is not a font set change")),
+                    .push(problem(crate::words::NOT_A_REGULAR_CHANGE)),
                 (Some(frit), _) => match read_bounded(&path) {
                     Ok(text) => {
                         changes.kept.insert(frit, text);
@@ -434,19 +418,16 @@ impl Store {
                 (_, Some(frit)) => {
                     changes.removed.insert(frit);
                 }
-                _ => changes.problems.push(problem(
-                    "this file is not a font set change. A draft's font set folder holds only NAME.vtfrit and NAME.removed files.",
-                )),
+                _ => changes.problems.push(problem(crate::words::NOT_A_CHANGE)),
             }
         }
         // the folder never holds both files for one frit; where someone put
         // both there, the removal is the problem the check names
         for frit in changes.kept.keys() {
             if changes.removed.remove(frit) {
-                changes.problems.push(format!(
-                    "{}: the folder both adds and removes the font set {frit}",
-                    dir.display()
-                ));
+                changes
+                    .problems
+                    .push(crate::words::adds_and_removes(dir.display(), frit));
             }
         }
         Ok(changes)
@@ -662,12 +643,10 @@ impl Store {
     pub fn rename_draft(&self, name: &str, new: &str) -> Result<(), Fail> {
         let (from, to) = (self.draft_path(name)?, self.draft_path(new)?);
         if read(&from)?.is_none() {
-            return Err(Fail::Usage(format!("there is no draft named {name}")));
+            return Err(Fail::Usage(crate::words::no_draft(name)));
         }
         if read(&to)?.is_some() {
-            return Err(Fail::Usage(format!(
-                "a draft named {new} already exists, and vtium-config never overwrites a draft"
-            )));
+            return Err(Fail::Usage(crate::words::draft_exists(new)));
         }
         for (a, b) in [
             (self.batch_path(name)?, self.batch_path(new)?),

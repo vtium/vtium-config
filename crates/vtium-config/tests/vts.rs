@@ -462,7 +462,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         out,
         format!(
             "{}\n/usr/bin/vtium console status\nvtium console status: this host was not booted with systemd.\n",
-            vts::STATUS_UNREADABLE
+            vtium_config_core::words::STATUS_UNREADABLE
         )
     );
     assert_eq!(
