@@ -253,18 +253,57 @@ pub fn created(scheme: &str, text: &str, folder: &Path) -> crate::document::Edit
 /// The text of a palette file that sets the colors of `palette`, with
 /// `comment` on its first line: the sixteen colors, the foreground and
 /// the background, and the cursor's and the selection's colors where the
-/// palette sets them. Colors 16 to 255 are left out, so they stay xterm's
-/// cube and gray ramp as vtium reads a file that leaves them unset. New
-/// and Copy write a scheme with this.
+/// palette sets them. Of colors 16 to 255, only those that differ from
+/// xterm's cube and gray ramp are written, since vtium reads a color the
+/// file leaves unset as the cube's or the ramp's. New, Copy and the editor
+/// write a scheme with this.
 ///
 /// References:
 /// - ADR-1205 D10, "The file format": Ghostty's theme format and the keys vtium reads.
 pub fn text(comment: &str, palette: &vtium_term::Palette) -> String {
-    use vtium_term::{Rgb, Special};
-    let hex = |c: Rgb| format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
     let mut out = format!("# {}\n", comment.replace('\n', " "));
-    for n in 0u8..16 {
-        out.push_str(&format!("palette = {n}={}\n", hex(palette.color(n))));
+    out.push_str(&keys(palette));
+    out
+}
+
+/// The text of the scheme whose text was `old` once the editor changes its
+/// colors to `palette`: the comment lines at the head of `old` kept as
+/// they are, such as a copied file's license, then the keys [`text`]
+/// writes. Where `old` has no comment at its head, or there is no `old`,
+/// the first line is `comment`.
+///
+/// References:
+/// - ADR-1205 D10, "The file format": a line that starts with `#` is a comment.
+pub fn edited(old: Option<&str>, comment: &str, palette: &vtium_term::Palette) -> String {
+    let head: String = old
+        .unwrap_or_default()
+        .split_inclusive('\n')
+        .take_while(|l| l.trim_start().starts_with('#'))
+        .map(|l| {
+            if l.ends_with('\n') {
+                l.to_owned()
+            } else {
+                format!("{l}\n")
+            }
+        })
+        .collect();
+    if head.is_empty() {
+        return text(comment, palette);
+    }
+    head + &keys(palette)
+}
+
+/// The key lines of a palette file that sets the colors of `palette`, as
+/// [`text`] describes them.
+fn keys(palette: &vtium_term::Palette) -> String {
+    use vtium_term::{Palette, Rgb, Special};
+    let hex = |c: Rgb| format!("#{:02x}{:02x}{:02x}", c.r, c.g, c.b);
+    let unset = Palette::default();
+    let mut out = String::new();
+    for n in 0u8..=255 {
+        if n < 16 || palette.color(n) != unset.color(n) {
+            out.push_str(&format!("palette = {n}={}\n", hex(palette.color(n))));
+        }
     }
     out.push_str(&format!("foreground = {}\n", hex(palette.fg())));
     out.push_str(&format!("background = {}\n", hex(palette.bg())));

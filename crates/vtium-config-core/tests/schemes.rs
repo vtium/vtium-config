@@ -381,3 +381,42 @@ fn under_a_configdir_the_schemes_found_are_the_installed_ones() {
     assert_eq!(dusk.resource.path, dir.join("etc/palettes/dusk.palette"));
     assert_eq!(found.palettes.own_folder(), dir.join("etc/palettes"));
 }
+
+/// A scheme's text keeps each color vtium reads from it: colors 16 to 255
+/// that differ from xterm's cube and gray ramp are written, and those that
+/// do not are left out, so the text reads back as the same colors.
+#[test]
+fn a_scheme_s_text_keeps_the_colors_past_the_sixteen_that_it_changes() {
+    let mut palette = vtium_term::Palette::named("legacy").expect("legacy is built in");
+    palette.set_color(17, vtium_term::Rgb::new(1, 2, 3));
+    let text = schemes::text("test", &palette);
+    assert!(text.contains("palette = 17=#010203\n"), "{text}");
+    assert!(!text.contains("palette = 16="), "{text}");
+    assert!(!text.contains("palette = 255="), "{text}");
+    let read = vtium_settings::palette::parse(text.as_bytes()).map(|(p, ..)| p);
+    assert_eq!(read, Ok(palette));
+}
+
+/// The editor's text of a scheme keeps the comment lines at the head of the
+/// old text, as a copied file's license, and writes every color after them;
+/// with no comment at the head, the first line is the comment given.
+#[test]
+fn an_edited_scheme_keeps_the_comments_at_its_head() {
+    let old = "# Dusk, by someone\n# License: MIT\npalette = 1=#aa0000\n# later\n";
+    let mut palette = vtium_term::Palette::named("legacy").expect("legacy is built in");
+    palette.set_color(1, vtium_term::Rgb::new(0x12, 0x34, 0x56));
+    let text = schemes::edited(Some(old), "edited", &palette);
+    assert!(
+        text.starts_with("# Dusk, by someone\n# License: MIT\npalette = 0="),
+        "{text}"
+    );
+    assert!(text.contains("palette = 1=#123456\n"), "{text}");
+    assert!(!text.contains("# later"), "{text}");
+    assert!(!text.contains("# edited"), "{text}");
+    let bare = schemes::edited(Some(MINE), "edited", &palette);
+    assert!(bare.starts_with("# edited\npalette = 0="), "{bare}");
+    assert_eq!(
+        schemes::edited(None, "edited", &palette),
+        schemes::text("edited", &palette)
+    );
+}
