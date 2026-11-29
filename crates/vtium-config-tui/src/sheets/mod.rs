@@ -26,6 +26,7 @@ pub mod manage;
 pub mod new;
 pub mod open;
 pub mod problems;
+pub mod words;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
@@ -161,8 +162,8 @@ impl Sheet {
             Sheet::About(a) => a.title.as_str().into(),
             Sheet::Find(_) => "Find".into(),
             Sheet::Problems(_) => problems::TITLE.into(),
-            Sheet::New(_) => new::TITLE.into(),
-            Sheet::Manage(_) => manage::TITLE.into(),
+            Sheet::New(_) => words::NEW_TITLE.into(),
+            Sheet::Manage(_) => words::MANAGE_TITLE.into(),
             Sheet::Save(s) => s.title().into(),
             Sheet::Changes(c) => c.title().0.into(),
             Sheet::Version(v) => v.title().into(),
@@ -202,8 +203,8 @@ impl Sheet {
             Sheet::Find(_) => Placed::rows(regions.search.unwrap_or_default()),
             Sheet::About(a) => Placed::sheet(a.area(viewer), &a.title),
             Sheet::Problems(_) => Placed::rows(viewer),
-            Sheet::New(n) => Placed::sheet(n.area(viewer), new::TITLE),
-            Sheet::Manage(m) => Placed::sheet(m.area(viewer), manage::TITLE),
+            Sheet::New(n) => Placed::sheet(n.area(viewer), words::NEW_TITLE),
+            Sheet::Manage(m) => Placed::sheet(m.area(viewer), words::MANAGE_TITLE),
             Sheet::Save(s) => Placed::sheet(s.area(viewer), &s.title()),
             Sheet::Changes(_) => Placed::rows(viewer),
             Sheet::Version(v) => Placed::sheet(v.area(viewer), &v.title()),

@@ -24,7 +24,7 @@ use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::{self, Outcome, Search};
 use vtium_config_widgets::tab::FindItem;
 
-use super::{Act, bar_row, put, window};
+use super::{Act, bar_row, put, window, words};
 
 /// The row Enter on a match hands the item's tab, carrying the item.
 pub const GO: &str = "enter.typing.find";
@@ -126,13 +126,13 @@ impl Find {
     /// The last row above the search row: how many were found and among
     /// what, or, with nothing typed, what Find searches.
     pub fn count_line(&self) -> String {
-        let among = among(&self.names);
+        let among = words::among(&self.names);
         if self.search.entry().is_empty() {
-            return format!("Find searches the names in {among}.");
+            return words::find_searches(&among);
         }
         match self.search.matches().len() {
-            0 => format!("Nothing found in {among}."),
-            n => format!("{n} found in {among}"),
+            0 => words::found_nothing(&among),
+            n => words::found(n, &among),
         }
     }
 
@@ -204,24 +204,17 @@ const MATCH_ROWS: usize = 6;
 const NAME_COLUMNS: usize = 22;
 const PLACE_COLUMNS: usize = 32;
 
-/// The tabs' names as a list in words: `Fonts`, `Fonts and Looks`, or
-/// `Fonts, Looks and Flow`.
-fn among(names: &[&str]) -> String {
-    match names {
-        [] => "no tab".to_owned(),
-        [one] => (*one).to_owned(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn the_tabs_are_named_as_a_list_in_words() {
-        assert_eq!(among(&[]), "no tab");
-        assert_eq!(among(&["Fonts"]), "Fonts");
-        assert_eq!(among(&["Fonts", "Looks", "Flow"]), "Fonts, Looks and Flow");
+        assert_eq!(words::among(&[]), "no tab");
+        assert_eq!(words::among(&["Fonts"]), "Fonts");
+        assert_eq!(
+            words::among(&["Fonts", "Looks", "Flow"]),
+            "Fonts, Looks and Flow"
+        );
     }
 }

@@ -739,7 +739,7 @@ impl App {
             .saturating_sub(ABOUT_MARGIN);
         let cols = usize::from(width);
         let about = if let Some(more) = more {
-            sheets::About::text(sheets::about::MESSAGE, &more, cols)
+            sheets::About::text(sheets::words::MESSAGE, &more, cols)
         } else if let Some(sheet) = top {
             match sheet.full_text() {
                 Some((title, text)) => sheets::About::text(title, &text, cols),

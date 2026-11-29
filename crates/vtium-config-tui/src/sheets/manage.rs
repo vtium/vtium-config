@@ -25,10 +25,7 @@ use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
-use super::{Act, bar_row, put, window};
-
-/// The sheet's title.
-pub const TITLE: &str = "Manage configurations";
+use super::{Act, bar_row, put, window, words};
 
 /// The row a yes to Delete's question hands the shell.
 pub const DELETE: &str = "delete.layer.manage";
@@ -287,10 +284,10 @@ impl Manage {
                 _ => {
                     let state = match kept.count {
                         0 => "saved".to_owned(),
-                        n => format!("● {n} not saved"),
+                        n => words::not_saved(n),
                     };
                     let open = if kept.name == self.open {
-                        "open now"
+                        words::OPEN_NOW
                     } else {
                         ""
                     };
@@ -330,32 +327,6 @@ const FOOT: usize = 3;
 /// The widest the sheet grows, and the column of the names.
 const WIDTH: u16 = 86;
 const NAME_COLUMNS: usize = 14;
-
-/// The sheet's words.
-mod words {
-    pub const WHERE: &str =
-        "They live in ~/.config/vtium/drafts. /etc/vtium/vtium.conf holds what is saved.";
-    pub const BAD_NAME: &str = "A name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot start with '.' or '-'.";
-
-    pub fn renamed(from: &str, to: &str) -> String {
-        format!("Renamed {from} to {to}.")
-    }
-
-    pub fn deleted(name: &str) -> String {
-        format!("Deleted {name}. /etc/vtium/vtium.conf is untouched.")
-    }
-
-    /// Delete's one question, naming what is lost and what stays, in one
-    /// line at 80 columns for a short name.
-    pub fn delete(name: &str, count: usize) -> String {
-        let lost = match count {
-            0 => "Its text and font sets are lost".to_owned(),
-            1 => "Its 1 change not saved and font sets are lost".to_owned(),
-            n => format!("Its {n} changes not saved and font sets are lost"),
-        };
-        format!("Delete {name}? {lost}; /etc is untouched.")
-    }
-}
 
 #[cfg(test)]
 mod tests {
