@@ -318,6 +318,14 @@ impl Found {
     }
 }
 
+/// The font files at `places`, as [`Found::find`] finds them, each with its
+/// trust mark and its activation's origin, for a command that needs no
+/// other kind of resource.
+pub fn font_files(places: &Places) -> Fonts {
+    let batch = installed_batch(places);
+    fonts::scan(places, &|path: &Path| Origin::of(&batch, path))
+}
+
 /// The files in `dir` whose names end in `suffix`, sorted by path. A
 /// folder is not listed, whatever its name.
 fn files(dir: &Path, suffix: &str) -> Vec<PathBuf> {

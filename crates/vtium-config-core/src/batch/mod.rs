@@ -30,6 +30,7 @@
 mod command;
 mod installed;
 mod lists;
+mod missing;
 mod resource;
 mod uses;
 

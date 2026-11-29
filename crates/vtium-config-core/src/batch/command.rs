@@ -6,12 +6,13 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::batch::{Batch, Entry};
 
-use crate::drafts::{Session, Unrouted, run_child};
+use crate::drafts::{Checked, Session, Unrouted, run_child};
 use crate::outcome::Fail;
 use crate::places::Paths;
 use crate::store::Store;
 
 use super::installed::{BATCH_KIB, too_long};
+use super::missing::Missing;
 use super::{
     Change, Changes, Installed, NOT_INSTALLED, Places, Start, View, builtin, kind, list_lines,
     not_installed, origin_words, plain, rule_user, trusted, users, vtlook_files,
@@ -20,6 +21,9 @@ use super::{
 /// What `activate`, `deactivate` and `active` were asked.
 struct Asked {
     paths: Vec<String>,
+    /// `activate --missing`: the fonts the draft uses that are not active,
+    /// in place of paths.
+    missing: bool,
     dry_run: bool,
     install: bool,
 }
@@ -27,6 +31,7 @@ struct Asked {
 fn asked(command: &str, words: &[String]) -> Result<Asked, Fail> {
     let mut asked = Asked {
         paths: Vec::new(),
+        missing: false,
         dry_run: false,
         install: false,
     };
@@ -34,13 +39,19 @@ fn asked(command: &str, words: &[String]) -> Result<Asked, Fail> {
         match word.as_str() {
             "--dry-run" => asked.dry_run = true,
             "--install" => asked.install = true,
+            "--missing" if command == Change::Activate.word() => asked.missing = true,
             w if w.starts_with("--") => {
                 return Err(Fail::Usage(format!("{command} takes no option {w}")));
             }
             w => asked.paths.push(w.to_owned()),
         }
     }
-    if asked.paths.is_empty() {
+    if asked.missing && !asked.paths.is_empty() {
+        return Err(Fail::Usage(format!(
+            "{command} takes either --missing or the paths of resources, not both"
+        )));
+    }
+    if asked.paths.is_empty() && !asked.missing {
         return Err(Fail::Usage(format!(
             "{command} takes the path of one or more resources"
         )));
@@ -343,7 +354,14 @@ impl<'a> Resources<'a> {
 }
 
 /// `activate` or `deactivate`: records `change` for each path in the
-/// current draft, or refuses them all and keeps nothing.
+/// current draft, or refuses them all and keeps nothing. `activate
+/// --missing` records an activation for each font the draft uses that is
+/// installed and trusted but not active ([`Missing`]), lists apart the
+/// fonts it leaves off and those it cannot activate, and leaves out of the
+/// check's report each line that the change answers: the console's check
+/// reads the batch the system holds, so until the install it still says
+/// `PATH is not active` of each font the draft now activates
+/// ([`crate::fontuse::checked::answered`]).
 fn change(
     session: &Session<'_>,
     change: Change,
@@ -352,34 +370,19 @@ fn change(
 ) -> Result<(), Fail> {
     let command = change.word();
     let asked = asked(command, words)?;
+    let missing = asked.missing.then(|| Missing::find(session)).transpose()?;
     let mut resources = Resources::open(session)?;
     let before = resources.changes.clone();
     let mut said = Vec::new();
     let mut refused = Vec::new();
     let mut changed = false;
-    for word in &asked.paths {
-        if builtin(word) {
-            match change {
-                Change::Activate => {
-                    said.push("The built-in font is always active.".to_owned());
-                    continue;
-                }
-                Change::Deactivate => {
-                    return Err(Fail::Check(
-                        "The built-in font is always active, so it cannot be deactivated."
-                            .to_owned(),
-                    ));
-                }
-            }
-        }
-        let Some(path) = plain(word) else {
-            return Err(Fail::Usage(format!(
-                "{} is not the path of a resource. Give its absolute path, with no .. in it, such as /usr/share/fonts/TTF/Hack-Regular.ttf.",
-                word.escape_debug()
-            )));
-        };
-        let line = format!("{}	{}", kind(&path), path.display());
-        match resources.record(&path, change) {
+    let paths = match &missing {
+        Some(missing) => missing.done.activated.clone(),
+        None => paths_of(change, &asked.paths, &mut said)?,
+    };
+    for path in &paths {
+        let line = format!("{}	{}", kind(path), path.display());
+        match resources.record(path, change) {
             Ok(Done::AlreadyActive) => said.push(format!("already active	{line}")),
             Ok(Done::AlreadyActivates) => {
                 said.push(format!("already activates on install	{line}"));
@@ -391,6 +394,18 @@ fn change(
             }
             Err(why) => refused.push(why),
         }
+    }
+    if let Some(missing) = &missing {
+        let apart = missing.apart();
+        if paths.is_empty() {
+            let words = if apart.is_empty() {
+                crate::fontuse::activate::words::ALL_ACTIVE
+            } else {
+                crate::fontuse::activate::words::NOTHING
+            };
+            said.push(words.to_owned());
+        }
+        said.extend(apart);
     }
     let name = &resources.name;
     if refused.is_empty()
@@ -421,6 +436,10 @@ fn change(
         let path = session.store.draft_path(name)?;
         let report = session
             .check(name, &resources.text, &path)
+            .and_then(|checked| match &missing {
+                Some(missing) => answered(session, missing, checked),
+                None => Ok(checked),
+            })
             .and_then(|checked| session.report(name, &resources.text, &checked));
         match report {
             Ok(lines) => {
@@ -445,6 +464,60 @@ fn change(
         )?;
     }
     Ok(())
+}
+
+/// The resources `words` names for `change`, each by its plain absolute
+/// path. The built-in font, which is always active, names no path: for
+/// `activate` it adds a line to `said`, and `deactivate` refuses it.
+fn paths_of(
+    change: Change,
+    words: &[String],
+    said: &mut Vec<String>,
+) -> Result<Vec<PathBuf>, Fail> {
+    let mut paths = Vec::new();
+    for word in words {
+        if builtin(word) {
+            match change {
+                Change::Activate => {
+                    said.push("The built-in font is always active.".to_owned());
+                    continue;
+                }
+                Change::Deactivate => {
+                    return Err(Fail::Check(
+                        "The built-in font is always active, so it cannot be deactivated."
+                            .to_owned(),
+                    ));
+                }
+            }
+        }
+        let Some(path) = plain(word) else {
+            return Err(Fail::Usage(format!(
+                "{} is not the path of a resource. Give its absolute path, with no .. in it, such as /usr/share/fonts/TTF/Hack-Regular.ttf.",
+                word.escape_debug()
+            )));
+        };
+        paths.push(path);
+    }
+    Ok(paths)
+}
+
+/// `checked`, the check of the draft after `activate --missing`, without
+/// the lines that the fonts the draft now uses answer, as the TUI's
+/// Problems list leaves them out: the draft, opened again, is walked
+/// against what `missing` read of the machine.
+fn answered(session: &Session<'_>, missing: &Missing, checked: Checked) -> Result<Checked, Fail> {
+    let used = missing.walk(&crate::document::OnDisk::open(session)?);
+    let open = |lines: Vec<String>| -> Vec<String> {
+        lines
+            .into_iter()
+            .filter(|line| !crate::fontuse::checked::answered(&used, line))
+            .collect()
+    };
+    Ok(Checked {
+        verdict: checked.verdict,
+        problems: open(checked.problems),
+        notes: open(checked.notes),
+    })
 }
 
 /// `active`: one line for each resource that is active, that the draft

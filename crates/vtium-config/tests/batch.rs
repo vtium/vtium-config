@@ -995,3 +995,113 @@ fn an_install_turns_a_listed_font_off_with_a_dash_line_and_copies_no_list() {
         active.out
     );
 }
+
+/// The console this workspace builds, which judges a draft the way the
+/// install's own check judges it.
+#[path = "common/console.rs"]
+mod console;
+
+/// `activate --missing` activates, in the draft, each font that the
+/// draft's font sets use and that is installed and trusted but not active,
+/// as the TUI's Activate missing does. A font turned off on purpose stays
+/// off, and a font that is not installed cannot be activated: each gets a
+/// line of its own. The check here is the console this workspace builds.
+/// Until the install it still says `PATH is not active` of a font the
+/// draft activates, as `activate PATH` shows, and `activate --missing`
+/// leaves that line out, because both read the console's own wording.
+///
+/// References:
+/// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing through the normal activation path, and fonts turned off on purpose staying off.
+#[test]
+fn activate_missing_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart() {
+    let f = fixture("missing");
+    script::executable(
+        &f.path("vtium"),
+        &format!("#!/bin/sh\nexec '{}' \"$@\"\n", console::vtium().display()),
+    );
+    let (mine, off, gone) = (
+        f.arg("res/mine.ttf"),
+        f.arg("res/off.ttf"),
+        f.arg("res/gone.ttf"),
+    );
+    std::fs::write(f.path("res/off.ttf"), "a font\n").expect("a font");
+    std::fs::write(f.path("etc/batch.conf"), format!("-{off}\n")).expect("a batch file");
+    std::fs::write(
+        f.path("etc/fonts/monoid.vtfrit"),
+        format!("source=file:{mine}\nsource=file:{off}\nsource=file:{gone}\n"),
+    )
+    .expect("a frit");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!(
+            "font-frits = {}\nfont-name = monoid\n{INSTALLED}",
+            f.arg("etc/fonts")
+        ),
+    )
+    .expect("vtium.conf");
+    f.desk();
+    let listed = "activate\tfont\tROOT/res/mine.ttf\nstays off\tfont\tROOT/res/off.ttf\tturned off on purpose in batch.conf\ncannot activate\tfont\tROOT/res/gone.ttf\tnot installed\n";
+    let dry = f.ok(&["activate", "--missing", "--dry-run"]);
+    assert_eq!(dry.out, format!("{listed}nothing was saved (--dry-run)\n"));
+    assert!(!f.changes("desk").exists(), "a dry run saves nothing");
+    // the console's own words for a font that is not active
+    let not_active = "ROOT/res/mine.ttf is not active";
+    let one = f.ok(&["activate", &mine]);
+    assert!(one.out.contains(not_active), "{}", one.out);
+    f.ok(&["revert"]);
+    let ran = f.ok(&["activate", "--missing"]);
+    assert!(ran.out.starts_with(listed), "{}", ran.out);
+    assert!(!ran.out.contains(not_active), "{}", ran.out);
+    assert!(
+        ran.out.contains("ROOT/res/off.ttf is not active"),
+        "the check still warns of the font turned off on purpose: {}",
+        ran.out
+    );
+    assert!(
+        ran.out
+            .contains("draft desk: 1 change to the active resources · "),
+        "{}",
+        ran.out
+    );
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactivates on install\tthe draft"),
+        "{}",
+        active.out
+    );
+    // nothing is left to activate, and nothing more is saved
+    let again = f.ok(&["activate", "--missing"]);
+    assert_eq!(
+        again.out,
+        "Nothing to activate.\nstays off\tfont\tROOT/res/off.ttf\tturned off on purpose in batch.conf\ncannot activate\tfont\tROOT/res/gone.ttf\tnot installed\n"
+    );
+}
+
+/// `activate --missing` with every font active says so, takes no path,
+/// and belongs to `activate` alone.
+#[test]
+fn activate_missing_says_when_every_font_is_active_and_takes_no_path() {
+    let f = fixture("missing-none");
+    f.desk();
+    let ran = f.ok(&["activate", "--missing"]);
+    assert_eq!(ran.out, "Every font the configuration uses is active.\n");
+    let both = f.run(&["activate", "--missing", &f.arg("res/mine.ttf")]);
+    assert_eq!(both.status, 2, "{}{}", both.out, both.err);
+    assert!(
+        both.err
+            .contains("activate takes either --missing or the paths of resources, not both"),
+        "{}",
+        both.err
+    );
+    let deactivate = f.run(&["deactivate", "--missing"]);
+    assert_eq!(deactivate.status, 2, "{}{}", deactivate.out, deactivate.err);
+    assert!(
+        deactivate
+            .err
+            .contains("deactivate takes no option --missing"),
+        "{}",
+        deactivate.err
+    );
+}
