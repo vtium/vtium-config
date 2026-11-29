@@ -606,6 +606,36 @@ fn shrinking_below_the_minimum_puts_the_console_back() {
     );
 }
 
+// Below the minimum size, `[u]` puts back the console's font where
+// vtium-config changed it, as a look that Enter kept while Save's review
+// is open, and the screen offers `[u]` only then.
+//
+// References:
+// - ADR-1201 D3: below the minimum size, `u` puts back the start font and the start grid.
+#[test]
+fn u_below_the_minimum_puts_back_a_kept_look_and_says_so_only_then() {
+    let mut app = live(Machine::Map, MAP);
+    with_evening(&mut app);
+    used(&mut app);
+    took(&mut app, "proof");
+    keys(&mut app, &["Enter"]);
+    app.event(Event::Resize(Size::grid(79, 24)));
+    assert_eq!(app.node(), "any.too-small");
+    let offered = |app: &App| text(app).contains(vtium_config_tui::words::PUT_FONT_BACK);
+    assert!(offered(&app), "{}", text(&app));
+    assert_eq!(
+        press(&mut app, Key::char('u')),
+        [Effect::Write(switch(START))]
+    );
+    assert!(!app.live().kept, "no kept look is left to give back");
+    reply(&mut app, Reply::Font(START.into()));
+    assert!(!offered(&app), "{}", text(&app));
+    assert!(
+        press(&mut app, Key::char('u')).is_empty(),
+        "nothing to put back"
+    );
+}
+
 #[test]
 fn a_put_back_asked_while_the_switch_is_in_flight_goes_when_it_is_answered() {
     let mut app = live(Machine::Map, MAP);
@@ -818,7 +848,7 @@ fn u_says_why_where_the_console_cannot_take_the_look_and_sends_nothing() {
         ),
         (
             Terminal::OpsOff,
-            "Use is off: allow-font-ops is off. Settings › Running vtium turns it on.",
+            "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on.",
         ),
     ] {
         let mut app = app(Machine::Map, MAP);
@@ -1100,7 +1130,7 @@ fn actions_install_as_a_system_font_asks_then_installs_and_activates_as_one_chan
         active.get(Path::new(TARGET)),
         Some(vtium_config_core::batch::Change::Activate)
     );
-    assert_eq!(app.shared().document().count(), before + 2);
+    assert_eq!(app.shared().document().count(), before + 1, "one step");
     assert_eq!(
         message(&app),
         Some(live_words::install_activated("Mine-Regular.ttf").line)

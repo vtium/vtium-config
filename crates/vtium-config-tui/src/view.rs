@@ -357,6 +357,13 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let area = frame.area();
     let width = usize::from(area.width);
     frame.buffer_mut().set_stringn(0, 0, &line, width, style);
+    // where vtium-config changed the console's font, `u` puts it back,
+    // and the second row says so while no question asks there
+    if app.nav().question().is_none() && crate::live::leave::changed(app.shared(), app.live()) {
+        frame
+            .buffer_mut()
+            .set_stringn(0, 1, words::PUT_FONT_BACK, width, style);
+    }
     // the question before quitting asks on the rows below, broken between
     // words to the screen's width, and the keys that answer it follow,
     // since this screen has no action bar to name them
@@ -427,8 +434,7 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
     // a sheet on top names its own buttons
     if let Some(sheet) = app.nav().sheets().last().filter(|s| s.node() == node) {
         let mut bar = sheet.bar();
-        bar.buttons
-            .retain(|b| !b.action.is_some_and(|id| stepless(id)));
+        bar.buttons.retain(|b| !b.action.is_some_and(stepless));
         return bar;
     }
     let tab = app.tabs().get(app.nav().tab()).filter(|_| node == tab_node);

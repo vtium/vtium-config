@@ -7,10 +7,11 @@
 //! name, ● while it holds changes not saved, the count of those changes,
 //! and the count of problems the check finds. While a macro plays, "scratch
 //! copy" or LIVE follows the name. On a narrow screen the facts shorten:
-//! the name goes first, then the words "not saved", down to `● 35 · 3
-//! problems`. Where even that does not fit, as at 80 columns, the tabs
-//! close up to one space apart, and then ● stands alone for the changes
-//! not saved and opens Show changes as their count does. Below that, the
+//! the name goes first, then the tabs close up to one space apart, and
+//! then ● stands alone for the changes not saved and opens Show changes
+//! as their count does, as in `● · 3 problems` at 80 columns. The count
+//! keeps its words "not saved" wherever it shows, since a bare number
+//! says nothing. Below that, the
 //! counts go whole from the end, then the mode, so no word is ever cut.
 //! Each count opens what it counts, and a count that cannot be opened is
 //! not drawn.
@@ -159,10 +160,10 @@ fn piece(text: impl Into<String>, role: Role) -> Piece {
     }
 }
 
-/// The facts as pieces, with or without the document's name, the count
-/// not saved and the words "not saved". Without the count, ● opens Show
-/// changes in its place.
-fn facts(f: &Facts<'_>, name: bool, number: bool, words: bool) -> Vec<Piece> {
+/// The facts as pieces, with or without the document's name and the count
+/// not saved, which reads as "35 not saved". Without the count, ● opens
+/// Show changes in its place.
+fn facts(f: &Facts<'_>, name: bool, number: bool) -> Vec<Piece> {
     let mut out: Vec<Piece> = Vec::new();
     if name {
         out.push(piece(f.name, Role::Facts));
@@ -190,11 +191,7 @@ fn facts(f: &Facts<'_>, name: bool, number: bool, words: bool) -> Vec<Piece> {
             let n = f.not_saved.n;
             out.push(piece(" ", Role::Facts));
             out.push(Piece {
-                text: if words {
-                    words::not_saved(n)
-                } else {
-                    n.to_string()
-                },
+                text: words::not_saved(n),
                 role: Role::NotSaved,
                 count: Some(Which::NotSaved),
             });
@@ -283,19 +280,19 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
     let right = row.right();
     let f = &top.facts;
     // The forms of the row, widest first: the facts in full, without the
-    // name, without the words "not saved", with the tabs closed up, and
-    // with ● alone for the changes not saved.
+    // name, with the tabs closed up, and with ● alone for the changes not
+    // saved. The count not saved keeps its words "not saved" wherever it
+    // shows, since a bare number says nothing.
     let forms = [
-        (true, true, true, 2),
-        (false, true, true, 2),
-        (false, true, false, 2),
-        (false, true, false, 1),
-        (false, false, false, 1),
+        (true, true, 2),
+        (false, true, 2),
+        (false, true, 1),
+        (false, false, 1),
     ];
     let mut chosen = None;
-    for (name, number, words, gap) in forms {
+    for (name, number, gap) in forms {
         let (runs, menus, tabs, end) = menus_and_tabs(row, top, gap);
-        let pieces = facts(f, name, number, words);
+        let pieces = facts(f, name, number);
         let facts_w = if pieces.is_empty() {
             0
         } else {
@@ -310,7 +307,7 @@ pub(crate) fn layout(row: Rect, top: &TopRow<'_>) -> TopLayout {
         Some(c) => c,
         None => {
             let (runs, menus, tabs, end) = menus_and_tabs(row, top, 1);
-            (runs, menus, tabs, end, facts(f, false, false, false))
+            (runs, menus, tabs, end, facts(f, false, false))
         }
     };
     // Where even the shortest form does not fit, the counts go from the
@@ -373,10 +370,7 @@ mod tests {
             not_saved: Count::default(),
             problems: Count::opening(1),
         };
-        let text: String = facts(&f, true, true, true)
-            .into_iter()
-            .map(|p| p.text)
-            .collect();
+        let text: String = facts(&f, true, true).into_iter().map(|p| p.text).collect();
         assert_eq!(text, "padnoir · 1 problem");
     }
 }

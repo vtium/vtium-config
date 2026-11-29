@@ -87,7 +87,7 @@ list.font-sizes	Enter	layer:look	On the look's size, shows the sizes that the lo
 list.palettes	Enter	layer:look	On the look's color scheme, shows the color schemes as a list: first the one vtium.conf sets, which leaves the look's own unset, then the built-in schemes, then the active scheme files.	supported		ADR-1205 D10; ADR-1403 D5, D10	#379	choose	1
 enter.use	Enter	use	Keeps the look: it becomes the look of this console's terminal, as one change, and Save's review opens at once, so that one Save makes the look saved and in use. If the save fails or you leave Save, the console goes back, and the change stays in the draft.	supported		ADR-1201 D4; ADR-1403 D11		keep	
 other.use	any other key	use	Puts the console back as it was before Use, and writes nothing, as [Esc] does.	supported		ADR-1201 D4; ADR-1403 D11		-	
-u.too-small	u	too-small	Puts back the font and size the console had when vtium-config started.	supported		ADR-1201 D3		undo	
+u.too-small	u	too-small	Where vtium-config changed the console's font, puts back the font and size the console had when vtium-config started or last saved. The screen then shows [u] Put the font back.	supported		ADR-1201 D3		undo	
 other.too-small	any other key	too-small	Does nothing here.	supported		ADR-1201 D3		-	
 updown.typing.settings	Up, Down	typing:settings	Do nothing while you type.	supported		ADR-1201 D3	#412	-	
 enter.typing.settings	Enter	typing:settings	Keeps the value you typed.	supported		ADR-1403 D7; ADR-1201 D3		keep	

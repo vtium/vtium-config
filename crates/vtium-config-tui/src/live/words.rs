@@ -50,8 +50,8 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
             "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. The console takes a saved look when vtium starts again, and a font you activate at its next login. Run vtium-config on the vtium console to use a look there at once.",
         ),
         Live::OpsOff => (
-            "Use is off: allow-font-ops is off. Settings › Running vtium turns it on.",
-            "A vtium console switches its font for vtium-config only while allow-font-ops is on. Turn it on in Settings › Running vtium, save, then start vtium and vtium-config again.",
+            "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on.",
+            "A vtium console switches its font for vtium-config only while allow-font-ops is on. Turn it on in Settings › Fonts and text, under Font switching by programs, save, then start vtium and vtium-config again.",
         ),
     };
     Some(Message {

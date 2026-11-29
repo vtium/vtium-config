@@ -21,9 +21,9 @@ use super::{Choice, Line, Then, words};
 /// The row of Read devices again, which the shell acts on from any tab.
 pub const READ_DEVICES: &str = "d.view.flow";
 
-/// The tab whose key `d` reads the devices, where the menu shows `d`
-/// beside Read devices again.
-const READ_DEVICES_TAB: &str = "view:flow";
+/// The node of the tab whose key `d` reads the devices, the Flow tab with
+/// nothing open, where the menu shows `d` beside Read devices again.
+const READ_DEVICES_TAB: &str = "flow";
 
 /// The action of Install as a system font…, which the shell acts on with
 /// the font file the open tab highlights.
@@ -63,4 +63,27 @@ pub fn lines(tab_items: Vec<MenuItem<Action>>, node: Option<&str>, own_font: boo
         })
     }));
     lines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The shortcut of Read devices again, on the tab of `node`.
+    fn shortcut(node: &str) -> Option<String> {
+        lines(Vec::new(), Some(node), false)
+            .first()
+            .and_then(Line::choice)
+            .and_then(|c| c.item.shortcut.clone())
+    }
+
+    /// Only the Flow tab reads the devices on `d`, so only there does the
+    /// menu show `d` beside Read devices again.
+    #[test]
+    fn d_shows_beside_read_devices_again_only_on_the_flow_tab() {
+        assert_eq!(shortcut(READ_DEVICES_TAB).as_deref(), Some("d"));
+        for node in ["fonts", "effects", "looks", "settings", "help"] {
+            assert_eq!(shortcut(node), None, "{node}");
+        }
+    }
 }

@@ -315,19 +315,20 @@ pub const RESTART_NO: &str =
     "[n] No: the new file applies on each VT when vtium next starts there.";
 
 /// What happens whatever the answer: vtium-config enables vtium on each
-/// VT of `enable` for the heads that name it.
+/// VT of `enable` for the terminals, the heads of vtium.conf, that name
+/// it.
 pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
     let each: Vec<String> = enable
         .iter()
         .map(|(vt, heads)| {
-            let heads = match heads.as_slice() {
-                [one] => format!("head {one}"),
+            let terminals = match heads.as_slice() {
+                [one] => format!("the terminal {one}"),
                 many => {
                     let many = many.join(", ");
-                    format!("heads {many}")
+                    format!("the terminals {many}")
                 }
             };
-            format!("VT {vt} for {heads}")
+            format!("VT {vt} for {terminals}")
         })
         .collect();
     let each = each.join(", ");
@@ -401,17 +402,22 @@ pub const DONE_ELSEWHERE: &str =
     "The vtium on each VT does not read this folder, so nothing restarts.";
 
 /// The screen's line for a VT `vtium console` did not enable vtium on,
-/// with the heads that name it.
+/// with the terminals, the heads of vtium.conf, that name it.
 pub fn done_refused(vt: u16, heads: &[String]) -> String {
-    let heads = match heads {
-        [] => "its heads".to_owned(),
-        [one] => format!("head {one}"),
+    match heads {
+        [] => format!(
+            "vtium is not enabled on VT {vt}, so its terminals do not appear there until it is free."
+        ),
+        [one] => format!(
+            "vtium is not enabled on VT {vt}, so the terminal {one} does not appear there until it is free."
+        ),
         many => {
             let many = many.join(", ");
-            format!("heads {many}")
+            format!(
+                "vtium is not enabled on VT {vt}, so the terminals {many} do not appear there until it is free."
+            )
         }
-    };
-    format!("vtium is not enabled on VT {vt}, so {heads} does not appear there until it is free.")
+    }
 }
 
 /// The line under what the save did: History keeps the old file.

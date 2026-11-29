@@ -655,7 +655,7 @@ const SCREENS: [Script; 52] = [
     (
         "manage-rename",
         Start::Map,
-        "Alt-F o Up Enter r",
+        "Alt-F o Up Enter F2",
         "any.menu.file.manage.typing",
     ),
     (

@@ -62,6 +62,49 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
     }
 }
 
+/// Whether the console draws another font than the one leaving gives
+/// back, or a look Enter kept since the start or the last save, so that
+/// [`give_back`] has something to put back. The screen below the minimum
+/// size offers `[u]` only then.
+pub fn changed(shared: &Shared, state: &State) -> bool {
+    let console = &shared.console;
+    let last = console.in_flight.as_ref().or(console.shown_font.as_ref());
+    console.live == Live::On
+        && console.start_font.is_some()
+        && (last != console.start_font.as_ref() || state.kept)
+}
+
+/// `u` on the screen below the minimum size: the console gets back the
+/// font, and with it the size, it had when vtium-config started or last
+/// saved, as leaving gives it back, and vtium-config goes on running. A
+/// plain switch gives back the size from before the first kept look too.
+/// Nothing happens where nothing is to put back.
+///
+/// References:
+/// - ADR-1201 D3: below the minimum size, `u` puts back the start font and the start grid.
+pub fn give_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
+    if !changed(shared, state) {
+        return Vec::new();
+    }
+    let Some(start) = shared.console.start_font.clone() else {
+        return Vec::new();
+    };
+    shared.message = Some(words::put_back(&start));
+    state.pending = None;
+    state.kept = false;
+    shared.console.want = Some(start.clone());
+    // a switch in flight is answered first, and the font wanted then
+    // follows it; otherwise the switch goes now, even to the font the
+    // console draws, since a kept look's size goes back with it
+    if shared.console.in_flight.is_some() {
+        return Vec::new();
+    }
+    let pt = osc_50(&start, None);
+    let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, &pt));
+    shared.console.in_flight = Some(start);
+    vec![Effect::Write(bytes)]
+}
+
 /// A save went through: the font the console ends on is the saved
 /// configuration's, so it becomes the one leaving gives back, a look Enter
 /// kept before is the configuration's too, and leaving switches the
