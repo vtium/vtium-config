@@ -97,7 +97,7 @@ fn a_new_scheme_and_its_activation_are_one_change() {
             vtium_config_core::batch::Change::Activate
         )]
     );
-    assert_eq!(docs.document().count(), 2);
+    assert_eq!(docs.document().count(), 1, "one step");
     docs.undo().expect("undone");
     assert_eq!(docs.document().count(), 0, "undo takes both back");
 }
@@ -123,7 +123,6 @@ fn the_review_counts_each_scheme_added_replaced_or_removed() {
         ]
     );
     assert_eq!(review.count(), 2);
-    assert_eq!(docs.document().count(), 2);
     // removing dusk takes the place of its replacement
     assert_eq!(
         docs.change(scheme("dusk", SchemeEdit::Remove)),
@@ -142,7 +141,7 @@ fn the_review_counts_each_scheme_added_replaced_or_removed() {
         docs.change(scheme("dusk", SchemeEdit::Forget)),
         Ok(Done::Made)
     );
-    assert_eq!(docs.document().count(), 1);
+    assert_eq!(docs.document().review().count(), 1);
 }
 
 #[test]
@@ -299,7 +298,8 @@ fn the_draft_keeps_the_scheme_changes_across_a_reopen() {
         Some(MINE)
     );
     assert!(again.content().schemes.removed.contains("dusk"));
-    assert_eq!(again.count(), 2);
+    assert_eq!(again.review().count(), 2);
+    assert_eq!(again.count(), 1, "the changes it opens with count as one");
 }
 
 #[test]

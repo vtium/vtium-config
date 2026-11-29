@@ -36,7 +36,7 @@ pub fn lost(document: &Document) -> Lost {
     let installed = document.installed().text.as_deref().unwrap_or_default();
     let (added, removed) = crate::drafts::counts(installed, document.text());
     Lost {
-        changes: review.count(),
+        changes: document.count(),
         added,
         removed,
         font_sets: review.font_sets.len(),

@@ -241,7 +241,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     assert_eq!(
         lost,
         revert::Lost {
-            changes: 5,
+            changes: 3,
             added: 3,
             removed: 1,
             font_sets: 1,
@@ -252,7 +252,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     assert_eq!(lost.changes, docs.document().count(), "the top row's count");
     assert_eq!(
         said::lost(&lost),
-        "5 changes are lost: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
+        "3 changes are lost: 3 lines added, 1 removed, 1 font set change, and 1 change to the active fonts."
     );
     let before = docs.document().content().clone();
     docs.change(revert::revert(Some(BASE))).expect("reverted");
@@ -264,7 +264,7 @@ fn revert_to_saved_counts_what_is_lost_and_is_one_step() {
     // Ctrl+Z brings every change back at once
     assert_eq!(docs.undo().expect("undone").as_deref(), Some(said::REVERT));
     assert_eq!(docs.document().content(), &before);
-    assert_eq!(docs.document().count(), 5);
+    assert_eq!(docs.document().count(), 3);
 }
 
 #[test]

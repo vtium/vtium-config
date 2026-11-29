@@ -32,20 +32,59 @@ pub struct Step {
 
 /// The steps of one document, oldest first, and how many of them are
 /// made: the steps after that many are the ones undo took back, which
-/// redo makes again.
+/// redo makes again. The history also knows where the saved document
+/// stands among its steps, so it can say how many steps the open document
+/// is from it: the count not saved.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct History {
     steps: Vec<Step>,
     made: usize,
+    /// The last step that the saved document and the open one share: the
+    /// saved document itself while no new change has left it behind.
+    fork: usize,
+    /// How many steps the saved document lies past [`History::fork`] on
+    /// a line of steps the history no longer holds, which a change after
+    /// an undo dropped.
+    lost: usize,
 }
 
 impl History {
+    /// The history of a document that opens holding changes that are not
+    /// saved, when `changed`. No step of this run made those changes, so
+    /// together they count as one step before the first.
+    pub fn opened(changed: bool) -> History {
+        History {
+            lost: usize::from(changed),
+            ..History::default()
+        }
+    }
+
     /// Records `step`, made after the steps made so far. The steps an undo
     /// took back go, since redo cannot make them on top of a new change.
     pub fn record(&mut self, step: Step) {
+        // the saved document was past this step: the steps that led to it
+        // go, and it stays that many steps away
+        if self.made < self.fork {
+            self.lost = self
+                .lost
+                .saturating_add(self.fork.saturating_sub(self.made));
+            self.fork = self.made;
+        }
         self.steps.truncate(self.made);
         self.steps.push(step);
         self.made = self.steps.len();
+    }
+
+    /// How many steps of Undo or Redo the open document is from the saved
+    /// one, counting the changes it opened with as one step.
+    pub fn away(&self) -> usize {
+        self.made.abs_diff(self.fork).saturating_add(self.lost)
+    }
+
+    /// Records that the open document is now the saved one.
+    pub(super) fn saved_here(&mut self) {
+        self.fork = self.made;
+        self.lost = 0;
     }
 
     /// The step Ctrl+Z would take back.
