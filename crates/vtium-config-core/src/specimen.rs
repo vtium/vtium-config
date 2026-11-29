@@ -2373,7 +2373,7 @@ mod tests {
         let (picture, outcome) = draw(&dir, Filter::Cube(dir.join("red.cube")), &[]);
         assert_eq!(picture, three_pixels());
         assert!(
-            matches!(&outcome, Outcome::Failed(why) if why.contains("not active")),
+            matches!(&outcome, Outcome::Failed(why) if why.contains("it is not active")),
             "{outcome:?}"
         );
         let (picture, outcome) = draw(

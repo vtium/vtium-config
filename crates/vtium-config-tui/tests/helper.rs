@@ -436,7 +436,8 @@ fn f5_on_the_fonts_tab_asks_about_every_font_again_and_keeps_what_shows() {
 #[test]
 fn the_sources_each_font_set_lacks_go_into_the_shared_state() {
     let (mut app, _, _) = app(Machine::Map, (100, 30), true);
-    let found = Sources::Unknown("the font helper did not answer".to_owned());
+    let found =
+        Sources::Unknown(vtium_config_core::commands::words::HELPER_DID_NOT_ANSWER.to_owned());
     app.event(Event::Helped(Helped::Sourced(vec![(
         "proof".to_owned(),
         found.clone(),

@@ -109,7 +109,7 @@ fn the_list_opens_on_its_filter_line_with_its_groups() {
                     "Show: All ▾",
                     words::VTLOOKS,
                     words::NO_FILTER,
-                    "built in",
+                    vtium_config_core::batch::words::BUILT_IN,
                     "[Enter]",
                 ],
             ),

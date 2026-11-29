@@ -605,7 +605,7 @@ mod tests {
         let a = font(&s, "a.ttf", b"one");
         let file = s.join("fonts");
         run(&file, std::slice::from_ref(&a), &|_| {
-            Described::Unknown("the font helper did not answer in time".to_owned())
+            Described::Unknown(crate::words::HELPER_TOO_SLOW.to_owned())
         });
         let again = run(&file, std::slice::from_ref(&a), &|_| description("Mono"));
         assert_eq!(again.known, []);

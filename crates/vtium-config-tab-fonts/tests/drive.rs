@@ -192,8 +192,14 @@ fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed(
     every_state(&mut shared);
     let mut tab = Fonts::new(true);
     for (name, word) in [
-        ("NotoColorEmoji.ttf", "fails the trust rule"),
-        ("JetBrains Mono", "is not installed"),
+        (
+            "NotoColorEmoji.ttf",
+            vtium_config_core::preview::words::MAP_UNTRUSTED,
+        ),
+        (
+            "JetBrains Mono",
+            vtium_config_core::preview::words::MAP_MISSING,
+        ),
     ] {
         go_to(&mut tab, &shared, name);
         let made = act(&mut tab, &shared, "space.view.fonts");
@@ -522,7 +528,10 @@ fn a_filter_from_the_list_box_keeps_the_fonts_that_pass_it() {
     assert_eq!(tab.node(), "fonts");
     // only bitmap fonts' nodes show
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
-    assert!(rows.contains("OpenType bitmaps"), "{rows}");
+    assert!(
+        rows.contains(vtium_config_core::found::words::OPENTYPE_BITMAP),
+        "{rows}"
+    );
     assert!(!rows.contains("Outline"), "{rows}");
     // Esc closes the box and leaves the filter
     act(&mut tab, &shared, "enter.view.fonts");
@@ -850,7 +859,7 @@ fn a_change_to_a_font_no_look_uses_shows_on_its_row() {
         .cloned();
     assert!(
         row.as_deref()
-            .is_some_and(|r| r.contains("○ turned off on purpose")),
+            .is_some_and(|r| r.contains(vtium_config_core::fontuse::words::TURNED_OFF)),
         "{row:?}"
     );
 }

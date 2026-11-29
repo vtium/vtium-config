@@ -287,14 +287,14 @@ fn part<'a>(doc: &'a str, name: &str) -> &'a str {
 }
 
 const PARTS: [&str; 8] = [
-    "What this report contains",
+    vtium_config_core::report::words::CONTAINS,
     "vtium",
     "System",
     "Consoles",
     "Displays",
     "Configuration",
     "Logs",
-    "Kernel display state",
+    vtium_config_core::report::words::KERNEL_STATE,
 ];
 
 #[test]
@@ -562,11 +562,12 @@ fn a_machine_with_no_card_says_so() {
     fs::create_dir_all(t.path("sys/class/drm")).expect("an empty class");
     let doc = report(&t.machine(0));
     assert!(
-        part(&doc, "Displays").contains("No DRM card in /sys/class/drm."),
+        part(&doc, "Displays").contains(vtium_config_core::report::words::NO_CARD),
         "{doc}"
     );
     assert!(
-        part(&doc, "Kernel display state").contains("No DRM card in /sys/class/drm."),
+        part(&doc, vtium_config_core::report::words::KERNEL_STATE)
+            .contains(vtium_config_core::report::words::NO_CARD),
         "{doc}"
     );
 }
@@ -580,7 +581,7 @@ fn a_card_with_no_driver_or_render_node_or_state_says_what_it_lacks() {
     let doc = report(&t.machine(0));
     let p = part(&doc, "Displays");
     assert!(p.contains("card0: no driver, no render node\n"), "{p}");
-    let k = part(&doc, "Kernel display state");
+    let k = part(&doc, vtium_config_core::report::words::KERNEL_STATE);
     assert!(
         k.contains("card0: cannot read /sys/kernel/debug/dri/0/state"),
         "{k}"
@@ -754,7 +755,7 @@ fn the_previous_boot_s_logs_are_read_on_request() {
 fn as_root_the_kernel_display_state_is_read_and_as_a_user_it_names_sudo() {
     let t = Tree::new("root-user");
     let root = report(&t.machine(0));
-    let k = part(&root, "Kernel display state");
+    let k = part(&root, vtium_config_core::report::words::KERNEL_STATE);
     assert!(
         k.contains("card0, from /sys/kernel/debug/dri/0/state:\n    plane[31]: plane-0\n"),
         "{k}"
@@ -762,7 +763,7 @@ fn as_root_the_kernel_display_state_is_read_and_as_a_user_it_names_sudo() {
     assert!(root.contains("run as root"), "{root}");
 
     let user = report(&t.machine(1000));
-    let k = part(&user, "Kernel display state");
+    let k = part(&user, vtium_config_core::report::words::KERNEL_STATE);
     assert!(k.contains("needs root: sudo vtium-config report"), "{k}");
     assert!(!k.contains("plane[31]"), "{k}");
     assert!(user.contains("run as a user"), "{user}");
@@ -793,7 +794,7 @@ fn neither_the_hostname_nor_a_serial_appears() {
     assert!(doc.contains("[serial]"), "{doc}");
     // the raw EDID never appears, in bytes or in hex
     assert!(!doc.contains("00ffffffffffff00"), "{doc}");
-    let what = part(&doc, "What this report contains");
+    let what = part(&doc, vtium_config_core::report::words::CONTAINS);
     for warned in [
         "a login writes the user's name",
         "vtium console status names the user",

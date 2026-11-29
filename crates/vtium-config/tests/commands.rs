@@ -353,7 +353,7 @@ fn new_frit_keeps_the_frit_in_the_draft_until_install() {
         (
             &["remove-frit", "x", "--install"],
             2,
-            "remove-frit takes one font set's name",
+            vtium_config_core::commands::words::REMOVE_FRIT_TAKES,
         ),
         (
             &["remove-frit", "--install"],
@@ -1101,7 +1101,7 @@ fn a_frame_of_an_unknown_kind_marks_every_frit_unknown() {
     let lines: Vec<&str> = ran.out.lines().collect();
     assert!(
         lines[0].starts_with("spare\treads\tunknown: ")
-            && lines[0].contains("the font helper sent an unexpected answer"),
+            && lines[0].contains(vtium_config_core::specimen::pointers::words::UNEXPECTED),
         "{}",
         ran.out
     );
@@ -1643,7 +1643,7 @@ fn a_clash_shows_both_files_and_replaces_only_when_asked() {
     let ran = f.run(&["fonts", "--install-system", path]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     for said in [
-        "A different file of this name is already installed.",
+        vtium_config_core::commands::words::DIFFERENT_FILE,
         "Installed: ",
         "Test Mono, version 1.0",
         "Yours: ",
@@ -1699,7 +1699,9 @@ fn a_file_that_is_no_font_or_a_target_changed_since_installs_nothing() {
     let applied = f.apply_printed(&ran);
     assert_eq!(applied.status, 1, "{}{}", applied.out, applied.err);
     assert!(
-        applied.err.contains("changed after the draft was made"),
+        applied
+            .err
+            .contains(vtium_config_core::apply::words::CHANGED),
         "{}",
         applied.err
     );
