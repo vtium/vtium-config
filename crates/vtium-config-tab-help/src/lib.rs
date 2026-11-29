@@ -39,6 +39,7 @@
 
 pub mod page;
 pub mod topics;
+pub mod words;
 
 use std::borrow::Cow;
 use std::cell::Cell;
@@ -400,10 +401,10 @@ fn fact(kind: Kind, entries: &[Entry]) -> String {
     let rows = topics::rows_shown(entries).len();
     let commands = vtium_config_core::help::topics().count();
     match kind {
-        Kind::Tab(_) | Kind::Menus => format!("{rows} keys"),
-        Kind::Mouse => format!("{rows} clicks"),
-        Kind::Commands => format!("{commands} commands"),
-        Kind::About => "the version".to_owned(),
+        Kind::Tab(_) | Kind::Menus => words::key_count(rows),
+        Kind::Mouse => words::click_count(rows),
+        Kind::Commands => words::command_count(commands),
+        Kind::About => words::THE_VERSION.to_owned(),
     }
 }
 

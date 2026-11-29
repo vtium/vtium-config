@@ -15,6 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use vtium_config_tab_help::topics::{self, Entry, Kind, TOPICS};
+use vtium_config_tab_help::words;
 use vtium_config_widgets::contract;
 
 /// The repository's root.
@@ -201,12 +202,7 @@ fn mouse_gives_each_click_and_how_to_select_text_while_vtium_config_has_the_mous
     ] {
         assert!(shown.contains(&row), "{row}");
     }
-    assert!(
-        mouse.contains(&Entry::Text(
-            "To select text to copy while vtium-config has the mouse, hold [Shift] and drag."
-                .to_owned()
-        ))
-    );
+    assert!(mouse.contains(&Entry::Text(words::SELECT_WITH_SHIFT.to_owned())));
     // a click is no key to press, so it is not in brackets
     assert!(mouse.iter().any(|e| matches!(
         e,
