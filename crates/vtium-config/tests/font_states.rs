@@ -161,8 +161,7 @@ enum Family {
 
 /// The screen map's machine with the family on disk as `family` says,
 /// every file described by the font helper where `described_too` holds,
-/// and
-/// the look `cove`, whose font set `cove` names the family.
+/// and the look `cove`, whose font set `cove` names the family.
 fn machine(dirs: &Disk, family: Family, described_too: bool) -> Shared {
     let mut shared = fixture::padnoir::shared();
     let mut files = shared.found.fonts.files().to_vec();
@@ -322,7 +321,7 @@ fn family_rows(bench: &mut Bench) -> (Vec<String>, usize) {
         .lines()
         .map(|l| l.split('│').next().unwrap_or_default())
         .find_map(|l| {
-            l.split_once("Active fonts")
+            l.split_once(vtium_config_tab_fonts::words::ACTIVE_FONTS)
                 .map(|(_, rest)| rest.to_owned())
         })
         .and_then(|rest| rest.split_whitespace().next()?.parse().ok())
@@ -383,7 +382,8 @@ fn none_active(rows: &[String]) -> bool {
 /// The look's row and its card's line of fonts say every font of the
 /// look is active: no mark beside the name, and no count on the card.
 fn look_all_active(row: &str, fonts: &str) -> bool {
-    row == "cove" && !fonts.contains("not active")
+    use vtium_config_core::fontuse::activate::words::not_active;
+    row == "cove" && !(1..=STYLES.len() + 2).any(|n| fonts.contains(&not_active(n)))
 }
 
 /// The family of the person's own fonts, two of whose styles have a copy
