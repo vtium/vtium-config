@@ -600,7 +600,10 @@ fn shrinking_below_the_minimum_puts_the_console_back() {
     assert!(app.live().using.is_none());
     assert_eq!(app.node(), "any.too-small");
     assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(app.nav().question().map(|q| q.node), Some("any.question.quit"));
+    assert_eq!(
+        app.nav().question().map(|q| q.node),
+        Some("any.question.quit")
+    );
 }
 
 #[test]
