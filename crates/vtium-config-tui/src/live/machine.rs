@@ -189,15 +189,15 @@ pub trait Machine {
 
     /// Asks the font helper for the detailed specimen of `font` at
     /// `height` pixels in at most `max` pixels, its summary counted on a
-    /// display of `display` pixels, which comes back as
-    /// [`Helped::Detailed`]. A machine with no font helper answers
-    /// [`Helped::Nothing`].
+    /// display of `display` pixels, and for the picture of each script
+    /// card of `cards`, which come back as [`Helped::Detailed`]. A machine
+    /// with no font helper answers [`Helped::Nothing`].
     fn specimen(
         &mut self,
         _font: String,
         _height: u32,
-        _max: (u32, u32),
-        _display: (u32, u32),
+        (_max, _display): ((u32, u32), (u32, u32)),
+        _cards: Vec<vtium_config_core::specimen::CardAsk>,
         back: &Back,
     ) {
         back.send(Helped::Nothing);

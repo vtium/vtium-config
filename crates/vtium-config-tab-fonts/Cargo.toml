@@ -26,6 +26,9 @@ vtium-font-helper.workspace = true
 # The batch's folders and where an activation comes from, which Active
 # fonts names; the crate vtium-config-core already links.
 vtium-settings.workspace = true
+# The sentence of each script the sample region shows a card for, which
+# the cards name; the crate vtium-config-core already links.
+vtium-script-samples.workspace = true
 # The layout, buffer and frame the tab draws into; the version the
 # workspace builds.
 ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }

@@ -564,6 +564,17 @@ pub const PICTURE: &str = "picture of the console";
 /// The picture's title while it shows the font's sample characters.
 pub const SAMPLE: &str = "sample characters";
 
+/// The last sample card's bottom border, where the font covers more
+/// scripts than the cards beside the sample characters show: how many
+/// more, `n`.
+pub fn more_scripts(n: usize) -> String {
+    if n == 1 {
+        "1 more script".to_owned()
+    } else {
+        format!("{n} more scripts")
+    }
+}
+
 /// `p` where this terminal shows no pictures.
 pub const P_NO_IMAGES: &str =
     "This terminal does not support images, so [p] cannot show the picture of the console.";

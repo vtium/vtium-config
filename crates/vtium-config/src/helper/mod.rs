@@ -171,11 +171,12 @@ impl Machine for Helper {
         &mut self,
         font: String,
         height: u32,
-        max: (u32, u32),
-        display: (u32, u32),
+        (max, display): ((u32, u32), (u32, u32)),
+        cards: Vec<crate::specimen::CardAsk>,
         back: &Back,
     ) {
-        self.tools.specimen(font, height, max, display, back);
+        self.tools
+            .specimen(font, height, (max, display), cards, back);
     }
 
     fn summary(&mut self, font: String, height: u32, back: &Back) {

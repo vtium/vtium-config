@@ -222,6 +222,7 @@ impl Shared {
 /// applies from the shared state.
 impl Previews for Shared {
     type Preview<'a> = crate::preview::Previewed<'a>;
+    type Cards = Vec<crate::preview::Card>;
 }
 
 /// A problem's fix, which a tab whose screen shows the problem answers, is

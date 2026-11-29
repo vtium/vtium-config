@@ -131,16 +131,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
      ▸ Family 0028                ● active · Regular · 1 file │                                     
      ▸ Family 0032                not usable yet · Regular · …│                                     
      ▸ Family 0044                ● active · Regular · 1 file │                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+┌ sample characters ────────────────┐┌ Hebrew ──────────────┐ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+└───────────────────────────────────┘└─────── 1 more script ┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 │                                               │ │                             
 │                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+└─────────────────────────────── 2 more scripts ┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --

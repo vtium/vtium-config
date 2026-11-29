@@ -304,15 +304,108 @@ fn the_detailed_specimen_is_one_step_and_a_failure_says_why() {
                 height: 16,
                 max: place.max(Some(CELL_PX)),
                 display: DISPLAY,
+                cards: Vec::new(),
             }
         );
-        let failed = pictures.detailed(&preview, place, "proof".into(), 16, Err("gone".into()));
+        let failed = pictures.detailed(
+            &preview,
+            place,
+            ("proof".into(), 16),
+            Err("gone".into()),
+            Vec::new(),
+        );
         assert_eq!(
             failed.say.as_deref(),
             Some(vtium_config_core::preview::words::no_picture("gone").as_str())
         );
         assert_eq!(pictures.unpictured, Some(Unpictured::Failed));
     }
+}
+
+/// The script cards are asked for with the detailed specimen, each at
+/// most the pixels its place holds; each card's picture comes with the
+/// specimen's and shows in its card as an image of its own, and what
+/// deletes the specimen's picture deletes them too. A card that comes,
+/// goes or moves asks again.
+///
+/// References:
+/// - ADR-1201 D4, its note of 2026-11-29: the script cards.
+#[test]
+fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
+    use vtium_config_core::preview::{Card, kitty};
+    let shared = showing(padnoir::shared());
+    let facts = facts((100, 30));
+    let place = Place::new(1, 19, 35, 8);
+    let cards = [Card {
+        script: "Ethiopic",
+        text: "እህቶቼ",
+        place: Place::new(38, 19, 22, 8),
+    }];
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Font {
+            font: Some("proof"),
+            detail: true,
+        },
+    )
+    .with_cards(&cards);
+    let mut pictures = Pictures::default();
+    let asked = pictures.ask(&preview, place);
+    assert_eq!(
+        only(asked.effects),
+        Effect::Specimen {
+            font: "proof".into(),
+            height: 16,
+            max: place.max(Some(CELL_PX)),
+            display: DISPLAY,
+            cards: vec![vtium_config_core::specimen::CardAsk {
+                text: "እህቶቼ",
+                max: (220, 160),
+            }],
+        }
+    );
+    let summary = vtium_config_core::specimen::Summary {
+        cell: Cell {
+            width: 8,
+            height: 16,
+        },
+        grid: None,
+        covered: 1,
+        of: 1,
+        script: None,
+    };
+    let shown = pictures.detailed(
+        &preview,
+        place,
+        ("proof".into(), 16),
+        Ok((picture(80, 32), summary)),
+        vec![Ok(picture(40, 16))],
+    );
+    assert_eq!(shown.cards.len(), 1);
+    assert_eq!(shown.cards[0].at, (20, 39));
+    assert!(
+        String::from_utf8_lossy(&shown.cards[0].bytes_as(kitty::card_id(0)))
+            .contains(&format!("i={}", kitty::IMAGE_ID + 1))
+    );
+    assert_eq!(pictures.cards_shown.len(), 1);
+    assert_eq!(
+        (pictures.cards_shown[0].col, pictures.cards_shown[0].cols),
+        (38, 4)
+    );
+    // the same preview with its card moved asks again
+    let moved = [Card {
+        place: Place::new(40, 19, 22, 8),
+        ..cards[0]
+    }];
+    let again = pictures.ask(&preview.with_cards(&moved), place);
+    assert_eq!(again.effects.len(), 1);
+    // the next picture, or a sheet over the tab, deletes the specimen and
+    // its card
+    let hidden = pictures.hide();
+    assert!(hidden.delete);
+    assert_eq!(hidden.delete_cards, 1);
+    assert!(pictures.cards_shown.is_empty());
 }
 
 /// Where this terminal shows no pictures, a font is described in a line,

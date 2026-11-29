@@ -219,24 +219,27 @@ pub fn draw(app: &App, frame: &mut Frame<'_>) {
     skip_picture(app, frame.buffer_mut());
 }
 
-/// Marks the cells under the picture of the console that shows to skip,
-/// so the frame writes nothing over the picture: a terminal that draws a
-/// picture on the text's cells loses the part of it that text is written
-/// over.
+/// Marks the cells under the picture of the console that shows, and under
+/// each script card's picture beside it, to skip, so the frame writes
+/// nothing over a picture: a terminal that draws a picture on the text's
+/// cells loses the part of it that text is written over.
 fn skip_picture(app: &App, buf: &mut Buffer) {
-    let Some(covered) = app.shared().pictures.shown else {
+    let pictures = &app.shared().pictures;
+    let Some(covered) = pictures.shown else {
         return;
     };
     let clip = |n: usize| u16::try_from(n).unwrap_or(u16::MAX);
-    let rect = Rect::new(
-        clip(covered.col),
-        clip(covered.row),
-        clip(covered.cols),
-        clip(covered.rows),
-    )
-    .intersection(buf.area);
-    for position in rect.positions() {
-        buf[position].set_diff_option(CellDiffOption::Skip);
+    for covered in std::iter::once(&covered).chain(&pictures.cards_shown) {
+        let rect = Rect::new(
+            clip(covered.col),
+            clip(covered.row),
+            clip(covered.cols),
+            clip(covered.rows),
+        )
+        .intersection(buf.area);
+        for position in rect.positions() {
+            buf[position].set_diff_option(CellDiffOption::Skip);
+        }
     }
 }
 

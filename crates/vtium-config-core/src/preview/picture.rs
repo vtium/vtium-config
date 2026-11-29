@@ -43,6 +43,9 @@ pub struct Asked {
     pub grid: (usize, usize),
     pub cell_px: Option<(u32, u32)>,
     pub graphics: bool,
+    /// The script cards asked for with the detailed specimen, and their
+    /// places, so a card that comes, goes or moves asks again.
+    pub cards: Vec<super::Card>,
 }
 
 /// What the line beside a picture says: the display, the size, the cell
@@ -95,18 +98,20 @@ pub struct Show {
 }
 
 impl Show {
-    /// The bytes that show the picture: the cursor's move to its cell, then
-    /// its kitty graphics, which leave the cursor there.
+    /// The bytes that show the picture as the preview's image: the
+    /// cursor's move to its cell, then its kitty graphics, which leave the
+    /// cursor there.
     pub fn bytes(&self) -> Vec<u8> {
+        self.bytes_as(super::kitty::IMAGE_ID)
+    }
+
+    /// The bytes that show the picture as the image `id`, as [`Show::bytes`]
+    /// writes them.
+    pub fn bytes_as(&self, id: u32) -> Vec<u8> {
         let (row, col) = self.at;
         let p = &self.picture;
         let mut out = format!("\x1b[{row};{col}H").into_bytes();
-        out.extend(super::kitty::show(
-            super::kitty::IMAGE_ID,
-            p.width,
-            p.height,
-            &p.rgba,
-        ));
+        out.extend(super::kitty::show(id, p.width, p.height, &p.rgba));
         out
     }
 }
@@ -120,6 +125,12 @@ pub struct Answer {
     pub delete: bool,
     /// The picture to show in its place.
     pub show: Option<Show>,
+    /// How many script cards' pictures are on the screen to be deleted,
+    /// the images [`super::kitty::card_id`] numbers from 0.
+    pub delete_cards: usize,
+    /// The script cards' pictures to show, each in its card, numbered as
+    /// [`super::kitty::card_id`] numbers them.
+    pub cards: Vec<Show>,
     /// A message for the message line, unless Use's countdown
     /// holds it.
     pub say: Option<String>,
@@ -146,6 +157,9 @@ pub struct Pictures {
     pub drawing: bool,
     /// The cells under the picture on the screen, while one shows.
     pub shown: Option<Covered>,
+    /// The cells under each script card's picture on the screen, in the
+    /// cards' order, while the detailed specimen shows.
+    pub cards_shown: Vec<Covered>,
     /// The line beside the picture asked for last.
     pub caption: Option<Caption>,
     /// Why no picture shows for the one asked for last, if none does.
@@ -174,6 +188,7 @@ impl Pictures {
     pub(super) fn drop_picture(&mut self) -> Answer {
         Answer {
             delete: self.shown.take().is_some(),
+            delete_cards: std::mem::take(&mut self.cards_shown).len(),
             ..Answer::default()
         }
     }
@@ -222,6 +237,11 @@ impl Pictures {
         }
         let console = &shared.console;
         let asked = preview.wanted().map(|wanted| Asked {
+            cards: if wanted.detail {
+                preview.cards.to_vec()
+            } else {
+                Vec::new()
+            },
             wanted,
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
@@ -261,11 +281,20 @@ impl Pictures {
         self.drawing = true;
         if asked.wanted.detail {
             self.caption = None;
+            let cards = asked
+                .cards
+                .iter()
+                .map(|c| crate::specimen::CardAsk {
+                    text: c.text,
+                    max: c.place.max(preview.facts.cell_px),
+                })
+                .collect();
             return Answer::effect(Effect::Specimen {
                 font,
                 height,
                 max,
                 display: display(preview.facts).0,
+                cards,
             });
         }
         Answer::effect(Effect::Cell { font, height })
@@ -431,23 +460,43 @@ impl Pictures {
         self.pictured(preview, place, Ok(picture))
     }
 
-    /// The detailed specimen of `font` at `height` has come: its summary
-    /// is kept for the line beside it, and it is shown as a picture is.
+    /// The detailed specimen of `font` at `height` has come, with the
+    /// pictures of the script cards it was asked with: its summary is kept
+    /// for the line beside it, and it is shown as a picture is. Each
+    /// card's picture is shown in its card, from the card's top left, where
+    /// the specimen shows and the cards are still the ones asked for; a
+    /// card whose picture failed stays empty.
     pub fn detailed(
         &mut self,
         preview: &Preview<'_>,
         place: Place,
-        font: String,
-        height: u32,
+        (font, height): (String, u32),
         result: Result<(Picture, Summary), String>,
+        cards: Vec<Result<Picture, String>>,
     ) -> Answer {
-        match result {
+        let mut out = match result {
             Ok((picture, summary)) => {
                 self.specimen = Some((font, height, summary));
                 self.pictured(preview, place, Ok(picture))
             }
-            Err(why) => self.pictured(preview, place, Err(why)),
+            Err(why) => return self.pictured(preview, place, Err(why)),
+        };
+        let asked = self.asked.as_ref().map_or(&[][..], |a| &a.cards[..]);
+        if out.show.is_none() || asked != preview.cards {
+            return out;
         }
+        for (card, picture) in preview.cards.iter().zip(cards) {
+            let Ok(picture) = picture else { continue };
+            self.cards_shown.push(
+                card.place
+                    .covered((picture.width, picture.height), preview.facts.cell_px),
+            );
+            out.cards.push(Show {
+                at: card.place.at(),
+                picture,
+            });
+        }
+        out
     }
 
     /// The font helper's summary of `font` at `height` has come, for a

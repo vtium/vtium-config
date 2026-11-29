@@ -144,8 +144,9 @@ pub fn command(args: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dy
     let locale = crate::helper::locale();
     let mut status = 0;
     for (n, font) in fonts.iter().enumerate() {
-        let sample = frit_for(paths, font)
-            .and_then(|frit| crate::specimen::detail(&paths.helper, &frit, height, &locale));
+        let sample = frit_for(paths, font).and_then(|frit| {
+            crate::specimen::detail(&paths.helper, &frit, height, &locale, Vec::new())
+        });
         let sample: Sample = match sample {
             Ok(sample) => sample,
             Err(why) => {

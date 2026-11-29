@@ -47,9 +47,10 @@ impl App {
                 font,
                 height,
                 result,
-            } => {
-                self.answered(|p, preview, place| p.detailed(preview, place, font, height, result))
-            }
+                cards,
+            } => self.answered(|p, preview, place| {
+                p.detailed(preview, place, (font, height), result, cards)
+            }),
             Helped::Pointers {
                 theme,
                 size,
@@ -125,14 +126,12 @@ impl App {
         // the pictures change while the preview reads the rest of the
         // shared state
         let mut pictures = std::mem::take(&mut self.shared.pictures);
-        let wanted = self
-            .tabs
-            .get(self.nav.tab())
-            .filter(|_| !covered)
-            .and_then(|t| t.preview(&self.shared));
+        let tab = self.tabs.get(self.nav.tab()).filter(|_| !covered);
+        let wanted = tab.and_then(|t| t.preview(&self.shared));
+        let cards = tab.map(|t| t.cards(&self.shared)).unwrap_or_default();
         let answer = match wanted.as_ref().and_then(|w| Some((w, w.place?))) {
             Some((wanted, place)) => {
-                let preview = wanted.on(&self.shared, &facts);
+                let preview = wanted.on(&self.shared, &facts).with_cards(&cards);
                 let answer = step(&mut pictures, Some((&preview, place)));
                 pictures.line = preview.line(&pictures);
                 answer
@@ -157,8 +156,14 @@ impl App {
         if answer.delete {
             out.push(Effect::Write(kitty::delete(kitty::IMAGE_ID)));
         }
+        for n in 0..answer.delete_cards {
+            out.push(Effect::Write(kitty::delete(kitty::card_id(n))));
+        }
         if let Some(show) = &answer.show {
             out.push(Effect::Write(show.bytes()));
+        }
+        for (n, card) in answer.cards.iter().enumerate() {
+            out.push(Effect::Write(card.bytes_as(kitty::card_id(n))));
         }
         if let Some(say) = answer.say
             && self.live.using.is_none()

@@ -36,11 +36,13 @@ pub enum Helped {
     /// became of the effect.
     Filtered { picture: Picture, outcome: Outcome },
     /// The detailed specimen of `font` at `height`, with its summary, or
-    /// why there is none.
+    /// why there is none; and the picture of each script card it was
+    /// asked with, in their order, or why that card has none.
     Detailed {
         font: String,
         height: u32,
         result: Result<(Picture, Summary), String>,
+        cards: Vec<Result<Picture, String>>,
     },
     /// The summary of `font` at `height` for a terminal that shows no
     /// pictures, or why the size cannot be used.

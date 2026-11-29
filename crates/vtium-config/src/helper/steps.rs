@@ -100,27 +100,30 @@ impl Tools {
     }
 
     /// The detailed specimen of `font` at `height` in at most `max`
-    /// pixels, its summary counted on `display`, sent as
+    /// pixels, its summary counted on `display`, and the picture of each
+    /// script card of `cards`, drawn by the same font helper, sent as
     /// [`Helped::Detailed`].
     pub fn specimen(
         &self,
         font: String,
         height: u32,
-        max: (u32, u32),
-        display: (u32, u32),
+        (max, display): ((u32, u32), (u32, u32)),
+        cards: Vec<crate::specimen::CardAsk>,
         back: &Back,
     ) {
         let tools = self.clone();
         let back = back.clone();
         std::thread::spawn(move || {
-            let result = frit_text(&tools.frits, &font).and_then(|frit| {
-                let sample = crate::specimen::detail(&tools.helper, &frit, height, &tools.locale)?;
-                Ok((sample.detailed(max)?, sample.summary(Some(display))))
+            let sample = frit_text(&tools.frits, &font).and_then(|frit| {
+                crate::specimen::detail(&tools.helper, &frit, height, &tools.locale, cards)
             });
+            let cards = sample.as_ref().map(|s| s.cards()).unwrap_or_default();
+            let result = sample.and_then(|s| Ok((s.detailed(max)?, s.summary(Some(display)))));
             back.send(Helped::Detailed {
                 font,
                 height,
                 result,
+                cards,
             });
         });
     }

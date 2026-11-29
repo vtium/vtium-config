@@ -16,6 +16,9 @@ workspace = true
 # check, install and ask for glyphs, and whose modules this crate's
 # lib.rs names at its root for its own code.
 vtium-font-helper.workspace = true
+# The sentences of the Fonts tab's script cards, one for each script the
+# font helper names (ADR-1201 D4); only the previews read them.
+vtium-script-samples.workspace = true
 # The TUI's rows of styled text and its colors, in which `specimen`
 # paints its picture of the console, and the decoder of the terminal's
 # replies, which `use-frit` reads its answer with.
@@ -39,8 +42,10 @@ vtium-term.workspace = true
 vtium-devices.workspace = true
 # The frame filters' color tables of the crate the console draws with,
 # which a look's specimen draws a picture of the console through, as the
-# console's CPU path draws a frame.
-vtium-render = { workspace = true, features = ["filters"] }
+# console's CPU path draws a frame; and, with `bidi`, the keys the console
+# asks the font helper for a right-to-left cell's joined form by, which a
+# script card draws its sentence's cells with (ADR-1201 D4).
+vtium-render = { workspace = true, features = ["filters", "bidi"] }
 # Opening a file without following a link, the effective uid, and the
 # terminal's width for the banner; vtium-platform already builds this
 # version with these features.
