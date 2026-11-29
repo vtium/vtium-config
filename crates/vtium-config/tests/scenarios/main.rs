@@ -14,6 +14,7 @@ mod screens;
 mod sim;
 mod state;
 mod tables;
+mod walk;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;

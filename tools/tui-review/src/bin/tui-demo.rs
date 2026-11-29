@@ -5,6 +5,7 @@
 //! ```text
 //! tui-demo draft ROOT
 //! tui-demo large ROOT
+//! tui-demo book ROOT
 //! ```
 //!
 //! The TUI runs in this process, as the binary runs it: the six tabs that
@@ -13,11 +14,15 @@
 //! vtium-config-core's fixtures, with the configuration workstation open
 //! as a draft with one change not saved. `large` opens it on the large
 //! machine, with forty displays, sixty inputs, twelve configurations and
-//! thirty versions. Each machine's drafts live on a desk kept in memory,
-//! so a change, a new configuration or a rename lasts until the TUI
-//! leaves. The demo has no font helper, so the previews show their
-//! written form, and Save, the install of a system font, Edit as text and
-//! the check say that the demo cannot run them.
+//! thirty versions. `book` opens it on the laptop padnoir of the design
+//! notes book at the start of its chapter 1, whose Save installs the
+//! configuration in memory, puts the version it replaces in History and
+//! checks the fonts again, as the book's screens show. Each machine's
+//! drafts live on a desk kept in memory, so a change, a new configuration
+//! or a rename lasts until the TUI leaves. The demo has no font helper, so
+//! the previews show their written form. The install of a system font and
+//! Edit as text say that the demo cannot run them, and so do Save and the
+//! check on the goldens' two machines.
 //!
 //! Both refuse to start unless ROOT is a fresh, empty directory named by
 //! its real path, neither the caller's home nor above it, and `HOME` and
@@ -34,6 +39,7 @@ use vtium_config_core::fixture;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::Shared;
 use vtium_config_tui::live::machine::{Machine, Ready};
+use vtium_tui_review::book::{self, Setup};
 
 /// The variables that name where the TUI keeps and reads the user's files.
 const HOMES: [&str; 5] = [
@@ -129,6 +135,8 @@ enum Fixture {
     Draft,
     /// The large machine.
     Large,
+    /// The design notes book's laptop, padnoir, as its chapter 1 starts.
+    Book,
 }
 
 impl Fixture {
@@ -136,22 +144,33 @@ impl Fixture {
         match name {
             "draft" => Some(Fixture::Draft),
             "large" => Some(Fixture::Large),
+            "book" => Some(Fixture::Book),
             _ => None,
         }
     }
 
-    /// The shared state the TUI opens with: the fixture's machine, with
-    /// what `vtium check-config` finds in its open configuration.
-    fn shared(self) -> Shared {
-        let mut shared = match self {
-            Fixture::Draft => fixture::padnoir::shared(),
-            Fixture::Large => fixture::large::shared(),
+    /// The shared state the TUI opens with, the fixture's machine with
+    /// what `vtium check-config` finds in its open configuration, and the
+    /// machine the loop reads and acts on.
+    fn open(self) -> (Shared, Box<dyn Machine>) {
+        let shared = match self {
+            Fixture::Draft => {
+                let mut shared = fixture::padnoir::shared();
+                fixture::padnoir::checked(&mut shared);
+                shared
+            }
+            Fixture::Large => {
+                let mut shared = fixture::large::shared();
+                fixture::large::checked(&mut shared);
+                shared
+            }
+            Fixture::Book => {
+                let (shared, machine) = book::book(Setup::chapter_one());
+                return (shared, Box::new(machine));
+            }
         };
-        match self {
-            Fixture::Draft => fixture::padnoir::checked(&mut shared),
-            Fixture::Large => fixture::large::checked(&mut shared),
-        }
-        shared
+        let machine = Demo(shared.present.clone());
+        (shared, Box::new(machine))
     }
 }
 
@@ -179,8 +198,7 @@ impl Machine for Demo {
 /// Runs the TUI on `fixture` in this terminal until the person quits, and
 /// returns its exit status.
 fn run(fixture: Fixture) -> Result<u8, String> {
-    let shared = fixture.shared();
-    let mut machine = Demo(shared.present.clone());
+    let (shared, mut machine) = fixture.open();
     let color = vtium_config_widgets::color::enabled(&|name| std::env::var(name).ok());
     let start = vtium_config::start::Start::Tabs;
     vtium_config_tui::run_on(
@@ -188,7 +206,7 @@ fn run(fixture: Fixture) -> Result<u8, String> {
         vtium_config::start::first_tab(start),
         shared,
         color,
-        &mut machine,
+        machine.as_mut(),
     )
     .map_err(|e| format!("the terminal: {e}"))
 }
@@ -196,7 +214,7 @@ fn run(fixture: Fixture) -> Result<u8, String> {
 fn main() -> ExitCode {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let usage = || {
-        eprintln!("usage: tui-demo draft|large ROOT");
+        eprintln!("usage: tui-demo draft|large|book ROOT");
         ExitCode::from(2)
     };
     let [mode, root] = args.as_slice() else {
@@ -278,14 +296,15 @@ mod tests {
     }
 
     /// `draft` opens the screen map's machine on its configuration
-    /// workstation, and `large` the large machine on lab; no other name
-    /// opens a demo.
+    /// workstation, `large` the large machine on lab, and `book` the
+    /// book's laptop on padnoir; no other name opens a demo.
     #[test]
     fn each_fixture_opens_its_machine() {
         let open =
-            |name: &str| Fixture::named(name).map(|f| f.shared().document().name().to_owned());
+            |name: &str| Fixture::named(name).map(|f| f.open().0.document().name().to_owned());
         assert_eq!(open("draft").as_deref(), Some(fixture::padnoir::NAME));
         assert_eq!(open("large").as_deref(), Some(fixture::large::NAME));
+        assert_eq!(open("book").as_deref(), Some("padnoir"));
         assert_eq!(open("figure"), None);
     }
 

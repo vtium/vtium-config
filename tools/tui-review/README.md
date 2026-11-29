@@ -1,0 +1,50 @@
+# tui-review: looking at vtium-config's TUI
+
+The tools here show vtium-config's TUI to the people who review it. They draw its screen goldens as pictures, open the TUI on a fixture's machine in your own terminal, and play a macro with no terminal, writing each screenshot as text. None of them is a gate. The design notes book on vtium-config, under `docs/design-notes/vtium-config/`, was drawn with `tui-macro`, and a test checks that its first chapter still matches the TUI.
+
+| Command | What it does |
+|---|---|
+| `make tui-shots` | Draws every screen golden as a PNG through vtium's renderer in unifont, into `target/tui-shots/` or `OUT=DIR`. |
+| `make tui-demo FIXTURE=draft` | Opens the TUI in this terminal on the screen map's machine, with the configuration workstation open as a draft. `FIXTURE=large` opens the large machine, and `FIXTURE=book` opens the book's laptop as chapter 1 starts. |
+| `make tui-macro MACRO=FILE` | Plays the macro on the book's laptop with no terminal, at 100×30, and writes each screenshot into `target/tui-macro/NAME/`. |
+
+## The demo
+
+`tui-demo` runs the TUI in its own process, with the six tabs the binary builds, in your terminal. `tools/tui-review/demo` makes a throwaway directory and points `HOME` and every XDG directory into it, and removes the directory when the TUI leaves. `tui-demo` refuses to start unless that directory is fresh, empty and named by its real path. It refuses to run as root too, so nothing the TUI writes reaches your own files. Changes, new configurations and renames last until the TUI leaves. The demo has no font helper, so the previews show their written form.
+
+On the goldens' two machines, Save and the check say that the demo cannot run them. On the book's laptop, Save installs the configuration in memory, puts the version it replaces at the top of History, and checks the fonts again.
+
+## The book's laptop
+
+The book's story runs on padnoir, a laptop with one built-in display, eDP-1, an HDMI port with nothing connected, its keyboard, its touchpad, the ThinkPad buttons and a power button. The screen goldens' machine opens another configuration on other displays, so `src/book.rs` builds padnoir from vtium-config-core's fixtures. Its fonts, effects, color schemes and pointers are the ones the screen map's machine finds. The configuration padnoir holds chapter 1's `/etc/vtium/vtium.conf`, `book/padnoir.conf`, with the font set cullet-mono, `book/cullet-mono.vtfrit`. The check finds what `vtium check-config` finds in the fonts on this machine, in the console's own sentences, so chapter 1 counts 4 problems.
+
+## Playing a macro
+
+`tui-macro` plays a macro through vtium-config's own loop, drawn without color, as `vtium config tui --macro` plays it. A macro with `Set Live` plays live on the machine in memory, so its Save installs there. A live run leaves out the step that marks the top row LIVE and refuses a draft with changes not saved. So each screen is the one a person sees, and a chapter can start from the state the chapter before it left. Any other macro rehearses on a scratch copy.
+
+`CONSOLE=vtium` plays in a terminal that answers as a vtium console, so the Actions menu offers Try live. By default the macro plays in another terminal, where Try live is greyed out. `MACHINE=screenmap`, `large` or `fresh` plays on a screen goldens' fixture instead of the laptop. `SIZE=80x25` plays at the minimum size. These options of `tui-macro` set up the book's later chapters, and `ARGS='...'` passes them:
+
+| Option | What it sets |
+|---|---|
+| `--conf FILE` | The open configuration's text, and the installed text it was made from |
+| `--installed FILE` | The installed text alone, so the configuration holds changes not saved |
+| `--name NAME` | The open configuration's name, padnoir by default |
+| `--frit NAME=FILE` | Another installed font set |
+| `--draft NAME=FILE` | Another configuration of the person's |
+| `--version NAME:NUMBER:WHEN:FILE` | A version in History, WHEN in seconds since 1970, newest first |
+| `--problems FILE` | Lines the check reports beside what it finds in the fonts |
+| `--on-disk FILE` | The installed text Save's read finds instead, as when root edited the file by hand |
+| `--devices screenmap` | The screen map's devices in place of the laptop's |
+| `--save-at SECONDS` | When the first Save happens; each later Save is ten minutes on |
+
+Chapter 1's screens, at 100×30 in a vtium console:
+
+```sh
+make tui-macro MACRO=tools/tui-review/book/01-first-run.vtmacro CONSOLE=vtium
+```
+
+Each screenshot lands as `NAME.txt`, beside every step's screen as `step-NNNN.txt`. The book prints each screen's rows with the spaces at their ends removed.
+
+## The book's test
+
+`cargo test -p vtium-tui-review --test book`, which `make test-tools` runs, plays `book/01-first-run.vtmacro` on the laptop in a vtium console. It checks that chapter 1 prints every screenshot the macro takes, row for row, and that only the vtium console offers Try live. When a change to the TUI moves one of those screens, the test names the screen and shows how the TUI draws it now. Draw the chapter's screens again with the command above, and replace each moved block in the chapter.

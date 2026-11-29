@@ -1,4 +1,4 @@
-== map machine, 100×30: settings.section.typing (keys: 5 Click button Click button)
+== map machine, 100×30: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Fonts and text                                       24 settings 
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== map machine, 80×25: settings.section.typing (keys: 5 Click button Click button)
+== map machine, 80×25: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
-== large machine, 100×30: settings.section.typing (keys: 5 Click button Click button)
+== large machine, 100×30: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Fonts and text                                       24 settings 
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 80×25: settings.section.typing (keys: 5 Click button Click button)
+== large machine, 80×25: settings.section.typing (keys: 5 Enter Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
