@@ -15,6 +15,7 @@ use vtium_config_core::versions::merge::{self, Merge, Side};
 use vtium_config_widgets::roles::Role;
 
 use super::changed::Changed;
+use super::words;
 
 /// The places both sides changed, and how many are settled.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,15 +52,9 @@ impl Settle {
     /// with both sides' lines.
     pub fn lines(&self) -> Vec<(String, Role)> {
         let (n, settled) = self.merge.settled();
-        let places = match n {
-            1 => "1 place".to_owned(),
-            n => format!("{n} places"),
-        };
         let mut out = vec![
             (
-                format!(
-                    " Both sides changed the same lines in {places}: {settled} of {n} settled."
-                ),
+                format!(" {}", words::both_changed(n, settled)),
                 Role::Warning,
             ),
             (String::new(), Role::Row),
@@ -68,7 +63,7 @@ impl Settle {
         if let Some(both) = place {
             let side = |out: &mut Vec<(String, Role)>, who: &str, at: usize, text: &str, role| {
                 if text.is_empty() {
-                    out.push((format!(" {who:<9} {at:>5}  (no lines)"), role));
+                    out.push((format!(" {who:<9} {at:>5}  {}", words::NO_LINES), role));
                 }
                 for (i, line) in text.lines().enumerate() {
                     out.push((
@@ -93,14 +88,8 @@ impl Settle {
             );
         }
         out.push((String::new(), Role::Row));
-        out.push((
-            " [m] keeps mine and [i] takes the installed lines, one place at a time.".to_owned(),
-            Role::Dim,
-        ));
-        out.push((
-            " Save appears once every place is settled. [Esc] cancels the update.".to_owned(),
-            Role::Dim,
-        ));
+        out.push((format!(" {}", words::SETTLE_KEYS), Role::Dim));
+        out.push((format!(" {}", words::SETTLE_SAVE), Role::Dim));
         out
     }
 }

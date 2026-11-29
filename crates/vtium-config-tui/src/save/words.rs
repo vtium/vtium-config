@@ -2,44 +2,22 @@
 //! file changed on disk, settling the lines both sides changed, the
 //! question whether to restart vtium, and the screen that says what the
 //! save did.
+//!
+//! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 
 use std::path::Path;
 
 use vtium_config_core::ui::Shared;
-use vtium_config_widgets::canvas::{cells, fit};
 
-/// The most cells the file Save writes takes in its title and its done
-/// line: the title then fits the sheet's frame at 80 columns, the
-/// minimum, and the done line names the file within them.
-pub const PATH_CELLS: usize = 64;
+use super::shown;
 
-/// The sheet's title, which names the file Save writes.
+/// The sheet's title, which names the file Save writes, `target`.
 pub fn title(target: &Path) -> String {
-    format!("Save to {}", shown(target))
-}
-
-/// `target` as Save names it: whole where it takes at most
-/// [`PATH_CELLS`] cells, else the folders nearest the file name after
-/// `…/`, so the file name always shows.
-pub fn shown(target: &Path) -> String {
-    let whole = target.display().to_string();
-    if cells(&whole) <= PATH_CELLS {
-        return whole;
-    }
-    let mut parts = whole.rsplit('/');
-    let name = parts.next().unwrap_or_default();
-    let mut kept = name.to_owned();
-    if cells(&kept).saturating_add(2) > PATH_CELLS {
-        return format!("…/{}", fit(name, PATH_CELLS.saturating_sub(2)));
-    }
-    for part in parts {
-        let longer = format!("{part}/{kept}");
-        if cells(&longer).saturating_add(2) > PATH_CELLS {
-            break;
-        }
-        kept = longer;
-    }
-    format!("…/{kept}")
+    let target = shown(target);
+    format!("Save to {target}")
 }
 
 /// Save on a loop with no machine to save on.
@@ -103,7 +81,10 @@ pub fn takes_effect(parts: Parts) -> Vec<String> {
         [] => None,
         [one] => Some((*one).to_owned()),
         [a, b] => Some(format!("{a} and {b}")),
-        [first @ .., last] => Some(format!("{}, and {last}", first.join(", "))),
+        [first @ .., last] => {
+            let first = first.join(", ");
+            Some(format!("{first}, and {last}"))
+        }
     };
     if let Some(read) = &read {
         out.push(format!("vtium reads {read} when it starts."));
@@ -141,10 +122,10 @@ pub fn changes(n: usize) -> String {
 /// References:
 /// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT.
 pub fn saved(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
     format!(
-        "Saved {}: {}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More",
-        shown(target),
-        changes(n)
+        "Saved {target}: {changes}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More"
     )
 }
 
@@ -156,26 +137,23 @@ pub fn saved(n: usize, target: &Path) -> String {
 /// - ADR-1208 D5: on a scratch copy, Save changes nothing under /etc
 ///   and marks the scratch document saved.
 pub fn saved_scratch(n: usize, target: &Path) -> String {
-    format!(
-        "Saved the scratch copy: {}. {} is unchanged. [F1] More",
-        changes(n),
-        shown(target)
-    )
+    let changes = changes(n);
+    let target = shown(target);
+    format!("Saved the scratch copy: {changes}. {target} is unchanged. [F1] More")
 }
 
-/// The line after a save that failed, from what the step said.
+/// The line after a save that failed, from `why`, what the step said.
 pub fn not_saved(why: &str) -> String {
     let first = why.lines().next().unwrap_or_default().trim();
     format!("Nothing saved: {first} [F1] More")
 }
 
-/// Revert's question, which counts what is lost.
+/// Revert's question on the screen for a file changed on disk, which
+/// counts what is lost.
 pub fn revert_question(shared: &Shared) -> String {
     let lost = vtium_config_core::versions::revert::lost(shared.document());
-    format!(
-        "Reload the file from disk and drop your changes? {}",
-        vtium_config_core::versions::words::lost(&lost)
-    )
+    let lost = vtium_config_core::versions::words::lost(&lost);
+    format!("Reload the file from disk and drop your changes? {lost}")
 }
 
 /// The review's heading over the `n` problems the check refuses the
@@ -266,7 +244,8 @@ pub fn anyway_question(review: &super::review::Review) -> String {
 
 /// VT numbers as Save's screens name them, a run of three or more as one
 /// range: "VT 4", "VTs 4 and 5", "VTs 3 to 6", or "VTs 2, 3 to 6, and 12".
-pub fn vts(vts: &[u16]) -> String {
+/// The restart question and the screen after a save name VTs through it.
+fn vts(vts: &[u16]) -> String {
     let mut sorted = vts.to_vec();
     sorted.sort_unstable();
     sorted.dedup();
@@ -290,7 +269,10 @@ pub fn vts(vts: &[u16]) -> String {
         [] => return String::new(),
         [one] => one.clone(),
         [a, b] => format!("{a} and {b}"),
-        [first @ .., last] => format!("{}, and {last}", first.join(", ")),
+        [first @ .., last] => {
+            let first = first.join(", ");
+            format!("{first}, and {last}")
+        }
     };
     if one {
         format!("VT {list}")
@@ -309,14 +291,13 @@ pub const RESTART_WHY: &str =
 /// What `[y]` does on the restart question: start vtium on the VTs
 /// `start` and restart it on the VTs `restart`.
 pub fn restart_yes(start: &[u16], restart: &[u16]) -> String {
+    let (start_on, restart_on) = (vts(start), vts(restart));
     match (start.is_empty(), restart.is_empty()) {
-        (false, false) => format!(
-            "[y] Yes: start vtium on {}, and restart it on {}.",
-            vts(start),
-            vts(restart)
-        ),
-        (false, true) => format!("[y] Yes: start vtium on {}.", vts(start)),
-        _ => format!("[y] Yes: restart vtium on {}.", vts(restart)),
+        (false, false) => {
+            format!("[y] Yes: start vtium on {start_on}, and restart it on {restart_on}.")
+        }
+        (false, true) => format!("[y] Yes: start vtium on {start_on}."),
+        _ => format!("[y] Yes: restart vtium on {restart_on}."),
     }
 }
 
@@ -341,15 +322,16 @@ pub fn restart_enables(enable: &[(u16, Vec<String>)]) -> String {
         .map(|(vt, heads)| {
             let heads = match heads.as_slice() {
                 [one] => format!("head {one}"),
-                many => format!("heads {}", many.join(", ")),
+                many => {
+                    let many = many.join(", ");
+                    format!("heads {many}")
+                }
             };
             format!("VT {vt} for {heads}")
         })
         .collect();
-    format!(
-        "Either way, vtium-config enables vtium on {}.",
-        each.join(", ")
-    )
+    let each = each.join(", ");
+    format!("Either way, vtium-config enables vtium on {each}.")
 }
 
 /// The restart question's last line, where vtium-config runs as a user
@@ -359,17 +341,17 @@ pub const RESTART_SUDO: &str = "sudo asks for your password once, after you answ
 /// The first line of the screen after a save of `n` changes to
 /// `target`.
 pub fn done_saved(n: usize, target: &Path) -> String {
-    format!("Saved {}: {}.", shown(target), changes(n))
+    let target = shown(target);
+    let changes = changes(n);
+    format!("Saved {target}: {changes}.")
 }
 
 /// The first line of the screen after a save on a macro's scratch copy,
 /// which leaves `target` as it was.
 pub fn done_scratch(n: usize, target: &Path) -> String {
-    format!(
-        "Saved the scratch copy: {}. {} is unchanged.",
-        changes(n),
-        shown(target)
-    )
+    let changes = changes(n);
+    let target = shown(target);
+    format!("Saved the scratch copy: {changes}. {target} is unchanged.")
 }
 
 /// The screen's line after a save that installed `installed` fonts of the
@@ -388,9 +370,11 @@ pub fn done_fonts(installed: usize, activated: usize) -> String {
     }
 }
 
-/// The screen's line once vtium started or restarted on `vts`.
+/// The screen's line once vtium started or restarted on the VTs
+/// `vts_now`.
 pub fn done_applied(vts_now: &[u16]) -> String {
-    format!("vtium now runs with the new file on {}.", vts(vts_now))
+    let on = vts(vts_now);
+    format!("vtium now runs with the new file on {on}.")
 }
 
 /// The screen's line after a no to the restart question.
@@ -422,7 +406,10 @@ pub fn done_refused(vt: u16, heads: &[String]) -> String {
     let heads = match heads {
         [] => "its heads".to_owned(),
         [one] => format!("head {one}"),
-        many => format!("heads {}", many.join(", ")),
+        many => {
+            let many = many.join(", ");
+            format!("heads {many}")
+        }
     };
     format!("vtium is not enabled on VT {vt}, so {heads} does not appear there until it is free.")
 }
@@ -448,3 +435,119 @@ pub const DONE_OUTPUT: &str = "What the save printed:";
 
 /// Why a save that needs sudo's password could not ask for it.
 pub const NO_PASSWORD_TERMINAL: &str = "sudo needs your password, and vtium-config has no terminal it can ask on. Run vtium config install at a terminal, or as root.";
+
+/// The first line of the screen for a file changed on disk, over the
+/// installed file's own change.
+pub const CHANGED_ON_DISK: &str = "The file changed on disk since you opened it. Its change:";
+
+/// The screen for a file changed on disk, in place of the installed
+/// file's change, where the base's text is lost.
+pub const NO_BASE: &str =
+    "vtium-config does not have the file yours started from, so it cannot show that change.";
+
+/// The screen for a file changed on disk: whether the person's changes
+/// touch the lines the installed file's change touched, in `n` places.
+pub fn touch(n: usize) -> String {
+    match n {
+        0 => "Your changes do not touch those lines.".to_owned(),
+        1 => "Your changes and its change touch the same lines in 1 place.".to_owned(),
+        n => format!("Your changes and its change touch the same lines in {n} places."),
+    }
+}
+
+/// The heading over the person's change on the screen for a file
+/// changed on disk.
+pub const YOUR_CHANGE: &str = "Your change:";
+
+/// The choice `[u]` on the screen for a file changed on disk.
+pub const UPDATE_CHOICE: &str =
+    "[u] Update      bring the file's change into yours, then review again";
+
+/// The line in place of `[u]` where Update is greyed out, for the reason
+/// `why`.
+pub fn update_greyed(why: &str) -> String {
+    format!("Update is greyed out: {why}")
+}
+
+/// The choice `[o]` on the screen for a file changed on disk.
+pub const OVERWRITE_CHOICE: &str =
+    "[o] Overwrite   save yours; the version they replace stays in History";
+
+/// The choice `[r]` on the screen for a file changed on disk.
+pub const REVERT_CHOICE: &str = "[r] Revert      reload the file from disk and drop your changes";
+
+/// The first line of the screen that settles the lines both sides
+/// changed: in how many places, `n`, and how many of them are `settled`.
+pub fn both_changed(n: usize, settled: usize) -> String {
+    match n {
+        1 => format!("Both sides changed the same lines in 1 place: {settled} of 1 settled."),
+        n => format!("Both sides changed the same lines in {n} places: {settled} of {n} settled."),
+    }
+}
+
+/// Where one side's lines are empty on the screen that settles them.
+pub const NO_LINES: &str = "(no lines)";
+
+/// The keys of the screen that settles the lines both sides changed.
+pub const SETTLE_KEYS: &str =
+    "[m] keeps mine and [i] takes the installed lines, one place at a time.";
+
+/// When Save returns on the screen that settles the lines, and how to
+/// leave it.
+pub const SETTLE_SAVE: &str = "Save appears once every place is settled. [Esc] cancels the update.";
+
+/// The review's first line, after the count of changes, where the save
+/// changes no font set, no color scheme and nothing active.
+pub const FONTS_UNCHANGED: &str = "fonts unchanged";
+
+/// The review's heading over the whole file, after `[w]`.
+pub const WHOLE_FILE: &str = "The whole file:";
+
+/// The review's line where vtium.conf's text is unchanged.
+pub const CONF_UNCHANGED: &str = "vtium.conf is unchanged.";
+
+/// The review's heading over the font sets the save changes.
+pub const FONT_SETS_CHANGED: &str = "Font sets it changes";
+
+/// The review's heading over the color schemes the save changes.
+pub const SCHEMES_CHANGED: &str = "Color schemes it changes";
+
+/// The review's line where the check reports nothing.
+pub const NO_PROBLEMS: &str = "The check reports no problems.";
+
+/// The review's first line's count of the `n` changes to what is active:
+/// by the kind's name, `kinds`, where they are all of one kind, as "2
+/// changes to the active fonts", and else together, as "3 changes to what
+/// is active".
+pub fn active_changes(n: usize, kinds: Option<&str>) -> String {
+    match (n, kinds) {
+        (1, Some(kinds)) => format!("1 change to the active {kinds}"),
+        (n, Some(kinds)) => format!("{n} changes to the active {kinds}"),
+        (1, None) => "1 change to what is active".to_owned(),
+        (n, None) => format!("{n} changes to what is active"),
+    }
+}
+
+/// The review's heading over the resources the save activates or
+/// deactivates, of the kind `kinds`, its first letter a capital, as
+/// "Pointer themes it activates or deactivates".
+pub fn activates_heading(kinds: &str) -> String {
+    format!("{kinds} it activates or deactivates")
+}
+
+/// Why the save could not run: it has no command to install with.
+pub const NO_COMMAND: &str = "no command to install with";
+
+/// The first line of what the save printed, which `[o]` shows: it saves
+/// the configuration `name` to `target`.
+pub fn saving(name: &str, target: &Path) -> String {
+    let target = target.display();
+    format!("vtium-config is saving {name} to {target}. It runs:")
+}
+
+/// The step a save as root takes in place of a command, as a live run
+/// logs it: it saves the configuration `name` to `target`.
+pub fn saving_as_root(name: &str, target: &Path) -> String {
+    let target = target.display();
+    format!("vtium-config apply as root, saving {name} to {target}")
+}
