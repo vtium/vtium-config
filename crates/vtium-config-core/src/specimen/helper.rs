@@ -305,6 +305,23 @@ pub(super) fn ask_glyphs(
 }
 
 /// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
+/// and of `clusters` in `frit` at `cell`, each cluster shaped once and
+/// drawn across the cells the console gives it: each set it sends.
+pub(super) fn ask_card_glyphs(
+    stdin: &mut dyn Write,
+    stdout: &mut dyn Read,
+    frit: &FritText,
+    cell: Cell,
+    (codepoints, clusters): (Vec<u32>, Vec<Vec<u32>>),
+) -> Result<Vec<Arc<Set>>, String> {
+    let ask = ServeRequest {
+        clusters,
+        ..request(ASK, frit, cell, codepoints)
+    };
+    ask_sets(stdin, stdout, &ask).map(|(sets, _)| sets)
+}
+
+/// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
 /// in `frit` at `cell` in `script`, a superscript or subscript, and how it
 /// made each (ADR-1202 D14): each set it sends, and the codepoints and ways
 /// its made frame names.

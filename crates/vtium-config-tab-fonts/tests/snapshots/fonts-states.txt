@@ -131,16 +131,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
      ▸ Family 0001                ● active · Regular · 1 file │                                     
      ▸ Family 0005                ○ not active · card0 · Regu…│                                     
      ▸ Family 0007                ○ not active · Regular · 1 …│                                     
-┌ sample characters ────────────────────────────────────────┐ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-│                                                           │ │                                     
-└───────────────────────────────────────────────────────────┘ │                                     
+┌ sample characters ────────────────┐┌ Arabic ──────────────┐ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+│                                   ││                      │ │                                     
+└───────────────────────────────────┘└────── 2 more scripts ┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 │                                               │ │                             
 │                                               │ │                             
-└───────────────────────────────────────────────┘ │                             
+└─────────────────────────────── 3 more scripts ┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --

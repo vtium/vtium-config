@@ -209,8 +209,14 @@ fn the_detailed_specimen_marks_what_the_frit_draws_itself() {
         return;
     }
     use vtium_config::specimen::{DETAIL, Origin, detail};
-    let sample =
-        detail(&helper(), &frit("source=builtin:unscii-8\n"), 16, "C").expect("a specimen");
+    let sample = detail(
+        &helper(),
+        &frit("source=builtin:unscii-8\n"),
+        16,
+        "C",
+        Vec::new(),
+    )
+    .expect("a specimen");
     let origins = sample.origins();
     let of = |c: char| origins.iter().find(|(x, _)| *x == c).map(|(_, o)| *o);
     assert_eq!(of('A'), Some(Origin::Font));
@@ -221,6 +227,55 @@ fn the_detailed_specimen_marks_what_the_frit_draws_itself() {
     assert!(origins.len() > 200, "{}", origins.len());
     let p = sample.detailed(PICTURE_MAX).expect("a picture");
     assert!(p.height >= 16 * DETAIL.len() as u32 || p.height == PICTURE_MAX.1);
+}
+
+/// A script card through the real helper, as the Fonts tab asks for it
+/// with the detailed specimen: its sentence wraps at the card's columns in
+/// the frit's cell, a character the frit draws is in the ink, and one it
+/// lacks is not.
+///
+/// References:
+/// - ADR-1201 D4, its note of 2026-11-29: the script cards.
+#[test]
+fn a_script_card_draws_its_sentence_in_the_frit_s_cell() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    use vtium_config::specimen::{CardAsk, detail};
+    let cards = vec![
+        CardAsk {
+            text: "Be kind to old people.",
+            max: (80, 64),
+        },
+        CardAsk {
+            text: "እህቶቼ ስለ ሳይንስ",
+            max: (80, 64),
+        },
+    ];
+    let sample = detail(
+        &helper(),
+        &frit("source=builtin:unscii-8\n"),
+        16,
+        "C",
+        cards,
+    )
+    .expect("a specimen");
+    let pictures = sample.cards();
+    assert_eq!(pictures.len(), 2);
+    let ink = |p: &vtium_config::specimen::Picture| {
+        p.rgba
+            .chunks(4)
+            .any(|px| px.get(..3) == Some(&[0xe8, 0xe8, 0xe8][..]))
+    };
+    // unscii-8's 8 by 8 cell draws twice its size at 16 pixels, so the
+    // card holds five columns and four rows: "Be", "kind", "to" and "old"
+    let latin = pictures[0].as_ref().expect("the Latin card");
+    assert_eq!((latin.width, latin.height), (64, 64));
+    assert!(ink(latin));
+    // unscii-8 has no Ethiopic, so nothing of the card is in the ink
+    let ethiopic = pictures[1].as_ref().expect("the Ethiopic card");
+    assert!(!ink(ethiopic));
 }
 
 #[test]

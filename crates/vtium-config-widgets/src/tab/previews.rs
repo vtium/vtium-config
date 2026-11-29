@@ -16,4 +16,9 @@ pub trait Previews {
     type Preview<'a>
     where
         Self: 'a;
+
+    /// The cards a tab's preview shows beside its picture, each with its
+    /// own picture and place, such as the Fonts tab's script cards; empty
+    /// by default.
+    type Cards: Default;
 }

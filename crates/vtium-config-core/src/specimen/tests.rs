@@ -130,6 +130,8 @@ fn builtin_only(cell: Cell) -> Sample {
         scripts: Vec::new(),
         made: Vec::new(),
         locale: "C".to_owned(),
+        cards: Vec::new(),
+        card_sets: Vec::new(),
     }
 }
 
@@ -490,6 +492,8 @@ fn the_script_line_draws_the_glyphs_the_engine_made() {
         scripts: scripts.clone(),
         made,
         locale: "C".to_owned(),
+        cards: Vec::new(),
+        card_sets: Vec::new(),
     };
     let p = sample.detailed(PICTURE_MAX).expect("a picture");
     assert_eq!(p.height, 16, "the script line alone");

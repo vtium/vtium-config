@@ -17,6 +17,7 @@
 //! [`pointers`] draws a pointer theme's pointers the same way, through the
 //! same font helper, for the Looks tab's card of a pointer theme.
 
+mod card;
 mod draw;
 mod helper;
 mod lines;
@@ -27,6 +28,7 @@ mod sources;
 
 use std::time::Duration;
 
+pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_text};
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
@@ -80,6 +82,22 @@ impl Picture {
         if let Some(px) = self.rgba.get_mut(at..at.saturating_add(3)) {
             px.copy_from_slice(&color);
         }
+    }
+
+    /// The color of pixel (`x`, `y`), where the picture has it.
+    fn at(&self, x: u32, y: u32) -> Option<[u8; 3]> {
+        if x >= self.width || y >= self.height {
+            return None;
+        }
+        let at = usize::try_from(
+            u64::from(y)
+                .saturating_mul(u64::from(self.width))
+                .saturating_add(u64::from(x))
+                .saturating_mul(4),
+        )
+        .ok()?;
+        let px = self.rgba.get(at..at.checked_add(3)?)?;
+        Some([*px.first()?, *px.get(1)?, *px.get(2)?])
     }
 }
 
