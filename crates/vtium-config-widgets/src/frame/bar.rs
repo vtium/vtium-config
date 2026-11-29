@@ -89,19 +89,22 @@ impl Bar {
     /// with a capital, as in `[Enter] Open`. Rows that share a label act
     /// as one button, the first, so the five Enter rows of a look's card
     /// make one `[Enter] Choose`. F10's row and `q`'s go to the right as
-    /// Menu and Quit. Where the node has no `q`, as while a value is
-    /// typed, Ctrl+C's Quit is the Quit at the right, and elsewhere it is
-    /// left out, since `[q] Quit` does the same. The row of `.` is
+    /// Menu and Quit. Where `q` quits, Ctrl+C's Quit is left out, since
+    /// `[q] Quit` names the quit. Where `q` does something else, as while a
+    /// value is typed, or nothing, as at Save's question about the
+    /// restart, Ctrl+C's Quit is the Quit at the right. The row of `.` is
     /// left out, because the bar shows `[.] More` itself whenever a button
     /// does not fit. Save is kept at every width.
     pub fn from_rows<'a>(rows: impl IntoIterator<Item = &'a Row>) -> Bar {
         let rows: Vec<&Row> = rows.into_iter().collect();
-        let has_q = rows.iter().any(|r| r.bar_key == "q");
+        let q_quits = rows
+            .iter()
+            .any(|r| r.bar_key == "q" && r.label.eq_ignore_ascii_case("quit"));
         let mut buttons: Vec<Button> = Vec::new();
         for row in rows {
             let quit = row.label.eq_ignore_ascii_case("quit");
-            // Ctrl+C's Quit is the same as q's where both act.
-            if row.bar_key == MORE.0 || row.bar_key == "Ctrl+C" && quit && has_q {
+            // Ctrl+C's Quit is the same as q's where q quits
+            if row.bar_key == MORE.0 || row.bar_key == "Ctrl+C" && quit && q_quits {
                 continue;
             }
             let label = capital(row.label);

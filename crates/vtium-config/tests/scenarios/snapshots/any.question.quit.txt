@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrr........................................................bbbrrrrrr
 == map machine, 80×25: any.question.quit (keys: q)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active t… 
  DISPLAYS               TERMINALS                                INPUTS         
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [s] Save, then quit  [Esc] Cancel                                     [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
 .bbbbbbbb...............bbbbbbbbb................................bbbbbb.........
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrr....................................bbbrrrrrr
 == large machine, 100×30: any.question.quit (keys: q)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
  DISPLAYS                     TERMINALS                                  INPUTS                     
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbrrrrrrrrrrrrrrrrr.bbbbbrrrrrrrr........................................................bbbrrrrrr
 == large machine, 80×25: any.question.quit (keys: q)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active t… 
  DISPLAYS               TERMINALS                                INPUTS         

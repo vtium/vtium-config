@@ -341,7 +341,7 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
     );
     assert_eq!(
         keys("any.menu.file.manage").get(..4),
-        Some(&["Enter", "r", "Del", "Esc"][..])
+        Some(&["Enter", "F2", "Del", "Esc"][..])
     );
     // in the search row q is typed, so Ctrl+C is the bar's Quit
     assert_eq!(labels("any.search"), ["Keep", "Clear", "Quit"]);

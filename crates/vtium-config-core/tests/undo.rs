@@ -253,7 +253,8 @@ fn undo_takes_an_install_and_its_activation_back_together_and_a_save_keeps_the_f
         ]),
     );
     docs.change(both.clone()).expect("made");
-    assert_eq!(docs.document().count(), 2);
+    assert_eq!(docs.document().count(), 1, "one step");
+    assert_eq!(docs.document().review().count(), 2);
     assert_eq!(
         docs.document().review().installs,
         [(mine.clone(), copy.clone())]

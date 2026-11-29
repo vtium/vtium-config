@@ -1,6 +1,7 @@
 //! The one open document: every change passes one function, which writes
-//! the draft at once, and the count not saved is the count Save's review
-//! shows. Also the two fixtures the TUI's crates test their screens on.
+//! the draft at once, and the count not saved counts the steps Ctrl+Z
+//! would take back. Also the two fixtures the TUI's crates test their
+//! screens on.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -208,14 +209,84 @@ fn a_font_set_with_the_installed_text_is_no_change() {
 }
 
 #[test]
-fn the_count_against_no_installed_file_counts_every_line() {
+fn a_document_that_opens_with_changes_counts_them_as_one() {
     let content = Content {
         text: "version = 1\nmouse\n".to_owned(),
         ..Content::default()
     };
     let document = Document::new("padnoir", content, Installed::default());
-    assert_eq!(document.count(), 2);
-    assert_eq!(document.count(), document.review().count());
+    assert_eq!(document.review().count(), 2, "the review lists every line");
+    assert_eq!(document.count(), 1, "no step of this run made them");
+    let mut docs = Documents::new(document, Box::new(InMemory::new()));
+    docs.change(Change::new(
+        "debug",
+        Edit::Text("version = 1\nmouse\ndebug\n".to_owned()),
+    ))
+    .expect("changed");
+    assert_eq!(docs.document().count(), 2);
+    docs.undo().expect("undone");
+    assert_eq!(docs.document().count(), 1, "undo cannot take them back");
+}
+
+/// A fresh install's draft holds only the comment vtium-config starts a
+/// vtium.conf with. The person wrote none of it, so it counts as no
+/// change, while Save's review still lists its lines.
+#[test]
+fn a_fresh_installs_comment_counts_as_no_change() {
+    let content = Content {
+        text: vtium_config_core::drafts::HEADER.to_owned(),
+        ..Content::default()
+    };
+    let document = Document::new("fresh", content, Installed::default());
+    assert!(
+        document.review().count() > 1,
+        "the review lists the comment"
+    );
+    assert_eq!(document.count(), 0);
+    assert!(!document.changed());
+    let mut docs = Documents::new(document, Box::new(InMemory::new()));
+    docs.change(Change::new(
+        "mouse",
+        Edit::Text(format!("{}mouse\n", vtium_config_core::drafts::HEADER)),
+    ))
+    .expect("changed");
+    assert_eq!(docs.document().count(), 1, "one step");
+    docs.undo().expect("undone");
+    assert_eq!(docs.document().count(), 0);
+}
+
+/// The count not saved counts the steps Ctrl+Z would take back, so a
+/// change that edits several lines counts once, and a change after an
+/// undo past a save counts the steps back to the saved document too.
+#[test]
+fn the_count_not_saved_counts_undo_steps() {
+    let mut docs = open();
+    docs.change(Change::new(
+        "two lines",
+        Edit::Text(format!("{INSTALLED}mouse\nosd = full\n")),
+    ))
+    .expect("changed");
+    assert_eq!(docs.document().review().count(), 2);
+    assert_eq!(docs.document().count(), 1, "one step");
+    docs.change(eleven()).expect("the size changes");
+    assert_eq!(docs.document().count(), 2);
+    let saved = Installed {
+        text: Some(docs.document().text().to_owned()),
+        ..docs.document().installed().clone()
+    };
+    docs.saved(saved);
+    assert_eq!(docs.document().count(), 0, "nothing after a save");
+    docs.undo().expect("undone");
+    docs.undo().expect("undone");
+    assert_eq!(docs.document().count(), 2, "two steps back past the save");
+    docs.change(Change::new(
+        "debug",
+        Edit::Text(format!("{INSTALLED}debug\n")),
+    ))
+    .expect("changed");
+    assert_eq!(docs.document().count(), 3, "and one new step");
+    docs.undo().expect("undone");
+    assert_eq!(docs.document().count(), 2);
 }
 
 #[test]
@@ -264,13 +335,16 @@ fn refresh_counts_the_document_against_the_installed_file_read_again() {
         ]),
     ))
     .expect("updated");
-    assert_eq!(docs.document().count(), 2, "counted against the old file");
+    assert_eq!(
+        docs.document().review().count(),
+        2,
+        "counted against the old file"
+    );
     let made = docs.history().made();
     let draft = drafted(&docs);
     docs.refresh(installed.clone());
     assert_eq!(docs.document().installed(), &installed);
-    assert_eq!(docs.document().count(), 1);
-    assert_eq!(docs.document().count(), docs.document().review().count());
+    assert_eq!(docs.document().review().count(), 1);
     assert_eq!(docs.history().made(), made, "a refresh is no step");
     assert_eq!(drafted(&docs), draft, "a refresh writes nothing");
     // the font sets are counted against the ones read again too
@@ -283,7 +357,7 @@ fn refresh_counts_the_document_against_the_installed_file_read_again() {
     ))
     .expect("mono is kept");
     assert_eq!(
-        docs.document().count(),
+        docs.document().review().count(),
         2,
         "mono differs from the one on disk"
     );

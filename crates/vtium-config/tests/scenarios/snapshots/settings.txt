@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B........B..rXrrrrrrrr.B...................
+.B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
 .bbbbbbbb...................bbbbbbbbbbbbbb......................................
 ................................................................................
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
 == large machine, 100×30: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                            │ Fonts and text                                   24 settings 
                                      │                                                              
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: settings (keys: 5)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
                           │                                                     

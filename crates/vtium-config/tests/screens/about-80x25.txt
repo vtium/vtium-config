@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  ┌ Keys of Fonts ────────────────────────────────────────────────────────── × ┐
  │ The Fonts tab: a line of filters, then the fonts found on this system as a │
@@ -22,4 +22,4 @@
 ││   [A]      Activates the fonts the configuration uses that are installed   │
 └└────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit
+ [Esc] Close  [Ctrl+F] Find                                            [q] Quit

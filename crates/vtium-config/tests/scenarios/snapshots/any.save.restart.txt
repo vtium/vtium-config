@@ -10,7 +10,7 @@
 │      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.                            │
 │  [n] No: the new file applies on each VT when vtium next starts there.                           │
 │                                                                                                  │
-│  Either way, vtium-config enables vtium on VT 12 for head side.                                  │
+│  Either way, vtium-config enables vtium on VT 12 for the terminal side.                          │
 │                                                                                                  │
 │  sudo asks for your password once, after you answer.                                             │
 │                                                                                                  │
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbrrrrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbbbbbbrrrrrr
 == map machine, 80×25: any.save.restart (keys: Ctrl-S Ctrl-S)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies now?                             │
@@ -72,7 +72,7 @@
 │      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.        │
 │  [n] No: the new file applies on each VT when vtium next starts there.       │
 │                                                                              │
-│  Either way, vtium-config enables vtium on VT 12 for head side.              │
+│  Either way, vtium-config enables vtium on VT 12 for the terminal side.      │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
 │                                                                              │
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [y] Restart  [n] Not now  [Esc] Back  [F1] Help  [Ctrl+F] Find   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..............................
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbrrrrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr..bbbbbbbbrrrrrr
 == large machine, 100×30: any.save.restart (keys: Ctrl-S Ctrl-S)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies now?                                                 │
@@ -124,7 +124,7 @@
 │      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.                            │
 │  [n] No: the new file applies on each VT when vtium next starts there.                           │
 │                                                                                                  │
-│  Either way, vtium-config enables vtium on VT 12 for head side.                                  │
+│  Either way, vtium-config enables vtium on VT 12 for the terminal side.                          │
 │                                                                                                  │
 │  sudo asks for your password once, after you answer.                                             │
 │                                                                                                  │
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbrrrrrrrrr.bbbrrrrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr......................bbbbbbbbrrrrrr
 == large machine, 80×25: any.save.restart (keys: Ctrl-S Ctrl-S)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Restart vtium so that the new file applies now?                             │
@@ -186,7 +186,7 @@
 │      Starting vtium on VT 12 stops getty@tty12 and ends its sessions.        │
 │  [n] No: the new file applies on each VT when vtium next starts there.       │
 │                                                                              │
-│  Either way, vtium-config enables vtium on VT 12 for head side.              │
+│  Either way, vtium-config enables vtium on VT 12 for the terminal side.      │
 │                                                                              │
 │  sudo asks for your password once, after you answer.                         │
 │                                                                              │

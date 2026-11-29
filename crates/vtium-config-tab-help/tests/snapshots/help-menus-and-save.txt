@@ -19,14 +19,14 @@
                      │                first: [s] saves them and then quits, [q] quits and the draft 
                      │                keeps them, and [Esc] stays. With nothing unsaved, it quits   
                      │                at once.                                                      
-                     │   [Tab]        Moves to the next view.                                       
-                     │   [Shift+Tab]  Moves to the view before.                                     
+                     │   [Tab]        Moves to the next tab.                                        
+                     │   [Shift+Tab]  Moves to the tab before.                                      
                      │   [2]          Goes straight to the Effects tab.                             
                      │   [3]          Goes straight to the Looks tab.                               
                      │   [4]          Goes straight to the Flow tab.                                
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
-                     │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
+                     │   [Ctrl+C]     Quits vtium-config at once, without asking, and puts back the 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -133,14 +133,14 @@
                      │                first: [s] saves them and then quits, [q] quits and the draft 
                      │                keeps them, and [Esc] stays. With nothing unsaved, it quits   
                      │                at once.                                                      
-                     │   [Tab]        Moves to the next view.                                       
-                     │   [Shift+Tab]  Moves to the view before.                                     
+                     │   [Tab]        Moves to the next tab.                                        
+                     │   [Shift+Tab]  Moves to the tab before.                                      
                      │   [2]          Goes straight to the Effects tab.                             
                      │   [3]          Goes straight to the Looks tab.                               
                      │   [4]          Goes straight to the Flow tab.                                
                      │   [5]          Goes straight to the Settings tab.                            
                      │   [6]          Goes straight to the Help tab.                                
-                     │   [Ctrl+C]     Quits vtium-config at once, as [q] does, and puts back the    
+                     │   [Ctrl+C]     Quits vtium-config at once, without asking, and puts back the 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --

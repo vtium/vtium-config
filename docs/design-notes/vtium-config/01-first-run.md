@@ -61,11 +61,9 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Problems
- 4 warnings. Save still works, and [f] fixes the highlighted one.
+ 4 warnings, and Save still works. [f] fixes the highlighted one.
 
- Nothing stops Save.
-
- Warnings: Save still works
+ Warnings
    Fonts                                                                                    [f] Fix
      1 font the configuration uses is not active
      To resolve this, activate it: [f] runs Activate missing.
@@ -86,8 +84,10 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
      https://vtium.github.io/vtium/fonts/#install-a-missing-font.
      To resolve this, make the font files available on this machine. Install the package
      ttf-nerd-fonts-symbols-mono.
+
+ Problems that stop Save come first, then warnings, each group in the tabs' order.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
+ [f] Fix  [F1] Help  [Esc] Close  [Ctrl+F] Find                                            [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`.*
@@ -284,7 +284,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
  ║ Display              ║  │ eDP-1                   │  │ HDMI-A-1   │
  ║ Add display… [Enter] ║  │ in the terminal console │  │ in no path │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
+ [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
@@ -293,10 +293,10 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────┌────────────────────────────────────────────────────────┐──────────────────────────────────
- Show: A│ Read devices again                                 d   │fonts found
- ○ not a│ Install as a system font… · on a font of your own      │
- ▾ Bitma└────────────────────────────────────────────────────────┘filter other than All fonts
+────────┌───────────────────────────────────────────────────────┐───────────────────────────────────
+ Show: A│ Read devices again                                    │ fonts found
+ ○ not a│ Install as a system font… · on a font of your own     │
+ ▾ Bitma└───────────────────────────────────────────────────────┘ filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
    ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │

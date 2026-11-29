@@ -1,5 +1,5 @@
 == map 100x30 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 3 active │ Terminus                            
  ○ not all active · Activate missing fonts (1)                │                                     
@@ -61,7 +61,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾             7 fonts · 3 active │ Terminus                    
  ○ not all active · Activate missing fonts (1)    │                             
@@ -113,7 +113,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr................bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                    3002 fonts · 901 active │ Family 0005                         
  ○ not all active · Activate missing fonts (1)                │                                     
@@ -175,7 +175,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾        3002 fonts · 901 active │ Family 0005                 
  ○ not all active · Activate missing fonts (1)    │                             

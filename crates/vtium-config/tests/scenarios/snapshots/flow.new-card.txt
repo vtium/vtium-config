@@ -61,7 +61,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................................bbbrrrrrr
 == map machine, 80×25: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › NEW PATH                                                                
                                                                                 
@@ -87,7 +87,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Set  [F1] Help  [Ctrl+F] Find                     [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 ........bbbbbbbb................................................................
 ................................................................................
@@ -113,7 +113,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
 == large machine, 100×30: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › NEW PATH                                                                                    
                                                                                                     
@@ -175,7 +175,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr........................................bbbrrrrrr
 == large machine, 80×25: flow.new-card (keys: Alt-O e Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › NEW PATH                                                                
                                                                                 

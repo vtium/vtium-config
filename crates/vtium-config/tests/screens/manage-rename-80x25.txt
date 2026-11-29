@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  S┌ Manage configurations ──────────────────────────────────────────────── × ┐
  ○│ spare          saved                                                     │
@@ -22,4 +22,4 @@
 │                                               │ │
 └───────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────
- [Backspace] Delete  [Enter] Keep  [Esc] Cancel                   [Ctrl+C] Quit
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit

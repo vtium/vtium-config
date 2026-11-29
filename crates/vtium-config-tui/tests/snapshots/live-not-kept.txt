@@ -1,5 +1,5 @@
 == live-not-kept on map at 100×30
- File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 5 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸ big        font set proof · 11 pt                                                                 
                                                                                                     
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == live-not-kept on map at 80×25
- File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 5 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸ big        font set proof · 11 pt                                             
                                                                                 
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbbbrrrrrr.bbbrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...........bbbbbrrrrrr.bbbrrrrrr
 == live-not-kept on large at 100×30
- File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 5 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ▸ big        font set proof · 11 pt                                                                 
                                                                                                     
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
 == live-not-kept on large at 80×25
- File ▾  Actions ▾ │ Fonts  Looks                              lab ● 5 not saved
+ File ▾  Actions ▾ │ Fonts  Looks                              lab ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ▸ big        font set proof · 11 pt                                             
                                                                                 

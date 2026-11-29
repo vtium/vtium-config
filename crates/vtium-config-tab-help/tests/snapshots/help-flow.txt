@@ -3,7 +3,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
                      │                                                                              
-  Fonts              │ The Flow view: CONFIGURATION, NEW PATH and PARTS                             
+  Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
   Looks              │   [Space]  Picks the highlighted part into NEW PATH, or takes it out.        
   Flow               │   [Enter]  Opens the highlighted box: a part's detail, a path's card, a      
@@ -26,7 +26,7 @@
                      │   [d]      Reads the connected displays and input devices again.             
                      │                                                                              
                      │ Everywhere                                                                   
-                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next view           
+                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next tab            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -65,7 +65,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
                   │                                                             
-  Fonts           │ The Flow view: CONFIGURATION, NEW PATH and PARTS            
+  Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
   Looks           │   [Space]  Picks the highlighted part into NEW PATH, or     
   Flow            │            takes it out.                                    
@@ -117,7 +117,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
                      │                                                                              
-  Fonts              │ The Flow view: CONFIGURATION, NEW PATH and PARTS                             
+  Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
   Looks              │   [Space]  Picks the highlighted part into NEW PATH, or takes it out.        
   Flow               │   [Enter]  Opens the highlighted box: a part's detail, a path's card, a      
@@ -140,7 +140,7 @@
                      │   [d]      Reads the connected displays and input devices again.             
                      │                                                                              
                      │ Everywhere                                                                   
-                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next view           
+                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next tab            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -179,7 +179,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
                   │                                                             
-  Fonts           │ The Flow view: CONFIGURATION, NEW PATH and PARTS            
+  Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
   Looks           │   [Space]  Picks the highlighted part into NEW PATH, or     
   Flow            │            takes it out.                                    

@@ -605,7 +605,7 @@ fn every_file_and_actions_item_is_routed() {
             ("File › History", menus::submenu(Submenu::History, &cx)),
             (
                 "Actions",
-                menus::actions::lines(tab.menu_items(shared), own),
+                menus::actions::lines(tab.menu_items(shared), Some(tab.node()), own),
             ),
         ]
         .into_iter()
