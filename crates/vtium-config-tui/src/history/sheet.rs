@@ -19,6 +19,7 @@ use vtium_config_widgets::frame::Bar;
 use vtium_config_widgets::keys::Key;
 use vtium_config_widgets::roles::Role;
 
+use super::words;
 use crate::sheets::Act;
 
 /// The node of the sheet.
@@ -132,23 +133,3 @@ impl Sheet {
 
 /// The line of the first button among the sheet's lines.
 const BUTTONS: usize = 2;
-
-/// The words of the version's sheet.
-pub mod words {
-    /// View changes' line, after its key.
-    pub const VIEW: &str =
-        "View changes       what it would change in the open document, read-only";
-
-    /// Use this version's line, after its key.
-    pub const USE: &str = "Use this version   loads it as one change; [Ctrl+Z] takes it back";
-
-    /// The sheet's title.
-    pub fn title(when: &str) -> String {
-        format!("The version of {when}")
-    }
-
-    /// The sheet's first line.
-    pub fn replaced(draft: &str, when: &str) -> String {
-        format!("Installed until {when}, when a save of {draft} replaced it.")
-    }
-}

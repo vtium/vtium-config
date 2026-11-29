@@ -25,6 +25,8 @@ use std::path::Path;
 use vtium_config_core::document::{Change, Document, Edit};
 use vtium_config_core::drafts::Session;
 
+pub mod words;
+
 /// The row a yes to the question after a failed check hands the shell:
 /// the editor opens again on the configuration.
 pub const AGAIN: &str = "y.question.edit-again";
@@ -144,44 +146,5 @@ pub fn back(document: &Document, done: Result<Edited, String>) -> Back {
         change: Change::new(words::STEP, Edit::Text(edited.text)),
         said: words::changed(added, removed),
         again,
-    }
-}
-
-/// The words Edit as text puts on the screen.
-pub mod words {
-    /// The step of the undo history, as the message line and the File
-    /// menu name it.
-    pub const STEP: &str = "Edit as text";
-
-    /// A loop with no editor to run.
-    pub const NO_EDITOR: &str = "Edit as text cannot run an editor here.";
-
-    /// The editor left the text as it was.
-    pub const UNCHANGED: &str = "Edit as text changed nothing.";
-
-    /// The editor ended with a failure.
-    pub fn failed(editor: &str) -> String {
-        format!("The editor {editor} failed, so the configuration is unchanged.")
-    }
-
-    /// The text came back changed.
-    pub fn changed(added: usize, removed: usize) -> String {
-        format!(
-            "Edit as text: {}, not saved. [Ctrl+Z] takes it back.",
-            vtium_config_core::drafts::lines(added, removed)
-        )
-    }
-
-    /// The question after the check found `n` problems, the first of
-    /// them `first`.
-    pub fn again(n: usize, first: Option<&String>) -> String {
-        let found = match n {
-            1 => "The check found 1 problem".to_owned(),
-            n => format!("The check found {n} problems"),
-        };
-        match first {
-            Some(line) => format!("{found}: {}. Edit again?", line.trim_end_matches('.')),
-            None => format!("{found}. Edit again?"),
-        }
     }
 }

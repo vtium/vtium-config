@@ -111,7 +111,7 @@ fn updown_layer_menu_moves_past_separators_and_greyed_items() {
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(8), "Problems");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(9), "Edit as text");
+    assert_eq!(at(&app), Some(9), "Edit as text…");
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(11), "Revert to saved, past the separator");
     press(&mut app, plain(Code::Down));
