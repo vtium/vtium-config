@@ -590,9 +590,30 @@ fn w_asks_first_and_only_a_yes_lets_programs_resize_the_grid() {
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
     let made = act(&mut tab, &shared, "window-ops.view.looks");
-    let [Command::Request(Request::Ask { then, .. })] = made.as_slice() else {
+    let [Command::Request(Request::Ask { question, then })] = made.as_slice() else {
         panic!("{made:?}");
     };
+    // one name for the switch: the Settings tab's group title, on the
+    // More menu's item and in the question, which names the key too
+    let title = vtium_settings::keys::SECTIONS
+        .iter()
+        .flat_map(|s| s.groups)
+        .find(|g| g.keys.iter().any(|k| k.name == "allow-window-ops"))
+        .map(|g| g.title)
+        .unwrap_or_else(|| panic!("no group holds allow-window-ops"));
+    let row = vtium_config_widgets::contract::buttons("looks")
+        .into_iter()
+        .find(|r| r.id == "window-ops.view.looks")
+        .unwrap_or_else(|| panic!("no w on the Looks bar"));
+    assert!(
+        row.label.eq_ignore_ascii_case(title),
+        "{} and {title}",
+        row.label
+    );
+    assert!(
+        question.contains(title) && question.contains("allow-window-ops"),
+        "{question}"
+    );
     assert!(
         made.iter()
             .all(|c| !matches!(c, Command::Change(UiChange::Document(_))))
