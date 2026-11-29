@@ -473,7 +473,8 @@ fn t_tries_the_highlighted_font_and_q_gives_the_start_font_back() {
     assert_eq!(c.switches(), Vec::<String>::new());
     c.key(b"t");
     c.until("switched to tiny5", |s| {
-        String::from_utf8_lossy(&s.written).contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b[c")
+        String::from_utf8_lossy(&s.written)
+            .contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b[c")
     });
     c.until("drew tiny5", |s| s.font == "tiny5");
     c.key(b"k");
@@ -791,7 +792,10 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["trial::jetbrains-mono", "keep:jetbrains-mono", "unifont"]);
+    assert_eq!(
+        c.switches(),
+        ["trial::jetbrains-mono", "keep:jetbrains-mono", "unifont"]
+    );
 }
 
 #[test]
