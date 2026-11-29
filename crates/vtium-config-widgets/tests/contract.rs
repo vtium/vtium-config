@@ -312,7 +312,7 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         Some(
             &[
                 "activate",
-                "Activate missing",
+                "Activate needed fonts",
                 "Search",
                 "open",
                 "Save",

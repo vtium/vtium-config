@@ -1,6 +1,6 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
-//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `p`, the list box of the filters, the detail's scroll and its
+//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate needed fonts, `p`, the list box of the filters, the detail's scroll and its
 //! Enter, a click, `a`'s question ([`crate::add`]), and Find's request to
 //! highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
@@ -11,7 +11,7 @@
 //! - ADR-1206 D2: update hands the open tab an action from the key
 //!   table, and the tab returns commands.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   Activate missing as one change, its message, and Space as the
+//!   Activate needed fonts as one change, its message, and Space as the
 //!   knowing choice that turns on a font turned off on purpose.
 //! - ADR-1205 D2: Space activates a family or a single style, never a
 //!   whole class, writing the batch changes Space writes for each file.
@@ -246,7 +246,7 @@ fn close(tab: &mut Fonts, shared: &Shared) {
     }
 }
 
-/// Enter: the filters on the filter line, Activate missing on the
+/// Enter: the filters on the filter line, Activate needed fonts on the
 /// configuration's row, a node opened or closed, and a font's detail on
 /// a font.
 fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
@@ -273,7 +273,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     }
 }
 
-/// Activate missing: every font the configuration uses that is installed
+/// Activate needed fonts: every font the configuration uses that is installed
 /// and trusted but not active goes into the document's batch as one
 /// change. The message says what it activated, and names apart the fonts
 /// turned off on purpose, which stay off, and those it cannot activate,

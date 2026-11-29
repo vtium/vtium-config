@@ -12,7 +12,7 @@ use crate::places::Paths;
 use crate::store::Store;
 
 use super::installed::{BATCH_KIB, too_long};
-use super::missing::Missing;
+use super::needed::Needed;
 use super::words;
 use super::{
     Change, Changes, Installed, Places, Start, View, builtin, kind, list_lines, not_installed,
@@ -22,9 +22,9 @@ use super::{
 /// What `activate`, `deactivate` and `active` were asked.
 struct Asked {
     paths: Vec<String>,
-    /// `activate --missing`: the fonts the draft uses that are not active,
+    /// `activate --needed`: the fonts the draft uses that are not active,
     /// in place of paths.
-    missing: bool,
+    needed: bool,
     dry_run: bool,
     install: bool,
 }
@@ -32,7 +32,7 @@ struct Asked {
 fn asked(command: &str, words: &[String]) -> Result<Asked, Fail> {
     let mut asked = Asked {
         paths: Vec::new(),
-        missing: false,
+        needed: false,
         dry_run: false,
         install: false,
     };
@@ -40,17 +40,17 @@ fn asked(command: &str, words: &[String]) -> Result<Asked, Fail> {
         match word.as_str() {
             "--dry-run" => asked.dry_run = true,
             "--install" => asked.install = true,
-            "--missing" if command == Change::Activate.word() => asked.missing = true,
+            "--needed" if command == Change::Activate.word() => asked.needed = true,
             w if w.starts_with("--") => {
                 return Err(Fail::Usage(words::no_option(command, w)));
             }
             w => asked.paths.push(w.to_owned()),
         }
     }
-    if asked.missing && !asked.paths.is_empty() {
-        return Err(Fail::Usage(words::missing_or_paths(command)));
+    if asked.needed && !asked.paths.is_empty() {
+        return Err(Fail::Usage(words::needed_or_paths(command)));
     }
-    if asked.paths.is_empty() && !asked.missing {
+    if asked.paths.is_empty() && !asked.needed {
         return Err(Fail::Usage(words::needs_paths(command)));
     }
     if asked.dry_run && asked.install {
@@ -342,8 +342,8 @@ impl<'a> Resources<'a> {
 
 /// `activate` or `deactivate`: records `change` for each path in the
 /// current draft, or refuses them all and keeps nothing. `activate
-/// --missing` records an activation for each font the draft uses that is
-/// installed and trusted but not active ([`Missing`]), lists apart the
+/// --needed` records an activation for each font the draft uses that is
+/// installed and trusted but not active ([`Needed`]), lists apart the
 /// fonts it leaves off and those it cannot activate, and leaves out of the
 /// check's report each line that the change answers: the console's check
 /// reads the batch the system holds, so until the install it still says
@@ -357,14 +357,14 @@ fn change(
 ) -> Result<(), Fail> {
     let command = change.word();
     let asked = asked(command, words)?;
-    let missing = asked.missing.then(|| Missing::find(session)).transpose()?;
+    let needed = asked.needed.then(|| Needed::find(session)).transpose()?;
     let mut resources = Resources::open(session)?;
     let before = resources.changes.clone();
     let mut said = Vec::new();
     let mut refused = Vec::new();
     let mut changed = false;
-    let paths = match &missing {
-        Some(missing) => missing.done.activated.clone(),
+    let paths = match &needed {
+        Some(needed) => needed.done.activated.clone(),
         None => paths_of(change, &asked.paths, &mut said)?,
     };
     for path in &paths {
@@ -382,8 +382,8 @@ fn change(
             Err(why) => refused.push(why),
         }
     }
-    if let Some(missing) = &missing {
-        let apart = missing.apart();
+    if let Some(needed) = &needed {
+        let apart = needed.apart();
         if paths.is_empty() {
             let words = if apart.is_empty() {
                 crate::fontuse::activate::words::ALL_ACTIVE
@@ -422,8 +422,8 @@ fn change(
         let path = session.store.draft_path(name)?;
         let report = session
             .check(name, &resources.text, &path)
-            .and_then(|checked| match &missing {
-                Some(missing) => answered(session, missing, checked),
+            .and_then(|checked| match &needed {
+                Some(needed) => answered(session, needed, checked),
                 None => Ok(checked),
             })
             .and_then(|checked| session.report(name, &resources.text, &checked));
@@ -483,12 +483,12 @@ fn paths_of(
     Ok(paths)
 }
 
-/// `checked`, the check of the draft after `activate --missing`, without
+/// `checked`, the check of the draft after `activate --needed`, without
 /// the lines that the fonts the draft now uses answer, as the TUI's
 /// Problems list leaves them out: the draft, opened again, is walked
-/// against what `missing` read of the machine.
-fn answered(session: &Session<'_>, missing: &Missing, checked: Checked) -> Result<Checked, Fail> {
-    let used = missing.walk(&crate::document::OnDisk::open(session)?);
+/// against what `needed` read of the machine.
+fn answered(session: &Session<'_>, needed: &Needed, checked: Checked) -> Result<Checked, Fail> {
+    let used = needed.walk(&crate::document::OnDisk::open(session)?);
     let open = |lines: Vec<String>| -> Vec<String> {
         lines
             .into_iter()

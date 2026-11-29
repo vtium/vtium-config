@@ -24,7 +24,7 @@
 //!
 //! References:
 //! - ADR-1403 D11, "Problems and their fixes": a look's card and a font set's detail offer `[f] Fix` while they show a problem.
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, the five states, and Activate missing.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, the five states, and Activate needed fonts.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the marks and their roles, a look's own mark and its card's `[A] Activate`.
 //! - ADR-1205 D8: a look's card says what it still misses, by role.
 //! - ADR-1206 D2, its note of 2026-11-28: the tab reads the font states from `shared` and keeps no copy.
@@ -184,7 +184,7 @@ pub fn look_fix(used: &Used, look: &str, set: Option<&str>) -> Option<Fix> {
 
 /// The fix of the problem the font set `set`'s detail shows, as
 /// [`look_fix`] gives a look's, where the fix of fonts that are not active
-/// is the Fonts tab's Activate missing.
+/// is the Fonts tab's Activate needed fonts.
 pub fn set_fix(used: &Used, set: &str) -> Option<Fix> {
     fix_of(
         &set_roles(used, set),
@@ -279,7 +279,7 @@ mod tests {
     }
 
     /// A look's Activate on a fresh machine activates the fonts its font
-    /// set's layers name, as the Fonts tab's Activate missing does, so no
+    /// set's layers name, as the Fonts tab's Activate needed fonts does, so no
     /// font waits after it.
     #[test]
     fn a_look_s_activate_takes_its_layers_fonts_as_the_fonts_tab_does() {

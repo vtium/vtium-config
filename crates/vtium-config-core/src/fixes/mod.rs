@@ -29,7 +29,7 @@
 //! - ADR-1208 D11: a fix plays as a macro in the open session, on the open
 //!   document, and stops before Save.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated":
-//!   Activate missing, the automatic fix of fonts that are not active.
+//!   Activate needed fonts, the automatic fix of fonts that are not active.
 
 use vtium_config_macro::{Macro, parse};
 

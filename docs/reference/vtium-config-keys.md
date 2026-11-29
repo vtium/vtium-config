@@ -791,7 +791,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Esc | back | Goes back, with the same item highlighted. |
-| f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems screen: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
+| f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems screen: for fonts that are not active, Activate needed fonts on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
@@ -1079,9 +1079,9 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Key | Shown as | What it does |
 |---|---|---|
 | Space | activate | On a family, activates every file of it that passes the trust rule, or deactivates them where they are all active, as one change. On a style, activates its file, or deactivates it where it is active. Deactivating asks first when a look uses it. On a family or a style of your own, asks whether to install every file of it that is not installed yet as a system font and activate it, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so it leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing, since a whole group is too wide to activate, and the action bar does not offer it there. |
-| A | Activate missing | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
+| A | Activate needed fonts | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
-| Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
+| Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts where it is open, else the one the highlighted row is in, and moves to it. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |

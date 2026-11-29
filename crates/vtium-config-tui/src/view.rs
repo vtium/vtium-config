@@ -466,6 +466,12 @@ fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
             button.label = label;
         }
     }
+    // the More menu names in full a button the bar shortens
+    for (row, name) in tab.map(|t| t.more_labels(shared)).unwrap_or_default() {
+        if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {
+            button.more = Some(name);
+        }
+    }
     bar
 }
 

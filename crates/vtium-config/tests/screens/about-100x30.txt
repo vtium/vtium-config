@@ -21,7 +21,7 @@
 ││   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class, a   │
 ││            family or Active fonts, opens it to show what is in it, or closes it where it is    │
 ││            open. On a style or another font, opens its detail: its files, what it covers, its  │
-││            sizes, its trust mark and the looks that use it. On Activate missing fonts,         │
+││            sizes, its trust mark and the looks that use it. On Activate needed fonts,          │
 ││            activates them as [A] does.                                                         │
 ││   [Right]  Opens the highlighted bitmap or outline, class, family or Active fonts, and on an   │
 ││            open one moves to its first row.                                                    │

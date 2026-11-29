@@ -247,7 +247,7 @@ impl Known {
         }
     }
 
-    /// The fonts the configuration uses that Activate missing activates.
+    /// The fonts the configuration uses that Activate needed fonts activates.
     #[cfg(any(test, feature = "test-hooks"))]
     pub fn to_activate(&self) -> Vec<std::path::PathBuf> {
         self.fonts.used.to_activate()

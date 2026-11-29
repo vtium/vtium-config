@@ -14,7 +14,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ Monospace
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
    ▸ OpenType bitmaps             1 font · 0 active           │ fonts   2 fonts · 2 active
    ▸ Built into vtium             2 fonts · 2 active          │ has     2 families
@@ -40,7 +40,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 └───────────────────────────────────────────────────────────┘ │
  [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
@@ -51,7 +51,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ Cullet Mono
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
    ▸ OpenType bitmaps             1 font · 0 active           │ class   Monospace
    ▸ Built into vtium             2 fonts · 2 active          │ styles  Regular
@@ -77,7 +77,7 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [A] Activate missing (1)  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
+ [Space] Deactivate  [A] Activate needed (1)  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 10, `▸ Cullet Mono  ● active · My-Look · Regula…`.*

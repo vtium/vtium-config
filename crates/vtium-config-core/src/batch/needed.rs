@@ -1,6 +1,6 @@
-//! `activate --missing`: Activate missing on the command line. It finds,
+//! `activate --needed`: Activate needed fonts on the command line. It finds,
 //! in the current draft, every font the configuration uses that is
-//! installed and trusted but not active, as the TUI's Activate missing
+//! installed and trusted but not active, as the TUI's Activate needed fonts
 //! finds them, and `activate` then activates them in the draft through
 //! the same path as `activate PATH...`.
 //!
@@ -14,7 +14,7 @@
 //! family by its name, as in the TUI before the font helper answers.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing as one change through the normal activation path, and fonts turned off on purpose staying off.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts as one change through the normal activation path, and fonts turned off on purpose staying off.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the fonts turned off on purpose and those that cannot be activated, each listed apart.
 
 use std::path::{Path, PathBuf};
@@ -29,21 +29,21 @@ use crate::ui::shared::FontReads;
 
 use super::words;
 
-/// What `activate --missing` read of the machine, which the walk reads
+/// What `activate --needed` read of the machine, which the walk reads
 /// again after the change, and the fonts it finds.
-pub(super) struct Missing {
+pub(super) struct Needed {
     fonts: Fonts,
     reads: FontReads,
     /// The fonts the draft uses, as the draft stood before the change.
     pub used: Used,
-    /// What Activate missing does with them.
+    /// What Activate needed fonts does with them.
     pub done: Activated,
 }
 
-impl Missing {
+impl Needed {
     /// The fonts the current draft of `session` uses, and what Activate
-    /// missing does with them.
-    pub(super) fn find(session: &Session<'_>) -> Result<Missing, Fail> {
+    /// needed fonts does with them.
+    pub(super) fn find(session: &Session<'_>) -> Result<Needed, Fail> {
         let paths = session.paths;
         let document = OnDisk::open(session)?;
         let targets = paths.targets();
@@ -53,24 +53,24 @@ impl Missing {
             &targets,
         );
         let reads = FontReads::read(paths, rustix::process::geteuid().as_raw());
-        let mut missing = Missing {
+        let mut needed = Needed {
             fonts: crate::found::font_files(&places),
             reads,
             used: Used::default(),
             done: Activated::default(),
         };
-        missing.used = missing.walk(&document);
-        if missing
+        needed.used = needed.walk(&document);
+        if needed
             .used
             .fonts
             .iter()
             .any(|f| f.named.starts_with("font:"))
         {
-            missing.describe(&paths.helper);
-            missing.used = missing.walk(&document);
+            needed.describe(&paths.helper);
+            needed.used = needed.walk(&document);
         }
-        missing.done = Activated::of(&missing.used);
-        Ok(missing)
+        needed.done = Activated::of(&needed.used);
+        Ok(needed)
     }
 
     /// Asks the font helper `helper` what each font file is that the batch

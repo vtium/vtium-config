@@ -235,7 +235,7 @@ pub fn file_line(file: &str, n: usize) -> String {
 }
 
 /// A problem on the Problems screen: a font that fails the trust rule,
-/// which Activate missing leaves.
+/// which Activate needed fonts leaves.
 pub fn fails_trust(name: &str) -> String {
     format!("{name} cannot be activated: it fails the trust rule.")
 }
@@ -266,7 +266,7 @@ pub fn own_font_advice(check: &str) -> String {
 /// active.
 pub fn inactive_advice(n: usize) -> String {
     match n {
-        1 => "To resolve this, activate it: [f] runs Activate missing.".to_owned(),
-        _ => "To resolve this, activate them: [f] runs Activate missing.".to_owned(),
+        1 => "To resolve this, activate it: [f] runs Activate needed fonts.".to_owned(),
+        _ => "To resolve this, activate them: [f] runs Activate needed fonts.".to_owned(),
     }
 }

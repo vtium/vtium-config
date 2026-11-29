@@ -14,7 +14,7 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching *mono              2 of 7 fonts │ Cullet Mono Regular
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Outline                        2 fonts · 2 active          │ file    cullet-mono.otf
    ▾ Monospace                    2 fonts · 2 active          │ folder  /usr/share/vtium/fonts
      ▾ Cullet Mono                ● active · My-Look · Regula…│ kind    outline, monospaced, box d…
@@ -51,7 +51,7 @@ When nothing matches, the list says so in one line and says how to go on.
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching $vga               0 of 7 fonts │ 5 fonts found
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  No font's family or file name matches $vga.                  │ A filter other than All fonts
  [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font
                                                               │ helper has not described.
@@ -225,7 +225,7 @@ F1 opens help for the highlighted line in a sheet over the screen. A line that t
 ││   [Enter]  On the filter line, shows the filters as a list. On bitmap or outline, a class, a   │
 ││            family or Active fonts, opens it to show what is in it, or closes it where it is    │
 ││            open. On a style or another font, opens its detail: its files, what it covers, its  │
-││            sizes, its trust mark and the looks that use it. On Activate missing fonts,         │
+││            sizes, its trust mark and the looks that use it. On Activate needed fonts,          │
 ││            activates them as [A] does.                                                         │
 ││   [Right]  Opens the highlighted bitmap or outline, class, family or Active fonts, and on an   │
 ││            open one moves to its first row.                                                    │
@@ -263,7 +263,7 @@ Alt+H opens Help. The topics sit at the left, the six tabs first, and the right 
                      │            outline, a class or a family, opens it to show what is in it, or
                      │            closes it where it is open. On a style or another font, opens its
                      │            detail: its files, what it covers, its sizes, its trust mark and
-                     │            the looks that use it. On Activate missing fonts, activates them
+                     │            the looks that use it. On Activate needed fonts, activates them
                      │            as [A] does.
                      │   [Right]  Opens the highlighted bitmap or outline, class or family, and on
                      │            an open one moves to its first row.

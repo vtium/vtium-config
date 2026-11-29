@@ -91,7 +91,7 @@ impl Table {
         }
     }
 
-    /// The path Space and Activate missing act on for the font file at
+    /// The path Space and Activate needed fonts act on for the font file at
     /// `path`: the system copy that stands for a font of the person's own,
     /// else `path` itself.
     pub fn acting<'a>(&'a self, path: &'a Path) -> &'a Path {

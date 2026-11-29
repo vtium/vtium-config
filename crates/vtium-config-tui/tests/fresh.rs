@@ -1,15 +1,15 @@
-//! Activate missing on a fresh machine leaves no problem: vtium and
+//! Activate needed fonts on a fresh machine leaves no problem: vtium and
 //! vtium-fonts just installed, with no vtium.conf and no batch.conf. A
 //! person picks one of the font sets the console packages install, opens
 //! the Problems list with Alt+P, and presses Enter on its line of fonts
-//! that are not active, which plays the line's fix, Activate missing, as
+//! that are not active, which plays the line's fix, Activate needed fonts, as
 //! the loop plays it. The check runs again once the change is made, as
 //! the loop runs it when the person pauses. The Problems list
 //! then holds no problem, and Save's review lets Save run.
 //!
 //! The Fonts tab here stands in for the real one through the `Tab` trait
 //! alone: its `[A]` makes the change and the message that vtium-config-core
-//! makes for Activate missing ([`Activated::of`]), which is all the real
+//! makes for Activate needed fonts ([`Activated::of`]), which is all the real
 //! tab's `[A]` does. The check is the fresh machine's stand-in, which says
 //! of the fonts what the console's check says, judged against the batch
 //! the system holds.
@@ -44,7 +44,7 @@ use vtium_config_widgets::tab::Tab;
 
 use common::{plain, press, text};
 
-/// The stand-in Fonts tab, whose `[A]` is Activate missing.
+/// The stand-in Fonts tab, whose `[A]` is Activate needed fonts.
 struct Fonts;
 
 impl Tab<Shared, Action, Command> for Fonts {
