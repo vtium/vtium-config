@@ -227,7 +227,7 @@ fn checked(finding: Finding) -> Problem {
 /// neither is a problem of the configuration's. A problem the check
 /// finds in several places, as a font set's missing font on each line
 /// that names the set, is one problem, at its first place and the count
-/// of the others ([`merged`]).
+/// of the others (`merged`).
 pub fn gather(shared: &Shared) -> Vec<Problem> {
     let used = shared.fonts.used();
     let mut out: Vec<Problem> = shared
