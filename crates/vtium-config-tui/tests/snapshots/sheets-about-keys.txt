@@ -8,24 +8,24 @@
  │                             is active. Deactivating asks first when a look uses it. On a       │ 
  │                             family or a style of your own, asks whether to install every file  │ 
  │                             of it that is not installed yet as a system font and activate it,  │ 
- │                             as one change. On bitmap or outline and on a class, does nothing,  │ 
- │                             since a whole group is too wide to activate, and the action bar    │ 
- │                             does not offer it there.                                           │ 
+ │                             as one change. Under Active fonts, deactivates the style or the    │ 
+ │                             family in the same way, as one change, so it leaves the list. On   │ 
+ │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
+ │                             nothing, since a whole group is too wide to activate, and the      │ 
+ │                             action bar does not offer it there.                                │ 
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and  │ 
  │                             trusted but not active, as one change, which Undo takes back and   │ 
  │                             Save makes real. Says what it activated.                           │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as you │ 
  │                             type.                                                              │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On bitmap or      │ 
- │                             outline, a class or a family, opens it to show what is in it, or   │ 
- │                             closes it where it is open. On a style or another font, opens its  │ 
- │                             detail: its files, what it covers, its sizes, its trust mark and   │ 
- │                             the looks that use it. On Activate missing fonts, activates them   │ 
- │                             as [A] does.                                                       │ 
- │ [Right]    Open             Opens the highlighted bitmap or outline, class or family, and on   │ 
- │                             an open one moves to its first row.                                │ 
- │ [Left]     Close            Closes the highlighted bitmap or outline, class or family where it │ 
- │                             is open, else the one the highlighted row is in, and moves to it.  │ 
+ │                             outline, a class, a family or Active fonts, opens it to show what  │ 
+ │                             is in it, or closes it where it is open. On a style or another     │ 
+ │                             font, opens its detail: its files, what it covers, its sizes, its  │ 
+ │                             trust mark and the looks that use it. On Activate missing fonts,   │ 
+ │                             activates them as [A] does.                                        │ 
+ │ [Right]    Open             Opens the highlighted bitmap or outline, class, family or Active   │ 
+ │                             fonts, and on an open one moves to its first row.                  │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
@@ -72,17 +72,17 @@
  │                             when a look uses it. On a family or a style of │ 
  │                             your own, asks whether to install every file   │ 
  │                             of it that is not installed yet as a system    │ 
- │                             font and activate it, as one change. On bitmap │ 
- │                             or outline and on a class, does nothing, since │ 
- │                             a whole group is too wide to activate, and the │ 
- │                             action bar does not offer it there.            │ 
+ │                             font and activate it, as one change. Under     │ 
+ │                             Active fonts, deactivates the style or the     │ 
+ │                             family in the same way, as one change, so it   │ 
+ │                             leaves the list. On bitmap or outline, on a    │ 
+ │                             class and on Active fonts itself, does         │ 
+ │                             nothing, since a whole group is too wide to    │ 
+ │                             activate, and the action bar does not offer it │ 
+ │                             there.                                         │ 
  │ [A]        Activate missing Activates the fonts the configuration uses     │ 
  │                             that are installed and trusted but not active, │ 
  │                             as one change, which Undo takes back and Save  │ 
- │                             makes real. Says what it activated.            │ 
- │ [?]        Search           Opens the search row, which filters the list   │ 
- │                             on this screen as you type.                    │ 
- │ [Enter]    Open             On the filter line, shows the filters as a     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 
@@ -122,24 +122,24 @@
  │                             is active. Deactivating asks first when a look uses it. On a       │ 
  │                             family or a style of your own, asks whether to install every file  │ 
  │                             of it that is not installed yet as a system font and activate it,  │ 
- │                             as one change. On bitmap or outline and on a class, does nothing,  │ 
- │                             since a whole group is too wide to activate, and the action bar    │ 
- │                             does not offer it there.                                           │ 
+ │                             as one change. Under Active fonts, deactivates the style or the    │ 
+ │                             family in the same way, as one change, so it leaves the list. On   │ 
+ │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
+ │                             nothing, since a whole group is too wide to activate, and the      │ 
+ │                             action bar does not offer it there.                                │ 
  │ [A]        Activate missing Activates the fonts the configuration uses that are installed and  │ 
  │                             trusted but not active, as one change, which Undo takes back and   │ 
  │                             Save makes real. Says what it activated.                           │ 
  │ [?]        Search           Opens the search row, which filters the list on this screen as you │ 
  │                             type.                                                              │ 
  │ [Enter]    Open             On the filter line, shows the filters as a list. On bitmap or      │ 
- │                             outline, a class or a family, opens it to show what is in it, or   │ 
- │                             closes it where it is open. On a style or another font, opens its  │ 
- │                             detail: its files, what it covers, its sizes, its trust mark and   │ 
- │                             the looks that use it. On Activate missing fonts, activates them   │ 
- │                             as [A] does.                                                       │ 
- │ [Right]    Open             Opens the highlighted bitmap or outline, class or family, and on   │ 
- │                             an open one moves to its first row.                                │ 
- │ [Left]     Close            Closes the highlighted bitmap or outline, class or family where it │ 
- │                             is open, else the one the highlighted row is in, and moves to it.  │ 
+ │                             outline, a class, a family or Active fonts, opens it to show what  │ 
+ │                             is in it, or closes it where it is open. On a style or another     │ 
+ │                             font, opens its detail: its files, what it covers, its sizes, its  │ 
+ │                             trust mark and the looks that use it. On Activate missing fonts,   │ 
+ │                             activates them as [A] does.                                        │ 
+ │ [Right]    Open             Opens the highlighted bitmap or outline, class, family or Active   │ 
+ │                             fonts, and on an open one moves to its first row.                  │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit 
@@ -186,17 +186,17 @@
  │                             when a look uses it. On a family or a style of │ 
  │                             your own, asks whether to install every file   │ 
  │                             of it that is not installed yet as a system    │ 
- │                             font and activate it, as one change. On bitmap │ 
- │                             or outline and on a class, does nothing, since │ 
- │                             a whole group is too wide to activate, and the │ 
- │                             action bar does not offer it there.            │ 
+ │                             font and activate it, as one change. Under     │ 
+ │                             Active fonts, deactivates the style or the     │ 
+ │                             family in the same way, as one change, so it   │ 
+ │                             leaves the list. On bitmap or outline, on a    │ 
+ │                             class and on Active fonts itself, does         │ 
+ │                             nothing, since a whole group is too wide to    │ 
+ │                             activate, and the action bar does not offer it │ 
+ │                             there.                                         │ 
  │ [A]        Activate missing Activates the fonts the configuration uses     │ 
  │                             that are installed and trusted but not active, │ 
  │                             as one change, which Undo takes back and Save  │ 
- │                             makes real. Says what it activated.            │ 
- │ [?]        Search           Opens the search row, which filters the list   │ 
- │                             on this screen as you type.                    │ 
- │ [Enter]    Open             On the filter line, shows the filters as a     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find         [Ctrl+C] Quit 

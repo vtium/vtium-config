@@ -114,8 +114,8 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
                                                               │
                                                               │
                                                               │
@@ -305,8 +305,8 @@ Alt+A opens Actions. Try live and Read devices again act at once, outside the do
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
                                                               │
                                                               │
                                                               │
