@@ -1,9 +1,9 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 33  [PgUp] [PgDn]                     
+ Help                │ Fonts  6 lines match  lines 1 to 23 of 30  [PgUp] [PgDn]                     
                      │                                                                              
-  Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
+  Fonts            6 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
   Commands         5 │ every font the configuration presents to vtium by family and style, each     
@@ -63,9 +63,9 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 45  [PgUp] [PgDn]    
+ Help             │ Fonts  6 lines match  lines 1 to 18 of 41  [PgUp] [PgDn]    
                   │                                                             
-  Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
+  Fonts         6 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
   Commands      5 │ trust mark, then below a divider Active fonts, every font   
@@ -115,9 +115,9 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  7 lines match  lines 1 to 23 of 33  [PgUp] [PgDn]                     
+ Help                │ Fonts  6 lines match  lines 1 to 23 of 30  [PgUp] [PgDn]                     
                      │                                                                              
-  Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
+  Fonts            6 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
   Commands         5 │ every font the configuration presents to vtium by family and style, each     
@@ -177,9 +177,9 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  7 lines match  lines 1 to 18 of 45  [PgUp] [PgDn]    
+ Help             │ Fonts  6 lines match  lines 1 to 18 of 41  [PgUp] [PgDn]    
                   │                                                             
-  Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
+  Fonts         6 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
   Commands      5 │ trust mark, then below a divider Active fonts, every font   

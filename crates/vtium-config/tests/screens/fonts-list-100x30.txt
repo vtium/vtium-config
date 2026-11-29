@@ -14,8 +14,8 @@
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │ This terminal shows no pictures.
    JetBrains Mono                 ✗ missing · big             │
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │

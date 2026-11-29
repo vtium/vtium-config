@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+   big · 1 font not acti… │ big                       used by the terminal desk
+ Font sets                │
+   broken                 │ Font set       proof
+   latin1                 │ Size           11 pt
+   minspec-16             │ Color scheme   legacy, from vtium.conf
+   proof                  │ vtlook         No filter
+   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.con
+ Color schemes            │ Fonts          ○ 1 font not active
+   legacy                 │                [Enter] says which and why
+   vga                    │
+   nord                   │ ┌ as the console draws it ────────────────────────┐
+   solarized              │ │user@desk:~/notes$ ls -l                         │
+   solarized-black        │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   solarized-white        │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
+   soft-black             │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
+   base16-dark            │ │user@desk:~/notes$ colors                        │
+   base16-light           │ │red green yellow magenta cyan white              │
+   paper                  │ │grey red green yellow magenta cyan white         │
+   dusk                   │ └─────────────────────────────────────────────────┘
+   loose                  │ A size applies when vtium starts again.
+ The console kept unifont and did not take proof. [F1] says more.
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

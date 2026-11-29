@@ -11,8 +11,8 @@
  │ ○ Powerline fonts      │ font · 0 active       │
  │ ○ Color emoji fonts    │ font set names it     │
  │ ○ Box-drawing fonts    │ missing · big         │
- │ ○ Fonts for Latin      │                       │
- │ ○ Fonts for Greek      │                       │
+ │ ○ Fonts for Latin      │────────────────────── │
+ │ ○ Fonts for Greek      │ fonts                 │
 ┌│ ○ Fonts for Cyrillic   │─────────────────────┐ │
 ││ ○ Fonts for Armenian   │                     │ │
 ││ ○ Fonts for Hebrew     │                     │ │

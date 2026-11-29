@@ -8,14 +8,14 @@
 ├──────────────────────────────────┤fonts · 2 active          │
 │ Save…                   Ctrl+S   │fonts · 2 active          │ [Enter] lists the filters
 │ Show changes                     │font · 0 active           │
-│ Edit as text…                    │font · 0 active           │
-├──────────────────────────────────┤font set names it         │
-│ Revert to saved…                 │missing · big             │
-│ History                        › │                          │
+│ Problems                 Alt+P   │font · 0 active           │
+│ Edit as text…                    │font set names it         │
+├──────────────────────────────────┤missing · big             │
+│ Revert to saved…                 │───────────────────────── │
+│ History                        › │fonts                     │
 ├──────────────────────────────────┤                          │
 │ Quit                         q   │                          │
 └──────────────────────────────────┘                          │
-                                                              │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │

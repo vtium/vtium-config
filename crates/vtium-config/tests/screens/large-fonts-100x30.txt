@@ -13,8 +13,8 @@
    ▸ Symbols and glyphs           400 fonts · 0 active        │
  ▾ Not installed                  a font set names it         │
    proof                          ✗ missing · card0           │
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   902 fonts                   │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
@@ -27,4 +27,4 @@
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [t] Try live  [Ctrl+S] Save  [p] Preview  [.] More  [F10] Menu  [q] Quit
+ [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit
