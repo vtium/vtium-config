@@ -226,12 +226,12 @@ fn checked(finding: Finding) -> Problem {
 /// warns of a font that only a layer names and that is not installed;
 /// neither is a problem of the configuration's.
 pub fn gather(shared: &Shared) -> Vec<Problem> {
-    let used = shared.fonts_used();
+    let used = shared.fonts.used();
     let mut out: Vec<Problem> = shared
         .findings()
         .unwrap_or_default()
         .into_iter()
-        .filter(|f| !answered(&used, &f.text))
+        .filter(|f| !answered(used, &f.text))
         .map(checked)
         .collect();
     let n = used.to_activate().len();

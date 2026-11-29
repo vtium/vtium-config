@@ -2,18 +2,14 @@
 //! "Fonts by role", what a look still misses, Activate for one look, and
 //! the fix of the problem a look's card or a font set's detail shows.
 //!
-//! vtium-config-core's walk lists every font file a font set of the
+//! The shared state's font states list every font file a font set of the
 //! document would draw, each with its state and the looks that use it, so
-//! the tab marks a gap before the console draws without the font. The
-//! walk judges each file against the batch, the list of active resources,
-//! as the shared state holds it once the loop has read it, and against an
-//! empty batch before then. Once the loop has read the batch, the tab
-//! takes the shared state's own walk, which the Fonts tab and the Problems
-//! list read too, so a look's Activate and theirs agree. The walk reads a
-//! font set's layers and a kbd
-//! console font's file, so the tab walks again only after the document,
-//! the fonts found or the batch change, never on a key that only moves
-//! the highlight.
+//! the tab marks a gap before the console draws without the font. The tab
+//! reads them from the shared state
+//! ([`vtium_config_core::ui::Shared::fonts`]), which works them
+//! out once after each message that changes what they judge from, and
+//! judges no font itself, so a look's card, the Fonts tab and the Problems
+//! list show the same states, and a look's Activate and theirs agree.
 //!
 //! Activate puts the look's fonts that are installed and trusted but not
 //! active into the document's batch as one change, which Undo takes back
@@ -31,93 +27,14 @@
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, the five states, and Activate missing.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the marks and their roles, a look's own mark and its card's `[A] Activate`.
 //! - ADR-1205 D8: a look's card says what it still misses, by role.
+//! - ADR-1206 D2, its note of 2026-11-28: the tab reads the font states from `shared` and keeps no copy.
 
-use std::path::{Path, PathBuf};
-
-use vtium_config_core::batch::{Folders, Start, View};
-use vtium_config_core::document::Content;
 use vtium_config_core::fixes::{Fix, Kind};
-use vtium_config_core::fontuse::{self, Activated, Counts, Font, Machine, State, Used, User};
-use vtium_config_core::ui::{Change as UiChange, Command, Shared};
+use vtium_config_core::fontuse::{self, Activated, Counts, Font, State, Used, User};
+use vtium_config_core::ui::{Change as UiChange, Command};
 use vtium_config_widgets::roles::Role;
 
 use crate::words;
-
-/// The fonts the document uses, with what the walk read them against, so
-/// the tab walks again only when one of them changes.
-#[derive(Clone, Debug, Default)]
-pub struct Walked {
-    content: Content,
-    fonts: usize,
-    batch: Option<View>,
-    pub used: Used,
-}
-
-impl Walked {
-    /// The walk of `shared`'s document, or `self` again where the
-    /// document, the fonts found and the batch are as they were when it
-    /// was made.
-    pub fn of(shared: &Shared, last: Option<Walked>) -> Walked {
-        let content = shared.document().content();
-        let fonts = shared.found.fonts.files().len();
-        let batch = shared.batch();
-        if let Some(last) =
-            last.filter(|w| w.fonts == fonts && w.content == *content && w.batch.as_ref() == batch)
-        {
-            return last;
-        }
-        Walked {
-            content: content.clone(),
-            fonts,
-            batch: batch.cloned(),
-            used: walk(shared, batch),
-        }
-    }
-}
-
-/// Every font the document uses: the shared state's walk once the loop
-/// has read `batch` with the layers' folder and kbd's folders, so the tab
-/// judges each font as the Fonts tab and the Problems list do. Before
-/// then, every font is judged against an empty batch, so each one that is
-/// installed shows as not active.
-fn walk(shared: &Shared, batch: Option<&View>) -> Used {
-    match batch {
-        Some(_) => shared.fonts_used(),
-        None => walk_unread(shared),
-    }
-}
-
-/// The walk before the loop has read the batch: against an empty batch,
-/// with no layers, and with kbd's folders on this machine.
-fn walk_unread(shared: &Shared) -> Used {
-    let empty = empty_batch();
-    let kbd = fontuse::kbd_dirs();
-    let euid = shared.found.places.as_ref().map_or(0, |p| p.euid);
-    let judge = |path: &Path| vtium_config_core::batch::trusted(path, euid);
-    let machine = Machine {
-        fonts: &shared.found.fonts,
-        view: &empty,
-        layers: None,
-        kbd_dirs: &kbd,
-        judge: &judge,
-    };
-    Used::of(shared.document(), &machine)
-}
-
-/// The batch of a machine whose batch the loop has not read: no batch
-/// file, a fresh install's list that holds nothing, and no folder of
-/// lists, so it activates nothing and reads no file.
-fn empty_batch() -> View {
-    let start = Start {
-        fresh: vtium_settings::batch::Batch::default(),
-        folders: Folders {
-            package: PathBuf::new(),
-            admin: PathBuf::new(),
-        },
-        trust: vtium_settings::Trust::running_as(0),
-    };
-    View::new(None, &start)
-}
 
 /// How many of the fonts `look` uses are in each state but active.
 pub fn counts(used: &Used, look: &str) -> Counts {
@@ -322,7 +239,7 @@ mod tests {
     use vtium_config_core::fixture::fresh;
     use vtium_config_core::ui::{Change as UiChange, Command};
 
-    use super::{Walked, activate, misses};
+    use super::{activate, misses};
     use vtium_config_core::fontuse::{Font, State, Used, User};
 
     /// A font a look's font set names and that is not installed says so,
@@ -339,6 +256,7 @@ mod tests {
                 font_set: "jetbrains-mono".to_owned(),
                 layer: None,
             }],
+            copy: None,
         };
         let used = Used {
             fonts: vec![missing("font:JetBrains Mono")],
@@ -373,9 +291,8 @@ mod tests {
         shared
             .change(Change::new("a look", Edit::Text(text)))
             .expect("the change");
-        let used = Walked::of(&shared, None).used;
-        assert_eq!(used, shared.fonts_used());
-        let waiting = shared.fonts_used().to_activate();
+        let used = shared.fonts.used().clone();
+        let waiting = used.to_activate();
         assert!(!waiting.is_empty(), "the emoji layer's font waits");
         for command in activate(&used, "console") {
             if let Command::Change(UiChange::Document(change)) = command {
@@ -383,7 +300,7 @@ mod tests {
             }
         }
         assert_eq!(
-            shared.fonts_used().to_activate(),
+            shared.fonts.used().to_activate(),
             Vec::<std::path::PathBuf>::new()
         );
     }

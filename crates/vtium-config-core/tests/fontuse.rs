@@ -196,6 +196,7 @@ impl Machine0 {
             layers: Some(&layers),
             kbd_dirs: &self.kbd,
             judge: &judge,
+            copy: &|_| None,
         };
         Used::of(document, &machine)
     }
@@ -520,6 +521,7 @@ mod fixtures {
             layers: None,
             kbd_dirs: &[],
             judge: &judge,
+            copy: &|_| None,
         };
         let used = Used::of(shared.document(), &machine);
         let named: Vec<(String, State)> = states(&used);
@@ -574,6 +576,7 @@ mod fixtures {
             layers: None,
             kbd_dirs: &[],
             judge: &judge,
+            copy: &|_| None,
         };
         let used = Used::of(&document, &machine);
         assert_eq!(used.fonts.len(), faces);

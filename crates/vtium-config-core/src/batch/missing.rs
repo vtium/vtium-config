@@ -102,16 +102,7 @@ impl Missing {
     /// The fonts `document` uses, each with its state, against what this
     /// command read of the machine.
     pub(super) fn walk(&self, document: &Document) -> Used {
-        let euid = self.reads.euid;
-        let judge = |path: &Path| super::trusted(path, euid);
-        let machine = crate::fontuse::Machine {
-            fonts: &self.fonts,
-            view: &self.reads.view,
-            layers: self.reads.layers.as_deref(),
-            kbd_dirs: &self.reads.kbd_dirs,
-            judge: &judge,
-        };
-        Used::of(document, &machine)
+        self.reads.walk(document, &self.fonts)
     }
 
     /// The lines after the fonts it activates: each font turned off on

@@ -5978,7 +5978,7 @@ vtium fonts(Mine; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsaved
 vtium fonts(Mine; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium fonts(Mine; undo) +unsaved	Click button	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+vtium fonts(Mine; undo) +unsaved	Click button	vtium fonts(Mine; undo) +unsaved	change
 vtium fonts(Mine; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Click row	vtium fonts(not; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
@@ -5999,7 +5999,7 @@ vtium fonts(Mine; undo) +unsaved	PgDn	vtium fonts(Outline; undo) +unsaved
 vtium fonts(Mine; undo) +unsaved	PgUp	vtium fonts(Sans; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Shift-Tab	vtium help(Help; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium fonts(Mine; undo) +unsaved	Space	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+vtium fonts(Mine; undo) +unsaved	Space	vtium fonts(Mine; undo) +unsaved	change
 vtium fonts(Mine; undo) +unsaved	Tab	vtium effects(=Show:; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Up	vtium fonts(Sans; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	q	vtium left	exit 0
@@ -6350,7 +6350,7 @@ vtium fonts(Sans; undo) +unsaved	Alt-O	vtium flow(DISPLAYS; undo) +unsaved
 vtium fonts(Sans; undo) +unsaved	Alt-P	vtium any.problems(undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
-vtium fonts(Sans; undo) +unsaved	Click button	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+vtium fonts(Sans; undo) +unsaved	Click button	vtium fonts(Sans; undo) +unsaved	change
 vtium fonts(Sans; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Click row	vtium fonts(not; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
@@ -6369,7 +6369,7 @@ vtium fonts(Sans; undo) +unsaved	PgUp	vtium fonts(Outline; undo) +unsaved
 vtium fonts(Sans; undo) +unsaved	Right	vtium fonts(Mine; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Shift-Tab	vtium help(Help; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium fonts(Sans; undo) +unsaved	Space	vtium any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+vtium fonts(Sans; undo) +unsaved	Space	vtium fonts(Sans; undo) +unsaved	change
 vtium fonts(Sans; undo) +unsaved	Tab	vtium effects(=Show:; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	Up	vtium fonts(Outline; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	q	vtium left	exit 0

@@ -58,12 +58,11 @@ pub mod words;
 mod act;
 
 use std::borrow::Cow;
-use std::cell::{Cell, Ref, RefCell};
+use std::cell::{Cell, RefCell};
 
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
-use vtium_config_core::fontuse::Used;
 use vtium_config_core::preview::{Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
@@ -73,7 +72,6 @@ use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
 
 use card::Line;
 use list::Item;
-use missing::Walked;
 
 /// The list with a look or a font set highlighted.
 const NODE_LIST: &str = "looks";
@@ -164,8 +162,6 @@ pub struct Looks {
     /// The items' names when the tab last saw the shared state, which the
     /// shell's search reads through [`Searchable`].
     names: RefCell<Vec<String>>,
-    /// The fonts the document uses, walked again when it changes.
-    walked: RefCell<Walked>,
     /// The new font set's form, open over the tab while it is shown.
     form: Option<forms::new_frit::Form>,
     /// A color scheme's name being typed, or the color scheme editor,
@@ -202,7 +198,6 @@ impl Looks {
             seen: Cell::new(Rect::default()),
             on_resource: Cell::new(false),
             names: RefCell::new(Vec::new()),
-            walked: RefCell::new(Walked::default()),
             form: None,
             scheme: None,
         }
@@ -250,17 +245,6 @@ impl Looks {
     /// sample characters.
     pub fn picture(&self) -> bool {
         self.picture
-    }
-
-    /// The fonts the document uses, walked again where the document or
-    /// the fonts found changed since the last walk.
-    pub fn used(&self, shared: &Shared) -> Ref<'_, Used> {
-        {
-            let mut walked = self.walked.borrow_mut();
-            let last = std::mem::take(&mut *walked);
-            *walked = Walked::of(shared, Some(last));
-        }
-        Ref::map(self.walked.borrow(), |w| &w.used)
     }
 
     /// Takes what the list's node and the shell's search read from the
@@ -409,12 +393,12 @@ impl Tab<Shared, Action, Command> for Looks {
 
     /// Every look, font set, color scheme and pointer theme, for Find.
     fn find_items(&self, shared: &Shared) -> Vec<FindItem> {
-        let used = self.used(shared);
+        let used = shared.fonts.used();
         list::items(shared)
             .iter()
             .enumerate()
             .filter(|(_, i)| !matches!(i, Item::NoLooks))
-            .map(|(index, item)| view::find_item(shared, item, index, &used))
+            .map(|(index, item)| view::find_item(shared, item, index, used))
             .collect()
     }
 
@@ -486,12 +470,12 @@ impl Tab<Shared, Action, Command> for Looks {
             Open::Card(c) if matches!(c.open, CardOpen::Nothing | CardOpen::Missing { .. }) => {
                 let look = list::look(shared.document().text(), &c.name)?;
                 let set = card::font_set(shared, &look);
-                missing::look_fix(&self.used(shared), &c.name, set.as_deref())
+                missing::look_fix(shared.fonts.used(), &c.name, set.as_deref())
             }
             Open::Detail {
                 item: Item::FontSet(name),
                 ..
-            } => missing::set_fix(&self.used(shared), name),
+            } => missing::set_fix(shared.fonts.used(), name),
             _ => None,
         }
     }

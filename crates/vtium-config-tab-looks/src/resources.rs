@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_core::batch::{self, Change as Batch};
 use vtium_config_core::document::{Change, Edit};
-use vtium_config_core::fontuse::Used;
+use vtium_config_core::fontuse::{self, Used};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::{Change as UiChange, Command, Message, Shared};
 use vtium_config_widgets::roles::Role;
@@ -121,16 +121,17 @@ pub fn detail(shared: &Shared, item: &Item, used: &Used) -> Option<Detail> {
 
 /// Where a resource stands, in the words and roles of the marks: active,
 /// not active, turned off on purpose, failing the trust rule, or in the
-/// person's own folder.
+/// person's own folder. The marks are the font states' own words, which
+/// every screen shows beside a font, a color scheme or a pointer theme.
 pub fn state(shared: &Shared, r: &Resource) -> Vec<(String, Role)> {
     let w = |t: &str, role| (t.to_owned(), role);
     if r.own {
-        return vec![w(words::NOT_USABLE_YET, Role::Warning)];
+        return vec![w(fontuse::words::NOT_USABLE_YET, Role::Warning)];
     }
     if r.trust.is_err() {
         return vec![
-            w(words::NOT_ACTIVE_DOT, Role::Inactive),
-            w(words::FAILS_TRUST, Role::Warning),
+            w(fontuse::words::NOT_ACTIVE_BESIDE, Role::Inactive),
+            w(fontuse::words::FAILS_TRUST, Role::Warning),
         ];
     }
     let active = card::active(shared, r);
@@ -140,11 +141,11 @@ pub fn state(shared: &Shared, r: &Resource) -> Vec<(String, Role)> {
             | Activation::Draft(vtium_config_core::batch::Change::Deactivate)
     );
     let mut out = if active {
-        vec![w(words::ACTIVE, Role::Active)]
+        vec![w(fontuse::words::ACTIVE, Role::Active)]
     } else if off {
-        vec![w(words::TURNED_OFF, Role::Inactive)]
+        vec![w(fontuse::words::TURNED_OFF, Role::Inactive)]
     } else {
-        vec![w(words::NOT_ACTIVE, Role::Inactive)]
+        vec![w(fontuse::words::NOT_ACTIVE, Role::Inactive)]
     };
     out.push(w(words::TRUSTED, Role::Row));
     out
@@ -271,9 +272,9 @@ fn scheme(shared: &Shared, s: &Scheme) -> Option<Detail> {
                 vec![(path_text(&schemes::path(shared, n)), Role::Row)],
             ));
             let state = if schemes::active(shared, s) {
-                (words::ACTIVE.to_owned(), Role::Active)
+                (fontuse::words::ACTIVE.to_owned(), Role::Active)
             } else {
-                (words::NOT_ACTIVE.to_owned(), Role::Inactive)
+                (fontuse::words::NOT_ACTIVE.to_owned(), Role::Inactive)
             };
             rows.push(Row::fact(words::STATE, vec![state]));
         }

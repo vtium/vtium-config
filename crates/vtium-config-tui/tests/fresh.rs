@@ -66,7 +66,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         if action.row != "shift-a.view.fonts" {
             return Vec::new();
         }
-        let done = Activated::of(&shared.fonts_used());
+        let done = Activated::of(shared.fonts.used());
         let mut out = vec![Command::Change(Change::Say(done.message()))];
         out.extend(done.change().map(|c| Command::Change(Change::Document(c))));
         out
@@ -130,7 +130,7 @@ fn problems(app: &App) -> Vec<String> {
 fn activate_missing_from_the_problems_list_leaves_a_fresh_install_with_no_problem() {
     for set in fresh::CONSOLE_SETS {
         let mut app = app(set);
-        let waiting = app.shared().fonts_used().to_activate();
+        let waiting = app.shared().fonts.used().to_activate();
         if !waiting.is_empty() {
             press(&mut app, Key::alt('p'));
             let first = gather(app.shared())

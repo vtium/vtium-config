@@ -237,6 +237,8 @@ fn two_of_mine() -> Shared {
     bold.resource.path = PathBuf::from(OWN_BOLD);
     files.push(bold);
     shared.found.fonts = vtium_config_core::found::fonts::Fonts::new(files);
+    // as update does after a message that changes the fonts found
+    shared.refresh_fonts();
     shared
 }
 
@@ -359,11 +361,11 @@ fn activate_missing_is_one_change_that_leaves_fonts_turned_off_on_purpose_off() 
         ));
         apply(&mut shared, made);
         screen(&tab, &shared, 100, 30, true);
-        assert_eq!(tab.known(&shared).counts.not_active, 0, "{machine}");
+        assert_eq!(tab.known(&shared).counts().not_active, 0, "{machine}");
         // Undo takes it back as one step
         shared.undo();
         screen(&tab, &shared, 100, 30, true);
-        assert_eq!(tab.known(&shared).counts.not_active, 1, "{machine}");
+        assert_eq!(tab.known(&shared).counts().not_active, 1, "{machine}");
     }
 }
 

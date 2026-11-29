@@ -55,7 +55,7 @@ pub fn refusal(shared: &Shared, tried: Tried<'_>) -> Option<Message> {
     {
         return Some(words::try_after_save(set));
     }
-    let used = shared.fonts_used();
+    let used = shared.fonts.used();
     let text = document.text();
     let lines = match tried {
         Tried::Look { look, .. } => section(text, look),
@@ -68,7 +68,7 @@ pub fn refusal(shared: &Shared, tried: Tried<'_>) -> Option<Message> {
             (Some(path), _, _) => path.ends_with(&file),
             _ => false,
         };
-        f.stops && ours && !answered(&used, &f.text)
+        f.stops && ours && !answered(used, &f.text)
     });
     if let Some(found) = found {
         return Some(words::check_problem(&found.text, found.more.as_deref()));

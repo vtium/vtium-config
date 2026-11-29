@@ -136,7 +136,7 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
     for (cols, rows) in SIZES {
         let mut sim = Sim::start_on(Term::Vtium, Machine::Map, not_active(), cols, rows, true);
         let before = sim.app.shared().document().count();
-        assert_eq!(sim.app.shared().fonts_used().to_activate().len(), 1);
+        assert_eq!(sim.app.shared().fonts.used().to_activate().len(), 1);
         let _ = sim.hand(vtium_config_tui::app::Event::Key(Key::alt('p')));
         assert_eq!(sim.app.node(), "any.problems");
         // the line of fonts not active comes first among the warnings
@@ -162,10 +162,10 @@ fn f_on_the_line_of_fonts_not_active_activates_them_as_one_change_that_undo_take
         let _ = sim.hand(vtium_config_tui::app::Event::Key(Key::char('f')));
         assert_eq!(sim.app.node(), "fonts", "the fix ends on the Fonts tab");
         assert_eq!(sim.app.shared().document().count(), before + 1);
-        assert!(sim.app.shared().fonts_used().to_activate().is_empty());
+        assert!(sim.app.shared().fonts.used().to_activate().is_empty());
         let _ = sim.hand(vtium_config_tui::app::Event::Key(Key::ctrl('z')));
         assert_eq!(sim.app.shared().document().count(), before);
-        assert_eq!(sim.app.shared().fonts_used().to_activate().len(), 1);
+        assert_eq!(sim.app.shared().fonts.used().to_activate().len(), 1);
     }
 }
 

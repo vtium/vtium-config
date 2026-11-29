@@ -168,6 +168,8 @@ pub fn families() -> Shared {
         .collect();
     fonts.describe(described);
     shared.found.fonts = fonts;
+    // as update does after a message that changes the fonts found
+    shared.refresh_fonts();
     shared
 }
 

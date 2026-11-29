@@ -151,7 +151,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
             name.to_owned()
         }
         Item::Named(u) => {
-            let Some(font) = known.used.fonts.get(u) else {
+            let Some(font) = known.used().fonts.get(u) else {
                 return (String::new(), out);
             };
             out.push(entry(words::D_NAMED, font.named.clone()));

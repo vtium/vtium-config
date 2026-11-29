@@ -419,7 +419,7 @@ impl Fonts {
     /// that is not your own.
     fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
         let known = self.known(shared);
-        let missing = known.counts.not_active;
+        let missing = known.counts().not_active;
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let own = matches!(self.open, Open::Detail { own: true, .. });
         contract::buttons(self.node())
@@ -580,7 +580,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         let known = self.known(shared);
         let mut labels = vec![(
             ROW_ACTIVATE,
-            vtium_config_core::fontuse::activate::words::button(known.counts.not_active),
+            vtium_config_core::fontuse::activate::words::button(known.counts().not_active),
         )];
         match act::space_on(self, shared, &known) {
             act::Space::Changes(files) if files.deactivate => {

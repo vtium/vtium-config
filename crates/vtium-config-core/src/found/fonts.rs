@@ -67,7 +67,7 @@ impl FontFile {
 }
 
 /// The fonts found.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default)]
 pub struct Fonts {
     /// The font files, in the scan's order: by folder, then by path.
     files: Vec<FontFile>,
@@ -79,7 +79,20 @@ pub struct Fonts {
     /// Where each file sits in `files`, so a description finds its file
     /// without a search of the list.
     at: BTreeMap<PathBuf, usize>,
+    /// New each time the list or a description in it changes
+    /// ([`crate::stamp`]).
+    stamp: crate::stamp::Stamp,
 }
+
+/// Two lists are equal when they hold the same files with the same
+/// descriptions, whatever their stamps.
+impl PartialEq for Fonts {
+    fn eq(&self, other: &Fonts) -> bool {
+        self.files == other.files && self.built_in == other.built_in && self.note == other.note
+    }
+}
+
+impl Eq for Fonts {}
 
 impl Fonts {
     /// The list of `files`, with the built-in fonts and nothing described.
@@ -94,7 +107,15 @@ impl Fonts {
             built_in: built_in(),
             note: None,
             at,
+            stamp: crate::stamp::next(),
         }
+    }
+
+    /// A number that is new each time the list changes or the font helper
+    /// describes a file in it, so a reader that keeps what it worked out
+    /// from the fonts knows when to work it out again.
+    pub fn stamp(&self) -> crate::stamp::Stamp {
+        self.stamp
     }
 
     /// The font files, in the scan's order: by folder, then by path.
@@ -104,12 +125,19 @@ impl Fonts {
 
     /// The file at `path`, where the scan found it.
     pub fn file(&self, path: &Path) -> Option<&FontFile> {
-        self.files.get(*self.at.get(path)?)
+        self.files.get(self.position(path)?)
+    }
+
+    /// Where the file at `path` sits among the files, where the scan
+    /// found it.
+    pub fn position(&self, path: &Path) -> Option<usize> {
+        self.at.get(path).copied()
     }
 
     /// Records what the font helper said of each file in `answers`. An
     /// answer for a file the list does not hold is dropped.
     pub fn describe(&mut self, answers: Vec<(PathBuf, Described)>) {
+        self.stamp = crate::stamp::next();
         for (path, described) in answers {
             if let Some(f) = self.at.get(&path).and_then(|i| self.files.get_mut(*i)) {
                 f.described = Some(described);
@@ -153,6 +181,7 @@ impl Fonts {
     /// that replaces a file keeps the file's path, so the list would
     /// otherwise show the replaced file's description.
     pub fn forget(&mut self, path: &Path) {
+        self.stamp = crate::stamp::next();
         if let Some(f) = self.at.get(path).and_then(|i| self.files.get_mut(*i)) {
             f.described = None;
             f.asked = false;
@@ -162,6 +191,7 @@ impl Fonts {
     /// Takes over from `old`, the list before a new scan, what the font
     /// helper said of each file that is still here.
     pub(super) fn keep_descriptions(&mut self, old: &mut Fonts) {
+        self.stamp = crate::stamp::next();
         for f in &mut self.files {
             if let Some(was) = old.at.get(f.path()).and_then(|i| old.files.get_mut(*i)) {
                 f.described = was.described.take();
