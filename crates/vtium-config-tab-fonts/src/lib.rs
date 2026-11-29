@@ -51,7 +51,9 @@
 //! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
 //! font of your own, [`add`] the question of Add to a font set, which
 //! hands an active family or style to the Looks tab's form for a font
-//! set, and [`layout`] where each part goes.
+//! set, [`layout`] where each part goes, and [`cards`] the sample
+//! region's cards: the sample characters, then a card for each script the
+//! font covers beyond Latin, Greek and Cyrillic.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait
@@ -72,6 +74,7 @@
 
 pub mod active;
 pub mod add;
+pub mod cards;
 pub mod detail;
 pub mod facts;
 pub mod layout;
@@ -378,6 +381,18 @@ impl Fonts {
         own::target(self.file(shared))
     }
 
+    /// The sample region `region`'s cards: the sample characters card, and
+    /// while it shows, a card for each script the previewed font covers
+    /// beyond the everyday ones, as many as fit. The picture of the
+    /// console takes the whole region.
+    fn laid_cards(&self, shared: &Shared, region: Rect) -> cards::Cards {
+        let samples = match self.previewed_font(shared) {
+            Some(font) if !self.picture => cards::samples(shared, &font),
+            _ => Vec::new(),
+        };
+        cards::lay_out(region, &samples)
+    }
+
     /// The font the picture under the list shows while the list
     /// highlights a font or a family: the font's file's path or its name,
     /// or the family's first file. `None` on the filter line, the
@@ -572,11 +587,13 @@ impl Tab<Shared, Action, Command> for Fonts {
             } else {
                 words::SAMPLE
             };
-            Block::new()
-                .borders(Borders::ALL)
-                .border_style(Role::Row.style(color).cell())
-                .title(format!(" {title} "))
-                .render(panes.picture, buf);
+            cards::draw(
+                &self.laid_cards(shared, panes.picture),
+                title,
+                no_images(shared),
+                buf,
+                color,
+            );
         }
         if let Open::Filters(lb) = &self.open {
             let choices = FilterChoices::new(self.filter);
@@ -640,7 +657,9 @@ impl Tab<Shared, Action, Command> for Fonts {
     /// the box under the list where the viewer leaves it room.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
         let font = self.previewed_font(shared)?;
-        let place = Panes::of(self.seen.get()).picture;
+        let place = self
+            .laid_cards(shared, Panes::of(self.seen.get()).picture)
+            .everyday;
         Some(Previewed {
             font: Some(font),
             shows: Shows::Font {
@@ -652,6 +671,18 @@ impl Tab<Shared, Action, Command> for Fonts {
                 Place::new(inner.x, inner.y, inner.width, inner.height)
             }),
         })
+    }
+
+    /// The script cards after the sample characters, each with the place
+    /// of its picture: one for each script the highlighted font covers
+    /// beyond Latin, Greek and Cyrillic that fits beside the sample
+    /// characters, and none while the picture shows the console.
+    fn cards(&self, shared: &Shared) -> Vec<vtium_config_core::preview::Card> {
+        let region = Panes::of(self.seen.get()).picture;
+        if region.height <= 2 {
+            return Vec::new();
+        }
+        cards::placed(&self.laid_cards(shared, region))
     }
 
     /// The font of your own whose detail is open or that the list

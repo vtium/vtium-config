@@ -28,6 +28,7 @@
 //! - ADR-1206 D2: the pictures are part of the shared state, and the loop alone asks the font helper.
 //! - ADR-1206 D4, "What the frame replaces in layout.rs": a picture is placed inside the viewer's Rect.
 
+pub mod cards;
 pub mod console;
 pub mod kitty;
 pub mod picture;
@@ -42,6 +43,7 @@ use crate::found::{Activation, Origin, Resource};
 use crate::specimen::{Filter, Filtered, Outcome};
 use crate::ui::{Console, Live, Message, Shared};
 
+pub use cards::Card;
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
 pub use pointers::Pointers;
@@ -499,6 +501,9 @@ pub struct Preview<'a> {
     /// it. The console reads only installed font sets, so the line beside
     /// the console's own preview says that Use can apply it after Save.
     pub in_document: Option<&'a str>,
+    /// The script cards that follow the detailed specimen, each with its
+    /// place, which the tab's `Tab::cards` gives.
+    pub cards: &'a [Card],
 }
 
 impl<'a> Preview<'a> {
@@ -509,7 +514,14 @@ impl<'a> Preview<'a> {
             facts,
             source,
             in_document: None,
+            cards: &[],
         }
+    }
+
+    /// This preview with the script cards `cards` after its detailed
+    /// specimen.
+    pub fn with_cards(self, cards: &'a [Card]) -> Preview<'a> {
+        Preview { cards, ..self }
     }
 
     /// This preview, standing for `name`, a font set only the document

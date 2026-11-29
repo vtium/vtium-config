@@ -16,8 +16,9 @@ use vtium_font::{Cell, Face, Script, Style};
 use crate::made::Made;
 use crate::serve::FritText;
 
+use super::card::{CardAsk, Laid, asks, draw_laid, lay_out_text};
 use super::draw::{lay_out, origin, over};
-use super::helper::{ask_cell, ask_glyphs, ask_made, with_helper};
+use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
 use super::shot::{Shot, shown, shown_text};
 #[cfg(doc)]
@@ -46,6 +47,11 @@ pub struct Sample {
     /// The locale, which chooses the built-in font that draws what the
     /// frit lacks, as the console chooses it.
     pub(super) locale: String,
+    /// The script cards' sentences, each laid out at the cell the faces
+    /// draw, as the detailed specimen was asked for with them.
+    pub(super) cards: Vec<Laid>,
+    /// The frit's glyphs of the cards' cells, each set the helper sent.
+    pub(super) card_sets: Vec<Arc<Set>>,
 }
 
 /// What a size gives, for a terminal that draws no pictures (ADR-1201 D4):
@@ -83,56 +89,95 @@ pub fn sample(
     height: u32,
     locale: &str,
 ) -> Result<Sample, String> {
-    sample_of(helper, frit, height, locale, (lines(locale), false))
+    sample_of(
+        helper,
+        frit,
+        height,
+        locale,
+        (lines(locale), false),
+        Vec::new(),
+    )
 }
 
 /// The detailed specimen of `frit` at `height` pixels, [`DETAIL`] and the
 /// locale's line where it has one, then [`SCRIPT_LINE`], as the helper at
 /// `helper` draws it: what the TUI's Fonts view and `preview` show of what
-/// a font covers (ADR-1201 D4, D9), and of its superscripts and subscripts
-/// (ADR-1202 D14).
+/// a font covers, and of its superscripts and subscripts. The same helper
+/// draws the glyphs of each script card of `cards`, its sentence laid out
+/// at the frit's cell, which [`Sample::cards`] draws.
+///
+/// References:
+/// - ADR-1201 D4, D9: the detailed specimen, which the Fonts view and `preview` show.
+/// - ADR-1202 D14: the superscripts and subscripts, and how the helper made each.
+/// - ADR-1201 D4, its note of 2026-11-29: the script cards after the specimen.
 pub fn detail(
     helper: &Helper,
     frit: &FritText,
     height: u32,
     locale: &str,
+    cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
-    sample_of(helper, frit, height, locale, (detail_lines(locale), true))
+    sample_of(
+        helper,
+        frit,
+        height,
+        locale,
+        (detail_lines(locale), true),
+        cards,
+    )
 }
 
 /// `lines` of `frit` at `height` pixels, as the helper at `helper` draws
 /// them, [`SCRIPT_LINE`] after them where `script_line` says: its cell,
 /// then the glyphs of the lines' characters at that cell, then the
 /// superscript and subscript glyphs of [`SCRIPT_LINE`]'s characters and how
-/// the helper made each, which the summary names (ADR-1202 D14).
+/// the helper made each, which the summary names, then the glyphs of the
+/// cells of `cards`' sentences, laid out at the cell the faces draw. One
+/// helper answers all of it, so a font's cards cost no start of a helper
+/// of their own.
+///
+/// References:
+/// - ADR-1202 D14: how the helper made each superscript and subscript.
 fn sample_of(
     helper: &Helper,
     frit: &FritText,
     height: u32,
     locale: &str,
     (lines, script_line): (Vec<&'static str>, bool),
+    cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
     let codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
     let frit = frit.clone();
-    let (sets, scripts, made, cell, face_height) = with_helper(helper, move |stdin, stdout| {
-        let (cell, face_height) = ask_cell(stdin, stdout, &frit, height)?;
-        let sets = ask_glyphs(stdin, stdout, &frit, cell, codepoints)?;
-        // the console asks for a script glyph at the cell it draws, a
-        // bitmap frit's own cell at the whole multiple the faces draw it
-        // at, where a smaller multiple can give it (ADR-1202 D3)
-        let drawn = drawn_cell(cell, face_height);
-        let (mut scripts, mut made) = (Vec::new(), Vec::new());
-        for script in [Script::Super, Script::Sub] {
-            let want = script_characters(script)
-                .into_iter()
-                .map(u32::from)
+    let (sets, scripts, made, cell, face_height, (laid, card_sets)) =
+        with_helper(helper, move |stdin, stdout| {
+            let (cell, face_height) = ask_cell(stdin, stdout, &frit, height)?;
+            let sets = ask_glyphs(stdin, stdout, &frit, cell, codepoints)?;
+            // the console asks for a script glyph at the cell it draws, a
+            // bitmap frit's own cell at the whole multiple the faces draw it
+            // at, where a smaller multiple can give it (ADR-1202 D3)
+            let drawn = drawn_cell(cell, face_height);
+            let (mut scripts, mut made) = (Vec::new(), Vec::new());
+            for script in [Script::Super, Script::Sub] {
+                let want = script_characters(script)
+                    .into_iter()
+                    .map(u32::from)
+                    .collect();
+                let (sets, how) = ask_made(stdin, stdout, &frit, (drawn, script), want)?;
+                scripts.extend(sets.into_iter().map(|set| (script, set)));
+                made.extend(how.into_iter().map(|(c, how)| (script, c, how)));
+            }
+            let laid: Vec<Laid> = cards
+                .iter()
+                .map(|c| lay_out_text(c.text, drawn, c.max))
                 .collect();
-            let (sets, how) = ask_made(stdin, stdout, &frit, (drawn, script), want)?;
-            scripts.extend(sets.into_iter().map(|set| (script, set)));
-            made.extend(how.into_iter().map(|(c, how)| (script, c, how)));
-        }
-        Ok((sets, scripts, made, cell, face_height))
-    })?;
+            let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
+                let (codepoints, clusters) = asks(&laid);
+                ask_card_glyphs(stdin, stdout, &frit, cell, (codepoints, clusters))?
+            } else {
+                Vec::new()
+            };
+            Ok((sets, scripts, made, cell, face_height, (laid, card_sets)))
+        })?;
     Ok(Sample {
         lines,
         cell,
@@ -142,6 +187,8 @@ fn sample_of(
         scripts,
         made,
         locale: locale.to_owned(),
+        cards: laid,
+        card_sets,
     })
 }
 
@@ -198,6 +245,8 @@ pub fn screen(
         scripts: Vec::new(),
         made: Vec::new(),
         locale: locale.to_owned(),
+        cards: Vec::new(),
+        card_sets: Vec::new(),
     };
     sample.screen(shot)
 }
@@ -224,7 +273,15 @@ impl Sample {
     /// font, which draws every character the frit does not give, as the
     /// console draws it (ADR-1200 D7).
     fn faces(&self) -> Vec<SetFace> {
-        let mut faces = self.frit_faces();
+        self.with_builtin(self.frit_faces())
+    }
+
+    /// `faces`, then the built-in font, which draws every character the
+    /// frit does not give, as the console draws it.
+    ///
+    /// References:
+    /// - ADR-1200 D7: the built-in font draws what the frit lacks.
+    fn with_builtin(&self, mut faces: Vec<SetFace>) -> Vec<SetFace> {
         let cell_height = faces.first().map_or(self.face_height, |f| f.cell().height);
         if let Some(face) = builtin(builtin_name(cell_height, &self.locale))
             .and_then(|set| SetFace::new(set, self.face_height))
@@ -232,6 +289,23 @@ impl Sample {
             faces.push(face);
         }
         faces
+    }
+
+    /// The pictures of the script cards this specimen was asked for with,
+    /// in their order: each sentence in the frit, drawn as the console
+    /// draws it ([`super::lay_out_text`]), or why it has no picture.
+    pub fn cards(&self) -> Vec<Result<Picture, String>> {
+        let own: Vec<SetFace> = self
+            .card_sets
+            .iter()
+            .filter_map(|s| SetFace::new(Arc::clone(s), self.face_height))
+            .collect();
+        let count = own.len();
+        let faces = self.with_builtin(own);
+        self.cards
+            .iter()
+            .map(|laid| draw_laid(&faces, count, laid))
+            .collect()
     }
 
     /// Where each character of the specimen is drawn from, each once, in

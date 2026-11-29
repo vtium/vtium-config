@@ -48,12 +48,13 @@ pub enum Effect {
     Install(crate::draft::Plan),
     /// Draws the detailed specimen of the font set `font` at `height`
     /// pixels, at most `max` pixels, its summary counted on the display
-    /// `display`.
+    /// `display`, and the picture of each script card of `cards`.
     Specimen {
         font: String,
         height: u32,
         max: (u32, u32),
         display: (u32, u32),
+        cards: Vec<crate::specimen::CardAsk>,
     },
     /// Asks the font helper for the font set `font`'s character cell at
     /// `height` pixels.

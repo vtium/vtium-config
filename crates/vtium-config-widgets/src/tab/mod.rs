@@ -158,6 +158,14 @@ pub trait Tab<S: Previews + Fixes, A, C> {
         None
     }
 
+    /// The cards that follow the tab's preview on `shared`, each a
+    /// picture of its own in its place, such as the Fonts tab's script
+    /// cards after a font's sample characters. A tab shows none by
+    /// default.
+    fn cards(&self, _shared: &S) -> S::Cards {
+        S::Cards::default()
+    }
+
     /// The lines of F1's list of every key of the screen on `node`, laid
     /// out `width` columns wide, each with the role it is drawn in, where
     /// the tab gives a topic for that screen: the Help tab answers for the

@@ -371,7 +371,8 @@ pub fn drive_with(
                         height,
                         max,
                         display,
-                    } => machine.specimen(font, height, max, display, &back),
+                        cards,
+                    } => machine.specimen(font, height, (max, display), cards, &back),
                     Effect::Summary { font, height } => machine.summary(font, height, &back),
                     Effect::Pointers { theme, size, max } => {
                         machine.pointers(theme, size, max, &back);

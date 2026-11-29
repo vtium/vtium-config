@@ -18,6 +18,18 @@
 /// The image id the TUI's preview takes.
 pub const IMAGE_ID: u32 = 1201;
 
+/// The image id of the `n`th script card's picture, from 0, which follow
+/// the preview's: a card is a picture of its own beside the detailed
+/// specimen.
+///
+/// References:
+/// - ADR-1201 D4, its note of 2026-11-29: each script card is a picture of its own.
+pub fn card_id(n: usize) -> u32 {
+    IMAGE_ID
+        .saturating_add(1)
+        .saturating_add(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
 /// The most base64 bytes one command carries, as the protocol asks.
 pub const CHUNK: usize = 4096;
 

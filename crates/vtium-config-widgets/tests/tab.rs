@@ -24,6 +24,7 @@ struct Shared {
 /// A test tab previews a font by its family.
 impl Previews for Shared {
     type Preview<'a> = &'a str;
+    type Cards = ();
 }
 
 /// A test tab's fix is the name of what it fixes.
