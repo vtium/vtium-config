@@ -11,9 +11,17 @@
 //! adds or changes shows its new colors before Save. Everything here reads
 //! the document and the resources found at start, and no folder.
 //!
+//! [`editor`] is the editor of a scheme of the person's own, which sets
+//! its colors one change at a time, [`screen`] draws it, and [`words`]
+//! holds what it says.
+//!
 //! References:
 //! - ADR-1205 D10, "Where palette files live": the two folders, the administrator's file winning on a name, the name rule, and `custom`.
 //! - ADR-1205 D10, "How a look picks a palette": a look's `palette` wins over the top level's, and with neither set a head draws `legacy`.
+
+pub mod editor;
+pub mod screen;
+pub mod words;
 
 use std::path::PathBuf;
 
@@ -23,7 +31,7 @@ use vtium_term::Palette;
 
 use crate::card;
 use crate::list::{self, Scheme};
-use crate::words;
+use crate::words as tab_words;
 
 /// Where a color scheme comes from, which decides what the person can do
 /// with it: a built-in or shipped scheme is copied before it is edited,
@@ -121,7 +129,7 @@ pub fn parsed(text: &str) -> Result<Palette, String> {
     match vtium_settings::palette::parse(text.as_bytes()) {
         Ok((palette, ..)) => Ok(palette),
         Err((faults, _)) => Err(faults.first().map_or_else(String::new, |f| match f.line {
-            Some(line) => words::on_line(line, &f.reason.to_string()),
+            Some(line) => tab_words::on_line(line, &f.reason.to_string()),
             None => f.reason.to_string(),
         })),
     }
@@ -187,12 +195,12 @@ pub fn active(shared: &Shared, s: &Scheme) -> bool {
 pub fn mark(shared: &Shared, s: &Scheme) -> Option<&'static str> {
     let n = name(shared, s);
     if removed(shared, &n) {
-        return Some(words::REMOVED_AT_SAVE);
+        return Some(tab_words::REMOVED_AT_SAVE);
     }
     match s {
-        Scheme::Added(_) => Some(words::NEW_NOT_SAVED),
+        Scheme::Added(_) => Some(tab_words::NEW_NOT_SAVED),
         Scheme::File(_) if shared.document().content().schemes.kept.contains_key(&n) => {
-            Some(words::CHANGED_NOT_SAVED)
+            Some(tab_words::CHANGED_NOT_SAVED)
         }
         _ => None,
     }

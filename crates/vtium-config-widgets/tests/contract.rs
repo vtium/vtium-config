@@ -420,6 +420,7 @@ fn the_search_fields_are_the_d11_table_s_and_none_elsewhere() {
         ("looks.look.list", &["choice"][..]),
         ("settings.section.list", &["choice"][..]),
         ("looks.new-frit.list", &["choice"][..]),
+        ("looks.scheme-edit.list", &["choice"][..]),
     ]
     .into_iter()
     .collect();

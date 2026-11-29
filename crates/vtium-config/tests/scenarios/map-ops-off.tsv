@@ -6883,7 +6883,7 @@ ops-off looks-resources(Color; undo) +unsaved	Shrink	ops-off any.too-small(undo)
 ops-off looks-resources(Color; undo) +unsaved	Space	ops-off looks-resources(Color; undo) +unsaved	change
 ops-off looks-resources(Color; undo) +unsaved	Tab	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	c	ops-off looks.scheme-name(=Name; undo) +unsaved	
-ops-off looks-resources(Color; undo) +unsaved	e	ops-off looks.scheme-edit(undo) +unsaved	
+ops-off looks-resources(Color; undo) +unsaved	e	ops-off looks.scheme-edit(The; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	n	ops-off looks.scheme-name(=Name; undo) +unsaved	
 ops-off looks-resources(Color; undo) +unsaved	q	ops-off left	exit 0
 ops-off looks-resources(Color; undo) +unsaved	r	ops-off any.question.confirm(yes r.view.resources; undo) +unsaved	
@@ -7682,22 +7682,72 @@ ops-off looks.pointer(undo) +unsaved	Esc	ops-off looks-resources(Pointer; undo) 
 ops-off looks.pointer(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off looks.pointer(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.pointer(undo) +unsaved	q	ops-off left	exit 0
-ops-off looks.scheme-edit +unsaved	Click button	ops-off looks-resources(Pointer) +unsaved	
+ops-off looks.scheme-edit +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off looks.scheme-edit +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-edit +unsaved	Ctrl-F	ops-off any.find +unsaved	
-ops-off looks.scheme-edit +unsaved	Ctrl-Y	ops-off looks.scheme-edit(undo) +unsaved	change
+ops-off looks.scheme-edit +unsaved	Ctrl-Y	ops-off looks.scheme-edit(The; undo) +unsaved	change
 ops-off looks.scheme-edit +unsaved	Esc	ops-off looks-resources(Pointer) +unsaved	
 ops-off looks.scheme-edit +unsaved	F1	ops-off any.about +unsaved	
 ops-off looks.scheme-edit +unsaved	Shrink	ops-off any.too-small +unsaved	
 ops-off looks.scheme-edit +unsaved	q	ops-off left	exit 0
-ops-off looks.scheme-edit(undo) +unsaved	Click button	ops-off looks-resources(Color; undo) +unsaved	
-ops-off looks.scheme-edit(undo) +unsaved	Ctrl-C	ops-off left	exit 0
-ops-off looks.scheme-edit(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off looks.scheme-edit(undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit +unsaved	change
-ops-off looks.scheme-edit(undo) +unsaved	Esc	ops-off looks-resources(Color; undo) +unsaved	
-ops-off looks.scheme-edit(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
-ops-off looks.scheme-edit(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
-ops-off looks.scheme-edit(undo) +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit(The; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Click button	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit +unsaved	change
+ops-off looks.scheme-edit(The; undo) +unsaved	Enter	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Esc	ops-off looks-resources(Color; undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit(The; undo) +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit.list +unsaved	?	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Click button	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Click outside	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Click row	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list +unsaved	Ctrl-F	ops-off any.find +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Ctrl-Y	ops-off looks.scheme-edit.list(The; undo) +unsaved	change
+ops-off looks.scheme-edit.list +unsaved	Down	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	End	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Enter	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Esc	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	F1	ops-off any.about +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Home	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	PgDn	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	PgUp	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off looks.scheme-edit.list +unsaved	Up	ops-off looks.scheme-edit +unsaved	
+ops-off looks.scheme-edit.list +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Click button	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Down	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	End	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Enter	ops-off looks.scheme-edit.typing(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	PgDn	ops-off looks.scheme-edit.list(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(=Type; undo) +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit.list(The; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Ctrl-Z	ops-off looks.scheme-edit.list +unsaved	change
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Enter	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Home	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	PgUp	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	Up	ops-off looks.scheme-edit.list(=Type; undo) +unsaved	
+ops-off looks.scheme-edit.list(The; undo) +unsaved	q	ops-off left	exit 0
+ops-off looks.scheme-edit.typing(The; undo) +unsaved	Click button	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.typing(The; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off looks.scheme-edit.typing(The; undo) +unsaved	Esc	ops-off looks.scheme-edit(The; undo) +unsaved	
+ops-off looks.scheme-edit.typing(The; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off looks.scheme-name(=Name) +unsaved	Click button	ops-off looks-resources(Color) +unsaved	
 ops-off looks.scheme-name(=Name) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off looks.scheme-name(=Name) +unsaved	Enter	ops-off looks-resources(Color; undo) +unsaved	change

@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 68  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 90  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 91  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Looks  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
+ Help                │ Looks  lines 1 to 24 of 68  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Looks tab: the looks, the font sets, the color schemes and the installed 
   Effects            │ pointer themes, as four groups of one list, with a preview of the            
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Looks  lines 1 to 19 of 90  [PgUp] [PgDn]                   
+ Help             │ Looks  lines 1 to 19 of 91  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Looks tab: the looks, the font sets, the color schemes  
   Effects         │ and the installed pointer themes, as four groups of one     
