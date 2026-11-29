@@ -723,7 +723,7 @@ impl FlowTab {
         let (flow, doc) = (&model.flow, &model.doc);
         let new = &self.state.new;
         match &obj {
-            Obj::Pal(Slot::Template(st)) => say(words::template_space(st.name())),
+            Obj::Pal(Slot::Template(st)) => say(words::template_space(*st)),
             Obj::New(Slot::Empty(_)) => say(words::EMPTY_SPACE),
             Obj::Pal(Slot::Display(_)) if new.active => {
                 say_more(words::ACTIVE_NO_DISPLAY, words::ACTIVE_NO_DISPLAY_MORE)
@@ -743,7 +743,7 @@ impl FlowTab {
                     .displays
                     .iter()
                     .find(|d| d.found && paths::own_key(flow, Kind::Display, d).is_empty())
-                    .map_or_else(|| "this display".to_owned(), |d| d.name.clone());
+                    .map_or_else(|| words::THIS_DISPLAY.to_owned(), |d| d.name.clone());
                 say_more(
                     words::display_no_match(&name),
                     words::display_no_match_more(&name),
@@ -838,7 +838,7 @@ impl FlowTab {
             .find(|d| !wide && d.found && d.keys.iter().any(|k| k == sel))
             .map_or_else(
                 || paths::title(flow, kind, sel).0,
-                |d| format!("the {}", d.name),
+                |d| words::the_device(&d.name),
             );
         if done == Picked::Removed {
             return say(words::piece_out(&title));

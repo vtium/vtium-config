@@ -75,49 +75,25 @@ pub struct Choice {
 /// The choices that match by one key, each with its key, its label and
 /// what it catches: a display's first, then an input's.
 const FILTERS: [(&str, &str, &str); 11] = [
-    (
-        "edid",
-        "This monitor",
-        "one monitor by its EDID, on any port",
-    ),
-    (
-        "connector",
-        "Connector",
-        "the display on one connector, such as HDMI-A-1",
-    ),
-    (
-        "connector-path",
-        "Hub port",
-        "the display on one port of a DisplayPort hub",
-    ),
-    (
-        "card",
-        "Graphics card",
-        "every display on one graphics card",
-    ),
-    ("path", "USB port", "devices plugged into one USB port"),
+    ("edid", words::THIS_MONITOR, words::THIS_MONITOR_ABOUT),
+    ("connector", words::CONNECTOR, words::CONNECTOR_ABOUT),
+    ("connector-path", words::HUB_PORT, words::HUB_PORT_ABOUT),
+    ("card", words::GRAPHICS_CARD, words::GRAPHICS_CARD_ABOUT),
+    ("path", words::USB_PORT, words::USB_PORT_ABOUT),
     (
         "serial",
-        "This one device",
-        "one device by its serial number, in any port",
+        words::THIS_ONE_DEVICE,
+        words::THIS_ONE_DEVICE_ABOUT,
     ),
-    ("id", "Model", "every device of one make and model"),
+    ("id", words::MODEL, words::MODEL_ABOUT),
     (
         "bluetooth",
-        "Bluetooth device",
-        "one paired Bluetooth device",
+        words::BLUETOOTH_DEVICE,
+        words::BLUETOOTH_DEVICE_ABOUT,
     ),
-    ("name", "Device name", "devices that report a given name"),
-    (
-        "class",
-        "Device type",
-        "touchscreens, tablets, joysticks and other kinds",
-    ),
-    (
-        "udev",
-        "udev property",
-        "devices with a given udev property",
-    ),
+    ("name", words::DEVICE_NAME, words::DEVICE_NAME_ABOUT),
+    ("class", words::DEVICE_TYPE, words::DEVICE_TYPE_ABOUT),
+    ("udev", words::UDEV_PROPERTY, words::UDEV_PROPERTY_ABOUT),
 ];
 
 /// The keys a display's choices match by; every other key is an input's.
@@ -374,7 +350,7 @@ impl FlowTab {
                     label: FILTERS
                         .iter()
                         .find(|(k, _, _)| *k == key)
-                        .map_or("udev property", |(_, l, _)| l),
+                        .map_or(words::UDEV_PROPERTY, |(_, l, _)| l),
                     line: 0,
                     typing: None,
                 });
@@ -468,8 +444,8 @@ pub fn draw(model: &Model, m: &Maker, buf: &mut Buffer, area: Rect, color: bool)
     let height = usize::from(area.height);
     let mut s = Sheet::new(buf, area, color);
     s.crumb(m.stage.name());
-    let (heading, question) = words::maker_heading(m.stage.name());
-    let x = s.put_bold(1, 2, &heading, Role::Heading);
+    let (heading, question) = words::maker_heading(m.stage);
+    let x = s.put_bold(1, 2, heading, Role::Heading);
     s.put(
         x.saturating_add(3),
         2,
@@ -540,12 +516,7 @@ pub fn full_text(model: &Model, m: &Maker) -> Option<String> {
     if let Some(p) = &m.picker {
         return match pickers::values(&model.flow, m.stage, p.key).get(p.line)? {
             Pick::Value { sel, devices } => Some(format!("{sel}: {}.", devices.join(", "))),
-            Pick::Typed => Some(format!(
-                "{}: {} for {}.",
-                words::OTHER,
-                words::TYPE_A_VALUE,
-                p.label
-            )),
+            Pick::Typed => Some(words::typed_full(p.label)),
         };
     }
     let c = choices(m.stage, &looks(model)).into_iter().nth(m.line)?;

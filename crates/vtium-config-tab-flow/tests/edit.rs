@@ -25,10 +25,11 @@ use common::*;
 use ratatui_core::style::Modifier;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
+use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
 use vtium_config_tab_flow::parts::Stage;
 use vtium_config_tab_flow::paths::Piece;
-use vtium_config_tab_flow::{FlowTab, Level};
+use vtium_config_tab_flow::{FlowTab, Level, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::input::Key;
 use vtium_config_widgets::tab::Tab;
@@ -174,14 +175,14 @@ fn a_terminal_s_card_shows_its_lines_and_what_it_draws() {
             let mut t = on_card(&shared, cols, rows);
             let text = shot(&shared, &mut t, &format!("card-{name}"), cols, rows);
             for must in [
-                "TERMINAL",
-                "Name",
-                "Look",
-                "VTs",
-                "Consoles",
-                "Login",
-                "Switch on Enter",
-                "WHAT THIS TERMINAL DRAWS",
+                edit_words::TERMINAL,
+                edit_words::NAME,
+                edit_words::LOOK,
+                edit_words::VTS,
+                edit_words::CONSOLES,
+                edit_words::LOGIN,
+                edit_words::SWITCH,
+                edit_words::SUBFLOW_TITLE,
                 "[e]",
             ] {
                 assert!(text.contains(must), "{name} {cols}x{rows}: {must}\n{text}");
@@ -209,7 +210,7 @@ fn a_terminal_s_card_shows_its_lines_and_what_it_draws() {
             }
             let text = shot(&shared, &mut t, &format!("card-switch-{name}"), cols, rows);
             assert!(text.contains("● off") && text.contains("○ on"), "{text}");
-            assert!(full_text_of(&shared, &t).contains("Switch on Enter"));
+            assert!(full_text_of(&shared, &t).contains(edit_words::SWITCH));
         }
     }
 }
@@ -391,10 +392,10 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
                 rows,
             );
             for must in [
-                "ADD A DISPLAY",
-                "All displays",
-                "OR CHOOSE BY",
-                "Graphics card",
+                edit_words::maker_heading(Stage::Display).0,
+                words::ANY_DISPLAY,
+                edit_words::OR_CHOOSE_BY,
+                edit_words::GRAPHICS_CARD,
             ] {
                 assert!(text.contains(must), "{must}\n{text}");
             }
@@ -427,11 +428,11 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             let mut t = on_maker(&shared, "input", cols, rows);
             let text = shot(&shared, &mut t, &format!("maker-input-{name}"), cols, rows);
             for must in [
-                "ADD AN INPUT",
-                "No input",
-                "OR CHOOSE BY",
-                "udev property",
-                "(advanced)",
+                edit_words::maker_heading(Stage::Input).0,
+                words::NO_INPUT,
+                edit_words::OR_CHOOSE_BY,
+                edit_words::UDEV_PROPERTY,
+                edit_words::ADVANCED,
             ] {
                 assert!(text.contains(must), "{must}\n{text}");
             }
@@ -516,9 +517,9 @@ fn new_path_s_card_names_the_terminal_and_sets_its_vts() {
             let mut t = on_new_card(&mut shared, cols, rows);
             let text = shot(&shared, &mut t, &format!("new-card-{name}"), cols, rows);
             for must in [
-                "THE NEW PATH'S TERMINAL",
-                "Name",
-                "VTs",
+                edit_words::NEW_TERMINAL,
+                edit_words::NAME,
+                edit_words::VTS,
                 "terminal-",
                 "[Space]",
             ] {
@@ -557,7 +558,7 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
             type_text(&shared, &mut t, "Big screen");
             let text = shot(&shared, &mut t, &format!("label-typing-{name}"), cols, rows);
             assert!(
-                text.contains("Big screen_") && text.contains("[Enter] keeps it; blank removes it"),
+                text.contains("Big screen_") && text.contains(edit_words::LABEL_HINT),
                 "{text}"
             );
             assert_eq!(
@@ -587,7 +588,10 @@ fn a_part_s_label_is_typed_and_set_as_one_change() {
         );
         for (cols, rows) in SIZES {
             let text = shot(&shared, &mut t, &format!("label-set-{name}"), cols, rows);
-            assert!(text.contains("The label is now “Big screen”."), "{text}");
+            assert!(
+                text.contains(&edit_words::label_set("Big screen")),
+                "{text}"
+            );
         }
         // a label that starts with # is refused
         press(&shared, &mut t, "enter.layer.flow-detail");

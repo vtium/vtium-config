@@ -24,7 +24,7 @@ use common::*;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Op, Request, Shared};
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
-use vtium_config_tab_flow::{FlowTab, Level};
+use vtium_config_tab_flow::{FlowTab, Level, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::tab::Tab;
 
@@ -51,11 +51,11 @@ fn tab_on(name: &str, shared: &Shared, node: &str) -> FlowTab {
     let mut t = tab(shared);
     let (part, section) = match (node, name) {
         ("flow", _) => return t,
-        ("flow.detail" | "flow.detail.choices", "workstation") => ("DP-8", "PARTS"),
-        ("flow.detail" | "flow.detail.choices", _) => ("Keyboard 07", "PARTS"),
-        ("flow.info", "workstation") => ("All displays", "CONFIGURATION"),
-        ("flow.info", _) => ("Mouse 42", "CONFIGURATION"),
-        ("flow.others", _) => ("1 other input", "PARTS"),
+        ("flow.detail" | "flow.detail.choices", "workstation") => ("DP-8", words::PARTS),
+        ("flow.detail" | "flow.detail.choices", _) => ("Keyboard 07", words::PARTS),
+        ("flow.info", "workstation") => (words::ANY_DISPLAY, words::CONFIGURATION),
+        ("flow.info", _) => ("Mouse 42", words::CONFIGURATION),
+        ("flow.others", _) => ("1 other input", words::PARTS),
         _ => panic!("no way to {node}"),
     };
     assert!(go_to(shared, &mut t, part, section), "{name}: {part}");
@@ -314,10 +314,14 @@ fn space_picks_a_part_into_new_path_and_takes_it_out() {
     with_message(&mut shared, &said);
     assert_eq!(t.state().new.inputs.len(), 1);
     let line = shared.message.as_ref().map(|m| m.line.as_str());
-    assert_eq!(
-        line,
-        Some("Picked the ThinkPad Extra Buttons. Now pick a display.")
+    let (picked, _) = words::picked(
+        "the ThinkPad Extra Buttons",
+        false,
+        words::Next::Display,
+        false,
+        false,
     );
+    assert_eq!(line, Some(picked.as_str()));
     // the picked part's box in NEW PATH
     assert!(text_of(&screen(&shared, &t, 100, 30, true)).contains("✓ ThinkPad Extra Buttons"));
     press(&shared, &mut t, "space.view.flow");
@@ -329,7 +333,7 @@ fn space_picks_a_part_into_new_path_and_takes_it_out() {
     with_message(&mut shared, &cleared);
     assert_eq!(
         shared.message.as_ref().map(|m| m.line.as_str()),
-        Some("Cleared NEW PATH.")
+        Some(words::NEW_PATH_CLEARED)
     );
 }
 
