@@ -1,0 +1,258 @@
+//! The draft's files and its manifest: which names a draft may hold, the
+//! installed file each one replaces, the draft that a save writes, and the
+//! manifest's lines read back, each checked.
+//!
+//! References:
+//! - ADR-1201 D5: the draft a save becomes.
+//! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
+
+use std::io;
+use std::path::{Path, PathBuf};
+
+use crate::draft::{Accepts, After, Plan};
+use crate::frit::valid_name;
+use crate::schemes::install as schemes;
+
+use super::system_font::{local_fonts, valid_font_name};
+use super::words;
+use super::{Targets, hash};
+
+/// The draft's list of files.
+pub const MANIFEST: &str = "MANIFEST";
+
+/// The manifest line's words that accept a vtium.conf that wires no
+/// complete route (ADR-1403 D8).
+const ACCEPT_NO_ROUTE: &str = "accept\tno-complete-route";
+
+/// The manifest line's words that accept every problem the check reports,
+/// after Save anyway (ADR-1403 D8, its note of 2026-11-28).
+const ACCEPT_PROBLEMS: &str = "accept\tproblems";
+
+/// The manifest line's words for Save's no: enable vtium on the VTs the
+/// heads name, and start and restart nothing.
+const AFTER_ENABLE: &str = "after\tenable";
+
+/// The manifest line's words for Save's yes: enable vtium on the VTs the
+/// heads name, then start and restart it.
+const AFTER_RESTART: &str = "after\trestart";
+
+/// The most bytes of the manifest.
+pub(super) const MANIFEST_MAX: u64 = 64 * 1024;
+
+/// One file of a draft.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Entry {
+    /// A file to write: its name in the draft, and the hash of the
+    /// installed file it replaces, `None` for a new file.
+    Write { name: String, was: Option<String> },
+    /// A frit or a color scheme to remove, by its name in the draft, and
+    /// its hash.
+    Remove { name: String, was: String },
+    /// What the person accepts from the check: a vtium.conf that wires
+    /// no complete route, or every problem.
+    Accept(Accepts),
+    /// What the person chose for the VTs once the files are written.
+    After(After),
+}
+
+/// The draft's name for the batch file.
+pub(super) const BATCH: &str = "batch.conf";
+
+/// The folder in a draft that holds a font to install as a system font.
+pub(super) const SYSTEM_FONT: &str = "system-font";
+
+/// Whether `name` is a name a draft may hold: `vtium.conf`, `batch.conf`,
+/// `fonts/NAME.vtfrit` for a frit's name, `palettes/NAME.palette` for a
+/// color scheme's name, or `system-font/NAME` for a font file's name.
+pub(super) fn known(name: &str) -> bool {
+    name == "vtium.conf"
+        || name == BATCH
+        || name
+            .strip_prefix("fonts/")
+            .and_then(|n| n.strip_suffix(".vtfrit"))
+            .is_some_and(valid_name)
+        || schemes::draft_name(name).is_some()
+        || system_font_name(name).is_some()
+}
+
+/// Whether the draft's file `name` is a file the draft may remove: a frit
+/// or a color scheme.
+fn removable(name: &str) -> bool {
+    name.starts_with("fonts/") || schemes::draft_name(name).is_some()
+}
+
+/// The font file's name in the draft's name `system-font/NAME`, when NAME
+/// is one a system font may have ([`font_name_refusal`]).
+pub(super) fn system_font_name(name: &str) -> Option<&str> {
+    name.strip_prefix(SYSTEM_FONT)
+        .and_then(|n| n.strip_prefix('/'))
+        .filter(|n| valid_font_name(n))
+}
+
+/// The installed path the draft's file `name` replaces, or why a frit
+/// has none: there is no frits' directory.
+pub(super) fn target(targets: &Targets, name: &str) -> Result<PathBuf, String> {
+    if name == BATCH {
+        return Ok(crate::batch::batch_file(targets));
+    }
+    if let Some(font) = system_font_name(name) {
+        return Ok(local_fonts(targets).join(font));
+    }
+    if let Some(scheme) = schemes::draft_name(name) {
+        return Ok(crate::schemes::file(
+            &crate::schemes::folder(targets),
+            scheme,
+        ));
+    }
+    match name.strip_prefix("fonts/") {
+        Some(frit) => targets
+            .frits
+            .as_ref()
+            .map(|dir| dir.join(frit))
+            .map_err(Clone::clone),
+        None => Ok(targets.configdir.join(name)),
+    }
+}
+
+/// The draft's name for the installed file `path`, when it is one a draft
+/// holds.
+fn name_for(targets: &Targets, path: &Path) -> Option<String> {
+    if path == crate::batch::batch_file(targets) {
+        return Some(BATCH.to_owned());
+    }
+    if path.parent() == Some(crate::schemes::folder(targets).as_path()) {
+        return schemes::name_for(path.file_name()?.to_str()?);
+    }
+    if path.parent() == Some(targets.configdir.as_path()) {
+        let name = path.file_name()?.to_str()?;
+        return (name == "vtium.conf").then(|| name.to_owned());
+    }
+    if targets
+        .frits
+        .as_ref()
+        .is_ok_and(|dir| path.parent() == Some(dir.as_path()))
+    {
+        let name = format!("fonts/{}", path.file_name()?.to_str()?);
+        return known(&name).then_some(name);
+    }
+    None
+}
+
+/// Writes `plan` as a new draft under `root`, and returns the draft's
+/// directory.
+pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<PathBuf> {
+    std::fs::create_dir_all(root)?;
+    let dir = new_dir(root)?;
+    std::fs::create_dir(dir.join("fonts"))?;
+    std::fs::create_dir(dir.join(schemes::DRAFT_FOLDER))?;
+    let mut manifest = String::new();
+    if !plan.system_fonts.is_empty() {
+        std::fs::create_dir(dir.join(SYSTEM_FONT))?;
+    }
+    for font in &plan.system_fonts {
+        manifest.push_str(&font.write_into(&dir)?);
+    }
+    for file in &plan.files {
+        let name = name_for(targets, &file.path).ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                words::not_in_a_draft(file.path.display()),
+            )
+        })?;
+        std::fs::write(dir.join(&name), &file.new)?;
+        let was = file
+            .old
+            .as_deref()
+            .map_or_else(|| "new".to_owned(), |old| hash(old.as_bytes()));
+        manifest.push_str(&format!("write\t{name}\t{was}\n"));
+    }
+    for removal in &plan.removals {
+        let name = name_for(targets, &removal.path)
+            .filter(|n| removable(n))
+            .ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    words::not_removable(removal.path.display()),
+                )
+            })?;
+        let was = hash(&removal.old);
+        manifest.push_str(&format!("remove\t{name}\t{was}\n"));
+    }
+    match plan.accepts {
+        Accepts::Nothing => {}
+        Accepts::NoRoute => {
+            manifest.push_str(ACCEPT_NO_ROUTE);
+            manifest.push('\n');
+        }
+        Accepts::Problems => {
+            manifest.push_str(ACCEPT_PROBLEMS);
+            manifest.push('\n');
+        }
+    }
+    match plan.after {
+        After::Caller => {}
+        After::Enable => {
+            manifest.push_str(AFTER_ENABLE);
+            manifest.push('\n');
+        }
+        After::Restart => {
+            manifest.push_str(AFTER_RESTART);
+            manifest.push('\n');
+        }
+    }
+    std::fs::write(dir.join(MANIFEST), manifest)?;
+    Ok(dir)
+}
+
+/// A new directory under `root`, named for the time it was made.
+pub(super) fn new_dir(root: &Path) -> io::Result<PathBuf> {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a draft's directory is named for the time it was made (ADR-1401 D12)"
+    )]
+    let now = std::time::SystemTime::now();
+    let secs = now
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let pid = std::process::id();
+    for n in 0..100u32 {
+        let dir = root.join(format!("{secs}-{pid}-{n}"));
+        match std::fs::create_dir(&dir) {
+            Ok(()) => return Ok(dir),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        words::NO_FREE_DRAFT_DIRECTORY,
+    ))
+}
+
+/// The manifest's entries, each line checked.
+pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
+    let mut out = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let n = n.saturating_add(1);
+        let fields: Vec<&str> = line.split('\t').collect();
+        let entry = match fields.as_slice() {
+            ["accept", "no-complete-route"] => Entry::Accept(Accepts::NoRoute),
+            ["accept", "problems"] => Entry::Accept(Accepts::Problems),
+            ["after", "enable"] => Entry::After(After::Enable),
+            ["after", "restart"] => Entry::After(After::Restart),
+            ["write", name, was] if known(name) => Entry::Write {
+                name: (*name).to_owned(),
+                was: (*was != "new").then(|| (*was).to_owned()),
+            },
+            ["remove", name, was] if known(name) && removable(name) => Entry::Remove {
+                name: (*name).to_owned(),
+                was: (*was).to_owned(),
+            },
+            _ => {
+                return Err(words::bad_manifest_line(MANIFEST, n));
+            }
+        };
+        out.push(entry);
+    }
+    Ok(out)
+}
