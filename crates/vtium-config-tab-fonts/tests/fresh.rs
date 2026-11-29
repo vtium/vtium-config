@@ -1,4 +1,4 @@
-//! Activate missing on the Fonts tab of a fresh machine: vtium and
+//! Activate needed fonts on the Fonts tab of a fresh machine: vtium and
 //! vtium-fonts just installed, with no vtium.conf and no batch.conf. A
 //! person picks one of the font sets the console packages install, and
 //! presses `[A]`, or Enter on the list's first item. Afterwards no font
@@ -7,7 +7,7 @@
 //! writes reads with no fault and keeps the fresh install's own fonts.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing activates the fonts not active as one change, and a font that is not installed is never activated.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts activates the fonts not active as one change, and a font that is not installed is never activated.
 //! - ADR-1204 D8, "A set finds its optional sources": a set works without a font that only its layers name.
 
 mod common;
@@ -31,7 +31,7 @@ fn picked(set: &str) -> Shared {
     shared
 }
 
-/// Everything that holds once Activate missing ran on `set`.
+/// Everything that holds once Activate needed fonts ran on `set`.
 fn settled(tab: &Fonts, shared: &Shared, set: &str) {
     screen(tab, shared, 100, 30, true);
     let known = tab.known(shared);

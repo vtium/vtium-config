@@ -228,7 +228,7 @@ fn a_tab_answers_its_bar_s_counts_its_preview_and_f1_s_keys_through_the_trait() 
         fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
             vec![(
                 "shift-a.view.fonts",
-                format!("Activate missing ({})", shared.fonts.len()),
+                format!("Activate needed ({})", shared.fonts.len()),
             )]
         }
         fn preview<'a>(&self, shared: &'a Shared) -> Option<&'a str> {
@@ -242,7 +242,7 @@ fn a_tab_answers_its_bar_s_counts_its_preview_and_f1_s_keys_through_the_trait() 
     let tab: Box<dyn Tab<Shared, Action, Command>> = Box::new(Answering);
     assert_eq!(
         tab.bar_labels(&s),
-        [("shift-a.view.fonts", "Activate missing (3)".to_owned())]
+        [("shift-a.view.fonts", "Activate needed (3)".to_owned())]
     );
     assert_eq!(tab.preview(&s), Some("Cullet Mono"));
     assert_eq!(

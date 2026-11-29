@@ -134,7 +134,7 @@ fn each_of_the_five_states_shows_its_mark_in_words() {
             "○ turned off",
             vtium_config_core::fontuse::words::NOT_USABLE_YET,
             "trust",
-            "Activate missing fonts (1)",
+            "Activate needed fonts (1)",
         ],
         true,
         |tab, shared, w, h| {

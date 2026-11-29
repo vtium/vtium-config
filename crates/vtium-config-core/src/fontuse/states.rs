@@ -40,10 +40,10 @@ pub enum State {
     Active,
     /// The file is installed and passes the trust rule, but nothing in the
     /// batch lists it, so the configuration draws without it. Activate
-    /// missing activates it.
+    /// needed fonts activates it.
     NotActive,
     /// The file is installed and passes the trust rule, and root turned it
-    /// off, or the document does. Activate missing leaves it off.
+    /// off, or the document does. Activate needed fonts leaves it off.
     TurnedOff(Off),
     /// A file of the font is installed but fails the trust rule. `check`
     /// names the file and the check it failed, in the words of `vtium
@@ -102,9 +102,9 @@ impl State {
 /// active.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
-    /// The fonts Activate missing activates.
+    /// The fonts Activate needed fonts activates.
     pub not_active: usize,
-    /// The fonts turned off on purpose, which Activate missing leaves off
+    /// The fonts turned off on purpose, which Activate needed fonts leaves off
     /// and the Problems list does not warn of.
     pub turned_off: usize,
     /// The fonts that fail the trust rule, the person's own among them.
@@ -119,7 +119,7 @@ impl Counts {
         *self == Counts::default()
     }
 
-    /// The fonts Activate missing cannot activate, which its message
+    /// The fonts Activate needed fonts cannot activate, which its message
     /// counts as "more".
     pub fn cannot(&self) -> usize {
         self.fails_trust.saturating_add(self.missing)
@@ -172,7 +172,7 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
 /// The system copy that stands for the font file at `path`, where it is a
 /// font of the person's own that is a system font too: the copy the
 /// document installs, else a copy with the same bytes that the system
-/// fonts folder holds already. Space and Activate missing activate this
+/// fonts folder holds already. Space and Activate needed fonts activate this
 /// copy in the font's place, since vtium takes no font from the person's
 /// own folders. `None` for any other file.
 pub fn copy_of(path: &Path, changes: &Changes, machine: &Machine<'_>) -> Option<PathBuf> {

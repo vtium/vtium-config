@@ -1,6 +1,6 @@
 [package]
 name = "vtium-config-tab-fonts"
-description = "The Fonts tab of vtium-config's TUI: the fonts found on this system with their filters and search, the highlighted font's facts beside the list, a font's detail, Space and Activate missing, and the marks every font carries"
+description = "The Fonts tab of vtium-config's TUI: the fonts found on this system with their filters and search, the highlighted font's facts beside the list, a font's detail, Space and Activate needed fonts, and the marks every font carries"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -38,7 +38,7 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 
 [features]
 # What only the tests read: the search the list was filtered by, the
-# fonts Activate missing would activate, and how often the tree was laid
+# fonts Activate needed fonts would activate, and how often the tree was laid
 # out and the states built, which shows that a key does neither. Only
 # [dev-dependencies] lines turn it on, so no shipped binary carries it.
 #
@@ -50,7 +50,7 @@ test-hooks = []
 # The crate's own test hooks, for its integration tests.
 vtium-config-tab-fonts = { path = ".", features = ["test-hooks"] }
 # The screen map's machine and a large machine, which the screen tests
-# draw the tab on, and the fresh machine that the test of Activate missing
+# draw the tab on, and the fresh machine that the test of Activate needed fonts
 # after a fresh install runs on, with the console's font sets it walks and
 # the count of folder reads, which shows that a key reads no folder.
 vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }

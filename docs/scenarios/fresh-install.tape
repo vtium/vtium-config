@@ -1,6 +1,6 @@
 # Change the configuration: "A fresh install". No vtium.conf is installed,
 # so vtium-config opens on Flow with a draft that holds only vtium.conf's
-# header. font-name names the font set cullet-mono, [A] Activate missing
+# header. font-name names the font set cullet-mono, [A] Activate needed
 # on the Fonts tab activates the font its emoji layer needs, the Problems
 # list is empty, and the first Save writes vtium.conf and batch.conf.
 Expect At flow

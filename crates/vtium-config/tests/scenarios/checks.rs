@@ -318,7 +318,7 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 }
 
 /// The labelled rows whose button the records show only while it can act:
-/// Activate missing, while the configuration uses a font that is
+/// Activate needed fonts, while the configuration uses a font that is
 /// installed and trusted but not active; Space in the Fonts tab, on a
 /// family or a font but not on bitmap, outline, a class or the filter
 /// line; Space on a color map, a shader, a color scheme file or a pointer
@@ -331,7 +331,7 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///
 /// References:
 /// - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-///   the Fonts tab's bar shows `[A] Activate missing (3)` while there is
+///   the Fonts tab's bar shows `[A] Activate needed fonts (3)` while there is
 ///   such a font.
 /// - ADR-1205 D2: Space acts on a family or a single style, and the
 ///   action bar does not offer it on bitmap, outline or a class.

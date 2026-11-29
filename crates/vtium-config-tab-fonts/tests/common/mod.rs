@@ -287,6 +287,11 @@ pub fn bar(tab: &Fonts, shared: &Shared) -> Bar {
             b.label.clone_from(&label);
         }
     }
+    for (id, name) in tab.more_labels(shared) {
+        for b in bar.buttons.iter_mut().filter(|b| b.action == Some(id)) {
+            b.more = Some(name.clone());
+        }
+    }
     bar
 }
 

@@ -353,7 +353,7 @@ const TOPICS: &[Topic] = &[
         command: Command::Activate,
         forms: &[
             form(words::ACTIVATE_FORM, words::ACTIVATE_DOES),
-            form(words::ACTIVATE_MISSING_FORM, words::ACTIVATE_MISSING_DOES),
+            form(words::ACTIVATE_NEEDED_FORM, words::ACTIVATE_NEEDED_DOES),
         ],
         detail: words::ACTIVATE_DETAIL,
         example: words::ACTIVATE_EXAMPLE,

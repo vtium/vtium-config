@@ -1,4 +1,4 @@
-//! Activate missing: every font the configuration uses that is installed
+//! Activate needed fonts: every font the configuration uses that is installed
 //! and trusted but not active goes into the document's batch as one
 //! change, through the one change function, so Undo takes it back as one
 //! step and Save makes it real. Nothing is activated outside Save.
@@ -11,7 +11,7 @@
 //! never activated, and the message counts each kind apart.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate missing as one change through the normal activation path, and fonts turned off on purpose staying off.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts as one change through the normal activation path, and fonts turned off on purpose staying off.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": the action's count, its message, a look's own action, and the Problems list's line and question.
 
 use std::path::PathBuf;
@@ -33,7 +33,7 @@ pub enum Scope<'a> {
     Look(Option<&'a str>),
 }
 
-/// What Activate missing did.
+/// What Activate needed fonts did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Activated {
     /// The files it activated in the document, in the walk's order.
@@ -74,7 +74,7 @@ pub fn activate(
 }
 
 impl Activated {
-    /// What Activate missing does with the fonts `used`: it activates each
+    /// What Activate needed fonts does with the fonts `used`: it activates each
     /// font that is installed and trusted but not active, leaves each font
     /// turned off on purpose off, and cannot activate a font that fails
     /// the trust rule or is missing. A font the font sets draw without by

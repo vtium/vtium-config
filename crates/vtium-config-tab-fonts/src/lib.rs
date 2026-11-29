@@ -35,7 +35,7 @@
 //! it does nothing, and the action bar does not offer it there. While
 //! the configuration uses fonts that are installed and trusted but not
 //! active, the list's first item and the action bar's `[A] Activate
-//! missing (3)` activate them all as one change, leaving the fonts turned
+//! needed fonts (3)` activate them all as one change, leaving the fonts turned
 //! off on purpose off. Enter opens a font's full detail, where Enter on a
 //! font of your own starts its install as a system font too. A font
 //! reaches the console only through a look that the Looks tab uses, so
@@ -63,7 +63,7 @@
 //! - ADR-1403 D11, "The tabs' layouts", the Fonts bullet: the facts
 //!   beside the list, and the picture under it.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
-//!   the marks, Activate missing and its count.
+//!   the marks, Activate needed fonts and its count.
 //! - ADR-1403 D11, "Search, on ?": Fonts matches a font's family and its
 //!   file's name.
 //! - ADR-1206 D3: the navigation state holds the search, and each tab
@@ -119,7 +119,7 @@ const NODE_FILTERS: &str = "fonts.filter";
 const NODE_FONT: &str = "fonts.font";
 /// The search row while the person types in a list box's search.
 const NODE_SEARCH: &str = "any.search";
-/// The row of Activate missing.
+/// The row of Activate needed fonts.
 const ROW_ACTIVATE: &str = "shift-a.view.fonts";
 /// The row of Space.
 const ROW_SPACE: &str = "space.view.fonts";
@@ -435,7 +435,7 @@ impl Fonts {
         }
     }
 
-    /// The node's buttons: without Activate missing while no font waits,
+    /// The node's buttons: without Activate needed fonts while no font waits,
     /// without Space where it acts on nothing, as on a group of the tree,
     /// without the install as a system font in the detail of a font that
     /// is not your own, and without the search of Add to a font set's
@@ -609,20 +609,21 @@ impl Tab<Shared, Action, Command> for Fonts {
         act::update(self, shared, action)
     }
 
-    /// The action bar's buttons: the node's, without Activate missing
+    /// The action bar's buttons: the node's, without Activate needed fonts
     /// while no font on `shared` waits to be activated.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         self.rows_for(shared)
     }
 
-    /// Activate missing counts its fonts, and Space says `Deactivate` on
-    /// a family or a font it deactivates, and `Install` on a family or a
-    /// font of your own, which it installs.
+    /// Activate needed fonts counts its fonts, under the short name
+    /// `Activate needed` so the bar has room, and Space says `Deactivate`
+    /// on a family or a font it deactivates, and `Install` on a family or
+    /// a font of your own, which it installs.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(
             ROW_ACTIVATE,
-            vtium_config_core::fontuse::activate::words::button(known.counts().not_active),
+            vtium_config_core::fontuse::activate::words::bar(known.counts().not_active),
         )];
         match act::space_on(self, shared, &known) {
             act::Space::Changes(files) if files.deactivate => {
@@ -632,6 +633,15 @@ impl Tab<Shared, Action, Command> for Fonts {
             _ => {}
         }
         labels
+    }
+
+    /// The More menu names Activate needed fonts in full, with its count.
+    fn more_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
+        let not_active = self.known(shared).counts().not_active;
+        vec![(
+            ROW_ACTIVATE,
+            vtium_config_core::fontuse::activate::words::button(not_active),
+        )]
     }
 
     /// The search of the list box of the filters, while it is open or its

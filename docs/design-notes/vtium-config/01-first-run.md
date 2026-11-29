@@ -66,7 +66,7 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
  Warnings
    Fonts                                                                                    [f] Fix
      1 font the configuration uses is not active
-     To resolve this, activate it: [f] runs Activate missing.
+     To resolve this, activate it: [f] runs Activate needed fonts.
    Fonts                                                                                    [f] Fix
      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
      /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
@@ -104,7 +104,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
- ○ not all active · Activate missing fonts (1)                │
+ ○ not all active · Activate needed fonts (1)                 │
  ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
    ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
@@ -130,7 +130,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate missing (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: All fonts ▾`.*

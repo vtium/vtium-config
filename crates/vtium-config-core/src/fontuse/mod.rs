@@ -26,7 +26,7 @@
 //! console's check on fonts the walk answers.
 //!
 //! References:
-//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the function, what it walks, the five states, and Activate missing.
+//! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the function, what it walks, the five states, and Activate needed fonts.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": where the states show and the marks they show in.
 //! - ADR-1204 D5: layers, read from the `layers/` folder of the font sets' directory and put in place.
 
@@ -100,7 +100,7 @@ pub struct Font {
     /// Every user of the font, in the order the walk met them.
     pub users: Vec<User>,
     /// The system copy that stands for a font of the person's own, which
-    /// Activate missing activates in its place ([`copy_of`]).
+    /// Activate needed fonts activates in its place ([`copy_of`]).
     pub copy: Option<PathBuf>,
 }
 
@@ -184,7 +184,7 @@ impl Used {
         }
     }
 
-    /// The files Activate missing activates: each font that is installed
+    /// The files Activate needed fonts activates: each font that is installed
     /// and trusted but not active, by the system copy that stands for it
     /// where it is a font of the person's own.
     pub fn to_activate(&self) -> Vec<PathBuf> {
