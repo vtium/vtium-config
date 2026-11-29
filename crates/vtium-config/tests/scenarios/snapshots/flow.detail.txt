@@ -11,7 +11,7 @@
    ○ DP-8           by its connector                                                                
    ○ HDMI-A-2       by its connector                                                                
    ○ DP-8           LARGE00001 · by EDID                                                            
-   ○ HDMI-A-2       SMALL00001 · by EDID                                                            
+   ● HDMI-A-2       SMALL00001 · by EDID                                                            
                                                                                                     
                                                                                                     
                                                                                                     
@@ -73,7 +73,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    ○ DP-8           by its connector                                            
    ○ HDMI-A-2       by its connector                                            
    ○ DP-8           LARGE00001 · by EDID                                        
-   ○ HDMI-A-2       SMALL00001 · by EDID                                        
+   ● HDMI-A-2       SMALL00001 · by EDID                                        
                                                                                 
                                                                                 
                                                                                 

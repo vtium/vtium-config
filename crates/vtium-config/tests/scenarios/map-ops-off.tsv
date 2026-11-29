@@ -3276,6 +3276,7 @@ ops-off flow(INPUTS)	Click File	ops-off any.menu.file(item 0)
 ops-off flow(INPUTS)	Click row	ops-off flow(DISPLAYS)	
 ops-off flow(INPUTS)	Ctrl-C	ops-off left	exit 0
 ops-off flow(INPUTS)	Ctrl-F	ops-off any.find	
+ops-off flow(INPUTS)	Down	ops-off flow	
 ops-off flow(INPUTS)	End	ops-off flow	
 ops-off flow(INPUTS)	Enter	ops-off flow.info	
 ops-off flow(INPUTS)	F1	ops-off any.about	
@@ -3283,7 +3284,7 @@ ops-off flow(INPUTS)	F10	ops-off any.menu.file(item 0)
 ops-off flow(INPUTS)	Home	ops-off flow(DISPLAYS)	
 ops-off flow(INPUTS)	Left	ops-off flow(TERMINALS)	
 ops-off flow(INPUTS)	PgDn	ops-off flow(DISPLAYS)	
-ops-off flow(INPUTS)	Right	ops-off flow(TERMINALS)	
+ops-off flow(INPUTS)	Right	ops-off flow	
 ops-off flow(INPUTS)	Shift-Tab	ops-off looks(Looks)	
 ops-off flow(INPUTS)	Shrink	ops-off any.too-small	
 ops-off flow(INPUTS)	Tab	ops-off settings(Settings)	
@@ -3344,6 +3345,7 @@ ops-off flow(INPUTS; undo)	Click row	ops-off flow(DISPLAYS; undo)
 ops-off flow(INPUTS; undo)	Ctrl-C	ops-off left	exit 0
 ops-off flow(INPUTS; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow(INPUTS; undo)	Ctrl-Z	ops-off flow(INPUTS) +unsaved	change
+ops-off flow(INPUTS; undo)	Down	ops-off flow(undo)	
 ops-off flow(INPUTS; undo)	End	ops-off flow(undo)	
 ops-off flow(INPUTS; undo)	Enter	ops-off flow.info(undo)	
 ops-off flow(INPUTS; undo)	F1	ops-off any.about(undo)	
@@ -3351,7 +3353,7 @@ ops-off flow(INPUTS; undo)	F10	ops-off any.menu.file(item 0; undo)
 ops-off flow(INPUTS; undo)	Home	ops-off flow(DISPLAYS; undo)	
 ops-off flow(INPUTS; undo)	Left	ops-off flow(TERMINALS; undo)	
 ops-off flow(INPUTS; undo)	PgDn	ops-off flow(DISPLAYS; undo)	
-ops-off flow(INPUTS; undo)	Right	ops-off flow(TERMINALS; undo)	
+ops-off flow(INPUTS; undo)	Right	ops-off flow(undo)	
 ops-off flow(INPUTS; undo)	Shift-Tab	ops-off looks(Looks; undo)	
 ops-off flow(INPUTS; undo)	Shrink	ops-off any.too-small(undo)	
 ops-off flow(INPUTS; undo)	Tab	ops-off settings(Settings; undo)	
@@ -3380,6 +3382,7 @@ ops-off flow(INPUTS; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off flow(INPUTS; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off flow(INPUTS; undo) +unsaved	Ctrl-Z	ops-off flow(INPUTS) +unsaved	change
+ops-off flow(INPUTS; undo) +unsaved	Down	ops-off flow(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	End	ops-off flow(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Enter	ops-off flow.info(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
@@ -3387,7 +3390,7 @@ ops-off flow(INPUTS; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +uns
 ops-off flow(INPUTS; undo) +unsaved	Home	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Left	ops-off flow(TERMINALS; undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	PgDn	ops-off flow(DISPLAYS; undo) +unsaved	
-ops-off flow(INPUTS; undo) +unsaved	Right	ops-off flow(TERMINALS; undo) +unsaved	
+ops-off flow(INPUTS; undo) +unsaved	Right	ops-off flow(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Shift-Tab	ops-off looks(Looks; undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off flow(INPUTS; undo) +unsaved	Tab	ops-off settings(Settings; undo) +unsaved	
@@ -3993,6 +3996,7 @@ ops-off flow(TERMINALS)	Click File	ops-off any.menu.file(item 0)
 ops-off flow(TERMINALS)	Click row	ops-off flow(DISPLAYS)	
 ops-off flow(TERMINALS)	Ctrl-C	ops-off left	exit 0
 ops-off flow(TERMINALS)	Ctrl-F	ops-off any.find	
+ops-off flow(TERMINALS)	Down	ops-off flow	
 ops-off flow(TERMINALS)	End	ops-off flow	
 ops-off flow(TERMINALS)	Enter	ops-off flow.card(TERMINAL)	
 ops-off flow(TERMINALS)	F1	ops-off any.about	
@@ -4025,6 +4029,7 @@ ops-off flow(TERMINALS) +unsaved	Click row	ops-off flow(DISPLAYS) +unsaved
 ops-off flow(TERMINALS) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off flow(TERMINALS) +unsaved	Ctrl-F	ops-off any.find +unsaved	
 ops-off flow(TERMINALS) +unsaved	Ctrl-S	ops-off any.save +unsaved	prepare
+ops-off flow(TERMINALS) +unsaved	Down	ops-off flow +unsaved	
 ops-off flow(TERMINALS) +unsaved	End	ops-off flow +unsaved	
 ops-off flow(TERMINALS) +unsaved	Enter	ops-off flow.card(TERMINAL) +unsaved	
 ops-off flow(TERMINALS) +unsaved	F1	ops-off any.about +unsaved	
@@ -4057,6 +4062,7 @@ ops-off flow(TERMINALS; undo)	Click row	ops-off flow(DISPLAYS; undo)
 ops-off flow(TERMINALS; undo)	Ctrl-C	ops-off left	exit 0
 ops-off flow(TERMINALS; undo)	Ctrl-F	ops-off any.find(undo)	
 ops-off flow(TERMINALS; undo)	Ctrl-Z	ops-off flow(TERMINALS) +unsaved	change
+ops-off flow(TERMINALS; undo)	Down	ops-off flow(undo)	
 ops-off flow(TERMINALS; undo)	End	ops-off flow(undo)	
 ops-off flow(TERMINALS; undo)	Enter	ops-off flow.card(TERMINAL; undo)	
 ops-off flow(TERMINALS; undo)	F1	ops-off any.about(undo)	
@@ -4091,6 +4097,7 @@ ops-off flow(TERMINALS; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off flow(TERMINALS; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off flow(TERMINALS; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
 ops-off flow(TERMINALS; undo) +unsaved	Ctrl-Z	ops-off flow(TERMINALS) +unsaved	change
+ops-off flow(TERMINALS; undo) +unsaved	Down	ops-off flow(undo) +unsaved	
 ops-off flow(TERMINALS; undo) +unsaved	End	ops-off flow(undo) +unsaved	
 ops-off flow(TERMINALS; undo) +unsaved	Enter	ops-off flow.card(TERMINAL; undo) +unsaved	
 ops-off flow(TERMINALS; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	

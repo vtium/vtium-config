@@ -164,11 +164,18 @@ pub fn uses(path: &Path, conf: &str, places: &Places<'_>) -> Vec<Use> {
 }
 
 /// The looks of vtium.conf's text `conf` that draw with the vtlook
-/// `name`, the top level first, as [`uses`] counts them.
+/// `name`, the top level first, as [`uses`] counts them. A look that
+/// names no vtlook takes the top level's, and with neither set it draws
+/// the built-in vtlook, which `default` names, so those looks count as
+/// users of `default`.
+///
+/// References:
+/// - ADR-1304 D5: the look's vtlook wins, then the top level's, then the built-in one, which `vtlook = default` names.
 pub fn drawing_vtlook(conf: &str, name: &str) -> Vec<Option<String>> {
+    let fallback = vtium_settings::vtlook::DEFAULT;
     looks_of(conf)
         .into_iter()
-        .filter(|d| d.vtlook.as_deref() == Some(name))
+        .filter(|d| d.vtlook.as_deref().unwrap_or(fallback) == name)
         .map(|d| d.look)
         .collect()
 }

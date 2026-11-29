@@ -133,13 +133,13 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
             let set = chain::settings(f);
             out.push(match f.built {
                 Built::Built => vec![(head, Role::Row), (set, Role::Row)],
-                Built::Planned { slice } => vec![
+                Built::Planned { .. } => vec![
                     (head, Role::Dim),
                     (
                         if set.is_empty() {
-                            words::planned_slice(slice)
+                            words::PLANNED.to_owned()
                         } else {
-                            format!("{} · {set}", words::planned_slice(slice))
+                            format!("{} · {set}", words::PLANNED)
                         },
                         Role::Dim,
                     ),
@@ -169,11 +169,11 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
         out.push(Vec::new());
         out.push(vec![
             (format!(" {:<10} ", words::D_REQUIRES), Role::Dim),
-            (words::requires_planned(), Role::Dim),
+            (words::REQUIRES_NOT_SHOWN.to_owned(), Role::Dim),
         ]);
         out.push(vec![
             (format!(" {:<10} ", words::D_DISPLAYS), Role::Dim),
-            (words::requires_planned(), Role::Dim),
+            (words::DISPLAYS_NOT_SHOWN.to_owned(), Role::Dim),
         ]);
     }
     if v.from == From::Preset {
@@ -240,7 +240,7 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
 /// A filter's detail.
 fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
     let d = k.declaration;
-    let planned = list::planned_slice(k);
+    let planned = list::planned(k);
     let naming = list::naming(&shared.found.effects, k);
     let mut out = vec![
         vec![
@@ -260,12 +260,8 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
         labelled(words::D_DOES, d.help.to_owned(), Role::Row),
         labelled(
             words::D_STATE,
-            words::does_whole(planned),
-            if planned.is_some() {
-                Role::Dim
-            } else {
-                Role::Active
-            },
+            words::does_whole(planned).to_owned(),
+            if planned { Role::Dim } else { Role::Active },
         ),
         Vec::new(),
         vec![(format!(" {}", words::D_SETTINGS), Role::Row)],

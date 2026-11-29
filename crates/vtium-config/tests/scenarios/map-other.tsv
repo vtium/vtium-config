@@ -3276,6 +3276,7 @@ other flow(INPUTS)	Click File	other any.menu.file(item 0)
 other flow(INPUTS)	Click row	other flow(DISPLAYS)	
 other flow(INPUTS)	Ctrl-C	other left	exit 0
 other flow(INPUTS)	Ctrl-F	other any.find	
+other flow(INPUTS)	Down	other flow	
 other flow(INPUTS)	End	other flow	
 other flow(INPUTS)	Enter	other flow.info	
 other flow(INPUTS)	F1	other any.about	
@@ -3283,7 +3284,7 @@ other flow(INPUTS)	F10	other any.menu.file(item 0)
 other flow(INPUTS)	Home	other flow(DISPLAYS)	
 other flow(INPUTS)	Left	other flow(TERMINALS)	
 other flow(INPUTS)	PgDn	other flow(DISPLAYS)	
-other flow(INPUTS)	Right	other flow(TERMINALS)	
+other flow(INPUTS)	Right	other flow	
 other flow(INPUTS)	Shift-Tab	other looks(Looks)	
 other flow(INPUTS)	Shrink	other any.too-small	
 other flow(INPUTS)	Tab	other settings(Settings)	
@@ -3344,6 +3345,7 @@ other flow(INPUTS; undo)	Click row	other flow(DISPLAYS; undo)
 other flow(INPUTS; undo)	Ctrl-C	other left	exit 0
 other flow(INPUTS; undo)	Ctrl-F	other any.find(undo)	
 other flow(INPUTS; undo)	Ctrl-Z	other flow(INPUTS) +unsaved	change
+other flow(INPUTS; undo)	Down	other flow(undo)	
 other flow(INPUTS; undo)	End	other flow(undo)	
 other flow(INPUTS; undo)	Enter	other flow.info(undo)	
 other flow(INPUTS; undo)	F1	other any.about(undo)	
@@ -3351,7 +3353,7 @@ other flow(INPUTS; undo)	F10	other any.menu.file(item 0; undo)
 other flow(INPUTS; undo)	Home	other flow(DISPLAYS; undo)	
 other flow(INPUTS; undo)	Left	other flow(TERMINALS; undo)	
 other flow(INPUTS; undo)	PgDn	other flow(DISPLAYS; undo)	
-other flow(INPUTS; undo)	Right	other flow(TERMINALS; undo)	
+other flow(INPUTS; undo)	Right	other flow(undo)	
 other flow(INPUTS; undo)	Shift-Tab	other looks(Looks; undo)	
 other flow(INPUTS; undo)	Shrink	other any.too-small(undo)	
 other flow(INPUTS; undo)	Tab	other settings(Settings; undo)	
@@ -3380,6 +3382,7 @@ other flow(INPUTS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(INPUTS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other flow(INPUTS; undo) +unsaved	Ctrl-Z	other flow(INPUTS) +unsaved	change
+other flow(INPUTS; undo) +unsaved	Down	other flow(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	End	other flow(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Enter	other flow.info(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	F1	other any.about(undo) +unsaved	
@@ -3387,7 +3390,7 @@ other flow(INPUTS; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved
 other flow(INPUTS; undo) +unsaved	Home	other flow(DISPLAYS; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Left	other flow(TERMINALS; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	PgDn	other flow(DISPLAYS; undo) +unsaved	
-other flow(INPUTS; undo) +unsaved	Right	other flow(TERMINALS; undo) +unsaved	
+other flow(INPUTS; undo) +unsaved	Right	other flow(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Shift-Tab	other looks(Looks; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Tab	other settings(Settings; undo) +unsaved	
@@ -3993,6 +3996,7 @@ other flow(TERMINALS)	Click File	other any.menu.file(item 0)
 other flow(TERMINALS)	Click row	other flow(DISPLAYS)	
 other flow(TERMINALS)	Ctrl-C	other left	exit 0
 other flow(TERMINALS)	Ctrl-F	other any.find	
+other flow(TERMINALS)	Down	other flow	
 other flow(TERMINALS)	End	other flow	
 other flow(TERMINALS)	Enter	other flow.card(TERMINAL)	
 other flow(TERMINALS)	F1	other any.about	
@@ -4025,6 +4029,7 @@ other flow(TERMINALS) +unsaved	Click row	other flow(DISPLAYS) +unsaved
 other flow(TERMINALS) +unsaved	Ctrl-C	other left	exit 0
 other flow(TERMINALS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(TERMINALS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other flow(TERMINALS) +unsaved	Down	other flow +unsaved	
 other flow(TERMINALS) +unsaved	End	other flow +unsaved	
 other flow(TERMINALS) +unsaved	Enter	other flow.card(TERMINAL) +unsaved	
 other flow(TERMINALS) +unsaved	F1	other any.about +unsaved	
@@ -4057,6 +4062,7 @@ other flow(TERMINALS; undo)	Click row	other flow(DISPLAYS; undo)
 other flow(TERMINALS; undo)	Ctrl-C	other left	exit 0
 other flow(TERMINALS; undo)	Ctrl-F	other any.find(undo)	
 other flow(TERMINALS; undo)	Ctrl-Z	other flow(TERMINALS) +unsaved	change
+other flow(TERMINALS; undo)	Down	other flow(undo)	
 other flow(TERMINALS; undo)	End	other flow(undo)	
 other flow(TERMINALS; undo)	Enter	other flow.card(TERMINAL; undo)	
 other flow(TERMINALS; undo)	F1	other any.about(undo)	
@@ -4091,6 +4097,7 @@ other flow(TERMINALS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(TERMINALS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other flow(TERMINALS; undo) +unsaved	Ctrl-Z	other flow(TERMINALS) +unsaved	change
+other flow(TERMINALS; undo) +unsaved	Down	other flow(undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	End	other flow(undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Enter	other flow.card(TERMINAL; undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	F1	other any.about(undo) +unsaved	

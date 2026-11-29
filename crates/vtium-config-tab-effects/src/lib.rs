@@ -487,7 +487,7 @@ impl Tab<Shared, Action, Command> for Effects {
                     Item::Map(_) => words::FIND_MAP.to_owned(),
                     Item::Shader(_) => words::FIND_SHADER.to_owned(),
                     Item::Filter(_) => list::known(item).map_or_else(String::new, |k| {
-                        words::find_filter(k.declaration.layer, list::planned_slice(&k).is_none())
+                        words::find_filter(k.declaration.layer, !list::planned(&k))
                     }),
                 };
                 FindItem {

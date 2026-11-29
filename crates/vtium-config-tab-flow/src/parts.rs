@@ -333,8 +333,8 @@ pub fn first_shown(line: usize, rows: usize) -> usize {
 
 /// Draws a part's detail into `area`: the breadcrumb, the part's kind and
 /// name, its label with what the label is for, and the choices that narrow
-/// it, with `line` under the cursor. A choice the part holds now, in NEW
-/// PATH, is marked ●, and the others ○.
+/// it, with `line` under the cursor. The choice the part matches by now,
+/// in PARTS or in NEW PATH, is marked ●, and the others ○.
 pub fn draw_detail(
     model: &Model,
     obj: &Obj,
@@ -417,10 +417,6 @@ pub fn draw_detail(
         s.put(3, CHOICES_TOP, words::NO_CHOICES, Role::Dim);
         return;
     }
-    let now = match obj {
-        Obj::New(_) => Some(sel),
-        _ => None,
-    };
     let title_w = list
         .iter()
         .map(|(t, ..)| cells(t))
@@ -443,7 +439,7 @@ pub fn draw_detail(
         } else {
             Role::Row
         };
-        let on = now == Some(value.as_str());
+        let on = value == sel;
         let mark = if on { "●" } else { "○" };
         s.put(
             3,

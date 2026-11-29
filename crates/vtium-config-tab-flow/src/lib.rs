@@ -14,7 +14,9 @@
 //! three sections: CONFIGURATION, the paths vtium.conf holds; NEW PATH,
 //! the path being built; and PARTS, the displays, terminals, inputs and
 //! looks to build it from. The page scrolls as a whole, and the arrows
-//! move the highlight from box to box.
+//! move the highlight from box to box. While CONFIGURATION fills the
+//! viewer, NEW PATH's rows stay docked at its foot, so the boxes NEW
+//! PATH's status speaks of show.
 //!
 //! [`FlowTab`] implements vtium-config-widgets' `Tab` over
 //! vtium-config-core's `Shared`, `Action` and `Command`. It reads the
@@ -575,11 +577,19 @@ impl FlowTab {
         if x >= usize::from(viewer.width) || y >= usize::from(viewer.height) {
             return Vec::new();
         }
-        let top = self.state.top;
-        let end = top.saturating_add(self.window());
+        let window = self.window();
+        let docked = layout.dock(self.state.top, window, self.state.at.as_ref());
+        let rows = window.saturating_sub(docked);
+        // the rows above the dock show the document from the top, and the
+        // dock shows NEW PATH's rows
+        let (top, at, shown) = match y.checked_sub(rows) {
+            Some(in_dock) => (layout.new_path.start, in_dock, docked),
+            None => (self.state.top, y, rows),
+        };
+        let end = top.saturating_add(shown);
         // only a box whose title shows is drawn, so only it takes a click
         let Some(b) = layout
-            .at(x, top.saturating_add(y))
+            .at(x, top.saturating_add(at))
             .filter(|b| b.title_row() >= top && b.title_row() < end)
         else {
             return Vec::new();
@@ -637,7 +647,7 @@ impl FlowTab {
                         tab: "looks",
                         name: frit,
                     })],
-                    None => say(words::DEFAULT_FONT_PREVIEW),
+                    None => say(words::DEFAULT_LOOK_ABOUT),
                 }
             }
             Obj::Doc(_, Slot::Display(_) | Slot::Input(_))

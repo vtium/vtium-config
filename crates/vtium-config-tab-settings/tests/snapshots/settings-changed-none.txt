@@ -1,38 +1,38 @@
 == fresh 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                               fresh
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                      0 settings 
-                                 │                                                                  
-   Fonts and text            24  │ No setting has changed since the configuration was loaded.       
-   Colors                    22  │                                                                  
-   Keyboard and mouse        18  │                                                                  
-   Key bindings              18  │                                                                  
-   Session and terminal      10  │                                                                  
-   Consoles and the VT        4  │                                                                  
-   On-screen display and no… 10  │                                                                  
-   Displays                  12  │                                                                  
-   Power and blanking         5  │                                                                  
-   Images                    12  │                                                                  
-   Running vtium              5  │                                                                  
-   ───────────────────────────── │                                                                  
-   Changed settings           0  │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
+ Settings                            │ Changed settings                                  0 settings 
+                                     │                                                              
+   Fonts and text                24  │ No setting has changed since the configuration was loaded.   
+   Colors                        22  │                                                              
+   Keyboard and mouse            18  │                                                              
+   Key bindings                  18  │                                                              
+   Session and terminal          10  │                                                              
+   Consoles and the VT            4  │                                                              
+   On-screen display and notices 10  │                                                              
+   Displays                      12  │                                                              
+   Power and blanking             5  │                                                              
+   Images                        12  │                                                              
+   Running vtium                  5  │                                                              
+   ───────────────────────────────── │                                                              
+   Changed settings               0  │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
   The settings whose values differ from the configuration as it was loaded, each with its section,… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More              [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
-.bbbbbbbb..........................bbbbbbbbbbbbbbbb.................................................
+.bbbbbbbb..............................bbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -46,7 +46,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...................................................................
+.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...............................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -115,38 +115,38 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings                        │ Changed settings                                      0 settings 
-                                 │                                                                  
-   Fonts and text            24  │ No setting has changed since the configuration was loaded.       
-   Colors                    22  │                                                                  
-   Keyboard and mouse        18  │                                                                  
-   Key bindings              18  │                                                                  
-   Session and terminal      10  │                                                                  
-   Consoles and the VT        4  │                                                                  
-   On-screen display and no… 10  │                                                                  
-   Displays                  12  │                                                                  
-   Power and blanking         5  │                                                                  
-   Images                    12  │                                                                  
-   Running vtium              5  │                                                                  
-   ───────────────────────────── │                                                                  
-   Changed settings           0  │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
-                                 │                                                                  
+ Settings                            │ Changed settings                                  0 settings 
+                                     │                                                              
+   Fonts and text                24  │ No setting has changed since the configuration was loaded.   
+   Colors                        22  │                                                              
+   Keyboard and mouse            18  │                                                              
+   Key bindings                  18  │                                                              
+   Session and terminal          10  │                                                              
+   Consoles and the VT            4  │                                                              
+   On-screen display and notices 10  │                                                              
+   Displays                      12  │                                                              
+   Power and blanking             5  │                                                              
+   Images                        12  │                                                              
+   Running vtium                  5  │                                                              
+   ───────────────────────────────── │                                                              
+   Changed settings               0  │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
+                                     │                                                              
   The settings whose values differ from the configuration as it was loaded, each with its section,… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More              [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
-.bbbbbbbb..........................bbbbbbbbbbbbbbbb.................................................
+.bbbbbbbb..............................bbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -160,7 +160,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...................................................................
+.rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...............................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................

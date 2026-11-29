@@ -1,12 +1,11 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned, slice 4   in no vtlook                                     
+ Filter mask   spatial filter · planned   in no vtlook                                              
                                                                                                     
    Layer     spatial: runs on the GPU path only, before the turn                                    
    Does      Multiplies the picture by a CRT's phosphor pattern.                                    
-   State     planned: a vtlook can name it, and vtium reads its settings and does nothing with it   
-   until ADR-1304 slice 4 builds it                                                                 
+   State     planned: a vtlook can name it, and vtium reads it but does not draw it yet             
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: the pattern                               
@@ -15,6 +14,7 @@
                                                                                                     
  vtlooks that name it                                                                               
    none                                                                                             
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -63,12 +63,12 @@ bbbbbbbbbbbb....................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned, slice 4   in no vtlook                 
+ Filter mask   spatial filter · planned   in no vtlook                          
                                                                                 
    Layer     spatial: runs on the GPU path only, before the turn                
    Does      Multiplies the picture by a CRT's phosphor pattern.                
-   State     planned: a vtlook can name it, and vtium reads its settings and    
-   does nothing with it until ADR-1304 slice 4 builds it                        
+   State     planned: a vtlook can name it, and vtium reads it but does not     
+   draw it yet                                                                  
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: the pattern           
@@ -115,12 +115,11 @@ bbbbbbbbbbbb....................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned, slice 4   in no vtlook                                     
+ Filter mask   spatial filter · planned   in no vtlook                                              
                                                                                                     
    Layer     spatial: runs on the GPU path only, before the turn                                    
    Does      Multiplies the picture by a CRT's phosphor pattern.                                    
-   State     planned: a vtlook can name it, and vtium reads its settings and does nothing with it   
-   until ADR-1304 slice 4 builds it                                                                 
+   State     planned: a vtlook can name it, and vtium reads it but does not draw it yet             
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: the pattern                               
@@ -129,6 +128,7 @@ bbbbbbbbbbbb....................................................................
                                                                                                     
  vtlooks that name it                                                                               
    none                                                                                             
+                                                                                                    
                                                                                                     
                                                                                                     
                                                                                                     
@@ -177,12 +177,12 @@ bbbbbbbbbbbb....................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned, slice 4   in no vtlook                 
+ Filter mask   spatial filter · planned   in no vtlook                          
                                                                                 
    Layer     spatial: runs on the GPU path only, before the turn                
    Does      Multiplies the picture by a CRT's phosphor pattern.                
-   State     planned: a vtlook can name it, and vtium reads its settings and    
-   does nothing with it until ADR-1304 slice 4 builds it                        
+   State     planned: a vtlook can name it, and vtium reads it but does not     
+   draw it yet                                                                  
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: the pattern           

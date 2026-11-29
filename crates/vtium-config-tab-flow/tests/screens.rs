@@ -240,6 +240,12 @@ fn a_parts_detail_shows_its_label_and_its_choices() {
             assert!(text.contains(&format!("Flow › {part}")), "{text}");
             assert!(text.contains("Label"), "{text}");
             assert!(text.contains("○ "), "no choice:\n{text}");
+            // the match the part has now is the one choice marked
+            let marked = text
+                .lines()
+                .filter(|l| l.trim_start().starts_with("● "))
+                .count();
+            assert_eq!(marked, 1, "{text}");
             // the label's line is highlighted in reverse video
             assert!(has_modifier(&plain, Modifier::REVERSED));
             // the cursor on the last choice keeps it in sight

@@ -473,9 +473,11 @@ pub const ACTIVE_NO_DISPLAY_MORE: &str = "\u{201c}Active terminal\u{201d} has no
 /// Nowhere.
 pub const NO_INPUT_NEEDS_TERMINAL: &str =
     "No input needs a terminal of its own: take out Active terminal or Nowhere.";
-/// The message line for Enter on the default look, which has no font set
-/// of its own to preview.
-pub const DEFAULT_FONT_PREVIEW: &str = "This look draws with the font set vtium.conf sets.";
+/// The message line for Enter on the default look, which has no section
+/// of its own for the Looks tab to open: where its settings come from and
+/// where to change them.
+pub const DEFAULT_LOOK_ABOUT: &str =
+    "The default look is vtium.conf's top-level settings, which Settings changes.";
 
 /// A display picked on a VT where a path holds it already, in a line, and
 /// the full sentence behind it.
@@ -667,7 +669,7 @@ mod tests {
             NEW_TERMINAL_SPACE,
             ACTIVE_NO_DISPLAY,
             NO_INPUT_NEEDS_TERMINAL,
-            DEFAULT_FONT_PREVIEW,
+            DEFAULT_LOOK_ABOUT,
             ACTIVE_PICKED,
             ACTIVE_UNPICKED,
             PREVIEW_NOT_HERE,

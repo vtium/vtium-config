@@ -121,7 +121,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   No filter  built in           │                                                                   
   look-000   preset, hidden     │ gamma      gamma 1.2                                              
   look-001   preset             │ tint       color 255,176,0 · amount 1 · floor 0                   
-  look-002   preset             │ scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3    
+  look-002   preset             │ scanlines  planned · period 3 · strength 0.3                      
   look-003   preset             │                                                                   
   look-004   preset, planned    │ ┌ look-004, on the sample screen ───────────────────────────────┐ 
   look-005   preset             │ │                                                               │ 
@@ -184,7 +184,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   look-000   preset, hidden     │                                               
   look-001   preset             │ gamma      gamma 1.2                          
   look-002   preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  look-003   preset             │ scanlines  planned, ADR-1304 slice 4 · perio… 
+  look-003   preset             │ scanlines  planned · period 3 · strength 0.3  
   look-004   preset, planned    │                                               
   look-005   preset             │ ┌ look-004, on the sample screen ───────────┐ 
   look-006   preset             │ │                                           │ 

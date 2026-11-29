@@ -269,6 +269,49 @@ fn the_arrows_move_from_box_to_box_and_pgdn_scrolls_by_a_window() {
     assert_eq!(t.state().at, first);
 }
 
+/// While CONFIGURATION fills the viewer, NEW PATH's rows stay docked at
+/// its foot, so its status line has its boxes under it. A click on a
+/// docked box highlights that box, and with the highlight in NEW PATH the
+/// page scrolls to NEW PATH and shows it once, in its place.
+#[test]
+fn new_path_stays_docked_at_the_foot_while_configuration_fills_the_viewer() {
+    for shared in [fixture::padnoir::shared(), fixture::large::shared()] {
+        let mut t = FlowTab::new(true);
+        let buf = screen(&shared, &t, 80, 25, false);
+        let rows = rows_of(&buf);
+        let text = rows.join("\n");
+        assert!(text.contains(words::CONFIGURATION), "{text}");
+        let (x, y) = find(&buf, "║ Terminal").expect("NEW PATH's terminal in the dock");
+        // the dock's last row stands on the action bar's rule
+        let bottom = rows
+            .iter()
+            .rposition(|r| r.contains('╚'))
+            .expect("the dock's foot");
+        assert_eq!(bottom, rows.len() - 3, "{text}");
+        assert_eq!(t.state().top, 0, "{text}");
+        assert_eq!(click(&shared, &mut t, "click-box.view.flow", x, y).len(), 1);
+        assert!(
+            matches!(t.state().at, Some(Obj::New(_))),
+            "{:?}",
+            t.state().at
+        );
+        let buf = screen(&shared, &t, 80, 25, false);
+        let text = text_of(&buf);
+        assert_eq!(text.matches("new: terminal-1").count(), 1, "{text}");
+        assert!(t.state().top > 0, "{text}");
+        // back up in CONFIGURATION, NEW PATH docks again
+        press(&shared, &mut t, "home.view.flow");
+        let rows = rows_of(&screen(&shared, &t, 80, 25, false));
+        let text = rows.join("\n");
+        assert_eq!(text.matches("new: terminal-1").count(), 1, "{text}");
+        let bottom = rows
+            .iter()
+            .rposition(|r| r.contains('╚'))
+            .expect("the dock's foot");
+        assert_eq!(bottom, rows.len() - 3, "{text}");
+    }
+}
+
 #[test]
 fn a_click_highlights_a_box_and_a_second_click_opens_it() {
     let shared = fixture::padnoir::shared();

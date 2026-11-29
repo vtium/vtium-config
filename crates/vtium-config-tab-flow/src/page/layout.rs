@@ -23,6 +23,8 @@
 //! - ADR-1206 D4, "Layout is a pure function": update and view both call
 //!   the tab's layout function.
 
+use std::ops::Range;
+
 use vtium_config_core::flow::{Flow, Kind};
 use vtium_config_widgets::canvas::{fit, width, wrap};
 
@@ -336,6 +338,9 @@ pub struct Layout {
     pub rules: Vec<usize>,
     /// The document's height: the row after its last box.
     pub height: usize,
+    /// NEW PATH's rows, from the rule above its heading to the row after
+    /// its boxes, which the viewer can dock at its foot.
+    pub new_path: Range<usize>,
     pub geometry: Option<Geometry>,
     /// The devices connected that no path holds, by sort.
     pub waiting: Vec<Sort>,
@@ -345,6 +350,27 @@ impl Layout {
     /// The box of `obj`.
     pub fn find(&self, obj: &Obj) -> Option<&Boxed> {
         self.boxes.iter().find(|b| b.obj == *obj)
+    }
+
+    /// How many rows at the foot of a viewer `window` rows tall, scrolled
+    /// to `top`, show NEW PATH docked, or 0 where it is not docked. While
+    /// CONFIGURATION is taller than the viewer, NEW PATH would start below
+    /// it, and the person would read NEW PATH's status with no box to pick
+    /// into. So the viewer keeps NEW PATH's rows at its foot while those
+    /// rows are below what it shows, the highlighted box `at` is not in
+    /// NEW PATH, and the viewer still has as many rows above the dock as
+    /// the dock takes.
+    pub fn dock(&self, top: usize, window: usize, at: Option<&Obj>) -> usize {
+        let rows = self.new_path.len();
+        let below = self.new_path.start >= top && self.new_path.end > top.saturating_add(window);
+        let inside = at
+            .and_then(|o| self.find(o))
+            .is_some_and(|b| self.new_path.contains(&b.y));
+        if rows > 0 && below && !inside && window >= rows.saturating_mul(2) {
+            rows
+        } else {
+            0
+        }
     }
 
     /// The boxes in reading order, across and then down.
@@ -878,6 +904,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
     // NEW PATH
     y = y.saturating_add(1);
     out.rules.push(y);
+    let new_path_top = y;
     y = y.saturating_add(1);
     note(
         &mut out,
@@ -908,6 +935,7 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         None => paths::new_name(ctx.flow, ctx.doc),
     };
     y = path_row(ctx, &mut out, ctx.new, &name, y.saturating_add(1), Row::New);
+    out.new_path = new_path_top..y;
     // PARTS
     y = y.saturating_add(1);
     out.rules.push(y);

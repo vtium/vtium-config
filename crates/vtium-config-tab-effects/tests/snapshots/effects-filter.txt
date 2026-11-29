@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ scanlines  spatial filter · planned, slice 4                      
+ Show: All ▾                    │ scanlines  spatial filter · planned                               
                                 │                                                                   
  vtlooks                        │ Darkens the last row of every period rows of the picture.         
   No filter  built in           │ planned: vtium reads it and does nothing yet                      
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 19 │ scanlines  spatial filter · planned, slice 4  
+ Show: All ▾         1–15 of 19 │ scanlines  spatial filter · planned           
                                 │                                               
  vtlooks                        │ Darkens the last row of every period rows of… 
   No filter  built in           │ planned: vtium reads it and does nothing yet  
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     238–259 of 263 │ scanlines  spatial filter · planned, slice 4                      
+ Show: All ▾     238–259 of 263 │ scanlines  spatial filter · planned                               
                                 │                                                                   
   map-36.cube ● active          │ Darkens the last row of every period rows of the picture.         
   map-37.cube ○ not active      │ planned: vtium reads it and does nothing yet                      
   map-38.cube ○ not active      │                                                                   
   map-39.cube ● active          │ period     3        integer, 2 to 8: rows from one line to the n… 
- Shaders  planned (slice 4)     │ strength   0.3      number, 0 to 1: how much each line darkens    
+ Shaders  planned               │ strength   0.3      number, 0 to 1: how much each line darkens    
   shader-00.v… ○ not active     │                                                                   
   shader-01.v… ○ not active     │ in vtlooks look-004, look-009, look-014, look-019, look-024, loo… 
   shader-02.v… ○ not active     │                                                                   
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     242–259 of 263 │ scanlines  spatial filter · planned, slice 4  
+ Show: All ▾     242–259 of 263 │ scanlines  spatial filter · planned           
                                 │                                               
   shader-00.v… ○ not active     │ Darkens the last row of every period rows of… 
   shader-01.v… ○ not active     │ planned: vtium reads it and does nothing yet  

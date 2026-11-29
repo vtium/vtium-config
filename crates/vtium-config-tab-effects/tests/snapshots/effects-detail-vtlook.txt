@@ -10,8 +10,8 @@
  Color layer, in order                                                                              
    1  tint       color 255,176,0 · amount 1 · floor 0                                               
                                                                                                     
- Requires   planned, ADR-1304 slice 7                                                               
- Displays   planned, ADR-1304 slice 7                                                               
+ Requires   in the file's [requires] section, not shown here yet                                    
+ Displays   not shown here yet                                                                      
                                                                                                     
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
                                                                                                     
@@ -72,8 +72,8 @@ bbbbbbbbbbbbb...................................................................
  Color layer, in order                                                          
    1  tint       color 255,176,0 · amount 1 · floor 0                           
                                                                                 
- Requires   planned, ADR-1304 slice 7                                           
- Displays   planned, ADR-1304 slice 7                                           
+ Requires   in the file's [requires] section, not shown here yet                
+ Displays   not shown here yet                                                  
                                                                                 
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
  reads the copy.                                                                
@@ -121,13 +121,13 @@ bbbbbbbbbbbbb...................................................................
    Reads     without errors                                                                         
                                                                                                     
  Spatial layer, in order                                                                            
-   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3                                
+   1  scanlines  planned · period 3 · strength 0.3                                                  
  Color layer, in order                                                                              
    1  gamma      gamma 1.2                                                                          
    2  tint       color 255,176,0 · amount 1 · floor 0                                               
                                                                                                     
- Requires   planned, ADR-1304 slice 7                                                               
- Displays   planned, ADR-1304 slice 7                                                               
+ Requires   in the file's [requires] section, not shown here yet                                    
+ Displays   not shown here yet                                                                      
                                                                                                     
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.         
                                                                                                     
@@ -183,13 +183,13 @@ bbbbbbbbbbbbbbbb................................................................
    Reads     without errors                                                     
                                                                                 
  Spatial layer, in order                                                        
-   1  scanlines  planned, ADR-1304 slice 4 · period 3 · strength 0.3            
+   1  scanlines  planned · period 3 · strength 0.3                              
  Color layer, in order                                                          
    1  gamma      gamma 1.2                                                      
    2  tint       color 255,176,0 · amount 1 · floor 0                           
                                                                                 
- Requires   planned, ADR-1304 slice 7                                           
- Displays   planned, ADR-1304 slice 7                                           
+ Requires   in the file's [requires] section, not shown here yet                
+ Displays   not shown here yet                                                  
                                                                                 
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium     
  reads the copy.                                                                
