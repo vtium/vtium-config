@@ -326,9 +326,11 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("fonts").get(..7),
         Some(&["Space", "A", "?", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
     );
+    // c, e and F2 act on a font set, after the search (ADR-1403 D11, its
+    // note of 2026-11-29)
     assert_eq!(
-        keys("looks").get(..9),
-        Some(&["Enter", "n", "r", "?", "u", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
+        keys("looks").get(..12),
+        Some(&["Enter", "n", "r", "?", "c", "e", "F2", "u", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
     );
     assert_eq!(
         keys("flow").get(..6),
