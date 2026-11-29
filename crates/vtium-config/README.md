@@ -6,7 +6,7 @@ vtium-config is vtium's configuration tool, which ADR-1201 and ADR-1403 decide. 
 
 - It draws the configuration as a flow, from the displays to the input devices.
 - It lists the font files found as a tree, and the effects, the looks, the font sets, the color schemes and the pointer themes, with a preview of each.
-- It tries a font set or a look live on a vtium console.
+- It uses a look on a vtium console, with 10 s to keep it.
 - It writes every change into the user's draft of vtium.conf at once, and Save installs the draft.
 - It lists the problems the check finds, and `[f] Fix` takes the person to each one and, where it can, makes the change.
 
@@ -170,7 +170,7 @@ Before `tui-shots` writes a PNG, it checks that the same bytes, played into a te
 
 The scenario walk keeps text snapshots of its own, one for each node it reaches, at 100×30 and 80×25. They stay provisional until the maintainer accepts the layout, and [the scenarios' README](tests/scenarios/README.md) says how to write them again.
 
-`make tui-demo` opens the real binary's TUI in your own terminal, on the fixtures of the goldens named `flow-*`. The fixtures are the draft `bench` of their installed vtium.conf, and their stand-in console as the check. They also hold the keyboard `kbd` at `pci-0:3.3`, laid out as a sysfs tree and a udev database.
+`make tui-demo` opens the TUI in your own terminal, with the six tabs the binary builds, on the screen map's machine from vtium-config-core's fixtures. The configuration `workstation` is open there as a draft, with one change not saved. `FIXTURE=large` opens the large machine, and `FIXTURE=book` the design notes' laptop. [tools/tui-review/README.md](../../tools/tui-review/README.md) describes each machine.
 
 `tools/tui-review/demo` makes a throwaway directory, and points `HOME` and every XDG directory into it. It removes the directory when the TUI leaves. The tool `tui-demo` refuses to start unless that directory meets these conditions:
 
@@ -178,7 +178,7 @@ The scenario walk keeps text snapshots of its own, one for each node it reaches,
 - It is neither your home nor a directory above your home.
 - `HOME` and every XDG directory lie under it, with no `..` in their paths.
 
-`tui-demo` also refuses to run as root. vtium.conf and the frits live in the throwaway directory too. So Install runs `vtium-config apply` as you, into that directory, and never asks for sudo. The sudo that the TUI is given refuses to run. Nothing that the demo does reaches your own `~/.config`, `~/.local` or `/etc`.
+`tui-demo` also refuses to run as root. Each machine's configurations live in memory, so a change lasts until the TUI leaves. On the screen map's machine and the large machine, Save and the check say that the demo cannot run them. On the laptop, Save installs the configuration in memory. Nothing that the demo does reaches your own `~/.config`, `~/.local` or `/etc`.
 
 ## The draft
 
