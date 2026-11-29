@@ -990,8 +990,11 @@ fn install_under(
 }
 
 /// A copy of `bytes`, named `name`, in a directory of this process's own
-/// under the system's temporary directory, as `check` hands a file to the
-/// console's check; the directory goes when the copy is dropped.
+/// under the system's temporary directory, as `check` hands a vtium.conf
+/// to the console's check; the directory goes when the copy is dropped.
+/// The copy has mode 0644, the mode Save installs vtium.conf with, since
+/// the check judges from the copy's own mode whether vtium's drawing
+/// process could read the file once it is installed.
 pub struct Copy {
     scratch: Scratch,
     pub path: PathBuf,
@@ -1004,7 +1007,9 @@ impl Copy {
             &mut scratch_name,
             rustix::process::geteuid().as_raw(),
         )?;
-        let path = scratch.write(name, bytes)?;
+        let path = scratch
+            .copy_with(name, bytes, CONF_MODE)
+            .map_err(|e| format!("{name}: {e}"))?;
         Ok(Copy { scratch, path })
     }
 
@@ -1330,7 +1335,7 @@ fn apply(
         }
         let result = match (&staged.bytes, staged.frit.then_some(frits_dir.as_ref())) {
             (Some(bytes), None) => {
-                vtium_settings::install_file(&staged.target, bytes, 0o644).map(|()| "wrote")
+                vtium_settings::install_file(&staged.target, bytes, CONF_MODE).map(|()| "wrote")
             }
             (Some(bytes), Some(Some(held))) => {
                 held.install(&staged.target, bytes).map(|()| "wrote")
@@ -1390,17 +1395,23 @@ fn console_check(
     out: &mut dyn Write,
 ) -> Result<(), String> {
     let installed = targets.configdir.join("vtium.conf");
-    // the text the check reads as vtium.conf, and the file the person names
-    // to get the same verdict. With no vtium.conf installed, the check reads
-    // the built-in configuration, as the console does at its next start
-    let (text, theirs) = match conf {
+    // the text the check reads as vtium.conf, the mode its copy carries,
+    // and the file the person names to get the same verdict. The copy has
+    // the mode the file has once the install is done: 0644 for the
+    // bundle's vtium.conf, which the install writes with that mode, and the
+    // installed file's own mode where the install leaves that file as it
+    // is, so a vtium.conf installed by hand with mode 0600 is still warned
+    // of. With no vtium.conf installed, the check reads the built-in
+    // configuration, as the console does at its next start
+    let (text, mode, theirs) = match conf {
         Some(c) => (
             Some(c.bytes.clone().unwrap_or_default()),
+            CONF_MODE,
             Some(dir.join("vtium.conf")),
         ),
         None => match installed_conf(&installed)? {
-            Some(text) => (Some(text), Some(installed.clone())),
-            None => (None, None),
+            Some((text, mode)) => (Some(text), mode, Some(installed.clone())),
+            None => (None, CONF_MODE, None),
         },
     };
     // the copies of vtium.conf and of the schemes the bundle writes, which
@@ -1409,7 +1420,11 @@ fn console_check(
         .then(Scratch::system)
         .transpose()?;
     let file = match (&scratch, &text) {
-        (Some(scratch), Some(text)) => Some(scratch.write("vtium.conf", text)?),
+        (Some(scratch), Some(text)) => Some(
+            scratch
+                .copy_with("vtium.conf", text, mode)
+                .map_err(|e| format!("vtium.conf: {e}"))?,
+        ),
         _ => None,
     };
     let mut check_schemes = CheckFiles {
@@ -1478,12 +1493,19 @@ fn console_check(
 /// that holds no vtium.conf of its own; `None` when there is none. A file
 /// larger than vtium-config reads is refused, since no draft could have
 /// been made from it.
-fn installed_conf(path: &Path) -> Result<Option<Vec<u8>>, String> {
+fn installed_conf(path: &Path) -> Result<Option<(Vec<u8>, u32)>, String> {
+    use std::os::unix::fs::PermissionsExt;
     let file = match File::open(path) {
         Ok(file) => file,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("{}: {e}", path.display())),
     };
+    let mode = file
+        .metadata()
+        .map_err(|e| format!("{}: {e}", path.display()))?
+        .permissions()
+        .mode()
+        & 0o777;
     let mut text = Vec::new();
     file.take(CONF_MAX.saturating_add(1))
         .read_to_end(&mut text)
@@ -1494,7 +1516,7 @@ fn installed_conf(path: &Path) -> Result<Option<Vec<u8>>, String> {
             path.display()
         ));
     }
-    Ok(Some(text))
+    Ok(Some((text, mode)))
 }
 
 /// The `vtium check-config` command that a person runs as themselves to
@@ -2129,12 +2151,27 @@ impl Scratch {
 
     /// Writes `bytes` as the new file `name` in the directory, mode 0600.
     fn copy(&self, name: &str, bytes: &[u8]) -> io::Result<PathBuf> {
+        self.copy_with(name, bytes, 0o600)
+    }
+
+    /// [`Scratch::copy`] with the permission bits `mode`. A copy of
+    /// vtium.conf has the mode the file has once the install is done,
+    /// because the console's check judges from the copy's own mode whether
+    /// vtium's drawing process, which runs as an account of its own, could
+    /// read the file; a copy of mode 0600 was a false error on every
+    /// draft. The directory is mode 0700, so no other account can enter it
+    /// and a copy's mode lets no one else read it.
+    fn copy_with(&self, name: &str, bytes: &[u8], mode: u32) -> io::Result<PathBuf> {
+        // the umask may clear bits of the mode asked for, so the copy's
+        // mode is set again through the descriptor
+        let mode = Mode::from_raw_mode(mode & 0o777);
         let fd = rustix::fs::openat(
             &self.dir,
             name,
             OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::NOFOLLOW | OFlags::CLOEXEC,
-            Mode::from_raw_mode(0o600),
+            mode,
         )?;
+        rustix::fs::fchmod(&fd, mode)?;
         File::from(fd).write_all(bytes)?;
         Ok(self.path.join(name))
     }
@@ -2147,6 +2184,10 @@ impl Scratch {
 
 /// The start of the name of each directory for the check's copies.
 const SCRATCH_PREFIX: &str = "vtium-config-apply-";
+
+/// The mode the install writes vtium.conf with, which the check's copy of a
+/// vtium.conf the install writes carries.
+const CONF_MODE: u32 = 0o644;
 
 /// A name for the check's directory that no other user can tell in
 /// advance: 16 hex digits of a hash keyed by a fresh `RandomState`, whose
