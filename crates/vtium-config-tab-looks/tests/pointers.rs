@@ -179,7 +179,7 @@ fn where_no_picture_shows_the_card_names_the_pointers_in_words() {
                 );
                 let line = under_box(&rows);
                 assert!(
-                    "This terminal shows no pictures, so the box names the theme's pointers."
+                    vtium_config_core::preview::words::POINTERS_IN_WORDS
                         .starts_with(line.trim_end_matches('…'))
                         && line.len() > 30,
                     "{machine} at {w}×{h}: {line:?}"

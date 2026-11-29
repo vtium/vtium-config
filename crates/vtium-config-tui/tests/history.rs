@@ -435,7 +435,10 @@ fn revert_s_question_at_both_sizes_with_both_fixtures() {
         &|app| {
             keys(app, &["Alt-F", "r"]);
         },
-        &["Drop every change since the last save?", "[y] Yes"],
+        &[
+            vtium_config_core::versions::words::REVERT_QUESTION,
+            "[y] Yes",
+        ],
     );
 }
 

@@ -119,7 +119,10 @@ fn the_list_shows_the_look_s_card_beside_it() {
 fn in_a_vtium_console_the_preview_is_the_console_s_own_text() {
     check_screen(
         "looks-list-console",
-        &[words::SAMPLE_TITLE, "Bold text"],
+        &[
+            words::SAMPLE_TITLE,
+            vtium_config_core::preview::words::SAMPLE_BOLD,
+        ],
         true,
         |tab, shared, _, _| {
             shared.console.live = Live::On;
@@ -158,7 +161,11 @@ fn a_font_set_s_facts_sit_beside_the_list() {
 fn a_color_scheme_s_facts_and_colors_sit_beside_the_list() {
     check_screen(
         "looks-schemes",
-        &[words::LINE_PALETTE, "always active", "#"],
+        &[
+            words::LINE_PALETTE,
+            vtium_config_core::batch::words::ALWAYS_ACTIVE,
+            "#",
+        ],
         true,
         |tab, shared, _, _| {
             go_to(tab, shared, |i| {

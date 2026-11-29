@@ -50,7 +50,8 @@ use crate::outcome::Fail;
 pub use command::{Done, Resources, State, command};
 pub use installed::{HEADER, Installed, applied, base, batch_file, fresh};
 pub use lists::{
-    Folders, Off, Start, View, activated_by, list_lines, not_installed, origin_words, start,
+    Folders, Off, Start, View, activated_by, activation_source, list_lines, not_installed,
+    origin_words, start,
 };
 pub use resource::{kind, named, rule_user, trusted};
 pub use uses::{

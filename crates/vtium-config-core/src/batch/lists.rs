@@ -253,20 +253,33 @@ pub fn list_lines(view: &View) -> Vec<String> {
 /// tabs show comes from, as in "Active: the vtium-fonts package activates
 /// it.", or `None` when nothing activates it.
 pub fn activated_by(origin: &crate::found::Origin) -> Option<String> {
+    let from = activation_source(origin)?;
+    Some(match origin {
+        crate::found::Origin::TurnedOff { .. } => words::not_active_from(&from),
+        _ => words::active_from(&from),
+    })
+}
+
+/// Where the activation of a resource comes from, the detail line of
+/// [`activated_by`] without its opening "Active:" or "Not active:", as in
+/// "the vtium-fonts package activates it.", or `None` when nothing
+/// activates it. The Fonts tab shows it where its state line already says
+/// whether the resource is active.
+pub fn activation_source(origin: &crate::found::Origin) -> Option<String> {
     use crate::found::Origin as Found;
     Some(match origin {
         Found::Nothing => return None,
-        Found::BatchFile => words::ACTIVE_BY_BATCH_FILE.to_owned(),
-        Found::FreshInstall => words::ACTIVE_BY_FRESH_INSTALL.to_owned(),
+        Found::BatchFile => words::BATCH_FILE_LISTS.to_owned(),
+        Found::FreshInstall => words::FRESH_INSTALL_ACTIVATES.to_owned(),
         Found::List {
             name,
             folder: Folder::Package,
-        } => words::active_by_package(name),
+        } => words::package_activates(name),
         Found::List {
             name,
             folder: Folder::Admin,
-        } => words::active_by_root(name),
-        Found::TurnedOff { list: Some(name) } => words::off_by_batch_file_over(name),
-        Found::TurnedOff { list: None } => words::OFF_BY_BATCH_FILE.to_owned(),
+        } => words::root_list_activates(name),
+        Found::TurnedOff { list: Some(name) } => words::batch_file_turns_off_over(name),
+        Found::TurnedOff { list: None } => words::BATCH_FILE_TURNS_OFF.to_owned(),
     })
 }

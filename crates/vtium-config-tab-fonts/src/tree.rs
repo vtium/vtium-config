@@ -589,7 +589,7 @@ mod tests {
             .collect();
         let want = [
             (0, "Bitmap"),
-            (1, "Console fonts (PSF)"),
+            (1, vtium_config_core::found::words::CONSOLE),
             (2, "Terminus"),
             (3, "#0"),
             (3, "#1"),

@@ -241,10 +241,13 @@ impl Tab<Shared, Action, Command> for Looks {
 /// The fonts the Fonts tab lists, and what each says.
 const FONTS: [(&str, &str); 5] = [
     ("terminus", "active"),
-    ("built-in", "always active"),
+    ("built-in", vtium_config_core::batch::words::ALWAYS_ACTIVE),
     ("cullet-mono", "active"),
-    ("unifont", "not active"),
-    ("cullet-mono bold", "not active"),
+    ("unifont", vtium_config_core::batch::words::NOT_ACTIVE),
+    (
+        "cullet-mono bold",
+        vtium_config_core::batch::words::NOT_ACTIVE,
+    ),
 ];
 
 /// The Fonts tab: the fonts, of which Space on the built-in one changes

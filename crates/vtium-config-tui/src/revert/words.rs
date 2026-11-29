@@ -10,7 +10,7 @@
 //!   first, and its question counts what is lost.
 
 use vtium_config_core::versions::revert::Lost;
-use vtium_config_core::versions::words as said;
+use vtium_config_core::versions::words;
 
 /// The message line, with nothing to drop.
 pub const NOTHING: &str = "Nothing to revert: the configuration is what is saved.";
@@ -20,8 +20,8 @@ pub const NOTHING_TO_DROP: &str = "nothing to drop";
 
 /// The question before the revert, which counts what is `lost`.
 pub fn question(lost: &Lost) -> String {
-    let question = said::REVERT_QUESTION;
-    let lost = said::lost(lost);
+    let question = words::REVERT_QUESTION;
+    let lost = words::lost(lost);
     format!("{question} {lost}")
 }
 

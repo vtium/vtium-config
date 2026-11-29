@@ -132,7 +132,7 @@ fn each_of_the_five_states_shows_its_mark_in_words() {
         &[
             not_active.as_str(),
             "○ turned off",
-            "not usable yet",
+            vtium_config_core::fontuse::words::NOT_USABLE_YET,
             "trust",
             "Activate missing fonts (1)",
         ],
@@ -158,7 +158,7 @@ fn the_configuration_s_row_lists_what_activate_missing_activates() {
     check_screen(
         "fonts-activate-row",
         &[
-            "○ not all active",
+            vtium_config_core::fontuse::words::NOT_ALL_ACTIVE,
             words::ACTIVATES,
             words::STAYS_OFF,
             words::CANNOT,
@@ -265,9 +265,9 @@ fn a_font_of_your_own_says_why_vtium_cannot_use_it_yet() {
         "fonts-own",
         &[
             "Mine-Regular.ttf  Mine Regular",
-            "not usable yet",
+            vtium_config_core::fontuse::words::NOT_USABLE_YET,
             "in your own folder",
-            "your folder",
+            vtium_config_core::words::YOUR_FOLDER,
         ],
         false,
         |tab, shared, w, h| {
@@ -287,7 +287,7 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
             "JetBrains Mono",
             "✗ missing",
             "named   font:JetBrains Mono",
-            "not installed",
+            vtium_config_core::batch::words::NOT_INSTALLED,
             "resolve",
             "ttf-jetbrains-mono",
         ],
@@ -309,9 +309,9 @@ fn without_color_each_of_the_five_states_is_its_word() {
     for word in [
         "● active",
         not_active.as_str(),
-        "○ turned off on purpose",
+        vtium_config_core::fontuse::words::TURNED_OFF,
         "○ not active · fails trust",
-        "not usable yet",
+        vtium_config_core::fontuse::words::NOT_USABLE_YET,
         "✗ missing",
         words::ALWAYS.0,
     ] {

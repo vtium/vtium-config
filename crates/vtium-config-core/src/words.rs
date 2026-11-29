@@ -949,7 +949,7 @@ pub fn not_utf8(path: &str) -> String {
 // banner.rs
 
 /// What the program is and does, which `--help about` ends with.
-pub const PURPOSE: &str = "vtium-config sets up the vtium console: its fonts and frits, its settings and heads, checked before they are saved.";
+pub const PURPOSE: &str = "vtium-config sets up the vtium console: its fonts and font sets, its settings and heads, checked before they are saved.";
 
 /// `--help about`'s first line where the banner cannot be drawn: the
 /// program's name and its version.

@@ -303,7 +303,10 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
             Some("Undid mark 1. [Ctrl+Y] redoes it.")
         );
         press(&mut app, Key::ctrl('z'));
-        assert_eq!(message(&app).as_deref(), Some("Nothing to undo."));
+        assert_eq!(
+            message(&app).as_deref(),
+            Some(vtium_config_core::document::words::NOTHING_TO_UNDO)
+        );
         press(&mut app, Key::ctrl('y'));
         assert_eq!(count(&app), start + 1);
         assert_eq!(
@@ -311,7 +314,10 @@ fn ctrl_z_view_undoes_the_last_change_and_says_so_and_ctrl_y_view_redoes_it() {
             Some("Redid mark 1. [Ctrl+Z] undoes it.")
         );
         press(&mut app, Key::ctrl('y'));
-        assert_eq!(message(&app).as_deref(), Some("Nothing to redo."));
+        assert_eq!(
+            message(&app).as_deref(),
+            Some(vtium_config_core::document::words::NOTHING_TO_REDO)
+        );
     }
 }
 

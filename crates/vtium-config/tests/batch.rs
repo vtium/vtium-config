@@ -262,7 +262,12 @@ fn a_missing_batch_file_starts_from_the_list_of_a_fresh_install() {
     let h = fixture("fresh-same");
     h.desk();
     let ran = h.ok(&["activate", &fresh_fonts()[1]]);
-    assert!(ran.out.contains("already active"), "{}", ran.out);
+    assert!(
+        ran.out
+            .contains(vtium_config_core::batch::words::ALREADY_ACTIVE),
+        "{}",
+        ran.out
+    );
     assert!(!h.changes("desk").exists());
 }
 
@@ -301,7 +306,7 @@ fn the_built_in_font_cannot_be_deactivated() {
         assert_eq!(ran.status, 1, "{word}: {}{}", ran.out, ran.err);
         assert!(
             ran.err
-                .contains("The built-in font is always active, so it cannot be deactivated."),
+                .contains(vtium_config_core::batch::words::BUILT_IN_CANNOT_DEACTIVATE),
             "{word}: {}",
             ran.err
         );

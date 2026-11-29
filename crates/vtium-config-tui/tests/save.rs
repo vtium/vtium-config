@@ -634,7 +634,7 @@ fn a_file_changed_on_disk_opens_its_screen_and_update_merges_it() {
         let history = app.shared().documents.history();
         assert_eq!(
             history.to_undo().map(|s| s.name.as_str()),
-            Some("Update from the installed file")
+            Some(vtium_config_core::versions::words::UPDATE)
         );
         // Esc, then Ctrl+Z, takes the merge and its base back in one step
         keys(&mut app, &["Esc", "Ctrl-Z"]);

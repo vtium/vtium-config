@@ -337,7 +337,10 @@ const CONDITIONAL: [&str; 12] = [
 fn reverts(t: &Tables) -> Vec<&str> {
     t.rows
         .iter()
-        .filter(|r| r.means.contains("Revert to saved") || r.label.starts_with("Revert"))
+        .filter(|r| {
+            r.means.contains(vtium_config_core::versions::words::REVERT)
+                || r.label.starts_with("Revert")
+        })
         .map(|r| r.id.as_str())
         .collect()
 }
