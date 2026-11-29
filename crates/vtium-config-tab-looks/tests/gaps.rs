@@ -91,6 +91,35 @@ fn a_font_set_only_the_draft_adds_is_marked_new_not_saved_in_the_list() {
     }
 }
 
+/// A look's Color scheme line offers `custom`, the scheme made of
+/// vtium.conf's `palette-*` keys, after the built-in schemes and before
+/// the scheme files, as one of the usual choices; picking it writes
+/// `palette = custom`.
+///
+/// References:
+/// - ADR-1205 D10, "How a look picks a palette": a look's value names a
+///   built-in palette, `custom`, or an active palette file.
+#[test]
+fn the_color_scheme_line_offers_custom_after_the_built_in_schemes() {
+    for (machine, build) in machines() {
+        let shared = build();
+        let look = first_look(&shared);
+        let shown = list::look(shared.document().text(), &look).expect("the look");
+        let choices = card::choices(&shared, &shown, Line::Palette);
+        let keeps: Vec<Option<String>> = (0..choices.count()).map(|i| choices.keep(i)).collect();
+        let custom = keeps
+            .iter()
+            .position(|k| k.as_deref() == Some(vtium_settings::palette::CUSTOM));
+        let built_in = shared.found.palettes.built_in.len();
+        assert_eq!(custom, Some(built_in + 1), "{machine}: {keeps:?}");
+        assert_eq!(
+            choices.text(built_in + 1),
+            vtium_settings::palette::CUSTOM,
+            "{machine}"
+        );
+    }
+}
+
 /// A look whose color scheme is one the usual choices lack keeps it as
 /// its own choice, the line's current one, named as the look's own; Left
 /// then steps to the choice before it, as one change.

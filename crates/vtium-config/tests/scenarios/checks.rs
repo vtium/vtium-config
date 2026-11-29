@@ -321,7 +321,9 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 /// Activate missing, while the configuration uses a font that is
 /// installed and trusted but not active; Space in the Fonts tab, on a
 /// family or a font but not on bitmap, outline, a class or the filter
-/// line; Install as a system font, on a font from the person's own
+/// line; Space on a color map, a shader, a color scheme file or a pointer
+/// theme, but not on a vtlook, a filter, the Effects tab's filter line or
+/// a built-in color scheme; Install as a system font, on a font from the person's own
 /// folders; a color scheme's New, Copy, Edit, Rename and Remove, on a
 /// color scheme and not on a pointer theme, which shares the Looks tab's
 /// node with the schemes; and Fix on a look's card, a font set's detail
@@ -336,14 +338,16 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
 ///   folders asks before it installs it as a system font.
 /// - ADR-1403's key table, the rows of `view:resources`: a color scheme's
-///   keys do nothing on a pointer theme.
+///   keys do nothing on a pointer theme, and Space does nothing on a
+///   vtlook, a filter or a built-in color scheme.
 /// - ADR-1403 D11, its note of 2026-11-29: a font set's Edit, Copy and
 ///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 15] = [
+const CONDITIONAL: [&str; 16] = [
     "shift-a.view.fonts",
     "space.view.fonts",
+    "space.view.resources",
     "shift-a.layer.look",
     "enter.layer.font",
     "n.view.resources",

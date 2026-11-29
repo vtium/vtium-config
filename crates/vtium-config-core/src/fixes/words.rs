@@ -7,14 +7,15 @@
 //!   are named inside its text, with a comment that says what it is for
 //!   and where it shows.
 
-/// A system font that fails the trust rule.
+/// A system font that fails the trust rule. Each line of what to do fits
+/// the message line at 80 columns.
 pub const FAILS_TRUST: &str =
-    "No automatic fix: the font's owner or mode must change ([F1] on the font says how).";
+    "No automatic fix: the font's owner or mode must change, and [F1] says how.";
 /// A font in the person's own folder, which installs as a system font.
 pub const OWN_FOLDER: &str = "No automatic fix: [Enter] on the font installs it as a system font.";
 /// A font a font set needs and this machine lacks.
 pub const FONT_MISSING: &str =
-    "No automatic fix: make the font files available on this machine, or pick another font set.";
+    "No automatic fix: install the font's files, or pick another font set.";
 /// A look whose font set this machine lacks.
 pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
 /// A head whose look vtium.conf does not have.
@@ -33,7 +34,7 @@ pub const FONT_SET_FILE: &str =
     "No automatic fix: the font set's file needs a change in your editor.";
 /// A problem in another file vtium reads.
 pub const OTHER_FILE: &str =
-    "No automatic fix: vtium-config does not edit this file, which the problem names.";
+    "No automatic fix: vtium-config does not edit the file the problem names.";
 
 /// A fix whose macro needs an item that the problem does not name.
 pub const NO_ITEM: &str = "The fix cannot run: the problem does not name its item.";

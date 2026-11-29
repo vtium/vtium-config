@@ -169,7 +169,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
   crt         spatial, planned  │
                                 │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*

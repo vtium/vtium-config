@@ -68,7 +68,7 @@
    Folder    /usr/share/icons/stray                                             
              every file in it is active while the folder is                     
    State     ○ not active · fails trust                                         
-   Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves 
+   Trust     /usr/share/icons/stray/cursors/left_ptr: this symbolic link leave… 
    Used by   no look                                                            
                                                                                 
    vtium treats a theme that fails the trust rule as missing.                   

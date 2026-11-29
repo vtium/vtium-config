@@ -913,6 +913,19 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
         None => words::FORM_TITLE.to_owned(),
     };
     put(buf, r.x, r.y, &title, Role::Heading.style(color).cell(), r);
+    // an edit in place changes every look that uses the set, so the row
+    // under the title names them before Enter keeps the edit
+    if let Some(name) = &form.editing {
+        let users = words::used_by_looks(&crate::resources::set_users(shared, name));
+        put(
+            buf,
+            r.x,
+            r.y.saturating_add(1),
+            &users,
+            Role::Dim.style(color).cell(),
+            r,
+        );
+    }
     let mut cursor = None;
     for (rect, i) in rows(area) {
         let lit = i == form.row && !matches!(form.open, FormOpen::List { .. });

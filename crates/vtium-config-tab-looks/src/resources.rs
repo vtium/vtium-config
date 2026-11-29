@@ -186,13 +186,19 @@ fn uses(shared: &Shared, path: &Path) -> Vec<Option<String>> {
 /// its marks.
 const FONT_CELLS: usize = 34;
 
-/// The detail of the font set `name`.
-fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
-    let looks: Vec<String> = list::looks(shared.document().text())
+/// The looks of the document that draw the font set `name`, their own
+/// `font-name` or vtium.conf's.
+pub fn set_users(shared: &Shared, name: &str) -> Vec<String> {
+    list::looks(shared.document().text())
         .into_iter()
         .filter(|l| card::font_set(shared, l).as_deref() == Some(name))
         .map(|l| l.name)
-        .collect();
+        .collect()
+}
+
+/// The detail of the font set `name`.
+fn font_set(shared: &Shared, name: &str, used: &Used) -> Detail {
+    let looks = set_users(shared, name);
     let mut rows = Vec::new();
     let sets = &shared.document().content().font_sets;
     if sets.removed.contains(name) {

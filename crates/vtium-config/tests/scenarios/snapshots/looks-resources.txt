@@ -6,7 +6,7 @@
  Font sets                        │ Folder    /usr/share/icons/stray                                
    broken                         │           every file in it is active while the folder is        
    latin1                         │ State     ○ not active · fails trust                            
-   minspec-16                     │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symboli 
+   minspec-16                     │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
    proof                          │ Used by   no look                                               
    tiny5                          │                                                                 
  Color schemes                    │ vtium treats a theme that fails the trust rule as missing.      
@@ -66,12 +66,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    minspec-16             │ Pointer theme stray                                 
    proof                  │                                                     
    tiny5                  │ Folder    /usr/share/icons/stray                    
- Color schemes            │           every file in it is active while the fold 
+ Color schemes            │           every file in it is active while the fol… 
    legacy                 │ State     ○ not active · fails trust                
-   vga                    │ Trust     /usr/share/icons/stray/cursors/left_ptr:  
+   vga                    │ Trust     /usr/share/icons/stray/cursors/left_ptr:… 
    nord                   │ Used by   no look                                   
    solarized              │                                                     
-   solarized-black        │ vtium treats a theme that fails the trust rule as m 
+   solarized-black        │ vtium treats a theme that fails the trust rule as … 
    solarized-white        │                                                     
    soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐ 
    base16-dark            │ │ arrow   the usual pointer                       │ 
@@ -180,7 +180,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    Theme-19               │ Pointer theme Theme-39                              
    Theme-20               │                                                     
    Theme-21               │ Folder    /usr/share/icons/Theme-39                 
-   Theme-22               │           every file in it is active while the fold 
+   Theme-22               │           every file in it is active while the fol… 
    Theme-23               │ State     ○ not active · trusted                    
    Theme-24               │ Used by   no look                                   
    Theme-25               │                                                     
