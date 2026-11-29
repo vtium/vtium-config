@@ -29,7 +29,7 @@
 //! - ADR-1205 D3: the font helper as the one reader of a font's family, coverage and sizes, while the TUI goes on reading keys.
 //! - ADR-1206 D10, "Responsive on a small board": vtium-config stays quick on a board with thousands of fonts.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::io::Write;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt};
@@ -97,40 +97,28 @@ struct Entry {
 }
 
 /// What the font helper said of a file, kept as the cache file holds it: a
-/// tag, [`FONT`] or [`NOT_A_FONT`], and the description's bytes or the
-/// reason. An entry read from the file points into the file's bytes, so a
-/// cache of thousands of fonts is one block of memory, which is given back
-/// whole once the describing step ends; only the descriptions of the
-/// files asked for are decoded. An answer that did not come has no place
-/// here.
+/// tag, [`FONT`] or [`NOT_A_FONT`], and where its bytes, the description
+/// or the reason, sit. An entry read from the file points into the file's
+/// bytes, and an answer this run adds sits in one buffer of its own, so a
+/// cache of thousands of fonts is two blocks of memory, which are given
+/// back whole once the describing step ends, and only the descriptions of
+/// the files asked for are decoded. An answer that did not come has no
+/// place here.
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum Said {
-    InFile { tag: u8, at: std::ops::Range<usize> },
-    New { tag: u8, bytes: Vec<u8> },
+struct Said {
+    tag: u8,
+    at: std::ops::Range<usize>,
+    /// The bytes sit in the buffer of this run's answers, not in the file's
+    /// bytes.
+    new: bool,
 }
 
-impl Said {
-    /// The answer in `described`, where one came.
-    fn of(described: &Described) -> Option<Said> {
-        match described {
-            Described::Font(d) => Some(Said::New {
-                tag: FONT,
-                bytes: d.encode(),
-            }),
-            Described::NotAFont(why) => Some(Said::New {
-                tag: NOT_A_FONT,
-                bytes: why.as_bytes().to_vec(),
-            }),
-            Described::Unknown(_) => None,
-        }
-    }
-
-    /// The tag and the bytes, with `file` the cache file's bytes.
-    fn parts<'a>(&'a self, file: &'a [u8]) -> (u8, &'a [u8]) {
-        match self {
-            Said::InFile { tag, at } => (*tag, file.get(at.clone()).unwrap_or_default()),
-            Said::New { tag, bytes } => (*tag, bytes),
-        }
+/// The tag and the bytes of the answer in `described`, where one came.
+fn said(described: &Described) -> Option<(u8, Vec<u8>)> {
+    match described {
+        Described::Font(d) => Some((FONT, d.encode())),
+        Described::NotAFont(why) => Some((NOT_A_FONT, why.as_bytes().to_vec())),
+        Described::Unknown(_) => None,
     }
 }
 
@@ -153,10 +141,9 @@ pub struct Cache {
     /// The cache file's bytes, as read, which the entries read from it
     /// point into.
     bytes: Vec<u8>,
+    /// The bytes of the answers this run adds.
+    fresh: Vec<u8>,
     entries: BTreeMap<PathBuf, Entry>,
-    /// The paths this run looked up or added, which a save keeps even
-    /// where they cannot be read now.
-    seen: BTreeSet<PathBuf>,
     /// Something changed since the file was read, so a save writes it.
     changed: bool,
 }
@@ -183,10 +170,16 @@ impl Cache {
         Cache {
             entries: read.unwrap_or_default(),
             bytes: if changed { Vec::new() } else { bytes },
+            fresh: Vec::new(),
             file: Some(file),
-            seen: BTreeSet::new(),
             changed,
         }
+    }
+
+    /// The tag and the bytes of `said`.
+    fn parts(&self, said: &Said) -> (u8, &[u8]) {
+        let from = if said.new { &self.fresh } else { &self.bytes };
+        (said.tag, from.get(said.at.clone()).unwrap_or_default())
     }
 
     /// Sorts `paths` into those the cache holds, with a stamp that matches
@@ -196,13 +189,12 @@ impl Cache {
         let mut out = Sorted::default();
         for path in paths {
             let stamp = Stamp::of(path);
-            self.seen.insert(path.clone());
             let known = self
                 .entries
                 .get(path)
                 .filter(|e| Some(e.stamp) == stamp)
                 .and_then(|e| {
-                    let (tag, bytes) = e.said.parts(&self.bytes);
+                    let (tag, bytes) = self.parts(&e.said);
                     answer(tag, bytes)
                 });
             match known {
@@ -219,25 +211,50 @@ impl Cache {
     /// for again next time; an entry kept from before for the file has the
     /// old stamp, so it no longer matches.
     pub fn put(&mut self, path: &Path, stamp: Option<Stamp>, described: &Described) {
-        let (Some(stamp), Some(said)) = (stamp, Said::of(described)) else {
+        let (Some(stamp), Some((tag, bytes))) = (stamp, said(described)) else {
             return;
         };
         if self.entries.len() >= FILES_MAX && !self.entries.contains_key(path) {
             return;
         }
-        self.seen.insert(path.to_path_buf());
-        let same = self.entries.get(path).is_some_and(|e| {
-            e.stamp == stamp && e.said.parts(&self.bytes) == said.parts(&self.bytes)
-        });
+        let same = self
+            .entries
+            .get(path)
+            .is_some_and(|e| e.stamp == stamp && self.parts(&e.said) == (tag, bytes.as_slice()));
         if !same {
+            let start = self.fresh.len();
+            self.fresh.extend_from_slice(&bytes);
+            let at = start..self.fresh.len();
+            let said = Said { tag, at, new: true };
             self.entries
                 .insert(path.to_path_buf(), Entry { stamp, said });
             self.changed = true;
         }
     }
 
+    /// The cache file's bytes.
+    fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(MAGIC);
+        out.extend_from_slice(&LAYOUT.to_le_bytes());
+        put_bytes(&mut out, VERSION.as_bytes());
+        put_u32(&mut out, self.entries.len());
+        for (path, e) in &self.entries {
+            put_bytes(&mut out, path.as_os_str().as_bytes());
+            out.extend_from_slice(&e.stamp.size.to_le_bytes());
+            for t in [e.stamp.modified, e.stamp.changed] {
+                out.extend_from_slice(&t.0.to_le_bytes());
+                out.extend_from_slice(&t.1.to_le_bytes());
+            }
+            let (tag, bytes) = self.parts(&e.said);
+            out.push(tag);
+            put_bytes(&mut out, bytes);
+        }
+        out
+    }
+
     /// Writes the cache back to its file, where it changed, dropping each
-    /// entry this run did not see whose file is gone. The file is written
+    /// entry whose file is gone. The file is written
     /// beside its place and renamed over it, so a cache that another run
     /// of vtium-config reads is always whole.
     pub fn save(&mut self) -> std::io::Result<()> {
@@ -245,9 +262,8 @@ impl Cache {
             return Ok(());
         };
         let before = self.entries.len();
-        let seen = &self.seen;
         self.entries
-            .retain(|path, _| seen.contains(path) || std::fs::metadata(path).is_ok());
+            .retain(|path, _| std::fs::metadata(path).is_ok());
         if !self.changed && self.entries.len() == before {
             return Ok(());
         }
@@ -261,10 +277,7 @@ impl Cache {
         name.push(format!(".{}", std::process::id()));
         let draft = PathBuf::from(name);
         let written = std::fs::File::create(&draft)
-            .and_then(|mut f| {
-                f.write_all(&encode(&self.entries, &self.bytes))
-                    .and_then(|()| f.sync_all())
-            })
+            .and_then(|mut f| f.write_all(&self.encode()).and_then(|()| f.sync_all()))
             .and_then(|()| std::fs::rename(&draft, &file));
         if written.is_err() {
             let _ = std::fs::remove_file(&draft);
@@ -322,28 +335,6 @@ fn read_file(file: &Path) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// The cache file's bytes for `entries`, with `file` the bytes the
-/// entries read from the cache file point into.
-fn encode(entries: &BTreeMap<PathBuf, Entry>, file: &[u8]) -> Vec<u8> {
-    let mut out = Vec::new();
-    out.extend_from_slice(MAGIC);
-    out.extend_from_slice(&LAYOUT.to_le_bytes());
-    put_bytes(&mut out, VERSION.as_bytes());
-    put_u32(&mut out, entries.len());
-    for (path, e) in entries {
-        put_bytes(&mut out, path.as_os_str().as_bytes());
-        out.extend_from_slice(&e.stamp.size.to_le_bytes());
-        for t in [e.stamp.modified, e.stamp.changed] {
-            out.extend_from_slice(&t.0.to_le_bytes());
-            out.extend_from_slice(&t.1.to_le_bytes());
-        }
-        let (tag, bytes) = e.said.parts(file);
-        out.push(tag);
-        put_bytes(&mut out, bytes);
-    }
-    out
-}
-
 /// The entries in the cache file's `bytes`, each pointing into them, or
 /// `None` where the file is damaged, of another layout or another
 /// version. A description is decoded only when its file is asked for.
@@ -378,7 +369,11 @@ fn entries(bytes: &[u8]) -> Option<BTreeMap<PathBuf, Entry>> {
             modified,
             changed,
         };
-        let said = Said::InFile { tag, at };
+        let said = Said {
+            tag,
+            at,
+            new: false,
+        };
         out.insert(path, Entry { stamp, said });
     }
     r.0.is_empty().then_some(out)
@@ -613,8 +608,8 @@ mod tests {
         assert_eq!(again.unknown, [(a.clone(), Stamp::of(&a))]);
     }
 
-    /// A file that is gone drops out of the cache on the next save, unless
-    /// this run asked about it.
+    /// A file that is gone drops out of the cache on the next save, even
+    /// where that run asks only about other files.
     #[test]
     fn a_file_that_is_gone_drops_out() {
         let s = Scratch::new("cache-gone");
