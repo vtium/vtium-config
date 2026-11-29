@@ -173,8 +173,9 @@ pub fn vtium(m: &Machine, _: &super::units::Units) -> String {
 mod tests {
     use super::*;
 
-    /// [`FEATURES`] is crates/vtium's own list of features but `default`,
-    /// so a feature added there fails here until the report knows it.
+    /// [`FEATURES`] is crates/vtium's own list of features but `default`
+    /// and `test-hooks`, which only vtium's tests turn on, so a feature
+    /// added there fails here until the report knows it.
     #[test]
     fn the_features_are_vtium_s() {
         let manifest = include_str!("../../../vtium/Cargo.toml");
@@ -187,7 +188,7 @@ mod tests {
             .lines()
             .filter(|l| !l.starts_with('#'))
             .filter_map(|l| l.split_once('=').map(|(k, _)| k.trim()))
-            .filter(|k| !k.is_empty() && *k != "default")
+            .filter(|k| !k.is_empty() && !["default", "test-hooks"].contains(k))
             .collect();
         named.sort_unstable();
         assert_eq!(named, FEATURES);
