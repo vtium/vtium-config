@@ -32,6 +32,8 @@ flowchart LR
     looks_pointer["looks.pointer"]
     looks_scheme_name["looks.scheme-name"]
     looks_scheme_edit["looks.scheme-edit"]
+    looks_scheme_edit_list["looks.scheme-edit.list"]
+    looks_scheme_edit_typing["looks.scheme-edit.typing"]
     looks_new_frit["looks.new-frit"]
     looks_new_frit_typing["looks.new-frit.typing"]
     looks_new_frit_list["looks.new-frit.list"]
@@ -96,6 +98,8 @@ flowchart LR
     looks_resources --> looks_pointer
     looks_resources --> looks_scheme_name
     looks_resources --> looks_scheme_edit
+    looks_scheme_edit --> looks_scheme_edit_list
+    looks_scheme_edit --> looks_scheme_edit_typing
     looks --> looks_new_frit
     looks_new_frit --> looks_new_frit_typing
     looks_new_frit --> looks_new_frit_list
@@ -636,7 +640,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
 | n | New | On a color scheme, lets you type the name of a new color scheme of your own, which starts from the colors of legacy, vtium's default scheme. [Enter] makes it, active, as one change, and [Esc] makes nothing. On a pointer theme, does nothing. |
 | c | Copy | On a color scheme, built in, shipped or your own, lets you type the name of a copy of it, with a name offered that no scheme has. [Enter] makes the copy, active, as one change. On a scheme that does not read, says why it cannot be copied. On a pointer theme, does nothing. |
-| e | Edit | On a color scheme of your own, opens its editor, which shows its 16 colors, foreground, background, cursor and selection, each with its swatch. On a built-in or shipped scheme, first lets you type the name of a copy, as [c] does, and opens the editor on the copy, so a shipped scheme is never edited in place. On a pointer theme, does nothing. |
+| e | Edit | On a color scheme of your own, opens its editor, which sets its 16 colors, foreground, background, cursor and selection, each shown with its swatch. On a built-in or shipped scheme, first lets you type the name of a copy, as [c] does, and opens the editor on the copy, so a shipped scheme is never edited in place. On a scheme removed at the next save, says why it does not open. On a pointer theme, does nothing. |
 | F2 | Rename | On a color scheme of your own, lets you type its new name. [Enter] renames it as one change: the scheme goes under its new name with its activation, and each line of vtium.conf that named the old name names the new one. A name that a color scheme cannot have, or that a scheme has already, is refused with the reason. On a built-in or shipped scheme, says why it cannot be renamed. On a pointer theme, does nothing. |
 | r | Remove | On a color scheme of your own, asks once whether to remove it, naming the looks that use it. [y] removes it as one change, and each line of vtium.conf that named it goes back to vtium.conf's scheme. On a scheme the configuration removes at the next save, takes the mark back. On a built-in or shipped scheme, says why it cannot be removed. On a pointer theme, does nothing. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
@@ -866,14 +870,20 @@ A color scheme's name being typed: for a new scheme of your own, for a copy of t
 
 ## `looks.scheme-edit`
 
-The editor of a color scheme of your own, planned: today a placeholder screen marked planned that shows the scheme's 16 colors, foreground, background, cursor and selection read-only, each with its swatch.
+The editor of a color scheme of your own: its 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value as #rrggbb. Without color, the value shows in place of the swatch. The arrows move between the colors, [Enter] shows the highlighted color's choices, and [#] types it. Each color kept is one change.
 
 **Open it:** E on a color scheme of your own; Enter on the name of the copy that e makes of a built-in or shipped scheme.
 
-**Leave it:** Esc to looks-resources, with the scheme highlighted.
+**Leave it:** Esc to looks-resources, with the scheme highlighted; Enter to looks.scheme-edit.list; # to looks.scheme-edit.typing.
 
 | Key | Shown as | What it does |
 |---|---|---|
+| Up | move | Moves to the color above. |
+| Down | move | Moves to the color below. |
+| Left | move | Moves to the color in the left column. |
+| Right | move | Moves to the color in the right column. |
+| Enter | change | Shows the highlighted color's choices as a list: Type a color as #rrggbb…, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. [Enter] keeps a color as one change, which [Ctrl+Z] takes back. |
+| # | type hex | Lets you type the highlighted color as # and six hex digits, such as #1e90ff. [Enter] keeps it as one change, and a text that is not a color stays typed while the message line says why. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -886,6 +896,59 @@ The editor of a color scheme of your own, planned: today a placeholder screen ma
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 | ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+
+## `looks.scheme-edit.list`
+
+The list box under a color of the color scheme editor: Type a color as #rrggbb…, then the scheme's own 16 colors by name, each with its swatch and value, and for the cursor and the selection, Not set.
+
+**Open it:** Enter on a color of the color scheme editor.
+
+**Leave it:** Enter on a named color or Not set keeps it as one change and goes to looks.scheme-edit; Enter on Type a color goes to looks.scheme-edit.typing; Esc closes, to looks.scheme-edit.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Up | move | Moves to the item above. |
+| Down | move | Moves to the item below. |
+| Home | first | Goes to the first item. |
+| End | last | Goes to the last item. |
+| PgUp | page up | Moves up by a page. |
+| PgDn | page down | Moves down by a page. |
+| Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
+| Esc | back | Closes the list without picking. |
+| q | quit | Quits vtium-config, and asks first if changes are not saved. |
+| Tab | - | Does nothing until you close what is open with [Esc]. |
+| Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
+| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
+| Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
+| F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
+| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+
+## `looks.scheme-edit.typing`
+
+A color of the color scheme editor being typed, in the color's place, as # and six hex digits.
+
+**Open it:** # on a color of the color scheme editor, or Enter on Type a color in its list box.
+
+**Leave it:** Enter keeps the color as one change and goes to looks.scheme-edit; a text that is not a color stays typed and the message line says why; Esc to looks.scheme-edit, and nothing changes.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| q | - | Types the letter q. |
+| Esc | cancel | Cancels what you typed and goes back. |
+| Tab | - | Does nothing while you type. |
+| Shift-Tab | - | Does nothing while you type. |
+| Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
+| Enter | keep | Keeps the value you typed. |
+| Backspace | delete | Deletes the character before the cursor. |
+| any letter | type | Types the letter. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | - | Does nothing while you type, in Find too. |
 
 ## `looks.new-frit`
 
