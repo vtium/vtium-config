@@ -365,11 +365,6 @@ impl Loop for StandIn {
         Err("no font here".to_owned())
     }
 
-    fn install_font(&mut self) -> Result<(), String> {
-        self.did.borrow_mut().push("install".to_owned());
-        Err("no font here".to_owned())
-    }
-
     fn installed(&mut self) -> Result<Installed, String> {
         Ok(Installed::default())
     }

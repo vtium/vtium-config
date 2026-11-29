@@ -45,12 +45,14 @@ use levels::Kind;
 use menus::{Done, Open, Which};
 
 /// A question over everything, such as "Delete the look big?": its words,
-/// its node of the interface tree, and the action a yes hands the tab.
+/// its node of the interface tree, the action a yes hands the tab, and the
+/// action `[n]` hands it, where `[n]` does more than cancel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Question {
     pub text: String,
     pub node: &'static str,
     pub then: Action,
+    pub no: Option<Action>,
 }
 
 /// What follows a key or a click once the navigation module has moved.
@@ -269,8 +271,14 @@ impl Nav {
             "period.view" | "period.layer" => self.open_menu(Which::More, here),
             // a yes goes where its action's row goes: the tab's question
             // to the tab, a sheet's to the shell
-            "y.question" => match self.question.take() {
+            "y.question" | "y.question.system-font" => match self.question.take() {
                 Some(q) => self.row_of_item(q.then),
+                None => Step::Nothing,
+            },
+            // a question whose `[n]` acts, as the install of a system font
+            // that leaves the font not active
+            "n.question.system-font" => match self.question.take().and_then(|q| q.no) {
+                Some(no) => self.row_of_item(no),
                 None => Step::Nothing,
             },
             "n.question" | "esc.question" | "ctrl-c.question" => {
@@ -642,7 +650,21 @@ impl Nav {
     /// row.
     pub fn ask_on(&mut self, node: &'static str, text: String, then: Action) {
         self.menu = None;
-        self.question = Some(Question { text, node, then });
+        self.question = Some(Question {
+            text,
+            node,
+            then,
+            no: None,
+        });
+    }
+
+    /// Asks `question` as the question node `node`, a yes handing `then`
+    /// and `[n]` handing `no` to whoever acts on its row.
+    pub fn ask_with(&mut self, node: &'static str, text: String, then: Action, no: Action) {
+        self.ask_on(node, text, then);
+        if let Some(q) = &mut self.question {
+            q.no = Some(no);
+        }
     }
 
     /// Goes to the tab at `index`.

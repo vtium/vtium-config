@@ -8,7 +8,8 @@
    Covers      3000 characters: Latin                                                               
    Sizes       any size, since it has outlines                                                      
    State       not usable yet                                                                       
-               vtium uses only system fonts. Install it as one, then activate it.                   
+               This font is in your own folder. vtium uses a font from there once you install it as 
+               a system font.                                                                       
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -26,9 +27,8 @@
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install as system font  [F1] Help  [Ctrl+F] Find  [?] Search          [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find  [?] Search            [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr.........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr...........bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -70,8 +70,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
    Covers      3000 characters: Latin                                           
    Sizes       any size, since it has outlines                                  
    State       not usable yet                                                   
-               vtium uses only system fonts. Install it as one, then activate   
-               it.                                                              
+               This font is in your own folder. vtium uses a font from there    
+               once you install it as a system font.                            
    Used by     no look                                                          
                                                                                 
                                                                                 
@@ -85,7 +85,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install as system font  [F1] Help  [.] More       [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [.] More         [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr......bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -122,7 +122,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                                          
    Sizes       any size, since it has outlines                                                      
    State       not usable yet                                                                       
-               vtium uses only system fonts. Install it as one, then activate it.                   
+               This font is in your own folder. vtium uses a font from there once you install it as 
+               a system font.                                                                       
    Used by     no look                                                                              
                                                                                                     
                                                                                                     
@@ -140,9 +141,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...................................
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install as system font  [F1] Help  [Ctrl+F] Find  [?] Search          [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find  [?] Search            [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr.........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr...........bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -184,8 +184,8 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
    Covers      3000 characters: Cyrillic, Armenian, Hebrew                      
    Sizes       any size, since it has outlines                                  
    State       not usable yet                                                   
-               vtium uses only system fonts. Install it as one, then activate   
-               it.                                                              
+               This font is in your own folder. vtium uses a font from there    
+               once you install it as a system font.                            
    Used by     no look                                                          
                                                                                 
                                                                                 
@@ -199,7 +199,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install as system font  [F1] Help  [.] More       [q] Quit 
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [.] More         [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb...............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr......bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbrrrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr........bbbrrrrrr

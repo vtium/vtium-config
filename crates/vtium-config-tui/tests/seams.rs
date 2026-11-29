@@ -469,9 +469,6 @@ impl Desk for Checking {
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
         Err(String::new())
     }
-    fn install_font(&mut self) -> Result<(), String> {
-        Err(String::new())
-    }
     fn check(&mut self, document: &Document) -> Result<(Checked, PathBuf), String> {
         self.checked.push(document.text().to_owned());
         Ok(checked())

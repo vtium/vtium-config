@@ -278,8 +278,18 @@ pub const ACTIVATE_HINT: &str = "[Space] or [A] activates it";
 /// The hint under the facts of any other font that is not active.
 pub const SPACE_HINT: &str = "[Space] activates it";
 
-/// The hint under the facts of a font of your own.
-pub const OWN_HINT: &str = "[Enter] opens it to install as a system font";
+/// The hint under the facts of a font of your own, or of a family whose
+/// `n` fonts are your own, which Space installs and activates.
+pub fn install_hint(n: usize) -> String {
+    match n {
+        1 => "[Space] installs it as a system font and activates it".to_owned(),
+        n => format!("[Space] installs its {n} fonts as system fonts and activates them"),
+    }
+}
+
+/// Space's button in the action bar while the list highlights a font or a
+/// family of your own, which Space installs.
+pub const INSTALL: &str = "Install";
 
 /// The hint under the facts of a font that is not installed: what is
 /// missing, then what to do, with the package that installs the font
@@ -433,11 +443,6 @@ pub fn family_untrusted(n: usize, first: &str) -> String {
 /// Space on the first item.
 pub const SPACE_ON_ACTIVATE: &str = "[A] or [Enter] activates these fonts as one change.";
 
-/// Space on a font of your own.
-pub fn space_own(name: &str) -> String {
-    format!("{name} is in your own folder, so vtium cannot use it. [Enter] opens it to install it.")
-}
-
 /// Space on a font that fails the trust rule.
 pub fn space_untrusted(name: &str) -> String {
     format!("{name} fails the trust rule, so vtium cannot use it ([F1]).")
@@ -473,7 +478,7 @@ pub const TRY_NO_FONT: &str = "This line holds no font to try. Move to a font, t
 /// `t` on a font of your own.
 pub fn try_own(name: &str) -> String {
     format!(
-        "{name} cannot be tried: the console takes only system fonts, and this one is in your own folder."
+        "{name} cannot be tried: the font is in your own folder, and the console takes only system fonts."
     )
 }
 
@@ -518,14 +523,14 @@ pub fn try_missing(name: &str) -> String {
 pub const SYSTEM_FONT_NOT_YOURS: &str =
     "This font is a system font already. Only a font in your own folder can be installed as one.";
 
-/// While the font helper checks a font before its install.
-pub const CHECKING_FONT: &str = "Checking the font before the install…";
+/// While vtium-config checks the fonts before their install.
+pub const CHECKING_FONT: &str = "Checking the fonts before the install…";
 
 /// Why the tab has no font of your own to install now.
 pub const NO_OWN_FONT: &str = "Highlight a font in Your own fonts to install it as a system font.";
 
-/// A font of your own, in its state line.
-pub const OWN_STATE: &str = "vtium uses only system fonts. Install it as one, then activate it.";
+/// A font of your own, under its state line in the facts and the detail.
+pub const OWN_STATE: &str = "This font is in your own folder. vtium uses a font from there once you install it as a system font.";
 
 /// Where a font's folder is, as its detail says after the path.
 pub fn place_words(place: Place) -> &'static str {

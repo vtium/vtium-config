@@ -7,14 +7,13 @@
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
    State       not usable yet
-               vtium uses only system fonts. Install it as one, then activate it.
+               This font is in your own folder. vtium uses a font from there once you install it as
+               a system font.
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
-   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:       │
+   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
-   │   sudo vtium-config apply /home/user/.local/share/fonts/Mine-Regular.ttf /usr/local/share/ │
-   │   fonts/Mine-Regular.ttf                                                                   │
-   │                                                                                            │
-   │ sudo asks for your password. This acts now: it is not a change that waits for Save.        │
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │
+   │ change back before then.                                                                   │
    └────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
@@ -25,6 +24,7 @@
 
 
 
- Install Mine-Regular.ttf as a system font?
+
+ Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Yes  [Esc] Cancel
+ [y] Install and activate  [n] Install only  [Esc] Cancel

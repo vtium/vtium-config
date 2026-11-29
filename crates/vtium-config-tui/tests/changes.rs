@@ -831,9 +831,6 @@ impl vtium_config_tui::live::machine::Machine for Writes {
     ) -> Result<vtium_config_tui::live::machine::Ready, String> {
         Err("none".to_owned())
     }
-    fn install_font(&mut self) -> Result<(), String> {
-        Err("none".to_owned())
-    }
     fn edit(&mut self, name: &str, text: &str) -> Result<Edited, String> {
         self.handed.push((name.to_owned(), text.to_owned()));
         Ok(Edited {

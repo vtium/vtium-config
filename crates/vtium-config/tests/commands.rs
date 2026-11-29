@@ -1278,6 +1278,68 @@ fn a_font_of_yours_installs_as_a_system_font_once() {
     assert_eq!(drafts_left(&f).len(), 1, "{:?}", drafts_left(&f));
 }
 
+/// A draft that installs a font of the user's as a system font and
+/// activates the installed copy installs both with one `install`: `apply`
+/// writes the font before the batch file, so the batch file can activate
+/// it, and the draft keeps neither change afterwards. This is what Save
+/// does after the install's yes in the TUI.
+///
+/// References:
+/// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
+#[test]
+fn a_font_of_yours_installs_and_activates_with_the_draft() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let f = fixture("system-font-draft", Some("font-size=12\n"));
+    let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
+    test_font(&mine, "Version 1.0");
+    let target = f.etc().join("local-fonts/MyMono.ttf");
+    // a change makes the current draft, and its changes to the active
+    // resources then install the font and activate the copy
+    let set = f.run(&["set", "font-size", "13"]);
+    assert_eq!(set.status, 0, "{}{}", set.out, set.err);
+    let ran = f.run(&["draft", "list"]);
+    let name = ran
+        .out
+        .lines()
+        .find_map(|l| l.strip_prefix("* "))
+        .and_then(|l| l.split('\t').next())
+        .expect("a current draft")
+        .to_owned();
+    let changes = f.root.join(format!("config/vtium/drafts/{name}.batch"));
+    std::fs::write(
+        &changes,
+        format!(
+            "install {}\t{}\nactivate {}\n",
+            mine.display(),
+            target.display(),
+            target.display()
+        ),
+    )
+    .expect("the draft's changes");
+    let installed = f.install();
+    assert!(
+        installed
+            .out
+            .contains(&format!("wrote\t{}", target.display())),
+        "{}{}",
+        installed.out,
+        installed.err
+    );
+    assert_eq!(
+        std::fs::read(&target).expect("the copy"),
+        std::fs::read(&mine).expect("the font")
+    );
+    let batch = std::fs::read_to_string(f.etc().join("batch.conf")).expect("the batch file");
+    assert!(
+        batch.lines().any(|l| l == target.to_str().expect("a path")),
+        "{batch}"
+    );
+    assert!(!changes.exists(), "the draft keeps no change it installed");
+}
+
 /// The system fonts folder that `apply` makes, and every folder above it
 /// that it makes, can be read by every user, whatever umask `apply` runs
 /// under: `sudo` keeps the person's umask, and with 077 neither the font

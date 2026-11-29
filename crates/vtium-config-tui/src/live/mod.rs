@@ -53,8 +53,13 @@ use vtium_config_widgets::keys::Reply;
 use queue::{Answer, Batch};
 
 /// The action that a yes to the question before a system font hands the
-/// shell, which the install's sheet is drawn for.
+/// shell, which installs the fonts and activates them, and which the
+/// install's sheet is drawn for.
 pub const INSTALL_FONT: &str = "y.question.system-font";
+
+/// The action that the question's `[n]` hands the shell, which installs
+/// the fonts and leaves them not active.
+pub const INSTALL_ONLY: &str = "n.question.system-font";
 
 /// How long the TUI waits for the terminal's answers at start, and for the
 /// replies still due when it leaves.
@@ -72,8 +77,9 @@ pub struct State {
     /// The exit status, once the TUI leaves and waits for the replies
     /// still due.
     pub leaving: Option<u8>,
-    /// The font file readied as a system font, which the install copies.
-    pub font: Option<machine::Ready>,
+    /// The fonts readied as system fonts, while the question before their
+    /// install is open.
+    pub font: Option<machine::Readied>,
     /// A vtium console's text area, as it answered last, with the grid it
     /// held when vtium-config asked. Another terminal's text area is its
     /// window's, which says nothing of the console's displays, so it is

@@ -346,7 +346,8 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 /// What the loop handed back for Save, on a macro's scratch copy where
 /// `scratch` holds. A save that activated or deactivated a resource asks
 /// the loop to read the batch again, since the fonts' marks and the
-/// problems are judged against it.
+/// problems are judged against it, and a save that installed system fonts
+/// finds the fonts again.
 pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool) -> Vec<Effect> {
     match came {
         Came::Read(Ok(installed)) => {
@@ -362,10 +363,17 @@ pub(crate) fn came(came: Came, shared: &mut Shared, nav: &mut Nav, scratch: bool
             shared.message = Some(match done {
                 Ok(saved) => {
                     let n = shared.document().count();
-                    if !shared.document().content().active.is_empty() {
+                    let active = &shared.document().content().active;
+                    if !active.is_empty() {
                         effects.push(Effect::Desk(Op::Fonts));
                     }
+                    // a save that installed system fonts changed the fonts
+                    // found, which the lists read again
+                    let installed = active.installs().next().is_some();
                     shared.documents.saved(saved.installed);
+                    if installed {
+                        shared.found.again();
+                    }
                     let target = &shared.installs.target;
                     Message {
                         line: if scratch {

@@ -19,7 +19,7 @@
 //! - ADR-1206 D3: the navigation state holds the search, and each tab
 //!   keeps the indexes that match.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use ratatui_core::layout::Position;
 use vtium_config_core::batch::Change as Batch;
@@ -295,6 +295,10 @@ pub enum Space {
     Says(Message),
     /// Space changes these files, as one change.
     Changes(Files),
+    /// Space starts the install of these fonts of your own as system
+    /// fonts, which asks whether to activate them too: a style's file, or
+    /// every file of a family that is not installed yet.
+    Install { name: String, paths: Vec<PathBuf> },
 }
 
 /// The files Space activates or deactivates as one change.
@@ -370,7 +374,10 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
     };
     let deactivate = match state {
         State::FailsTrust { own: true, .. } => {
-            return Space::Says(message(words::space_own(&name)));
+            return Space::Install {
+                name,
+                paths: vec![f.path().to_path_buf()],
+            };
         }
         State::FailsTrust { check, .. } => {
             return Space::Says(Message {
@@ -382,16 +389,30 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
         State::Active => true,
         State::NotActive | State::TurnedOff(_) => false,
     };
-    let installed = known.installed.get(f.path()).copied().unwrap_or(false);
+    let path = acting(shared, f.path());
+    let installed = known.installed.get(&path).copied().unwrap_or(false);
     Space::Changes(Files {
         name,
         family: false,
         deactivate,
-        files: vec![(f.path().to_path_buf(), installed)],
+        files: vec![(path, installed)],
         users: known.users_of(f.path()).to_vec(),
         untrusted: Vec::new(),
         entry,
     })
+}
+
+/// The path Space activates or deactivates for the font file at `path`:
+/// for a font of your own that the document installs as a system font,
+/// the path it installs the font at, else `path` itself.
+fn acting(shared: &Shared, path: &Path) -> PathBuf {
+    shared
+        .document()
+        .content()
+        .active
+        .install_of(path)
+        .unwrap_or(path)
+        .to_path_buf()
 }
 
 /// Space on the family at the entry `e`: every trusted file of it,
@@ -402,32 +423,34 @@ fn family(known: &Known, shared: &Shared, e: usize, name: &str) -> Space {
     let files = shared.found.fonts.files();
     let mut trusted: Vec<(PathBuf, bool, bool)> = Vec::new();
     let mut untrusted = Vec::new();
-    let mut own = false;
+    let mut mine: Vec<PathBuf> = Vec::new();
     for at in known.tree.under(&known.layout, e) {
         let (Some(Item::File(i)), Some(state)) = (known.items.get(at), known.state(at)) else {
             continue;
         };
         let Some(f) = files.get(*i) else { continue };
         match state {
-            State::FailsTrust { own: o, check } => {
-                own |= *o;
+            State::FailsTrust { own: true, .. } => mine.push(f.path().to_path_buf()),
+            State::FailsTrust { check, .. } => {
                 untrusted.push((f.resource.name(), check.clone()));
             }
             State::Missing => {}
             State::Active | State::NotActive | State::TurnedOff(_) => {
-                let installed = known.installed.get(f.path()).copied().unwrap_or(false);
-                trusted.push((f.path().to_path_buf(), installed, *state == State::Active));
+                let path = acting(shared, f.path());
+                let installed = known.installed.get(&path).copied().unwrap_or(false);
+                trusted.push((path, installed, *state == State::Active));
             }
         }
     }
+    // a family of your own installs before Space activates it, and the
+    // install's question offers to activate every file it installs
+    if !mine.is_empty() {
+        return Space::Install { name, paths: mine };
+    }
     if trusted.is_empty() {
-        return Space::Says(if own {
-            message(words::space_own(&name))
-        } else {
-            Message {
-                line: words::space_untrusted(&name),
-                more: untrusted.first().map(|(_, check)| check.clone()),
-            }
+        return Space::Says(Message {
+            line: words::space_untrusted(&name),
+            more: untrusted.first().map(|(_, check)| check.clone()),
         });
     }
     let deactivate = trusted.iter().all(|(_, _, active)| *active);
@@ -463,6 +486,7 @@ fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
     let known = tab.known(shared);
     let files = match space_on(tab, shared, &known) {
         Space::Off(m) | Space::Says(m) => return vec![Command::Change(Change::Say(m))],
+        Space::Install { name, paths } => return own::install(name, paths),
         Space::Changes(files) => files,
     };
     let confirmed = matches!(action.carries, Carries::Item(c) if c == files.entry);
@@ -649,7 +673,11 @@ fn in_detail(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> 
             return match tab.system_font(shared) {
                 Ok(path) => {
                     tab.open = Open::Detail { item, top: 0, own };
-                    own::install(path)
+                    let name = tab
+                        .file(shared)
+                        .map(|f| vtium_config_widgets::canvas::printable(&f.resource.name()))
+                        .unwrap_or_default();
+                    own::install(name, vec![path])
                 }
                 Err(why) => say(why),
             };

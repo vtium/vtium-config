@@ -67,9 +67,10 @@ pub enum Route {
     /// Actions › Install as a system font…: the loop readies the font file
     /// the open tab highlights, and the shell asks before it installs it.
     SystemFont,
-    /// The yes to the question before a system font is installed: the
-    /// loop runs the install on the terminal it hands back.
-    InstallFont,
+    /// The answer to the question before a system font is installed: the
+    /// install becomes one change of the document, which activates the
+    /// fonts too where it is `true`, the yes.
+    InstallFont(bool),
     /// F1: help for what is highlighted.
     About,
     /// Ctrl+F: Find, which closes a menu first.
@@ -125,7 +126,8 @@ pub fn route(id: &str) -> Route {
         actions::READ_DEVICES => Route::Devices,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
-        live::INSTALL_FONT => Route::InstallFont,
+        live::INSTALL_FONT => Route::InstallFont(true),
+        live::INSTALL_ONLY => Route::InstallFont(false),
         menus::file::NEW => Route::New,
         crate::revert::OPEN => Route::Revert,
         crate::revert::YES => Route::Reverted,
@@ -302,13 +304,12 @@ impl App {
                 self.font_ready(ready);
                 Vec::new()
             }
-            Event::FontInstalled(done) => {
-                self.font_installed(done);
-                self.describe_found()
-            }
             Event::Save(came) => {
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
-                save::came(came, &mut self.shared, &mut self.nav, scratch)
+                let mut out = save::came(came, &mut self.shared, &mut self.nav, scratch);
+                // the fonts a save installed as system fonts are described
+                out.extend(self.describe_found());
+                out
             }
             Event::TrialUnlogged(why) => {
                 trial::unlogged(&mut self.shared, &mut self.live, why);
@@ -420,7 +421,9 @@ impl App {
         match step {
             Step::Nothing => Vec::new(),
             // the question before a system font is the shell's own
-            Step::Tab(action) if route(action.row) == Route::InstallFont => self.shell(action),
+            Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
+                self.shell(action)
+            }
             Step::Tab(action) => {
                 let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
                     return Vec::new();
@@ -456,7 +459,13 @@ impl App {
                     .get(self.nav.tab())
                     .and_then(|t| t.own_font(&self.shared));
                 match own {
-                    Some(path) => vec![Effect::Desk(Op::SystemFont(path))],
+                    Some(path) => vec![Effect::Desk(Op::SystemFont {
+                        name: path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default(),
+                        paths: vec![path],
+                    })],
                     None => {
                         self.shared.say(format!(
                             "Install as a system font… acts {}.",
@@ -466,10 +475,10 @@ impl App {
                     }
                 }
             }
-            Route::InstallFont => match self.live.font.as_ref() {
-                Some(_) => vec![Effect::InstallFont],
-                None => Vec::new(),
-            },
+            Route::InstallFont(activate) => {
+                self.install_fonts(activate);
+                Vec::new()
+            }
             Route::About => {
                 self.about();
                 Vec::new()
@@ -693,50 +702,6 @@ impl App {
         let mut out = vec![Effect::Desk(Op::Fonts)];
         out.extend(self.describe_found());
         out
-    }
-
-    /// The font file the loop readied as a system font: the question,
-    /// which names the command first, or why it cannot be installed.
-    ///
-    /// References:
-    /// - ADR-1205 D5: the question before a font of the person's own is
-    ///   installed shows the exact command first.
-    fn font_ready(&mut self, ready: Result<live::machine::Ready, String>) {
-        use vtium_config_core::apply::Placement;
-        let ready = match ready {
-            Ok(ready) => ready,
-            Err(why) => {
-                self.shared.message = Some(words::system_font_failed(&why));
-                return;
-            }
-        };
-        let target = ready.target.display().to_string();
-        if ready.placement == Placement::Identical {
-            self.shared.message = Some(words::system_font_identical(&target));
-            return;
-        }
-        let question = words::system_font_question(&ready.source.display().to_string());
-        self.live.font = Some(ready);
-        self.nav.ask_on(
-            "any.question.system-font",
-            question,
-            Action::of(live::INSTALL_FONT),
-        );
-    }
-
-    /// The install of a system font ended: on success the fonts are read
-    /// again, so the font shows among the system fonts.
-    fn font_installed(&mut self, done: Result<(), String>) {
-        let Some(ready) = self.live.font.take() else {
-            return;
-        };
-        self.shared.message = Some(match done {
-            Ok(()) => {
-                self.shared.found.again();
-                words::system_font_installed(&ready.target.display().to_string())
-            }
-            Err(why) => words::system_font_failed(&why),
-        });
     }
 }
 

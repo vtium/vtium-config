@@ -49,7 +49,7 @@ ops-off any.about(undo)	Shrink	ops-off any.too-small(undo)
 ops-off any.about(undo) +unsaved	Click button	ops-off any.filter(undo) +unsaved	
 ops-off any.about(undo) +unsaved	Click button	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
-ops-off any.about(undo) +unsaved	Click button	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.about(undo) +unsaved	Click button	ops-off fonts.font(undo) +unsaved	
 ops-off any.about(undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Click button	ops-off settings(Settings; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -58,7 +58,7 @@ ops-off any.about(undo) +unsaved	Ctrl-Z	ops-off any.about +unsaved	change
 ops-off any.about(undo) +unsaved	Esc	ops-off any.filter(undo) +unsaved	
 ops-off any.about(undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
-ops-off any.about(undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.about(undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
 ops-off any.about(undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Esc	ops-off settings(Settings; undo) +unsaved	
 ops-off any.about(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
@@ -503,51 +503,51 @@ ops-off any.menu.actions(item 0; undo)	r	ops-off help(Help; undo)	devices
 ops-off any.menu.actions(item 0; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click button	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click facts	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click outside	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click row	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Click tab	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.actions(item 0; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Down	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off any.about(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off any.search(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Enter	ops-off settings(Settings) +unsaved	change
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Esc	ops-off settings(Settings; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off fonts(=Show:; undo) +unsaved	
+ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off fonts.font(undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off help(Help; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	F10	ops-off settings(Settings; undo) +unsaved	
@@ -557,7 +557,6 @@ ops-off any.menu.actions(item 0; undo) +unsaved	Shrink	ops-off any.too-small(und
 ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 1; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 2; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 3; undo) +unsaved	
-ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 5; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	Up	ops-off any.menu.actions(item 7; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	i	ops-off any.menu.actions(item 2; undo) +unsaved	
 ops-off any.menu.actions(item 0; undo) +unsaved	q	ops-off left	exit 0
@@ -1106,23 +1105,18 @@ ops-off any.menu.actions(item 3; undo)	q	ops-off left	exit 0
 ops-off any.menu.actions(item 3; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click button	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Click button	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click button	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click facts	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Click facts	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click facts	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click outside	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Click outside	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click outside	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click row	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Click row	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click row	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click tab	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Click tab	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Click tab	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.actions(item 3; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
@@ -1130,14 +1124,11 @@ ops-off any.menu.actions(item 3; undo) +unsaved	Down	ops-off any.menu.actions(it
 ops-off any.menu.actions(item 3; undo) +unsaved	Down	ops-off any.menu.actions(item 4; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Enter	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Enter	ops-off flow +unsaved	change
-ops-off any.menu.actions(item 3; undo) +unsaved	Enter	ops-off fonts(=Show:; undo) +unsaved	fonts
 ops-off any.menu.actions(item 3; undo) +unsaved	Esc	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Esc	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	F10	ops-off effects(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	F10	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 3; undo) +unsaved	F10	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	F10	ops-off looks.look(big; undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.menu.actions(item 3; undo) +unsaved	Up	ops-off any.menu.actions(item 2; undo) +unsaved	
@@ -1223,24 +1214,16 @@ ops-off any.menu.actions(item 4; undo)	Up	ops-off any.menu.actions(item 3; undo)
 ops-off any.menu.actions(item 4; undo)	q	ops-off left	exit 0
 ops-off any.menu.actions(item 4; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Click button	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Click facts	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Click outside	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Click row	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Click tab	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.actions(item 4; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Down	ops-off any.menu.actions(item 5; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Enter	ops-off any.about(undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	devices
 ops-off any.menu.actions(item 4; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	F10	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 4; undo) +unsaved	F10	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	Up	ops-off any.menu.actions(item 3; undo) +unsaved	
 ops-off any.menu.actions(item 4; undo) +unsaved	q	ops-off left	exit 0
@@ -1309,25 +1292,16 @@ ops-off any.menu.actions(item 5; undo)	Up	ops-off any.menu.actions(item 4; undo)
 ops-off any.menu.actions(item 5; undo)	q	ops-off left	exit 0
 ops-off any.menu.actions(item 5; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Click button	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Click button	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Click facts	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Click facts	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Click outside	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Click outside	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Click row	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Click row	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Click tab	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Click tab	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.menu.actions(item 5; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Down	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Down	ops-off any.menu.actions(item 6; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Enter	ops-off any.find(undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Enter	ops-off flow(NEW; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Esc	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	Esc	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	F10	ops-off flow(NEW; undo) +unsaved	
-ops-off any.menu.actions(item 5; undo) +unsaved	F10	ops-off fonts(=Show:; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	Up	ops-off any.menu.actions(item 4; undo) +unsaved	
 ops-off any.menu.actions(item 5; undo) +unsaved	q	ops-off left	exit 0
@@ -2926,11 +2900,23 @@ ops-off any.question.confirm(yes y.question.revert; undo) below 80×25 +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	Ctrl-C	ops-off fonts.font +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	Esc	ops-off fonts.font +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) +unsaved	Shrink	ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	
-ops-off any.question.system-font(yes y.question.system-font) +unsaved	y	ops-off fonts.font +unsaved	install font
+ops-off any.question.system-font(yes y.question.system-font) +unsaved	n	ops-off fonts.font(undo) +unsaved	change
+ops-off any.question.system-font(yes y.question.system-font) +unsaved	y	ops-off fonts.font(undo) +unsaved	change
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Esc	ops-off any.too-small +unsaved	
 ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	Grow	ops-off any.question.system-font(yes y.question.system-font) +unsaved	
-ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	ops-off any.too-small +unsaved	install font
+ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	n	ops-off any.too-small(undo) +unsaved	change
+ops-off any.question.system-font(yes y.question.system-font) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Ctrl-C	ops-off fonts.font(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Esc	ops-off fonts.font(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	Shrink	ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	n	ops-off fonts.font(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	y	ops-off fonts.font(undo) +unsaved	change
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Ctrl-C	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Esc	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	Grow	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	n	ops-off any.too-small(undo) +unsaved	
+ops-off any.question.system-font(yes y.question.system-font; undo) below 80×25 +unsaved	y	ops-off any.too-small(undo) +unsaved	change
 ops-off any.save +unsaved	Click button	ops-off flow(DISPLAYS) +unsaved	install
 ops-off any.save +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off any.save +unsaved	Ctrl-F	ops-off any.find +unsaved	
@@ -5333,7 +5319,7 @@ ops-off fonts(=Outline; undo)	q	ops-off left	exit 0
 ops-off fonts(=Outline; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
@@ -5342,7 +5328,7 @@ ops-off fonts(=Outline; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsa
 ops-off fonts(=Outline; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(=Outline; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(=Outline; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(=Outline; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
@@ -5802,6 +5788,7 @@ ops-off fonts(Mine) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved
 ops-off fonts(Mine) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off fonts(Mine) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Mine) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Mine) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
 ops-off fonts(Mine) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(Mine) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Mine) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -5820,9 +5807,51 @@ ops-off fonts(Mine) +unsaved	PgDn	ops-off fonts(Outline) +unsaved
 ops-off fonts(Mine) +unsaved	PgUp	ops-off fonts(Sans) +unsaved	
 ops-off fonts(Mine) +unsaved	Shift-Tab	ops-off help(Help) +unsaved	
 ops-off fonts(Mine) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off fonts(Mine) +unsaved	Space	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
 ops-off fonts(Mine) +unsaved	Tab	ops-off effects(=Show:) +unsaved	
 ops-off fonts(Mine) +unsaved	Up	ops-off fonts(Sans) +unsaved	
 ops-off fonts(Mine) +unsaved	q	ops-off left	exit 0
+ops-off fonts(Mine; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+ops-off fonts(Mine; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Click row	ops-off fonts(=Bitmap; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off fonts(Mine; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off fonts(Mine; undo) +unsaved	Ctrl-Z	ops-off fonts(Mine) +unsaved	change
+ops-off fonts(Mine; undo) +unsaved	Down	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	End	ops-off fonts(Not; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Enter	ops-off fonts.font(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Esc	ops-off fonts(Sans; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	F5	ops-off fonts(Mine; undo) +unsaved	fonts
+ops-off fonts(Mine; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Left	ops-off fonts(Sans; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	PgDn	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	PgUp	ops-off fonts(Sans; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Space	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+ops-off fonts(Mine; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	Up	ops-off fonts(Sans; undo) +unsaved	
+ops-off fonts(Mine; undo) +unsaved	q	ops-off left	exit 0
 ops-off fonts(Not)	.	ops-off any.menu.actions(item 0)	
 ops-off fonts(Not)	2	ops-off effects(=Show:)	
 ops-off fonts(Not)	3	ops-off looks(Looks)	
@@ -6069,7 +6098,7 @@ ops-off fonts(Outline; undo)	q	ops-off left	exit 0
 ops-off fonts(Outline; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	4	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
@@ -6078,7 +6107,7 @@ ops-off fonts(Outline; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsav
 ops-off fonts(Outline; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
-ops-off fonts(Outline; undo) +unsaved	Alt-O	ops-off flow(NEW; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
@@ -6099,9 +6128,11 @@ ops-off fonts(Outline; undo) +unsaved	F5	ops-off fonts(Outline; undo) +unsaved	f
 ops-off fonts(Outline; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Left	ops-off fonts(=Outline; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	PgDn	ops-off fonts(=Not; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	PgUp	ops-off fonts(Mine; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Outline; undo) +unsaved	Up	ops-off fonts(Mine; undo) +unsaved	
 ops-off fonts(Outline; undo) +unsaved	q	ops-off left	exit 0
 ops-off fonts(Sans) +unsaved	.	ops-off any.menu.actions(item 0) +unsaved	
 ops-off fonts(Sans) +unsaved	2	ops-off effects(=Show:) +unsaved	
@@ -6119,6 +6150,7 @@ ops-off fonts(Sans) +unsaved	Alt-O	ops-off flow(DISPLAYS) +unsaved
 ops-off fonts(Sans) +unsaved	Alt-P	ops-off any.problems +unsaved	
 ops-off fonts(Sans) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off fonts(Sans) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
+ops-off fonts(Sans) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
 ops-off fonts(Sans) +unsaved	Click row	ops-off fonts(=Bitmap) +unsaved	
 ops-off fonts(Sans) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off fonts(Sans) +unsaved	Ctrl-C	ops-off left	exit 0
@@ -6135,9 +6167,49 @@ ops-off fonts(Sans) +unsaved	PgUp	ops-off fonts(Outline) +unsaved
 ops-off fonts(Sans) +unsaved	Right	ops-off fonts(Mine) +unsaved	
 ops-off fonts(Sans) +unsaved	Shift-Tab	ops-off help(Help) +unsaved	
 ops-off fonts(Sans) +unsaved	Shrink	ops-off any.too-small +unsaved	
+ops-off fonts(Sans) +unsaved	Space	ops-off any.question.system-font(yes y.question.system-font) +unsaved	system font
 ops-off fonts(Sans) +unsaved	Tab	ops-off effects(=Show:) +unsaved	
 ops-off fonts(Sans) +unsaved	Up	ops-off fonts(Outline) +unsaved	
 ops-off fonts(Sans) +unsaved	q	ops-off left	exit 0
+ops-off fonts(Sans; undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	2	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	3	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	4	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	5	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	6	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	?	ops-off any.search(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-A	ops-off any.menu.actions(item 1; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-E	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-F	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-H	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-L	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-O	ops-off flow(DISPLAYS; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-P	ops-off any.problems(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Click button	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+ops-off fonts(Sans; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Click row	ops-off fonts(=Bitmap; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Ctrl-C	ops-off left	exit 0
+ops-off fonts(Sans; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Ctrl-S	ops-off any.save(undo) +unsaved	prepare
+ops-off fonts(Sans; undo) +unsaved	Ctrl-Z	ops-off fonts(Sans) +unsaved	change
+ops-off fonts(Sans; undo) +unsaved	Down	ops-off fonts(Mine; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	End	ops-off fonts(Not; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	F10	ops-off any.menu.file(item 0; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	F5	ops-off fonts(Sans; undo) +unsaved	fonts
+ops-off fonts(Sans; undo) +unsaved	Home	ops-off fonts(=Show:; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	PgDn	ops-off fonts(Mine; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	PgUp	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Right	ops-off fonts(Mine; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Shift-Tab	ops-off help(Help; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Space	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+ops-off fonts(Sans; undo) +unsaved	Tab	ops-off effects(=Show:; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	Up	ops-off fonts(Outline; undo) +unsaved	
+ops-off fonts(Sans; undo) +unsaved	q	ops-off left	exit 0
 ops-off fonts.filter(=Show:)	Click button	ops-off fonts(=Show:)	
 ops-off fonts.filter(=Show:)	Ctrl-C	ops-off left	exit 0
 ops-off fonts.filter(=Show:)	Ctrl-F	ops-off any.find	
@@ -6195,11 +6267,13 @@ ops-off fonts.font(undo)	Esc	ops-off fonts(Not; undo)
 ops-off fonts.font(undo)	F1	ops-off any.about(undo)	
 ops-off fonts.font(undo)	Shrink	ops-off any.too-small(undo)	
 ops-off fonts.font(undo)	q	ops-off left	exit 0
-ops-off fonts.font(undo) +unsaved	Click button	ops-off fonts(Not; undo) +unsaved	
+ops-off fonts.font(undo) +unsaved	.	ops-off any.menu.actions(item 0; undo) +unsaved	
+ops-off fonts.font(undo) +unsaved	Click button	ops-off fonts(Mine; undo) +unsaved	
 ops-off fonts.font(undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off fonts.font(undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	
 ops-off fonts.font(undo) +unsaved	Ctrl-Z	ops-off fonts.font +unsaved	change
-ops-off fonts.font(undo) +unsaved	Esc	ops-off fonts(Not; undo) +unsaved	
+ops-off fonts.font(undo) +unsaved	Enter	ops-off any.question.system-font(yes y.question.system-font; undo) +unsaved	system font
+ops-off fonts.font(undo) +unsaved	Esc	ops-off fonts(Mine; undo) +unsaved	
 ops-off fonts.font(undo) +unsaved	F1	ops-off any.about(undo) +unsaved	
 ops-off fonts.font(undo) +unsaved	Shrink	ops-off any.too-small(undo) +unsaved	
 ops-off fonts.font(undo) +unsaved	q	ops-off left	exit 0

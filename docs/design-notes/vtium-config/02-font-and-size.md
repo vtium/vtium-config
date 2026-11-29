@@ -119,7 +119,7 @@ Enter on a style opens its full detail. Under Symbols and glyphs, the person ope
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and it sits under Sans serif. vtium reads only system fonts, so the detail says that Mine is not usable yet, and Enter offers to install it as one.
+The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and it sits under Sans serif. vtium reads only system fonts, so the detail says that Mine is not usable yet, and Enter offers to install it as one and activate it. Space on Mine in the list, or on its family, offers the same.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -131,7 +131,8 @@ The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and 
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
    State       not usable yet
-               vtium uses only system fonts. Install it as one, then activate it.
+               This font is in your own folder. vtium uses a font from there once you install it as
+               a system font.
    Used by     no look
 
 
@@ -149,14 +150,13 @@ The person also keeps a font of their own, Mine, in `~/.local/share/fonts`, and 
 
 
 
-
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Install as system font  [F1] Help  [Ctrl+F] Find                      [q] Quit
+ [Esc] Back  [Enter] Install and activate  [F1] Help  [Ctrl+F] Find                        [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Install as a system font is an action, so it acts at once and is no change to the document. The question shows the command it runs before it runs it. The book's fixture machine installs nothing, so this screen is the screen golden `fonts-system-font-100x30` instead. It is drawn on the screen goldens' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and nothing is copied.
+The question lists what the install copies where, and the install waits for Save. `[y]` installs Mine and activates the copy, `[n]` only installs it, and either answer is one change to the document, which Ctrl+Z takes back before Save. Save then copies the font through sudo with the rest of the configuration. The book's fixture machine installs nothing, so this screen is the screen golden `fonts-system-font-100x30` instead. It is drawn on the screen goldens' own machine, whose top row names no configuration and counts one change and one problem. The person has no use for Mine on the console today, so Esc cancels and the document does not change.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
@@ -168,14 +168,13 @@ Install as a system font is an action, so it acts at once and is no change to th
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
    State       not usable yet
-               vtium uses only system fonts. Install it as one, then activate it.
+               This font is in your own folder. vtium uses a font from there once you install it as
+               a system font.
    ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
-   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:       │
+   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
-   │   sudo vtium-config apply /home/user/.local/share/fonts/Mine-Regular.ttf /usr/local/share/ │
-   │   fonts/Mine-Regular.ttf                                                                   │
-   │                                                                                            │
-   │ sudo asks for your password. This acts now: it is not a change that waits for Save.        │
+   │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │
+   │ change back before then.                                                                   │
    └────────────────────────────────────────────────────────────────────────────────────────────┘
 
 
@@ -186,9 +185,10 @@ Install as a system font is an action, so it acts at once and is no change to th
 
 
 
- Install Mine-Regular.ttf as a system font?
+
+ Install Mine-Regular.ttf as a system font and activate it?
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [y] Yes  [Esc] Cancel
+ [y] Install and activate  [n] Install only  [Esc] Cancel
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab. The screen golden `crates/vtium-config/tests/screens/fonts-system-font-100x30.txt`.*
