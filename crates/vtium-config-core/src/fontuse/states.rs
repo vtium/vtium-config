@@ -131,8 +131,11 @@ impl Counts {
 /// a file a font set of the document names and for a file the Fonts tab
 /// lists that none names. The scan's trust mark stands for a file the
 /// scan found, and `machine.judge` judges any other. A font of the
-/// person's own that the document installs as a system font is active
-/// where the document activates the installed copy, else not active.
+/// person's own that is a system font too stands as its system copy
+/// does: the copy the document installs, which is active where the
+/// document activates it and else not active, or a copy with the same
+/// bytes that the system fonts folder holds already, judged as any system
+/// font is.
 pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     let found = machine.fonts.file(path);
     if found.is_none() && std::fs::symlink_metadata(path).is_err() {
@@ -142,13 +145,16 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
         Some(f) => (f.resource.trust.clone(), f.resource.own),
         None => ((machine.judge)(path), false),
     };
-    // a font of the person's own that the document installs as a system
-    // font stands as the installed copy will
-    if own && let Some(target) = changes.install_of(path) {
-        return match changes.get(target) {
-            Some(Change::Activate) => State::Active,
-            _ => State::NotActive,
-        };
+    if own {
+        if let Some(target) = changes.install_of(path) {
+            return match changes.get(target) {
+                Some(Change::Activate) => State::Active,
+                _ => State::NotActive,
+            };
+        }
+        if let Some(copy) = (machine.copy)(path).filter(|c| c != path) {
+            return system(&copy, changes, machine);
+        }
     }
     match trust {
         Err(check) => return State::FailsTrust { check, own },
@@ -160,6 +166,43 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
         }
         Ok(()) => {}
     }
+    activation(path, changes, machine)
+}
+
+/// The system copy that stands for the font file at `path`, where it is a
+/// font of the person's own that is a system font too: the copy the
+/// document installs, else a copy with the same bytes that the system
+/// fonts folder holds already. Space and Activate missing activate this
+/// copy in the font's place, since vtium takes no font from the person's
+/// own folders. `None` for any other file.
+pub fn copy_of(path: &Path, changes: &Changes, machine: &Machine<'_>) -> Option<PathBuf> {
+    let own = machine.fonts.file(path).is_some_and(|f| f.resource.own);
+    if !own {
+        return None;
+    }
+    match changes.install_of(path) {
+        Some(target) => Some(target.to_path_buf()),
+        None => (machine.copy)(path).filter(|c| c != path),
+    }
+}
+
+/// The state of the system copy at `copy` of a font of the person's own:
+/// its trust as the scan or `machine.judge` found it, then its
+/// activation.
+fn system(copy: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
+    let trust = match machine.fonts.file(copy) {
+        Some(f) => f.resource.trust.clone(),
+        None => (machine.judge)(copy),
+    };
+    match trust {
+        Err(check) => State::FailsTrust { check, own: false },
+        Ok(()) => activation(copy, changes, machine),
+    }
+}
+
+/// Where the trusted file at `path` stands in the document's batch: the
+/// document's own change to it, else the system's batch.
+fn activation(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     match changes.get(path) {
         Some(Change::Activate) => State::Active,
         Some(Change::Deactivate) => State::TurnedOff(Off::Document),

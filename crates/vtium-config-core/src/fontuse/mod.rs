@@ -32,7 +32,9 @@
 
 pub mod activate;
 pub mod checked;
+pub mod copies;
 pub mod states;
+pub mod table;
 pub mod words;
 
 use std::collections::BTreeMap;
@@ -44,7 +46,9 @@ use crate::found::Fonts;
 use crate::frit::{Frit, Origin};
 
 pub use activate::{Activated, Scope, activate};
-pub use states::{Counts, NOT_ALL_ACTIVE, Off, State, judge};
+pub use copies::Copies;
+pub use states::{Counts, NOT_ALL_ACTIVE, Off, State, copy_of, judge};
+pub use table::{FontStates, Table};
 
 /// What the walk reads besides the document.
 pub struct Machine<'a> {
@@ -62,6 +66,10 @@ pub struct Machine<'a> {
     /// font set names outside the font folders: `Err` names the file and
     /// the check it failed.
     pub judge: &'a dyn Fn(&Path) -> Result<(), String>,
+    /// The system copy of a font of the person's own that holds the same
+    /// bytes, where Install as a system font finds one already
+    /// ([`Copies`]); `None` for a font that has none.
+    pub copy: &'a dyn Fn(&Path) -> Option<PathBuf>,
 }
 
 /// kbd's data folders, in the order the font helper searches them.
@@ -91,6 +99,9 @@ pub struct Font {
     pub state: State,
     /// Every user of the font, in the order the walk met them.
     pub users: Vec<User>,
+    /// The system copy that stands for a font of the person's own, which
+    /// Activate missing activates in its place ([`copy_of`]).
+    pub copy: Option<PathBuf>,
 }
 
 impl Font {
@@ -174,12 +185,13 @@ impl Used {
     }
 
     /// The files Activate missing activates: each font that is installed
-    /// and trusted but not active.
+    /// and trusted but not active, by the system copy that stands for it
+    /// where it is a font of the person's own.
     pub fn to_activate(&self) -> Vec<PathBuf> {
         self.fonts
             .iter()
             .filter(|f| f.state == State::NotActive)
-            .filter_map(|f| f.path.clone())
+            .filter_map(|f| f.copy.clone().or_else(|| f.path.clone()))
             .collect()
     }
 }
@@ -321,9 +333,13 @@ impl Walk<'_> {
             }
             return;
         }
-        let state = match &path {
-            Some(p) => states::judge(p, &self.document.content().active, self.machine),
-            None => State::Missing,
+        let changes = &self.document.content().active;
+        let (state, copy) = match &path {
+            Some(p) => (
+                states::judge(p, changes, self.machine),
+                states::copy_of(p, changes, self.machine),
+            ),
+            None => (State::Missing, None),
         };
         self.at.insert(key, self.used.fonts.len());
         self.used.fonts.push(Font {
@@ -331,6 +347,7 @@ impl Walk<'_> {
             named: spelling.to_owned(),
             state,
             users: vec![user],
+            copy,
         });
     }
 

@@ -175,7 +175,7 @@ pub fn shown(
 /// configuration's own row while its fonts are not all active.
 pub fn header(known: &Known) -> Vec<Line> {
     let mut out = vec![Line::Filter];
-    if !known.counts.all_active() {
+    if !known.counts().all_active() {
         out.push(Line::Activate);
     }
     out
@@ -424,7 +424,7 @@ impl ListPane<'_> {
     /// The configuration's own row: its mark, then Activate missing with
     /// its count, or what keeps its fonts from being all active.
     fn activate_line(&self) -> Vec<(String, Role)> {
-        let counts = &self.known.counts;
+        let counts = &self.known.counts();
         let n = counts.not_active;
         let (mark, role) = vtium_config_core::fontuse::NOT_ALL_ACTIVE;
         let name = self.shared.document().name();

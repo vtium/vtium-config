@@ -29,7 +29,7 @@ use crate::batch::{Folders, Start, View};
 use crate::describe::{Description, Face, Format, Strike};
 use crate::discover::{Described, Place};
 use crate::document::{Base, Content, InMemory};
-use crate::fontuse::{State, Used};
+use crate::fontuse::State;
 use crate::found::fonts::FontFile;
 use crate::found::{Fonts, Found, Kind, Origin, Resource};
 use crate::ui::Shared;
@@ -222,6 +222,7 @@ pub fn reads() -> FontReads {
         view: View::new(None, &start()),
         layers: Some(layers()),
         kbd_dirs: Vec::new(),
+        system_fonts: None,
         euid: super::USER,
     }
 }
@@ -270,17 +271,7 @@ pub fn check(shared: &Shared) -> crate::drafts::Checked {
     content.active = crate::batch::Changes::default();
     document =
         crate::document::Document::new(document.name(), content, document.installed().clone());
-    let reads = reads();
-    let fonts = &shared.found.fonts;
-    let judge = |path: &Path| crate::batch::trusted(path, reads.euid);
-    let machine = crate::fontuse::Machine {
-        fonts,
-        view: &reads.view,
-        layers: reads.layers.as_deref(),
-        kbd_dirs: &reads.kbd_dirs,
-        judge: &judge,
-    };
-    let used = Used::of(&document, &machine);
+    let used = reads().walk(&document, &shared.found.fonts);
     let batch = vtium_settings::batch::BATCH_FILE;
     let mut problems = Vec::new();
     for font in &used.fonts {

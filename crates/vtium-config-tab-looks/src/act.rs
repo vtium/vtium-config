@@ -273,8 +273,8 @@ fn window_ops_on() -> Vec<Command> {
 fn detail(tab: &mut Looks, shared: &Shared, action: &Action) {
     let last = match &tab.open {
         Open::Detail { item, .. } => {
-            let used = tab.used(shared);
-            resources::detail(shared, item, &used)
+            let used = shared.fonts.used();
+            resources::detail(shared, item, used)
                 .map_or(0, |d| view::detail_last_top(&d, tab.seen.get()))
         }
         _ => return,
@@ -318,7 +318,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
     if let Some(at) = click(action) {
         return clicked_card(tab, shared, look, at);
     }
-    let roles = missing::roles(&tab.used(shared), &look.name).len();
+    let roles = missing::roles(shared.fonts.used(), &look.name).len();
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
@@ -347,7 +347,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
                 tab.highlight = at;
             }
         }
-        "shift-a.layer.look" => return missing::activate(&tab.used(shared), &look.name),
+        "shift-a.layer.look" => return missing::activate(shared.fonts.used(), &look.name),
         "t.layer.look" => return try_live(&Item::Look(look.name.clone())),
         row if verb(action) == "enter" || row.starts_with("list.") => {
             return enter_card(tab, shared, look);
@@ -477,11 +477,11 @@ fn missing_view(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Comman
         _ => return Vec::new(),
     };
     let width = usize::from(tab.seen.get().width).saturating_sub(6);
-    let rows = view::misses_lines(tab, shared, &name, width).len();
+    let rows = view::misses_lines(shared, &name, width).len();
     let room = usize::from(tab.seen.get().height.saturating_sub(2));
     let last = rows.saturating_sub(room);
     if action.row == "shift-a.layer.look" {
-        return missing::activate(&tab.used(shared), &name);
+        return missing::activate(shared.fonts.used(), &name);
     }
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();

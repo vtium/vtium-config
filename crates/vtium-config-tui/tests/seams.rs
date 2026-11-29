@@ -475,7 +475,7 @@ impl Desk for Checking {
     }
     fn font_reads(&mut self) -> Option<vtium_config_core::ui::shared::FontReads> {
         self.reads += 1;
-        Machine::Map.shared().in_use.reads().cloned()
+        Machine::Map.shared().fonts.reads().cloned()
     }
 }
 
@@ -542,12 +542,12 @@ fn the_loop_reads_the_walk_s_reads_at_start_and_on_read_devices_again() {
 fn the_walk_s_reads_reach_the_shared_state() {
     let reads = Machine::Map
         .shared()
-        .in_use
+        .fonts
         .reads()
         .cloned()
         .expect("the fixture's reads");
     let mut bare = Machine::Map.shared();
-    bare.in_use = Default::default();
+    bare.fonts = Default::default();
     let (mut app, _) = app_on(bare);
     assert!(app.shared().batch().is_none());
     app.event(Event::FontReads(reads.clone()));

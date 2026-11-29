@@ -136,8 +136,8 @@ fn naming(
         r,
     );
     if let (Some(s), Some(rect)) = (from, panes.preview) {
-        let used = tab.used(shared);
-        if let Some(d) = resources::detail(shared, &Item::Scheme(s), &used) {
+        let used = shared.fonts.used();
+        if let Some(d) = resources::detail(shared, &Item::Scheme(s), used) {
             view::scheme_box(&d, buf, rect, color);
         }
     }

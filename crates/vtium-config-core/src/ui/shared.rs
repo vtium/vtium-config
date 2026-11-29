@@ -2,11 +2,11 @@
 //! asks for a change with a [`super::Command`], and update makes it here.
 //!
 //! It also holds what the Problems list lists: what `vtium check-config`
-//! found in the open document ([`Check`]), and the fonts the open document
-//! uses, each in one of five states ([`InUse`]). Both are kept with the
-//! document they judged, so a change that fixes a problem takes the
-//! problem off the list at once, and Undo brings back what the check said
-//! of the document as it was.
+//! found in the open document ([`Check`]), kept with the document it
+//! judged, so a change that fixes a problem takes the problem off the list
+//! at once, and Undo brings back what the check said of the document as it
+//! was; and the font states every screen reads ([`FontStates`]), which
+//! [`Shared::refresh_fonts`] works out again after each change.
 //!
 //! It holds the half of the previews' facts that comes from the machine
 //! ([`crate::preview::Machine`]), and names the type a tab's preview is
@@ -19,8 +19,8 @@
 //! - ADR-1206 D3, "The undo history lives in `shared`": one history for each document open while vtium-config runs.
 //! - ADR-1403 D11, "The frame": the Problems list lists each problem the check finds, and the problems that stop Save come first.
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the walk, its five states, and walking again after each change, never on a keypress.
+//! - ADR-1206 D2, its note of 2026-11-28: `shared` holds the font states, and one step of update recomputes them.
 
-use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
@@ -28,7 +28,7 @@ use vtium_config_widgets::tab::{Fixes, Previews};
 
 use crate::document::{self, Documents};
 use crate::drafts::Checked;
-use crate::fontuse::{State, Used};
+use crate::fontuse::{FontStates, State};
 pub use crate::preview::Pictures;
 
 /// What every tab reads.
@@ -60,9 +60,11 @@ pub struct Shared {
     pub found: crate::found::Found,
     /// What the check last found, and in which document.
     pub check: Option<Check>,
-    /// The fonts the open document uses, walked once for each state of the
-    /// document.
-    pub in_use: InUse,
+    /// The state of every font, the users of each font the open document
+    /// uses, and the counts, worked out once for each state of the
+    /// document and of the machine, which every tab, sheet and question
+    /// reads.
+    pub fonts: FontStates,
     /// The sources each installed font set lacks or refuses, or why it
     /// draws nothing here, by the font set's name, as the font helper
     /// found them through the console's active fonts once vtium-config
@@ -85,7 +87,7 @@ impl Shared {
             present,
             found: crate::found::Found::default(),
             check: None,
-            in_use: InUse::default(),
+            fonts: FontStates::default(),
             sources: BTreeMap::new(),
         }
     }
@@ -103,6 +105,7 @@ impl Shared {
         if let Err(why) = &done {
             self.say(why.clone());
         }
+        self.refresh_fonts();
         done
     }
 
@@ -114,6 +117,7 @@ impl Shared {
             Ok(None) => document::words::NOTHING_TO_UNDO.to_owned(),
             Err(why) => why,
         };
+        self.refresh_fonts();
         self.say(said);
     }
 
@@ -125,6 +129,7 @@ impl Shared {
             Ok(None) => document::words::NOTHING_TO_REDO.to_owned(),
             Err(why) => why,
         };
+        self.refresh_fonts();
         self.say(said);
     }
 
@@ -153,75 +158,42 @@ impl Shared {
         (&check.judged == self.document()).then(|| check.findings())
     }
 
-    /// Puts `reads` in place of what the walk of the fonts in use reads
-    /// besides the document and the scan, and forgets the last walk. The
-    /// loop calls this at start and again after each scan of the font
-    /// folders, since the scan's trust marks stand in the walk.
+    /// Puts `reads`, what the loop read of the machine for the font
+    /// states, in place of what they judged from, and works them out
+    /// again. The loop hands it at start and again after each read of the
+    /// batch, since the scan's trust marks and the batch stand in the
+    /// states.
     pub fn read_fonts(&mut self, reads: FontReads) {
-        self.in_use = InUse {
-            reads: Some(reads),
-            walked: RefCell::default(),
-            read: self.in_use.read.wrapping_add(1),
-        };
+        self.fonts.read(reads);
+        self.refresh_fonts();
     }
 
-    /// The fonts the open document uses, each with its state. The walk
-    /// runs again only when the document changed since the last walk, so
-    /// a frame drawn after each key reads it without walking. Empty until
-    /// [`Shared::read_fonts`] has given the walk what it reads.
-    pub fn fonts_used(&self) -> Used {
-        let Some(reads) = &self.in_use.reads else {
-            return Used::default();
-        };
-        let document = self.document();
-        if let Ok(walked) = self.in_use.walked.try_borrow()
-            && let Some(walked) = walked.as_ref().filter(|w| &w.document == document)
-        {
-            return walked.used.clone();
-        }
-        let judge = |path: &Path| crate::batch::trusted(path, reads.euid);
-        let machine = crate::fontuse::Machine {
-            fonts: &self.found.fonts,
-            view: &reads.view,
-            layers: reads.layers.as_deref(),
-            kbd_dirs: &reads.kbd_dirs,
-            judge: &judge,
-        };
-        let used = Used::of(document, &machine);
-        if let Ok(mut walked) = self.in_use.walked.try_borrow_mut() {
-            *walked = Some(Walked {
-                document: document.clone(),
-                used: used.clone(),
-            });
-        }
-        used
+    /// Works the font states out again where the open document, the fonts
+    /// found or what the loop read of the machine changed since they were
+    /// last worked out, and returns whether they were. Update calls this
+    /// once after each message, and the one change function after each
+    /// change, Undo and Redo, so every screen that reads the states after
+    /// the message reads them as the message left the document.
+    pub fn refresh_fonts(&mut self) -> bool {
+        self.fonts.refresh(&self.documents, &self.found)
     }
 
     /// The batch the system holds, with the packages' and root's lists,
     /// as the loop last read it; `None` until it has.
     pub fn batch(&self) -> Option<&crate::batch::View> {
-        self.in_use.reads.as_ref().map(|r| &r.view)
+        self.fonts.batch()
     }
 
-    /// The state of the font file at `path` for the open document, which
-    /// no font set of the document need name, judged by the one rule the
-    /// walk of the fonts in use judges by. `None` until the loop has read
-    /// the batch.
-    pub fn font_state(&self, path: &Path) -> Option<State> {
-        let reads = self.in_use.reads.as_ref()?;
-        let judge = |path: &Path| crate::batch::trusted(path, reads.euid);
-        let machine = crate::fontuse::Machine {
-            fonts: &self.found.fonts,
-            view: &reads.view,
-            layers: reads.layers.as_deref(),
-            kbd_dirs: &reads.kbd_dirs,
-            judge: &judge,
-        };
-        Some(crate::fontuse::judge(
-            path,
-            &self.document().content().active,
-            &machine,
-        ))
+    /// The state of the font file at `path` for the open document: a file
+    /// the scan found, or one a font set of the document names, as the
+    /// font states hold it; `None` for any other.
+    pub fn font_state(&self, path: &Path) -> Option<&State> {
+        let table = self.fonts.table();
+        if let Some(u) = table.used_at(path) {
+            return table.used.fonts.get(u).map(|f| &f.state);
+        }
+        let i = self.found.fonts.position(path)?;
+        table.file(i)
     }
 }
 
@@ -368,6 +340,11 @@ pub struct FontReads {
     pub layers: Option<PathBuf>,
     /// kbd's data folders, where a `kbd:` source is looked up.
     pub kbd_dirs: Vec<PathBuf>,
+    /// The system fonts folder that Install as a system font copies a
+    /// font of the person's own into, where a file of the same name and
+    /// bytes makes the font one installed already; `None` where none is
+    /// looked at.
+    pub system_fonts: Option<PathBuf>,
     /// The user vtium-config runs as, whose trust rule judges a font file
     /// the scan did not find.
     pub euid: u32,
@@ -417,39 +394,10 @@ impl FontReads {
                 .ok()
                 .map(|f| f.join(vtium_font::set::layer::DIR)),
             kbd_dirs: crate::fontuse::kbd_dirs(),
+            system_fonts: Some(crate::apply::local_fonts(&targets)),
             euid,
         }
     }
-}
-
-/// The fonts the open document uses: what the walk reads, and the last
-/// walk with the document it walked.
-#[derive(Debug, Default)]
-pub struct InUse {
-    reads: Option<FontReads>,
-    walked: RefCell<Option<Walked>>,
-    /// How many times the loop has handed what the walk reads.
-    read: u64,
-}
-
-impl InUse {
-    /// What the walk reads, `None` until the loop has read the batch.
-    pub fn reads(&self) -> Option<&FontReads> {
-        self.reads.as_ref()
-    }
-
-    /// How many times the loop has handed what the walk reads, so a tab
-    /// that keeps what it judged from the batch knows when to judge again.
-    pub fn read(&self) -> u64 {
-        self.read
-    }
-}
-
-/// One walk of the fonts in use, and the document it walked, as it stood.
-#[derive(Debug)]
-struct Walked {
-    document: document::Document,
-    used: Used,
 }
 
 /// A line on the message line, and the full text behind it, which F1
@@ -771,9 +719,9 @@ mod tests {
         let terminus = Path::new("/usr/share/fonts/misc/ter-u16n.otb");
         assert!(batch.batch().holds(dejavu), "the batch file activates it");
         assert!(batch.batch().holds(cullet), "a package's list activates it");
-        assert_eq!(shared.font_state(dejavu), Some(State::Active));
-        assert_eq!(shared.font_state(cullet), Some(State::Active));
-        assert_eq!(shared.font_state(terminus), Some(State::NotActive));
+        assert_eq!(shared.font_state(dejavu), Some(&State::Active));
+        assert_eq!(shared.font_state(cullet), Some(&State::Active));
+        assert_eq!(shared.font_state(terminus), Some(&State::NotActive));
         shared
             .change(Change::new(
                 "deactivate",
@@ -785,11 +733,12 @@ mod tests {
             .unwrap();
         assert_eq!(
             shared.font_state(dejavu),
-            Some(State::TurnedOff(crate::fontuse::Off::Document))
+            Some(&State::TurnedOff(crate::fontuse::Off::Document))
         );
         assert_eq!(
             shared.font_state(Path::new("/nowhere/gone.ttf")),
-            Some(State::Missing)
+            None,
+            "neither found nor used"
         );
         let bare = north();
         assert!(bare.batch().is_none());
@@ -805,10 +754,11 @@ mod tests {
         let emoji = "/usr/local/share/fonts/NotoColorEmoji.ttf";
         let states = |shared: &Shared| -> Vec<(String, State)> {
             shared
-                .fonts_used()
                 .fonts
-                .into_iter()
-                .map(|f| (f.named, f.state))
+                .used()
+                .fonts
+                .iter()
+                .map(|f| (f.named.clone(), f.state.clone()))
                 .collect()
         };
         assert_eq!(

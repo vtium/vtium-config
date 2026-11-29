@@ -462,6 +462,9 @@ pub struct Documents {
     /// The history of each document opened before, by its name.
     kept: BTreeMap<String, History>,
     desk: Box<dyn Desk>,
+    /// New each time the open document changes in any way, or another
+    /// document opens ([`crate::stamp`]).
+    stamp: crate::stamp::Stamp,
 }
 
 impl Documents {
@@ -472,7 +475,16 @@ impl Documents {
             history: History::default(),
             kept: BTreeMap::new(),
             desk,
+            stamp: crate::stamp::next(),
         }
+    }
+
+    /// A number that is new each time the open document changes, by a
+    /// change, Undo, Redo, a save or a refresh, or another document opens,
+    /// so a reader that keeps what it worked out from the document knows
+    /// when to work it out again.
+    pub fn stamp(&self) -> crate::stamp::Stamp {
+        self.stamp
     }
 
     /// The open document.
@@ -503,6 +515,7 @@ impl Documents {
         }
         self.desk.write(&self.open.name, &after)?;
         self.open.set(after.clone());
+        self.stamp = crate::stamp::next();
         self.history.record(Step {
             name: change.name,
             before,
@@ -520,6 +533,7 @@ impl Documents {
         let (name, content) = (step.name.clone(), step.before.clone());
         self.desk.write(&self.open.name, &content)?;
         self.open.set(content);
+        self.stamp = crate::stamp::next();
         self.history.back();
         Ok(Some(name))
     }
@@ -533,6 +547,7 @@ impl Documents {
         let (name, content) = (step.name.clone(), step.after.clone());
         self.desk.write(&self.open.name, &content)?;
         self.open.set(content);
+        self.stamp = crate::stamp::next();
         self.history.forward();
         Ok(Some(name))
     }
@@ -563,6 +578,7 @@ impl Documents {
         rebase(&mut content);
         self.open.installed = installed;
         self.open.set(content);
+        self.stamp = crate::stamp::next();
     }
 
     /// Puts `installed`, what is installed now as read again, in place of
@@ -578,6 +594,7 @@ impl Documents {
     pub fn refresh(&mut self, installed: Installed) {
         self.open.installed = installed;
         self.open.count = self.open.review().count();
+        self.stamp = crate::stamp::next();
     }
 
     /// Writes the draft of `document`, a configuration just made, then
@@ -604,5 +621,6 @@ impl Documents {
         let history = self.kept.remove(&self.open.name).unwrap_or_default();
         let old_history = std::mem::replace(&mut self.history, history);
         self.kept.insert(old.name, old_history);
+        self.stamp = crate::stamp::next();
     }
 }

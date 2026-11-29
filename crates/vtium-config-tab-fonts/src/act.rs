@@ -279,7 +279,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
 /// with why behind F1. The message goes first, so a change the document
 /// refuses replaces it with the reason.
 pub fn activate_missing(known: &Known) -> Vec<Command> {
-    let done = Activated::of(&known.used);
+    let done = Activated::of(known.used());
     let mut out = vec![Command::Change(Change::Say(done.message()))];
     if let Some(change) = done.change() {
         out.push(Command::Change(Change::Document(change)));
@@ -393,7 +393,7 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
         State::NotActive | State::TurnedOff(_) => false,
     };
     let path = acting(shared, f.path());
-    let installed = known.installed.get(&path).copied().unwrap_or(false);
+    let installed = shared.fonts.held(&path);
     Space::Changes(Files {
         name,
         family: false,
@@ -406,16 +406,11 @@ fn one(known: &Known, shared: &Shared, at: usize, entry: usize) -> Space {
 }
 
 /// The path Space activates or deactivates for the font file at `path`:
-/// for a font of your own that the document installs as a system font,
-/// the path it installs the font at, else `path` itself.
+/// for a font of your own that is a system font too, the system copy that
+/// stands for it, which the document installs or which already holds the
+/// same bytes, else `path` itself.
 fn acting(shared: &Shared, path: &Path) -> PathBuf {
-    shared
-        .document()
-        .content()
-        .active
-        .install_of(path)
-        .unwrap_or(path)
-        .to_path_buf()
+    shared.fonts.table().acting(path).to_path_buf()
 }
 
 /// Space on the family at the entry `e`: every trusted file of it,
@@ -440,7 +435,7 @@ fn family(known: &Known, shared: &Shared, e: usize, name: &str) -> Space {
             State::Missing => {}
             State::Active | State::NotActive | State::TurnedOff(_) => {
                 let path = acting(shared, f.path());
-                let installed = known.installed.get(&path).copied().unwrap_or(false);
+                let installed = shared.fonts.held(&path);
                 trusted.push((path, installed, *state == State::Active));
             }
         }

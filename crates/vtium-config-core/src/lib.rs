@@ -68,6 +68,7 @@ pub mod schemes;
 mod scratch;
 pub mod shell;
 pub mod specimen;
+pub mod stamp;
 pub mod store;
 pub mod switch;
 pub mod ui;
