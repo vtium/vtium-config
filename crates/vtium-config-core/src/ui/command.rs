@@ -150,4 +150,9 @@ pub enum Request {
     /// Goes to the tab `tab`, by its node's id, and highlights its item
     /// named `name`, as a look's font set is shown in the Fonts tab.
     Show { tab: &'static str, name: String },
+    /// Goes to the tab `tab`, by its node's id, and hands it `action`, as
+    /// the Fonts tab's Add to a font set hands the Looks tab the font to
+    /// put into a font set. The commands the tab returns are made as any
+    /// tab's are.
+    Hand { tab: &'static str, action: Action },
 }

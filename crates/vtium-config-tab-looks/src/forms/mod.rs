@@ -5,11 +5,15 @@
 //! pointer theme that a look uses asks before it deactivates it
 //! ([`remove`] too). On a color scheme, `n`, `c`, `e`, `F2` and `r` make,
 //! copy, edit, rename and remove one ([`scheme`]), on the screens of
-//! [`scheme_screens`]. [`words`] holds what they say.
+//! [`scheme_screens`]. On a font set, `c`, `e` and `F2` copy, edit and
+//! rename it ([`set_name`]); Edit opens the new font set's form filled in
+//! from the set ([`set_read`]), which also takes the font the Fonts tab's
+//! Add to a font set hands the tab. [`words`] holds what they say.
 //!
 //! [`update`] sees each action before the list's own keys do. It answers
-//! every action while the new font set's form or a color scheme's form
-//! is open, and on the list it answers `n`, `r`, a color scheme's keys, a
+//! every action while the new font set's form, a color scheme's form or
+//! a font set's name is open, and the font another tab hands the tab. On
+//! the list it answers `n`, `r`, a font set's and a color scheme's keys, a
 //! question's yes, and Space where Space must ask first. It leaves every
 //! other action to the list.
 //!
@@ -22,6 +26,8 @@ pub mod new_look;
 pub mod remove;
 pub mod scheme;
 pub mod scheme_screens;
+pub mod set_name;
+pub mod set_read;
 pub mod words;
 
 use ratatui_core::layout::Position;
@@ -35,11 +41,17 @@ use crate::{Looks, Open, view};
 /// Acts on `action` where a form or a question owns it, and returns the
 /// commands it makes; `None` where the list's own keys act on it.
 pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<Command>> {
+    if let Carries::FontSet(to) = &action.carries {
+        return Some(set_read::take(tab, shared, to));
+    }
     if tab.form.is_some() {
         return Some(new_frit::update(tab, shared, action));
     }
     if tab.scheme.is_some() {
         return Some(scheme::update(tab, shared, action));
+    }
+    if tab.naming.is_some() {
+        return Some(set_name::update(tab, shared, action));
     }
     if let Some(at) = remove::answered(action) {
         if action.is(remove::DELETE) {
@@ -65,6 +77,12 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
         ("r.view.looks", Item::Look(name)) => remove::ask_delete(shared, &name, at),
         ("r.view.looks", Item::NoLooks) => say(words::NO_LOOK_TO_DELETE),
         ("r.view.looks", Item::FontSet(name)) => remove::font_set(shared, &name),
+        (row, Item::FontSet(name)) if set_name::ROWS.contains(&row) => {
+            set_name::act(tab, shared, action, &name)?
+        }
+        (row, Item::Look(_) | Item::NoLooks) if set_name::ROWS.contains(&row) => {
+            say(words::SET_KEYS_ON_LOOK)
+        }
         ("space.view.resources", item) => remove::ask_deactivate(shared, &item, at)?,
         (row, Item::Scheme(s)) if scheme::ROWS.contains(&row) => {
             scheme::act(tab, shared, action, &s, at)?

@@ -299,6 +299,15 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize, listed: bool) 
                             kind.push_str(g.name());
                         }
                         out.push(fact(words::KIND, kind));
+                        if vtium_config_core::fontset::proportional(face) {
+                            for part in canvas::wrap(
+                                vtium_config_core::words::PROPORTIONAL,
+                                width.max(8),
+                                usize::MAX,
+                            ) {
+                                out.push(vec![(part, Role::Dim)]);
+                            }
+                        }
                         out.push(fact(words::COVERAGE, words::covers(&face.scripts)));
                         let strikes: Vec<String> = face
                             .strikes

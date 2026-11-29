@@ -1,7 +1,8 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
 //! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `p`, the list box of the filters, the detail's scroll and its
-//! Enter, a click, and Find's request to highlight a font. The navigation module hands the tab an action by its
+//! Enter, a click, `a`'s question ([`crate::add`]), and Find's request to
+//! highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
 //! nodes. The shell takes the keys of the `?` search's row, and the
 //! highlight follows the search the shell hands the tab ([`follow`]).
@@ -48,6 +49,7 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: Action) -> Vec<Command> 
     let out = match &tab.open {
         Open::Detail { .. } => in_detail(tab, shared, &action),
         Open::Filters(_) => in_filters(tab, &action),
+        Open::Adding(_) => crate::add::update(tab, shared, &action),
         Open::Nothing => browse(tab, shared, &action),
     };
     settle(tab, shared);
@@ -61,7 +63,7 @@ fn verb(action: &Action) -> &str {
 
 /// The key an action stands for: the key it carries, or the key its row
 /// names, for an action the shell sends with nothing but its row.
-fn pressed(action: &Action) -> Option<Key> {
+pub(crate) fn pressed(action: &Action) -> Option<Key> {
     if let Carries::Key(k) = &action.carries {
         return key_of(k);
     }
@@ -106,7 +108,7 @@ fn key_of(key: &input::Key) -> Option<Key> {
 }
 
 /// The cell a left click landed on, where the action carries one.
-fn click(action: &Action) -> Option<Position> {
+pub(crate) fn click(action: &Action) -> Option<Position> {
     match &action.carries {
         Carries::Key(input::Key::Mouse(m)) if m.button == Button::Press(0) => Some(Position::new(
             u16::try_from(m.col).unwrap_or(u16::MAX),
@@ -131,6 +133,7 @@ fn browse(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
     }
     match action.row {
         ROW_SPACE => return space(tab, shared, action),
+        crate::add::ROW => return crate::add::start(tab, shared),
         "right.view.fonts" => {
             right(tab, shared);
             return Vec::new();

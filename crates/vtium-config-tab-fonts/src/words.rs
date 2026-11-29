@@ -1,7 +1,7 @@
 //! What the Fonts tab says on screen: the filter line and its count, the
 //! words of the tree's rows and of Active fonts, the labels of its facts
-//! and detail, and the messages of Space and the install of a font of
-//! your own.
+//! and detail, the messages of Space and the install of a font of your
+//! own, and the question of Add to a font set.
 //!
 //! The marks a font carries, `● active` and the rest, are vtium-config-core's
 //! ([`vtium_config_core::fontuse::State::mark`]), so every screen shows
@@ -746,3 +746,56 @@ pub fn source_hint(source: &Source) -> String {
         Source::Unknown => "[Space] deactivates it".to_owned(),
     }
 }
+
+/// The first choice of Add to a font set's list of font sets, and the
+/// font set the roles' question names while it is chosen.
+pub const NEW_FONT_SET: &str = "New font set";
+
+/// A font set that ships with vtium in Add to a font set's list, which
+/// the Looks tab copies before it adds the font.
+pub fn set_copied_first(name: &str) -> String {
+    format!("{name} (ships with vtium, copied first)")
+}
+
+/// A role of a font set, as Add to a font set's list of roles names it.
+pub fn role_name(role: vtium_config_core::fontset::SetRole) -> &'static str {
+    use vtium_config_core::fontset::SetRole;
+    match role {
+        SetRole::Text => "Text font",
+        SetRole::Scripts => "Scripts",
+        SetRole::Symbols => "Symbols and icons",
+        SetRole::Emoji => "Emoji",
+        SetRole::Fallback => "Fallback",
+    }
+}
+
+/// What `[a]` says on the filter line, bitmap or outline, a class or
+/// Active fonts itself, which are too wide for one role.
+pub const ADD_ON_GROUP: &str =
+    "[a] adds a family or a style to a font set, not a whole group. Open the group and pick one.";
+
+/// What `[a]` says on a font that is not active.
+pub fn add_not_active(name: &str) -> String {
+    format!("{name} is not active, so a font set cannot use it yet. [Space] activates it first.")
+}
+
+/// What `[a]` says on a font built into vtium.
+pub const ADD_BUILT_IN: &str =
+    "The fonts built into vtium are in every font set's list of text fonts already.";
+
+/// The heading of Add to a font set's facts.
+pub fn add_title(name: &str) -> String {
+    format!("Add {name} to a font set")
+}
+
+/// What Add to a font set asks first.
+pub const ASK_SET: &str = "Which font set? [Enter] picks it.";
+
+/// What Add to a font set asks once the font set is chosen.
+pub fn ask_role(set: &str) -> String {
+    format!("Which role in {set}? [Enter] opens its form.")
+}
+
+/// Add to a font set's note on a font set that ships with vtium.
+pub const SHIPS_COPIED: &str =
+    "This font set ships with vtium, so its form makes a copy of your own.";

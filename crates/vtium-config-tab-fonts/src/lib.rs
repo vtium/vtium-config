@@ -49,7 +49,9 @@
 //! so a key that moves, opens, filters or searches reads no folder.
 //! [`list`] holds the list,
 //! [`facts`] the facts beside it, [`detail`] a font's detail, [`own`] a
-//! font of your own, and [`layout`] where each part goes.
+//! font of your own, [`add`] the question of Add to a font set, which
+//! hands an active family or style to the Looks tab's form for a font
+//! set, and [`layout`] where each part goes.
 //!
 //! References:
 //! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait
@@ -69,6 +71,7 @@
 //! - ADR-1205 D2: the tree, and Space at a family or a single style.
 
 pub mod active;
+pub mod add;
 pub mod detail;
 pub mod facts;
 pub mod layout;
@@ -111,6 +114,8 @@ const NODE: &str = "fonts";
 const NODE_FILTERS: &str = "fonts.filter";
 /// The node of a font's detail.
 const NODE_FONT: &str = "fonts.font";
+/// The search row while the person types in a list box's search.
+const NODE_SEARCH: &str = "any.search";
 /// The row of Activate missing.
 const ROW_ACTIVATE: &str = "shift-a.view.fonts";
 /// The row of Space.
@@ -129,6 +134,9 @@ enum Open {
     /// A font's detail, scrolled to `top`; `own` for a font of your own,
     /// which Enter installs as a system font.
     Detail { item: Item, top: usize, own: bool },
+    /// The question of Add to a font set, in the list box under the
+    /// highlighted row.
+    Adding(Box<add::Adding>),
 }
 
 /// The Fonts tab: the highlighted row, the list's window, the filter, the
@@ -414,15 +422,21 @@ impl Fonts {
 
     /// The node's buttons: without Activate missing while no font waits,
     /// without Space where it acts on nothing, as on a group of the tree,
-    /// and without the install as a system font in the detail of a font
-    /// that is not your own.
+    /// without the install as a system font in the detail of a font that
+    /// is not your own, and without the search of Add to a font set's
+    /// list box where its choices all show at once.
     fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
         let known = self.known(shared);
         let missing = known.counts().not_active;
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let own = matches!(self.open, Open::Detail { own: true, .. });
+        let search = match &self.open {
+            Open::Adding(adding) => add::offers_search(self, shared, adding),
+            _ => true,
+        };
         contract::buttons(self.node())
             .into_iter()
+            .filter(|r| r.id != "question.layer.list" || search)
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
             .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != ROW_INSTALL || own)
@@ -461,6 +475,7 @@ impl Fonts {
                 let choices = FilterChoices::new(self.filter);
                 Some(lb.places(&choices, self.filters_rect(&choices)))
             }
+            Open::Adding(adding) => Some(add::places(self, shared, adding)),
             _ => None,
         };
         Places { rows, filters }
@@ -472,7 +487,8 @@ impl Fonts {
 pub struct Places {
     /// Each row the highlight can stand on, and what it stands on there.
     pub rows: Vec<(Rect, Sel)>,
-    /// The list box of the filters' parts, while it is open.
+    /// The list box of the filters' parts, or of Add to a font set's
+    /// question, while one is open.
     pub filters: Option<list_box::Places>,
 }
 
@@ -500,14 +516,18 @@ impl Tab<Shared, Action, Command> for Fonts {
         'n'
     }
 
-    /// The list, the list box of the filters, or a font's detail. The
-    /// shell answers the search row's node while its `?` search is open,
+    /// The list, the list box of the filters, a font's detail, Add to a
+    /// font set's question, or the search row while the person types in
+    /// the question's search. The shell answers the search row's node
+    /// while its `?` search is open,
     /// and a kept filter leaves the list's node, whose keys act on what
     /// matches.
     fn node(&self) -> &'static str {
         match &self.open {
             Open::Detail { .. } => NODE_FONT,
             Open::Filters(_) => NODE_FILTERS,
+            Open::Adding(adding) if add::search(adding).is_some_and(Search::typing) => NODE_SEARCH,
+            Open::Adding(_) => add::NODE,
             Open::Nothing => NODE,
         }
     }
@@ -532,13 +552,16 @@ impl Tab<Shared, Action, Command> for Fonts {
             .border_style(Role::Row.style(color).cell())
             .render(panes.rule, buf);
         let space = act::space_on(self, shared, &known);
-        let lines = facts::lines(
-            &known,
-            shared,
-            pane.sel,
-            &space,
-            usize::from(panes.facts.width),
-        );
+        let lines = match &self.open {
+            Open::Adding(adding) => add::lines(adding, shared, usize::from(panes.facts.width)),
+            _ => facts::lines(
+                &known,
+                shared,
+                pane.sel,
+                &space,
+                usize::from(panes.facts.width),
+            ),
+        };
         facts::draw(&lines, buf, panes.facts, color);
         if let Some(caption) = &shared.pictures.line {
             facts::draw_caption(&caption.line, &lines, buf, panes.facts, color);
@@ -559,6 +582,9 @@ impl Tab<Shared, Action, Command> for Fonts {
             let choices = FilterChoices::new(self.filter);
             let rect = self.filters_rect(&choices);
             lb.draw(&choices, buf, rect, color);
+        }
+        if let Open::Adding(adding) = &self.open {
+            add::draw(self, adding, shared, buf, color);
         }
     }
 
@@ -596,6 +622,7 @@ impl Tab<Shared, Action, Command> for Fonts {
     fn search(&self) -> Option<&Search> {
         match &self.open {
             Open::Filters(lb) => lb.filter(),
+            Open::Adding(adding) => add::search(adding),
             _ => None,
         }
     }

@@ -514,7 +514,7 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made.
+The name is made from the text font unless the person types one. The person only wanted to see the form, so Esc twice leaves it, and no font set is made. On an existing font set, `e` opens this form filled in with the set's roles, and the Fonts tab's `a` opens it at a role with a font already chosen.
 
 ## Effects
 
