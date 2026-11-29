@@ -343,7 +343,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
 
-Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● 1 · 4 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "4 problems" the Problems list.
+Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● 1 · 4 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "4 problems" the Problems screen.
 
 ```text
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     ● 1 · 4 problems

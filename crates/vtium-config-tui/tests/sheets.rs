@@ -434,7 +434,7 @@ fn f1_does_nothing_in_a_menu_or_over_its_own_help() {
     );
 }
 
-// The Problems list.
+// The Problems screen.
 
 fn problem(stops: bool, tab: &'static str, place: &str, line: &str) -> Problem {
     Problem {
@@ -531,6 +531,28 @@ fn alt_p_opens_the_problems_list_and_esc_closes_it() {
     }
 }
 
+/// File › Problems opens the Problems screen, by its letter and by Enter
+/// on the item, and the menu shows Alt+P as its shortcut.
+#[test]
+fn file_problems_opens_the_problems_screen() {
+    for machine in Machine::BOTH {
+        let (mut app, ..) = app(machine);
+        keys(&mut app, &["Alt-F"]);
+        assert!(
+            text(&app)
+                .lines()
+                .any(|l| l.contains("Problems") && l.contains("Alt+P")),
+            "{}",
+            text(&app)
+        );
+        keys(&mut app, &["p"]);
+        assert_eq!(app.node(), "any.problems");
+        assert!(app.nav().menu().is_none(), "the menu closes");
+        keys(&mut app, &["Esc"]);
+        assert_eq!(app.node(), "fonts");
+    }
+}
+
 /// `machine`'s shared state after the check ran on its open
 /// configuration, as the fixture says the check finds it.
 fn checked(machine: Machine) -> Shared {
@@ -576,6 +598,15 @@ fn the_problems_list_lists_what_the_check_found_by_its_line_of_vtium_conf() {
             let shown = app.shared().document().text().lines().nth(line - 1);
             assert_eq!(shown, Some("font-name = proof"), "the line the check names");
             assert!(p.line.contains("JetBrains Mono"), "{}", p.line);
+            // the check names what is missing; the screen adds what to do,
+            // with the package that installs the font
+            assert!(
+                p.more.as_deref().is_some_and(|m| m.ends_with(
+                    "To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
+                )),
+                "{:?}",
+                p.more
+            );
         }
     }
 }
@@ -597,7 +628,7 @@ fn a_change_takes_the_check_s_findings_off_until_the_check_runs_again() {
     press(&mut app, Key::alt('p'));
     assert!(listed(&app).is_empty());
     assert!(
-        common::text(&app).contains("the check has not run on the configuration yet"),
+        common::text(&app).contains("the check has not run on the configuration as it is now"),
         "{}",
         common::text(&app)
     );
@@ -634,7 +665,7 @@ fn the_fonts_not_active_and_a_font_that_fails_trust_are_each_a_warning() {
                 }
             ),
             (
-                "NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)",
+                "NotoColorEmoji.ttf cannot be activated: it fails the trust rule.",
                 &Goes::Item {
                     tab: "fonts",
                     item: None
@@ -962,7 +993,7 @@ fn find_with_nothing_typed_at_both_sizes_with_both_fixtures() {
 }
 
 #[test]
-fn the_problems_list_with_none_at_both_sizes_with_both_fixtures() {
+fn the_problems_screen_with_none_at_both_sizes_with_both_fixtures() {
     screens(
         "sheets-problems-none",
         &|app| {
@@ -973,7 +1004,7 @@ fn the_problems_list_with_none_at_both_sizes_with_both_fixtures() {
 }
 
 #[test]
-fn the_problems_list_in_its_order_at_both_sizes() {
+fn the_problems_screen_in_its_order_at_both_sizes() {
     let mut out = String::new();
     for size in SIZES {
         let draw_it = |color: bool| {
@@ -1001,10 +1032,11 @@ fn the_problems_list_in_its_order_at_both_sizes() {
             &mono,
             &[
                 "1 stops Save",
-                "Stop Save",
-                "Warnings",
+                "Fix these before you save",
+                "Warnings: Save still works",
                 "Looks › big",
-                "tab order",
+                "[f] Fix",
+                "Problems that stop Save come first",
             ],
             &mut out,
         );

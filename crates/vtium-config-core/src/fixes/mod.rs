@@ -24,7 +24,7 @@
 //! their own.
 //!
 //! References:
-//! - ADR-1403 D11, "Problems and their fixes": the table, `[f] Fix` on the Problems list
+//! - ADR-1403 D11, "Problems and their fixes": the table, `[f] Fix` on the Problems screen
 //!   and where a problem shows, and a fix that only goes to the place.
 //! - ADR-1208 D11: a fix plays as a macro in the open session, on the open
 //!   document, and stops before Save.
@@ -35,7 +35,7 @@ use vtium_config_macro::{Macro, parse};
 
 use crate::ui::shared::Finding;
 
-/// Each kind of problem the Problems list shows, and the screens that show
+/// Each kind of problem the Problems screen shows, and the screens that show
 /// a problem in place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
@@ -232,6 +232,19 @@ fn between<'a>(text: &'a str, head: &str, tail: &str) -> Option<&'a str> {
     (!item.is_empty() && !item.contains(char::is_whitespace)).then_some(item)
 }
 
+/// The font that the check's line `text` says a font set needs and this
+/// machine lacks, by its name or path as the line names it: `JetBrains
+/// Mono` of "Font set jetbrains-mono needs the font JetBrains Mono, and no
+/// font of that name is installed."; `None` for any other line.
+pub fn missing_font(text: &str) -> Option<&str> {
+    let (_, rest) = text
+        .strip_prefix("Font set ")?
+        .split_once(" needs the font ")?;
+    let font = rest.split_once(',').map_or(rest, |(font, _)| font);
+    let font = font.strip_suffix('.').unwrap_or(font);
+    (!font.is_empty()).then_some(font)
+}
+
 /// A problem's fix: its kind, and the item its macro needs.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Fix {
@@ -330,8 +343,7 @@ pub mod words {
         "No automatic fix: the font's owner or mode must change ([F1] on the font says how).";
     pub const OWN_FOLDER: &str =
         "No automatic fix: [Enter] on the font installs it as a system font.";
-    pub const FONT_MISSING: &str =
-        "No automatic fix: install the font the font set names, or pick another font set.";
+    pub const FONT_MISSING: &str = "No automatic fix: make the font files available on this machine, or pick another font set.";
     pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
     pub const LOOK_MISSING: &str =
         "No automatic fix: give the head a look that vtium.conf has, or add the look.";
@@ -343,7 +355,7 @@ pub mod words {
     pub const FONT_SET_FILE: &str =
         "No automatic fix: the font set's file needs a change in your editor.";
     pub const OTHER_FILE: &str =
-        "No automatic fix: vtium-config does not edit this file ([F1] names it).";
+        "No automatic fix: vtium-config does not edit this file, which the problem names.";
 
     /// A fix whose macro needs an item that the problem does not name.
     pub const NO_ITEM: &str = "The fix cannot run: the problem does not name its item.";
@@ -367,6 +379,25 @@ pub mod words {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_check_s_line_on_a_missing_font_names_the_font() {
+        use vtium_settings::fonts_report::{Named, missing, missing_version};
+        assert_eq!(
+            missing_font(&missing("jetbrains-mono", "JetBrains Mono", Named::ByName)),
+            Some("JetBrains Mono")
+        );
+        assert_eq!(
+            missing_font(&missing_version(
+                "tiny5",
+                "/usr/share/fonts/vtium/Tiny5Mono.bdf",
+                "2",
+                Named::ByPath
+            )),
+            Some("/usr/share/fonts/vtium/Tiny5Mono.bdf")
+        );
+        assert_eq!(missing_font("Look big uses the font set proof."), None);
+    }
 
     /// The item each placeholder stands for in the tests.
     fn item(item: Item) -> &'static str {

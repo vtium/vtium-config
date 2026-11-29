@@ -47,7 +47,7 @@ vtium-config opens on the Flow tab. Every screen has the same three regions: the
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
 
-The top row holds the File and Actions menus, each marked ▾, then a bar and the six tabs. At its right are the open configuration's facts: its name, padnoir, and the count of problems that `vtium check-config` finds. No ● follows the name, because padnoir is still the installed file's text. Each count opens what it counts, so a click on "4 problems", or Alt+P, opens the Problems list. The four problems were already in the installed file.
+The top row holds the File and Actions menus, each marked ▾, then a bar and the six tabs. At its right are the open configuration's facts: its name, padnoir, and the count of problems that `vtium check-config` finds. No ● follows the name, because padnoir is still the installed file's text. Each count opens what it counts, so a click on "4 problems", or Alt+P, opens the Problems screen. The four problems were already in the installed file.
 
 The viewer shows the open tab. On the Flow tab it draws the configuration as paths. The display eDP-1 sends its picture to the terminal console, and the keyboard AT Translated Set 2 types into it. The mice and touchpads roam: they type into the active terminal, whichever one is on screen. A line says that one keyboard and one display are in no path yet, the ThinkPad Extra Buttons and HDMI-A-1. NEW PATH below builds a path, and PARTS lists the displays and inputs the machine has. [Chapter 6](06-flow.md) wires them.
 
@@ -55,44 +55,44 @@ The bottom row is the action bar. Each button names its key in brackets and then
 
 ## The problems
 
-Alt+P opens the Problems list over the tab. Each line names where the problem is and what it is. None of the four stops Save, so each is a warning.
+Alt+P, or Problems in the File menu, opens the Problems screen over the whole viewer. Each problem names where it is, then says in full what is wrong and what to do. None of the four stops Save, so each is a warning.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 4 problems  each a warning: Save still works                                                     │
-│  Stop Save   none                                                                                │
-│  Warnings                                                                                        │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
-   Power and blanking         5  │   font-hinting           unset                   default
-   Images                    12  │   font-line-spacing      unset                   default
-   Running vtium              5  │ Box drawing and block characters
-   ───────────────────────────── │   glyph-source           unset                   default
-   Changed settings           0  │   glyph-source-box       unset                   default
-                                 │   glyph-source-block     unset                   default
-                                 │   glyph-source-braille   unset                   default
-                                 │   glyph-source-sextants  unset                   default
-                                 │   glyph-source-octants   unset                   default
-                                 │   glyph-source-legacy    unset                   default
-                                 │ Missing characters
-                                 │   missing                box                     default
-                                 │ Blinking
-                                 │   blink                  on                      default
-                                 │   blink-text             partial                 default
-  The console's font and its size, who draws box-drawing and block characters, how blinking text l…
+ Problems
+ 4 warnings. Save still works, and [f] fixes the highlighted one.
+
+ Nothing stops Save.
+
+ Warnings: Save still works
+   Fonts                                                                                    [f] Fix
+     1 font the configuration uses is not active
+     To resolve this, activate it: [f] runs Activate missing.
+   Fonts                                                                                    [f] Fix
+     NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
+     /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
+     it. To resolve this, make root the owner of the file and of each folder above it, and let
+     nobody else write them.
+   cullet-mono.vtfrit line 1                                                                [f] Fix
+     The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
+     draws its characters from the next font in the set. A font is active while
+     /etc/vtium/batch.conf lists the file's path. To activate it, press Space on it in
+     vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the
+     change.
+   vtium.conf                                                                               [f] Fix
+     Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
+     installed.
+     To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
+     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Flow tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`.*
 
-All four are about the fonts that My-Look's font set names. Terminus, in `ter-u16n.otb`, is installed and trusted but not active. Two lines name it: the first, which counts the fonts that can be activated as they stand, and the font set file's own line. Noto Color Emoji fails the trust rule, and Symbols Nerd Font Mono is not installed at all. `[f] Fix` on a line plays that problem's fix. A fix goes to the place where the problem can be mended and, where it can, makes the change on the open document. It never saves, so Undo takes the change back. The person only looks today, and Esc closes the list. [Chapter 10](10-problems-and-fonts.md) fixes them.
+All four are about the fonts that My-Look's font set names. Terminus, in `ter-u16n.otb`, is installed and trusted but not active. Two problems name it: the first, which counts the fonts that can be activated as they stand, and the font set file's own. Noto Color Emoji fails the trust rule, and Symbols Nerd Font Mono is not installed at all. `[f] Fix` on a problem plays its fix. A fix goes to the place where the problem can be mended and, where it can, makes the change on the open document. It never saves, so Undo takes the change back. The person only looks today, and Esc closes the screen. [Chapter 10](10-problems-and-fonts.md) fixes them.
 
 ## The tabs
 
@@ -174,7 +174,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. My-Look's row says that three of its fonts are not active: the three that the Problems list named.
+Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. My-Look's row says that three of its fonts are not active: the three that the Problems screen named.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

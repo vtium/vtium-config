@@ -29,7 +29,7 @@
 //! and reads the machine for the Actions menu.
 //!
 //! [`sheets`] holds the sheets over a tab, such as F1's help, Find and the
-//! Problems list. [`save`] is Save: its review, the screen for a file
+//! Problems screen. [`save`] is Save: its review, the screen for a file
 //! changed on disk, and the privileged step. [`changes`], [`editor`],
 //! [`history`] and [`revert`] hold Show changes, Edit as text, File ›
 //! History and Revert to saved. [`player`] plays macros against the App,

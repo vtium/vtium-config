@@ -1,14 +1,21 @@
-//! The Problems list, which Alt+P or a click on the top row's problems
-//! count opens: each problem in one line with where it is, as its tab and
-//! item or its line of vtium.conf. The problems that stop Save come
-//! first, then the warnings, and each group in the tabs' order: Fonts,
-//! Effects, Looks, Flow, Settings, then the lines of vtium.conf that no
-//! tab owns. `[f] Fix`, Enter, or a click on a problem plays the
-//! problem's fix from the fixes table of vtium-config-core: a macro that
-//! goes to the problem's place and, where vtium-config can resolve the
-//! problem itself, makes the change, as Activate missing does for the
-//! fonts the configuration uses that are not active. A line too long for
-//! the list is cut, and F1 opens all of it.
+//! The Problems screen, which File › Problems, Alt+P or a click on the
+//! top row's problems count opens over the whole viewer: every problem
+//! with its place, as its tab and item or its line of vtium.conf, and its
+//! whole text wrapped to the screen, never cut at its edge. The problems
+//! that stop Save come first, then the warnings, and each group in the
+//! tabs' order: Fonts, Effects, Looks, Flow, Settings, then the lines of
+//! vtium.conf that no tab owns. Each problem's first line ends with `[f]
+//! Fix`. `[f]`, Enter, or a click on a problem plays the problem's fix
+//! from the fixes table of vtium-config-core: a macro that goes to the
+//! problem's place and, where vtium-config can resolve the problem itself,
+//! makes the change, as Activate missing does for the fonts the
+//! configuration uses that are not active. With no problem, the screen
+//! reads "No problems found."
+//!
+//! Each problem says what is wrong, then what to do. Where the check's
+//! line gives no advice, the screen adds it: a font that a font set names
+//! and this machine lacks is to be made available on this machine, by the
+//! package that installs it where vtium's catalog names the font.
 //!
 //! The list reads two things the shared state holds: what the check found
 //! in the open document as it stands, and the fonts the document uses. A
@@ -22,9 +29,11 @@
 //! in place of "No problems".
 //!
 //! References:
-//! - ADR-1403 D11, "The frame": the list and its order.
+//! - ADR-1403 D11, "The frame" and "The menus": the screen, its place in
+//!   the File menu, and its order.
 //! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` and Enter play the problem's fix,
-//!   which goes to the place and makes the change where it can.
+//!   which goes to the place and makes the change where it can, and each
+//!   problem says what to do, a missing font with its package.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the fix of those fonts is Activate missing.
 //! - ADR-1403 D11, "Fonts that cannot be activated": a font that fails
@@ -35,10 +44,11 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
-use vtium_config_core::fixes::{Fix, Kind};
+use vtium_config_core::fixes::{Fix, Kind, missing_font};
 use vtium_config_core::fontuse::State;
 use vtium_config_core::fontuse::activate::words as activate;
 use vtium_config_core::fontuse::checked::answered;
+use vtium_config_core::packages;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::Finding;
 use vtium_config_widgets::canvas::cells;
@@ -46,6 +56,7 @@ use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
 use super::{Act, bar_row, put, window};
+use vtium_config_widgets::canvas;
 
 /// The sheet's title.
 pub const TITLE: &str = "Problems";
@@ -115,7 +126,7 @@ pub fn inactive_fonts(n: usize) -> Problem {
         stops: false,
         place: "Fonts".to_owned(),
         line: activate::problem(n),
-        more: None,
+        more: Some(words::inactive_advice(n)),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
@@ -135,7 +146,11 @@ fn untrusted(name: &str, check: &str, own: bool) -> Problem {
         } else {
             words::fails_trust(name)
         },
-        more: Some(check.to_owned()),
+        more: Some(if own {
+            words::own_font_advice(check)
+        } else {
+            words::fails_trust_advice(check)
+        }),
         goes: Goes::Item {
             tab: "fonts",
             item: None,
@@ -183,12 +198,22 @@ fn checked(finding: Finding) -> Problem {
             (place, goes)
         }
     };
+    let fix = Fix::of_finding(&finding);
+    // the check's line on a missing font says what is missing; what
+    // resolves it, with the package where vtium knows it, follows
+    let advice = (fix.kind == Kind::FontMissing)
+        .then(|| missing_font(&finding.text).map(packages::advice))
+        .flatten();
+    let more = match (finding.more, advice) {
+        (Some(more), Some(advice)) => Some(format!("{more} {advice}")),
+        (more, advice) => more.or(advice),
+    };
     Problem {
         stops: finding.stops,
-        fix: Fix::of_finding(&finding),
+        fix,
         place,
         line: finding.text,
-        more: finding.more,
+        more,
         goes,
     }
 }
@@ -222,7 +247,7 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
     out
 }
 
-/// The list's state: the problems in their order, and the highlighted
+/// The screen's state: the problems in their order, and the highlighted
 /// one.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problems {
@@ -232,10 +257,31 @@ pub struct Problems {
     checked: bool,
 }
 
+/// One line of the screen: its text, its role, the problem it belongs to,
+/// and whether it is a problem's first line, which ends with `[f] Fix`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Shown {
+    text: String,
+    role: Role,
+    problem: Option<usize>,
+    first: bool,
+}
+
+impl Shown {
+    fn plain(text: impl Into<String>, role: Role) -> Shown {
+        Shown {
+            text: text.into(),
+            role,
+            problem: None,
+            first: false,
+        }
+    }
+}
+
 impl Problems {
-    /// The list of `problems`, put in the list's order: those that stop
-    /// Save first, then the warnings, each group in the tabs' order, and
-    /// the check's own order within a tab.
+    /// The screen of `problems`, put in its order: those that stop Save
+    /// first, then the warnings, each group in the tabs' order, and the
+    /// check's own order within a tab.
     pub fn new(mut problems: Vec<Problem>) -> Problems {
         problems.sort_by_key(|p| (!p.stops, p.order()));
         let at = (!problems.is_empty()).then_some(0);
@@ -246,7 +292,7 @@ impl Problems {
         }
     }
 
-    /// The list of the problems `shared` holds for the open document,
+    /// The screen of the problems `shared` holds for the open document,
     /// which says so where the check has not judged the document as it
     /// stands.
     pub fn of(shared: &Shared) -> Problems {
@@ -256,7 +302,7 @@ impl Problems {
         }
     }
 
-    /// The problems in the list's order.
+    /// The problems in the screen's order.
     pub fn problems(&self) -> &[Problem] {
         &self.problems
     }
@@ -295,11 +341,12 @@ impl Problems {
         }
     }
 
-    /// A click on the sheet's line `line`, of `rows` lines in view.
-    pub fn click(&mut self, line: usize, rows: usize) -> Act {
-        let shown = self.shown();
-        let top = window(shown.len(), rows, self.line_of_highlight(&shown));
-        let Some(i) = shown.get(top.saturating_add(line)).and_then(|l| l.2) else {
+    /// A click on the screen's line `line`, the screen drawn in `area`:
+    /// any line of a problem highlights it and plays its fix.
+    pub fn click(&mut self, line: usize, area: Rect) -> Act {
+        let shown = self.shown(usize::from(area.width));
+        let top = self.top(&shown, usize::from(area.height));
+        let Some(i) = shown.get(top.saturating_add(line)).and_then(|l| l.problem) else {
             return Act::Stay;
         };
         self.at = Some(i);
@@ -325,123 +372,179 @@ impl Problems {
         Some((p.place.clone(), text))
     }
 
-    /// The summary at the top: how many there are, and whether Save still
-    /// works.
+    /// The line under the title: what the check found, and what to do.
     fn summary(&self) -> String {
         let n = self.problems.len();
         let stop = self.problems.iter().filter(|p| p.stops).count();
         match (n, stop) {
             (0, _) if !self.checked => words::NOT_CHECKED.to_owned(),
             (0, _) => words::NONE.to_owned(),
-            (1, 0) => format!("1 problem  {}", words::WARNING_ONE),
-            (n, 0) => format!("{n} problems  {}", words::WARNINGS),
-            (1, _) => format!("1 problem  {}", words::STOPS),
-            (n, 1) => format!("{n} problems  1 {}", words::STOPS_ONE),
-            (n, s) => format!("{n} problems  {s} {}", words::STOP_SOME),
+            (n, 0) => words::warnings(n),
+            (n, s) => words::stopping(n, s),
         }
     }
 
-    /// The sheet's lines: the summary, each group under its heading, and
-    /// the order's note last. Each entry is the line's text, its role,
-    /// and the problem it shows.
-    fn shown(&self) -> Vec<(String, Role, Option<usize>)> {
-        let mut out = vec![(self.summary(), Role::Heading, None)];
+    /// The screen's lines at `width` cells: the title and the summary,
+    /// then each group under its heading, each problem's place on a line
+    /// that ends with `[f] Fix`, and its whole text wrapped under it, and
+    /// the order's note last.
+    fn shown(&self, width: usize) -> Vec<Shown> {
+        // the screen's own lines wrap too, one cell in from each edge
+        let line_room = width.saturating_sub(2).max(8);
+        let mut out = vec![Shown::plain(format!(" {TITLE}"), Role::Heading)];
+        for part in canvas::wrap(&self.summary(), line_room, usize::MAX) {
+            out.push(Shown::plain(format!(" {part}"), Role::Row));
+        }
         if self.problems.is_empty() {
             return out;
         }
-        let place_w = self
-            .problems
-            .iter()
-            .map(|p| cells(&p.place))
-            .max()
-            .unwrap_or(0)
-            .min(PLACE_COLUMNS);
-        for (stops, heading) in [(true, words::STOP_HEADING), (false, words::WARN_HEADING)] {
+        let room = width.saturating_sub(TEXT_INDENT).max(8);
+        for (stops, heading, none) in [
+            (true, words::STOP_HEADING, words::NO_STOPS),
+            (false, words::WARN_HEADING, words::NO_WARNINGS),
+        ] {
+            out.push(Shown::plain(String::new(), Role::Row));
             let group: Vec<usize> = (0..self.problems.len())
                 .filter(|&i| self.problems.get(i).is_some_and(|p| p.stops == stops))
                 .collect();
             if group.is_empty() {
-                out.push((format!(" {heading}   {}", words::NO_GROUP), Role::Dim, None));
+                out.push(Shown::plain(format!(" {none}"), Role::Dim));
                 continue;
             }
-            out.push((format!(" {heading}"), Role::Heading, None));
+            out.push(Shown::plain(format!(" {heading}"), Role::Heading));
             for i in group {
                 let Some(p) = self.problems.get(i) else {
                     continue;
                 };
-                let place = super::cut(&p.place, PLACE_COLUMNS);
                 let role = if p.stops {
                     Role::Problems
                 } else {
                     Role::Warning
                 };
-                // the places line up by the cells they take on the screen
-                let pad = " ".repeat(place_w.saturating_sub(cells(&place)));
-                out.push((format!("   {place}{pad}  {}", p.line), role, Some(i)));
+                out.push(Shown {
+                    text: format!("   {}", p.place),
+                    role: Role::Row,
+                    problem: Some(i),
+                    first: true,
+                });
+                let pad = " ".repeat(TEXT_INDENT);
+                let mut paragraph = |text: &str, role: Role| {
+                    for part in canvas::wrap(text, room, usize::MAX) {
+                        out.push(Shown {
+                            text: format!("{pad}{part}"),
+                            role,
+                            problem: Some(i),
+                            first: false,
+                        });
+                    }
+                };
+                paragraph(&p.line, role);
+                if let Some(more) = &p.more {
+                    paragraph(more, Role::Dim);
+                }
             }
         }
-        out.push((words::ORDER.to_owned(), Role::Dim, None));
+        out.push(Shown::plain(String::new(), Role::Row));
+        for part in canvas::wrap(words::ORDER, line_room, usize::MAX) {
+            out.push(Shown::plain(format!(" {part}"), Role::Dim));
+        }
         out
     }
 
-    /// The line of `shown` that holds the highlighted problem.
-    fn line_of_highlight(&self, shown: &[(String, Role, Option<usize>)]) -> Option<usize> {
-        shown
+    /// The first line of `shown` that a screen of `rows` lines shows: the
+    /// highlighted problem's lines stay in view, and where they do not all
+    /// fit, its first line does.
+    fn top(&self, shown: &[Shown], rows: usize) -> usize {
+        let lines: Vec<usize> = shown
             .iter()
-            .position(|(_, _, p)| p.is_some() && *p == self.at)
+            .enumerate()
+            .filter(|(_, l)| l.problem.is_some() && l.problem == self.at)
+            .map(|(n, _)| n)
+            .collect();
+        let (Some(&first), Some(&last)) = (lines.first(), lines.last()) else {
+            return 0;
+        };
+        window(shown.len(), rows, Some(last)).min(first)
     }
 
-    /// How many lines the sheet holds.
-    pub fn lines(&self) -> usize {
-        self.shown().len()
-    }
-
-    /// The sheet's box in `viewer`: across the viewer, at its top.
-    pub fn area(&self, viewer: Rect) -> Rect {
-        super::top_box(viewer, viewer.width, self.lines())
-    }
-
-    /// Draws the list into `area`, the highlighted problem kept in view.
+    /// Draws the screen into `area`, the highlighted problem kept in view.
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) {
-        let shown = self.shown();
-        let rows = usize::from(area.height);
-        let top = window(shown.len(), rows, self.line_of_highlight(&shown));
+        super::clear(buf, area);
         let width = usize::from(area.width);
-        for (y, (text, role, problem)) in shown.iter().skip(top).take(rows).enumerate() {
+        let shown = self.shown(width);
+        let rows = usize::from(area.height);
+        let top = self.top(&shown, rows);
+        for (y, line) in shown.iter().skip(top).take(rows).enumerate() {
             let y = u16::try_from(y).unwrap_or(u16::MAX);
-            let lit = problem.is_some() && *problem == self.at;
+            let lit = line.problem.is_some() && line.problem == self.at;
             let role = if lit {
                 bar_row(buf, area, y, Role::RowHighlight, color);
                 Role::RowHighlight
             } else {
-                *role
+                line.role
             };
-            put(buf, area, 0, y, &super::cut(text, width), role, color);
+            let fix = if line.first { words::FIX_BUTTON } else { "" };
+            let fix_w = cells(fix);
+            let text_w = if fix.is_empty() {
+                width
+            } else {
+                width.saturating_sub(fix_w.saturating_add(2))
+            };
+            put(
+                buf,
+                area,
+                0,
+                y,
+                &super::cut(&line.text, text_w),
+                role,
+                color,
+            );
+            if !fix.is_empty() && width > fix_w {
+                let x = u16::try_from(width.saturating_sub(fix_w.saturating_add(1))).unwrap_or(0);
+                put(buf, area, x, y, fix, role, color);
+            }
         }
     }
 }
 
-/// The step of PgUp and PgDn in the list.
+/// The step of PgUp and PgDn on the screen.
 const PAGE: isize = 10;
 
-/// The widest the place column grows before it is cut.
-const PLACE_COLUMNS: usize = 34;
+/// Where a problem's text starts, under its place.
+const TEXT_INDENT: usize = 5;
 
-/// The list's words.
+/// The screen's words.
 mod words {
-    pub const NONE: &str = "No problems: the check finds nothing in this configuration.";
+    pub const NONE: &str = "No problems found.";
     pub const NOT_CHECKED: &str =
-        "No problems listed: the check has not run on the configuration yet.";
-    pub const WARNING_ONE: &str = "a warning: Save still works";
-    pub const WARNINGS: &str = "each a warning: Save still works";
-    pub const STOPS: &str = "it stops Save";
-    pub const STOPS_ONE: &str = "stops Save";
-    pub const STOP_SOME: &str = "stop Save";
-    pub const STOP_HEADING: &str = "Stop Save";
-    pub const WARN_HEADING: &str = "Warnings";
-    pub const NO_GROUP: &str = "none";
+        "No problems listed yet: the check has not run on the configuration as it is now.";
+    pub const STOP_HEADING: &str = "Fix these before you save";
+    pub const WARN_HEADING: &str = "Warnings: Save still works";
+    pub const NO_STOPS: &str = "Nothing stops Save.";
+    pub const NO_WARNINGS: &str = "No warnings.";
     pub const ORDER: &str =
-        "Problems that stop Save come first, then warnings, each group in tab order.";
+        "Problems that stop Save come first, then warnings, each group in the tabs' order.";
+
+    /// The key at the end of each problem's first line.
+    pub const FIX_BUTTON: &str = "[f] Fix";
+
+    /// The summary of `n` problems that are all warnings.
+    pub fn warnings(n: usize) -> String {
+        match n {
+            1 => "1 warning. Save still works, and [f] fixes the warning.".to_owned(),
+            n => format!("{n} warnings. Save still works, and [f] fixes the highlighted one."),
+        }
+    }
+
+    /// The summary of `n` problems, `s` of which stop Save.
+    pub fn stopping(n: usize, s: usize) -> String {
+        match (n, s) {
+            (1, _) => "1 problem stops Save. Fix it with [f], then save.".to_owned(),
+            (n, s) if s == n => format!("{n} problems stop Save. Fix each with [f], then save."),
+            (n, 1) => format!("{n} problems. 1 stops Save: fix it with [f], then save."),
+            (n, s) => format!("{n} problems. {s} stop Save: fix each with [f], then save."),
+        }
+    }
 
     /// Where a line of vtium.conf is.
     pub fn line(n: usize) -> String {
@@ -450,13 +553,36 @@ mod words {
 
     /// A font that fails the trust rule, which Activate missing leaves.
     pub fn fails_trust(name: &str) -> String {
-        format!("{name} cannot be activated: it fails the trust rule (F1 says why)")
+        format!("{name} cannot be activated: it fails the trust rule.")
+    }
+
+    /// What resolves a font that fails the trust rule, after the check it
+    /// failed.
+    pub fn fails_trust_advice(check: &str) -> String {
+        format!(
+            "{check} To resolve this, make root the owner of the file and of each folder above it, and let nobody else write them."
+        )
     }
 
     /// A font in the person's own folders, which vtium takes only once it
     /// is installed as a system font.
     pub fn own_font(name: &str) -> String {
-        format!("{name} is not usable yet: it is in your own fonts folder (F1 says why)")
+        format!("{name} is not usable yet: it is in your own fonts folder.")
+    }
+
+    /// What resolves a font in the person's own folders.
+    pub fn own_font_advice(check: &str) -> String {
+        format!(
+            "{check} To resolve this, install it as a system font: [f] goes to the font, and [Enter] there installs it."
+        )
+    }
+
+    /// What resolves fonts the configuration uses that are not active.
+    pub fn inactive_advice(n: usize) -> String {
+        match n {
+            1 => "To resolve this, activate it: [f] runs Activate missing.".to_owned(),
+            _ => "To resolve this, activate them: [f] runs Activate missing.".to_owned(),
+        }
     }
 }
 
@@ -475,26 +601,46 @@ mod tests {
         }
     }
 
+    /// A problem's text that is longer than the screen is wide wraps
+    /// under its place, every word of it on the screen, at 100 and at 80
+    /// columns, and no line is wider than the screen.
     #[test]
-    fn the_problems_line_up_by_the_cells_their_places_take() {
-        let list = Problems::new(vec![
-            problem(false, "fonts", "x"),
-            problem(false, "looks", "y"),
-        ]);
-        let mut list = list;
-        if let Some(p) = list.problems.get_mut(0) {
-            p.place = "中文".to_owned();
+    fn a_long_problem_wraps_whole_at_100_and_at_80_columns() {
+        let long = "/etc/vtium/vtium.conf: vtium's drawing process cannot read this file, so it starts without the file's settings. The drawing process runs as the account vtium, and the file's mode 0600 does not let that account read it. Run `chmod 644 /etc/vtium/vtium.conf` to let every account read the file.";
+        let list = Problems::new(vec![problem(true, "vtium.conf", long)]);
+        for width in [100u16, 80] {
+            let area = Rect::new(0, 0, width, 30);
+            let mut buf = Buffer::empty(area);
+            list.draw(&mut buf, area, false);
+            let rows: Vec<String> = (0..area.height)
+                .map(|y| {
+                    (0..area.width)
+                        .map(|x| buf[(x, y)].symbol().to_owned())
+                        .collect::<String>()
+                })
+                .collect();
+            let words: Vec<&str> = rows.iter().flat_map(|r| r.split_whitespace()).collect();
+            let joined = words.join(" ");
+            assert!(
+                joined.contains(long),
+                "{width} columns:\n{}",
+                rows.join("\n")
+            );
+            assert!(rows.iter().all(|r| cells(r) == usize::from(width)));
+            assert!(
+                rows.iter().any(|r| r.trim_end().ends_with("[f] Fix")),
+                "{}",
+                rows.join("\n")
+            );
+            assert!(!joined.contains('…'), "nothing is cut");
         }
-        if let Some(p) = list.problems.get_mut(1) {
-            p.place = "abcd".to_owned();
-        }
-        let at = |line: &str| {
-            list.shown()
-                .iter()
-                .find_map(|(l, _, _)| l.strip_suffix(line).map(cells))
-        };
-        assert_eq!(at("  x"), Some(7));
-        assert_eq!(at("  y"), Some(7));
+    }
+
+    #[test]
+    fn with_no_problem_the_screen_reads_no_problems_found() {
+        let list = Problems::new(Vec::new());
+        let texts: Vec<String> = list.shown(80).into_iter().map(|l| l.text).collect();
+        assert_eq!(texts, [" Problems", " No problems found."]);
     }
 
     #[test]
@@ -510,5 +656,24 @@ mod tests {
         let mut empty = Problems::new(Vec::new());
         empty.step(1);
         assert_eq!(empty.highlighted(), None);
+    }
+
+    /// The highlighted problem's lines stay in view as the highlight
+    /// moves down a screen too short for every problem.
+    #[test]
+    fn the_highlighted_problem_stays_in_view() {
+        let many: Vec<Problem> = (0..20)
+            .map(|i| problem(false, "fonts", &format!("problem number {i}")))
+            .collect();
+        let mut list = Problems::new(many);
+        list.step(19);
+        let area = Rect::new(0, 0, 80, 10);
+        let mut buf = Buffer::empty(area);
+        list.draw(&mut buf, area, false);
+        let rows: String = (0..area.height)
+            .flat_map(|y| (0..area.width).map(move |x| (x, y)))
+            .map(|p| buf[p].symbol().to_owned())
+            .collect();
+        assert!(rows.contains("problem number 19"), "{rows}");
     }
 }

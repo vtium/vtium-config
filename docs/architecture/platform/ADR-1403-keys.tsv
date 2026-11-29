@@ -267,8 +267,8 @@ click-menu.view	Click on a menu's name	view	Opens that menu.	supported		ADR-1403
 click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 D11	#479	-	
 click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-	
 click-button.any	Click on a button of the action bar	any	Does what the button's key does.	supported		ADR-1403 D11	#479	-	
-alt-p.view	Alt-P	view	Opens the Problems list: each problem the check finds, in one line with where it is.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems	
-click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-	
+alt-p.view	Alt-P	view	Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text.	supported		ADR-1403 D11; ADR-1206 D2	#479	Problems	
+click-facts.view	Click on the top row's counts	view	A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes.	supported		ADR-1403 D11	#479	-	
 updown.layer.menu	Up, Down	layer:menu	Moves through the menu's items, past the separators and the items that are greyed out.	supported		ADR-1403 D11; ADR-1206 D3	#479	move	
 leftright.layer.menu	Left, Right	layer:menu	Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again.	supported		ADR-1403 D11; ADR-1206 D3	#479	menus	
 enter.layer.menu	Enter	layer:menu	Chooses the highlighted item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick	
@@ -276,7 +276,7 @@ enter.layer.menu.open	Enter	layer:menu-open	Opens the draft you chose as the con
 enter.layer.menu.history	Enter	layer:menu-history	Opens a sheet for the version you chose, with View changes and Use this version.	supported		ADR-1403 D11; ADR-1206 D3	#479	Pick	
 esc.layer.menu	Esc	layer:menu	Closes the menu, or only its submenu when one is open.	supported		ADR-1403 D11; ADR-1206 D3	#479	Close	
 f10.layer.menu	F10	layer:menu	Closes the menu bar.	supported		ADR-1403 D11; ADR-1206 D3	#479	Menu	
-letters.layer.menu.file	n o u d s c e r h q	layer:menu-file	Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert to saved, History or Quit.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
+letters.layer.menu.file	n o u d s c p e r h q	layer:menu-file	Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History or Quit.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 letters.layer.menu.actions	t r i	layer:menu-actions	Chooses the item whose letter is underlined: Try live, Read devices again, or Install as a system font.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-item.layer.menu	Click on a menu item	layer:menu	Chooses the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
@@ -293,11 +293,11 @@ ctrl-s.layer.changes	Ctrl-S	layer:changes	Opens Save's review.	supported		ADR-14
 scroll.layer.changes	Up, Down, PgUp, PgDn, Home, End, j, k, g, G, Ctrl-D, Ctrl-U	layer:changes	Scrolls, as the file view's keys do.	supported		ADR-1403 D11	#479	move	
 move.layer.problems	Up, Down, PgUp, PgDn, Home, End	layer:problems	Moves through the problems.	supported		ADR-1403 D11	#479	move	
 f.layer.problems	f	layer:problems	Plays the problem's fix from the fixes table: a macro that goes to the problem's place and, where vtium-config can resolve the problem itself, makes the change as one change, which Undo takes back and Save makes real. A fix that only goes to the place says what to do there, and a fix that cannot run says why.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
-f.layer.look	f	layer:look	Plays the fix of the problem the look's card shows, from the same fixes table as the Problems list: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
-f.layer.font-set	f	layer:font-set	Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems list: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
-f.layer.settings-section	f	layer:settings-section	Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems list: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
+f.layer.look	f	layer:look	Plays the fix of the problem the look's card shows, from the same fixes table as the Problems screen: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
+f.layer.font-set	f	layer:font-set	Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems screen: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
+f.layer.settings-section	f	layer:settings-section	Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems screen: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take.	supported		ADR-1403 D11; ADR-1208 D11	#479	Fix	
 enter.layer.problems	Enter, Click on a problem	layer:problems	Plays the problem's fix, as [f] does.	supported		ADR-1403 D11	#479	-	
-esc.layer.problems	Esc	layer:problems	Closes the list.	supported		ADR-1403 D11	#479	Close	
+esc.layer.problems	Esc	layer:problems	Closes the screen.	supported		ADR-1403 D11	#479	Close	
 click-row.layer.settings-section	Click on a row of a list	layer:settings-section	Highlights the key. A click on the highlighted key acts as [Enter] does.	supported		ADR-1403 D11	#479	-	
 char.layer.new	any letter	layer:new	On the name, types the character. On a starting point, does nothing.	supported		ADR-1403 D11	#479	type	
 backspace.layer.new	Backspace	layer:new	On the name, deletes the character before the cursor. On a starting point, does nothing.	supported		ADR-1403 D11	#479	-	

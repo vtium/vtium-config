@@ -4,83 +4,48 @@ Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with two ter
 
 The four problems have been in the top row since [chapter 1](01-first-run.md). They are warnings, so Save has worked with them all along, but each one is something padnoir draws without. All four concern the fonts of the font set cullet-mono, which My-Look and Evening use. This chapter goes through them.
 
-## The Problems list
+## The Problems screen
 
-Alt+P, or a click on "4 problems", opens the Problems list. Each problem is one line with where it is: the tab, or the file and its line number. Problems that stop Save come first, then the warnings, each group in the tabs' order. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the list.
+Alt+P, File › Problems, or a click on "4 problems" opens the Problems screen over the whole viewer. Each problem shows where it is, as the tab or the file and its line number, then its whole text, wrapped to the screen. Problems that stop Save come first, then the warnings, each group in the tabs' order. Each problem says what is wrong and what to do, and its first line ends with `[f] Fix`. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 sets the screen.
 
-Two of padnoir's four lines come from `vtium check-config`, the console's own check. The font ter-u16n.otb is not active, and the font set names Symbols Nerd Font Mono, which is not installed. The TUI adds two lines of its own from the fonts it finds: one font the configuration uses is not active, and NotoColorEmoji.ttf fails the trust rule. The first and third lines are the same font, Terminus, seen from two sides.
+Two of padnoir's four problems come from `vtium check-config`, the console's own check. The font ter-u16n.otb is not active, and the font set names Symbols Nerd Font Mono, which is not installed. The TUI adds two problems of its own from the fonts it finds: one font the configuration uses is not active, and NotoColorEmoji.ttf fails the trust rule. The first and third are the same font, Terminus, seen from two sides.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 4 problems  each a warning: Save still works                                                     │
-│  Stop Save   none                                                                                │
-│  Warnings                                                                                        │
-│    Fonts                      1 font the configuration uses is not active                        │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
- │ by its connector │         │ look Evening · VT 2          │  ┆        │ id 0001:0001           │
- └──────────────────┘         └──────────────────────────────┘  ┆        └────────────────────────┘
-                                                                └┄┄┄┄┄┄┄┄roaming inputs
+ Problems
+ 4 warnings. Save still works, and [f] fixes the highlighted one.
 
-                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
- ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
- ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
+ Nothing stops Save.
 
+ Warnings: Save still works
+   Fonts                                                                                    [f] Fix
+     1 font the configuration uses is not active
+     To resolve this, activate it: [f] runs Activate missing.
+   Fonts                                                                                    [f] Fix
+     NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
+     /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
+     it. To resolve this, make root the owner of the file and of each folder above it, and let
+     nobody else write them.
+   cullet-mono.vtfrit line 1                                                                [f] Fix
+     The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vtium treats it as missing and
+     draws its characters from the next font in the set. A font is active while
+     /etc/vtium/batch.conf lists the file's path. To activate it, press Space on it in
+     vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the
+     change.
+   vtium.conf                                                                               [f] Fix
+     Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
+     installed.
+     To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
+     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: row 7, `Fonts  1 font the configuration uses is not active`. On padnoir itself the check names line 2 of cullet-mono.vtfrit, the line that names ter-u16n.otb; the machine that drew this screen always writes line 1.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's three lines, `Fonts` and `1 font the configuration uses is not active`. On padnoir itself the check names line 2 of cullet-mono.vtfrit, the line that names ter-u16n.otb; the machine that drew this screen always writes line 1.*
 
-A line too long for the list is cut, and F1 on it opens all of it. The last line says that the font set needs Symbols Nerd Font Mono, and where to read how to install a missing font.
-
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Pr┌ vtium.conf ────────────────────────────────────────────────────────────────────────── × ┐─ × ┐
-│ 4 │ Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is │    │
-│  S│ installed. To install a font that a font set needs, see                                 │    │
-│  W│ https://vtium.github.io/vtium/fonts/#install-a-missing-font.                            │    │
-│   └─────────────────────────────────────────────────────────────────────────────────────────┘    │
-│    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule (… │
-│    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
- │ by its connector │         │ look Evening · VT 2          │  ┆        │ id 0001:0001           │
- └──────────────────┘         └──────────────────────────────┘  ┆        └────────────────────────┘
-                                                                └┄┄┄┄┄┄┄┄roaming inputs
-
-                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
- ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
- 1 keyboard and 1 display are in no path yet.
- ──────────────────────────────────────────────────────────────────────────────────────────────────
- NEW PATH     Pick an input and a display, then [a] adds the path.
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
- ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
-
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find                             [Ctrl+C] Quit
-```
-
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: row 10 of the list under the sheet, `vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and n…`.*
+Nothing is cut at the screen's edge. Where the check's words say what is missing but not what to do, the screen adds it. For Symbols Nerd Font Mono it reads "To resolve this, make the font files available on this machine.", and names the package that installs the font, since vtium's catalog knows it: ttf-nerd-fonts-symbols-mono. The order's note sits under the last problem, out of view here, and PgDn shows it.
 
 ## `[f] Fix`
 
@@ -128,7 +93,7 @@ Some problems have no fix that vtium-config can make. Their macro only goes to t
                                   │ │                                                             │
                                   │ └─────────────────────────────────────────────────────────────┘
                                   │
- No automatic fix: install the font the font set names, or pick another font set.
+ No automatic fix: make the font files available on this machine, or pick another font set.
  ? ^cullet-mono $cullet-mono                          ^start  $end  *anywhere · case ignored · name
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find
@@ -186,10 +151,10 @@ Enter on the Fonts by role line opens what the look still misses, with the reaso
    Text: NotoColorEmoji.ttf is ○ not active: it fails trust, so vtium never activates it.
    /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may
    own it.
-   Text: Symbols Nerd Font Mono is ✗ missing: it is not installed.
+   Text: Symbols Nerd Font Mono is ✗ missing: it is not installed. To resolve this, make the font
+   files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
 
    [A] activates the 1 font that can be activated.
-
 
 
 
@@ -253,7 +218,7 @@ The Fonts tab's second row offers to activate them, with the count, and so does 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ○ not active · My-Look`.*
 
-The person goes back to the Problems list and presses `[f]` on its first line. The fix plays: Alt+N opens the Fonts tab, and `A` puts every such font into the configuration's batch as one change, through the same path as Space on one font. Nothing is activated on the machine until Save. The message row says what the fix did, and F1 lists the two fonts it cannot activate with their reasons.
+The person goes back to the Problems screen and presses `[f]` on its first problem. The fix plays: Alt+N opens the Fonts tab, and `A` puts every such font into the configuration's batch as one change, through the same path as Space on one font. Nothing is activated on the machine until Save. The message row says what the fix did, and F1 lists the two fonts it cannot activate with their reasons.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
@@ -290,42 +255,42 @@ The person goes back to the Problems list and presses `[f]` on its first line. T
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ● active`.*
 
-The top row now counts two problems. The document itself activates Terminus, so both of its lines leave the list: the TUI's own line and the check's line about ter-u16n.otb. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate missing.
+The top row now counts two problems. The document itself activates Terminus, so both of its problems leave the screen: the TUI's own and the check's about ter-u16n.otb. On My-Look's card, `[f] Fix` does the same through the card's own `[A]`, and on the font set's detail through Activate missing.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 2 problems  each a warning: Save still works                                                     │
-│  Stop Save   none                                                                                │
-│  Warnings                                                                                        │
-│    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)     │
-│    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
-   ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
-   ▸ Sans serif                   1 font · 0 active           │         changed, not saved
-   ▸ Symbols and glyphs           1 font · 0 active           │ used by My-Look, Evening
- ▾ Not installed                  a font set names it         │
-   Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
-                                                              │
-                                                              │
-                                                              │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-└───────────────────────────────────────────────────────────┘ │
+ Problems
+ 2 warnings. Save still works, and [f] fixes the highlighted one.
+
+ Nothing stops Save.
+
+ Warnings: Save still works
+   Fonts                                                                                    [f] Fix
+     NotoColorEmoji.ttf cannot be activated: it fails the trust rule.
+     /usr/local/share/fonts/NotoColorEmoji.ttf: the file belongs to user 1000, and only root may own
+     it. To resolve this, make root the owner of the file and of each folder above it, and let
+     nobody else write them.
+   vtium.conf                                                                               [f] Fix
+     Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
+     installed.
+     To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
+     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
+
+ Problems that stop Save come first, then warnings, each group in the tabs' order.
+
+
+
+
+
+
+
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: row 7, `Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the first problem's four lines, `Fonts` and `NotoColorEmoji.ttf cannot be activated: it fails the trust rule.`*
 
 A fix is a change like any other, so Ctrl+Z takes it back. The message row names what Undo took back, and Ctrl+Y puts it back again.
 
@@ -421,7 +386,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │                                                                                                  │
 │  2 warnings (saving still works):                                                                │
 │    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
-│    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)     │
+│    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │
