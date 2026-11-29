@@ -23,13 +23,14 @@
 //! does not refuse a scheme that vtium.conf still names. On a scheme the
 //! document already removes, Remove takes the mark back.
 //!
-//! The editor is planned: Edit opens a screen that shows the scheme's
-//! colors read-only, each with its swatch ([`super::scheme_screens`]).
+//! Edit opens the editor ([`crate::schemes::editor`]), which sets the
+//! scheme's colors, each kept color one change. Edit on a scheme the
+//! document removes says why it does not open.
 //!
 //! References:
 //! - ADR-1205 D10, "Where palette files live": a scheme of the person's own is `/etc/vtium/palettes/NAME.palette`, and its name follows the rule for a vtlook's.
 //! - ADR-1205 D4, "The rule": a resource draws only while the batch holds it.
-//! - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note on color schemes: New, Copy, Edit, Rename and Remove, and the editor's placeholder.
+//! - ADR-1403 D11, "The tabs' layouts", the Looks bullet's notes on color schemes: New, Copy, Edit, Rename and Remove, and the editor.
 //! - ADR-1206 D2: a question is a request, and its yes hands the tab the action it named.
 
 use vtium_config_core::batch::Change as Batch;
@@ -38,6 +39,7 @@ use vtium_config_core::ui::{Action, Change as UiChange, Command, Request, Shared
 
 use super::{pressed, say, words};
 use crate::list::{self, Item, Scheme};
+use crate::schemes::editor::{self, Editor};
 use crate::schemes::{self, Kind};
 use crate::{Looks, view};
 
@@ -59,8 +61,6 @@ pub const ROWS: [&str; 5] = [NEW, COPY, EDIT, RENAME, REMOVE];
 
 /// The node of a name being typed.
 const NODE_NAMING: &str = "looks.scheme-name";
-/// The node of the editor's placeholder.
-const NODE_EDITING: &str = "looks.scheme-edit";
 
 /// What a typed name makes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -79,8 +79,8 @@ pub enum Naming {
 pub enum Form {
     /// A name being typed, for what `act` makes.
     Naming { act: Naming, text: String },
-    /// The editor's placeholder, on the person's own scheme `name`.
-    Editing { name: String },
+    /// The editor, on a scheme of the person's own.
+    Editing(Editor),
 }
 
 impl Form {
@@ -88,7 +88,7 @@ impl Form {
     pub fn node(&self) -> &'static str {
         match self {
             Form::Naming { .. } => NODE_NAMING,
-            Form::Editing { .. } => NODE_EDITING,
+            Form::Editing(ed) => ed.node(),
         }
     }
 }
@@ -154,9 +154,11 @@ fn copy(tab: &mut Looks, shared: &Shared, s: &Scheme, edit: bool) -> Vec<Command
 fn edit(tab: &mut Looks, shared: &Shared, s: &Scheme) -> Vec<Command> {
     match schemes::kind(shared, s) {
         Kind::Own => {
-            tab.scheme = Some(Form::Editing {
-                name: schemes::name(shared, s),
-            });
+            let name = schemes::name(shared, s);
+            if schemes::removed(shared, &name) {
+                return say(crate::schemes::words::cannot_edit_removed(&name));
+            }
+            tab.scheme = Some(Form::Editing(Editor::new(name)));
             Vec::new()
         }
         Kind::BuiltIn | Kind::Shipped => copy(tab, shared, s, true),
@@ -173,16 +175,21 @@ fn rename(tab: &mut Looks, shared: &Shared, s: &Scheme) -> Vec<Command> {
     }
 }
 
-/// The keys of a name being typed, or of the editor's placeholder.
+/// The keys of a name being typed, or of the editor.
 pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
+    let area = tab.seen.get();
     let Some(form) = tab.scheme.as_mut() else {
         return Vec::new();
     };
-    let Form::Naming { text, .. } = form else {
-        if super::verb(action) == "esc" {
-            back_to(tab, shared);
+    let text = match form {
+        Form::Naming { text, .. } => text,
+        Form::Editing(ed) => {
+            let (out, close) = editor::update(ed, shared, action, area);
+            if close {
+                back_to(tab, shared);
+            }
+            return out;
         }
-        return Vec::new();
     };
     match action.row {
         "enter.typing" => return keep(tab, shared),
@@ -200,10 +207,10 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command>
     Vec::new()
 }
 
-/// Closes the editor's placeholder, with its scheme highlighted where the
-/// list still has it.
+/// Closes the editor, with its scheme highlighted where the list still
+/// has it.
 fn back_to(tab: &mut Looks, shared: &Shared) {
-    if let Some(Form::Editing { name }) = tab.scheme.take()
+    if let Some(Form::Editing(Editor { name, .. })) = tab.scheme.take()
         && let Some(at) = list::items(shared)
             .iter()
             .position(|i| matches!(i, Item::Scheme(s) if schemes::name(shared, s) == name))
@@ -273,7 +280,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     };
     tab.highlight = place_after(shared, &name, old);
     tab.scheme = match act {
-        Naming::Copy { edit: true, .. } => Some(Form::Editing { name }),
+        Naming::Copy { edit: true, .. } => Some(Form::Editing(Editor::new(name))),
         _ => None,
     };
     vec![Command::Change(UiChange::Document(Change::new(
