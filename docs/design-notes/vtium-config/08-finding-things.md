@@ -329,7 +329,7 @@ Mouse says what a click does, and how to select text to copy while vtium-config 
   Mouse              │   Click on a button of the action bar
   Commands           │     Does what the button's key does.
   About              │   Click on the top row's counts
-                     │     A click on the problems count opens the Problems list, and a click on
+                     │     A click on the problems count opens the Problems screen, and a click on
                      │     the count not saved opens Show changes.
                      │   Click on a menu item
                      │     Chooses the item.

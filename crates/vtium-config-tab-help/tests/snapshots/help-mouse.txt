@@ -13,7 +13,7 @@
   Mouse              │   Click on a button of the action bar                                        
   Commands           │     Does what the button's key does.                                         
   About              │   Click on the top row's counts                                              
-                     │     A click on the problems count opens the Problems list, and a click on    
+                     │     A click on the problems count opens the Problems screen, and a click on  
                      │     the count not saved opens Show changes.                                  
                      │   Click on a menu item                                                       
                      │     Chooses the item.                                                        
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Mouse  lines 1 to 19 of 22  [PgUp] [PgDn]                   
+ Help             │ Mouse  lines 1 to 19 of 23  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │   Click on a menu's name                                    
   Effects         │     Opens that menu.                                        
@@ -75,15 +75,15 @@
   Mouse           │   Click on a button of the action bar                       
   Commands        │     Does what the button's key does.                        
   About           │   Click on the top row's counts                             
-                  │     A click on the problems count opens the Problems list,  
-                  │     and a click on the count not saved opens Show changes.  
+                  │     A click on the problems count opens the Problems        
+                  │     screen, and a click on the count not saved opens Show   
+                  │     changes.                                                
                   │   Click on a menu item                                      
                   │     Chooses the item.                                       
                   │   Click outside the menu                                    
                   │     Closes the menu.                                        
                   │   Click on a choice                                         
                   │     Picks the choice. A click on the choice already picked  
-                  │     keeps it, as [Enter] does.                              
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -103,12 +103,12 @@
 ......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................
 ................................................................................
 ................................................................................
+................................................................................
 ......................bbbbbbbbbbbbbbbbbbbb......................................
 ................................................................................
 ......................bbbbbbbbbbbbbbbbbbbbbb....................................
 ................................................................................
 ......................bbbbbbbbbbbbbbbbb.........................................
-................................................................................
 ................................................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
@@ -127,7 +127,7 @@
   Mouse              │   Click on a button of the action bar                                        
   Commands           │     Does what the button's key does.                                         
   About              │   Click on the top row's counts                                              
-                     │     A click on the problems count opens the Problems list, and a click on    
+                     │     A click on the problems count opens the Problems screen, and a click on  
                      │     the count not saved opens Show changes.                                  
                      │   Click on a menu item                                                       
                      │     Chooses the item.                                                        
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Mouse  lines 1 to 19 of 22  [PgUp] [PgDn]                   
+ Help             │ Mouse  lines 1 to 19 of 23  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │   Click on a menu's name                                    
   Effects         │     Opens that menu.                                        
@@ -189,15 +189,15 @@
   Mouse           │   Click on a button of the action bar                       
   Commands        │     Does what the button's key does.                        
   About           │   Click on the top row's counts                             
-                  │     A click on the problems count opens the Problems list,  
-                  │     and a click on the count not saved opens Show changes.  
+                  │     A click on the problems count opens the Problems        
+                  │     screen, and a click on the count not saved opens Show   
+                  │     changes.                                                
                   │   Click on a menu item                                      
                   │     Chooses the item.                                       
                   │   Click outside the menu                                    
                   │     Closes the menu.                                        
                   │   Click on a choice                                         
                   │     Picks the choice. A click on the choice already picked  
-                  │     keeps it, as [Enter] does.                              
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -217,12 +217,12 @@
 ......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............................
 ................................................................................
 ................................................................................
+................................................................................
 ......................bbbbbbbbbbbbbbbbbbbb......................................
 ................................................................................
 ......................bbbbbbbbbbbbbbbbbbbbbb....................................
 ................................................................................
 ......................bbbbbbbbbbbbbbbbb.........................................
-................................................................................
 ................................................................................
 ................................................................................
 .bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr

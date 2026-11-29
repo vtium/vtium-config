@@ -237,7 +237,11 @@ fn misses_of(rows: &[RoleRow]) -> Vec<String> {
                 State::NotActive => words::MISS_NOT_ACTIVE.to_owned(),
                 State::TurnedOff(_) => words::MISS_TURNED_OFF.to_owned(),
                 State::FailsTrust { check, .. } => words::miss_trust(check),
-                State::Missing => words::MISS_NOT_INSTALLED.to_owned(),
+                State::Missing => format!(
+                    "{} {}",
+                    words::MISS_NOT_INSTALLED,
+                    vtium_config_core::packages::advice(&font.named)
+                ),
             };
             out.push(words::miss(&row.role, &words::named(&font.name()), &why));
         }
@@ -318,7 +322,43 @@ mod tests {
     use vtium_config_core::fixture::fresh;
     use vtium_config_core::ui::{Change as UiChange, Command};
 
-    use super::{Walked, activate};
+    use super::{Walked, activate, misses};
+    use vtium_config_core::fontuse::{Font, State, Used, User};
+
+    /// A font a look's font set names and that is not installed says so,
+    /// then what to do: make the font files available, and the package
+    /// that installs them where vtium's catalog names the font.
+    #[test]
+    fn a_missing_font_says_what_to_do_and_names_its_package() {
+        let missing = |named: &str| Font {
+            path: None,
+            named: named.to_owned(),
+            state: State::Missing,
+            users: vec![User {
+                look: Some("big".to_owned()),
+                font_set: "jetbrains-mono".to_owned(),
+                layer: None,
+            }],
+        };
+        let used = Used {
+            fonts: vec![missing("font:JetBrains Mono")],
+        };
+        assert_eq!(
+            misses(&used, "big"),
+            [
+                "Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this, make the font files available on this machine. Install the package ttf-jetbrains-mono."
+            ]
+        );
+        let used = Used {
+            fonts: vec![missing("font:Nothing Like It")],
+        };
+        assert_eq!(
+            misses(&used, "big"),
+            [
+                "Text: Nothing Like It is ✗ missing: it is not installed. To resolve this, make the font files available on this machine."
+            ]
+        );
+    }
 
     /// A look's Activate on a fresh machine activates the fonts its font
     /// set's layers name, as the Fonts tab's Activate missing does, so no

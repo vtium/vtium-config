@@ -45,7 +45,7 @@ The person keeps one configuration, padnoir, from chapter to chapter, and [chapt
 
 | | Chapter | What the person does | The top row at its end |
 |---|---|---|---|
-| 1 | [Opening vtium-config on a first run](01-first-run.md) | runs vtium-config for the first time and meets the frame, the Problems list, the tabs with the Fonts tab's tree, and the menus | `padnoir · 4 problems` |
+| 1 | [Opening vtium-config on a first run](01-first-run.md) | runs vtium-config for the first time and meets the frame, the Problems screen, the tabs with the Fonts tab's tree, and the menus | `padnoir · 4 problems` |
 | 2 | [Choosing a font and its size](02-font-and-size.md) | browses the fonts' tree, sets My-Look to 11 pt, undoes and redoes it, and tries a font live | `padnoir ● 1 not saved · 4 problems` |
 | 3 | [Saving, and what Save shows](03-saving.md) | comes back to the change, reads Show changes and Save's review, and saves | `padnoir · 4 problems`, 11 pt saved |
 | 4 | [When the file changed on disk](04-changed-on-disk.md) | saves 12 pt while root has changed the file by hand, and merges the two | `padnoir · 4 problems`, 12 pt saved |
@@ -54,7 +54,7 @@ The person keeps one configuration, padnoir, from chapter to chapter, and [chapt
 | 7 | [Settings](07-settings.md) | changes a setting and edits the text by hand, then reverts both | `padnoir · 4 problems` |
 | 8 | [Finding things](08-finding-things.md) | filters lists with `?`, finds with Ctrl+F, and reads F1 and the Help tab | `padnoir · 4 problems` |
 | 9 | [History and several configurations](09-history-and-configurations.md) | views and uses an earlier version, makes kiosk-test and travel, and deletes kiosk-test | `padnoir · 4 problems` |
-| 10 | [Problems and fonts not yet active](10-problems-and-fonts.md) | goes through the Problems list and activates the font My-Look was missing, and saves | `padnoir · 2 problems` |
+| 10 | [Problems and fonts not yet active](10-problems-and-fonts.md) | goes through the Problems screen and activates the font My-Look was missing, and saves | `padnoir · 2 problems` |
 | 11 | [The macro player and live runs](11-macros.md) | rehearses a macro on a scratch copy, then plays it live to set 11 pt again | `padnoir · 2 problems`, 11 pt saved |
 
 Later, each chapter will carry the macro that plays it, so that the real screens can be set beside the book's for review.

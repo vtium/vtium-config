@@ -9,7 +9,7 @@
                                   │   Text          JetBrains Mono                    ✗ missing     
                                   │                                                                 
                                   │ What it still misses                                            
-                                  │   Text: JetBrains Mono is ✗ missing: it is not installed.       
+                                  │   Text: JetBrains Mono is ✗ missing: it is not installed. To re 
                                   │                                                                 
                                   │ ┌ as the console draws it ────────────────────────────────────┐ 
                                   │ │user@desk:~/notes$ ls -l                                     │ 
@@ -25,7 +25,7 @@
                                   │ │├──────────┼──────────┤                                      │ 
                                   │ └─────────────────────────────────────────────────────────────┘ 
                                   │ The console draws this in its current font; a size takes effec… 
- No automatic fix: install the font the font set names, or pick another font set.                   
+ No automatic fix: make the font files available on this machine, or pick another font set.         
  ? ^proof $proof                                      ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find                                                  
@@ -82,7 +82,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
                           │ │red green yellow magenta cyan white              │ 
                           │ └─────────────────────────────────────────────────┘ 
                           │ The console draws this in its current font; a size… 
- No automatic fix: install the font the font set names, or pick another font se…
+ No automatic fix: make the font files available on this machine, or pick anoth…
  ? ^proof $proof                  ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find                              
@@ -139,7 +139,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
                                   │                                                                 
                                   │                                                                 
                                   │                                                                 
- No automatic fix: install the font the font set names, or pick another font set.                   
+ No automatic fix: make the font files available on this machine, or pick another font set.         
  ? ^proof $proof                                      ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find                                                  
@@ -196,7 +196,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
                           │                                                     
                           │                                                     
                           │                                                     
- No automatic fix: install the font the font set names, or pick another font se…
+ No automatic fix: make the font files available on this machine, or pick anoth…
  ? ^proof $proof                  ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find                              

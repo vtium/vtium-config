@@ -109,17 +109,19 @@ fn updown_layer_menu_moves_past_separators_and_greyed_items() {
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(7), "Show changes");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(8), "Edit as text");
+    assert_eq!(at(&app), Some(8), "Problems");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(10), "Revert to saved, past the separator");
+    assert_eq!(at(&app), Some(9), "Edit as text");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(11), "History");
+    assert_eq!(at(&app), Some(11), "Revert to saved, past the separator");
     press(&mut app, plain(Code::Down));
-    assert_eq!(at(&app), Some(13), "Quit");
+    assert_eq!(at(&app), Some(12), "History");
+    press(&mut app, plain(Code::Down));
+    assert_eq!(at(&app), Some(14), "Quit");
     press(&mut app, plain(Code::Down));
     assert_eq!(at(&app), Some(0), "round to New");
     press(&mut app, plain(Code::Up));
-    assert_eq!(at(&app), Some(13));
+    assert_eq!(at(&app), Some(14));
 }
 
 #[test]
