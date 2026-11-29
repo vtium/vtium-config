@@ -63,11 +63,7 @@ pub fn rule_text(text: &str, number: usize) -> Result<RuleText, Fail> {
     text.lines()
         .nth(line.saturating_sub(1))
         .and_then(RuleText::read)
-        .ok_or_else(|| {
-            Fail::Usage(format!(
-                "rule {number} is not written as KIND MATCH -> TARGET, so only rule set {number} 'KIND MATCH -> TARGET' or rule rm {number} can change it"
-            ))
-        })
+        .ok_or_else(|| Fail::Usage(crate::words::rule_not_plain(number)))
 }
 
 /// Adds `rule` before rule `before`, or with `None` where the placement
@@ -150,11 +146,7 @@ fn unset_key(text: &str, of: Of<'_>, key: &str) -> Result<String, Fail> {
     if commented == text {
         return Ok(text.to_owned());
     }
-    without_commented(text, &commented).ok_or_else(|| {
-        Fail::Usage(format!(
-            "vtium-config cannot unset {key} in this section. Remove its line by hand."
-        ))
-    })
+    without_commented(text, &commented).ok_or_else(|| Fail::Usage(crate::words::cannot_unset(key)))
 }
 
 /// `before` without the one line that `after` has commented out, when
@@ -354,13 +346,8 @@ pub fn look_rm(text: &str, name: &str, force: bool) -> Result<String, Fail> {
     let users = heads_using(text, name);
     if !users.is_empty() && !force {
         return Err(Fail::Usage(match users.as_slice() {
-            [one] => format!(
-                "Head {one} uses look {name}. Switch it to another look first, or pass --force to switch it to the default look."
-            ),
-            _ => format!(
-                "Heads {} use look {name}. Switch them to another look first, or pass --force to switch them to the default look.",
-                users.join(", ")
-            ),
+            [one] => crate::words::head_uses_look(one, name),
+            _ => crate::words::heads_use_look(&users.join(", "), name),
         }));
     }
     let mut out = text.to_owned();
@@ -415,7 +402,7 @@ pub fn new_text(top: &str) -> String {
     if !versioned {
         out.push_str("version = 1\n\n");
     }
-    out.push_str("[look default]\n");
+    out.push_str("[look default]\n"); // not on screen: a section of vtium.conf
     out
 }
 
@@ -468,7 +455,7 @@ fn shipped_flow() -> String {
 pub const LABELS_COMMENT: &str = "\
 # The person's own names for displays and inputs. vtium shows a
 # display's label when vtium-config identifies the displays.
-";
+"; // not on screen: a comment of vtium.conf, which a draft's text is compared with
 
 /// The longer comment the Flow view's try-out wrote above the section. A
 /// draft may still hold it, and it goes with the section as the comment
@@ -482,7 +469,7 @@ pub const LABELS_COMMENT_TRIED: &str = "\
 # the same match the device's rule uses in [rules]. A label holds up to 40
 # characters, spaces included. vtium-config writes this section when you
 # label a part in its Flow view.
-";
+"; // not on screen: a comment of vtium.conf, which a draft's text is compared with
 
 /// `text` with its `[labels]` section holding `lines`: the section, with
 /// the comment above it, goes after every other section, and with no lines

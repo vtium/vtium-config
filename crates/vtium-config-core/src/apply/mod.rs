@@ -90,6 +90,8 @@
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
 
+pub mod words;
+
 use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Read, Write};
@@ -107,10 +109,6 @@ use crate::places::CONF_MAX;
 use crate::schemes::install as schemes;
 use crate::specimen::Helper;
 
-/// What `apply` says of a file that changed after the draft was made.
-/// `install` finds these words in `apply`'s output to choose its exit code.
-pub const CHANGED: &str = "changed after the draft was made";
-
 /// Runs an argv with the terminal given back for a password, and says
 /// whether it succeeded, with what it printed.
 pub type Runner<'a> = &'a mut dyn FnMut(&[OsString]) -> io::Result<(bool, String)>;
@@ -121,10 +119,6 @@ pub type Ask<'a> = &'a mut dyn FnMut(&mut dyn Write, &str) -> bool;
 
 /// The draft's list of files.
 pub const MANIFEST: &str = "MANIFEST";
-
-/// Why a change that moves the frits' directory and also writes or
-/// removes a frit is refused, by the TUI's save and by `apply`.
-pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also adds, replaces or removes font sets, which would go to the old directory. Install the font-frits change first, then change the font sets.";
 
 /// The manifest line's words that accept a vtium.conf that wires no
 /// complete route (ADR-1403 D8).
@@ -141,15 +135,6 @@ const AFTER_ENABLE: &str = "after\tenable";
 /// The manifest line's words for Save's yes: enable vtium on the VTs the
 /// heads name, then start and restart it.
 const AFTER_RESTART: &str = "after\trestart";
-
-/// What `apply` prints when it installs a vtium.conf that wires no
-/// complete route, because the person confirmed it.
-pub const ACCEPTED_NO_ROUTE: &str =
-    "The draft's vtium.conf has no complete path. It is installed because you confirmed it.";
-
-/// What `apply` prints when it installs a configuration that `vtium
-/// check-config` refuses, because the person chose Save anyway.
-pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. It is installed because you chose to save it anyway.";
 
 /// The most bytes of the manifest.
 const MANIFEST_MAX: u64 = 64 * 1024;
@@ -251,23 +236,19 @@ pub fn valid_font_name(name: &str) -> bool {
 /// the extension of a font file vtium reads.
 pub fn font_name_refusal(name: &str) -> Option<&'static str> {
     if name.is_empty() || name.contains('/') || name == "." || name == ".." {
-        return Some("this is not the name of a file.");
+        return Some(words::NOT_A_FILE_NAME);
     }
     if name.len() > 255 {
-        return Some("this file's name is longer than 255 bytes, the most a file's name may hold.");
+        return Some(words::NAME_TOO_LONG);
     }
     if name.starts_with('.') {
-        return Some(
-            "this file's name starts with a dot, which hides a file. Rename the file so that its name starts with another character.",
-        );
+        return Some(words::NAME_HIDDEN);
     }
     if name.chars().any(char::is_control) {
-        return Some("this file's name holds a control character. Rename the file without it.");
+        return Some(words::NAME_CONTROL);
     }
     if !crate::discover::is_font_file(Path::new(name)) {
-        return Some(
-            "this file's name does not end like a font file's. vtium-config installs a file whose name ends in .ttf, .otf, .ttc, .otc, .otb or .hex. A PSF or BDF font's name ends in .psf, .psfu or .bdf, which may be followed by .gz, .bz2, .xz or .zst.",
-        );
+        return Some(words::NAME_NOT_A_FONT);
     }
     None
 }
@@ -284,16 +265,28 @@ pub fn package_fonts(targets: &Targets) -> PathBuf {
     }
 }
 
+/// Who installed the fonts of a folder whose fonts are system fonts
+/// already.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Installer {
+    /// A package, in the packages' fonts folder.
+    Package,
+    /// vtium, in its own fonts folder.
+    Vtium,
+    /// kbd, in its console-font folders.
+    Kbd,
+}
+
 /// The folders whose fonts are system fonts already, which "install as a
-/// system font" never takes a font from, each with the words that say who
-/// installed a font there. These are the packages' fonts folder, vtium's
+/// system font" never takes a font from, each with who installed a font
+/// there. These are the packages' fonts folder, vtium's
 /// own fonts folder, and kbd's console-font folders, for the system's
 /// directories. For any other they are `package-fonts`, `vtium-fonts` and
 /// `console-fonts` in the configuration directory, such as a test's.
-pub fn owned_font_folders(targets: &Targets) -> Vec<(PathBuf, &'static str)> {
-    let mut folders = vec![(package_fonts(targets), "a package installed this font in ")];
-    let vtium = "vtium installed this font in ";
-    let kbd = "kbd installed this console font in ";
+pub fn owned_font_folders(targets: &Targets) -> Vec<(PathBuf, Installer)> {
+    let mut folders = vec![(package_fonts(targets), Installer::Package)];
+    let vtium = Installer::Vtium;
+    let kbd = Installer::Kbd;
     if targets.is_system() {
         folders.push((PathBuf::from(vtium_settings::batch::PACKAGE_FONTS), vtium));
         folders.extend(
@@ -392,7 +385,7 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
         let name = name_for(targets, &file.path).ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
-                format!("{} is not a file a draft can contain", file.path.display()),
+                words::not_in_a_draft(file.path.display()),
             )
         })?;
         std::fs::write(dir.join(&name), &file.new)?;
@@ -408,10 +401,7 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
             .ok_or_else(|| {
                 io::Error::new(
                     io::ErrorKind::InvalidInput,
-                    format!(
-                        "{} is not a font set or a color scheme a draft can remove",
-                        removal.path.display()
-                    ),
+                    words::not_removable(removal.path.display()),
                 )
             })?;
         let was = hash(&removal.old);
@@ -486,14 +476,9 @@ impl SystemFont {
         let limit = crate::outline::OUTLINE_BYTES_MAX;
         let name = source
             .file_name()
-            .ok_or_else(|| format!("{}: this is not the name of a file.", source.display()))?
+            .ok_or_else(|| format!("{}: {}", source.display(), words::NOT_A_FILE_NAME))?
             .to_str()
-            .ok_or_else(|| {
-                format!(
-                    "{}: this file's name is not UTF-8 text. Rename the file.",
-                    source.display()
-                )
-            })?;
+            .ok_or_else(|| words::name_not_utf8(source.display()))?;
         if let Some(why) = font_name_refusal(name) {
             return Err(format!("{}: {why}", source.display()));
         }
@@ -502,16 +487,16 @@ impl SystemFont {
         for (folder, who) in owned_font_folders(targets) {
             let folder_real = std::fs::canonicalize(&folder).unwrap_or(folder.clone());
             if real.starts_with(&folder_real) || source.starts_with(&folder) {
-                return Err(format!(
-                    "{}: {who}{}, so it is a system font already. Installing it again would only make a duplicate.",
+                return Err(words::system_font_already(
                     source.display(),
-                    folder.display()
+                    who,
+                    folder.display(),
                 ));
             }
         }
         let target = local_fonts(targets).join(name);
-        let bytes = read_regular(source, limit)?
-            .ok_or_else(|| format!("{}: there is no such file", source.display()))?;
+        let bytes =
+            read_regular(source, limit)?.ok_or_else(|| words::no_such_file(source.display()))?;
         let installed = read_regular(&target, limit)?;
         Ok(SystemFont {
             source: source.to_path_buf(),
@@ -560,7 +545,7 @@ impl SystemFont {
             .target
             .file_name()
             .and_then(|n| n.to_str())
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no font file name"))?;
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, words::NO_FONT_FILE_NAME))?;
         std::fs::write(dir.join(SYSTEM_FONT).join(name), &self.bytes)?;
         let was = self
             .installed
@@ -580,7 +565,7 @@ fn read_regular(path: &Path, limit: u64) -> Result<Option<Vec<u8>>, String> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("{}: {e}", path.display())),
         Ok(meta) if !meta.is_file() => {
-            return Err(format!("{}: this is not a regular file", path.display()));
+            return Err(words::not_regular(path.display()));
         }
         Ok(_) => {}
     }
@@ -591,10 +576,7 @@ fn read_regular(path: &Path, limit: u64) -> Result<Option<Vec<u8>>, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > limit {
-        return Err(format!(
-            "{}: this file is larger than {limit} bytes, the most a font file may hold",
-            path.display()
-        ));
+        return Err(words::font_too_large(path.display(), limit));
     }
     Ok(Some(bytes))
 }
@@ -620,7 +602,7 @@ fn new_dir(root: &Path) -> io::Result<PathBuf> {
     }
     Err(io::Error::new(
         io::ErrorKind::AlreadyExists,
-        "no free draft directory",
+        words::NO_FREE_DRAFT_DIRECTORY,
     ))
 }
 
@@ -737,12 +719,12 @@ pub fn invoking_user(
         [] => Ok(None),
         [("DOAS_USER", name)] => Ok(uid_of(name)),
         [(_, uid)] => Ok(uid.parse::<u32>().ok()),
-        more => Err(format!(
-            "apply refuses to run: {} are all set, but sudo, pkexec and doas each set only their own, so at least one came from your own environment. Run apply through one of them, with the environment it sets.",
-            more.iter()
+        more => Err(words::several_set(
+            &more
+                .iter()
                 .map(|(name, _)| *name)
                 .collect::<Vec<_>>()
-                .join(" and ")
+                .join(" and "),
         )),
     }
 }
@@ -777,10 +759,7 @@ pub fn owner_trusted(uid: u32, owners: &[u32]) -> bool {
 fn owned(fd: &OwnedFd, name: &str, owners: &[u32]) -> Result<rustix::fs::Stat, String> {
     let stat = rustix::fs::fstat(fd).map_err(|e| format!("{name}: {e}"))?;
     if !owner_trusted(stat.st_uid, owners) {
-        return Err(format!(
-            "{name} belongs to user {}, who is neither root nor the user who made the draft",
-            stat.st_uid
-        ));
+        return Err(words::untrusted_owner(name, stat.st_uid));
     }
     Ok(stat)
 }
@@ -796,15 +775,13 @@ fn read_at(dir: &OwnedFd, name: &str, max: u64, owners: &[u32]) -> Result<Vec<u8
         OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK,
         Mode::empty(),
     )
-    .map_err(|e| format!("{name}: {e} (a draft cannot contain a link)"))?;
+    .map_err(|e| words::link_refused(name, e))?;
     let stat = owned(&fd, name, owners)?;
     if FileType::from_raw_mode(stat.st_mode) != FileType::RegularFile {
-        return Err(format!("{name} is not a regular file"));
+        return Err(crate::commands::words::not_a_regular_file(name));
     }
     if stat.st_nlink != 1 {
-        return Err(format!(
-            "{name} has a hard link, and a draft cannot contain a link"
-        ));
+        return Err(words::hard_link(name));
     }
     let mut bytes = Vec::new();
     File::from(fd)
@@ -812,7 +789,7 @@ fn read_at(dir: &OwnedFd, name: &str, max: u64, owners: &[u32]) -> Result<Vec<u8
         .read_to_end(&mut bytes)
         .map_err(|e| format!("{name}: {e}"))?;
     if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > max {
-        return Err(format!("{name} is larger than {max} bytes"));
+        return Err(words::larger_than(name, max));
     }
     Ok(bytes)
 }
@@ -837,7 +814,7 @@ fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 was: (*was).to_owned(),
             },
             _ => {
-                return Err(format!("{MANIFEST} line {n} is not a valid draft line"));
+                return Err(words::bad_manifest_line(MANIFEST, n));
             }
         };
         out.push(entry);
@@ -868,7 +845,7 @@ fn key_in(message: &str) -> Option<&str> {
         .next()
         .filter(|k| is_key(k) && message.contains('='));
     let quoted = message
-        .strip_prefix("unknown key \"")
+        .strip_prefix("unknown key \"") // not on screen: the start of vtium check-config's message, which apply reads
         .and_then(|r| r.split('"').next())
         .filter(|k| is_key(k));
     before_eq.or(quoted)
@@ -890,20 +867,18 @@ fn summarize(stderr: &str, copies: &[(PathBuf, &str)]) -> String {
         let said = match rest.strip_prefix(':').map(|r| r.split_once(':')) {
             Some(Some((n, message))) if n.bytes().all(|b| b.is_ascii_digit()) && !n.is_empty() => {
                 match key_in(message.trim_start()) {
-                    Some(key) => {
-                        format!("{name} line {n}: vtium check-config refused the key {key}")
-                    }
-                    None => format!("{name} line {n}: vtium check-config refused this line"),
+                    Some(key) => words::refused_key(name, n, key),
+                    None => words::refused_line(name, n),
                 }
             }
-            _ => format!("{name}: vtium check-config refused the file"),
+            _ => words::refused_file(name),
         };
         if !out.contains(&said) {
             out.push(said);
         }
     }
     if out.is_empty() {
-        out.push("vtium check-config refused the draft".to_owned());
+        out.push(words::REFUSED_DRAFT.to_owned());
     }
     out.join("\n")
 }
@@ -1003,7 +978,9 @@ pub fn command(
     let [dir] = words else {
         let _ = writeln!(
             err,
-            "vtium-config: apply takes one draft directory\nTry vtium-config --help."
+            "{}\n{}",
+            crate::words::program_error(words::APPLY_TAKES),
+            crate::words::TRY_HELP
         );
         return 2;
     };
@@ -1011,7 +988,12 @@ pub fn command(
         Ok(true) => 0,
         Ok(false) => 1,
         Err(why) => {
-            let _ = writeln!(err, "vtium-config: {why}\nNothing was installed.");
+            let _ = writeln!(
+                err,
+                "{}\n{}",
+                crate::words::program_error(&why),
+                words::NOTHING_INSTALLED
+            );
             1
         }
     }
@@ -1048,7 +1030,7 @@ fn install_under(
     out: &mut dyn Write,
 ) -> Result<bool, String> {
     let draft = write_draft(&scratch.path, plan, targets)
-        .map_err(|e| format!("the draft under {}: {e}", scratch.path.display()))?;
+        .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
     apply(&draft, targets, helper, runtime, out)
 }
 
@@ -1091,19 +1073,14 @@ impl Copy {
 pub fn naming(key: &str, name: &str, conf: Option<&str>) -> Option<String> {
     let conf = conf?;
     if vtium_settings::setting(conf, key).as_deref() == Some(name) {
-        return Some(format!("{key} in vtium.conf"));
+        return Some(words::named_at_top(key));
     }
     let config = vtium_settings::sections(conf.as_bytes())?.parsed.config;
     config.looks.iter().find_map(|look| {
         look.settings
             .iter()
             .find(|s| s.key.name == key && s.value == name)
-            .map(|s| {
-                format!(
-                    "`{key}` in `[look {}]`, vtium.conf line {},",
-                    look.name, s.line
-                )
-            })
+            .map(|s| words::named_in_look(key, &look.name, s.line))
     })
 }
 
@@ -1147,7 +1124,7 @@ fn apply(
     let owners = owners()?;
     owned(&draft, &dir.display().to_string(), &owners)?;
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
-    let manifest = String::from_utf8(manifest).map_err(|_| format!("{MANIFEST}: not UTF-8"))?;
+    let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
     let mut frits = Vec::new();
     let mut batch = None;
@@ -1229,10 +1206,7 @@ fn apply(
             _ => installed(&path)?,
         };
         if now != was {
-            return Err(format!(
-                "{} {CHANGED}, so installing the draft would undo that change. Make your change again in a new draft.",
-                path.display()
-            ));
+            return Err(words::would_undo(path.display()));
         }
         let Entry::Write { .. } = entry else {
             if scheme {
@@ -1284,7 +1258,7 @@ fn apply(
                     OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
                     Mode::empty(),
                 )
-                .map_err(|e| format!("fonts: {e}"))?;
+                .map_err(|e| format!("fonts: {e}"))?; // not on screen: a folder's name and the error, which no words surround
                 owned(&fonts, "fonts", &owners)?;
                 let bytes = read_at(
                     &fonts,
@@ -1295,8 +1269,8 @@ fn apply(
                 .map_err(|e| format!("fonts/{e}"))?;
                 let stem = file.strip_suffix(".vtfrit").unwrap_or(file);
                 Frit::parse(&bytes, &path, stem).map_err(|e| match e.line {
-                    0 => format!("{name}: not a valid font set"),
-                    n => format!("{name} line {n}: not a valid font set line"),
+                    0 => words::not_a_font_set(name),
+                    n => words::bad_font_set_line(name, n),
                 })?;
                 bytes
             }
@@ -1345,7 +1319,7 @@ fn apply(
             .ok()
             .and_then(|bytes| vtium_settings::setting(&String::from_utf8_lossy(&bytes), key));
         if after != before {
-            return Err(FRITS_MOVE_FIRST.to_owned());
+            return Err(words::FRITS_MOVE_FIRST.to_owned());
         }
     }
     // a frit vtium.conf names after the save is never removed. This
@@ -1361,7 +1335,7 @@ fn apply(
             .and_then(|s| s.to_str())
             .unwrap_or_default();
         if let Some(by) = naming(vtium_settings::keys::FONT_NAME.name, stem, Some(&conf_text)) {
-            return Err(format!("{} is not removed: {by} uses it", path.display()));
+            return Err(words::not_removed(path.display(), &by));
         }
     }
     for path in &scheme_removals {
@@ -1425,7 +1399,7 @@ fn apply(
     for staged in order {
         let path = staged.target.display();
         if failed {
-            let _ = writeln!(out, "not written\t{path}");
+            let _ = writeln!(out, "{}", words::not_written(&path));
             continue;
         }
         let result = match (&staged.bytes, staged.frit.then_some(frits_dir.as_ref())) {
@@ -1439,7 +1413,7 @@ fn apply(
             // apply holds the frits' directory whenever it writes or
             // removes a frit, so neither of these happens
             (None, None) | (_, Some(None)) => {
-                Err(io::Error::other("the frits' directory is not open"))
+                Err(io::Error::other("the frits' directory is not open")) // not on screen: apply never reaches this case, as the comment above says
             }
         };
         match result {
@@ -1536,7 +1510,7 @@ fn console_check(
         (Some(scratch), Some(text)) => Some(
             scratch
                 .copy_with("vtium.conf", text, mode)
-                .map_err(|e| format!("vtium.conf: {e}"))?,
+                .map_err(|e| format!("vtium.conf: {e}"))?, // not on screen: a file's name and the error, which no words surround
         ),
         _ => None,
     };
@@ -1556,9 +1530,9 @@ fn console_check(
     let shown = if conf.is_some() {
         "vtium.conf"
     } else {
-        "the installed vtium.conf"
+        words::INSTALLED_CONF
     };
-    let mut copies = vec![(installed.clone(), "the installed vtium.conf")];
+    let mut copies = vec![(installed.clone(), words::INSTALLED_CONF)];
     if let Some(copy) = &file {
         copies.insert(0, (copy.clone(), shown));
     }
@@ -1588,7 +1562,7 @@ fn console_check(
         // as for a refusal, since root read the files
         Ok((Verdict::Failed, said)) if accepts == Accepts::Problems => {
             let _ = writeln!(out, "{}", summarize(&said, &copies));
-            let _ = writeln!(out, "{ACCEPTED_PROBLEMS}");
+            let _ = writeln!(out, "{}", words::ACCEPTED_PROBLEMS);
             Ok(())
         }
         // the one problem `vtium config install` lets the person accept,
@@ -1600,13 +1574,20 @@ fn console_check(
                     &checked_path.to_string_lossy(),
                 ) =>
         {
-            let _ = writeln!(out, "{ACCEPTED_NO_ROUTE}");
+            let _ = writeln!(out, "{}", words::ACCEPTED_NO_ROUTE);
             Ok(())
         }
         Ok((Verdict::Failed, said)) | Err(said) => Err(format!(
-            "vtium check-config refused the draft:\n{}\nTo see the full report, run {} as yourself.",
+            "{}\n{}\n{}",
+            words::REFUSED_DRAFT_LIST,
             summarize(&said, &copies),
-            same_check(dir, targets, (frits, removals), schemes, theirs.as_deref())
+            words::full_report(&same_check(
+                dir,
+                targets,
+                (frits, removals),
+                schemes,
+                theirs.as_deref()
+            ))
         )),
     }
 }
@@ -1633,10 +1614,7 @@ fn installed_conf(path: &Path) -> Result<Option<(Vec<u8>, u32)>, String> {
         .read_to_end(&mut text)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     if u64::try_from(text.len()).unwrap_or(u64::MAX) > CONF_MAX {
-        return Err(format!(
-            "{} is larger than {CONF_MAX} bytes, so the install cannot check it.",
-            path.display()
-        ));
+        return Err(words::conf_too_large(path.display(), CONF_MAX));
     }
     Ok(Some((text, mode)))
 }
@@ -1712,15 +1690,9 @@ fn runtime_dir() -> Result<PathBuf, String> {
     }
     match std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from) {
         Some(dir) if dir.is_absolute() => Ok(dir),
-        _ => Err(format!(
-            "{NO_PRIVATE_FOLDER} XDG_RUNTIME_DIR is not set to an absolute path."
-        )),
+        _ => Err(words::no_runtime_dir()),
     }
 }
-
-/// The start of each refusal when apply has no private folder for the
-/// check's copies of the draft's frits.
-const NO_PRIVATE_FOLDER: &str = "The install has no private folder for its check of the draft's font sets. As root it makes one under /run, and as a user under XDG_RUNTIME_DIR.";
 
 /// The copies of the bundle's frits `frits` that the console's check reads,
 /// and the names of the frits `removals` removes. Apply writes each copy
@@ -1767,29 +1739,20 @@ fn frit_copies(
     // in its own words instead of leaving the console to refuse the line
     // of vtium.conf that names the set
     match vtium_settings::folder(base, &vtium_settings::Trust::running_as(euid)) {
-        Ok(Some(walked)) => walked.trusted.map_err(|why| {
-            format!(
-                "{NO_PRIVATE_FOLDER} vtium reads no font set in {}, so the install makes no copies there: {}",
-                base.display(),
-                why.reason()
-            )
-        })?,
+        Ok(Some(walked)) => walked
+            .trusted
+            .map_err(|why| words::untrusted_base(base.display(), why.reason()))?,
         Ok(None) => {
-            return Err(format!(
-                "{NO_PRIVATE_FOLDER} The folder {} does not exist.",
-                base.display()
-            ));
+            return Err(words::no_base(base.display()));
         }
         Err(rejected) => {
-            return Err(format!(
-                "{NO_PRIVATE_FOLDER} The install cannot use {}: {}",
+            return Err(words::unusable_base(
                 base.display(),
-                walk_problem(&rejected)
+                &walk_problem(&rejected),
             ));
         }
     }
-    let scratch = Scratch::new(base, &mut scratch_name, euid)
-        .map_err(|why| format!("{NO_PRIVATE_FOLDER} {why}"))?;
+    let scratch = Scratch::new(base, &mut scratch_name, euid).map_err(words::no_private_folder)?;
     for frit in frits {
         let name = frit
             .target
@@ -1798,12 +1761,7 @@ fn frit_copies(
             .unwrap_or_default();
         let copy = scratch
             .copy(name, frit.bytes.as_deref().unwrap_or_default())
-            .map_err(|e| {
-                format!(
-                    "The install could not write its copy of {name} for the check into {}: {e}",
-                    scratch.path.display()
-                )
-            })?;
+            .map_err(|e| words::copy_not_written(name, scratch.path.display(), e))?;
         check.with.push(copy);
     }
     Ok((Some(scratch), check))
@@ -1813,11 +1771,11 @@ fn frit_copies(
 /// of a refusal: the folder is not a folder, or reading it failed.
 pub(crate) fn walk_problem(rejected: &vtium_settings::Rejected) -> String {
     match rejected.errors.first().map(|e| &e.problem) {
-        Some(vtium_settings::Problem::NotAFile) => "it is not a folder.".to_owned(),
+        Some(vtium_settings::Problem::NotAFile) => words::NOT_A_FOLDER.to_owned(),
         Some(vtium_settings::Problem::Unreadable(kind)) => {
-            format!("reading it failed ({}).", io::Error::from(*kind))
+            words::reading_failed(io::Error::from(*kind))
         }
-        _ => "it cannot be read.".to_owned(),
+        _ => words::CANNOT_BE_READ.to_owned(),
     }
 }
 
@@ -1847,19 +1805,11 @@ impl FritsDir {
     /// - ADR-1403 D8, "What `install` does": apply checks the frits' directory with the console's own rule before it writes there.
     fn open(path: &Path) -> Result<FritsDir, String> {
         let trust = vtium_settings::Trust::running_as(rustix::process::geteuid().as_raw());
-        let refused = |why: &dyn std::fmt::Display| {
-            format!(
-                "vtium reads no font set in {}, so the install writes none there: {why}",
-                path.display()
-            )
-        };
+        let refused = |why: &dyn std::fmt::Display| words::writes_none_there(path.display(), why);
         let walked = match vtium_settings::folder(path, &trust) {
             Ok(Some(walked)) => walked,
             Ok(None) => {
-                return Err(format!(
-                    "The folder for font sets, {}, does not exist, so the install cannot write or remove font sets there.",
-                    path.display()
-                ));
+                return Err(words::no_font_set_folder(path.display()));
             }
             Err(rejected) => return Err(refused(&walk_problem(&rejected))),
         };
@@ -1882,7 +1832,7 @@ impl FritsDir {
     fn name(target: &Path) -> io::Result<&std::ffi::OsStr> {
         target
             .file_name()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no file name"))
+            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, words::NO_FILE_NAME))
     }
 
     /// The hash of the frit at `target` as it is now, read through the
@@ -1905,12 +1855,7 @@ impl FritsDir {
     ) -> Result<Option<String>, String> {
         let name = Self::name(target).map_err(|e| format!("{}: {e}", target.display()))?;
         let shown = self.path.join(name);
-        let not_regular = || {
-            format!(
-                "{} is not a regular file, so the install does not read or replace it",
-                shown.display()
-            )
-        };
+        let not_regular = || words::not_regular_not_replaced(shown.display());
         match rustix::fs::statat(&self.dir, name, rustix::fs::AtFlags::SYMLINK_NOFOLLOW) {
             Ok(st) if FileType::from_raw_mode(st.st_mode) == FileType::RegularFile => {}
             Ok(_) => return Err(not_regular()),
@@ -1940,10 +1885,7 @@ impl FritsDir {
             .read_to_end(&mut bytes)
             .map_err(|e| format!("{}: {e}", shown.display()))?;
         if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > max {
-            return Err(format!(
-                "{} is larger than a font set may be, {max} bytes, so the install does not replace it",
-                shown.display()
-            ));
+            return Err(words::font_set_too_large_not_replaced(shown.display(), max));
         }
         Ok(Some(hash(&bytes)))
     }
@@ -1987,7 +1929,7 @@ impl FritsDir {
 fn install_system_font(font: &Staged, failed: &mut bool, out: &mut dyn Write) {
     let path = &font.target;
     if *failed {
-        let _ = writeln!(out, "not written\t{}", path.display());
+        let _ = writeln!(out, "{}", words::not_written(path.display()));
         return;
     }
     let written = (|| {
@@ -2037,10 +1979,8 @@ fn described(helper: &Helper, name: &str, font: &str, bytes: &[u8]) -> Result<()
     use crate::discover::Described;
     let account = if rustix::process::geteuid().is_root() {
         let passwd = std::fs::read_to_string("/etc/passwd")
-            .map_err(|e| format!("{name}: vtium-config cannot read /etc/passwd to find the account the font helper runs as: {e}"))?;
-        Some(nobody(&passwd).ok_or_else(|| {
-            format!("{name}: /etc/passwd has no user nobody for the font helper to run as, and the font helper never runs as root")
-        })?)
+            .map_err(|e| words::passwd_unreadable(name, e))?;
+        Some(nobody(&passwd).ok_or_else(|| words::no_nobody(name))?)
     } else {
         None
     };
@@ -2051,21 +1991,12 @@ fn described(helper: &Helper, name: &str, font: &str, bytes: &[u8]) -> Result<()
     drop(scratch);
     // a file that starts like an OpenType font, and holds nothing else of
     // one, reads as a face that maps no character
-    let empty = "the file maps no character to a glyph, so vtium could draw nothing from it";
     match said.first() {
         Some(Described::Font(d)) if d.faces.iter().any(|f| f.codepoints > 0) => Ok(()),
-        Some(Described::Font(_)) => Err(format!(
-            "{name}: vtium-config does not install this file as a system font, because the font helper cannot read it as a font: {empty}"
-        )),
-        Some(Described::NotAFont(why)) => Err(format!(
-            "{name}: vtium-config does not install this file as a system font, because the font helper cannot read it as a font: {why}"
-        )),
-        Some(Described::Unknown(why)) => Err(format!(
-            "{name}: vtium-config does not install this file as a system font, because the font helper gave no description of it: {why}"
-        )),
-        None => Err(format!(
-            "{name}: vtium-config does not install this file as a system font, because the font helper gave no description of it"
-        )),
+        Some(Described::Font(_)) => Err(words::not_a_font(name, words::MAPS_NOTHING)),
+        Some(Described::NotAFont(why)) => Err(words::not_a_font(name, why)),
+        Some(Described::Unknown(why)) => Err(words::not_described_why(name, why)),
+        None => Err(words::not_described(name)),
     }
 }
 
@@ -2234,10 +2165,7 @@ impl Scratch {
                 }
             };
         }
-        Err(format!(
-            "no free directory for the check in {}",
-            base.display()
-        ))
+        Err(words::no_free_check_directory(base.display()))
     }
 
     /// The directory at `path` opened, when it is a directory that belongs
@@ -2251,10 +2179,7 @@ impl Scratch {
         .map_err(|e| format!("{}: {e}", path.display()))?;
         let stat = rustix::fs::fstat(&dir).map_err(|e| format!("{}: {e}", path.display()))?;
         if stat.st_uid != owner || stat.st_mode & 0o077 != 0 {
-            return Err(format!(
-                "{} is not a directory this process made",
-                path.display()
-            ));
+            return Err(words::not_made_here(path.display()));
         }
         Ok(dir)
     }

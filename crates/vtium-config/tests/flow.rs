@@ -887,7 +887,9 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let forced = f.run(&["install", "--force"]);
     assert_eq!(forced.status, 0, "{}{}", forced.out, forced.err);
     assert!(
-        forced.out.contains(vtium_config::apply::ACCEPTED_NO_ROUTE),
+        forced
+            .out
+            .contains(vtium_config::apply::words::ACCEPTED_NO_ROUTE),
         "{}",
         forced.out
     );

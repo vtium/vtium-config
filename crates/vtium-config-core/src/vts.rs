@@ -52,13 +52,6 @@ impl Mode {
             Mode::Seat => format!("vtium-seat@tty{vt}"),
         }
     }
-
-    fn words(self) -> &'static str {
-        match self {
-            Mode::Direct => "direct mode",
-            Mode::Seat => "seat mode",
-        }
-    }
 }
 
 /// Where vtium is, as `vtium console status` says.
@@ -75,8 +68,8 @@ pub struct Status {
 }
 
 /// The titles of the columns of `vtium console status`'s table.
-const AT_BOOT: &str = "at boot";
-const SWITCHED: &str = "when switched to";
+const AT_BOOT: &str = "at boot"; // not on screen: a title vtium console status prints, which vtium-config looks for
+const SWITCHED: &str = "when switched to"; // not on screen: a title vtium console status prints, which vtium-config looks for
 const RUNNING: &str = "running";
 
 /// Reads `vtium console status`'s table: its title row, which starts with
@@ -203,18 +196,18 @@ impl Outcome {
         let applied = match &self.applied {
             Applied::Done(vts) => {
                 let vts: Vec<String> = vts.iter().map(u16::to_string).collect();
-                format!("{OUTCOME} applied {}", vts.join(" "))
+                format!("{OUTCOME} applied {}", vts.join(" ")) // not on screen: a line of apply's output that the TUI reads back
             }
-            Applied::Declined => format!("{OUTCOME} declined"),
-            Applied::Failed => format!("{OUTCOME} failed"),
-            Applied::Nothing => format!("{OUTCOME} nothing"),
+            Applied::Declined => format!("{OUTCOME} declined"), // not on screen: a line of apply's output that the TUI reads back
+            Applied::Failed => format!("{OUTCOME} failed"), // not on screen: a line of apply's output that the TUI reads back
+            Applied::Nothing => format!("{OUTCOME} nothing"), // not on screen: a line of apply's output that the TUI reads back
         };
         say(out, &applied);
         if self.unread {
-            say(out, &format!("{OUTCOME} unread"));
+            say(out, &format!("{OUTCOME} unread")); // not on screen: a line of apply's output that the TUI reads back
         }
         for (vt, _) in &self.refused {
-            say(out, &format!("{OUTCOME} refused {vt}"));
+            say(out, &format!("{OUTCOME} refused {vt}")); // not on screen: a line of apply's output that the TUI reads back
         }
     }
 
@@ -451,7 +444,7 @@ pub fn reach(
     };
     let Some(status) = status else {
         outcome.unread = true;
-        say(out, STATUS_UNREADABLE);
+        say(out, crate::words::STATUS_UNREADABLE);
         say(out, &shown(&argv));
         match ran {
             Ok((_, printed)) => said(out, &printed),
@@ -467,11 +460,11 @@ pub fn reach(
     };
     if !missing.is_empty() {
         let (mode, chosen) = mode(&status);
-        say(out, HEAD);
+        say(out, crate::words::WHAT_A_HEAD_IS);
         for (vt, heads) in &missing {
-            say(out, &not_enabled(*vt, heads));
+            say(out, &crate::words::not_enabled(*vt, heads));
         }
-        say(out, &mode_chosen(mode, chosen));
+        say(out, &crate::words::mode_chosen(mode, chosen));
         for (vt, heads) in missing {
             let mut argv = via.to_vec();
             argv.extend([
@@ -493,7 +486,10 @@ pub fn reach(
                 }
             };
             if !enabled {
-                say(out, &refused(vt, &heads, &shown(&argv)));
+                say(
+                    out,
+                    &crate::words::not_enabled_refused(vt, &heads, &shown(&argv)),
+                );
                 outcome.refused.push((vt, heads));
             } else if !status.running.contains_key(&vt) {
                 offer.start.push((vt, mode));
@@ -503,7 +499,7 @@ pub fn reach(
     if offer.is_empty() {
         return outcome;
     }
-    say(out, READ_AT_START);
+    say(out, crate::words::READ_AT_START);
     outcome.applied = match ask {
         None => {
             say(out, &later(&offer));
@@ -513,7 +509,7 @@ pub fn reach(
             if ask(out, &question(&offer, &status)) {
                 apply(&offer, run, out)
             } else {
-                say(out, NOT_RESTARTED);
+                say(out, crate::words::NOT_RESTARTED);
                 say(out, &later(&offer));
                 Applied::Declined
             }
@@ -531,142 +527,58 @@ pub fn apply(offer: &Offer, run: Runner<'_>, out: &mut dyn Write) -> Applied {
             Ok((true, printed)) => said(out, &printed),
             Ok((false, printed)) => {
                 said(out, &printed);
-                say(out, SYSTEMCTL_FAILED);
+                say(out, crate::words::SYSTEMCTL_FAILED);
                 return Applied::Failed;
             }
             Err(e) => {
                 say(out, &cannot_run(&argv, &e));
-                say(out, SYSTEMCTL_FAILED);
+                say(out, crate::words::SYSTEMCTL_FAILED);
                 return Applied::Failed;
             }
         }
     }
     let vts = offer.vts();
-    say(out, &applied(&vts));
+    say(out, &crate::words::running_on(&vts));
     Applied::Done(vts)
 }
 
-/// VT numbers as a person reads them: "VT 4", "VTs 4 and 5", or "VTs 2,
-/// 3, and 5".
-pub fn vt_list(vts: &[u16]) -> String {
-    match vts {
-        [] => String::new(),
-        [n] => format!("VT {n}"),
-        [a, b] => format!("VTs {a} and {b}"),
-        [first @ .., last] => {
-            let first: Vec<String> = first.iter().map(u16::to_string).collect();
-            format!("VTs {}, and {last}", first.join(", "))
-        }
-    }
-}
-
-/// Heads' names as a person reads them: "head a", "heads a and b".
-fn head_list(heads: &[String]) -> String {
-    match heads {
-        [] => String::new(),
-        [one] => format!("head {one}"),
-        [a, b] => format!("heads {a} and {b}"),
-        [first @ .., last] => format!("heads {}, and {last}", first.join(", ")),
-    }
-}
-
-/// Capitalizes the first letter of `text`.
-fn first_up(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map_or_else(String::new, |c| {
-        c.to_uppercase().chain(chars).collect::<String>()
-    })
-}
-
-// The words this step shows (crates/AGENTS.md, "Strings on screen").
-
-/// What `vtium console status` failing means.
-pub const STATUS_UNREADABLE: &str = "vtium-config cannot tell where vtium runs, because vtium console status failed. So vtium-config enables vtium on no VT, and starts or restarts nothing. The new vtium.conf applies on each VT when vtium next starts there. This is the command and what it printed:";
-
-/// What a head is, said before the VTs a head names where vtium is not
-/// enabled.
-pub const HEAD: &str = "A head is a terminal for one or more displays. A head with a vt line appears only on the VTs that line names, and only where vtium is enabled.";
-
-/// A VT the heads `heads` name, where vtium is not enabled.
-pub fn not_enabled(vt: u16, heads: &[String]) -> String {
-    let verb = if heads.len() == 1 { "runs" } else { "run" };
-    format!(
-        "{} {verb} on VT {vt}, but vtium is not enabled there.",
-        first_up(&head_list(heads))
-    )
-}
-
-/// The mode vtium-config enables vtium in, and why.
-pub fn mode_chosen(mode: Mode, chosen: Chosen) -> String {
-    let why = match chosen {
-        Chosen::Shared => "the mode vtium uses on the VTs it is enabled on now".to_owned(),
-        Chosen::NoVt => "because vtium is not enabled on any VT yet".to_owned(),
-        Chosen::Mixed => {
-            "because vtium uses direct mode on some VTs and seat mode on others".to_owned()
-        }
-    };
-    format!(
-        "vtium-config enables vtium there in {}, {why}:",
-        mode.words()
-    )
-}
-
-/// What vtium-config says when `vtium console` does not enable vtium on
-/// VT `vt`; `command` is the command that tries again.
-pub fn refused(vt: u16, heads: &[String], command: &str) -> String {
-    format!(
-        "vtium console did not enable vtium on VT {vt}, and the lines above say why. {} does not appear until VT {vt} is free and vtium is enabled there. The new vtium.conf is installed all the same. Once VT {vt} is free, run: {command}",
-        first_up(&head_list(heads))
-    )
-}
-
 /// A command that could not start.
-pub fn cannot_run(argv: &[OsString], e: &std::io::Error) -> String {
+fn cannot_run(argv: &[OsString], e: &std::io::Error) -> String {
     let program = argv
         .first()
         .map(|a| a.to_string_lossy().into_owned())
         .unwrap_or_default();
-    format!("vtium-config cannot run {program}: {e}.")
+    crate::words::cannot_run(&program, e)
 }
-
-/// Why the new file needs vtium to start again.
-pub const READ_AT_START: &str = "vtium reads vtium.conf only when it starts on a VT. The new file applies on each VT when vtium starts there again.";
 
 /// The question that offers the start and restart; `status` says what
 /// else runs on the VTs to start.
-pub fn question(offer: &Offer, status: &Status) -> String {
+fn question(offer: &Offer, status: &Status) -> String {
     let start: Vec<u16> = offer.start.iter().map(|(vt, _)| *vt).collect();
     let restart: Vec<u16> = offer.restart.iter().map(|(vt, _)| *vt).collect();
     let mut text = String::new();
     if !restart.is_empty() {
-        text.push_str("A restart keeps the sessions on a VT running, because systemd holds their terminals open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. ");
+        text.push_str(crate::words::RESTART_KEEPS_SESSIONS);
+        text.push(' ');
     }
     for (vt, _) in &offer.start {
         if let Some(other) = status.others.get(vt) {
-            text.push_str(&format!(
-                "Starting vtium on VT {vt} stops what runs there now, {other}, and ends its sessions. "
-            ));
+            text.push_str(&crate::words::start_stops(*vt, other));
+            text.push(' ');
         }
     }
     let ask = match (start.is_empty(), restart.is_empty()) {
-        (false, false) => format!(
-            "Start vtium on {}, and restart it on {}?",
-            vt_list(&start),
-            vt_list(&restart)
-        ),
-        (false, true) => format!("Start vtium on {}?", vt_list(&start)),
-        _ => format!("Restart vtium on {}?", vt_list(&restart)),
+        (false, false) => crate::words::start_and_restart(&start, &restart),
+        (false, true) => crate::words::start_on(&start),
+        _ => crate::words::restart_on(&restart),
     };
     text.push_str(&ask);
     text
 }
 
-/// What vtium-config says when the person answers no.
-pub const NOT_RESTARTED: &str = "Nothing was started or restarted.";
-
 /// The commands that apply the new file later, one a line.
-pub fn later(offer: &Offer) -> String {
-    let mut text = "To apply the new vtium.conf now, run:".to_owned();
+fn later(offer: &Offer) -> String {
+    let mut text = crate::words::LATER.to_owned();
     for argv in offer.commands() {
         text.push_str("\n  ");
         text.push_str(&shown(&argv));
@@ -674,36 +586,17 @@ pub fn later(offer: &Offer) -> String {
     text
 }
 
-/// What vtium-config says when `systemctl` fails.
-pub const SYSTEMCTL_FAILED: &str =
-    "systemctl failed, and the lines above say why. The new vtium.conf is installed all the same.";
-
-/// What vtium-config says once vtium started or restarted on `vts`.
-pub fn applied(vts: &[u16]) -> String {
-    format!(
-        "vtium now runs with the new vtium.conf on {}.",
-        vt_list(vts)
-    )
-}
-
 /// The TUI's message after an install of the draft `name` that ran this
 /// step.
 pub fn message(name: &str, outcome: &Outcome) -> String {
     let mut text = match &outcome.applied {
-        Applied::Done(vts) => format!(
-            "Installed draft {name}. vtium now runs with it on {}.",
-            vt_list(vts)
-        ),
-        Applied::Failed => format!(
-            "Installed draft {name}, but systemctl could not start or restart vtium on every VT. Run vtium console status to see where vtium runs."
-        ),
+        Applied::Done(vts) => crate::words::installed_running(name, vts),
+        Applied::Failed => crate::words::installed_systemctl_failed(name),
         Applied::Nothing | Applied::Declined => crate::words::installed(name),
     };
     for (vt, heads) in &outcome.refused {
-        text.push_str(&format!(
-            " vtium is not enabled on VT {vt}, so {} does not appear there.",
-            head_list(heads)
-        ));
+        text.push(' ');
+        text.push_str(&crate::words::not_enabled_so_absent(*vt, heads));
     }
     text
 }
