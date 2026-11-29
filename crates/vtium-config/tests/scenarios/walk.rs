@@ -93,7 +93,7 @@ pub struct Graph {
 
 /// The node of a state as the map writes it, `vtium NODE(…) +unsaved`: its
 /// second word, up to its parenthesis.
-fn node_of(state: &str) -> &str {
+pub fn node_of(state: &str) -> &str {
     state
         .split_whitespace()
         .nth(1)
