@@ -166,7 +166,8 @@ impl NewFrit {
     /// The font set's text, from its picks, in the order of the roles.
     pub fn text(&self) -> String {
         let name = self.name();
-        let mut text = format!("# {name}: made by vtium-config's new font set form\nname={name}\n");
+        let made = words::made_by_form(&name);
+        let mut text = format!("# {made}\nname={name}\n");
         let picks = self
             .text
             .iter()
@@ -953,7 +954,7 @@ pub fn places(
 /// and in a role's list the highlighted choice in full. Nothing while a
 /// value is typed, where F1 does nothing.
 pub fn full_text(form: &Form, shared: &Shared) -> Option<String> {
-    let mut out = words::ABOUT_FONT_SETS.to_owned();
+    let mut out = words::ABOUT_FONT_SETS.join("\n");
     match &form.open {
         FormOpen::Typing { .. } => return None,
         FormOpen::List { list, field } => {

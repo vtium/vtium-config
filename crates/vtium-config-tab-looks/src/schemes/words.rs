@@ -6,7 +6,10 @@
 //! paragraph was, and every key to press in brackets.
 //!
 //! References:
-//! - crates/AGENTS.md, "Strings on screen", rules 1 to 8.
+//! - crates/AGENTS.md, "Strings on screen", rules 1 to 9.
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 
 /// The editor's title, over the colors of the scheme `name`.
 pub fn title(name: &str) -> String {
@@ -17,8 +20,9 @@ pub fn title(name: &str) -> String {
 pub const SIXTEEN: &str = "The 16 colors";
 
 /// The name of each of the sixteen colors, by its number, as programs
-/// ask for it with the SGR codes 30 to 37 and 90 to 97.
-pub const NAMES: [&str; 16] = [
+/// ask for it with the SGR codes 30 to 37 and 90 to 97. Code and tests
+/// reach a name through [`name`].
+const NAMES: [&str; 16] = [
     "black",
     "red",
     "green",
@@ -44,10 +48,16 @@ pub fn name(n: u8) -> String {
         .map_or_else(|| format!("color {n}"), |s| (*s).to_owned())
 }
 
-/// The labels of the colors past the sixteen.
+/// The label of the scheme's foreground color, past the sixteen.
 pub const FOREGROUND: &str = "Foreground";
+
+/// The label of the scheme's background color.
 pub const BACKGROUND: &str = "Background";
+
+/// The label of the scheme's cursor color.
 pub const CURSOR: &str = "Cursor";
+
+/// The label of the scheme's selection color.
 pub const SELECTION: &str = "Selection";
 
 /// The value of a cursor or selection color that the scheme leaves
@@ -74,7 +84,8 @@ pub const UNSET_CHOICE: &str = "Not set: shown inverted";
 /// A choice of the list box that copies the scheme's color numbered `n`,
 /// whose value is `hex`.
 pub fn named_choice(n: u8, hex: &str) -> String {
-    format!("{n:>2} {:<14} {hex}", name(n))
+    let name = name(n);
+    format!("{n:>2} {name:<14} {hex}")
 }
 
 /// What the message line says while a color is typed.

@@ -6,7 +6,10 @@
 //! was, and every key to press in brackets.
 //!
 //! References:
-//! - crates/AGENTS.md, "Strings on screen", rules 1 to 8.
+//! - crates/AGENTS.md, "Strings on screen", rules 1 to 9.
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 
 /// The name a new look takes before the person types one, and the base of
 /// the next free name after it.
@@ -38,10 +41,10 @@ pub fn delete_question(name: &str, terminals: &[String]) -> String {
     match terminals {
         [] => format!("Delete the look {name}? No terminal uses it."),
         [one] => format!("Delete the look {name}? The terminal {one} then takes {then}."),
-        many => format!(
-            "Delete the look {name}? The terminals {} then take {then}.",
-            many.join(", ")
-        ),
+        many => {
+            let names = many.join(", ");
+            format!("Delete the look {name}? The terminals {names} then take {then}.")
+        }
     }
 }
 
@@ -62,18 +65,21 @@ pub fn deactivate_question(name: &str, looks: &[Option<String>]) -> String {
     }
     match named.as_slice() {
         [one] => format!("Deactivate {name}? The look {one} draws without it once saved."),
-        many => format!(
-            "Deactivate {name}? The looks {} draw without it once saved.",
-            many.join(", ")
-        ),
+        many => {
+            let names = many.join(", ");
+            format!("Deactivate {name}? The looks {names} draw without it once saved.")
+        }
     }
 }
 
-/// The names of `r`'s changes to a font set.
+/// The name of the change `r` makes when it marks a font set for
+/// removal, which the message line and Undo show.
 pub fn remove_name(name: &str) -> String {
     format!("remove the font set {name}")
 }
 
+/// The name of the change `r` makes when it takes a font set's mark for
+/// removal back.
 pub fn keep_name(name: &str) -> String {
     format!("keep the font set {name}")
 }
@@ -83,19 +89,24 @@ pub fn removal_marked(name: &str) -> String {
     format!("Font set {name} is removed at the next save. [r] again takes the mark back.")
 }
 
+/// What the message line says after `r` takes a font set's mark for
+/// removal back.
 pub fn removal_taken_back(name: &str) -> String {
     format!("Font set {name} stays: the mark for removal is taken back.")
 }
 
+/// What the message line says after `r` on a font set only the
+/// configuration adds, which takes it back out.
 pub fn new_set_taken_back(name: &str) -> String {
     format!("The new font set {name} is taken back out of the configuration.")
 }
 
-/// Why `r` cannot remove a font set.
+/// Why `r` cannot remove a font built into vtium.
 pub fn cannot_remove_built_in(name: &str) -> String {
     format!("{name} is a font built into vtium, not a font set, so it cannot be removed.")
 }
 
+/// Why `r` cannot remove a font set that is neither installed nor added.
 pub fn cannot_remove(name: &str) -> String {
     format!("No font set named {name} is installed or added, so there is nothing to remove.")
 }
@@ -103,13 +114,25 @@ pub fn cannot_remove(name: &str) -> String {
 /// The form's title.
 pub const FORM_TITLE: &str = "New font set";
 
-/// The form's rows' labels, one for each field in order.
+/// The label of the form's row for the text font, its first.
 pub const FIELD_TEXT: &str = "Text font";
+
+/// The label of the form's row for where box drawing comes from.
 pub const FIELD_BOX: &str = "Box drawing";
+
+/// The label of the form's row for the fonts of other writing systems.
 pub const FIELD_SCRIPTS: &str = "Scripts";
+
+/// The label of the form's row for a font of symbols and icons.
 pub const FIELD_SYMBOLS: &str = "Symbols and icons";
+
+/// The label of the form's row for a color emoji font.
 pub const FIELD_EMOJI: &str = "Emoji";
+
+/// The label of the form's row for the font tried last.
 pub const FIELD_FALLBACK: &str = "Fallback";
+
+/// The label of the form's row for the font set's name, its last field.
 pub const FIELD_NAME: &str = "Name";
 
 /// The form's last row, which adds the font set.
@@ -131,10 +154,18 @@ pub const OTHER: &str = "Other…";
 /// A font built into vtium, beside its name in the text font's list.
 pub const BUILT_IN: &str = "built in";
 
-/// Where box drawing comes from, as the `glyph-source-box=` line chooses.
+/// Where box drawing comes from while the font set has no
+/// `glyph-source-box=` line, on the form's Box drawing row and in its
+/// list.
 pub const BOX_DEFAULT: &str = "vtium's own lines, unless the text font has them all";
+
+/// Where box drawing comes from with `glyph-source-box=sprites`.
 pub const BOX_OWN: &str = "vtium's own lines";
+
+/// Where box drawing comes from with `glyph-source-box=font`.
 pub const BOX_FONT: &str = "the text font's own lines";
+
+/// Where box drawing comes from with `glyph-source-box=auto`.
 pub const BOX_AUTO: &str = "the text font's own lines, and vtium's where the font lacks one";
 
 /// The name row while the person has typed no name.
@@ -152,7 +183,8 @@ pub fn with_styles(face: &str, styles: &[&str]) -> String {
     if styles.is_empty() {
         face.to_owned()
     } else {
-        format!("{face} with {}", styles.join(", "))
+        let styles = styles.join(", ");
+        format!("{face} with {styles}")
     }
 }
 
@@ -170,14 +202,25 @@ pub const ENTER_ON_NAME: &str = "Type name";
 /// Why the form cannot add the font set.
 pub const NEEDS_TEXT: &str = "A font set needs a text font. [Enter] on Text font lists them.";
 
+/// Why the form cannot add a font set whose typed name vtium does not
+/// take.
 pub const BAD_NAME: &str = "A font set's name has 1 to 64 letters, digits, '.', '_', '+' or '-', and is not a built-in font's.";
 
+/// Why the form cannot add a font set over an installed one of the same
+/// name whose file is not text.
 pub fn replaces_binary(name: &str) -> String {
     format!("The installed {name}.vtfrit is not text, so a new font set cannot replace it.")
 }
 
+/// Why the form cannot add a font set its picks make that vtium does not
+/// read.
 pub fn does_not_read(why: &str) -> String {
     format!("This font set does not read: {why}")
+}
+
+/// The comment on the first line of the font set the form writes.
+pub fn made_by_form(name: &str) -> String {
+    format!("{name}: made by vtium-config's new font set form")
 }
 
 /// The name of the change that adds a font set.
@@ -185,26 +228,25 @@ pub fn added(name: &str) -> String {
     format!("add the font set {name}")
 }
 
-/// F1's text on the form: what a font set is and what each role holds.
-pub const ABOUT_FONT_SETS: &str = "A font set names a font for each role, and vtium tries the roles in row order: each later font supplies the characters the fonts before it lack.
-
-Text font: the monospaced font most text draws in. Its bold and italic faces come with it where they are active.
-Box drawing: where the lines of boxes and tables come from.
-Scripts: fonts for writing systems the text font lacks, such as Arabic or Han. A font set can hold several.
-Symbols and icons: a Nerd Fonts or Powerline font for the icons that shell prompts draw.
-Emoji: a color emoji font.
-Fallback: any font, tried last for what the others lack.
-Name: the font set's name. Left empty, it is made from the text font.
-
-A role's list offers only the active fonts that can fill it. To use another font, activate it in the Fonts tab, or pick Other… and type its family. Add this font set puts the font set into the configuration as one change, and Save installs it.";
+/// F1's text on the form, one line of the sheet each: what a font set
+/// is and what each role holds. An empty line is a blank line between
+/// paragraphs.
+pub const ABOUT_FONT_SETS: [&str; 11] = [
+    "A font set names a font for each role, and vtium tries the roles in row order: each later font supplies the characters the fonts before it lack.",
+    "",
+    "Text font: the monospaced font most text draws in. Its bold and italic faces come with it where they are active.",
+    "Box drawing: where the lines of boxes and tables come from.",
+    "Scripts: fonts for writing systems the text font lacks, such as Arabic or Han. A font set can hold several.",
+    "Symbols and icons: a Nerd Fonts or Powerline font for the icons that shell prompts draw.",
+    "Emoji: a color emoji font.",
+    "Fallback: any font, tried last for what the others lack.",
+    "Name: the font set's name. Left empty, it is made from the text font.",
+    "",
+    "A role's list offers only the active fonts that can fill it. To use another font, activate it in the Fonts tab, or pick Other… and type its family. Add this font set puts the font set into the configuration as one change, and Save installs it.",
+];
 
 /// F1's heading over a choice's own facts.
 pub const THIS_CHOICE: &str = "The highlighted choice:";
-
-/// The scripts a font adds, in F1's text.
-pub fn covers(scripts: &[&str]) -> String {
-    format!("covers {}", scripts.join(", "))
-}
 
 /// The name a new color scheme is offered before the person types one,
 /// and the base of the next free name after it.
@@ -224,10 +266,12 @@ pub fn made_from(name: &str, from: &str) -> String {
 pub const TYPE_NEW_SCHEME: &str =
     "Type the new color scheme's name, then [Enter]. It starts with legacy's colors.";
 
+/// What the message line says while the name of a copy is typed.
 pub fn type_copy(from: &str) -> String {
     format!("Type a name for the copy of {from}, then press [Enter].")
 }
 
+/// What the message line says while a scheme's new name is typed.
 pub fn type_rename(old: &str) -> String {
     format!("Type the new name of {old}, then press [Enter]. Looks that name it follow.")
 }
@@ -253,22 +297,21 @@ pub fn cannot_copy(name: &str) -> String {
     format!("{name} does not read, so it cannot be copied ([Enter] says why).")
 }
 
-/// Why a scheme cannot be renamed or removed.
+/// Why a built-in or shipped scheme cannot be renamed.
 pub fn cannot_rename(name: &str, built_in: bool) -> String {
-    format!(
-        "{name} {}, so it cannot be renamed. [c] makes your own copy.",
-        if built_in {
-            "is built in"
-        } else {
-            "ships with vtium"
-        }
-    )
+    if built_in {
+        format!("{name} is built in, so it cannot be renamed. [c] makes your own copy.")
+    } else {
+        format!("{name} ships with vtium, so it cannot be renamed. [c] makes your own copy.")
+    }
 }
 
+/// Why a scheme that is removed at the next save cannot be renamed.
 pub fn cannot_rename_removed(name: &str) -> String {
     format!("{name} is removed at the next save, so it cannot be renamed. [r] keeps it.")
 }
 
+/// Why a built-in or shipped scheme cannot be removed.
 pub fn cannot_remove_scheme(name: &str, built_in: bool) -> String {
     if built_in {
         format!("{name} is built into vtium, so it cannot be removed.")
@@ -277,6 +320,8 @@ pub fn cannot_remove_scheme(name: &str, built_in: bool) -> String {
     }
 }
 
+/// Why a scheme of the person's own whose file is not text cannot be
+/// renamed.
 pub fn not_text(name: &str) -> String {
     format!("{name}.palette is not text, so it cannot be renamed.")
 }
@@ -290,35 +335,41 @@ pub fn remove_scheme_question(name: &str, users: &[Option<String>]) -> String {
     match (top, looks.as_slice()) {
         (false, []) => format!("{head} No look uses it."),
         (false, [one]) => format!("{head} The look {one} then takes vtium.conf's."),
-        (false, many) => format!(
-            "{head} The looks {} then take vtium.conf's.",
-            many.join(", ")
-        ),
+        (false, many) => {
+            let names = many.join(", ");
+            format!("{head} The looks {names} then take vtium.conf's.")
+        }
         (true, []) => format!("{head} vtium.conf uses it, and then draws legacy."),
-        (true, many) => format!(
-            "{head} vtium.conf and {} use it, and then draw legacy.",
-            many.join(", ")
-        ),
+        (true, many) => {
+            let names = many.join(", ");
+            format!("{head} vtium.conf and {names} use it, and then draw legacy.")
+        }
     }
 }
 
-/// The names of the changes to a color scheme.
+/// The name of the change that makes a color scheme, which the message
+/// line and Undo show.
 pub fn scheme_made(name: &str) -> String {
     format!("make the color scheme {name}")
 }
 
+/// The name of the change that copies a color scheme.
 pub fn scheme_copied(from: &str, name: &str) -> String {
     format!("copy the color scheme {from} as {name}")
 }
 
+/// The name of the change that renames a color scheme.
 pub fn scheme_renamed(old: &str, new: &str) -> String {
     format!("color scheme {old} renamed {new}")
 }
 
+/// The name of the change that marks a color scheme for removal.
 pub fn scheme_removed(name: &str) -> String {
     format!("remove the color scheme {name}")
 }
 
+/// The name of the change that takes a color scheme's mark for removal
+/// back.
 pub fn scheme_kept(name: &str) -> String {
     format!("keep the color scheme {name}")
 }
@@ -328,20 +379,27 @@ pub fn scheme_removal_taken_back(name: &str) -> String {
     format!("Color scheme {name} stays: the mark for removal is taken back.")
 }
 
-/// The titles of the naming pane.
+/// The naming pane's title while a new color scheme is named.
 pub const NEW_SCHEME_TITLE: &str = "New color scheme";
 
+/// The naming pane's title while a copy of a scheme is named.
 pub fn copy_title(from: &str) -> String {
     format!("Copy of {from}")
 }
 
+/// The naming pane's title while a scheme is renamed.
 pub fn rename_title(old: &str) -> String {
     format!("Rename {old}")
 }
 
-/// The naming pane's labels.
+/// The naming pane's label of the name being typed.
 pub const NAME_LABEL: &str = "Name";
+
+/// The naming pane's label of the scheme a new or copied scheme takes
+/// its colors from.
 pub const FROM_LABEL: &str = "Colors from";
+
+/// The naming pane's label of the looks that follow a renamed scheme.
 pub const FOLLOW_LABEL: &str = "Follows it";
 
 /// The naming pane's one line of keys.

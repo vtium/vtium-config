@@ -21,7 +21,8 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::ui::{Action, Shared};
 use vtium_config_tab_help::HelpTab;
 use vtium_config_tab_help::page::{self, Layout, Look};
-use vtium_config_tab_help::topics::{ABOUT, EVERYWHERE, TOPICS};
+use vtium_config_tab_help::topics::{ABOUT, TOPICS};
+use vtium_config_tab_help::words;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract;
 use vtium_config_widgets::input::{Button, Key, Mouse};
@@ -191,8 +192,8 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
             assert_eq!(item.place, "Help");
             assert!(!item.fact.is_empty());
         }
-        assert_eq!(items[0].fact, "35 keys".to_owned());
-        assert_eq!(items[8].fact, "29 commands".to_owned());
+        assert_eq!(items[0].fact, words::key_count(35));
+        assert_eq!(items[8].fact, words::command_count(29));
         assert!(
             items[0]
                 .description
@@ -262,7 +263,11 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         assert_eq!(t.topic(), 0, "{fixture}");
         let rows = rows_of(&screen(&t, &shared, 100, 30, false));
         assert!(
-            rows[2].contains("Fonts  7 lines match"),
+            rows[2].contains(&format!(
+                "{}  {}",
+                words::TOPIC_FONTS,
+                words::lines_matching(7)
+            )),
             "{fixture}: {}",
             rows[2]
         );
@@ -371,7 +376,7 @@ fn a_search_that_matches_nothing_says_so() {
         let mut s = open_search(&t);
         search_keys(&mut t, &shared, &mut s, &typed("$qqqq"));
         let rows = rows_of(&screen(&t, &shared, 80, 25, false));
-        assert!(rows[2].contains("No topic matches"), "{}", rows[2]);
+        assert!(rows[2].contains(words::NO_TOPIC_MATCHES), "{}", rows[2]);
     }
 }
 
@@ -395,7 +400,7 @@ fn f1_lists_a_level_s_keys_from_its_tab_s_topic() {
         let what = contract::node("looks").expect("the Looks node").what;
         let first = what.split_whitespace().next().expect("a word");
         assert!(text[0].starts_with(first), "{width}: {}", text[0]);
-        let heading = lines.iter().find(|(l, _)| l == EVERYWHERE);
+        let heading = lines.iter().find(|(l, _)| l == words::EVERYWHERE);
         assert_eq!(heading.map(|(_, r)| *r), Some(Role::Heading), "{width}");
         // a key's line takes its first run's role
         let page = page::lay(&t.entries()[2], None, usize::from(width), false);

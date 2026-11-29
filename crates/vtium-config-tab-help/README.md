@@ -16,6 +16,7 @@ The crate forbids unsafe code and denies the lints that find a panic: unchecked 
 |---|---|
 | `src/lib.rs` | `HelpTab`, the tab's state, and its `Tab` and `Searchable` implementations. They hold the keys that move between and through the topics, and a click on a topic. They take the shell's search, give F1's list of a tab's keys, and give Find one item for each topic. |
 | `src/topics.rs` | The topics and what each one says, as entries that do not depend on the screen's width: what a tab is, its keys from the key table, the grid of the keys that work everywhere, the clicks, the commands and the About text. It also gives the lines the search matches. |
+| `src/words.rs` | What the tab says beyond the key table's rows: the topics' names, the sentences of Mouse and Commands, the heading over the keys that work everywhere, the line over a topic's page, and the fact Find shows beside each topic. `make strings-check` holds it to the rules for strings on screen. |
 | `src/page.rs` | How the tab is drawn: the column of topics, the rule, and the topic's page laid out for the pane's width, with which lines show when the page is longer than the pane. `Layout` gives the place of each topic, which a click is read against, and `step` scrolls by a window and keeps an entry whole where it can. |
 | `tests/` | The topics read against ADR-1403's tables and the overlay, the tab driven through its `Tab` methods, and its screens drawn with the frame at 100×30 and 80×25 on the screen map's machine and a large one, kept as snapshots under `tests/snapshots/`. |
 

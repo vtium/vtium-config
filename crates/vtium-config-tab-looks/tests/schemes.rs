@@ -20,8 +20,10 @@ use vtium_config_core::drafts::FritEdit;
 use vtium_config_core::ui::{Action, Change as UiChange, Command, Request, Shared};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::card::{self, Line};
+use vtium_config_tab_looks::forms;
 use vtium_config_tab_looks::list::{self, Item, Scheme};
 use vtium_config_tab_looks::schemes::{self, Kind};
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::tab::Tab;
 
@@ -153,7 +155,7 @@ fn n_makes_a_scheme_of_your_own_from_legacy_as_one_change_that_undo_takes_back()
             schemes::colors(&shared, &s),
             Some(Ok(vtium_term::Palette::named("legacy").unwrap_or_default()))
         );
-        assert_eq!(schemes::mark(&shared, &s), Some("new, not saved"));
+        assert_eq!(schemes::mark(&shared, &s), Some(words::NEW_NOT_SAVED));
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(
             drawn.contains("new-scheme · new, not saved"),
@@ -405,7 +407,7 @@ fn r_asks_once_naming_the_looks_and_the_yes_removes_the_scheme_as_one_change() {
         );
         let drawn = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(drawn.contains(&format!("{own} · removed")), "{drawn}");
-        assert!(drawn.contains("removed at the next save"), "{drawn}");
+        assert!(drawn.contains(words::REMOVED_AT_SAVE), "{drawn}");
         // r again takes the mark back as one change
         let made = act(&mut tab, &shared, "r.view.resources");
         fits(&made);
@@ -429,19 +431,18 @@ fn r_asks_once_naming_the_looks_and_the_yes_removes_the_scheme_as_one_change() {
 fn a_built_in_or_shipped_scheme_cannot_be_renamed_or_removed_and_the_key_says_why() {
     for (machine, build) in machines() {
         let shared = build();
-        for (kind, why) in [
-            (Kind::BuiltIn, "built in"),
-            (Kind::Shipped, "ships with vtium"),
-        ] {
+        for (kind, built_in) in [(Kind::BuiltIn, true), (Kind::Shipped, false)] {
             for row in ["f2.view.resources", "r.view.resources"] {
                 let (mut tab, name) = on(&shared, kind);
                 let made = act(&mut tab, &shared, row);
                 fits(&made);
                 let lines = said(&made);
-                assert!(
-                    lines.iter().any(|l| l.contains(&name) && l.contains(why)),
-                    "{machine} {kind:?} {row}: {lines:?}"
-                );
+                let why = if row.starts_with("f2") {
+                    forms::words::cannot_rename(&name, built_in)
+                } else {
+                    forms::words::cannot_remove_scheme(&name, built_in)
+                };
+                assert!(lines.contains(&why), "{machine} {kind:?} {row}: {lines:?}");
                 assert_eq!(made.len(), 1, "only the reason");
                 assert_eq!(tab.node(), "looks-resources");
             }

@@ -24,6 +24,7 @@ use vtium_config_core::ui::{Action, Shared};
 use vtium_config_tab_help::HelpTab;
 use vtium_config_tab_help::page::Layout;
 use vtium_config_tab_help::topics::TOPICS;
+use vtium_config_tab_help::words;
 use vtium_config_widgets::tab::Tab;
 
 /// A topic's name as a snapshot's file names it.
@@ -72,7 +73,7 @@ fn highlighted_in_reverse(mono: &Buffer, name: &str, what: &str) {
         .collect();
     let rows = rows_of(mono);
     match reversed.as_slice() {
-        [] if rows[2].contains("No topic matches") => {}
+        [] if rows[2].contains(words::NO_TOPIC_MATCHES) => {}
         [y] => {
             assert!(
                 rows[usize::from(*y)].contains(&format!(" {name} ")),

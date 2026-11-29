@@ -19,6 +19,7 @@ use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::found;
 use vtium_config_core::ui::{Action, Change as UiChange, Command, Request, Shared};
 use vtium_config_tab_looks::Looks;
+use vtium_config_tab_looks::forms;
 use vtium_config_tab_looks::forms::new_frit::{self, Field, Value};
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_widgets::contract;
@@ -153,7 +154,7 @@ fn a_new_font_set_made_in_the_form_is_one_change_of_the_document() {
     let mut tab = form_open(&shared);
     keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
     keep_choice(&mut tab, &shared, Field::Symbols, "DejaVu Sans Mono");
-    keep_choice(&mut tab, &shared, Field::Box, "the text font's own lines");
+    keep_choice(&mut tab, &shared, Field::Box, forms::words::BOX_FONT);
     keep_choice(&mut tab, &shared, Field::Fallback, "Cullet Mono");
     act(&mut tab, &shared, "end.layer.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
@@ -213,7 +214,7 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
                 else {
                     continue;
                 };
-                if choice.note == "built in" {
+                if choice.note == forms::words::BUILT_IN {
                     continue;
                 }
                 let font = shared
@@ -640,10 +641,10 @@ fn f1_on_the_form_says_what_a_font_set_is_and_each_role_holds() {
     let mut tab = form_open(&shared);
     let text = tab.full_text(&shared).unwrap_or_default();
     for label in [
-        "Text font",
-        "Box drawing",
+        forms::words::FIELD_TEXT,
+        forms::words::FIELD_BOX,
         "Scripts",
-        "Symbols and icons",
+        forms::words::FIELD_SYMBOLS,
         "Emoji",
         "Fallback",
     ] {
@@ -740,7 +741,11 @@ fn the_form_s_bar_names_enter_once_by_what_it_does_on_the_row() {
             assert_eq!(enter(&tab), ["choose"], "{machine}, on {field:?}");
         }
         to_field(&mut tab, &shared, Field::Name);
-        assert_eq!(enter(&tab), ["Type name"], "{machine}, on the name");
+        assert_eq!(
+            enter(&tab),
+            [forms::words::ENTER_ON_NAME],
+            "{machine}, on the name"
+        );
         act(&mut tab, &shared, "end.layer.new-frit");
         assert_eq!(enter(&tab), ["add"], "{machine}, on the last row");
     }
