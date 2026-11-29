@@ -79,7 +79,7 @@ pub fn command(
     match ran {
         Ok(()) => 0,
         Err(fail) => {
-            let _ = writeln!(err, "{}", words::failed(&fail.text()));
+            let _ = writeln!(err, "{}", words::failed(fail.text()));
             if fail.code() == 2 {
                 let _ = writeln!(err, "{}", words::TRY_HELP);
             }
