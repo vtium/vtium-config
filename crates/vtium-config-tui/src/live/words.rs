@@ -119,6 +119,12 @@ pub fn refused(font: &str) -> Message {
     }
 }
 
+/// What a macro's live run logs before Try live switches the console to
+/// `font`: the font as the switch names it, a font file by its full path.
+pub fn trial_command(font: &str) -> String {
+    format!("Try live, which switches the console's font to {font}")
+}
+
 /// The line when `t` asks for a trial of `what` while a macro plays on a
 /// scratch copy, where Try live acts on nothing.
 pub fn scratch_trial(what: &str) -> Message {
