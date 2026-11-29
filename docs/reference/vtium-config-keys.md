@@ -1375,9 +1375,9 @@ What opens over any view: questions, the live trial and the screen below the min
 
 ## `any.question.confirm`
 
-A question before an action: Install, Revert, Restore, New, or deleting a look.
+A question before an action: Install, Revert, Restore, New, deleting a look, or saving a file the check refuses.
 
-**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, or r on a look or a font set in looks.
+**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, or Ctrl-S on Save's review where vtium check-config refuses the file.
 
 **Leave it:** Y acts; Esc and Ctrl-C go back without acting; every other key, n included, does nothing.
 
@@ -1818,11 +1818,11 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 **Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
 
-**Leave it:** Ctrl-S or Enter saves through sudo and goes back to the tab; Esc goes back without saving.
+**Leave it:** Ctrl-S or Enter saves through sudo and goes back to the tab, and where the check refuses the file asks any.question.confirm first; Esc goes back without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. |
+| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels, and changes nothing. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
