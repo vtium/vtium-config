@@ -32,7 +32,7 @@ pub fn answered(used: &Used, text: &str) -> bool {
         State::Active => font
             .path
             .as_deref()
-            .is_some_and(|p| text.contains(&format!(" {} is not active", p.display()))),
+            .is_some_and(|p| text.contains(&format!(" {} is not active", p.display()))), // not on screen: the check's words, matched in its line
         State::Missing => font.optional_absent() && says_missing(font, text),
         _ => false,
     })

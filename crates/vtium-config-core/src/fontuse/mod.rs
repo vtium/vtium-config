@@ -33,6 +33,7 @@
 pub mod activate;
 pub mod checked;
 pub mod states;
+pub mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
