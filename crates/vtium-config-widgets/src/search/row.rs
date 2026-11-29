@@ -17,12 +17,9 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::{Position, Rect};
 
-use super::Search;
+use super::{Search, words};
 use crate::canvas;
 use crate::roles::Role;
-
-/// The syntax help, which every search row shows where it has room.
-pub const HELP: &str = "^start  $end  *anywhere · case ignored";
 
 /// The blanks the row keeps between the entry and the help.
 const GAP: usize = 2;
@@ -55,10 +52,11 @@ pub fn line(search: &Search, width: u16) -> Line {
     let used = canvas::cells(prompt)
         .saturating_add(canvas::cells(&entry))
         .saturating_add(2);
-    let with_fields = (!search.help().is_empty()).then(|| format!("{HELP} · {}", search.help()));
+    let with_fields =
+        (!search.help().is_empty()).then(|| format!("{} · {}", words::SYNTAX, search.help()));
     let help = with_fields
         .into_iter()
-        .chain(std::iter::once(HELP.to_owned()))
+        .chain(std::iter::once(words::SYNTAX.to_owned()))
         .find(|h| used.saturating_add(GAP).saturating_add(canvas::cells(h)) < width);
     Line {
         prompt,

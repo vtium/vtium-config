@@ -178,7 +178,7 @@ fn off_bar(key: &str) -> bool {
             | "Ctrl-U"
             | "Tab"
             | "Shift-Tab"
-            | "any letter"
+            | "any letter" // not on screen: a key's name in ADR-1403's key table, matched here
     ) || key.len() == 1 && key.bytes().all(|b| b.is_ascii_digit())
         || key.starts_with("Alt-")
         || key.starts_with("Click")

@@ -32,6 +32,7 @@
 
 pub mod matcher;
 pub mod row;
+pub mod words;
 
 use std::borrow::Cow;
 use std::rc::Rc;
