@@ -629,7 +629,10 @@ fn set_switches_a_vtium_console() {
 fn set_sends_nothing_to_a_terminal_that_is_not_vtium() {
     let (status, out, switches) = set("tiny5", Kind::Da1Only);
     assert_eq!(status, 1, "{out}");
-    assert!(out.contains("not a vtium console"), "{out}");
+    assert!(
+        out.contains(vtium_config_tui::live::words::NOT_VTIUM),
+        "{out}"
+    );
     assert_eq!(switches, Vec::<String>::new());
 }
 

@@ -562,7 +562,10 @@ fn the_first_macro_of_adr_1208_plays_to_its_end_on_a_scratch_copy() {
             assert!(!did.is_empty(), "{what}: Save checks");
             assert!(did.iter().all(|d| *d == name), "{what}: {did:?}");
             let screen = run.player.last_screen().join("\n");
-            assert!(screen.contains("scratch copy"), "{what}:\n{screen}");
+            assert!(
+                screen.contains(vtium_config_widgets::frame::words::SCRATCH_COPY),
+                "{what}:\n{screen}"
+            );
             assert!(
                 screen.contains("On a scratch copy, Save changes nothing.")
                     || screen.contains("Saved"),
@@ -1203,7 +1206,7 @@ fn the_top_row_says_scratch_copy_and_the_message_row_where_the_macro_ended() {
         "player-scratch",
         Mode::ScratchCopy,
         &vtium_config_tui::player::words::ended("cullet-11.vtmacro", 22),
-        "scratch copy",
+        vtium_config_widgets::frame::words::SCRATCH_COPY,
     );
 }
 
