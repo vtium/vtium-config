@@ -872,6 +872,7 @@ fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway(
             assert_eq!(
                 press(&mut app, Key::char('y')),
                 vec![Effect::Install(Plan {
+                    system_fonts: Vec::new(),
                     accepts: Accepts::Problems,
                     ..Plan::default()
                 })],
@@ -945,6 +946,7 @@ fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
     assert_eq!(
         press(&mut app, Key::char('y')),
         vec![Effect::Install(Plan {
+            system_fonts: Vec::new(),
             accepts: Accepts::Problems,
             ..Plan::default()
         })]
@@ -1017,10 +1019,6 @@ impl Loop for Folder {
     }
 
     fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
-        Err("no fonts here".to_owned())
-    }
-
-    fn install_font(&mut self) -> Result<(), String> {
         Err("no fonts here".to_owned())
     }
 

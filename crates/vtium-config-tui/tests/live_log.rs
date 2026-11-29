@@ -1,6 +1,7 @@
 //! A macro's live run logs each real command before it acts: Try live's
-//! switch of the console, Install as a system font, and Save's privileged
-//! step with the install bundle's folder. A command that cannot be logged
+//! switch of the console, and Save's privileged step with the install
+//! bundle's folder. Install as a system font runs no command of its own:
+//! it is a change of the document, which Save installs. A command that cannot be logged
 //! does not act, and its step fails.
 //!
 //! Each test plays a live macro through the loop the binary runs, on the
@@ -55,9 +56,6 @@ const TRIED: &str = "unifont";
 
 /// The person's own font file, which Install as a system font copies.
 const OWN: &str = "/home/user/.local/share/fonts/Mine-Regular.ttf";
-
-/// The command the stand-in machine names for the font's install.
-const FONT_COMMAND: &str = "sudo /usr/bin/vtium-config apply /home/user/.config/vtium/drafts/d1";
 
 /// The install bundle's folder the stand-in machine names for Save.
 const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
@@ -127,8 +125,8 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 }
 
-/// A machine that runs nothing: it records the font's install and the
-/// save, and hands the log each command as the real machine names it.
+/// A machine that runs nothing: it readies any font, records the save, and
+/// hands the log each command as the real machine names it.
 struct StandIn {
     did: Did,
 }
@@ -143,13 +141,7 @@ impl Loop for StandIn {
             source: source.to_path_buf(),
             target: PathBuf::from("/usr/local/share/fonts/Mine-Regular.ttf"),
             placement: Placement::New,
-            command: FONT_COMMAND.to_owned(),
         })
-    }
-
-    fn install_font(&mut self) -> Result<(), String> {
-        self.did.borrow_mut().push("install font".to_owned());
-        Ok(())
     }
 
     fn installed(&mut self) -> Result<Installed, String> {
@@ -320,7 +312,8 @@ fn logged(line: usize, command: &str) -> String {
 }
 
 #[test]
-fn a_live_run_logs_try_live_the_font_s_install_and_save_s_folder_before_each_acts() {
+fn a_live_run_logs_try_live_and_save_s_folder_before_each_acts_and_the_font_s_install_waits_for_save()
+ {
     for machine in Machine::BOTH {
         for size in SIZES {
             let what = format!("{} {}x{}", machine.name(), size.0, size.1);
@@ -335,8 +328,6 @@ fn a_live_run_logs_try_live_the_font_s_install_and_save_s_folder_before_each_act
                         &format!("Try live, which switches the console's font to {TRIED}")
                     ),
                     format!("console {TRIED}"),
-                    logged(7, FONT_COMMAND),
-                    "install font".to_owned(),
                     logged(10, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],

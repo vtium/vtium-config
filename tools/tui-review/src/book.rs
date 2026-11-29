@@ -502,10 +502,6 @@ impl Machine for Book {
         Err(NO_FONT.to_owned())
     }
 
-    fn install_font(&mut self) -> Result<(), String> {
-        Err(NO_FONT.to_owned())
-    }
-
     fn installed(&mut self) -> Result<Installed, String> {
         if let Some(text) = self.on_disk.take() {
             self.installed.text = Some(text);

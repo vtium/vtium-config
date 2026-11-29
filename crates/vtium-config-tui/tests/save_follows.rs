@@ -113,9 +113,6 @@ impl Loop for Counting {
     fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
         Err(String::new())
     }
-    fn install_font(&mut self) -> Result<(), String> {
-        Err(String::new())
-    }
     fn installed(&mut self) -> Result<Installed, String> {
         Ok(self.shared.document().installed().clone())
     }
@@ -194,9 +191,6 @@ impl Loop for Checks {
         None
     }
     fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
-        Err(String::new())
-    }
-    fn install_font(&mut self) -> Result<(), String> {
         Err(String::new())
     }
     fn check_in(

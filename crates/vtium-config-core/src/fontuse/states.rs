@@ -132,7 +132,9 @@ impl Counts {
 /// document's changes to the active resources `changes`, the one rule for
 /// a file a font set of the document names and for a file the Fonts tab
 /// lists that none names. The scan's trust mark stands for a file the
-/// scan found, and `machine.judge` judges any other.
+/// scan found, and `machine.judge` judges any other. A font of the
+/// person's own that the document installs as a system font is active
+/// where the document activates the installed copy, else not active.
 pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
     let found = machine.fonts.file(path);
     if found.is_none() && std::fs::symlink_metadata(path).is_err() {
@@ -142,14 +144,19 @@ pub fn judge(path: &Path, changes: &Changes, machine: &Machine<'_>) -> State {
         Some(f) => (f.resource.trust.clone(), f.resource.own),
         None => ((machine.judge)(path), false),
     };
+    // a font of the person's own that the document installs as a system
+    // font stands as the installed copy will
+    if own && let Some(target) = changes.install_of(path) {
+        return match changes.get(target) {
+            Some(Change::Activate) => State::Active,
+            _ => State::NotActive,
+        };
+    }
     match trust {
         Err(check) => return State::FailsTrust { check, own },
         Ok(()) if own => {
             return State::FailsTrust {
-                check: format!(
-                    "{}: this file is in your own folders, where vtium takes no font. Install it as a system font to use it.",
-                    path.display()
-                ),
+                check: crate::words::own_folder(&path.display().to_string()),
                 own,
             };
         }

@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 55  [PgUp] [PgDn]
+ Help             │ Fonts  lines 1 to 19 of 58  [PgUp] [PgDn]
                   │
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on
   Effects         │ this system as a tree of bitmap or outline, the class, the
@@ -12,14 +12,14 @@
   Mouse           │            they are all active, as one change. On a style,
   Commands        │            activates its file, or deactivates it where it
   About           │            is active. Deactivating asks first when a look
-                  │            uses it. On bitmap or outline and on a class,
-                  │            does nothing, since a whole group is too wide to
-                  │            activate, and the action bar does not offer it
-                  │            there.
+                  │            uses it. On a family or a style of your own,
+                  │            asks whether to install every file of it that is
+                  │            not installed yet as a system font and activate
+                  │            it, as one change. On bitmap or outline and on a
+                  │            class, does nothing, since a whole group is too
+                  │            wide to activate, and the action bar does not
+                  │            offer it there.
                   │   [A]      Activates the fonts the configuration uses that
                   │            are installed and trusted but not active, as one
-                  │            change, which Undo takes back and Save makes
-                  │            real. Says what it activated.
-                  │   [Enter]  On the filter line, shows the filters as a list.
 ────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                  [F10] Menu  [q] Quit

@@ -229,8 +229,6 @@ pub fn drive_with(
     mut source: Option<&mut dyn Source>,
 ) -> io::Result<Left> {
     let mut painter = Painter::new(app.color())?;
-    // the command of the font readied last, which a live run logs
-    let mut font_command = String::new();
     let mut decoder = Decoder::new();
     // the font helper's answers come back here, from any thread
     let back = Back::new(port.waker());
@@ -297,30 +295,13 @@ pub fn drive_with(
                             queue.extend(app.event(Event::FontReads(reads)));
                         }
                     }
-                    Effect::Desk(Op::SystemFont(path)) => {
-                        let ready = machine.ready_font(&path);
-                        if let Ok(r) = &ready {
-                            font_command.clone_from(&r.command);
-                        }
+                    Effect::Desk(Op::SystemFont { name, paths }) => {
+                        let ready = paths
+                            .iter()
+                            .map(|p| machine.ready_font(p))
+                            .collect::<Result<Vec<_>, String>>()
+                            .map(|fonts| crate::live::machine::Readied { name, fonts });
                         queue.extend(app.event(Event::FontReady(ready)));
-                    }
-                    // sudo asks for the password on the terminal, so the
-                    // install runs while the TUI steps aside, and the next
-                    // frame is drawn whole
-                    Effect::InstallFont => {
-                        if let Some(Err(why)) =
-                            source.as_deref_mut().map(|s| s.before_real(&font_command))
-                        {
-                            queue.extend(app.event(Event::FontInstalled(Err(why))));
-                            continue;
-                        }
-                        let mut done = Ok(());
-                        port.step_aside(&mut || {
-                            done = machine.install_font();
-                            Ok(())
-                        })?;
-                        port.write(&painter.forget()?)?;
-                        queue.extend(app.event(Event::FontInstalled(done)));
                     }
                     // Save reads the installed file again for its review
                     Effect::Desk(Op::Prepare) => {

@@ -36,10 +36,9 @@
 //! - ADR-1205 D4, "Fonts a configuration uses but has not activated": the
 //!   walk reads the batch, the layers and kbd's folders, never on a key.
 
-use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use vtium_config_core::apply::{self, Placement, SystemFont};
+use vtium_config_core::apply::{Placement, SystemFont};
 use vtium_config_core::document::{Document, Installed};
 use vtium_config_core::draft::Plan;
 use vtium_config_core::drafts::Checked;
@@ -52,14 +51,21 @@ use vtium_platform::listing::Roots;
 pub use super::helper::{Back, Helped};
 
 /// A font file readied for the install as a system font: where it comes
-/// from, where it goes, whether a file is there already, and the command
-/// that copies it, as the question shows it before it runs.
+/// from, where it goes, and whether a file is there already, as the
+/// question shows it before the install becomes a change of the document.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
     pub source: PathBuf,
     pub target: PathBuf,
     pub placement: Placement,
-    pub command: String,
+}
+
+/// The fonts readied for one install as system fonts, which the question
+/// names `name`: a family's name, or a font's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Readied {
+    pub name: String,
+    pub fonts: Vec<Ready>,
 }
 
 /// What the loop reads and does on the machine for the Actions menu and
@@ -69,15 +75,10 @@ pub trait Machine {
     /// cannot be read.
     fn devices(&mut self) -> Option<Present>;
 
-    /// Readies the font file `source` for the install: reads it, checks
-    /// that it may become a system font, and writes the draft the command
-    /// installs. `Err` says why it cannot.
+    /// Readies the font file `source` for the install: reads it, and
+    /// checks that it may become a system font. Save copies it later, with
+    /// the rest of the configuration. `Err` says why it cannot.
     fn ready_font(&mut self, source: &Path) -> Result<Ready, String>;
-
-    /// Runs the command that installs the font readied last, on the
-    /// terminal the loop has handed back, so sudo can ask for the
-    /// password. `Err` says why the font was not installed.
-    fn install_font(&mut self) -> Result<(), String>;
 
     /// What is installed now, vtium.conf and the font sets, which Save's
     /// review reads again before it opens. `Err` says why it cannot.
@@ -244,10 +245,6 @@ impl Machine for Nowhere {
     fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
         Err("vtium-config cannot install fonts here.".to_owned())
     }
-
-    fn install_font(&mut self) -> Result<(), String> {
-        Err("No font was readied.".to_owned())
-    }
 }
 
 /// This machine.
@@ -257,8 +254,6 @@ pub struct System {
     roots: Roots,
     /// udev's control socket, which says whether its daemon runs.
     control: PathBuf,
-    /// The command that installs the font readied last.
-    readied: Option<Vec<OsString>>,
 }
 
 impl System {
@@ -269,7 +264,6 @@ impl System {
             paths,
             roots,
             control,
-            readied: None,
         }
     }
 }
@@ -283,55 +277,12 @@ impl Machine for System {
     }
 
     fn ready_font(&mut self, source: &Path) -> Result<Ready, String> {
-        self.readied = None;
-        let targets = self.paths.targets();
-        let font = SystemFont::read(source, &targets)?;
-        let placement = font.placement();
-        let mut ready = Ready {
-            source: font.source.clone(),
-            target: font.target.clone(),
-            placement,
-            command: String::new(),
-        };
-        if placement == Placement::Identical {
-            return Ok(ready);
-        }
-        let draft = font.write_draft(&self.paths.drafts).map_err(|e| {
-            format!(
-                "vtium-config cannot write the draft under {}: {e}",
-                self.paths.drafts.display()
-            )
-        })?;
-        let program = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vtium-config"));
-        let route = apply::route(&targets, &self.paths.sudo);
-        let argv = apply::save_argv(&route, &program, &targets, &draft);
-        ready.command = vtium_config_core::vts::shown(&argv);
-        self.readied = Some(argv);
-        Ok(ready)
-    }
-
-    fn install_font(&mut self) -> Result<(), String> {
-        let Some(argv) = self.readied.take() else {
-            return Err("No font was readied.".to_owned());
-        };
-        if argv.is_empty() {
-            return Err("No font was readied.".to_owned());
-        }
-        let shown = vtium_config_core::vts::shown(&argv);
-        // sudo starts with the signals the loop holds released
-        let released = crate::port::signals::released(&argv);
-        let Some((program, args)) = released.split_first() else {
-            return Err("No font was readied.".to_owned());
-        };
-        let status = std::process::Command::new(program)
-            .args(args)
-            .status()
-            .map_err(|e| format!("{shown}: {e}"))?;
-        if status.success() {
-            Ok(())
-        } else {
-            Err(format!("{shown} ended with {status}."))
-        }
+        let font = SystemFont::read(source, &self.paths.targets())?;
+        Ok(Ready {
+            placement: font.placement(),
+            source: font.source,
+            target: font.target,
+        })
     }
 
     fn installed(&mut self) -> Result<Installed, String> {

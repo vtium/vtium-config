@@ -43,7 +43,7 @@ use vtium_config_core::ui::{Effect, Op, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
-use vtium_config_tui::live::machine::Ready;
+use vtium_config_tui::live::machine::{Readied, Ready};
 use vtium_config_tui::port::Painter;
 use vtium_config_tui::save::{Came, Saved};
 use vtium_config_widgets::keys::{Key, Reply};
@@ -264,8 +264,10 @@ impl Bench {
                     continue;
                 }
                 Effect::Desk(Op::Devices) => Event::Devices(Some(self.present.clone())),
-                Effect::Desk(Op::SystemFont(path)) => Event::FontReady(Ok(ready(&path))),
-                Effect::InstallFont => Event::FontInstalled(Ok(())),
+                Effect::Desk(Op::SystemFont { name, paths }) => Event::FontReady(Ok(Readied {
+                    name,
+                    fonts: paths.iter().map(|p| ready(p)).collect(),
+                })),
                 Effect::Desk(Op::Prepare) => Event::Save(Came::Read(Ok(self.installed.clone()))),
                 Effect::Install(_) => Event::Save(Came::Saved(Ok(Saved {
                     installed: self.installed.clone(),
@@ -362,11 +364,6 @@ fn ready(source: &Path) -> Ready {
     let file = source.file_name().map(PathBuf::from).unwrap_or_default();
     let target = PathBuf::from("/usr/local/share/fonts").join(file);
     Ready {
-        command: format!(
-            "sudo vtium-config apply {} {}",
-            source.display(),
-            target.display()
-        ),
         source: source.to_owned(),
         target,
         placement: Placement::New,

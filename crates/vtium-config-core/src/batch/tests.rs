@@ -65,6 +65,33 @@ fn a_changes_file_reads_back_as_it_was_written() {
 /// A large `NAME.batch` reads in one pass: each line finds its path
 /// through the index, so the read never walks the list again. The test
 /// counts the passes over the list instead of timing the read.
+/// A font of the person's own that a draft installs as a system font
+/// reads back with the path it installs at, beside the activation of that
+/// copy; a second install to the same path takes the place of the first,
+/// a settled draft keeps no install, and a line without its target is
+/// refused.
+#[test]
+fn an_install_reads_back_and_settles_with_the_draft() {
+    let mine = PathBuf::from("/home/u/.fonts/Mine.ttf");
+    let copy = PathBuf::from("/usr/local/share/fonts/Mine.ttf");
+    let mut changes = Changes::default();
+    changes.set_install(mine.clone(), Some(copy.clone()));
+    changes.set(copy.clone(), Some(Change::Activate));
+    assert_eq!(changes.len(), 2);
+    let read = Changes::parse(&changes.text("d"), Path::new("d.batch")).unwrap();
+    assert_eq!(read, changes);
+    assert_eq!(read.install_of(&mine), Some(copy.as_path()));
+    let other = PathBuf::from("/home/u/.local/share/fonts/Mine.ttf");
+    changes.set_install(other.clone(), Some(copy.clone()));
+    assert_eq!(changes.install_of(&mine), None);
+    assert_eq!(changes.install_of(&other), Some(copy.as_path()));
+    changes.settle(&batch(&[]));
+    assert_eq!(changes.installs().count(), 0);
+    let why =
+        Changes::parse("install /home/u/.fonts/Mine.ttf\n", Path::new("d.batch")).unwrap_err();
+    assert!(why.text().contains("line 1"), "{}", why.text());
+}
+
 #[test]
 fn a_large_changes_file_reads_without_a_scan_for_each_line() {
     let text: String = (0..26_000)

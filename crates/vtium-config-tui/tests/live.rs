@@ -36,8 +36,7 @@ use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::live::machine::{self, Ready};
-use vtium_config_tui::live::{WAIT, trial};
-use vtium_config_tui::port::Wake;
+use vtium_config_tui::live::{WAIT, trial, words as live_words};
 use vtium_config_widgets::keys::{Decoder, Event as Input, Key, Reply};
 use vtium_config_widgets::tab::Tab;
 
@@ -582,12 +581,11 @@ fn actions_read_devices_again_says_what_came_and_what_went() {
 }
 
 /// A machine that stands in for this one: it lists `devices`, readies any
-/// font, and counts the reads and the installs it ran.
+/// font, and counts the reads it ran.
 #[derive(Default)]
 struct StandIn {
     devices: Present,
     reads: usize,
-    installs: usize,
 }
 
 impl machine::Machine for StandIn {
@@ -600,18 +598,29 @@ impl machine::Machine for StandIn {
             source: source.to_path_buf(),
             target: PathBuf::from("/usr/local/share/fonts/Mine-Regular.ttf"),
             placement: Placement::New,
-            command: "sudo /usr/bin/vtium-config apply /home/user/.config/vtium/drafts/d1"
-                .to_owned(),
         })
-    }
-    fn install_font(&mut self) -> Result<(), String> {
-        self.installs += 1;
-        Ok(())
     }
 }
 
+/// Actions › Install as a system font… on the highlighted font of your
+/// own, readied by the stand-in machine: the question is open.
+fn asked(app: &mut App) {
+    keys(app, &["Alt-A", "i"]);
+    let mut stand_in = StandIn::default();
+    let ready =
+        machine::Machine::ready_font(&mut stand_in, Path::new(OWN)).map(|r| machine::Readied {
+            name: "Mine-Regular.ttf".to_owned(),
+            fonts: vec![r],
+        });
+    app.event(Event::FontReady(ready));
+}
+
+/// The installed copy of the font of your own, where the stand-in
+/// machine readies it.
+const TARGET: &str = "/usr/local/share/fonts/Mine-Regular.ttf";
+
 #[test]
-fn actions_install_as_a_system_font_asks_with_the_command_then_installs_through_the_step_aside() {
+fn actions_install_as_a_system_font_asks_then_installs_and_activates_as_one_change() {
     let (mut app, own) = app_in(Machine::Map, MAP, true);
     started(&mut app, Terminal::Vtium);
     // greyed on a system font: its letter does nothing
@@ -621,73 +630,111 @@ fn actions_install_as_a_system_font_asks_with_the_command_then_installs_through_
     *own.borrow_mut() = true;
     assert_eq!(
         keys(&mut app, &["Alt-A", "i"]),
-        [Effect::Desk(Op::SystemFont(PathBuf::from(OWN)))]
+        [Effect::Desk(Op::SystemFont {
+            name: "Mine-Regular.ttf".to_owned(),
+            paths: vec![PathBuf::from(OWN)],
+        })]
     );
-    let mut stand_in = StandIn::default();
-    let ready = machine::Machine::ready_font(&mut stand_in, Path::new(OWN));
-    app.event(Event::FontReady(ready));
+    keys(&mut app, &["Esc"]);
+    let before = app.shared().document().count();
+    asked(&mut app);
     let question = app.nav().question().map(|q| q.text.clone());
     assert_eq!(
         question.as_deref(),
-        Some("Install Mine-Regular.ttf as a system font?")
+        Some(live_words::system_font_question("Mine-Regular.ttf", 1).as_str())
     );
     assert_eq!(app.node(), "any.question.system-font");
     let screen = text(&app);
     for line in [
-        "Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf? vtium-config runs:",
-        "sudo /usr/bin/vtium-config apply /home/user/.config/vtium/drafts/d1",
-        "sudo asks for your password.",
+        "Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.",
+        "Nothing is copied yet.",
     ] {
         assert!(screen.contains(line), "{line:?}:\n{screen}");
     }
-    assert_eq!(press(&mut app, Key::char('y')), [Effect::InstallFont]);
-    app.event(Event::FontInstalled(Ok(())));
+    // the yes is one change of the document, and runs nothing
+    assert!(press(&mut app, Key::char('y')).is_empty());
+    let active = &app.shared().document().content().active;
+    assert_eq!(active.install_of(Path::new(OWN)), Some(Path::new(TARGET)));
     assert_eq!(
-        message(&app).as_deref(),
-        Some("Installed /usr/local/share/fonts/Mine-Regular.ttf. Activate it in Fonts to use it.")
+        active.get(Path::new(TARGET)),
+        Some(vtium_config_core::batch::Change::Activate)
     );
-    // Esc goes back without acting
-    keys(&mut app, &["Alt-A", "i"]);
-    app.event(Event::FontReady(machine::Machine::ready_font(
-        &mut stand_in,
-        Path::new(OWN),
-    )));
-    assert!(keys(&mut app, &["Esc"]).is_empty());
-    assert!(app.nav().question().is_none());
+    assert_eq!(app.shared().document().count(), before + 2);
+    assert_eq!(
+        message(&app),
+        Some(live_words::install_activated("Mine-Regular.ttf").line)
+    );
+    // Undo takes the install and the activation back together
+    keys(&mut app, &["Ctrl-Z"]);
+    let active = &app.shared().document().content().active;
+    assert_eq!(active.install_of(Path::new(OWN)), None);
+    assert_eq!(active.get(Path::new(TARGET)), None);
+    assert_eq!(app.shared().document().count(), before);
 }
 
 #[test]
-fn the_loop_installs_a_system_font_while_the_tui_steps_aside() {
-    use vtium_config_tui::port::drive_on;
-    let (app, own) = app_in(Machine::Map, MAP, true);
+fn a_family_of_your_own_installs_and_activates_every_file_as_one_change() {
+    let (mut app, own) = app_in(Machine::Map, MAP, true);
+    started(&mut app, Terminal::Vtium);
     *own.borrow_mut() = true;
-    // Alt+A, i, then y to the question, then a hangup
-    let mut port = common::Script::new(
-        Size::grid(100, 30),
-        vec![
-            vec![Wake::Bytes(b"\x1b[?62;22c".to_vec())],
-            vec![Wake::Bytes(b"\x1ba".to_vec())],
-            vec![Wake::Bytes(b"i".to_vec())],
-            vec![Wake::Bytes(b"y".to_vec())],
-            vec![Wake::Bytes(b"\x1ba".to_vec())],
-            vec![Wake::Bytes(b"r".to_vec())],
-        ],
-    );
-    let mut stand_in = StandIn {
-        devices: Machine::Large.shared().present,
-        ..StandIn::default()
+    let bold = "/home/user/.local/share/fonts/Mine-Bold.ttf";
+    let ready = |source: &str, target: &str| Ready {
+        source: PathBuf::from(source),
+        target: PathBuf::from(target),
+        placement: Placement::New,
     };
-    let left = drive_on(&mut port, &mut stand_in, app).expect("the loop runs");
-    assert_eq!(left.status, 129);
-    assert_eq!(stand_in.installs, 1);
-    assert_eq!(stand_in.reads, 1, "Read devices again read them once");
+    let bold_target = "/usr/local/share/fonts/Mine-Bold.ttf";
+    app.event(Event::FontReady(Ok(machine::Readied {
+        name: "Mine".to_owned(),
+        fonts: vec![ready(OWN, TARGET), ready(bold, bold_target)],
+    })));
     assert_eq!(
-        port.asides, 1,
-        "the install ran while the TUI stepped aside"
+        app.nav().question().map(|q| q.text.clone()),
+        Some(live_words::system_font_question("Mine", 2))
     );
-    // the frame after the step aside is drawn whole, with the message
-    let written = String::from_utf8_lossy(&port.written);
-    assert!(written.contains("Installed"), "{written}");
+    let steps = app.shared().documents.history().steps().len();
+    assert!(press(&mut app, Key::char('y')).is_empty());
+    assert_eq!(
+        app.shared().documents.history().steps().len(),
+        steps + 1,
+        "one change"
+    );
+    let active = &app.shared().document().content().active;
+    for (source, target) in [(OWN, TARGET), (bold, bold_target)] {
+        assert_eq!(
+            active.install_of(Path::new(source)),
+            Some(Path::new(target))
+        );
+        assert_eq!(
+            active.get(Path::new(target)),
+            Some(vtium_config_core::batch::Change::Activate)
+        );
+    }
+}
+
+#[test]
+fn the_install_s_n_installs_the_font_and_leaves_it_not_active() {
+    let (mut app, own) = app_in(Machine::Map, MAP, true);
+    started(&mut app, Terminal::Vtium);
+    *own.borrow_mut() = true;
+    asked(&mut app);
+    assert!(press(&mut app, Key::char('n')).is_empty());
+    assert!(app.nav().question().is_none());
+    let active = &app.shared().document().content().active;
+    assert_eq!(active.install_of(Path::new(OWN)), Some(Path::new(TARGET)));
+    assert_eq!(active.get(Path::new(TARGET)), None, "nothing is activated");
+    assert_eq!(
+        message(&app),
+        Some(live_words::install_only("Mine-Regular.ttf").line)
+    );
+    // Esc goes back without acting
+    asked(&mut app);
+    keys(&mut app, &["Ctrl-Z"]);
+    let count = app.shared().document().count();
+    asked(&mut app);
+    assert!(keys(&mut app, &["Esc"]).is_empty());
+    assert!(app.nav().question().is_none());
+    assert_eq!(app.shared().document().count(), count);
 }
 
 // The screens.
@@ -916,15 +963,13 @@ fn install_as_a_system_font_asks_first() {
         &|app, own| {
             started(app, Terminal::Vtium);
             *own.borrow_mut() = true;
-            keys(app, &["Alt-A", "i"]);
-            let mut stand_in = StandIn::default();
-            let ready = machine::Machine::ready_font(&mut stand_in, Path::new(OWN));
-            app.event(Event::FontReady(ready));
+            asked(app);
         },
         &[
-            "Install Mine-Regular.ttf as a system font?",
-            "sudo /usr/bin/vtium-config apply /home/user/.config/vtium/drafts/d1",
-            "[y]",
+            "Install Mine-Regular.ttf as a system font and activate it?",
+            "Copy Mine-Regular.ttf to",
+            "[y] Install and activate",
+            "[n] Install only",
         ],
     );
 }

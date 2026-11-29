@@ -26,7 +26,7 @@ use vtium_config_core::ui::{Effect, Op, Shared};
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
 use vtium_config_tui::editor::Edited;
-use vtium_config_tui::live::machine::Ready;
+use vtium_config_tui::live::machine::{Readied, Ready};
 use vtium_config_tui::player::Pace;
 use vtium_config_tui::player::fix::Playing;
 use vtium_config_tui::port::{Next, Source};
@@ -160,14 +160,12 @@ pub struct Did {
     pub exit: Option<u8>,
 }
 
-/// The stand-in machine: what is installed, and how often Save and the
-/// install of a system font ran.
+/// The stand-in machine: what is installed, and how often Save ran.
 #[derive(Debug)]
 pub struct Bench {
     pub installed: Installed,
     pub present: Present,
     pub saves: usize,
-    pub fonts: usize,
 }
 
 /// The TUI with its stand-ins.
@@ -223,7 +221,6 @@ impl Sim {
                 installed,
                 present: machine.present(),
                 saves: 0,
-                fonts: 0,
             },
             console_font: START_FONT.to_owned(),
             mouse: true,
@@ -392,14 +389,12 @@ impl Sim {
                     did.effects.push("devices".into());
                     Event::Devices(Some(self.bench.present.clone()))
                 }
-                Effect::Desk(Op::SystemFont(path)) => {
+                Effect::Desk(Op::SystemFont { name, paths }) => {
                     did.effects.push("system font".into());
-                    Event::FontReady(Ok(ready(&path)))
-                }
-                Effect::InstallFont => {
-                    did.effects.push("install font".into());
-                    self.bench.fonts = self.bench.fonts.saturating_add(1);
-                    Event::FontInstalled(Ok(()))
+                    Event::FontReady(Ok(Readied {
+                        name,
+                        fonts: paths.iter().map(|p| ready(p)).collect(),
+                    }))
                 }
                 Effect::Desk(Op::Prepare) => {
                     did.effects.push("prepare".into());
@@ -542,11 +537,6 @@ fn ready(source: &Path) -> Ready {
     let target = PathBuf::from("/usr/local/share/fonts").join(file);
     Ready {
         source: source.to_owned(),
-        command: format!(
-            "sudo vtium-config apply {} {}",
-            source.display(),
-            target.display()
-        ),
         target,
         placement: Placement::New,
     }
