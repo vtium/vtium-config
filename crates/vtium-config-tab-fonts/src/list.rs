@@ -33,6 +33,7 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
 
+use crate::active::{self, Source};
 use crate::states::{Item, Known};
 use crate::tree::{Entry, Level, Node, NodeId, Top};
 use crate::words;
@@ -46,8 +47,21 @@ pub enum Sel {
     Activate,
     /// A node of the tree: bitmap or outline, a class or a family.
     Node(NodeId),
-    /// A font.
+    /// A font, at its place in the tree.
     Item(Item),
+    /// A font's row under Active fonts.
+    Active(Item),
+}
+
+impl Sel {
+    /// The font the highlight stands on, at its place in the tree or under
+    /// Active fonts, where it stands on one.
+    pub fn item(self) -> Option<Item> {
+        match self {
+            Sel::Item(item) | Sel::Active(item) => Some(item),
+            Sel::Filter | Sel::Activate | Sel::Node(_) => None,
+        }
+    }
 }
 
 /// One row of the list.
@@ -59,6 +73,8 @@ pub enum Line {
     Entry(usize),
     /// A line that says why the list shows no font.
     Note(String),
+    /// The divider before Active fonts.
+    Rule,
 }
 
 impl Line {
@@ -69,25 +85,44 @@ impl Line {
             Line::Activate => Some(Sel::Activate),
             Line::Entry(e) => match known.entry(*e)? {
                 Entry::Node(n) => Some(Sel::Node(n.id)),
-                Entry::Leaf { at, .. } => known.items.get(*at).map(|i| Sel::Item(*i)),
+                Entry::Leaf { at, .. } => {
+                    let item = *known.items.get(*at)?;
+                    let listed = known.tree.active_of.get(*at).copied().flatten();
+                    Some(if listed == Some(*e) {
+                        Sel::Active(item)
+                    } else {
+                        Sel::Item(item)
+                    })
+                }
             },
-            Line::Note(_) => None,
+            Line::Note(_) | Line::Rule => None,
         }
     }
 }
 
-/// Which nodes are open: a first-level node unless the person closed it,
-/// any other node once the person opened it.
+/// Which nodes are open: a first-level node other than Active fonts
+/// unless the person closed it, any other node once the person opened it.
+/// While the search filters the list, every node over a match is open,
+/// except Active fonts, which stays as the person left it, so a match
+/// shows once unless the person opened the category.
 #[derive(Clone, Copy, Debug)]
 pub struct Opened<'a> {
     /// The nodes the person opened or closed against their default.
     pub toggled: &'a BTreeSet<NodeId>,
+    /// Whether the search filters the list.
+    pub searching: bool,
 }
 
 impl Opened<'_> {
     /// Whether `node` is open.
     pub fn open(&self, node: &Node) -> bool {
-        matches!(node.level, Level::Top(_)) != self.toggled.contains(&node.id)
+        self.forced(node) || node.level.open_by_default() != self.toggled.contains(&node.id)
+    }
+
+    /// Whether the search holds `node` open, so the person cannot close
+    /// it while the search filters the list.
+    pub fn forced(&self, node: &Node) -> bool {
+        self.searching && node.level != Level::Top(Top::Active)
     }
 }
 
@@ -148,8 +183,9 @@ pub fn header(known: &Known) -> Vec<Line> {
 
 /// The rows under the header: the tree's nodes that hold a font the list
 /// keeps, and the fonts under the open ones, or a line that says why
-/// there is none. While the search filters the list, every node over a
-/// match is open.
+/// there is none, with the divider before Active fonts where rows stand
+/// above it. While the search filters the list, every node over a match
+/// is open.
 pub fn body(
     known: &Known,
     shared: &Shared,
@@ -161,10 +197,7 @@ pub fn body(
         return vec![Line::Note(words::EMPTY.to_owned())];
     }
     let keep = |at: usize| kept(known, shared, filter, search, at);
-    let all_open = search.is_some();
-    let rows = known
-        .tree
-        .rows(&known.layout, &keep, &|n| opened.open(n), all_open);
+    let rows = known.tree.rows(&known.layout, &keep, &|n| opened.open(n));
     if rows.is_empty() {
         return match search.filter(|s| !s.entry().is_empty()) {
             Some(s) => vec![
@@ -174,7 +207,15 @@ pub fn body(
             None => vec![Line::Note(words::NONE_PASS.to_owned())],
         };
     }
-    rows.into_iter().map(Line::Entry).collect()
+    let mut out = Vec::with_capacity(rows.len().saturating_add(1));
+    for e in rows {
+        let active = matches!(known.node(e), Some(n) if n.level == Level::Top(Top::Active));
+        if active && !out.is_empty() {
+            out.push(Line::Rule);
+        }
+        out.push(Line::Entry(e));
+    }
+    out
 }
 
 /// The rows of the body a window of `rows` shows, from `top`, moved so
@@ -333,10 +374,16 @@ impl ListPane<'_> {
             Line::Activate => self.activate_line(),
             Line::Entry(e) => match self.known.entry(*e) {
                 Some(Entry::Node(n)) => self.node_line(*e, n, width),
-                Some(Entry::Leaf { at, depth, .. }) => self.item_line(*at, *depth, width),
+                Some(Entry::Leaf { at, depth, .. }) => self.item_line(*e, *at, *depth, width),
                 None => Vec::new(),
             },
             Line::Note(text) => vec![(format!(" {text}"), Role::Dim)],
+            // the divider, from under the names to the marks' end, as
+            // Settings draws the one before Changed settings
+            Line::Rule => vec![(
+                format!("  {}", "─".repeat(width.saturating_sub(3))),
+                Role::Dim,
+            )],
         }
     }
 
@@ -403,7 +450,7 @@ impl ListPane<'_> {
     /// name, then a family's mark, the look that uses it and its styles,
     /// or a group's count of fonts.
     fn node_line(&self, e: usize, node: &Node, width: usize) -> Vec<(String, Role)> {
-        let open = self.search.is_some() || self.opened.open(node);
+        let open = self.opened.open(node);
         let marker = if open { "▾ " } else { "▸ " };
         let lead = format!("{}{marker}", Self::indent(node.depth));
         let name_cells = name_cells(width).saturating_sub(canvas::cells(&lead));
@@ -413,6 +460,10 @@ impl ListPane<'_> {
             (pad(&node.name, name_cells), Role::Heading),
         ];
         match node.level {
+            Level::Family if self.known.tree.in_active(&self.known.layout, e) => {
+                out.extend(family_source(self.known, e));
+                out.push((words::family_aside(&node.styles, fonts), Role::Dim));
+            }
             Level::Family => {
                 let mark = family_mark(self.known, e);
                 let all = fonts > 0 && active == fonts;
@@ -426,6 +477,10 @@ impl ListPane<'_> {
             }
             Level::Top(Top::NotInstalled | Top::Elsewhere) => {
                 out.push((words::NAMES_IT.to_owned(), Role::Dim));
+            }
+            Level::Top(Top::Active) => {
+                let (fonts, _) = self.kept_counts(e).unwrap_or((fonts, active));
+                out.push((words::fonts(fonts), Role::Dim));
             }
             Level::Top(Top::Kind(_)) | Level::Class(_) => {
                 let (fonts, active) = self.kept_counts(e).unwrap_or((fonts, active));
@@ -453,19 +508,29 @@ impl ListPane<'_> {
         Some((kept.len(), active))
     }
 
-    /// A font's row: its style and its file's name, or its name, then its
-    /// mark, and the look that uses it beside a mark that is not active.
-    fn item_line(&self, at: usize, depth: usize, width: usize) -> Vec<(String, Role)> {
+    /// A font's row at the entry `e`: its style and its file's name, or
+    /// its name, then its mark, and the look that uses it beside a mark
+    /// that is not active. Under Active fonts, the row names where its
+    /// activation comes from in place of the mark, and a font of your own
+    /// that the document installs shows its system copy's name.
+    fn item_line(&self, e: usize, at: usize, depth: usize, width: usize) -> Vec<(String, Role)> {
         let Some(&item) = self.known.items.get(at) else {
             return Vec::new();
         };
+        let listed = self.known.tree.active_of.get(at).copied().flatten() == Some(e);
         let lead = Self::indent(depth);
         let mut name_cells = name_cells(width).saturating_sub(canvas::cells(&lead));
         let mut out = vec![(lead, Role::Row)];
         match item {
             Item::File(i) => {
                 let f = self.shared.found.fonts.files().get(i);
-                let file = f.map(|f| f.resource.name()).unwrap_or_default();
+                let file = match f {
+                    Some(f) if listed => active::shown_path(self.shared, f)
+                        .file_name()
+                        .map_or_else(|| f.resource.name(), |n| n.to_string_lossy().into_owned()),
+                    Some(f) => f.resource.name(),
+                    None => String::new(),
+                };
                 let mut style = self
                     .known
                     .spot(at)
@@ -495,6 +560,12 @@ impl ListPane<'_> {
             )),
         }
         let state_cells = width.saturating_sub(name_cells_of(&out)).saturating_sub(1);
+        if listed {
+            if let Some(source) = self.known.source(at) {
+                out.push(words::source_mark(source));
+            }
+            return out;
+        }
         let marks: Vec<(String, Role)> = match self.known.state(at) {
             None => vec![(words::ALWAYS.0.to_owned(), words::ALWAYS.1)],
             Some(state) => words::short_mark(state, state_cells)
@@ -538,6 +609,23 @@ pub fn family_mark(known: &Known, e: usize) -> Vec<(String, Role)> {
     }
     let (fonts, active) = known.counts_of.get(e).copied().unwrap_or((0, 0));
     words::family_mark(active, fonts)
+}
+
+/// The mark of the family at the entry `e` under Active fonts: the
+/// source its fonts share, else how many sources they have.
+pub fn family_source(known: &Known, e: usize) -> Vec<(String, Role)> {
+    let mut sources: Vec<&Source> = Vec::new();
+    for at in known.tree.under(&known.layout, e) {
+        if let Some(s) = known.source(at)
+            && !sources.contains(&s)
+        {
+            sources.push(s);
+        }
+    }
+    match sources.as_slice() {
+        [one] => vec![words::source_mark(one)],
+        _ => vec![(words::sources(sources.len()), Role::Active)],
+    }
 }
 
 /// The look first among the users of the family at the entry `e`'s

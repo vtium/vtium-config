@@ -262,14 +262,14 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         assert_eq!(t.topic(), 0, "{fixture}");
         let rows = rows_of(&screen(&t, &shared, 100, 30, false));
         assert!(
-            rows[2].contains("Fonts  5 lines match"),
+            rows[2].contains("Fonts  7 lines match"),
             "{fixture}: {}",
             rows[2]
         );
         assert_eq!(
             listed(&t, &shared),
             [
-                "Fonts            5",
+                "Fonts            7",
                 "Effects          2",
                 "Looks            4",
                 "Commands         5"
@@ -277,8 +277,8 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
         );
         // Down moves the search's highlight among the lines that match
         // while the cursor stays, and the highlighted line's topic shows
-        search_keys(&mut t, &shared, &mut s, &[plain(Code::Down); 4]);
-        assert_eq!(t.topic(), 0, "{fixture}: Fonts has five lines");
+        search_keys(&mut t, &shared, &mut s, &[plain(Code::Down); 6]);
+        assert_eq!(t.topic(), 0, "{fixture}: Fonts has seven lines");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Down)]);
         assert_eq!(t.topic(), 1, "{fixture}");
         search_keys(&mut t, &shared, &mut s, &[plain(Code::Up)]);

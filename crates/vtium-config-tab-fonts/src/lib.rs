@@ -69,6 +69,7 @@
 //!   console.
 //! - ADR-1205 D2: the tree, and Space at a family or a single style.
 
+pub mod active;
 pub mod detail;
 pub mod facts;
 pub mod layout;
@@ -162,6 +163,10 @@ pub struct Fonts {
     /// The viewer the tab was last drawn in, which a click and a page's
     /// step are read against.
     seen: Cell<Rect>,
+    /// Where the highlight last stood among the rows it can stand on,
+    /// which it keeps when its row leaves the list, as a font deactivated
+    /// under Active fonts does.
+    row: Cell<usize>,
 }
 
 /// The filters, as the list box's choices.
@@ -216,6 +221,7 @@ impl Fonts {
             layout: RefCell::new(Rc::new(Layout::default())),
             known: RefCell::new(Rc::new(Known::default())),
             seen: Cell::new(Rect::default()),
+            row: Cell::new(0),
         }
     }
 
@@ -241,6 +247,7 @@ impl Fonts {
     fn opened(&self) -> Opened<'_> {
         Opened {
             toggled: &self.toggled,
+            searching: self.search.is_some(),
         }
     }
 
@@ -297,21 +304,34 @@ impl Fonts {
         match self.sel {
             Sel::Node(id) => known.node_entry(id),
             Sel::Item(item) => known.item_entry(item),
+            Sel::Active(item) => known.active_entry(item),
             Sel::Filter | Sel::Activate => None,
         }
     }
 
     /// The highlight, kept where it stands while the list still shows
     /// it, else on the nearest node over it that the list shows, else on
-    /// the filter line.
+    /// the filter line. Where its row left the tree, as a font
+    /// deactivated under Active fonts leaves it, the highlight takes the
+    /// row now at the place it stood.
     fn settled_sel(&self, known: &Known, shared: &Shared) -> Sel {
         let order = self.order(known, shared);
-        if order.contains(&self.sel) {
+        if let Some(at) = order.iter().position(|s| *s == self.sel) {
+            self.row.set(at);
             return self.sel;
         }
-        self.sel_entry(known)
+        let Some(e) = self.sel_entry(known) else {
+            let gone = matches!(self.sel, Sel::Node(_) | Sel::Item(_) | Sel::Active(_));
+            let at = self.row.get().min(order.len().saturating_sub(1));
+            return match order.get(at) {
+                Some(&sel) if gone => sel,
+                _ => Sel::Filter,
+            };
+        };
+        known
+            .tree
+            .over(&known.layout, e)
             .into_iter()
-            .flat_map(|e| known.tree.over(&known.layout, e))
             .filter_map(|p| known.node(p).map(|n| Sel::Node(n.id)))
             .find(|s| order.contains(s))
             .unwrap_or(Sel::Filter)
@@ -336,8 +356,7 @@ impl Fonts {
     fn file<'s>(&self, shared: &'s Shared) -> Option<&'s FontFile> {
         let item = match (&self.open, self.sel) {
             (Open::Detail { item, .. }, _) => *item,
-            (_, Sel::Item(item)) => item,
-            _ => return None,
+            (_, sel) => sel.item()?,
         };
         match item {
             Item::File(i) => shared.found.fonts.files().get(i),
@@ -374,8 +393,10 @@ impl Fonts {
             )
         };
         match self.sel {
-            Sel::Item(Item::File(i)) => path(i),
-            Sel::Item(Item::BuiltIn(name)) => Some(name.to_owned()),
+            Sel::Item(Item::File(i)) | Sel::Active(Item::File(i)) => path(i),
+            Sel::Item(Item::BuiltIn(name)) | Sel::Active(Item::BuiltIn(name)) => {
+                Some(name.to_owned())
+            }
             Sel::Node(id) => {
                 let known = self.known(shared);
                 let e = known.node_entry(id)?;
@@ -693,10 +714,9 @@ impl Searchable for Fonts {
 
     /// The highlighted font's place among every font the tab lists.
     fn highlighted(&self) -> Option<usize> {
-        match self.sel {
-            Sel::Item(item) => self.known.borrow().position(item),
-            _ => None,
-        }
+        self.sel
+            .item()
+            .and_then(|item| self.known.borrow().position(item))
     }
 
     fn count(&self) -> usize {

@@ -1,4 +1,4 @@
-== map machine, 100×30: fonts.font (keys: 1 End Enter)
+== map machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  JetBrains Mono                                                                                     
@@ -60,7 +60,7 @@ bbbbbbbbbbbbbbb.................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................................................bbbrrrrrr
-== map machine, 80×25: fonts.font (keys: 1 End Enter)
+== map machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  JetBrains Mono                                                                 
@@ -112,7 +112,7 @@ bbbbbbbbbbbbbbb.................................................................
 ................................................................................
 ................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.................................bbbrrrrrr
-== large machine, 100×30: fonts.font (keys: 1 End Enter)
+== large machine, 100×30: fonts.font (keys: 1 End PgUp Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  proof                                                                                              
@@ -174,7 +174,7 @@ bbbbbb..........................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.....................................................bbbrrrrrr
-== large machine, 80×25: fonts.font (keys: 1 End Enter)
+== large machine, 80×25: fonts.font (keys: 1 End PgUp Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  proof                                                                          

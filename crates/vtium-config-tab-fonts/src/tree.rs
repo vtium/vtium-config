@@ -45,6 +45,10 @@ pub enum Top {
     NotInstalled,
     /// The files a font set names outside the folders the scan reads.
     Elsewhere,
+    /// Every font the configuration presents to vtium, by family and
+    /// style, below a divider at the tree's end: each font a second time,
+    /// beside the place it has above.
+    Active,
 }
 
 impl Top {
@@ -54,6 +58,7 @@ impl Top {
             Top::Kind(k) => k.name(),
             Top::NotInstalled => "Not installed",
             Top::Elsewhere => "Outside the font folders",
+            Top::Active => crate::words::ACTIVE_FONTS,
         }
     }
 }
@@ -140,6 +145,15 @@ pub enum Level {
     Family,
 }
 
+impl Level {
+    /// Whether a node of this level is open until the person closes it:
+    /// a first-level node of the tree is, and Active fonts, every class
+    /// and every family is closed until the person opens it.
+    pub fn open_by_default(self) -> bool {
+        matches!(self, Level::Top(t) if t != Top::Active)
+    }
+}
+
 /// A node's name for the highlight and the open nodes, the same for the
 /// same node in every build of the tree: a digest of its path.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -199,10 +213,23 @@ impl Entry {
 /// their paths. A node opens where a font's path first differs from the
 /// one before it.
 pub fn build(spots: &[&Spot], first: usize, base: usize) -> Vec<Entry> {
+    let fonts: Vec<(&Spot, usize)> = spots
+        .iter()
+        .enumerate()
+        .map(|(k, s)| (*s, first.saturating_add(k)))
+        .collect();
+    build_of(&fonts, base)
+}
+
+/// The entries of `fonts`, each a spot and the font's number among the
+/// tab's fonts, numbered from `base`, as [`build`] lays them out. The
+/// numbers may come in any order, so the Active fonts category lists
+/// fonts the tree already holds above it.
+pub fn build_of(fonts: &[(&Spot, usize)], base: usize) -> Vec<Entry> {
     let mut out: Vec<Entry> = Vec::new();
     // the open nodes, outermost first: their step and their entry
     let mut open: Vec<(Step, usize)> = Vec::new();
-    for (k, spot) in spots.iter().enumerate() {
+    for &(spot, at) in fonts {
         let path = spot.path();
         let same = open
             .iter()
@@ -224,6 +251,7 @@ pub fn build(spots: &[&Spot], first: usize, base: usize) -> Vec<Entry> {
                 s.hash(&mut h);
             }
             step.hash(&mut h);
+            let id = NodeId(h.finish());
             let (level, name) = match step {
                 Step::Top(t) => (Level::Top(*t), t.name().to_owned()),
                 Step::Class(c) => (Level::Class(*c), c.name().to_owned()),
@@ -238,7 +266,7 @@ pub fn build(spots: &[&Spot], first: usize, base: usize) -> Vec<Entry> {
             }
             let e = base.saturating_add(out.len());
             out.push(Entry::Node(Node {
-                id: NodeId(h.finish()),
+                id,
                 level,
                 name,
                 depth: open.len(),
@@ -257,7 +285,7 @@ pub fn build(spots: &[&Spot], first: usize, base: usize) -> Vec<Entry> {
             n.styles.push(spot.style.clone());
         }
         out.push(Entry::Leaf {
-            at: first.saturating_add(k),
+            at,
             depth: open.len(),
             parent: open.last().map(|(_, e)| *e),
         });
@@ -366,8 +394,11 @@ pub struct Tree {
     pub base: usize,
     /// Each node's entry, by its name.
     pub nodes: BTreeMap<NodeId, usize>,
-    /// Each font's entry, by its number among the tab's fonts.
+    /// Each font's entry, by its number among the tab's fonts: its place
+    /// above the divider.
     pub leaf_of: Vec<usize>,
+    /// Each font's entry under Active fonts, where it is listed there.
+    pub active_of: Vec<Option<usize>>,
 }
 
 impl Tree {
@@ -379,20 +410,45 @@ impl Tree {
             base,
             nodes: BTreeMap::new(),
             leaf_of: vec![0; fonts],
+            active_of: vec![None; fonts],
         };
+        let mut placed = vec![false; fonts];
         for (e, entry) in layout.entries.iter().chain(tree.more.iter()).enumerate() {
             match entry {
                 Entry::Node(n) => {
                     tree.nodes.insert(n.id, e);
                 }
-                Entry::Leaf { at, .. } => {
-                    if let Some(slot) = tree.leaf_of.get_mut(*at) {
-                        *slot = e;
+                // a font's first entry is its place in the tree, and a
+                // second is its row under Active fonts
+                Entry::Leaf { at, .. } => match placed.get_mut(*at) {
+                    Some(seen) if !*seen => {
+                        *seen = true;
+                        if let Some(slot) = tree.leaf_of.get_mut(*at) {
+                            *slot = e;
+                        }
                     }
-                }
+                    _ => {
+                        if let Some(slot) = tree.active_of.get_mut(*at) {
+                            *slot = Some(e);
+                        }
+                    }
+                },
             }
         }
         tree
+    }
+
+    /// Whether the entry `e` is under Active fonts, or is Active fonts.
+    pub fn in_active(&self, layout: &Layout, e: usize) -> bool {
+        let mut at = Some(e);
+        while let Some(x) = at {
+            match self.entry(layout, x) {
+                Some(Entry::Node(n)) if n.level == Level::Top(Top::Active) => return true,
+                Some(entry) => at = entry.parent(),
+                None => return false,
+            }
+        }
+        false
     }
 
     /// The entry numbered `e`.
@@ -423,14 +479,12 @@ impl Tree {
 
     /// The entries the list shows, in order: each node that has a font
     /// `keep` keeps under it, and each kept font whose nodes are all
-    /// open. `open` says whether a node is open; where `all_open`, as
-    /// while a search filters the list, every node with a kept font is.
+    /// open. `open` says whether a node is open.
     pub fn rows(
         &self,
         layout: &Layout,
         keep: &dyn Fn(usize) -> bool,
         open: &dyn Fn(&Node) -> bool,
-        all_open: bool,
     ) -> Vec<usize> {
         let len = self.len();
         let mut has = vec![false; len];
@@ -465,7 +519,7 @@ impl Tree {
             }
             out.push(e);
             e = match self.entry(layout, e) {
-                Some(Entry::Node(n)) if !(all_open || open(n)) => n.end.max(e.saturating_add(1)),
+                Some(Entry::Node(n)) if !open(n) => n.end.max(e.saturating_add(1)),
                 _ => e.saturating_add(1),
             };
         }
