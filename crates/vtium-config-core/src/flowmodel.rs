@@ -203,7 +203,7 @@ fn when_lost(w: WhenDisplayLost) -> String {
     match w {
         WhenDisplayLost::Keep => "keep".to_owned(),
         WhenDisplayLost::Hangup => "hangup".to_owned(),
-        WhenDisplayLost::HangupAfter(s) => format!("hangup {s}"),
+        WhenDisplayLost::HangupAfter(s) => format!("hangup {s}"), // not on screen: a value of vtium.conf
     }
 }
 
@@ -272,7 +272,7 @@ pub fn build(text: &str, present: &Present, draft: Option<Draft>) -> Flow {
             });
             let state = match (kept, error) {
                 (false, error) => {
-                    RuleState::Error(error.unwrap_or_else(|| "vtium ignores this rule".to_owned()))
+                    RuleState::Error(error.unwrap_or_else(|| crate::words::RULE_IGNORED.to_owned()))
                 }
                 _ if !present.udev && needs_udev.contains(&w.line) => RuleState::NeedsUdev,
                 _ if shadowed.is_some() => RuleState::Shadowed(shadowed.unwrap_or_default()),
@@ -430,17 +430,19 @@ pub fn state_words(flow: &Flow, rule: &Rule) -> String {
     match &rule.state {
         RuleState::Matches => String::new(),
         RuleState::MatchesNothing if general(&rule.selector) => match rule.kind {
-            Kind::Display => "matches no connected display".to_owned(),
-            Kind::Input => "matches no connected device".to_owned(),
+            Kind::Display => crate::words::NO_DISPLAY_MATCHES.to_owned(),
+            Kind::Input => crate::words::NO_DEVICE_MATCHES.to_owned(),
         },
-        RuleState::MatchesNothing => "in a rule, not connected".to_owned(),
-        RuleState::Shadowed(by) => format!("rule {} matches first", by.saturating_add(1)),
-        RuleState::NeedsUdev => "needs udev".to_owned(),
+        RuleState::MatchesNothing => crate::words::NOT_CONNECTED.to_owned(),
+        RuleState::Shadowed(by) => crate::words::matches_first(by.saturating_add(1)),
+        RuleState::NeedsUdev => crate::words::NEEDS_UDEV.to_owned(),
         RuleState::Error(why) => why.clone(),
     }
     .to_owned()
         + match flow.target(rule) {
-            Target::Missing if !matches!(rule.state, RuleState::Error(_)) => "! head not found",
+            Target::Missing if !matches!(rule.state, RuleState::Error(_)) => {
+                crate::words::HEAD_NOT_FOUND
+            }
             _ => "",
         }
 }
@@ -459,11 +461,7 @@ pub fn state_line(
     beside: crate::drafts::Beside,
     problems: usize,
 ) -> String {
-    let problems = match problems {
-        0 => "no problems".to_owned(),
-        1 => "1 problem".to_owned(),
-        n => format!("{n} problems"),
-    };
+    let problems = crate::words::problems(problems);
     // a draft is the same as installed only when its text is the
     // installed file's and nothing waits beside it
     let words = std::iter::once(match state {
@@ -474,7 +472,7 @@ pub fn state_line(
     .chain(beside.words())
     .collect::<Vec<_>>()
     .join(", ");
-    format!("draft {name}: {words} · {problems}")
+    crate::words::state_line(name, &words, &problems)
 }
 
 /// The flow as `vtium config flow` prints it, under `first`, the state
@@ -487,14 +485,15 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
             let _ = write!(line, " ({})", d.detail);
         }
         if !d.found {
-            line.push_str(" * in a rule, not connected");
+            line.push_str(" * ");
+            line.push_str(crate::words::NOT_CONNECTED);
         }
         match d.rule {
             Some(r) => {
-                let _ = write!(line, " -> rule {}", r.saturating_add(1));
+                let _ = write!(line, " {}", crate::words::sent_by_rule(r.saturating_add(1)));
             }
             None => {
-                let _ = write!(line, " -> policy {}", flow.policy);
+                let _ = write!(line, " {}", crate::words::sent_by_policy(&flow.policy));
             }
         }
         let _ = writeln!(out, "{line}");
@@ -522,16 +521,15 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     for d in &flow.displays {
         device(&mut out, d);
     }
-    out.push_str("display rules\n");
+    out.push_str(crate::words::DISPLAY_RULES);
+    out.push('\n');
     rules(&mut out, Kind::Display);
     out.push_str("heads\n");
     for h in &flow.heads {
-        let consoles = if h.consoles == 1 {
-            "1 console".to_owned()
-        } else {
-            format!("{} consoles", h.consoles)
-        };
-        let mut line = format!("  {}: {consoles}, look {}", h.name, h.look);
+        let mut line = format!(
+            "  {}",
+            crate::words::head_line(&h.name, &crate::words::consoles(h.consoles), &h.look)
+        );
         for (k, v) in &h.keys {
             let _ = write!(line, ", {k} {v}");
         }
@@ -541,31 +539,34 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     for (i, l) in flow.looks.iter().enumerate() {
         let mut line = format!("  {}:", l.name);
         if !l.frit.is_empty() {
-            let _ = write!(line, " frit {}", l.frit);
+            let _ = write!(line, " frit {}", l.frit); // not on screen: the key and value as vtium.conf writes them
         }
         if l.points > 0 {
-            let _ = write!(line, " {} pt", l.points);
+            let _ = write!(line, " {}", crate::words::points(l.points));
         }
         if l.frit.is_empty() && l.points == 0 {
-            line.push_str(" the font set at the top of vtium.conf");
+            line.push(' ');
+            line.push_str(crate::words::TOP_FONT_SET);
         }
         if !flow.used(i) {
-            line.push_str(" (no head uses it)");
+            line.push_str(&format!(" ({})", crate::words::NO_HEAD_USES_IT));
         }
         if let Some(p) = &l.problem {
             let _ = write!(line, " ({p})");
         }
         let _ = writeln!(out, "{line}");
     }
-    out.push_str("input rules\n");
+    out.push_str(crate::words::INPUT_RULES);
+    out.push('\n');
     rules(&mut out, Kind::Input);
-    out.push_str("input devices\n");
+    out.push_str(crate::words::INPUT_DEVICES);
+    out.push('\n');
     for d in &flow.inputs {
         device(&mut out, d);
     }
-    let _ = writeln!(out, "policy {}", flow.policy);
+    let _ = writeln!(out, "{}", crate::words::policy(&flow.policy));
     for m in missing {
-        let _ = writeln!(out, "missing: {m}");
+        let _ = writeln!(out, "{}", crate::words::missing(m));
     }
     out
 }

@@ -32,7 +32,7 @@ pub const HEADER: &str = "\
 # /etc/vtium/vtium.conf.example describes every setting and shows its default.
 # vtium --help lists every setting with a one-line description.
 
-";
+"; // not on screen: the comment at the top of vtium.conf, which a draft's text is compared with
 
 /// How a draft stands against the installed file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,9 +49,9 @@ impl State {
     /// The words the status line and `flow`'s first line say.
     pub fn words(&self) -> String {
         match *self {
-            State::Same => "same as installed".to_owned(),
+            State::Same => crate::words::SAME_AS_INSTALLED.to_owned(),
             State::Changed { added, removed } => lines(added, removed),
-            State::Stale { .. } => "made before the installed file changed".to_owned(),
+            State::Stale { .. } => crate::words::MADE_BEFORE_CHANGE.to_owned(),
         }
     }
 
@@ -75,19 +75,7 @@ impl State {
 
 /// `3 lines added, 1 removed`, as the confirmations and the state say it.
 pub fn lines(added: usize, removed: usize) -> String {
-    let n = |n: usize| {
-        if n == 1 {
-            "1 line".to_owned()
-        } else {
-            format!("{n} lines")
-        }
-    };
-    match (added, removed) {
-        (0, 0) => "no lines changed".to_owned(),
-        (a, 0) => format!("{} added", n(a)),
-        (0, r) => format!("{} removed", n(r)),
-        (a, r) => format!("{} added, {r} removed", n(a)),
-    }
+    crate::words::lines_changed(added, removed)
 }
 
 /// The lines added to and removed from `old` to make `new`.
@@ -107,7 +95,7 @@ pub fn counts(old: &str, new: &str) -> (usize, usize) {
 pub fn diff(old_name: &str, old: &str, new_name: &str, new: &str) -> String {
     let mut out = format!("--- {old_name}\n+++ {new_name}\n");
     for c in changes(old, new) {
-        out.push_str(&format!("@@ line {}\n", c.line));
+        out.push_str(&format!("{}\n", crate::words::hunk(c.line)));
         if let Some(o) = &c.old {
             out.push_str(&format!("-{o}\n"));
         }
@@ -329,7 +317,7 @@ impl Session<'_> {
             From::Draft(other) => (
                 self.store
                     .read_draft(&other)?
-                    .ok_or_else(|| Fail::Usage(format!("there is no draft named {other}")))?,
+                    .ok_or_else(|| Fail::Usage(crate::words::no_draft(&other)))?,
                 self.store.batch_changes(&other)?,
             ),
         };
@@ -438,11 +426,8 @@ impl Session<'_> {
         let old = match &installed {
             Installed::Missing => None,
             Installed::Read(_) => text.map(str::to_owned),
-            Installed::Refused(why) => crate::places::read_conf(&path).map_err(|e| {
-                Fail::File(format!(
-                    "{why} vtium-config cannot replace the file: {e}. Remove it as root, and the install then writes a new one."
-                ))
-            })?,
+            Installed::Refused(why) => crate::places::read_conf(&path)
+                .map_err(|e| Fail::File(crate::words::cannot_replace(why, &e)))?,
         };
         Ok(Some(FileEdit { path, old, new }))
     }
@@ -643,9 +628,9 @@ impl Session<'_> {
             .stdin(std::process::Stdio::null())
             .output()
             .map_err(|e| {
-                Fail::File(format!(
-                    "the check could not run: {}: {e}",
-                    self.paths.vtium.to_string_lossy()
+                Fail::File(crate::words::check_could_not_run(
+                    self.paths.vtium.to_string_lossy(),
+                    e,
                 ))
             })?;
         let copied = copy.path.to_string_lossy().into_owned();
@@ -710,9 +695,9 @@ impl Session<'_> {
     ) -> Result<Option<Ready>, Fail> {
         let installed = self.installed()?;
         if over == Over::Refuse && self.stale(name, installed.as_deref())? {
-            return Err(Fail::Changed(format!(
-                "Nothing installed: {} changed after draft {name} was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.",
-                self.installed_path().display()
+            return Err(Fail::Changed(crate::words::changed_since_draft(
+                self.installed_path().display(),
+                name,
             )));
         }
         let (frits, notes) = self.frit_changes(name)?;
@@ -727,9 +712,9 @@ impl Session<'_> {
                 &removal.name,
                 Some(text),
             ) {
-                return Err(Fail::Check(format!(
-                    "nothing installed: {} is not removed: {by} uses it. The draft keeps your changes.",
-                    removal.path.display()
+                return Err(Fail::Check(crate::words::not_removed_in_use(
+                    removal.path.display(),
+                    &by,
                 )));
             }
         }
@@ -743,9 +728,7 @@ impl Session<'_> {
             let _ = writeln!(out, "{line}");
         }
         if !folder.is_empty() {
-            return Err(Fail::Check(format!(
-                "nothing installed: the font set folder of draft {name} holds files that are no font set change, or font sets that cannot be read. The draft keeps your changes."
-            )));
+            return Err(Fail::Check(crate::words::font_set_folder_refused(name)));
         }
         let schemes = self.scheme_changes(name)?;
         let refused = self.scheme_problems(name, text)?;
@@ -753,9 +736,7 @@ impl Session<'_> {
             let _ = writeln!(out, "{line}");
         }
         if !refused.is_empty() {
-            return Err(Fail::Check(format!(
-                "nothing installed: draft {name} holds a color scheme change that cannot be installed. The draft keeps your changes."
-            )));
+            return Err(Fail::Check(crate::words::scheme_refused(name)));
         }
         let accepts = if checked.clears() {
             Accepts::Nothing
@@ -764,18 +745,13 @@ impl Session<'_> {
         } else if checked.no_route_only(&shown.to_string_lossy()) {
             Accepts::NoRoute
         } else {
-            return Err(Fail::Check(format!(
-                "nothing installed: the check found problems in draft {name}. The draft keeps your changes."
-            )));
+            return Err(Fail::Check(crate::words::check_found_problems(name)));
         };
         let batch = self.batch_edit(name)?;
         if batch.is_some()
             && let crate::batch::Installed::Refused(why) = self.installed_batch()
         {
-            let _ = writeln!(
-                out,
-                "{why} The install replaces it with the list of a fresh install and the changes of draft {name}."
-            );
+            let _ = writeln!(out, "{}", crate::words::batch_replaced(&why, name));
         }
         for line in &notes {
             let _ = writeln!(out, "{line}");
@@ -789,9 +765,8 @@ impl Session<'_> {
                     .as_deref()
                     .and_then(|i| vtium_settings::setting(i, key))
         {
-            return Err(Fail::Check(format!(
-                "nothing installed: {} The draft keeps your changes.",
-                crate::apply::FRITS_MOVE_FIRST
+            return Err(Fail::Check(crate::words::install_refused(
+                crate::apply::words::FRITS_MOVE_FIRST,
             )));
         }
         let system_fonts = self.system_fonts(name)?;
@@ -802,10 +777,7 @@ impl Session<'_> {
             && schemes.is_empty()
             && system_fonts.is_empty()
         {
-            let _ = writeln!(
-                out,
-                "Nothing to install: draft {name} is the same as the installed vtium.conf."
-            );
+            let _ = writeln!(out, "{}", crate::words::nothing_to_install(name));
             self.store.set_base(name, Some(text.as_bytes()))?;
             self.settle_batch(name)?;
             self.settle_frits(name)?;
@@ -869,9 +841,8 @@ impl Session<'_> {
             let wrote = crate::apply::install_now(plan, &targets, &self.paths.helper, out)
                 .map_err(Fail::Check)?;
             if !wrote {
-                return Err(Fail::File(format!(
-                    "{} could not be written",
-                    self.installed_path().display()
+                return Err(Fail::File(crate::words::not_written(
+                    self.installed_path().display(),
                 )));
             }
             return Ok(());
@@ -895,9 +866,7 @@ impl Session<'_> {
                     Err(classify(&said, sudo))
                 }
             }
-            Err(e) if sudo => Err(Fail::Privilege(format!(
-                "cannot run {shown}: {e}. Run vtium config install as root, or install sudo."
-            ))),
+            Err(e) if sudo => Err(Fail::Privilege(crate::words::cannot_run_sudo(&shown, &e))),
             Err(e) => Err(Fail::File(format!("{shown}: {e}"))),
         }
     }
@@ -917,13 +886,13 @@ impl Session<'_> {
         if let Some(replaced) = replaced {
             let keep = self.store.settings()?.history;
             let saved = self.store.save_history(name, replaced, keep)?;
-            let _ = writeln!(out, "kept {}", saved.display());
+            let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
         }
         self.store.set_base(name, Some(text.as_bytes()))?;
         self.settle_batch(name)?;
         self.settle_frits(name)?;
         self.settle_schemes(name)?;
-        let _ = writeln!(out, "installed draft {name}");
+        let _ = writeln!(out, "{}", crate::words::installed_draft(name));
         Ok(())
     }
 
@@ -1161,9 +1130,7 @@ pub fn frit_changes(
                 old: Some(old),
                 new: None,
             }),
-            (_, None) => notes.push(format!(
-                "Draft {name} removes the font set {frit}, but no installed font set is named {frit}, so the removal removes nothing."
-            )),
+            (_, None) => notes.push(crate::words::removes_nothing(name, frit)),
         }
     }
     changes.sort_by(|a, b| a.name.cmp(&b.name));
@@ -1172,10 +1139,7 @@ pub fn frit_changes(
 
 /// `2 font set changes`, as the state line counts them.
 pub fn frit_count(n: usize) -> String {
-    match n {
-        1 => "1 font set change".to_owned(),
-        n => format!("{n} font set changes"),
-    }
+    crate::words::font_set_changes(n)
 }
 
 /// How many changes wait beside a draft, which its install makes besides
@@ -1269,7 +1233,7 @@ pub fn run_child(argv: &[OsString]) -> std::io::Result<(bool, String)> {
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
-            "no command to install with",
+            crate::words::NO_INSTALL_COMMAND,
         ));
     };
     let ran = std::process::Command::new(program)
@@ -1304,21 +1268,15 @@ pub fn classify(said: &str, sudo: bool) -> Fail {
         l.starts_with("vtium-config:") || l.starts_with("wrote") || l.starts_with("failed")
     });
     if sudo && !apply_ran {
-        return Fail::Privilege(
-            "Nothing installed: sudo refused to run vtium-config apply. The draft keeps your changes. Run vtium config install again, or run it as root.".to_owned(),
-        );
+        return Fail::Privilege(crate::words::SUDO_REFUSED.to_owned());
     }
-    if said.contains(crate::apply::CHANGED) {
-        return Fail::Changed(
-            "nothing installed: the installed vtium.conf changed during the install".to_owned(),
-        );
+    if said.contains(crate::apply::words::CHANGED) {
+        return Fail::Changed(crate::words::CHANGED_DURING_INSTALL.to_owned());
     }
     if said.lines().any(|l| l.starts_with("failed")) {
-        return Fail::File(
-            "apply could not write every file; the lines above name each one".to_owned(),
-        );
+        return Fail::File(crate::words::NOT_EVERY_FILE_WRITTEN.to_owned());
     }
-    Fail::Check("apply refused the draft; the draft keeps your changes".to_owned())
+    Fail::Check(crate::words::APPLY_REFUSED.to_owned())
 }
 
 #[cfg(test)]
@@ -1441,7 +1399,7 @@ mod tests {
             classify(
                 &format!(
                     "vtium-config: /etc/vtium/vtium.conf {}\n",
-                    crate::apply::CHANGED
+                    crate::apply::words::CHANGED
                 ),
                 false
             )

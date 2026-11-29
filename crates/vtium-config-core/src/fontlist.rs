@@ -46,7 +46,7 @@ pub fn fonts(dir: &Path) -> Vec<Font> {
         let state = match Frit::load_in(&path, &layers) {
             Ok(_) => FontState::Reads,
             Err(e) if e.line == 0 => FontState::Refused(e.why.clone()),
-            Err(e) => FontState::Refused(format!("line {}: {}", e.line, e.why)),
+            Err(e) => FontState::Refused(crate::words::line_why(e.line, &e.why)),
         };
         out.push(Font { name, state });
     }

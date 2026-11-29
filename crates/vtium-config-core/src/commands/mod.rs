@@ -28,15 +28,22 @@ use crate::specimen::{Found, Sources};
 use crate::{fontlist::FontState, places::Paths};
 use vtium_font::set::layer;
 
+pub mod words;
+
 /// The usage error `why`, as every command reports one.
 fn usage(err: &mut dyn Write, why: &str) -> u8 {
-    let _ = writeln!(err, "vtium-config: {why}\nTry vtium-config --help.");
+    let _ = writeln!(
+        err,
+        "{}\n{}",
+        crate::words::program_error(why),
+        crate::words::TRY_HELP
+    );
     2
 }
 
 /// The failure `why`.
 fn failed(err: &mut dyn Write, why: &str) -> u8 {
-    let _ = writeln!(err, "vtium-config: {why}");
+    let _ = writeln!(err, "{}", crate::words::program_error(why));
     1
 }
 
@@ -70,10 +77,7 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
             return install_system(rest, paths, out, err);
         }
         _ => {
-            return usage(
-                err,
-                "fonts takes no argument, --files, or --install-system FILE [--replace]",
-            );
+            return usage(err, words::FONTS_TAKES);
         }
     }
     let frits = match &paths.frits {
@@ -110,7 +114,7 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
     let mut found = read.into_iter().map(|(name, frit)| match frit {
         Ok(frit) => {
             let found = answers.next().unwrap_or_else(|| Found {
-                sources: Sources::Unknown("the font helper did not answer".to_owned()),
+                sources: Sources::Unknown(words::HELPER_DID_NOT_ANSWER.to_owned()),
                 left_out: Vec::new(),
                 differs: Vec::new(),
             });
@@ -129,8 +133,8 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
     let mut report = Vec::new();
     for font in fonts {
         let (state, left_out) = match &font.state {
-            FontState::BuiltIn => ("built in".to_owned(), String::new()),
-            FontState::Refused(why) => (format!("cannot be read: {why}"), String::new()),
+            FontState::BuiltIn => (words::BUILT_IN.to_owned(), String::new()),
+            FontState::Refused(why) => (words::cannot_be_read(why), String::new()),
             FontState::Reads => match found.next() {
                 Some((name, frit, found)) => {
                     // a set with no font left names the fonts it lacks
@@ -140,12 +144,10 @@ pub fn fonts(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
                     }
                     match found.sources {
                         Sources::LeftOut(left) => ("reads".to_owned(), left_out_text(&left)),
-                        Sources::DrawsNothing(why, _) => {
-                            (format!("no font file found: {why}"), String::new())
-                        }
+                        Sources::DrawsNothing(why, _) => (words::no_font_file(&why), String::new()),
                         // no answer came: nothing is known of its sources,
                         // and it is not said to draw nothing
-                        Sources::Unknown(why) => ("reads".to_owned(), format!("unknown: {why}")),
+                        Sources::Unknown(why) => ("reads".to_owned(), words::unknown_sources(&why)),
                     }
                 }
                 None => ("reads".to_owned(), String::new()),
@@ -296,7 +298,7 @@ pub fn left_out_text(left: &[crate::serve::LeftOut]) -> String {
 /// nothing.
 pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let [file] = words else {
-        return usage(err, "check takes one file");
+        return usage(err, words::CHECK_TAKES);
     };
     let path = Path::new(file);
     if path.extension().is_some_and(|e| e == "vtfrit") {
@@ -322,7 +324,7 @@ pub fn check(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dyn
     }
     let text = match crate::places::read_conf(path) {
         Ok(Some(text)) => text,
-        Ok(None) => return failed(err, &format!("{file}: no such file")),
+        Ok(None) => return failed(err, &words::no_such_file(file)),
         Err(why) => return failed(err, &why),
     };
     let copy = match crate::apply::Copy::new("vtium.conf", text.as_bytes()) {
@@ -451,22 +453,15 @@ pub fn value_text(key: &keys::Key, text: Option<&str>) -> (String, bool) {
 /// The key vtium.conf takes as `name`, or why there is none.
 pub fn conf_key(name: &str) -> Result<&'static keys::Key, String> {
     match keys::find(name) {
-        Some(key) if key.scope == Scope::CommandLine => Err(format!(
-            "{name} can be set only on vtium's command line, not in vtium.conf"
-        )),
-        Some(key) if key.scope == Scope::Section => Err(format!(
-            "{name} can be set only in a [look NAME] section. Use vtium-config look set NAME {} VALUE.",
-            crate::ops::look_option(name).unwrap_or(name)
+        Some(key) if key.scope == Scope::CommandLine => Err(words::command_line_only(name)),
+        Some(key) if key.scope == Scope::Section => Err(words::look_only(
+            name,
+            crate::ops::look_option(name).unwrap_or(name),
         )),
         Some(key) => Ok(key),
         None => match keys::renamed(name) {
-            Some((old, key)) => Err(format!(
-                "{old} is now called {}. Use {} instead.",
-                key.name, key.name
-            )),
-            None => Err(format!(
-                "there is no setting named {name:?}. The Settings view of vtium-config tui, and docs/config.md, list them all."
-            )),
+            Some((old, key)) => Err(words::renamed(old, key.name)),
+            None => Err(words::no_setting(name)),
         },
     }
 }
@@ -480,10 +475,10 @@ pub fn set_edit<'a>(key: &'static keys::Key, value: &'a str) -> Result<Edit<'a>,
         Kind::Switch => match value {
             "on" => Ok(Edit::Switch(key.name, true)),
             "off" => Ok(Edit::Switch(key.name, false)),
-            _ => Err(format!("{} is on or off", key.name)),
+            _ => Err(words::on_or_off(key.name)),
         },
         Kind::Choice(words) if !words.contains(&value) => {
-            Err(format!("{} takes one of {}", key.name, words.join(", ")))
+            Err(words::takes_one_of(key.name, &words.join(", ")))
         }
         Kind::Name(words) if !keys::name(words, value) => {
             Err(format!("{}={value:?}: {}", key.name, keys::NOT_A_NAME))
@@ -491,10 +486,10 @@ pub fn set_edit<'a>(key: &'static keys::Key, value: &'a str) -> Result<Edit<'a>,
         Kind::Path if !keys::absolute(value) => {
             Err(format!("{}={value:?}: {}", key.name, keys::NOT_ABSOLUTE))
         }
-        Kind::Paths if !value.split(':').all(keys::absolute) => Err(format!(
-            "{}={value:?}: each folder must be {}",
+        Kind::Paths if !value.split(':').all(keys::absolute) => Err(words::each_folder(
             key.name,
-            keys::NOT_ABSOLUTE.trim_start_matches("an ")
+            value,
+            keys::NOT_ABSOLUTE.trim_start_matches("an "),
         )),
         _ => Ok(Edit::Set(key.name, value)),
     }
@@ -513,20 +508,16 @@ pub fn set_edit<'a>(key: &'static keys::Key, value: &'a str) -> Result<Edit<'a>,
 /// - ADR-1403 D8, "Every font set change is kept at once": the changes vtium-config refuses, and a removal kept although vtium.conf names the frit.
 pub fn removal_refusal(frits: &Path, name: &str) -> Option<String> {
     if RESERVED.contains(&name) {
-        return Some(format!("{name} is a built-in font, not a font set"));
+        return Some(crate::words::built_in_not_set(name));
     }
     if !valid_name(name) {
-        return Some(format!("there is no font set named {name:?}"));
+        return Some(words::no_font_set_named(name));
     }
     if frits.join(format!("{name}.vtfrit")).is_file() {
         return None;
     }
-    crate::switch::category_file(frits, name).map(|held| {
-        format!(
-            "{name} is a font set of vtium's catalog, {}, and vtium-config does not remove a font set of the catalog",
-            held.display()
-        )
-    })
+    crate::switch::category_file(frits, name)
+        .map(|held| words::catalog_not_removed(name, held.display()))
 }
 
 /// `remove-frit NAME`: keeps the removal of the installed frit
@@ -548,10 +539,10 @@ pub fn remove_frit(
     err: &mut dyn Write,
 ) -> u8 {
     let [name] = words else {
-        return usage(err, "remove-frit takes one font set's name");
+        return usage(err, words::REMOVE_FRIT_TAKES);
     };
     if name.starts_with("--") {
-        return usage(err, &format!("remove-frit has no option {name}"));
+        return usage(err, &words::remove_frit_no_option(name));
     }
     let frits = match &paths.frits {
         Ok(frits) => frits,
@@ -576,7 +567,7 @@ fn read_bounded(path: &Path) -> Result<Vec<u8>, String> {
     let shown = path.display();
     let meta = std::fs::metadata(path).map_err(|e| format!("{shown}: {e}"))?;
     if !meta.is_file() {
-        return Err(format!("{shown} is not a regular file"));
+        return Err(words::not_a_regular_file(&shown));
     }
     let mut bytes = Vec::new();
     std::fs::File::open(path)
@@ -586,7 +577,7 @@ fn read_bounded(path: &Path) -> Result<Vec<u8>, String> {
         })
         .map_err(|e| format!("{shown}: {e}"))?;
     if bytes.len() > FRIT_BYTES_MAX {
-        return Err(format!("{shown} is larger than {FRIT_BYTES_MAX} bytes"));
+        return Err(words::larger_than(&shown, FRIT_BYTES_MAX));
     }
     Ok(bytes)
 }
@@ -653,7 +644,7 @@ source=font:DejaVu Sans Mono
 # Arabic, Hebrew, Syriac, Thaana, N'Ko and combining marks take room; and
 # the rest is natural. Color characters and emoji always keep their size.
 #fit=natural
-";
+"; // not on screen: a font set file's text, its comments included, which new-frit --template prints as it is
 
 /// A source as `new` takes it: a source's spelling when it starts with a
 /// form a frit's `source=` takes, and otherwise a font family, `font:`.
@@ -709,11 +700,7 @@ fn new_args(words: &[String]) -> Result<NewArgs, String> {
     };
     let mut it = words.iter();
     while let Some(word) = it.next() {
-        let mut value = |flag: &str| {
-            it.next()
-                .cloned()
-                .ok_or_else(|| format!("new-frit's {flag} needs a value"))
-        };
+        let mut value = |flag: &str| it.next().cloned().ok_or_else(|| words::needs_a_value(flag));
         match word.as_str() {
             "--template" => a.template = true,
             "--from" => a.from = Some(value("--from")?),
@@ -721,7 +708,7 @@ fn new_args(words: &[String]) -> Result<NewArgs, String> {
             "--cell" => a.cell = Some(value("--cell")?),
             "--size" => a.size = Some(value("--size")?),
             "--layer" => a.layers.push(value("--layer")?),
-            w if w.starts_with("--") => return Err(format!("new-frit has no option {w}")),
+            w if w.starts_with("--") => return Err(words::new_frit_no_option(w)),
             w => a.fonts.push(w.to_owned()),
         }
     }
@@ -742,7 +729,7 @@ pub fn layered_frit(
     cell: Option<&str>,
     size: Option<&str>,
 ) -> String {
-    let mut text = format!("# {name}: made by vtium-config new-frit\nname={name}\n");
+    let mut text = format!("# {name}: made by vtium-config new-frit\nname={name}\n"); // not on screen: the first lines of a font set file
     for font in fonts {
         text.push_str(&format!("source={}\n", source_spelling(font)));
     }
@@ -774,29 +761,21 @@ pub fn layer_order(frits: &Path, names: &[String]) -> Result<Vec<String>, String
     let mut roles: Vec<(layer::Role, &str)> = Vec::new();
     for name in names {
         if !layer::valid_name(name) {
-            return Err(format!(
-                "{name:?} cannot be a layer's name. {}",
-                layer::NAME_RULE
-            ));
+            return Err(words::bad_layer_name(name, layer::NAME_RULE));
         }
         if roles.iter().any(|&(_, n)| n == name) {
-            return Err(format!("--layer {name} is named twice"));
+            return Err(words::layer_twice(name));
         }
         let file = dir.join(format!("{name}{}", layer::SUFFIX));
         if !file.exists() {
-            return Err(format!(
-                "there is no layer {name}: {} does not exist",
-                file.display()
-            ));
+            return Err(words::no_layer(name, file.display()));
         }
         let bytes = read_bounded(&file)?;
         // the layer's warnings are left to frit_checked, which reads the
         // layer again in place in the new font set and warns once
         let (role, _) = Frit::parse_layer(&bytes, &file, name).map_err(|e| e.to_string())?;
         if let Some(&(_, other)) = roles.iter().find(|&&(r, _)| r == role && role.single()) {
-            return Err(format!(
-                "{other} and {name} are both {role} layers, and a font set holds one {role} layer"
-            ));
+            return Err(words::layer_role_twice(other, name, role));
         }
         roles.push((role, name));
     }
@@ -869,9 +848,7 @@ fn check_layers(text: &str, path: &Path, name: &str) -> Result<Vec<FritError>, S
 ///   and line, and ignored alone.
 pub fn frit_checked(paths: &Paths, name: &str, text: &str) -> Result<Vec<FritError>, String> {
     if !valid_name(name) || RESERVED.contains(&name) {
-        return Err(format!(
-            "{name:?} cannot be a font set's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot be a built-in font's name"
-        ));
+        return Err(words::bad_new_font_set_name(name));
     }
     let frits = paths.frits.as_ref().map_err(Clone::clone)?;
     crate::switch::unheld(frits, name)?;
@@ -885,10 +862,7 @@ pub fn frit_checked(paths: &Paths, name: &str, text: &str) -> Result<Vec<FritErr
         check_layers(text, &path, name)?
     };
     if frit.name != name {
-        return Err(format!(
-            "the font set says name={}, but it would be installed as {name}. Make the two names the same.",
-            frit.name
-        ));
+        return Err(words::names_differ(&frit.name, name));
     }
     Ok(warnings)
 }
@@ -917,7 +891,7 @@ pub fn new(
     };
     if a.template {
         if !a.fonts.is_empty() || a.from.is_some() || a.name.is_some() || !a.layers.is_empty() {
-            return usage(err, "new-frit --template takes no other argument");
+            return usage(err, words::TEMPLATE_TAKES_NOTHING);
         }
         let _ = write!(out, "{TEMPLATE}");
         return 0;
@@ -929,7 +903,7 @@ pub fn new(
                 Err(why) => return failed(err, &why),
             };
             let Ok(text) = String::from_utf8(bytes) else {
-                return failed(err, &format!("{file}: not UTF-8 text"));
+                return failed(err, &words::not_utf8_text(file));
             };
             let stem = Path::new(file)
                 .file_name()
@@ -965,10 +939,7 @@ pub fn new(
             (name, text)
         }
         _ => {
-            return usage(
-                err,
-                "new-frit takes FONT... with --name, --cell, --size and --layer, or --from FILE with --name, or --template",
-            );
+            return usage(err, words::NEW_FRIT_TAKES);
         }
     };
     match frit_checked(paths, &name, &text) {
@@ -1017,12 +988,7 @@ fn font_files(paths: &Paths, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let mounts = match vtium_settings::mounts::Mounts::system() {
         Ok(m) => m,
         Err(e) => {
-            return failed(
-                err,
-                &format!(
-                    "vtium-config cannot read the mount table, so it cannot judge the fonts it finds: {e}"
-                ),
-            );
+            return failed(err, &words::mount_table_unreadable(e));
         }
     };
     let euid = crate::batch::rule_user(&paths.targets(), &paths.sudo);
@@ -1073,10 +1039,7 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
         [file] => (file, false),
         [file, flag] | [flag, file] if flag == "--replace" => (file, true),
         _ => {
-            return usage(
-                err,
-                "fonts --install-system takes one FILE and may take --replace",
-            );
+            return usage(err, words::INSTALL_SYSTEM_TAKES);
         }
     };
     let source = match std::path::absolute(file) {
@@ -1094,7 +1057,7 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
         Err(e) => {
             return failed(
                 err,
-                &text(&format!("the draft under {}: {e}", paths.drafts.display())),
+                &text(&crate::words::draft_under(paths.drafts.display(), e)),
             );
         }
     };
@@ -1107,17 +1070,13 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
         asked.push(font.target.clone());
     }
     let described = describe(&paths.helper, &asked);
-    let unknown = Described::Unknown("the font helper did not answer".to_owned());
+    let unknown = Described::Unknown(words::HELPER_DID_NOT_ANSWER.to_owned());
     let yours = described.first().unwrap_or(&unknown);
     if let Described::NotAFont(why) | Described::Unknown(why) = yours {
         discard();
         return failed(
             err,
-            &format!(
-                "{}: vtium-config cannot install this file as a system font, because the font helper cannot read it as a font: {}",
-                shown_path(&font.source),
-                text(why)
-            ),
+            &words::not_a_font(&shown_path(&font.source), &text(why)),
         );
     }
     let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
@@ -1126,26 +1085,21 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
             discard();
             let _ = writeln!(
                 out,
-                "This font is already installed as {}, and the two files are the same. Nothing changed.",
-                shown_path(&font.target)
+                "{}",
+                words::already_installed(&shown_path(&font.target))
             );
             return 0;
         }
         Placement::Replaces => {
             let installed = FileFacts::of(&font.target, described.get(1).unwrap_or(&unknown));
             let yours = FileFacts::of(&font.source, yours);
-            let _ = writeln!(out, "A different file of this name is already installed.");
-            let _ = writeln!(out, "Installed: {}", installed.line());
-            let _ = writeln!(out, "Yours: {}", yours.line());
-            let yes = replace
-                || (terminal
-                    && crate::vts::ask_line(out, "Replace the installed file with yours?"));
+            let _ = writeln!(out, "{}", words::DIFFERENT_FILE);
+            let _ = writeln!(out, "{}", words::installed_facts(&installed.line()));
+            let _ = writeln!(out, "{}", words::your_facts(&yours.line()));
+            let yes = replace || (terminal && crate::vts::ask_line(out, words::REPLACE_IT));
             if !yes {
                 discard();
-                let _ = writeln!(
-                    out,
-                    "Nothing changed. To replace the installed file, answer y at a terminal, or run the command again with --replace."
-                );
+                let _ = writeln!(out, "{}", words::NOT_REPLACED);
                 return 1;
             }
         }
@@ -1163,16 +1117,11 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
     }
     let _ = writeln!(
         out,
-        "To install {} as {}, vtium-config runs this command:\n  {shown}",
-        shown_path(&font.source),
-        shown_path(&font.target)
+        "{}\n  {shown}",
+        words::runs_this_command(&shown_path(&font.source), &shown_path(&font.target))
     );
-    if !crate::vts::ask_line(out, "Run this command?") {
-        let _ = writeln!(
-            out,
-            "Nothing changed. The draft stays in {}.",
-            shown_path(&draft)
-        );
+    if !crate::vts::ask_line(out, words::RUN_IT) {
+        let _ = writeln!(out, "{}", words::draft_stays(&shown_path(&draft)));
         return 1;
     }
     match crate::drafts::run_child(&argv) {

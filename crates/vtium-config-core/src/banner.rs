@@ -133,15 +133,16 @@ pub fn about(out: &mut dyn Write) {
             .filter(|&c| c > 0),
     };
     let text = match plan(terminal, &|name| std::env::var_os(name)) {
-        Some(plan) => format!("{}{PURPOSE}", render(plan)),
-        None => format!("vtium-config {}\n{PURPOSE}", env!("CARGO_PKG_VERSION")),
+        Some(plan) => format!("{}{}\n", render(plan), crate::words::PURPOSE),
+        None => format!(
+            "{}\n{}\n",
+            crate::words::name_version(env!("CARGO_PKG_VERSION")),
+            crate::words::PURPOSE
+        ),
     };
     let _ = out.write_all(text.as_bytes());
     let _ = out.flush();
 }
-
-/// What the program is and does, which `--help about` ends with.
-const PURPOSE: &str = "vtium-config sets up the vtium console: its fonts and frits, its settings and heads, checked before they are saved.\n";
 
 /// The banner `plan` draws: a blank line, the kicker, the art, the tagline
 /// with the version, and a blank line.
@@ -411,7 +412,7 @@ const WIDE: Scene = Scene {
     band: (62, 67),
     glint: (71, 72),
     kicker: "v  t  i  u  m",
-    tagline: "fonts and settings for the vtium console",
+    tagline: crate::words::TAGLINE_WIDE,
 };
 
 const NARROW: Scene = Scene {
@@ -462,7 +463,7 @@ const NARROW: Scene = Scene {
     band: (44, 47),
     glint: (51, 51),
     kicker: "v t i u m",
-    tagline: "the console's fonts",
+    tagline: crate::words::TAGLINE_NARROW,
 };
 
 /// The word's glass: each pixel's height down the letters, 0 at the top
@@ -1082,8 +1083,8 @@ mod tests {
             let lines: Vec<String> = text.lines().map(visible).collect();
             // ADR-1201 D10's taglines, as the banner prints them.
             let (scene, said) = match plan.form {
-                Form::Wide => (&WIDE, "fonts and settings for the vtium console"),
-                Form::Narrow => (&NARROW, "the console's fonts"),
+                Form::Wide => (&WIDE, crate::words::TAGLINE_WIDE),
+                Form::Narrow => (&NARROW, crate::words::TAGLINE_NARROW),
             };
             let art = scene.height / 2;
             assert_eq!(lines.len(), art + 4, "{plan:?}");

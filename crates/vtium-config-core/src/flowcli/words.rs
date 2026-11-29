@@ -1,0 +1,235 @@
+//! What the flow's commands say on the command line: `flow`, `diff`,
+//! `install`, `update`, `get`, `set`, `revert`, `new`, `rule`, `head`,
+//! `look`, `draft`, `history`, `restore`, `library` and `edit`, their
+//! usage errors and the lines they print as they change the draft.
+//!
+//! References:
+//! - ADR-1514 D1, D2: each text lives beside the code that shows it, as a
+//!   constant, or a function whose arguments are named inside its text,
+//!   with a comment that says what it is for and where it shows.
+
+use std::fmt::Display;
+
+/// `flow`'s usage error.
+pub const FLOW_TAKES: &str = "flow takes only --json";
+
+/// `diff`'s usage error.
+pub const DIFF_TAKES: &str = "diff takes no argument";
+
+/// `install`'s usage error.
+pub const INSTALL_TAKES: &str = "install takes only --force";
+
+/// `get`'s usage error.
+pub const GET_TAKES: &str = "get takes one key";
+
+/// `set`'s usage error.
+pub const SET_TAKES: &str = "set takes KEY VALUE, or --unset KEY";
+
+/// `rule`'s usage error with no subcommand.
+pub const RULE_TAKES: &str = "rule takes add, set, move or rm";
+
+/// `rule add`'s usage error.
+pub const RULE_ADD_TAKES: &str =
+    "rule add takes one rule, such as 'input class:keyboard -> roaming'";
+
+/// `rule set`'s usage error.
+pub const RULE_SET_TAKES: &str = "rule set takes N and a rule, or N with --selector or --target";
+
+/// `rule move`'s usage error without a rule number.
+pub const RULE_MOVE_TAKES: &str = "rule move takes N with --before M or --last";
+
+/// `rule move`'s usage error without where to move the rule.
+pub const RULE_MOVE_WHERE: &str = "rule move takes --before M or --last";
+
+/// `rule rm`'s usage error.
+pub const RULE_RM_TAKES: &str = "rule rm takes N";
+
+/// `head`'s usage error with no subcommand.
+pub const HEAD_TAKES: &str = "head takes add, set, rm or active";
+
+/// `head add`'s usage error.
+pub const HEAD_ADD_TAKES: &str = "head add takes NAME";
+
+/// `head set`'s usage error without a head's name.
+pub const HEAD_SET_TAKES: &str = "head set takes NAME and the settings to change";
+
+/// `head set`'s usage error without a setting to change.
+pub const HEAD_SET_NEEDS: &str = "head set needs at least one setting to change";
+
+/// `head rm`'s usage error.
+pub const HEAD_RM_TAKES: &str = "head rm takes NAME";
+
+/// Why `head active` does nothing yet.
+pub const HEAD_ACTIVE_NOT_YET: &str =
+    "head active does not work yet: the running vtium has no way to receive the request";
+
+/// `look`'s usage error with no subcommand.
+pub const LOOK_TAKES: &str = "look takes add, set or rm";
+
+/// `look add`'s usage error.
+pub const LOOK_ADD_TAKES: &str = "look add takes NAME";
+
+/// `look set`'s usage error without a look's name.
+pub const LOOK_SET_TAKES: &str = "look set takes NAME and the settings to change";
+
+/// `look set`'s usage error without a setting to change.
+pub const LOOK_SET_NEEDS: &str = "look set needs at least one setting to change";
+
+/// `look rm`'s usage error.
+pub const LOOK_RM_TAKES: &str = "look rm takes NAME";
+
+/// `draft`'s usage error with no subcommand.
+pub const DRAFT_TAKES: &str = "draft takes list, new, switch or rm";
+
+/// `draft new`'s usage error.
+pub const DRAFT_NEW_TAKES: &str = "draft new takes at most one name";
+
+/// Why `draft rm` with no name removes nothing: no draft is current.
+pub const NO_CURRENT_DRAFT: &str = "there is no current draft to remove";
+
+/// `draft`'s usage error for a subcommand it does not take, which lists its forms.
+pub const DRAFT_FORMS: &str =
+    "draft takes list, new [NAME] [--from installed|empty|DRAFT], switch NAME or rm [NAME]";
+
+/// `history`'s usage error.
+pub const HISTORY_TAKES: &str = "history takes no argument";
+
+/// `restore`'s usage error.
+pub const RESTORE_TAKES: &str = "restore takes at most one number";
+
+/// `library`'s usage error with no subcommand.
+pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
+
+/// `library`'s usage error for a form it does not take, which lists its forms.
+pub const LIBRARY_FORMS: &str = "library takes list, add look|head NAME, add rule N, take look|head NAME, take rule N or rm look|head NAME or rm rule N";
+
+/// `edit`'s usage error.
+pub const EDIT_TAKES: &str = "edit takes only --install";
+
+/// The usage error for an option given with no value after it.
+pub fn needs_a_value(option: &str) -> String {
+    format!("{option} needs a value")
+}
+
+/// The usage error for an option the command does not take.
+pub fn unknown_option(option: &str) -> String {
+    format!("unknown option {option}")
+}
+
+/// The usage error for a rule number that is not one.
+pub fn not_a_rule_number(word: &str) -> String {
+    format!("{word:?} is not a rule number; rules are numbered from 1")
+}
+
+/// The usage error for a command vtium-config does not have.
+pub fn unknown_command(command: &str) -> String {
+    format!("unknown command {command}")
+}
+
+/// The name `diff` gives the file at `path` as installing the draft would
+/// write it.
+pub fn after_install(path: &str) -> String {
+    format!("{path} (after install)")
+}
+
+/// What `--dry-run` says when the check passes.
+pub const DRY_RUN_PASSES: &str = "the check passes; nothing was saved (--dry-run)";
+
+/// What `--dry-run` says when the check finds problems.
+pub const DRY_RUN_PROBLEMS: &str = "the check finds problems; nothing was saved (--dry-run)";
+
+/// What a command says when its change leaves the draft as it was.
+pub fn unchanged(name: &str) -> String {
+    format!("draft {name} unchanged")
+}
+
+/// What a command says of each file it writes, at `path`.
+pub fn wrote(path: impl Display) -> String {
+    format!("wrote {path}")
+}
+
+/// What `remove-frit` says when it takes back a font set the draft added,
+/// at `path`.
+pub fn removed(path: impl Display) -> String {
+    format!("removed {path}")
+}
+
+/// Why `remove-frit` removes nothing: no installed font set is named
+/// `font_set`, and the draft adds none.
+pub fn nothing_to_remove(font_set: &str, name: &str) -> String {
+    format!(
+        "There is no font set named {font_set} to remove: no installed font set has that name, and draft {name} does not add one."
+    )
+}
+
+/// The usage error of `revert` and `new`, which take only `--dry-run`.
+pub fn takes_only_dry_run(command: &str) -> String {
+    format!("{command} takes only --dry-run")
+}
+
+/// What `revert --dry-run` and `new --dry-run` say the command would lose:
+/// the `lines` of the draft, then each change `beside` it.
+pub fn would_lose(command: &str, lines: &str, name: &str, beside: &[String]) -> String {
+    let beside: String = beside.iter().map(|w| format!(", and {w}")).collect();
+    format!("{command} would lose {lines} of draft {name}{beside}")
+}
+
+/// `rule`'s usage error for a subcommand it does not take.
+pub fn rule_not(sub: &str) -> String {
+    format!("rule takes add, set, move or rm, not {sub}")
+}
+
+/// `head set`'s usage error for a `--switch-on-enter` value it does not
+/// take.
+pub fn yes_or_no(value: &str) -> String {
+    format!("--switch-on-enter takes yes or no, not {value}.")
+}
+
+/// What `head rm` says of the `rules`, separated by commas, that still
+/// send to the head it removed.
+pub fn rules_still_send(rules: &str, name: &str) -> String {
+    format!(
+        "rules {rules} still send to {name}; the check reports them until you change or remove each one"
+    )
+}
+
+/// `head`'s usage error for a subcommand it does not take.
+pub fn head_not(sub: &str) -> String {
+    format!("head takes add, set, rm or active, not {sub}")
+}
+
+/// `look`'s usage error for a subcommand it does not take.
+pub fn look_not(sub: &str) -> String {
+    format!("look takes add, set or rm, not {sub}")
+}
+
+/// Why `draft new` refuses `name` as a draft's name.
+pub fn bad_draft_name(name: &str) -> String {
+    format!(
+        "{name:?} cannot be a draft's name: a name has 1 to 64 letters, digits, '.', '_', '+' or '-'"
+    )
+}
+
+/// What `draft new` and `draft switch` say of the draft they make current.
+pub fn now_current(name: &str) -> String {
+    format!("draft {name} is now current")
+}
+
+/// What `draft rm` says once it removed the draft.
+pub fn removed_draft(name: &str) -> String {
+    format!("removed draft {name}")
+}
+
+/// Why `restore` restores nothing: there is no earlier file `n`.
+pub fn no_earlier_file(n: usize) -> String {
+    format!("there is no earlier file {n}; vtium config history lists them")
+}
+
+/// Why `edit` leaves the draft as it was: the editor failed.
+pub fn editor_failed(editor: &str) -> String {
+    format!("the editor {editor} failed, so the draft is unchanged")
+}
+
+/// `edit`'s question after a check that finds problems; the answer is
+/// typed after it on the same line.
+pub const EDIT_AGAIN: &str = "The check found problems. Edit again? [y/N]";

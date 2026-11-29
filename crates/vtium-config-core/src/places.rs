@@ -68,12 +68,12 @@ pub fn read_conf(path: &Path) -> Result<Option<String>, String> {
         .read_to_end(&mut bytes)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > CONF_MAX {
-        return Err(format!(
-            "{} is too large: the limit is {CONF_MAX} bytes",
-            path.display()
+        return Err(crate::words::too_large(
+            &path.display().to_string(),
+            CONF_MAX,
         ));
     }
     String::from_utf8(bytes)
         .map(Some)
-        .map_err(|_| format!("{} is not UTF-8 text", path.display()))
+        .map_err(|_| crate::words::not_utf8(&path.display().to_string()))
 }

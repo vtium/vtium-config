@@ -50,7 +50,7 @@ pub fn keys(config: &Config, of: Of<'_>) -> Option<Vec<(String, String)>> {
                     out.push(("when-display-lost".to_owned(), "hangup".to_owned()));
                 }
                 WhenDisplayLost::HangupAfter(s) => {
-                    out.push(("when-display-lost".to_owned(), format!("hangup {s}")));
+                    out.push(("when-display-lost".to_owned(), format!("hangup {s}"))); // not on screen: a value of vtium.conf
                 }
             }
             if let Some(isolated) = head.isolated {
@@ -81,7 +81,7 @@ pub fn copy(from: &str, to: &str, of: Of<'_>) -> Result<String, Fail> {
         Of::Head(n) | Of::Look(n) => n,
     };
     let source = keys(&config(from)?, of)
-        .ok_or_else(|| Fail::Usage(format!("there is no section named {name} to copy")))?;
+        .ok_or_else(|| Fail::Usage(crate::words::no_section_to_copy(name)))?;
     let mut out = to.to_owned();
     let existing = match keys(&config(&out)?, of) {
         Some(keys) => keys,
@@ -128,16 +128,21 @@ pub fn list(library: &str) -> Vec<String> {
     let mut out: Vec<String> = config
         .looks
         .iter()
-        .map(|l| format!("look {}", l.name))
+        .map(|l| crate::words::library_look(&l.name))
         .collect();
-    out.extend(config.heads.iter().map(|h| format!("head {}", h.name)));
+    out.extend(
+        config
+            .heads
+            .iter()
+            .map(|h| crate::words::library_head(&h.name)),
+    );
     for (i, n) in vtium_settings::rule_lines(library).iter().enumerate() {
         let line = library
             .lines()
             .nth(n.saturating_sub(1))
             .unwrap_or_default()
             .trim();
-        out.push(format!("rule {}\t{line}", i.saturating_add(1)));
+        out.push(crate::words::library_rule(i.saturating_add(1), line));
     }
     out
 }

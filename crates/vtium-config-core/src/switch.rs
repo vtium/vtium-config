@@ -191,10 +191,11 @@ pub fn frits_dir(configdir: &Path) -> Frits {
     if vtium_settings::keys::absolute(&value) {
         Ok(PathBuf::from(value))
     } else {
-        Err(format!(
-            "{}: {key}={value:?}: {}, so vtium-config cannot find the font sets. Set {key} to an absolute path, or name the directory with --frits.",
+        Err(crate::words::frits_not_absolute(
             file.display(),
-            vtium_settings::keys::NOT_ABSOLUTE
+            key,
+            &value,
+            vtium_settings::keys::NOT_ABSOLUTE,
         ))
     }
 }
@@ -285,12 +286,7 @@ pub fn unheld_at(dir: &impl AsFd, frits: &Path, name: &str) -> Result<(), String
         return Ok(());
     }
     let file = format!("{name}.vtfrit");
-    let linked = |folder: &Path| {
-        format!(
-            "The catalog folder {} is a symbolic link. vtium-config does not follow the link, so it cannot tell whether vtium's catalog already holds a font set named {name}. Replace the link with the folder it points to.",
-            folder.display()
-        )
-    };
+    let linked = |folder: &Path| crate::words::catalog_linked(folder.display(), name);
     for category in CATEGORIES {
         let folder = frits.join(category);
         match rustix::fs::statat(dir, category, AtFlags::SYMLINK_NOFOLLOW) {
@@ -317,10 +313,7 @@ pub fn unheld_at(dir: &impl AsFd, frits: &Path, name: &str) -> Result<(), String
         let path = folder.join(&file);
         match rustix::fs::statat(&held, file.as_str(), AtFlags::SYMLINK_NOFOLLOW) {
             Ok(_) => {
-                return Err(format!(
-                    "The font set {name} is already installed as {}, a set of vtium's catalog. Give your font set another name.",
-                    path.display()
-                ));
+                return Err(crate::words::in_catalog(name, path.display()));
             }
             Err(Errno::NOENT) => {}
             Err(e) => return Err(format!("{}: {e}", path.display())),
@@ -363,31 +356,26 @@ pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dy
     let [name] = words else {
         let _ = writeln!(
             err,
-            "vtium-config: use-frit takes one font set's name\nTry vtium-config --help."
+            "{}\n{}",
+            crate::words::program_error(crate::words::USE_FRIT_TAKES_ONE),
+            crate::words::TRY_HELP
         );
         return 2;
     };
     let fail = |err: &mut dyn Write, why: &str| {
-        let _ = writeln!(err, "vtium-config: {why}");
+        let _ = writeln!(err, "{}", crate::words::program_error(why));
         1
     };
     if !known(name, frits) {
         return fail(
             err,
-            &format!(
-                "there is no font set named {name}: font sets are in {}, and the built-in fonts are {}",
-                frits.display(),
-                RESERVED.join(" and ")
-            ),
+            &crate::words::no_font_set_here(name, frits.display(), &RESERVED),
         );
     }
     let tty = match OpenOptions::new().read(true).write(true).open("/dev/tty") {
         Ok(tty) => tty,
         Err(e) => {
-            return fail(
-                err,
-                &format!("use-frit must run in a vtium console: /dev/tty: {e}"),
-            );
+            return fail(err, &crate::words::use_frit_needs_console(e));
         }
     };
     let answer = Raw::new(&tty).and_then(|_raw| {
@@ -400,10 +388,7 @@ pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dy
     });
     match answer {
         Ok(None) => {
-            let _ = writeln!(
-                out,
-                "failed\t{name}\tthis terminal is not a vtium console, so nothing was sent"
-            );
+            let _ = writeln!(out, "{}", crate::words::use_frit_not_a_console(name));
             1
         }
         Ok(Some(Answer::Named(n))) if n == *name => {
@@ -411,20 +396,14 @@ pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dy
             0
         }
         Ok(Some(Answer::Named(n))) => {
-            let _ = writeln!(
-                out,
-                "failed\t{name}\tthe console kept font {n}; its log says why"
-            );
+            let _ = writeln!(out, "{}", crate::words::use_frit_kept(name, n));
             1
         }
         Ok(Some(Answer::Silent)) => {
-            let _ = writeln!(
-                out,
-                "failed\t{name}\tno reply: allow-font-ops is off in this console"
-            );
+            let _ = writeln!(out, "{}", crate::words::use_frit_no_reply(name));
             1
         }
-        Err(e) => fail(err, &format!("/dev/tty: {e}")),
+        Err(e) => fail(err, &format!("/dev/tty: {e}")), // not on screen: a path and the error, which no words surround
     }
 }
 

@@ -279,7 +279,7 @@ fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
         "{out}"
     );
     assert!(
-        out.contains(vtium_config::apply::ACCEPTED_PROBLEMS),
+        out.contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
         "{out}"
     );
     let outside_the_paths = format!("{out}{err}").replace(&f.root.display().to_string(), "ROOT");

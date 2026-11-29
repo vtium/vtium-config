@@ -40,8 +40,8 @@ use crate::serve::{
 
 /// The specimen's lines in every locale: Latin, digits and box drawing.
 pub const LINES: [&str; 3] = [
-    "The quick brown fox jumps",
-    "over the lazy dog 0123456789",
+    "The quick brown fox jumps", // not on screen: a specimen line, drawn for its characters
+    "over the lazy dog 0123456789", // not on screen: a specimen line, drawn for its characters
     "┌──┬──┐ ├──┼──┤ └──┴──┘ ░▒▓█",
 ];
 
@@ -55,26 +55,26 @@ pub const LINES: [&str; 3] = [
 const LOCALE_LINES: [(&[&str], &str); 13] = [
     (
         &["ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "mn", "tg"],
-        "Съешь же ещё этих мягких французских булок",
+        "Съешь же ещё этих мягких французских булок", // not on screen: a specimen line, drawn for its characters
     ),
-    (&["el"], "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία"),
-    (&["ja"], "いろはにほへと ちりぬるを 漢字"),
+    (&["el"], "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία"), // not on screen: a specimen line, drawn for its characters
+    (&["ja"], "いろはにほへと ちりぬるを 漢字"), // not on screen: a specimen line, drawn for its characters
     (&["zh"], "我能吞下玻璃而不伤身体"),
-    (&["ko"], "다람쥐 헌 쳇바퀴에 타고파"),
-    (&["de"], "Zwölf Boxkämpfer jagen Viktor quer über den Deich"),
+    (&["ko"], "다람쥐 헌 쳇바퀴에 타고파"), // not on screen: a specimen line, drawn for its characters
+    (&["de"], "Zwölf Boxkämpfer jagen Viktor quer über den Deich"), // not on screen: a specimen line, drawn for its characters
     (
         &["fr"],
-        "Voix ambiguë d'un cœur qui au zéphyr préfère les jattes",
+        "Voix ambiguë d'un cœur qui au zéphyr préfère les jattes", // not on screen: a specimen line, drawn for its characters
     ),
     (
         &["es"],
-        "El pingüino Wenceslao hizo kilómetros bajo la lluvia",
+        "El pingüino Wenceslao hizo kilómetros bajo la lluvia", // not on screen: a specimen line, drawn for its characters
     ),
-    (&["pt"], "Luís argüia à Júlia que brações, fé, chá, óxido"),
-    (&["pl"], "Pchnąć w tę łódź jeża lub ośm skrzyń fig"),
-    (&["cs", "sk"], "Příliš žluťoučký kůň úpěl ďábelské ódy"),
-    (&["tr"], "Pijamalı hasta yağız şoföre çabucak güvendi"),
-    (&["vi"], "Tiếng Việt có dấu: đ ơ ư ă â ê ô"),
+    (&["pt"], "Luís argüia à Júlia que brações, fé, chá, óxido"), // not on screen: a specimen line, drawn for its characters
+    (&["pl"], "Pchnąć w tę łódź jeża lub ośm skrzyń fig"), // not on screen: a specimen line, drawn for its characters
+    (&["cs", "sk"], "Příliš žluťoučký kůň úpěl ďábelské ódy"), // not on screen: a specimen line, drawn for its characters
+    (&["tr"], "Pijamalı hasta yağız şoföre çabucak güvendi"), // not on screen: a specimen line, drawn for its characters
+    (&["vi"], "Tiếng Việt có dấu: đ ơ ư ă â ê ô"), // not on screen: a specimen line, drawn for its characters
 ];
 
 /// The specimen's lines for `locale`, as `LANG` or `LC_ALL` names it:
@@ -97,15 +97,15 @@ pub const DETAIL: [&str; 13] = [
     " !\"#$%&'()*+,-./0123456789:;<=>?",
     "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_",
     "`abcdefghijklmnopqrstuvwxyz{|}~",
-    "ÀÁÂÄÅÆÇÈÉÊËÍÎÏÑÓÔÖØÚÜÝß àáâäåæçèéêëíîïñ",
-    "óôöøúüýÿ ŁłŒœŠšŽžĞğİıŞş ¡¿«»“”‘’„–—…•",
+    "ÀÁÂÄÅÆÇÈÉÊËÍÎÏÑÓÔÖØÚÜÝß àáâäåæçèéêëíîïñ", // not on screen: a specimen line, drawn for its characters
+    "óôöøúüýÿ ŁłŒœŠšŽžĞğİıŞş ¡¿«»“”‘’„–—…•", // not on screen: a specimen line, drawn for its characters
     "┌─┬─┐ ╔═╦═╗ ╭─╮ ┏━┳━┓ ░▒▓█ ▀▄▌▐ ▖▗▘▝",
     "├─┼─┤ ╠═╬═╣ ╰─╯ ┗━┻━┛ ■□▪▫ ▲▼◆◇○●",
     "€£¥¢§¶©®™°±×÷µ ←↑→↓↔↕⇐⇒ ✓✗★☆♠♣♥♦",
     "\u{e0a0} \u{e0a1} \u{e0a2} \u{e0b0} \u{e0b1} \u{e0b2} \u{e0b3} \u{e0b4} \u{e0b6}",
-    "Αα Ββ Γγ Δδ Λλ Ξξ Ππ Σσ Φφ Ψψ Ωω",
-    "Аа Бб Вв Гг Дд Жж Ии Лл Фф Щщ Ыы Яя",
-    "日本語 中文 한국어 ひらがな カタカナ",
+    "Αα Ββ Γγ Δδ Λλ Ξξ Ππ Σσ Φφ Ψψ Ωω", // not on screen: a specimen line, drawn for its characters
+    "Аа Бб Вв Гг Дд Жж Ии Лл Фф Щщ Ыы Яя", // not on screen: a specimen line, drawn for its characters
+    "日本語 中文 한국어 ひらがな カタカナ", // not on screen: a specimen line, drawn for its characters
     "😀 😂 👍 🎉 🚀 🌍 🔥 ✨ ❤",
 ];
 
@@ -127,7 +127,7 @@ pub const SCRIPT_LINE: [(&str, Script); 10] = [
     ("2", Script::Super),
     ("   H", Script::Baseline),
     ("2", Script::Sub),
-    ("O   CO", Script::Baseline),
+    ("O   CO", Script::Baseline), // not on screen: a specimen line, drawn for its characters
     ("2", Script::Sub),
 ];
 
@@ -236,16 +236,16 @@ type Frame = (u32, Vec<u8>);
 pub(crate) fn frame(from: &mut dyn Read) -> Result<Frame, String> {
     let mut head = [0u8; 8];
     from.read_exact(&mut head)
-        .map_err(|_| "the font helper stopped without answering".to_owned())?;
+        .map_err(|_| crate::words::HELPER_STOPPED.to_owned())?;
     let (kind, len) = head.split_at(4);
     let kind = u32::from_le_bytes(kind.try_into().unwrap_or_default());
     let len = u32::from_le_bytes(len.try_into().unwrap_or_default());
     if len > FRAME_BYTES_MAX {
-        return Err("the font helper sent too much".to_owned());
+        return Err(crate::words::HELPER_SENT_TOO_MUCH.to_owned());
     }
     let mut payload = vec![0u8; usize::try_from(len).unwrap_or(0)];
     from.read_exact(&mut payload)
-        .map_err(|_| "the font helper's answer was cut short".to_owned())?;
+        .map_err(|_| crate::words::HELPER_CUT_SHORT.to_owned())?;
     Ok((kind, payload))
 }
 
@@ -292,7 +292,7 @@ fn send(stdin: &mut dyn Write, r: &ServeRequest) -> Result<(), String> {
     stdin
         .write_all(&r.encode())
         .and_then(|()| stdin.flush())
-        .map_err(|e| format!("the font helper: {e}"))
+        .map_err(crate::words::helper_failed_to_write)
 }
 
 /// Sends `r`, as [`send`] does. A helper that fails as it starts sends its
@@ -353,15 +353,10 @@ pub(crate) fn start_as(
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|e| {
-            format!(
-                "cannot start the font helper {}: {e}",
-                helper.program.display()
-            )
-        })?;
+        .map_err(|e| crate::words::cannot_start_helper(helper.program.display(), e))?;
     if let Some(account) = account {
         let held = std::fs::read_to_string(format!("/proc/{}/status", child.id()))
-            .map_err(|e| format!("vtium-config cannot read the font helper's ids: {e}"))
+            .map_err(crate::words::helper_ids_unreadable)
             .and_then(|status| holds_account(&status, account));
         if let Err(why) = held {
             let _ = child.kill();
@@ -374,7 +369,7 @@ pub(crate) fn start_as(
         _ => {
             let _ = child.kill();
             let _ = child.wait();
-            Err("vtium-config cannot reach the font helper through its pipes".to_owned())
+            Err(crate::words::HELPER_UNREACHABLE.to_owned())
         }
     }
 }
@@ -387,29 +382,23 @@ fn holds_account(status: &str, (uid, gid): (u32, u32)) -> Result<(), String> {
         let line = status
             .lines()
             .find_map(|l| l.strip_prefix(key))
-            .ok_or_else(|| format!("the font helper's status has no {key} line"))?;
+            .ok_or_else(|| crate::words::helper_status_lacks(key))?;
         line.split_whitespace()
             .map(|id| {
                 id.parse()
-                    .map_err(|_| format!("the font helper's {key} line does not read"))
+                    .map_err(|_| crate::words::helper_status_unreadable(key))
             })
             .collect()
     };
     let (uids, gids, groups) = (ids("Uid:")?, ids("Gid:")?, ids("Groups:")?);
     if uids.len() != 4 || uids.iter().any(|&u| u != uid) {
-        return Err(format!(
-            "the font helper runs as uids {uids:?}, not as {uid} alone, the account vtium-config started it as"
-        ));
+        return Err(crate::words::helper_uids(&uids, uid));
     }
     if gids.len() != 4 || gids.iter().any(|&g| g != gid) {
-        return Err(format!(
-            "the font helper runs with gids {gids:?}, not with {gid} alone, the account vtium-config started it as"
-        ));
+        return Err(crate::words::helper_gids(&gids, gid));
     }
     if !groups.is_empty() {
-        return Err(format!(
-            "the font helper holds the supplementary groups {groups:?}, which vtium-config could not drop as it started it as uid {uid}"
-        ));
+        return Err(crate::words::helper_groups(&groups, uid));
     }
     Ok(())
 }
@@ -430,7 +419,7 @@ fn with_helper<T: Send + 'static>(
     });
     let result = answer
         .recv_timeout(HELPER_WAIT)
-        .unwrap_or_else(|_| Err("the font helper did not answer in time".to_owned()));
+        .unwrap_or_else(|_| Err(crate::words::HELPER_TOO_SLOW.to_owned()));
     let _ = child.kill();
     let _ = child.wait();
     result
@@ -571,7 +560,7 @@ fn found_in_one(
             if let Some(bytes) = &active
                 && let Err(e) = stdin.write_all(bytes).and_then(|()| stdin.flush())
             {
-                unsent = Some(format!("the font helper: {e}"));
+                unsent = Some(crate::words::helper_failed_to_write(e));
             }
             for frit in frits.iter().filter(|_| unsent.is_none()) {
                 if let Err(why) = send(&mut stdin, &request(SOURCES, frit, empty, Vec::new())) {
@@ -606,7 +595,7 @@ fn found_in_one(
                             });
                         }
                         Ok((FRAME_FAILED, payload)) => {
-                            break Err(format!("the font helper failed: {}", text(&payload)));
+                            break Err(crate::words::helper_failed(text(&payload)));
                         }
                         // a warning a frit's text gave comes before its
                         // answer, and the sandbox's report before the
@@ -615,7 +604,7 @@ fn found_in_one(
                         // would give each later frit the one before's
                         Ok((FRAME_WARNING | FRAME_SANDBOX, _)) => {}
                         Ok(_) => {
-                            break Err("the font helper sent an unexpected answer".to_owned());
+                            break Err(crate::words::HELPER_UNEXPECTED.to_owned());
                         }
                         Err(why) => break Err(unsent.clone().unwrap_or(why)),
                     }
@@ -638,10 +627,10 @@ fn found_in_one(
                     Ok(Ok(found)) => answers.push(found),
                     Ok(Err(why)) => break why,
                     Err(mpsc::RecvTimeoutError::Timeout) => {
-                        break "the font helper did not answer in time".to_owned();
+                        break crate::words::HELPER_TOO_SLOW.to_owned();
                     }
                     Err(mpsc::RecvTimeoutError::Disconnected) => {
-                        break "the font helper stopped without answering".to_owned();
+                        break crate::words::HELPER_STOPPED.to_owned();
                     }
                 }
             };
@@ -719,7 +708,7 @@ fn ask_cell(
     )?;
     loop {
         let (kind, payload) = frame(stdout)?;
-        let pair = || pair(&payload).ok_or("the font helper's answer was cut short");
+        let pair = || pair(&payload).ok_or(crate::words::HELPER_CUT_SHORT);
         match kind {
             FRAME_OWN_CELL => {
                 let (w, h) = pair()?;
@@ -805,13 +794,12 @@ fn ask_sets(
         match kind {
             FRAME_GLYPHS => {
                 // the rows line spacing adds, none here, then the set
-                let set = payload.get(8..).ok_or("glyphs without their band")?;
+                let set = payload.get(8..).ok_or(crate::words::GLYPHS_WITHOUT_BAND)?;
                 let set = Set::from_bytes(set.to_vec()).map_err(|e| format!("{e:?}"))?;
                 sets.push(Arc::new(set));
             }
             FRAME_MADE => {
-                made = Made::decode_all(&payload)
-                    .ok_or("the font helper's account of its glyphs does not read")?;
+                made = Made::decode_all(&payload).ok_or(crate::words::HELPER_MADE_UNREADABLE)?;
             }
             FRAME_DONE => return Ok((sets, made)),
             FRAME_FAILED => return Err(text(&payload)),
@@ -840,9 +828,9 @@ pub fn warnings_of(helper: &Helper, frit: &FritText) -> Result<Vec<String>, Stri
                 (FRAME_SANDBOX, _) => {}
                 (FRAME_SOURCES | FRAME_DRAWS_NOTHING, _) => return Ok(warnings),
                 (FRAME_FAILED, payload) => {
-                    return Err(format!("the font helper failed: {}", text(&payload)));
+                    return Err(crate::words::helper_failed(text(&payload)));
                 }
-                _ => return Err("the font helper sent an unexpected answer".to_owned()),
+                _ => return Err(crate::words::HELPER_UNEXPECTED.to_owned()),
             }
         }
     })
@@ -1078,10 +1066,10 @@ pub fn through(
                 return Outcome::Failed(path.display().to_string());
             };
             let text = format!(
-                "version = 1\n[color cube]\nfile = {}\n",
+                "version = 1\n[color cube]\nfile = {}\n", // not on screen: a vtlook file's text
                 name.to_string_lossy()
             );
-            match vtlook::read_text("color map", path, text.as_bytes()) {
+            match vtlook::read_text(crate::words::COLOR_MAP, path, text.as_bytes()) {
                 Ok(look) => (look, dir.to_path_buf()),
                 Err(failure) => return first(failure),
             }
@@ -1148,7 +1136,7 @@ fn map_pixels(
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
     let (cell, (dw, dh)) = (shot.cell, shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {
-        return Err(TOO_LARGE.to_owned());
+        return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
     whole_cells(cell, content(shot), shot.max)
 }
@@ -1188,7 +1176,7 @@ fn whole_cells(cell: Cell, content: (u32, u32), max: (u32, u32)) -> Result<(u32,
     let cols = content.0.min(room(max.0, PICTURE_MAX.0, cell.width));
     let rows = content.1.min(room(max.1, PICTURE_MAX.1, cell.height));
     if cols == 0 || rows == 0 {
-        return Err(NO_LINE.to_owned());
+        return Err(crate::words::NO_LINE_FITS.to_owned());
     }
     Ok((
         cols.saturating_mul(cell.width),
@@ -1267,7 +1255,7 @@ pub fn draw(
 ) -> Result<Picture, String> {
     let max = (max.0.min(PICTURE_MAX.0), max.1.min(PICTURE_MAX.1));
     if height > max.1 || height == 0 {
-        return Err(TOO_LARGE.to_owned());
+        return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
     sample(helper, frit, height, locale)?.picture(max)
 }
@@ -1513,15 +1501,6 @@ fn over(glyph: &vtium_font::Glyph, x: u32, y: u32, ink: [u8; 3], back: [u8; 3]) 
     out
 }
 
-/// Why a size has no picture: the font has no cell at that size, or its
-/// cell is taller than the room the specimen is asked for.
-const TOO_LARGE: &str = "this size is larger than the preview area";
-
-/// Why the picture of the console has none: the preview area cannot show
-/// one line of its text at the font's cell, and a sliver of a line would
-/// not show the font.
-const NO_LINE: &str = "the preview area is too small to show one line of text at this size. Make this terminal larger, or choose a smaller size.";
-
 /// Where `c` is drawn from among `faces`, of which the first `own` are
 /// the frit's.
 fn origin(faces: &[SetFace], own: usize, c: char) -> Origin {
@@ -1591,7 +1570,7 @@ fn lay_out(
     let cell = faces
         .first()
         .map(Face::cell)
-        .ok_or("the font helper drew nothing")?;
+        .ok_or(crate::words::HELPER_DREW_NOTHING)?;
     let room = max.0.checked_div(cell.width).unwrap_or(0);
     // each line's glyphs and the cells each takes, as many as fit the room
     let laid: Vec<Vec<Placed>> = lines
@@ -2151,7 +2130,11 @@ mod tests {
         let screen =
             |max: (u32, u32)| sample.screen(&shot((1024, 768), (1, 1), vec![plain("A")], max));
         for max in [(440, 15), (7, 224), (0, 0)] {
-            assert_eq!(screen(max), Err(NO_LINE.to_owned()), "{max:?}");
+            assert_eq!(
+                screen(max),
+                Err(crate::words::NO_LINE_FITS.to_owned()),
+                "{max:?}"
+            );
         }
         // one line high and one character wide is enough
         let p = screen((8, 16)).expect("one character");
