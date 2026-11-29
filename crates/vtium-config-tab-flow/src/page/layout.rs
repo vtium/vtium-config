@@ -1071,7 +1071,7 @@ fn palette(ctx: &Ctx<'_>, waiting: &mut Vec<Sort>) -> Vec<(Stage, &'static str, 
             let mut boxes = vec![boxed(
                 Obj::Pal(Slot::Template(stage)),
                 stage.name().to_owned(),
-                words::template_add(stage.name()),
+                words::template_add(stage).to_owned(),
                 Mood::Placed,
                 true,
             )];

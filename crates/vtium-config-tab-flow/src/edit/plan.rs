@@ -443,7 +443,7 @@ fn labels_plan(doc: &Doc, rules: &[(Line, bool)]) -> Vec<String> {
 pub fn rank(kind: Kind, selector: &str) -> u8 {
     let selector = expand(selector).first().copied().unwrap_or(selector);
     let text = format!(
-        "version = 1\n[head h]\n[rules]\n{} {selector} -> h\n",
+        "version = 1\n[head h]\n[rules]\n{} {selector} -> h\n", // not on screen: vtium.conf that vtium-settings ranks the match in
         kind_word(kind)
     );
     vtium_settings::parse_sections(&text)

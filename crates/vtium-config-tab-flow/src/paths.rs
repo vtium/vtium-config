@@ -606,8 +606,8 @@ pub fn title(flow: &Flow, kind: Kind, selector: &str) -> (String, String) {
         (Kind::Display, "edid") => {
             let serial = value.rsplit(':').next().unwrap_or(value);
             match dev {
-                Some(d) => (d.name.clone(), format!("{serial} · by EDID")),
-                None => (format!("display {serial}"), words::NOT_PLUGGED.to_owned()),
+                Some(d) => (d.name.clone(), words::by_edid(serial)),
+                None => (words::display_serial(serial), words::NOT_PLUGGED.to_owned()),
             }
         }
         (Kind::Input, "class") if selector == ANY_POINTER => {
@@ -616,7 +616,7 @@ pub fn title(flow: &Flow, kind: Kind, selector: &str) -> (String, String) {
         (Kind::Input, "class") if selector == ANY_KEYBOARD => {
             pair(words::ANY_KEYBOARD_TITLE, words::EVERY_KEYBOARD)
         }
-        (Kind::Input, "class") => (format!("every {value}"), words::EVERY_OF_TYPE.to_owned()),
+        (Kind::Input, "class") => (words::every_of_type(value), words::EVERY_OF_TYPE.to_owned()),
         (Kind::Input, "path") => match dev {
             Some(d) => (d.name.clone(), port_words(&d.detail)),
             None => {
@@ -625,30 +625,26 @@ pub fn title(flow: &Flow, kind: Kind, selector: &str) -> (String, String) {
                     .iter()
                     .filter(|d| d.found && d.keys.iter().any(|k| k.starts_with(selector)))
                     .collect();
-                let what = if !on.is_empty() && on.iter().all(|d| sort(d) == Sort::Keyboard) {
-                    "keyboards"
-                } else {
-                    "inputs"
-                };
+                let keyboards = !on.is_empty() && on.iter().all(|d| sort(d) == Sort::Keyboard);
                 if on.is_empty() && !value.contains("usb") {
                     (gone(), words::NOT_PLUGGED.to_owned())
                 } else {
-                    (
-                        format!("{what} on {}", port_words(value)),
-                        words::EVERY_INPUT_ON_PORT.to_owned(),
-                    )
+                    let port = port_words(value);
+                    let title = if keyboards {
+                        words::keyboards_on(&port)
+                    } else {
+                        words::inputs_on(&port)
+                    };
+                    (title, words::EVERY_INPUT_ON_PORT.to_owned())
                 }
             }
         },
         (Kind::Input, "id") => match dev {
-            Some(d) => (format!("{} (by id)", d.name), format!("id {value}")),
-            None => (
-                format!("devices with id {value}"),
-                words::NOT_PLUGGED.to_owned(),
-            ),
+            Some(d) => (words::by_id(&d.name), words::id_detail(value)),
+            None => (words::devices_with_id(value), words::NOT_PLUGGED.to_owned()),
         },
         (Kind::Input, "serial") => match dev {
-            Some(d) => (format!("{} (by serial)", d.name), port_words(&d.detail)),
+            Some(d) => (words::by_serial(&d.name), port_words(&d.detail)),
             None => (gone(), words::NOT_PLUGGED.to_owned()),
         },
         // a name, a card, a hub port, a typed match: the one device it
