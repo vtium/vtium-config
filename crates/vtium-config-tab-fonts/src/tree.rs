@@ -305,6 +305,7 @@ thread_local! {
 
 /// How many times this thread has laid out the tree: placed and sorted
 /// every font found.
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn layouts() -> usize {
     LAYOUTS.with(Cell::get)
 }

@@ -29,7 +29,7 @@
 //! - ADR-1206 D2, its note of 2026-11-28: the tab reads the font states from `shared` and keeps no copy.
 
 use std::cell::Cell;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -90,6 +90,7 @@ thread_local! {
 
 /// How many times this thread has built what the tab knows: the tree over
 /// the font states, and each node's counts.
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn builds() -> usize {
     BUILDS.with(Cell::get)
 }
@@ -247,7 +248,8 @@ impl Known {
     }
 
     /// The fonts the configuration uses that Activate missing activates.
-    pub fn to_activate(&self) -> Vec<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn to_activate(&self) -> Vec<std::path::PathBuf> {
         self.fonts.used.to_activate()
     }
 

@@ -275,6 +275,7 @@ impl Fonts {
 
     /// The shell's `?` search as the tab last received it, whose matches
     /// the list shows, while its row is open or its filter kept.
+    #[cfg(any(test, feature = "test-hooks"))]
     pub fn filtered_by(&self) -> Option<&Search> {
         self.search.as_ref()
     }

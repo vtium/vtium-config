@@ -33,7 +33,19 @@ ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"
 # drawn as blocks; the version vtium-config already builds.
 ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
 
+[features]
+# What only the tests read: the search the list was filtered by, the
+# fonts Activate missing would activate, and how often the tree was laid
+# out and the states built, which shows that a key does neither. Only
+# [dev-dependencies] lines turn it on, so no shipped binary carries it.
+#
+# References:
+# - ADR-1515: code that only tests name stays out of the shipped build.
+test-hooks = []
+
 [dev-dependencies]
+# The crate's own test hooks, for its integration tests.
+vtium-config-tab-fonts = { path = ".", features = ["test-hooks"] }
 # The screen map's machine and a large machine, which the screen tests
 # draw the tab on, and the fresh machine that the test of Activate missing
 # after a fresh install runs on, with the console's font sets it walks and
