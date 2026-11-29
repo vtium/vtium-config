@@ -63,7 +63,9 @@ A failure names the scenario that shows it: the kind of terminal, the grid and t
 
 ## The screens
 
-`screens.rs` draws each node the map reaches, by the fewest keys from the start, at 100×30 and at 80×25, on both machines. Each row must be the screen's width. At 80×25 the same keys must reach the same node, and the bar must keep every button of 100×30, on it or behind More. Without color, a cell set apart by color alone must keep an attribute.
+`screens.rs` draws each node the map reaches at 100×30 and at 80×25, on both machines. `walk.rs` finds the keys that reach each node on each size and machine. The map's abstract state stands for many screens, so a path read off the map alone can land on another screen. The walk therefore presses each path and keeps it for the node it reached. It takes keys before clicks, and the fewest keys among those. On the screen map's machine at 80×25 the walk starts from the start, with the explorer's seeds. On the other sizes and machines it keeps each of those paths that lands there, and looks for the rest one key past its seeds. The large machine's seeds step down its long lists to the font sets, the color schemes and a font in the person's own folder. `NOT_ON` lists the screens a machine does not have, each with its reason, and their snapshot says so.
+
+The keys must reach the node the snapshot names, and a failure names the keys. Each row must be the screen's width. At 80×25 the keys that reach the node at 100×30 must reach the same node, and the bar must keep every button of 100×30, on it or behind More. Without color, a cell set apart by color alone must keep an attribute. A cell in a 24-bit color is exempt. It is a sample of a color scheme, such as a scheme's sample line on its background, since the TUI draws its own marks in the sixteen colors.
 
 Each node's four screens are a text snapshot under `snapshots/`, each followed by the grid of its attributes without color. The snapshots are goldens, provisional until the maintainer accepts the layout. To write them again, run:
 
