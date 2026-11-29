@@ -280,7 +280,7 @@ letters.layer.menu.file	n o u d s c p e r h q	layer:menu-file	Chooses the item w
 letters.layer.menu.actions	t r i	layer:menu-actions	Chooses the item whose letter is underlined: Try live, Read devices again, or Install as a system font.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-item.layer.menu	Click on a menu item	layer:menu	Chooses the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
-ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
+ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration, and sudo asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move	

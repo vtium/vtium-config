@@ -9,7 +9,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use crate::apply::{Ask, Runner};
-use crate::draft::{FileEdit, Plan, changes};
+use crate::draft::{Accepts, FileEdit, Plan, changes};
 use crate::outcome::Fail;
 use crate::places::Paths;
 use crate::store::{Store, hash};
@@ -636,8 +636,8 @@ impl Session<'_> {
     /// the installed file changed since its base (exit 3) or the check
     /// fails (exit 1), printing what the check found. A draft whose only
     /// problem is that it wires no complete route is readied with the
-    /// plan's `no_route` set, and the caller asks the person, or takes
-    /// `--force`, before it installs it. The plan writes vtium.conf when
+    /// plan accepting [`Accepts::NoRoute`], and the caller asks the
+    /// person, or takes `--force`, before it installs it. The plan writes vtium.conf when
     /// the draft differs from it, the batch file when the draft changes
     /// the active resources ([`Session::batch_edit`]), and each font set
     /// and color scheme the draft adds, replaces or removes. A color scheme
@@ -654,22 +654,27 @@ impl Session<'_> {
         text: &str,
         out: &mut dyn Write,
     ) -> Result<Option<Ready>, Fail> {
-        self.prepare_over(name, text, Over::Refuse, out)
+        self.prepare_over(name, text, Over::Refuse, false, out)
     }
 
     /// [`Session::prepare`], which with [`Over::Overwrite`] readies a draft
     /// made before the installed file changed, as `install --overwrite`
     /// does, in place of refusing it. The plan still carries the installed
     /// file as vtium-config read it now, so the privileged step refuses a
-    /// file that changes again before it runs.
+    /// file that changes again before it runs. With `anyway`, the person's
+    /// yes to Save anyway, a draft the check refuses is readied too, with
+    /// the plan accepting [`Accepts::Problems`]; every other refusal
+    /// stands.
     ///
     /// References:
     /// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite` installs the draft over a file changed on disk.
+    /// - ADR-1403 D8, its note of 2026-11-28: Save anyway accepts what the check refuses, and nothing else.
     pub fn prepare_over(
         &self,
         name: &str,
         text: &str,
         over: Over,
+        anyway: bool,
         out: &mut dyn Write,
     ) -> Result<Option<Ready>, Fail> {
         let installed = self.installed()?;
@@ -721,12 +726,17 @@ impl Session<'_> {
                 "nothing installed: draft {name} holds a color scheme change that cannot be installed. The draft keeps your changes."
             )));
         }
-        let no_route = checked.no_route_only(&shown.to_string_lossy());
-        if !checked.clears() && !no_route {
+        let accepts = if checked.clears() {
+            Accepts::Nothing
+        } else if anyway {
+            Accepts::Problems
+        } else if checked.no_route_only(&shown.to_string_lossy()) {
+            Accepts::NoRoute
+        } else {
             return Err(Fail::Check(format!(
                 "nothing installed: the check found problems in draft {name}. The draft keeps your changes."
             )));
-        }
+        };
         let batch = self.batch_edit(name)?;
         if batch.is_some()
             && let crate::batch::Installed::Refused(why) = self.installed_batch()
@@ -804,7 +814,7 @@ impl Session<'_> {
             plan: Plan {
                 files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
-                no_route,
+                accepts,
             },
             replaced: if same { None } else { installed },
             conf: !same,
@@ -954,12 +964,13 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        let Some(ready) = self.prepare_over(name, text, over, out)? else {
+        let anyway = matches!(unrouted, Unrouted::Anyway);
+        let Some(ready) = self.prepare_over(name, text, over, anyway, out)? else {
             return Ok(());
         };
-        if ready.plan.no_route {
+        if ready.plan.accepts == Accepts::NoRoute {
             match unrouted {
-                Unrouted::Install => {}
+                Unrouted::Install | Unrouted::Anyway => {}
                 Unrouted::Refuse => {
                     return Err(Fail::Check(crate::words::no_route_force()));
                 }
@@ -1148,10 +1159,15 @@ pub enum Over {
 }
 
 /// What an install does with a draft whose only problem is that it wires
-/// no complete route (ADR-1403 D8).
+/// no complete route (ADR-1403 D8), and with a draft the check refuses
+/// for any other problem.
 pub enum Unrouted<'a> {
-    /// Installs it: `vtium config install --force`.
+    /// Installs a draft whose only problem is the missing route: `vtium
+    /// config install --force`.
     Install,
+    /// Installs a draft whatever the check reports, because the person
+    /// answered yes to Save anyway in the TUI.
+    Anyway,
     /// Asks the question, and installs it only when the answer is yes:
     /// `vtium config install` at a terminal.
     Ask(Ask<'a>),
@@ -1161,9 +1177,9 @@ pub enum Unrouted<'a> {
     Refuse,
 }
 
-/// A draft the check passed, or found only missing fonts in, or whose only
-/// problem is that it wires no complete route, ready for the privileged step: the plan it installs and
-/// the installed file it replaces.
+/// A draft the check passed, or found only missing fonts in, or whose
+/// problems the plan accepts, ready for the privileged step: the plan it
+/// installs and the installed file it replaces.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ready {
     pub plan: Plan,
@@ -1302,7 +1318,7 @@ mod tests {
             plan: Plan {
                 files,
                 removals: Vec::new(),
-                no_route: false,
+                accepts: Accepts::Nothing,
             },
             replaced: None,
             conf,

@@ -334,7 +334,7 @@ fn the_review_names_a_way_to_the_problems_list_that_works() {
     review_and_save_open(&mut app);
     let screen = text(&app);
     assert!(
-        screen.contains("[Esc] goes back, and [Alt+P] there lists the problems to fix."),
+        screen.contains("To fix it: [Esc] goes back, and [Alt+P] there lists the problems."),
         "{screen}"
     );
     keys(&mut app, &["Esc", "Alt-P"]);

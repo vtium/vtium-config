@@ -89,7 +89,7 @@ use std::path::{Path, PathBuf};
 use rustix::fs::{FileType, Mode, OFlags};
 use vtium_font::{Sha256, sha256_hex};
 
-use crate::draft::Plan;
+use crate::draft::{Accepts, Plan};
 use crate::drafts::Verdict;
 use crate::frit::{FRIT_BYTES_MAX, Frit, valid_name};
 use crate::places::CONF_MAX;
@@ -119,10 +119,18 @@ pub const FRITS_MOVE_FIRST: &str = "this install changes font-frits and also add
 /// complete route (ADR-1403 D8).
 const ACCEPT_NO_ROUTE: &str = "accept\tno-complete-route";
 
+/// The manifest line's words that accept every problem the check reports,
+/// after Save anyway (ADR-1403 D8, its note of 2026-11-28).
+const ACCEPT_PROBLEMS: &str = "accept\tproblems";
+
 /// What `apply` prints when it installs a vtium.conf that wires no
 /// complete route, because the person confirmed it.
 pub const ACCEPTED_NO_ROUTE: &str =
     "The draft's vtium.conf has no complete path. It is installed because you confirmed it.";
+
+/// What `apply` prints when it installs a configuration that `vtium
+/// check-config` refuses, because the person chose Save anyway.
+pub const ACCEPTED_PROBLEMS: &str = "vtium check-config refuses the draft's configuration. It is installed because you chose to save it anyway.";
 
 /// The most bytes of the manifest.
 const MANIFEST_MAX: u64 = 64 * 1024;
@@ -167,8 +175,9 @@ enum Entry {
     /// A frit or a color scheme to remove, by its name in the draft, and
     /// its hash.
     Remove { name: String, was: String },
-    /// The person accepts a vtium.conf that wires no complete route.
-    AcceptNoRoute,
+    /// What the person accepts from the check: a vtium.conf that wires
+    /// no complete route, or every problem.
+    Accept(Accepts),
 }
 
 fn hash(bytes: &[u8]) -> String {
@@ -381,9 +390,16 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
         let was = hash(&removal.old);
         manifest.push_str(&format!("remove\t{name}\t{was}\n"));
     }
-    if plan.no_route {
-        manifest.push_str(ACCEPT_NO_ROUTE);
-        manifest.push('\n');
+    match plan.accepts {
+        Accepts::Nothing => {}
+        Accepts::NoRoute => {
+            manifest.push_str(ACCEPT_NO_ROUTE);
+            manifest.push('\n');
+        }
+        Accepts::Problems => {
+            manifest.push_str(ACCEPT_PROBLEMS);
+            manifest.push('\n');
+        }
     }
     std::fs::write(dir.join(MANIFEST), manifest)?;
     Ok(dir)
@@ -764,7 +780,8 @@ fn entries(text: &str) -> Result<Vec<Entry>, String> {
         let n = n.saturating_add(1);
         let fields: Vec<&str> = line.split('\t').collect();
         let entry = match fields.as_slice() {
-            ["accept", "no-complete-route"] => Entry::AcceptNoRoute,
+            ["accept", "no-complete-route"] => Entry::Accept(Accepts::NoRoute),
+            ["accept", "problems"] => Entry::Accept(Accepts::Problems),
             ["write", name, was] if known(name) => Entry::Write {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
@@ -1093,7 +1110,15 @@ fn apply(
     let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut scheme_removals: Vec<PathBuf> = Vec::new();
     let mut system_font = None;
-    let accept_no_route = entries.contains(&Entry::AcceptNoRoute);
+    // the widest acceptance the manifest records: every problem covers a
+    // missing route too
+    let accepts = if entries.contains(&Entry::Accept(Accepts::Problems)) {
+        Accepts::Problems
+    } else if entries.contains(&Entry::Accept(Accepts::NoRoute)) {
+        Accepts::NoRoute
+    } else {
+        Accepts::Nothing
+    };
     // a font installed as a system font travels in a draft of its own,
     // never beside a change that activates it
     let fonts = entries
@@ -1110,7 +1135,7 @@ fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::AcceptNoRoute => false,
+        Entry::Accept(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -1125,7 +1150,7 @@ fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::AcceptNoRoute => false,
+        Entry::Accept(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -1143,7 +1168,7 @@ fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::AcceptNoRoute => continue,
+            Entry::Accept(_) => continue,
         };
         let path = target(targets, name)?;
         // step 2: a file changed since the draft was made is never lost
@@ -1307,7 +1332,7 @@ fn apply(
             (&frits, &removals),
             schemes,
             conf.as_ref(),
-            accept_no_route,
+            accepts,
             out,
         )?;
     }
@@ -1376,13 +1401,15 @@ fn apply(
 /// the verdict at the next start. `Ok` lets
 /// the install go on: the check passed, or found only missing fonts, whose
 /// warnings go to `out`, or found only the missing complete route that the
-/// person accepted (`accept_no_route`). `Err` is the refusal, which ends
+/// person accepted, or found problems the person chose to save anyway
+/// (`accepts`). `Err` is the refusal, which ends
 /// with the command that gives the same verdict when the person runs it
 /// on the bundle in `dir`.
 ///
 /// References:
 /// - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 /// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's; the one problem the person may accept.
+/// - ADR-1403 D8, its note of 2026-11-28: after Save anyway, every problem the check reports.
 #[allow(clippy::too_many_arguments)]
 fn console_check(
     dir: &Path,
@@ -1391,7 +1418,7 @@ fn console_check(
     (frits, removals): (&[Staged], &[PathBuf]),
     schemes: BundleSchemes<'_>,
     conf: Option<&Staged>,
-    accept_no_route: bool,
+    accepts: Accepts,
     out: &mut dyn Write,
 ) -> Result<(), String> {
     let installed = targets.configdir.join("vtium.conf");
@@ -1470,9 +1497,18 @@ fn console_check(
             }
             Ok(())
         }
-        // the one problem the person may accept, and only that one
+        // Save anyway: the person saw the problems and chose to save, so
+        // the file installs. Only the places of the problems are shown,
+        // as for a refusal, since root read the files
+        Ok((Verdict::Failed, said)) if accepts == Accepts::Problems => {
+            let _ = writeln!(out, "{}", summarize(&said, &copies));
+            let _ = writeln!(out, "{ACCEPTED_PROBLEMS}");
+            Ok(())
+        }
+        // the one problem `vtium config install` lets the person accept,
+        // and only that one
         Ok((Verdict::Failed, said))
-            if accept_no_route
+            if accepts == Accepts::NoRoute
                 && crate::drafts::only_no_route(
                     &said.lines().collect::<Vec<_>>(),
                     &checked_path.to_string_lossy(),
@@ -2690,7 +2726,7 @@ mod tests {
                 },
             ],
             removals: Vec::new(),
-            no_route: false,
+            accepts: Accepts::Nothing,
         };
         // a check that fails, the console's or the frit reader's, writes
         // nothing

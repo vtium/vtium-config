@@ -331,9 +331,9 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
 
 The person presses Ctrl+Y, and Terminus is active in the document again.
 
-### When a problem stops Save
+### When the check refuses the file
 
-Warnings never stop Save, but an error does. Had the person also typed `palette = solarised` in Settings, the check would refuse the file. Save's review would then list the error first, with its place and its line, above the warnings. Ctrl+S on the review refuses while the error stands. `[f] Fix` on a setting's problem goes to the key in Settings and says what to do there.
+Warnings never stop a save, but an error makes `vtium check-config` refuse the file. Had the person also typed `palette = solarised` in Settings, the check would refuse it. Save's review would then list the error first, with its place and its line, under "1 problem to fix". Under the error, the review says what the person can do. They can fix it: Esc goes back, and Alt+P there lists the problems. They can stop and come back later, because the draft already keeps every change. Or they can save anyway, and the review says what that means for the console. Ctrl+S on the review then asks "Save anyway, with 1 problem? vtium may fall back to its defaults." on the message row, and a yes saves the file as it is. `[f] Fix` on a setting's problem goes to the key in Settings and says what to do there.
 
 ```text
 
@@ -346,21 +346,21 @@ Warnings never stop Save, but an error does. Had the person also typed `palette 
 │      4  font-name = proof                                                                        │
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  1 problem stops Save: vtium check-config refuses the file until it is fixed.                    │
+│  1 problem to fix: vtium check-config refuses the file as it is.                                 │
 │    Flow  line 9: palette = solarised needs a built-in palette                                    │
-│  1 warning (saving still works):                                                                 │
+│  To fix it: [Esc] goes back, and [Alt+P] there lists the problems.                               │
+│  To come back later, stop here: your changes are kept and open next time.                        │
+│  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
+│    If vtium cannot use the file, it may fall back to its defaults.                               │
+│    The consoles running now keep their configuration until vtium restarts,                       │
+│    and you can decline the restart that vtium-config offers after saving.                        │
+│    History keeps the file this replaces, and Use this version puts it back.                      │
+│  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
-│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Each terminal uses the change at its next login. sudo asks for your password once.              │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
+│  vtium reads vtium.conf when it starts.                                                          │
+│  After saving, vtium-config offers to restart vtium where it runs.                               │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -384,7 +384,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │  Fonts it activates or deactivates                                                               │
 │         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
 │                                                                                                  │
-│  2 warnings (saving still works):                                                                │
+│  2 warnings: you can save with them, or fix them first.                                          │
 │    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │

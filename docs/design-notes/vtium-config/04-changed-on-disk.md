@@ -69,7 +69,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │      5 +font-size = 12                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  2 warnings (saving still works):                                                                │
+│  2 warnings: you can save with them, or fix them first.                                          │
 │    Fonts  1 font the configuration uses is not active                                            │
 │    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                       │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
