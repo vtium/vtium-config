@@ -78,12 +78,13 @@ pub fn changed(shared: &Shared, state: &State) -> bool {
 /// font, and with it the size, it had when vtium-config started or last
 /// saved, as leaving gives it back, and vtium-config goes on running. A
 /// plain switch gives back the size from before the first kept look too.
-/// Nothing happens where nothing is to put back.
+/// Where there is nothing to put back, `u` only says so.
 ///
 /// References:
 /// - ADR-1201 D3: below the minimum size, `u` puts back the start font and the start grid.
 pub fn give_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     if !changed(shared, state) {
+        shared.say(words::NOTHING_TO_PUT_BACK.to_owned());
         return Vec::new();
     }
     let Some(start) = shared.console.start_font.clone() else {

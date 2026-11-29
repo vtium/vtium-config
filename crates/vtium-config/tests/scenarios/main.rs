@@ -565,6 +565,39 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
     );
 }
 
+/// Below the minimum size, `u` puts back the font the console had when
+/// vtium-config started, after a look was used and kept: in a vtium
+/// console that draws unifont, Alt-L, `u` (the console takes the look's
+/// font), Enter (keeps the look and opens Save's review), then the screen
+/// shrinks below 80×25 and `u` switches the console back to unifont. A
+/// second `u` has nothing to put back, and the screen says so. Esc on the
+/// review would put the font back itself, since the look is not saved.
+///
+/// References:
+/// - ADR-1403's key table, `u.too-small`: puts back the font and size the
+///   console had when vtium-config started or last saved.
+/// - ADR-1201 D3: below the minimum size, `u` puts back the start font and
+///   the start grid.
+#[test]
+fn u_below_the_minimum_puts_back_the_start_font_and_then_says_nothing_is_left() {
+    let mut sim = Sim::reach(
+        (Term::Vtium, sim::Machine::Map, 100, 30),
+        &["Alt-L", "u", "Enter"],
+    );
+    assert_ne!(sim.console_font, sim::START_FONT, "the look's font is used");
+    sim.press(explore::press_of("Shrink"));
+    assert_eq!(sim.app.node(), "any.too-small");
+    let did = sim.press(explore::press_of("u"));
+    assert!(did.effects.iter().any(|e| e == "switch"), "{did:?}");
+    assert_eq!(sim.console_font, sim::START_FONT, "{:#?}", sim.screen());
+    sim.press(explore::press_of("u"));
+    let screen = sim.screen().join("\n");
+    assert!(
+        screen.contains(vtium_config_tui::live::words::NOTHING_TO_PUT_BACK),
+        "{screen}"
+    );
+}
+
 /// The first word of the first row of the viewer that holds a letter in
 /// reverse video, which is how a list highlights its item. The word names
 /// the item, and leaves out a count of matches the search adds beside a
