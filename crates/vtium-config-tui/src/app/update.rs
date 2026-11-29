@@ -300,7 +300,15 @@ impl App {
             Event::Resize(size) => {
                 self.size = size;
                 let grid = (usize::from(size.cols), usize::from(size.rows));
-                live::resized(&mut self.shared, &mut self.live, grid)
+                // below the minimum size Use's question cannot show, so
+                // the console goes back, as Esc would put it
+                let mut out = if size.too_small() {
+                    using::put_back(&mut self.shared, &mut self.live)
+                } else {
+                    Vec::new()
+                };
+                out.extend(live::resized(&mut self.shared, &mut self.live, grid));
+                out
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
             Event::Reply(reply) => {

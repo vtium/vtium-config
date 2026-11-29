@@ -588,6 +588,21 @@ fn esc_any_other_key_or_a_click_puts_the_console_back_and_writes_nothing() {
     }
 }
 
+// Below the minimum size the question cannot show, so the console goes
+// back as Esc would put it, and `q` there quits or asks as on any screen.
+#[test]
+fn shrinking_below_the_minimum_puts_the_console_back() {
+    let mut app = live(Machine::Map, MAP);
+    used(&mut app);
+    took(&mut app, "proof");
+    let out = app.event(Event::Resize(Size::grid(79, 24)));
+    assert_eq!(out.first(), Some(&Effect::Write(back(START))), "{out:?}");
+    assert!(app.live().using.is_none());
+    assert_eq!(app.node(), "any.too-small");
+    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
+    assert_eq!(app.nav().question().map(|q| q.node), Some("any.question.quit"));
+}
+
 #[test]
 fn a_put_back_asked_while_the_switch_is_in_flight_goes_when_it_is_answered() {
     let mut app = live(Machine::Map, MAP);
