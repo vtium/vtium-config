@@ -63,36 +63,38 @@ pub fn port_words(detail: &str) -> String {
         let mut parts = rest.split(':');
         let first = parts.next().unwrap_or_default();
         let port = parts.next().unwrap_or(first);
-        return format!("USB {port}");
+        return words::usb_port(port);
     }
     if detail.contains("i8042") {
-        return "built in".to_owned();
+        return words::BUILT_IN.to_owned();
     }
     detail.to_owned()
 }
+
+/// The kinds of other input, each by a part of the name a device of that
+/// kind reports, in lowercase, with the word the box of other inputs gives
+/// it. The first that matches wins.
+const OTHER_KINDS: [(&str, &str); 10] = [
+    ("power button", words::POWER_BUTTON), // not on screen: matched in the name a device reports
+    ("sleep button", words::SLEEP_BUTTON), // not on screen: matched in the name a device reports
+    ("consumer control", words::MEDIA_KEYS), // not on screen: matched in the name a device reports
+    ("system control", words::MEDIA_KEYS), // not on screen: matched in the name a device reports
+    ("headphone", words::AUDIO_JACKS),
+    ("mic", words::AUDIO_JACKS),
+    ("jack", words::AUDIO_JACKS),
+    ("pc speaker", words::PC_SPEAKER), // not on screen: matched in the name a device reports
+    ("lid switch", words::LID_SWITCH), // not on screen: matched in the name a device reports
+    ("video bus", words::DISPLAY_KEYS), // not on screen: matched in the name a device reports
+];
 
 /// The word the box of other inputs gives one of them: a kind of input a
 /// reader knows, from the name it reports.
 fn other_word(name: &str) -> String {
     let lower = name.to_lowercase();
-    let word = if lower.contains("power button") {
-        "power button"
-    } else if lower.contains("sleep button") {
-        "sleep button"
-    } else if lower.contains("consumer control") || lower.contains("system control") {
-        "media keys"
-    } else if lower.contains("headphone") || lower.contains("mic") || lower.contains("jack") {
-        "audio jacks"
-    } else if lower.contains("pc speaker") {
-        "PC speaker"
-    } else if lower.contains("lid switch") {
-        "lid switch"
-    } else if lower.contains("video bus") {
-        "display keys"
-    } else {
-        return name.to_owned();
-    };
-    word.to_owned()
+    OTHER_KINDS
+        .iter()
+        .find(|(part, _)| lower.contains(part))
+        .map_or_else(|| name.to_owned(), |(_, word)| (*word).to_owned())
 }
 
 /// What the box of other inputs says under its title: the kinds of input
@@ -105,11 +107,11 @@ pub fn others_detail(names: &[String]) -> String {
             found.push(w);
         }
     }
-    let power = found.iter().position(|w| w == "power button");
-    let sleep = found.iter().position(|w| w == "sleep button");
+    let power = found.iter().position(|w| w == words::POWER_BUTTON);
+    let sleep = found.iter().position(|w| w == words::SLEEP_BUTTON);
     if let (Some(p), Some(s)) = (power, sleep) {
         if let Some(w) = found.get_mut(p) {
-            "power and sleep buttons".clone_into(w);
+            words::POWER_AND_SLEEP_BUTTONS.clone_into(w);
         }
         found.remove(s);
     }
@@ -235,8 +237,11 @@ mod tests {
 
     #[test]
     fn a_port_reads_as_a_reader_knows_it() {
-        assert_eq!(port_words("pci-0000:15:00.0-usb-0:3.3:1.0"), "USB 3.3");
-        assert_eq!(port_words("isa0060/serio0 i8042"), "built in");
+        assert_eq!(
+            port_words("pci-0000:15:00.0-usb-0:3.3:1.0"),
+            words::usb_port("3.3")
+        );
+        assert_eq!(port_words("isa0060/serio0 i8042"), words::BUILT_IN);
         assert_eq!(
             port_words("LNXPWRBN/button/input0"),
             "LNXPWRBN/button/input0"

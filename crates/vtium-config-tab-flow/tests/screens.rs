@@ -26,7 +26,7 @@ use ratatui_core::style::Modifier;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
-use vtium_config_tab_flow::{FlowTab, Level};
+use vtium_config_tab_flow::{FlowTab, Level, words};
 use vtium_config_widgets::tab::Tab;
 
 /// Draws the screen at `cols`×`rows`, after the tab knows its viewer at
@@ -263,18 +263,21 @@ fn a_part_of_a_path_says_what_matches_it_and_where_it_goes() {
         (
             "info-workstation",
             fixture::padnoir::shared(),
-            "All displays",
+            words::ANY_DISPLAY,
         ),
         ("info-large", fixture::large::shared(), "Mouse 42"),
     ] {
         for (cols, rows) in SIZES {
             let mut tab = tab_at(&shared, cols, rows);
-            assert!(go_to(&shared, &mut tab, part, "CONFIGURATION"), "{part}");
+            assert!(
+                go_to(&shared, &mut tab, part, words::CONFIGURATION),
+                "{part}"
+            );
             press(&shared, &mut tab, "enter.view.flow");
             assert_eq!(tab.node(), "flow.info");
             let plain = check(&shared, &mut tab, name, cols, rows);
             let text = text_of(&plain);
-            for must in ["Matched by", "Where it goes", "[e]", "[Esc] Back"] {
+            for must in [words::MATCHED_BY, words::WHERE_IT_GOES, "[e]", "[Esc] Back"] {
                 assert!(text.contains(must), "{name} lacks {must}:\n{text}");
             }
         }
@@ -289,17 +292,13 @@ fn the_other_inputs_list_each_with_the_rule_that_catches_it() {
     ] {
         for (cols, rows) in SIZES {
             let mut tab = tab_at(&shared, cols, rows);
-            let title = if count == 1 {
-                "1 other input".to_owned()
-            } else {
-                format!("{count} other inputs")
-            };
-            assert!(go_to(&shared, &mut tab, &title, "PARTS"), "{title}");
+            let title = words::other_inputs(count);
+            assert!(go_to(&shared, &mut tab, &title, words::PARTS), "{title}");
             press(&shared, &mut tab, "enter.view.flow");
             assert_eq!(tab.level(), &Level::Others);
             let plain = check(&shared, &mut tab, name, cols, rows);
             let text = text_of(&plain);
-            assert!(text.contains("OTHER INPUTS"), "{text}");
+            assert!(text.contains(words::OTHERS_TITLE), "{text}");
             assert!(text.contains("Power Button"), "{text}");
             if count > 20 {
                 assert!(
@@ -326,7 +325,7 @@ fn without_color_each_state_of_a_box_keeps_its_word_or_its_glyph() {
 {text}"
     );
     assert!(
-        text.contains("╔") && text.contains("Choose… [Enter]"),
+        text.contains("╔") && text.contains(words::EMPTY_PLACE),
         "{text}"
     );
     // a connected keyboard in no path says so, and once picked its title
@@ -338,7 +337,7 @@ fn without_color_each_state_of_a_box_keeps_its_word_or_its_glyph() {
     check_no_color(&plain);
     let text = text_of(&plain);
     assert!(text.contains("✓ ThinkPad Extra Buttons"), "{text}");
-    assert!(text.contains("in no path"), "{text}");
+    assert!(text.contains(words::IN_NO_PATH), "{text}");
     // a part a path holds on every VT is refused for NEW PATH, in words
     assert!(go_to(&shared, &mut tab, "eDP-1", "PARTS"));
     let said = press(&shared, &mut tab, "space.view.flow");
