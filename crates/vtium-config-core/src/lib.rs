@@ -59,6 +59,7 @@ pub mod library;
 pub mod ops;
 pub mod options;
 pub mod outcome;
+pub mod packages;
 pub mod places;
 pub mod preview;
 pub mod report;

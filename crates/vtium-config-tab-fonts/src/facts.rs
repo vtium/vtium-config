@@ -103,7 +103,7 @@ pub fn lines(
         Sel::Node(id) => known
             .node_entry(id)
             .map_or_else(Vec::new, |e| node(known, shared, e, space, width)),
-        Sel::Item(item) => font(known, shared, item),
+        Sel::Item(item) => font(known, shared, item, width),
     }
 }
 
@@ -226,8 +226,8 @@ fn activate(known: &Known) -> Vec<FactLine> {
     out
 }
 
-/// A font's facts.
-fn font(known: &Known, shared: &Shared, item: Item) -> Vec<FactLine> {
+/// A font's facts, `width` cells wide.
+fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLine> {
     let Some(at) = known.position(item) else {
         return Vec::new();
     };
@@ -346,8 +346,14 @@ fn font(known: &Known, shared: &Shared, item: Item) -> Vec<FactLine> {
             }
             out.push(fact(words::USED_BY, words::users(users, 3)));
             if font.state == State::Missing {
+                // the hint says what to do, so it wraps rather than being
+                // cut at the edge
                 out.push(Vec::new());
-                out.push(vec![(words::missing_hint(&font.named), Role::Dim)]);
+                for part in
+                    canvas::wrap(&words::missing_hint(&font.named), width.max(8), usize::MAX)
+                {
+                    out.push(vec![(part, Role::Dim)]);
+                }
             }
         }
     }
