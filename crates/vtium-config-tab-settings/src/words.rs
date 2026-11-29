@@ -3,6 +3,9 @@
 //! the names of the changes it makes, which the message line and Undo show.
 //!
 //! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 //! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where
 //!   a paragraph was, and every key named for pressing in brackets.
 
@@ -65,6 +68,9 @@ pub const LABEL_NOW: &str = "Now";
 /// The full help's label for the values a key takes.
 pub const LABEL_TAKES: &str = "Takes";
 
+/// What a switch takes, on the full help's Takes line.
+pub const SWITCH_TAKES: &str = "on, off";
+
 /// How many settings a section holds.
 pub fn settings_count(n: usize) -> String {
     match n {
@@ -73,9 +79,11 @@ pub fn settings_count(n: usize) -> String {
     }
 }
 
-/// How many of a section's settings the search matches.
+/// How many of a section's settings the search matches, beside the title
+/// while the search filters the keys.
 pub fn matching_count(matching: usize, of: usize) -> String {
-    format!("{matching} of {}", settings_count(of))
+    let settings = settings_count(of);
+    format!("{matching} of {settings}")
 }
 
 /// Beside the title while the search filters the keys.
@@ -94,7 +102,8 @@ pub fn place(parts: &[&str]) -> String {
 
 /// The foot's line for a key: its name, then its first sentence.
 pub fn about_key(name: &str, sentence: &str) -> String {
-    format!("{name}: {}", lower_first(sentence))
+    let sentence = lower_first(sentence);
+    format!("{name}: {sentence}")
 }
 
 /// The words of a description the search matched, as the foot quotes them
@@ -111,6 +120,12 @@ pub fn change_name(key: &str, value: Option<&str>) -> String {
         Some(v) => format!("{key} = {v}"),
         None => format!("{key} back to its default"),
     }
+}
+
+/// What a key that takes a name takes, on the full help's Takes line: the
+/// names it offers, joined with commas, then any file's name.
+pub fn names_or_a_file(names: &str) -> String {
+    format!("{names}, or a file's name")
 }
 
 /// A choice of the list box that is the key's default.

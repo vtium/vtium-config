@@ -17,7 +17,7 @@ The tab reads keys, clicks and the configuration's text. The crate forbids unsaf
 | `src/value.rs` | The allowed values the list box offers, what typing starts from and what a typed value means, and the one change that sets a key. |
 | `src/problems.rs` | The keys whose value vtium cannot take, as the check found them in the open configuration, and each one's fix from vtium-config-core's fixes table. |
 | `src/layout.rs` | Where the two panes, the rule between them and the foot go in the viewer. |
-| `src/words.rs` | What the tab says on screen. |
+| `src/words.rs` | What the tab says on screen: every string of more than one word the tab shows, each with a comment that says what it is for and where it shows. `make strings-check` holds the file to the rules of docs/contributing/strings.md. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color, and Changed settings' screens on those machines with settings changed and on a fresh machine. The snapshots are under `tests/snapshots/`. |
 | `tests/changed.rs` | Changed settings driven through the tab's `Tab` methods, on the screen map's machine and the large machine with settings changed and on a fresh machine with none: which keys it lists, its place below the divider, a row opening its key's value, a key set back leaving the list, the empty list, the search, the clicks, F1 and Find. |
 | `tests/problems.rs` | A setting the check refuses: its row's mark, the foot's words, and the fix the tab answers. |
