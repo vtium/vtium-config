@@ -181,7 +181,7 @@ fn the_card_goes_with_the_highlight_and_needs_no_font_helper_without_pictures() 
             assert!(pictures.ask(&preview, place(grid)).effects.is_empty());
             assert_eq!(
                 preview.line(&pictures).map(|m| m.line).as_deref(),
-                Some("This terminal shows no pictures, so the box names the theme's pointers.")
+                Some(vtium_config_core::preview::words::POINTERS_IN_WORDS)
             );
         }
     }

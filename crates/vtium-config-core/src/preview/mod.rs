@@ -696,7 +696,7 @@ impl<'a> Preview<'a> {
             Ok(Some(_)) => {
                 let (name, what) = match effect {
                     Applied::Vtlook(v) => (v.name.clone(), "vtlook"),
-                    Applied::Map(r) => (r.name(), "color map"),
+                    Applied::Map(r) => (r.name(), crate::found::Kind::ColorMap.words()),
                     Applied::Nothing | Applied::Shader(_) => (String::new(), "effect"),
                 };
                 let shown = match effect {

@@ -410,7 +410,10 @@ fn an_effect_is_drawn_through_with_the_active_color_maps() {
         .line(&pictures)
         .expect("a line")
         .line;
-    assert!(line.contains("is not active"), "{line}");
+    assert!(
+        line.contains(vtium_config_core::preview::words::MAP_INACTIVE),
+        "{line}"
+    );
 }
 
 /// In a vtium console that vtium-config can switch, the console draws the

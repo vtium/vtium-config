@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use crate::describe::{Face, Group, SCRIPTS};
 use crate::discover::{Described, Duplicate, Place};
 
-use super::{Kind, Origin, Places, Resource, counted};
+use super::{Kind, Origin, Places, Resource, counted, words};
 
 /// One font file found, with its marks.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -195,9 +195,7 @@ pub(super) fn scan(places: &Places, origin: &dyn Fn(&Path) -> Origin) -> Fonts {
         Ok(m) => m,
         Err(e) => {
             let mut out = Fonts::new(Vec::new());
-            out.note = Some(format!(
-                "vtium-config cannot judge the font files, because it cannot read the mount table: {e}."
-            ));
+            out.note = Some(words::no_mount_table(&e));
             return out;
         }
     };
