@@ -326,11 +326,15 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("fonts").get(..7),
         Some(&["Space", "A", "?", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
     );
-    // c, e and F2 act on a font set, after the search (ADR-1403 D11, its
-    // note of 2026-11-29)
+    // e, c and F2 act on a font set, after r (ADR-1403 D11, its note of
+    // 2026-11-29), and the bar leaves them out on a look
     assert_eq!(
         keys("looks").get(..12),
-        Some(&["Enter", "n", "r", "?", "c", "e", "F2", "u", "p", "w", "Ctrl+S", "Ctrl+Z"][..])
+        Some(
+            &[
+                "Enter", "n", "r", "e", "c", "F2", "?", "u", "p", "w", "Ctrl+S", "Ctrl+Z"
+            ][..]
+        )
     );
     assert_eq!(
         keys("flow").get(..6),
@@ -426,6 +430,7 @@ fn the_search_fields_are_the_d11_table_s_and_none_elsewhere() {
         ("settings.section.list", &["choice"][..]),
         ("looks.new-frit.list", &["choice"][..]),
         ("looks.scheme-edit.list", &["choice"][..]),
+        ("fonts.add-to-set", &["choice"][..]),
     ]
     .into_iter()
     .collect();
