@@ -562,7 +562,10 @@ fn the_first_macro_of_adr_1208_plays_to_its_end_on_a_scratch_copy() {
             assert!(!did.is_empty(), "{what}: Save checks");
             assert!(did.iter().all(|d| *d == name), "{what}: {did:?}");
             let screen = run.player.last_screen().join("\n");
-            assert!(screen.contains("scratch copy"), "{what}:\n{screen}");
+            assert!(
+                screen.contains(vtium_config_widgets::frame::words::SCRATCH_COPY),
+                "{what}:\n{screen}"
+            );
             assert!(
                 screen.contains("On a scratch copy, Save changes nothing.")
                     || screen.contains("Saved"),
@@ -613,7 +616,11 @@ fn a_failing_expect_names_its_line_and_the_keys_that_replay_to_its_screen() {
                 Some("Keys from the start: Alt+L Enter Down Down Enter Down Down"),
                 "{what}"
             );
-            assert_eq!(lines.next(), Some("The screen:"), "{what}");
+            assert_eq!(
+                lines.next(),
+                Some(vtium_config_tui::player::words::THE_SCREEN),
+                "{what}"
+            );
             assert_eq!(run.status, 1, "{what}");
             // headless play prints the report on standard output
             assert!(run.out.text().contains(&report), "{what}");
@@ -1199,7 +1206,7 @@ fn the_top_row_says_scratch_copy_and_the_message_row_where_the_macro_ended() {
         "player-scratch",
         Mode::ScratchCopy,
         &vtium_config_tui::player::words::ended("cullet-11.vtmacro", 22),
-        "scratch copy",
+        vtium_config_widgets::frame::words::SCRATCH_COPY,
     );
 }
 

@@ -20,10 +20,7 @@ use vtium_config_widgets::frame::{Bar, Button, Side};
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::roles::Role;
 
-use super::{Act, bar_row, put};
-
-/// The sheet's title.
-pub const TITLE: &str = "New configuration";
+use super::{Act, bar_row, put, words};
 
 /// The sheet's node. The interface tree has no node for New… yet, so the
 /// sheet reads its keys itself and names its own buttons.
@@ -70,11 +67,7 @@ impl New {
     /// the names in `taken`; `saved` says whether something is installed.
     pub fn open(hostname: &str, open: &str, count: usize, taken: Vec<String>, saved: bool) -> New {
         let name = free(hostname, &taken);
-        let keeps = match count {
-            0 => format!("{open} stays under File › Open."),
-            1 => format!("{open} keeps its 1 change, not saved; File › Open brings it back."),
-            n => format!("{open} keeps its {n} changes, not saved; File › Open brings them back."),
-        };
+        let keeps = words::new_keeps(open, count);
         let start = if saved { Start::Saved } else { Start::Defaults };
         New {
             name,
@@ -195,13 +188,13 @@ impl New {
         };
         let mut out = vec![
             (
-                format!("Name    {}{cursor}", self.name),
+                words::name_field(&self.name, cursor),
                 Some(Field::Name),
                 Role::Row,
             ),
             (String::new(), None, Role::Row),
             (
-                format!("Start   {saved}"),
+                words::start_field(&saved),
                 Some(Field::Start(Start::Saved)),
                 if self.saved { Role::Row } else { Role::Dim },
             ),
@@ -262,19 +255,6 @@ fn free(wanted: &str, taken: &[String]) -> String {
         .chain((2..).map(|i| format!("{base}-{i}")))
         .find(free)
         .unwrap_or(base)
-}
-
-/// The sheet's words.
-mod words {
-    pub const FROM_SAVED: &str = "from what is saved, /etc/vtium/vtium.conf";
-    pub const NOTHING_SAVED: &str = "nothing is saved yet";
-    pub const FROM_DEFAULTS: &str =
-        "from vtium's defaults: every setting at its default and one look, named default";
-    pub const BAD_NAME: &str = "A name has 1 to 64 letters, digits, '.', '_', '+' or '-', and cannot start with '.' or '-'.";
-
-    pub fn taken(name: &str) -> String {
-        format!("{name} is taken: another configuration has that name.")
-    }
 }
 
 #[cfg(test)]

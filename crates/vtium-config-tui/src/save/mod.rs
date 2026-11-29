@@ -63,7 +63,7 @@ pub mod settle;
 pub mod words;
 
 use std::cell::Cell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -74,6 +74,7 @@ use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::ui::{Action, Effect, Message, Op, Shared};
 use vtium_config_core::versions::{self, base::Disk, merge::Side};
 use vtium_config_core::vts::{Outcome, Question};
+use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::frame::Bar;
 use vtium_config_widgets::keys::{Code, Key};
@@ -746,11 +747,40 @@ pub(crate) fn diff_line(line: &versions::diff::Line) -> (String, Role) {
     (format!(" {:>5} {sign}{}", line.at, line.text), role)
 }
 
+/// The most cells the file Save writes takes in its title and its done
+/// line: the title then fits the sheet's frame at 80 columns, the
+/// minimum, and the done line names the file within them.
+pub const PATH_CELLS: usize = 64;
+
+/// `target` as Save names it: whole where it takes at most
+/// [`PATH_CELLS`] cells, else the folders nearest the file name after
+/// `…/`, so the file name always shows.
+pub fn shown(target: &Path) -> String {
+    let whole = target.display().to_string();
+    if cells(&whole) <= PATH_CELLS {
+        return whole;
+    }
+    let mut parts = whole.rsplit('/');
+    let name = parts.next().unwrap_or_default();
+    let mut kept = name.to_owned();
+    if cells(&kept).saturating_add(2) > PATH_CELLS {
+        return format!("…/{}", fit(name, PATH_CELLS.saturating_sub(2)));
+    }
+    for part in parts {
+        let longer = format!("{part}/{kept}");
+        if cells(&longer).saturating_add(2) > PATH_CELLS {
+            break;
+        }
+        kept = longer;
+    }
+    format!("…/{kept}")
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::Path;
 
-    use super::words::{PATH_CELLS, shown};
+    use super::{PATH_CELLS, shown};
     use vtium_config_widgets::canvas::cells;
 
     #[test]

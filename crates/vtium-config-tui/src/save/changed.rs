@@ -17,6 +17,8 @@ use vtium_config_core::versions::base::{self, Changed as Disk};
 use vtium_config_core::versions::merge::Merge;
 use vtium_config_widgets::roles::Role;
 
+use super::words;
+
 /// The screen for a file changed on disk.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Changed {
@@ -51,51 +53,30 @@ impl Changed {
 
     /// The screen's lines.
     pub fn lines(&self) -> Vec<(String, Role)> {
-        let mut out = vec![(
-            " The file changed on disk since you opened it. Its change:".to_owned(),
-            Role::Warning,
-        )];
+        let mut out = vec![(format!(" {}", words::CHANGED_ON_DISK), Role::Warning)];
         match self.disk.installed_change() {
             Some(d) => super::hunks(&d, &mut out),
-            None => out.push((
-                " vtium-config does not have the file yours started from, so it cannot show that change."
-                    .to_owned(),
-                Role::Dim,
-            )),
+            None => out.push((format!(" {}", words::NO_BASE), Role::Dim)),
         }
         let touch = match self.merge() {
-            Ok(m) => match m.settled().0 {
-                0 => " Your changes do not touch those lines.".to_owned(),
-                1 => " Your changes and its change touch the same lines in 1 place.".to_owned(),
-                n => format!(" Your changes and its change touch the same lines in {n} places."),
-            },
+            Ok(m) => format!(" {}", words::touch(m.settled().0)),
             Err(_) => String::new(),
         };
         if !touch.is_empty() {
             out.push((touch, Role::Row));
         }
         out.push((String::new(), Role::Row));
-        out.push((" Your change:".to_owned(), Role::Heading));
+        out.push((format!(" {}", words::YOUR_CHANGE), Role::Heading));
         if let Some(d) = self.disk.my_change() {
             super::hunks(&d, &mut out);
         }
         out.push((String::new(), Role::Row));
         match self.cannot_merge() {
-            None => out.push((
-                "   [u] Update      bring the file's change into yours, then review again"
-                    .to_owned(),
-                Role::Row,
-            )),
-            Some(why) => out.push((format!("   Update is greyed out: {why}"), Role::Dim)),
+            None => out.push((format!("   {}", words::UPDATE_CHOICE), Role::Row)),
+            Some(why) => out.push((format!("   {}", words::update_greyed(why)), Role::Dim)),
         }
-        out.push((
-            "   [o] Overwrite   save yours; the version they replace stays in History".to_owned(),
-            Role::Row,
-        ));
-        out.push((
-            "   [r] Revert      reload the file from disk and drop your changes".to_owned(),
-            Role::Row,
-        ));
+        out.push((format!("   {}", words::OVERWRITE_CHOICE), Role::Row));
+        out.push((format!("   {}", words::REVERT_CHOICE), Role::Row));
         out
     }
 

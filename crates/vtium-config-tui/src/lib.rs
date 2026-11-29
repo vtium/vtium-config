@@ -53,6 +53,7 @@ pub mod revert;
 pub mod save;
 pub mod sheets;
 pub mod view;
+pub mod words;
 
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::tab::Tab;

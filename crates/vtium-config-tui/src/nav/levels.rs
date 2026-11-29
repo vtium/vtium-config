@@ -59,9 +59,9 @@ pub fn row_for(node: &str, key: &Key) -> Option<&'static Row> {
         .find(|r| names(r.key, key))
         .or_else(|| {
             key.typed()
-                .and_then(|_| rows.iter().copied().find(|r| r.key == "any letter"))
+                .and_then(|_| rows.iter().copied().find(|r| r.key == "any letter")) // not on screen: a key of ADR-1403's key table
         })
-        .or_else(|| rows.iter().copied().find(|r| r.key == "any other key"))
+        .or_else(|| rows.iter().copied().find(|r| r.key == "any other key")) // not on screen: a key of ADR-1403's key table
 }
 
 /// The row of the node `node` whose id is `id`, where the node lists it.
