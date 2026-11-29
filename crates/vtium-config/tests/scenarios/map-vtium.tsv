@@ -2553,7 +2553,7 @@ vtium any.use	PgDn	vtium looks(^Font)	switch
 vtium any.use	PgUp	vtium looks(^Font)	switch
 vtium any.use	Right	vtium looks(^Font)	switch
 vtium any.use	Shift-Tab	vtium looks(^Font)	switch
-vtium any.use	Shrink	vtium any.too-small	
+vtium any.use	Shrink	vtium any.too-small	switch
 vtium any.use	Space	vtium looks(^Font)	switch
 vtium any.use	Tab	vtium looks(^Font)	switch
 vtium any.use	Up	vtium looks(^Font)	switch
@@ -2628,7 +2628,7 @@ vtium any.use +unsaved	PgDn	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	PgUp	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Right	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Shift-Tab	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.use +unsaved	Shrink	vtium any.too-small +unsaved	switch
 vtium any.use +unsaved	Space	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Tab	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Up	vtium looks.look(big) +unsaved	switch
@@ -2703,7 +2703,7 @@ vtium any.use(undo)	PgDn	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	PgUp	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Right	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Shift-Tab	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Shrink	vtium any.too-small(undo)	
+vtium any.use(undo)	Shrink	vtium any.too-small(undo)	switch
 vtium any.use(undo)	Space	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Tab	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Up	vtium looks(^Font; undo)	switch
@@ -2779,7 +2779,7 @@ vtium any.use(undo) +unsaved	PgDn	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	PgUp	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Right	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Shift-Tab	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.use(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Space	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Tab	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Up	vtium looks.look(big; undo) +unsaved	switch
