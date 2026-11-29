@@ -266,11 +266,16 @@ fn size_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
 }
 
 /// The color schemes a look can name: vtium.conf's first, then the
-/// built-in ones, then each active scheme file by the name a look gives
+/// built-in ones, then `custom`, whose colors are vtium.conf's
+/// `palette-*` keys, then each active scheme file by the name a look gives
 /// it, then each scheme of the person's own that only the document adds
 /// and activates. A packaged file that the administrator's hides, a file
 /// that takes a built-in scheme's name, a name a look cannot name and a
 /// scheme the document removes are left out.
+///
+/// References:
+/// - ADR-1205 D10, "How a look picks a palette": a look names a built-in
+///   palette, `custom`, or an active palette file.
 fn palette_choices(shared: &Shared) -> Vec<Choice> {
     let top = top(shared, "palette").unwrap_or_default();
     let palettes = &shared.found.palettes;
@@ -279,6 +284,7 @@ fn palette_choices(shared: &Shared) -> Vec<Choice> {
         palettes
             .built_in
             .iter()
+            .chain([&vtium_settings::palette::CUSTOM])
             .map(|n| Choice::new(*n, Some((*n).to_owned()))),
     );
     for f in &palettes.files {
