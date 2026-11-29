@@ -1,5 +1,6 @@
 //! The words the live console's module puts on the screen: the trial's
-//! countdown and its end, its refusals, the line while vtium-config gives
+//! wait for the console's answer, its countdown and its end, its refusals,
+//! what the console's answer showed where the trial did not run, the line while vtium-config gives
 //! the console its font back, the results of the Actions menu's items and
 //! of reading the fonts again, and the reasons beside a greyed item. Each message is one line at 80
 //! columns, and the rest of it moves behind F1.
@@ -113,15 +114,65 @@ pub fn put_back(font: &str) -> Message {
     }
 }
 
-/// The line when the console refused to switch to `font`.
-pub fn refused(font: &str) -> Message {
-    let font = shown(font);
+/// The trial's sheet while vtium-config waits for the console's answer to
+/// the trial of `what`, before the countdown starts.
+pub fn asking(what: &str) -> Message {
     Message {
-        line: format!(
-            "The console refused {font}: it takes only trusted system fonts. [F1] says more."
-        ),
+        line: format!("Asking the console to try {what}…"),
+        more: Some("The countdown starts once the console answers.".to_owned()),
+    }
+}
+
+/// The line when the console's answer shows it kept its font `kept` and
+/// did not take `tried`.
+pub fn kept_its_font(kept: &str, tried: &str) -> Message {
+    let (kept, tried) = (shown(kept), shown(tried));
+    Message {
+        line: format!("The console kept {kept} and did not take {tried}. [F1] says more."),
         more: Some(
             "The console takes only fonts that root installed and trusts, in the folders it reads fonts from. Its log names the check the font failed."
+                .to_owned(),
+        ),
+    }
+}
+
+/// The line when the console's answer shows it tries `font` but cannot
+/// draw it at `points`, the size the look sets, so the trial ends.
+pub fn size_kept(font: &str, points: u32) -> Message {
+    let font = shown(font);
+    let line = match points {
+        0 => format!("The console cannot draw {font} at the automatic size, so it kept its font."),
+        points => format!("The console cannot draw {font} at {points} pt, so it kept its font."),
+    };
+    Message {
+        line,
+        more: Some(
+            "The console draws a font only at a size the font has characters for. Its log names the size it was asked for."
+                .to_owned(),
+        ),
+    }
+}
+
+/// The line when the console on this VT runs a vtium older than Try live's
+/// forms: it left the trial's query unanswered.
+pub fn older_console() -> Message {
+    Message {
+        line: "The console on this VT runs an older vtium. [F1] says how to restart it.".to_owned(),
+        more: Some(
+            "The console still runs the vtium from before an update, which does not know how vtium-config tries looks. Restart it to try looks: log out and in again, or [Ctrl+S] Save and answer [y] to restart vtium on this VT."
+                .to_owned(),
+        ),
+    }
+}
+
+/// The line when the console gave no answer to a trial within a second,
+/// so the trial stopped.
+pub fn no_answer() -> Message {
+    Message {
+        line: "The console gave no answer in time, so Try live stopped. [t] tries again."
+            .to_owned(),
+        more: Some(
+            "vtium-config waits one second for the console to answer. If it never answers, restart vtium on this VT."
                 .to_owned(),
         ),
     }

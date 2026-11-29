@@ -32,7 +32,7 @@ use std::time::Duration;
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
 use rustix::termios::{LocalModes, Winsize, tcgetattr, tcsetwinsize};
 use vtium_config_core::ui::Live;
-use vtium_term::{Glyph, Terminal};
+use vtium_term::{FontTrial, Glyph, Terminal};
 
 #[path = "common/console.rs"]
 mod console_bin;
@@ -153,11 +153,21 @@ impl Console {
                         let mut rest = bytes;
                         while !rest.is_empty() {
                             let taken = t.input(rest);
-                            if let Some(name) = t.take_font_request()
-                                && takes.contains(&name.as_str())
-                            {
-                                assert!(t.set_font_name(&name));
-                                font = name;
+                            // as the console does: a font it takes, and
+                            // the live trial that its `trial:?` reports
+                            if let Some(request) = t.take_font_switch() {
+                                let name = request.name;
+                                let ok = takes.contains(&name.as_str());
+                                if ok {
+                                    assert!(t.set_font_name(&name));
+                                    font.clone_from(&name);
+                                }
+                                match request.trial {
+                                    Some(FontTrial::Start { points }) if ok => {
+                                        assert!(t.set_font_trial(&name, points.or(Some(16))));
+                                    }
+                                    _ => t.clear_font_trial(),
+                                }
                             }
                             rest = &rest[taken..];
                         }
@@ -179,7 +189,7 @@ impl Console {
                     let sets = String::from_utf8_lossy(bytes)
                         .split("\x1b]50;")
                         .skip(1)
-                        .filter(|r| !r.starts_with('?'))
+                        .filter(|r| !r.starts_with('?') && !r.starts_with("trial:?"))
                         .count();
                     if sets > 0 {
                         s.switches_per_read.push(sets);
@@ -257,29 +267,36 @@ impl Console {
         self.seen.0.lock().expect("the lock").font.clone()
     }
 
-    /// The OSC 50 switches the TUI wrote, the query at start apart.
+    /// The OSC 50 switches the TUI wrote, the queries of the font and of
+    /// the live trial apart.
     fn switches(&self) -> Vec<String> {
         String::from_utf8_lossy(&self.written())
             .split("\x1b]50;")
             .skip(1)
             .map(|s| s.split('\x1b').next().unwrap_or("").to_owned())
-            .filter(|s| s != "?")
+            .filter(|s| s != "?" && s != "trial:?")
             .collect()
     }
 }
+
+/// What the trial's sheet shows once its countdown runs, which starts when
+/// the console's answer shows the trial runs.
+const COUNTING: &str = " s left.";
 
 /// The kitty graphics query and XTWINOPS 14 of the requests at start.
 const GRAPHICS_QUERY: &str = "\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[14t";
 
 /// Checks that DA1 ends each batch of queries in `written`, and that
 /// `written` holds `batches` OSC 50 queries: each query is followed by
-/// DA1, or at start by kitty's graphics query, XTWINOPS 14 and then DA1.
+/// DA1, after a live trial's switch by the trial's query and then DA1, or
+/// at start by kitty's graphics query, XTWINOPS 14 and then DA1.
 fn each_batch_ends_with_da1(written: &[u8], batches: usize) {
     let text = String::from_utf8_lossy(written);
     let after: Vec<&str> = text.split("\x1b]50;?\x1b\\").skip(1).collect();
     assert_eq!(after.len(), batches, "{text:?}");
     for rest in after {
         let rest = rest.strip_prefix(GRAPHICS_QUERY).unwrap_or(rest);
+        let rest = rest.strip_prefix("\x1b]50;trial:?\x1b\\").unwrap_or(rest);
         assert!(rest.starts_with("\x1b[c"), "no DA1 after a query: {rest:?}");
     }
 }
@@ -474,9 +491,11 @@ fn t_tries_the_highlighted_font_and_q_gives_the_start_font_back() {
     c.key(b"t");
     c.until("switched to tiny5", |s| {
         String::from_utf8_lossy(&s.written)
-            .contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b[c")
+            .contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b]50;trial:?\x1b\\\x1b[c")
     });
     c.until("drew tiny5", |s| s.font == "tiny5");
+    // the countdown starts once the console's answer shows the trial runs
+    c.until("counted down", |s| s.screen.contains(COUNTING));
     c.key(b"k");
     c.key(b"q");
     assert_eq!(status(child), 0);
@@ -799,6 +818,7 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     highlighted(&c, "jetbrains-mono");
     c.key(b"t");
     c.until("drew jetbrains-mono", |s| s.font == "jetbrains-mono");
+    c.until("counted down", |s| s.screen.contains(COUNTING));
     // k ends the countdown, during which q would only put the font back
     c.key(b"k");
     c.key(b"q");
@@ -1310,6 +1330,7 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
     c.key(TO_TINY5);
     c.key(b"t");
     c.until("switched", |s| s.font == "tiny5");
+    c.until("counted down", |s| s.screen.contains(COUNTING));
     c.key(b"k");
     c.until("kept", |s| {
         s.screen.contains(QUIT) && !s.screen.contains("[k] Keep")

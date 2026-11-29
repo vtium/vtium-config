@@ -183,11 +183,14 @@ impl Log for Logged {
 }
 
 /// A vtium console: it answers XTVERSION, each OSC 50 query with the font
-/// it draws, and DA1, takes each OSC 50 switch and records it, and ends
-/// each wait the update asks for at once.
+/// it draws, the live trial's query with the trial that runs, and DA1,
+/// takes each OSC 50 switch and records it, and ends each wait the update
+/// asks for at once.
 struct Console {
     size: Size,
     font: String,
+    /// The live trial that runs, as the console's `trial:?` reports it.
+    trial: Option<String>,
     replies: VecDeque<u8>,
     armed: bool,
     did: Did,
@@ -198,20 +201,42 @@ impl Console {
         Console {
             size,
             font: START.to_owned(),
+            trial: None,
             replies: VecDeque::new(),
             armed: false,
             did: Rc::clone(did),
         }
     }
 
-    /// Reads one OSC 50 sequence's text: a query, or a switch it takes.
+    /// Reads one OSC 50 sequence's text as the console does: the font's
+    /// query, the live trial's query, or a switch it takes, plain or in
+    /// one of the live trial's forms.
     fn osc_50(&mut self, text: &str) {
         if text == "?" {
             let reply = format!("\x1b]50;{}\x1b\\", self.font);
             self.replies.extend(reply.into_bytes());
+            return;
+        }
+        if text == "trial:?" {
+            let ran = self.trial.clone().unwrap_or_default();
+            let reply = format!("\x1b]50;trial:{ran}\x1b\\");
+            self.replies.extend(reply.into_bytes());
+            return;
+        }
+        self.did.borrow_mut().push(format!("console {text}"));
+        if let Some((size, name)) = text
+            .strip_prefix("trial:")
+            .and_then(|rest| rest.split_once(':'))
+        {
+            self.font = name.to_owned();
+            let size = if size.is_empty() { "16" } else { size };
+            self.trial = Some(format!("{size}:{name}"));
+        } else if text.starts_with("keep:") {
+            self.trial = None;
         } else {
-            self.font = text.to_owned();
-            self.did.borrow_mut().push(format!("console {text}"));
+            let name = text.strip_prefix("back:").unwrap_or(text);
+            self.font = name.to_owned();
+            self.trial = None;
         }
     }
 }
@@ -328,6 +353,7 @@ fn a_live_run_logs_try_live_and_save_s_folder_before_each_acts_and_the_font_s_in
                         &format!("Try live, which switches the console's font to {TRIED}")
                     ),
                     format!("console trial::{TRIED}"),
+                    format!("console keep:{TRIED}"),
                     logged(10, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],

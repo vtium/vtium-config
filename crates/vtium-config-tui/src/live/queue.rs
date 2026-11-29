@@ -21,6 +21,9 @@ use vtium_config_widgets::keys::Reply;
 /// DA1, Primary Device Attributes, `CSI c`, which ends every batch.
 pub const DA1: &[u8] = b"\x1b[c";
 
+/// What the answer to the live trial's query starts with.
+pub const TRIAL: &str = "trial:";
+
 /// The image id of the kitty graphics query: a one-pixel image the
 /// terminal checks and does not keep.
 pub const QUERY_ID: u32 = 31;
@@ -32,6 +35,9 @@ pub fn bytes(query: Query) -> Vec<u8> {
         Query::Version => b"\x1b[>q".to_vec(),
         // OSC 50's query, which `OSC 50 ; NAME ST` answers
         Query::Font => b"\x1b]50;?\x1b\\".to_vec(),
+        // the live trial's query, which `OSC 50 ; trial:SIZE:NAME ST`
+        // answers, or `OSC 50 ; trial: ST` while no trial runs
+        Query::Trial => b"\x1b]50;trial:?\x1b\\".to_vec(),
         // kitty graphics' query, which `APC G ... ST` answers
         Query::Graphics => {
             format!("\x1b_Gi={QUERY_ID},s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\").into_bytes()
@@ -42,12 +48,17 @@ pub fn bytes(query: Query) -> Vec<u8> {
     }
 }
 
-/// Whether `reply` is the kind of reply that answers `query`.
+/// Whether `reply` is the kind of reply that answers `query`. Both OSC 50
+/// queries are answered with OSC 50, and the live trial's answer starts
+/// with `trial:`, which no font's name does.
 fn answers(reply: &Reply, query: Query) -> bool {
+    if let Reply::Font(text) = reply {
+        let trial = text.starts_with(TRIAL);
+        return matches!((query, trial), (Query::Font, false) | (Query::Trial, true));
+    }
     matches!(
         (query, reply),
         (Query::Version, Reply::Version(_))
-            | (Query::Font, Reply::Font(_))
             | (Query::Graphics, Reply::Graphics(_))
             | (Query::TextArea, Reply::TextArea(_))
             | (Query::Attributes, Reply::Attributes)

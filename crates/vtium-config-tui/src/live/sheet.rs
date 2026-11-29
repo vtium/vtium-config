@@ -9,7 +9,9 @@
 //! right edge above the message row, so its two lines stay whole from
 //! 80×25 up and the rest of the screen stays in sight. Its width is
 //! counted at the countdown's first second, so the sheet keeps its place
-//! while the seconds count down.
+//! while the seconds count down. Before the countdown starts, the same
+//! sheet says that vtium-config asks the console to try the font, in
+//! lines no longer than the countdown's.
 //!
 //! References:
 //! - ADR-1201 D4, "The live trial, on a key": the countdown.
@@ -35,7 +37,13 @@ pub fn draw(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
         ..viewer
     };
     if let Some(t) = &app.live().trial {
-        let line = words::countdown(&t.what, t.left);
+        // the countdown starts once the console's answer shows the trial
+        // runs, and until then the sheet says vtium-config asks
+        let line = if t.answered {
+            words::countdown(&t.what, t.left)
+        } else {
+            words::asking(&t.what)
+        };
         let more = line.more.unwrap_or_default();
         let w = countdown_width(&t.what, within.width);
         let inner = usize::from(w.saturating_sub(4)).max(1);

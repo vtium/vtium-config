@@ -178,6 +178,8 @@ struct Bench {
     app: App,
     /// The font the stand-in console draws.
     font: String,
+    /// The live trial that runs, as the console's `trial:?` reports it.
+    trial: Option<String>,
     /// Whether the console takes a font the TUI asks it to switch to;
     /// one that refuses keeps the font it draws.
     takes: bool,
@@ -203,6 +205,7 @@ impl Bench {
         let mut bench = Bench {
             app: App::new(tabs(), shared, size, true),
             font: START_FONT.to_owned(),
+            trial: None,
             takes,
             present,
             installed,
@@ -314,8 +317,8 @@ impl Bench {
     }
 
     /// The stand-in console reads `bytes` and answers the TUI's queries in
-    /// order: XTVERSION with vtium's name, DA1, and each OSC 50 query with
-    /// the font it draws. It takes each OSC 50 switch where it takes
+    /// order: XTVERSION with vtium's name, DA1, each OSC 50 query with the
+    /// font it draws, and the live trial's query with the trial it runs. It takes each OSC 50 switch where it takes
     /// fonts. It answers no kitty graphics query, so the previews show
     /// their written form.
     fn console(&mut self, bytes: &[u8]) -> Vec<Reply> {
@@ -337,8 +340,15 @@ impl Bench {
                 rest = after;
                 if name == "?" {
                     replies.push(Reply::Font(self.font.clone()));
-                } else if self.takes {
-                    self.font = named(name).to_owned();
+                } else if name == "trial:?" {
+                    let ran = self.trial.clone().unwrap_or_default();
+                    replies.push(Reply::Font(format!("trial:{ran}")));
+                } else {
+                    self.trial = None;
+                    if self.takes {
+                        self.font = named(name).to_owned();
+                        self.trial = trial_of(name);
+                    }
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
@@ -945,6 +955,16 @@ fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
         let screen = bench.screen();
         assert!(screen.contains("Keys of Fonts"), "{cols}×{rows}:\n{screen}");
     }
+}
+
+/// The live trial an OSC 50 switch's `pt` starts, as the console's
+/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
+/// where the trial names no size. A plain switch, `keep:` and `back:` end
+/// a trial and start none.
+fn trial_of(pt: &str) -> Option<String> {
+    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
+    let size = if size.is_empty() { "16" } else { size };
+    Some(format!("{size}:{name}"))
 }
 
 /// The font an OSC 50 switch's `pt` names, as the console reads it: the

@@ -176,6 +176,9 @@ pub struct Sim {
     pub bench: Bench,
     /// The font the stand-in console draws.
     pub console_font: String,
+    /// The live trial the stand-in console runs, as its `trial:?` reports
+    /// it.
+    pub console_trial: Option<String>,
     /// Mouse reporting as the terminal has it: on from the start, as the
     /// port turns it on, and off once the TUI leaves.
     pub mouse: bool,
@@ -224,6 +227,7 @@ impl Sim {
                 saves: 0,
             },
             console_font: START_FONT.to_owned(),
+            console_trial: None,
             mouse: true,
             exited: None,
             scratch_copy: false,
@@ -475,7 +479,8 @@ impl Sim {
     /// terminal of the VT100 line does. XTVERSION gets the terminal's name
     /// from a vtium console. A vtium console that switches fonts takes
     /// each OSC 50 switch and answers each OSC 50 query with the font it
-    /// draws. DA1 gets its reply in every terminal.
+    /// draws, and the live trial's query with the trial it runs. DA1 gets
+    /// its reply in every terminal.
     fn terminal(&mut self, bytes: &[u8], did: &mut Did) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
         if text.contains("\x1b[?1000l") {
@@ -509,9 +514,17 @@ impl Sim {
                     }
                     continue;
                 }
+                if name == "trial:?" {
+                    if self.term == Term::Vtium {
+                        let ran = self.console_trial.clone().unwrap_or_default();
+                        replies.push(Reply::Font(format!("trial:{ran}")));
+                    }
+                    continue;
+                }
                 did.effects.push("switch".into());
                 if self.term == Term::Vtium {
                     self.console_font = named(name).to_owned();
+                    self.console_trial = trial_of(name);
                 }
             } else if let Some(apc) = rest.strip_prefix("\x1b_") {
                 // a kitty graphics query, which no stand-in answers
@@ -797,6 +810,16 @@ pub fn outcome(after: After) -> Option<Outcome> {
         applied,
         unread: false,
     })
+}
+
+/// The live trial an OSC 50 switch's `pt` starts, as the console's
+/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
+/// where the trial names no size. A plain switch, `keep:` and `back:` end
+/// a trial and start none.
+fn trial_of(pt: &str) -> Option<String> {
+    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
+    let size = if size.is_empty() { "16" } else { size };
+    Some(format!("{size}:{name}"))
 }
 
 /// The font an OSC 50 switch's `pt` names, as the console reads it: the
