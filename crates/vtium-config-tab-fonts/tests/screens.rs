@@ -281,6 +281,8 @@ fn a_font_no_file_is_installed_for_is_listed_as_missing() {
             "✗ missing",
             "named   font:JetBrains Mono",
             "not installed",
+            "resolve",
+            "ttf-jetbrains-mono",
         ],
         true,
         |tab, shared, w, h| {

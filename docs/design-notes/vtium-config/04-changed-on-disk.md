@@ -71,7 +71,7 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │                                                                                                  │
 │  2 warnings (saving still works):                                                                │
 │    Fonts  1 font the configuration uses is not active                                            │
-│    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule (F1 says why)          │
+│    Fonts  NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                       │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Each terminal uses the change at its next login. sudo asks for your password once.              │

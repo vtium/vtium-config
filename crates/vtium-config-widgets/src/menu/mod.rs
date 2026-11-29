@@ -1,7 +1,7 @@
 //! The menus as they are drawn: the File and Actions menus that pull down
 //! from their names on the top row, the submenus that open to the right of
 //! their items, and the small menu that `[.] More` opens over the action
-//! bar. [`sheet`] draws the frame of a sheet, such as the Problems list.
+//! bar. [`sheet`] draws the frame of a sheet, such as F1's help.
 //!
 //! A menu's items follow IBM's Common User Access conventions. A submenu
 //! opens to the right of its item, which ends with ›. An item that turns

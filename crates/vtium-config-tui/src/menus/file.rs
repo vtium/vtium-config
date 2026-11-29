@@ -2,7 +2,8 @@
 //! document. Undo and Redo name the step they would take, and are greyed
 //! out with "nothing to undo" or "nothing to redo" where there is none.
 //! New…, Show changes and Revert to saved… have no shortcut: no tab's
-//! letter acts on the document. With nothing changed since the last save,
+//! letter acts on the document. Problems opens the Problems screen, as
+//! Alt+P does from any tab. With nothing changed since the last save,
 //! Show changes and Revert to saved are greyed out with their reasons.
 //!
 //! References:
@@ -22,6 +23,10 @@ use super::{Choice, Context, Line, NOT_BUILT, Submenu, Then};
 
 /// The action of File › New….
 pub const NEW: &str = "file.new";
+
+/// The action of File › Problems, the row of Alt+P, which opens the
+/// Problems screen from any tab.
+pub const PROBLEMS: &str = "alt-p.view";
 
 /// Undo with nothing to undo.
 pub const NOTHING_TO_UNDO: &str = "nothing to undo";
@@ -72,6 +77,10 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         acting(
             unless(Item::new("Show changes").letter('c'), NO_CHANGES),
             crate::changes::OPEN,
+        ),
+        acting(
+            Item::new("Problems").letter('p').shortcut("Alt+P"),
+            PROBLEMS,
         ),
         Line::Choice(Choice::acting(
             Item::new("Edit as text…").letter('e'),

@@ -1,57 +1,57 @@
 == map machine, 100×30: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 1 problem  a warning: Save still works                                                           │
-│  Stop Save   none                                                                                │
-│  Warnings                                                                                        │
-│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no font of that name is… │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
-                              ┌──────────────────────────────┐           ┌────────────────────────┐ 
-                              │ panel                        │◄─┬────────│ pci-0:3.3              │ 
-                              │ default look · every VT      │  ┆        │ not connected          │ 
-                              └──────────────────────────────┘  ┆        └────────────────────────┘ 
-                                                                └┄┄┄┄┄┄┄┄roaming inputs             
+ Problems                                                                                           
+ 1 warning. Save still works, and [f] fixes the warning.                                            
                                                                                                     
-                              ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐ 
- ROAMING                      ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄┄┄│ every keyboard         │ 
- These inputs type into the   ┆ the terminal on screen       ┆           │ every input of that t… │ 
- active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘ 
- Every connected device is in a path.                                                               
- ────────────────────────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.                                  
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗        
- ║ Display         ║          ║ Terminal                     ║           ║ Input           ║        
- ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║        
- ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝        
+ Nothing stops Save.                                                                                
                                                                                                     
- ────────────────────────────────────────────────────────────────────────────────────────────────── 
+ Warnings: Save still works                                                                         
+   vtium.conf line 4                                                                        [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
+                                                                                                    
+ Problems that stop Save come first, then warnings, each group in the tabs' order.                  
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbb.........................................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb............................................................
-....................................................................................................
-..bbbbbbbbb.........................................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
+bbbbbbbbb...........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbb............................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbb...........................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,99 +63,99 @@
 == map machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────── × ┐
-│ 1 problem  a warning: Save still works                                       │
-│  Stop Save   none                                                            │
-│  Warnings                                                                    │
-│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
-│ Problems that stop Save come first, then warnings, each group in tab order.  │
-└──────────────────────────────────────────────────────────────────────────────┘
-                        ┌──────────────────────────────┐         ┌────────────┐ 
-                        │ panel                        │◄─┬──────│ pci-0:3.3  │ 
-                        │ default look · every VT      │  ┆      │ not conne… │ 
-                        └──────────────────────────────┘  ┆      └────────────┘ 
-                                                          └┄┄┄┄┄┄roaming inputs 
+ Problems                                                                       
+ 1 warning. Save still works, and [f] fixes the warning.                        
                                                                                 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐ 
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │ 
- These inputs type      ┆ the terminal on screen       ┆         │ every inp… │ 
- into the active        └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘         └────────────┘ 
- terminal.                                                                      
- Every connected device is in a path.                                           
- ────────────────────────────────────────────────────────────────────────────── 
- NEW PATH     Pick an input and a display, then [a] adds the path.              
+ Nothing stops Save.                                                            
+                                                                                
+ Warnings: Save still works                                                     
+   vtium.conf line 4                                                    [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is  
+     installed.                                                                 
+     To resolve this, make the font files available on this machine. Install the
+     package ttf-jetbrains-mono.                                                
+                                                                                
+ Problems that stop Save come first, then warnings, each group in the tabs'     
+ order.                                                                         
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
 ────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B...................
 ................................................................................
-.bbbbbbbbbb.....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb........................................
-................................................................................
-..bbbbbbbbb.....................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
+bbbbbbbbb.......................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-.bbbbbbb........................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbb.......................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
 ................................................................................
 .bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr
 == large machine, 100×30: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 10 problems  each a warning: Save still works                                                    │
-│  Stop Save   none                                                                                │
-│  Warnings                                                                                        │
-│    vtium.conf line 5   Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 8   Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 11  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 14  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 17  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 20  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 23  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
- │ by its connector │                                           │        │ USB 4.7                │ 
- └──────────────────┘                                           │        └────────────────────────┘ 
-                                                                │        ┌────────────────────────┐ 
-                                                                ├────────│ Mouse 40               │ 
-                                                                │        │ USB 6.1                │ 
-                                                                │        └────────────────────────┘ 
-                                                                │        ┌────────────────────────┐ 
-                                                                └────────│ Mouse 50               │ 
-                                                                         │ USB 7.3                │ 
-                                                                         └────────────────────────┘ 
+ Problems                                                                                           
+ 10 warnings. Save still works, and [f] fixes the highlighted one.                                  
+                                                                                                    
+ Nothing stops Save.                                                                                
+                                                                                                    
+ Warnings: Save still works                                                                         
+   vtium.conf line 5                                                                        [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
+   vtium.conf line 8                                                                        [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
+   vtium.conf line 11                                                                       [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
+   vtium.conf line 14                                                                       [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
+   vtium.conf line 17                                                                       [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is installed.           
+     To resolve this, make the font files available on this machine. Install the package            
+     ttf-jetbrains-mono.                                                                            
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbb.........................................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
-....................................................................................................
-..bbbbbbbbb.........................................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
+bbbbbbbbb...........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,45 +177,43 @@
 == large machine, 80×25: any.problems (keys: Alt-P)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
-┌ Problems ───────────────────────────────────────────────────────────────── × ┐
-│ 10 problems  each a warning: Save still works                                │
-│  Stop Save   none                                                            │
-│  Warnings                                                                    │
-│    vtium.conf line 5   Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 8   Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 11  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 14  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 17  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 20  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 23  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no… │
-│ Problems that stop Save come first, then warnings, each group in tab order.  │
-└──────────────────────────────────────────────────────────────────────────────┘
- │ by its conn… │                                         │      │ USB 4.7    │ 
- └──────────────┘                                         │      └────────────┘ 
-                                                          │      ┌────────────┐ 
-                                                          ├──────│ Mouse 40   │ 
-                                                          ↓ Mou… │ USB 6.1    │ 
+ Problems                                                                       
+ 10 warnings. Save still works, and [f] fixes the highlighted one.              
+                                                                                
+ Nothing stops Save.                                                            
+                                                                                
+ Warnings: Save still works                                                     
+   vtium.conf line 5                                                    [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is  
+     installed.                                                                 
+     To resolve this, make the font files available on this machine. Install the
+     package ttf-jetbrains-mono.                                                
+   vtium.conf line 8                                                    [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is  
+     installed.                                                                 
+     To resolve this, make the font files available on this machine. Install the
+     package ttf-jetbrains-mono.                                                
+   vtium.conf line 11                                                   [f] Fix 
+     Font set proof needs the font JetBrains Mono, and no font of that name is  
+     installed.                                                                 
+     To resolve this, make the font files available on this machine. Install the
+     package ttf-jetbrains-mono.                                                
 ────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [.] More              [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
-.bbbbbbbbbb.....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.................................
-................................................................................
-..bbbbbbbbb.....................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
+bbbbbbbbb.......................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 ................................................................................
 ................................................................................
@@ -223,6 +221,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..........................................................bbbbbb................
+................................................................................
+................................................................................
+................................................................................
 ................................................................................
 .bbbrrrrr.bbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.............bbbrrrrrr

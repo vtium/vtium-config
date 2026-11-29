@@ -1,13 +1,13 @@
 //! The sheets the shell opens over a tab: F1's help ([`about`]), Ctrl+F's
-//! Find ([`find`]), the Problems list ([`problems`]), File › New…
+//! Find ([`find`]), the Problems screen ([`problems`]), File › New…
 //! ([`new`]) and Manage configurations… ([`manage`]); [`open`] opens a
 //! configuration from File › Open › or the Manage sheet. Show changes
 //! ([`crate::changes`]) and a version from History ([`crate::history`])
 //! are sheets too, kept in their own modules.
 //!
 //! The navigation state keeps the open sheets as a stack, the top last,
-//! so F1 on a problem opens its whole line over the Problems list and Esc
-//! goes back to the list. A sheet answers each key with an [`Act`]: most
+//! so F1 on a problem opens its whole line over the Problems screen and Esc
+//! goes back to the screen. A sheet answers each key with an [`Act`]: most
 //! keys it handles itself, a key it leaves to the navigation module acts
 //! as it does on any level, such as `q` or Ctrl+Z, and the rest are acts
 //! that update performs in [`crate::app::update`], since only update
@@ -17,7 +17,7 @@
 //! - ADR-1206 D3: the navigation module owns F1's help and Find, and the
 //!   state of what is open over a tab.
 //! - ADR-1403 D11, "F1, help for what is highlighted", "Find, on Ctrl+F",
-//!   "The frame" (the Problems list), "New…: what is saved, or vtium's
+//!   "The frame" (the Problems screen), "New…: what is saved, or vtium's
 //!   defaults" and "Managing configurations".
 
 pub mod about;
@@ -147,7 +147,7 @@ impl Sheet {
         let rows = usize::from(placed.inner.height);
         match self {
             Sheet::Find(f) => f.click(line),
-            Sheet::Problems(p) => p.click(line, rows),
+            Sheet::Problems(p) => p.click(line, placed.inner),
             Sheet::Manage(m) => m.click(line, rows),
             Sheet::Changes(c) => c.click(at, placed.inner),
             Sheet::Version(v) => v.click(line),
@@ -201,7 +201,7 @@ impl Sheet {
         match self {
             Sheet::Find(_) => Placed::rows(regions.search.unwrap_or_default()),
             Sheet::About(a) => Placed::sheet(a.area(viewer), &a.title),
-            Sheet::Problems(p) => Placed::sheet(p.area(viewer), problems::TITLE),
+            Sheet::Problems(_) => Placed::rows(viewer),
             Sheet::New(n) => Placed::sheet(n.area(viewer), new::TITLE),
             Sheet::Manage(m) => Placed::sheet(m.area(viewer), manage::TITLE),
             Sheet::Save(s) => Placed::sheet(s.area(viewer), &s.title()),
@@ -312,6 +312,19 @@ pub(crate) fn put(
         role.style(color).cell(),
     );
     end.saturating_sub(area.x)
+}
+
+/// Blanks `area`, so nothing of the tab under a screen over the whole
+/// viewer shows.
+fn clear(buf: &mut Buffer, area: Rect) {
+    let area = area.intersection(buf.area);
+    for y in area.top()..area.bottom() {
+        for x in area.left()..area.right() {
+            if let Some(cell) = buf.cell_mut((x, y)) {
+                cell.reset();
+            }
+        }
+    }
 }
 
 /// Fills row `y` of `area` with `role`'s style, as a highlighted row is a

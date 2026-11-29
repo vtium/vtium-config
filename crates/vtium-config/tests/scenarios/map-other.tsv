@@ -1412,15 +1412,16 @@ other any.menu.file(item 0)	F10	other flow(DISPLAYS)
 other any.menu.file(item 0)	Left	other any.menu.actions(item 1)	
 other any.menu.file(item 0)	Right	other any.menu.actions(item 1)	
 other any.menu.file(item 0)	Shrink	other any.too-small	
-other any.menu.file(item 0)	Up	other any.menu.file(item 13)	
+other any.menu.file(item 0)	Up	other any.menu.file(item 14)	
 other any.menu.file(item 0)	c	other any.menu.file(item 7)	
 other any.menu.file(item 0)	d	other any.menu.file(item 4)	
 other any.menu.file(item 0)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 0)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 0)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 0)	n	other any.new	
 other any.menu.file(item 0)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 0)	p	other any.problems	
 other any.menu.file(item 0)	q	other left	exit 0
-other any.menu.file(item 0)	r	other any.menu.file(item 10)	
+other any.menu.file(item 0)	r	other any.menu.file(item 11)	
 other any.menu.file(item 0)	s	other any.menu.file(item 6)	
 other any.menu.file(item 0)	u	other any.menu.file(item 3)	
 other any.menu.file(item 0) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -1436,13 +1437,14 @@ other any.menu.file(item 0) +unsaved	F10	other flow(DISPLAYS) +unsaved
 other any.menu.file(item 0) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
 other any.menu.file(item 0) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
 other any.menu.file(item 0) +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file(item 0) +unsaved	Up	other any.menu.file(item 13) +unsaved	
+other any.menu.file(item 0) +unsaved	Up	other any.menu.file(item 14) +unsaved	
 other any.menu.file(item 0) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 0) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 0) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 0) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 0) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 0) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 0) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 0) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 0) +unsaved	q	other left	exit 0
 other any.menu.file(item 0) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 0) +unsaved	s	other any.save +unsaved	prepare
@@ -1460,15 +1462,16 @@ other any.menu.file(item 0; undo)	F10	other flow(DISPLAYS; undo)
 other any.menu.file(item 0; undo)	Left	other any.menu.actions(item 1; undo)	
 other any.menu.file(item 0; undo)	Right	other any.menu.actions(item 1; undo)	
 other any.menu.file(item 0; undo)	Shrink	other any.too-small(undo)	
-other any.menu.file(item 0; undo)	Up	other any.menu.file(item 13; undo)	
+other any.menu.file(item 0; undo)	Up	other any.menu.file(item 14; undo)	
 other any.menu.file(item 0; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 0; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 0; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 0; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 0; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 0; undo)	n	other any.new(undo)	
 other any.menu.file(item 0; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 0; undo)	p	other any.problems(undo)	
 other any.menu.file(item 0; undo)	q	other left	exit 0
-other any.menu.file(item 0; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 0; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 0; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 0; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 0; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -1485,13 +1488,14 @@ other any.menu.file(item 0; undo) +unsaved	F10	other flow(NEW; undo) +unsaved
 other any.menu.file(item 0; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file(item 0; undo) +unsaved	Up	other any.menu.file(item 13; undo) +unsaved	
+other any.menu.file(item 0; undo) +unsaved	Up	other any.menu.file(item 14; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 0; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 0; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 0; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 0; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 0; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -1513,11 +1517,12 @@ other any.menu.file(item 1)	Up	other any.menu.file(item 0)
 other any.menu.file(item 1)	c	other any.menu.file(item 7)	
 other any.menu.file(item 1)	d	other any.menu.file(item 4)	
 other any.menu.file(item 1)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 1)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 1)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 1)	n	other any.new	
 other any.menu.file(item 1)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 1)	p	other any.problems	
 other any.menu.file(item 1)	q	other left	exit 0
-other any.menu.file(item 1)	r	other any.menu.file(item 10)	
+other any.menu.file(item 1)	r	other any.menu.file(item 11)	
 other any.menu.file(item 1)	s	other any.menu.file(item 6)	
 other any.menu.file(item 1)	u	other any.menu.file(item 3)	
 other any.menu.file(item 1) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -1537,128 +1542,35 @@ other any.menu.file(item 1) +unsaved	Up	other any.menu.file(item 0) +unsaved
 other any.menu.file(item 1) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 1) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 1) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 1) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 1) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 1) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 1) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 1) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 1) +unsaved	q	other left	exit 0
 other any.menu.file(item 1) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 1) +unsaved	s	other any.save +unsaved	prepare
 other any.menu.file(item 1) +unsaved	u	other any.menu.file(item 3) +unsaved	
-other any.menu.file(item 10)	Click File	other flow(DISPLAYS)	
-other any.menu.file(item 10)	Click button	other flow(DISPLAYS)	
-other any.menu.file(item 10)	Click outside	other flow(DISPLAYS)	
-other any.menu.file(item 10)	Click tab	other flow(DISPLAYS)	
-other any.menu.file(item 10)	Ctrl-C	other left	exit 0
-other any.menu.file(item 10)	Ctrl-F	other any.find	
-other any.menu.file(item 10)	Down	other any.menu.file(item 11)	
-other any.menu.file(item 10)	Esc	other flow(DISPLAYS)	
-other any.menu.file(item 10)	F10	other flow(DISPLAYS)	
-other any.menu.file(item 10)	Left	other any.menu.actions(item 1)	
-other any.menu.file(item 10)	Right	other any.menu.actions(item 1)	
-other any.menu.file(item 10)	Shrink	other any.too-small	
-other any.menu.file(item 10)	Up	other any.menu.file(item 8)	
-other any.menu.file(item 10)	c	other any.menu.file(item 7)	
-other any.menu.file(item 10)	d	other any.menu.file(item 4)	
-other any.menu.file(item 10)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 10)	h	other any.menu.file.history(item 11 › 0)	
-other any.menu.file(item 10)	n	other any.new	
-other any.menu.file(item 10)	o	other any.menu.file.open(item 1 › 0)	
-other any.menu.file(item 10)	q	other left	exit 0
-other any.menu.file(item 10)	s	other any.menu.file(item 6)	
-other any.menu.file(item 10)	u	other any.menu.file(item 3)	
-other any.menu.file(item 10) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file(item 10) +unsaved	Ctrl-F	other any.find +unsaved	
-other any.menu.file(item 10) +unsaved	Down	other any.menu.file(item 11) +unsaved	
-other any.menu.file(item 10) +unsaved	Enter	other any.question.confirm(yes y.question.revert) +unsaved	
-other any.menu.file(item 10) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	F10	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 10) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
-other any.menu.file(item 10) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
-other any.menu.file(item 10) +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file(item 10) +unsaved	Up	other any.menu.file(item 8) +unsaved	
-other any.menu.file(item 10) +unsaved	c	other any.changes +unsaved	
-other any.menu.file(item 10) +unsaved	d	other any.menu.file(item 4) +unsaved	
-other any.menu.file(item 10) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 10) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
-other any.menu.file(item 10) +unsaved	n	other any.new +unsaved	
-other any.menu.file(item 10) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
-other any.menu.file(item 10) +unsaved	q	other left	exit 0
-other any.menu.file(item 10) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
-other any.menu.file(item 10) +unsaved	s	other any.save +unsaved	prepare
-other any.menu.file(item 10) +unsaved	u	other any.menu.file(item 3) +unsaved	
-other any.menu.file(item 10; undo)	Click File	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	Click button	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	Click outside	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	Click tab	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	Ctrl-C	other left	exit 0
-other any.menu.file(item 10; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.file(item 10; undo)	Down	other any.menu.file(item 11; undo)	
-other any.menu.file(item 10; undo)	Esc	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	F10	other flow(DISPLAYS; undo)	
-other any.menu.file(item 10; undo)	Left	other any.menu.actions(item 1; undo)	
-other any.menu.file(item 10; undo)	Right	other any.menu.actions(item 1; undo)	
-other any.menu.file(item 10; undo)	Shrink	other any.too-small(undo)	
-other any.menu.file(item 10; undo)	Up	other any.menu.file(item 8; undo)	
-other any.menu.file(item 10; undo)	c	other any.menu.file(item 7; undo)	
-other any.menu.file(item 10; undo)	d	other any.menu.file(item 4; undo)	
-other any.menu.file(item 10; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 10; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
-other any.menu.file(item 10; undo)	n	other any.new(undo)	
-other any.menu.file(item 10; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
-other any.menu.file(item 10; undo)	q	other left	exit 0
-other any.menu.file(item 10; undo)	s	other any.menu.file(item 6; undo)	
-other any.menu.file(item 10; undo)	u	other flow(DISPLAYS) +unsaved	change
-other any.menu.file(item 10; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file(item 10; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Down	other any.menu.file(item 11; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Enter	other any.question.confirm(yes y.question.revert; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	Up	other any.menu.file(item 8; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	c	other any.changes(undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 10; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	n	other any.new(undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	q	other left	exit 0
-other any.menu.file(item 10; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
-other any.menu.file(item 10; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
-other any.menu.file(item 10; undo) +unsaved	u	other flow +unsaved	change
 other any.menu.file(item 11)	Click File	other flow(DISPLAYS)	
 other any.menu.file(item 11)	Click button	other flow(DISPLAYS)	
 other any.menu.file(item 11)	Click outside	other flow(DISPLAYS)	
 other any.menu.file(item 11)	Click tab	other flow(DISPLAYS)	
 other any.menu.file(item 11)	Ctrl-C	other left	exit 0
 other any.menu.file(item 11)	Ctrl-F	other any.find	
-other any.menu.file(item 11)	Down	other any.menu.file(item 13)	
-other any.menu.file(item 11)	Enter	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 11)	Down	other any.menu.file(item 12)	
 other any.menu.file(item 11)	Esc	other flow(DISPLAYS)	
 other any.menu.file(item 11)	F10	other flow(DISPLAYS)	
 other any.menu.file(item 11)	Left	other any.menu.actions(item 1)	
-other any.menu.file(item 11)	Right	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 11)	Right	other any.menu.actions(item 1)	
 other any.menu.file(item 11)	Shrink	other any.too-small	
-other any.menu.file(item 11)	Up	other any.menu.file(item 8)	
+other any.menu.file(item 11)	Up	other any.menu.file(item 9)	
 other any.menu.file(item 11)	c	other any.menu.file(item 7)	
 other any.menu.file(item 11)	d	other any.menu.file(item 4)	
 other any.menu.file(item 11)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 11)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 11)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 11)	n	other any.new	
 other any.menu.file(item 11)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 11)	p	other any.problems	
 other any.menu.file(item 11)	q	other left	exit 0
-other any.menu.file(item 11)	r	other any.menu.file(item 10)	
 other any.menu.file(item 11)	s	other any.menu.file(item 6)	
 other any.menu.file(item 11)	u	other any.menu.file(item 3)	
 other any.menu.file(item 11) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -1667,20 +1579,21 @@ other any.menu.file(item 11) +unsaved	Click outside	other flow(DISPLAYS) +unsave
 other any.menu.file(item 11) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 11) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file(item 11) +unsaved	Ctrl-F	other any.find +unsaved	
-other any.menu.file(item 11) +unsaved	Down	other any.menu.file(item 13) +unsaved	
-other any.menu.file(item 11) +unsaved	Enter	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 11) +unsaved	Down	other any.menu.file(item 12) +unsaved	
+other any.menu.file(item 11) +unsaved	Enter	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 11) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 11) +unsaved	F10	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 11) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
-other any.menu.file(item 11) +unsaved	Right	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 11) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
 other any.menu.file(item 11) +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file(item 11) +unsaved	Up	other any.menu.file(item 10) +unsaved	
+other any.menu.file(item 11) +unsaved	Up	other any.menu.file(item 9) +unsaved	
 other any.menu.file(item 11) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 11) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 11) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 11) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 11) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 11) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 11) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 11) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 11) +unsaved	q	other left	exit 0
 other any.menu.file(item 11) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 11) +unsaved	s	other any.save +unsaved	prepare
@@ -1691,22 +1604,21 @@ other any.menu.file(item 11; undo)	Click outside	other flow(DISPLAYS; undo)
 other any.menu.file(item 11; undo)	Click tab	other flow(DISPLAYS; undo)	
 other any.menu.file(item 11; undo)	Ctrl-C	other left	exit 0
 other any.menu.file(item 11; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.file(item 11; undo)	Down	other any.menu.file(item 13; undo)	
-other any.menu.file(item 11; undo)	Enter	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 11; undo)	Down	other any.menu.file(item 12; undo)	
 other any.menu.file(item 11; undo)	Esc	other flow(DISPLAYS; undo)	
 other any.menu.file(item 11; undo)	F10	other flow(DISPLAYS; undo)	
 other any.menu.file(item 11; undo)	Left	other any.menu.actions(item 1; undo)	
-other any.menu.file(item 11; undo)	Right	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 11; undo)	Right	other any.menu.actions(item 1; undo)	
 other any.menu.file(item 11; undo)	Shrink	other any.too-small(undo)	
-other any.menu.file(item 11; undo)	Up	other any.menu.file(item 8; undo)	
+other any.menu.file(item 11; undo)	Up	other any.menu.file(item 9; undo)	
 other any.menu.file(item 11; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 11; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 11; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 11; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 11; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 11; undo)	n	other any.new(undo)	
 other any.menu.file(item 11; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 11; undo)	p	other any.problems(undo)	
 other any.menu.file(item 11; undo)	q	other left	exit 0
-other any.menu.file(item 11; undo)	r	other any.menu.file(item 10; undo)	
 other any.menu.file(item 11; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 11; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 11; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -1716,121 +1628,227 @@ other any.menu.file(item 11; undo) +unsaved	Click outside	other flow(NEW; undo) 
 other any.menu.file(item 11; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file(item 11; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.file(item 11; undo) +unsaved	Down	other any.menu.file(item 13; undo) +unsaved	
-other any.menu.file(item 11; undo) +unsaved	Enter	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	Down	other any.menu.file(item 12; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	Enter	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.file(item 11; undo) +unsaved	Right	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file(item 11; undo) +unsaved	Up	other any.menu.file(item 10; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	Up	other any.menu.file(item 9; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 11; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 11; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 11; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 11; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
 other any.menu.file(item 11; undo) +unsaved	u	other flow +unsaved	change
-other any.menu.file(item 13)	Click File	other flow(DISPLAYS)	
-other any.menu.file(item 13)	Click button	other flow(DISPLAYS)	
-other any.menu.file(item 13)	Click outside	other flow(DISPLAYS)	
-other any.menu.file(item 13)	Click tab	other flow(DISPLAYS)	
-other any.menu.file(item 13)	Ctrl-C	other left	exit 0
-other any.menu.file(item 13)	Ctrl-F	other any.find	
-other any.menu.file(item 13)	Down	other any.menu.file(item 0)	
-other any.menu.file(item 13)	Enter	other left	exit 0
-other any.menu.file(item 13)	Esc	other flow(DISPLAYS)	
-other any.menu.file(item 13)	F10	other flow(DISPLAYS)	
-other any.menu.file(item 13)	Left	other any.menu.actions(item 1)	
-other any.menu.file(item 13)	Right	other any.menu.actions(item 1)	
-other any.menu.file(item 13)	Shrink	other any.too-small	
-other any.menu.file(item 13)	Up	other any.menu.file(item 11)	
-other any.menu.file(item 13)	c	other any.menu.file(item 7)	
-other any.menu.file(item 13)	d	other any.menu.file(item 4)	
-other any.menu.file(item 13)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 13)	h	other any.menu.file.history(item 11 › 0)	
-other any.menu.file(item 13)	n	other any.new	
-other any.menu.file(item 13)	o	other any.menu.file.open(item 1 › 0)	
-other any.menu.file(item 13)	q	other left	exit 0
-other any.menu.file(item 13)	r	other any.menu.file(item 10)	
-other any.menu.file(item 13)	s	other any.menu.file(item 6)	
-other any.menu.file(item 13)	u	other any.menu.file(item 3)	
-other any.menu.file(item 13) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file(item 13) +unsaved	Ctrl-F	other any.find +unsaved	
-other any.menu.file(item 13) +unsaved	Down	other any.menu.file(item 0) +unsaved	
-other any.menu.file(item 13) +unsaved	Enter	other left	exit 0
-other any.menu.file(item 13) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	F10	other flow(DISPLAYS) +unsaved	
-other any.menu.file(item 13) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
-other any.menu.file(item 13) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
-other any.menu.file(item 13) +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file(item 13) +unsaved	Up	other any.menu.file(item 11) +unsaved	
-other any.menu.file(item 13) +unsaved	c	other any.changes +unsaved	
-other any.menu.file(item 13) +unsaved	d	other any.menu.file(item 4) +unsaved	
-other any.menu.file(item 13) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 13) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
-other any.menu.file(item 13) +unsaved	n	other any.new +unsaved	
-other any.menu.file(item 13) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
-other any.menu.file(item 13) +unsaved	q	other left	exit 0
-other any.menu.file(item 13) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
-other any.menu.file(item 13) +unsaved	s	other any.save +unsaved	prepare
-other any.menu.file(item 13) +unsaved	u	other any.menu.file(item 3) +unsaved	
-other any.menu.file(item 13; undo)	Click File	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	Click button	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	Click outside	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	Click tab	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	Ctrl-C	other left	exit 0
-other any.menu.file(item 13; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.file(item 13; undo)	Down	other any.menu.file(item 0; undo)	
-other any.menu.file(item 13; undo)	Enter	other left	exit 0
-other any.menu.file(item 13; undo)	Esc	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	F10	other flow(DISPLAYS; undo)	
-other any.menu.file(item 13; undo)	Left	other any.menu.actions(item 1; undo)	
-other any.menu.file(item 13; undo)	Right	other any.menu.actions(item 1; undo)	
-other any.menu.file(item 13; undo)	Shrink	other any.too-small(undo)	
-other any.menu.file(item 13; undo)	Up	other any.menu.file(item 11; undo)	
-other any.menu.file(item 13; undo)	c	other any.menu.file(item 7; undo)	
-other any.menu.file(item 13; undo)	d	other any.menu.file(item 4; undo)	
-other any.menu.file(item 13; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 13; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
-other any.menu.file(item 13; undo)	n	other any.new(undo)	
-other any.menu.file(item 13; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
-other any.menu.file(item 13; undo)	q	other left	exit 0
-other any.menu.file(item 13; undo)	r	other any.menu.file(item 10; undo)	
-other any.menu.file(item 13; undo)	s	other any.menu.file(item 6; undo)	
-other any.menu.file(item 13; undo)	u	other flow(DISPLAYS) +unsaved	change
-other any.menu.file(item 13; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file(item 13; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Down	other any.menu.file(item 0; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Enter	other left	exit 0
-other any.menu.file(item 13; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	Up	other any.menu.file(item 11; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	c	other any.changes(undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 13; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	n	other any.new(undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	q	other left	exit 0
-other any.menu.file(item 13; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
-other any.menu.file(item 13; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
-other any.menu.file(item 13; undo) +unsaved	u	other flow +unsaved	change
+other any.menu.file(item 12)	Click File	other flow(DISPLAYS)	
+other any.menu.file(item 12)	Click button	other flow(DISPLAYS)	
+other any.menu.file(item 12)	Click outside	other flow(DISPLAYS)	
+other any.menu.file(item 12)	Click tab	other flow(DISPLAYS)	
+other any.menu.file(item 12)	Ctrl-C	other left	exit 0
+other any.menu.file(item 12)	Ctrl-F	other any.find	
+other any.menu.file(item 12)	Down	other any.menu.file(item 14)	
+other any.menu.file(item 12)	Enter	other any.menu.file.history(item 12 › 0)	
+other any.menu.file(item 12)	Esc	other flow(DISPLAYS)	
+other any.menu.file(item 12)	F10	other flow(DISPLAYS)	
+other any.menu.file(item 12)	Left	other any.menu.actions(item 1)	
+other any.menu.file(item 12)	Right	other any.menu.file.history(item 12 › 0)	
+other any.menu.file(item 12)	Shrink	other any.too-small	
+other any.menu.file(item 12)	Up	other any.menu.file(item 9)	
+other any.menu.file(item 12)	c	other any.menu.file(item 7)	
+other any.menu.file(item 12)	d	other any.menu.file(item 4)	
+other any.menu.file(item 12)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 12)	h	other any.menu.file.history(item 12 › 0)	
+other any.menu.file(item 12)	n	other any.new	
+other any.menu.file(item 12)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 12)	p	other any.problems	
+other any.menu.file(item 12)	q	other left	exit 0
+other any.menu.file(item 12)	r	other any.menu.file(item 11)	
+other any.menu.file(item 12)	s	other any.menu.file(item 6)	
+other any.menu.file(item 12)	u	other any.menu.file(item 3)	
+other any.menu.file(item 12) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 12) +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.file(item 12) +unsaved	Down	other any.menu.file(item 14) +unsaved	
+other any.menu.file(item 12) +unsaved	Enter	other any.menu.file.history(item 12 › 0) +unsaved	
+other any.menu.file(item 12) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	F10	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 12) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
+other any.menu.file(item 12) +unsaved	Right	other any.menu.file.history(item 12 › 0) +unsaved	
+other any.menu.file(item 12) +unsaved	Shrink	other any.too-small +unsaved	
+other any.menu.file(item 12) +unsaved	Up	other any.menu.file(item 11) +unsaved	
+other any.menu.file(item 12) +unsaved	c	other any.changes +unsaved	
+other any.menu.file(item 12) +unsaved	d	other any.menu.file(item 4) +unsaved	
+other any.menu.file(item 12) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 12) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
+other any.menu.file(item 12) +unsaved	n	other any.new +unsaved	
+other any.menu.file(item 12) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 12) +unsaved	p	other any.problems +unsaved	
+other any.menu.file(item 12) +unsaved	q	other left	exit 0
+other any.menu.file(item 12) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
+other any.menu.file(item 12) +unsaved	s	other any.save +unsaved	prepare
+other any.menu.file(item 12) +unsaved	u	other any.menu.file(item 3) +unsaved	
+other any.menu.file(item 12; undo)	Click File	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	Click button	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	Click outside	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	Click tab	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	Ctrl-C	other left	exit 0
+other any.menu.file(item 12; undo)	Ctrl-F	other any.find(undo)	
+other any.menu.file(item 12; undo)	Down	other any.menu.file(item 14; undo)	
+other any.menu.file(item 12; undo)	Enter	other any.menu.file.history(item 12 › 0; undo)	
+other any.menu.file(item 12; undo)	Esc	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	F10	other flow(DISPLAYS; undo)	
+other any.menu.file(item 12; undo)	Left	other any.menu.actions(item 1; undo)	
+other any.menu.file(item 12; undo)	Right	other any.menu.file.history(item 12 › 0; undo)	
+other any.menu.file(item 12; undo)	Shrink	other any.too-small(undo)	
+other any.menu.file(item 12; undo)	Up	other any.menu.file(item 9; undo)	
+other any.menu.file(item 12; undo)	c	other any.menu.file(item 7; undo)	
+other any.menu.file(item 12; undo)	d	other any.menu.file(item 4; undo)	
+other any.menu.file(item 12; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 12; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
+other any.menu.file(item 12; undo)	n	other any.new(undo)	
+other any.menu.file(item 12; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 12; undo)	p	other any.problems(undo)	
+other any.menu.file(item 12; undo)	q	other left	exit 0
+other any.menu.file(item 12; undo)	r	other any.menu.file(item 11; undo)	
+other any.menu.file(item 12; undo)	s	other any.menu.file(item 6; undo)	
+other any.menu.file(item 12; undo)	u	other flow(DISPLAYS) +unsaved	change
+other any.menu.file(item 12; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 12; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Down	other any.menu.file(item 14; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Enter	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Right	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	Up	other any.menu.file(item 11; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	c	other any.changes(undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
+other any.menu.file(item 12; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	n	other any.new(undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	p	other any.problems(undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	q	other left	exit 0
+other any.menu.file(item 12; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
+other any.menu.file(item 12; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
+other any.menu.file(item 12; undo) +unsaved	u	other flow +unsaved	change
+other any.menu.file(item 14)	Click File	other flow(DISPLAYS)	
+other any.menu.file(item 14)	Click button	other flow(DISPLAYS)	
+other any.menu.file(item 14)	Click outside	other flow(DISPLAYS)	
+other any.menu.file(item 14)	Click tab	other flow(DISPLAYS)	
+other any.menu.file(item 14)	Ctrl-C	other left	exit 0
+other any.menu.file(item 14)	Ctrl-F	other any.find	
+other any.menu.file(item 14)	Down	other any.menu.file(item 0)	
+other any.menu.file(item 14)	Enter	other left	exit 0
+other any.menu.file(item 14)	Esc	other flow(DISPLAYS)	
+other any.menu.file(item 14)	F10	other flow(DISPLAYS)	
+other any.menu.file(item 14)	Left	other any.menu.actions(item 1)	
+other any.menu.file(item 14)	Right	other any.menu.actions(item 1)	
+other any.menu.file(item 14)	Shrink	other any.too-small	
+other any.menu.file(item 14)	Up	other any.menu.file(item 12)	
+other any.menu.file(item 14)	c	other any.menu.file(item 7)	
+other any.menu.file(item 14)	d	other any.menu.file(item 4)	
+other any.menu.file(item 14)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 14)	h	other any.menu.file.history(item 12 › 0)	
+other any.menu.file(item 14)	n	other any.new	
+other any.menu.file(item 14)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 14)	p	other any.problems	
+other any.menu.file(item 14)	q	other left	exit 0
+other any.menu.file(item 14)	r	other any.menu.file(item 11)	
+other any.menu.file(item 14)	s	other any.menu.file(item 6)	
+other any.menu.file(item 14)	u	other any.menu.file(item 3)	
+other any.menu.file(item 14) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 14) +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.file(item 14) +unsaved	Down	other any.menu.file(item 0) +unsaved	
+other any.menu.file(item 14) +unsaved	Enter	other left	exit 0
+other any.menu.file(item 14) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	F10	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 14) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
+other any.menu.file(item 14) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
+other any.menu.file(item 14) +unsaved	Shrink	other any.too-small +unsaved	
+other any.menu.file(item 14) +unsaved	Up	other any.menu.file(item 12) +unsaved	
+other any.menu.file(item 14) +unsaved	c	other any.changes +unsaved	
+other any.menu.file(item 14) +unsaved	d	other any.menu.file(item 4) +unsaved	
+other any.menu.file(item 14) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 14) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
+other any.menu.file(item 14) +unsaved	n	other any.new +unsaved	
+other any.menu.file(item 14) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 14) +unsaved	p	other any.problems +unsaved	
+other any.menu.file(item 14) +unsaved	q	other left	exit 0
+other any.menu.file(item 14) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
+other any.menu.file(item 14) +unsaved	s	other any.save +unsaved	prepare
+other any.menu.file(item 14) +unsaved	u	other any.menu.file(item 3) +unsaved	
+other any.menu.file(item 14; undo)	Click File	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	Click button	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	Click outside	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	Click tab	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	Ctrl-C	other left	exit 0
+other any.menu.file(item 14; undo)	Ctrl-F	other any.find(undo)	
+other any.menu.file(item 14; undo)	Down	other any.menu.file(item 0; undo)	
+other any.menu.file(item 14; undo)	Enter	other left	exit 0
+other any.menu.file(item 14; undo)	Esc	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	F10	other flow(DISPLAYS; undo)	
+other any.menu.file(item 14; undo)	Left	other any.menu.actions(item 1; undo)	
+other any.menu.file(item 14; undo)	Right	other any.menu.actions(item 1; undo)	
+other any.menu.file(item 14; undo)	Shrink	other any.too-small(undo)	
+other any.menu.file(item 14; undo)	Up	other any.menu.file(item 12; undo)	
+other any.menu.file(item 14; undo)	c	other any.menu.file(item 7; undo)	
+other any.menu.file(item 14; undo)	d	other any.menu.file(item 4; undo)	
+other any.menu.file(item 14; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 14; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
+other any.menu.file(item 14; undo)	n	other any.new(undo)	
+other any.menu.file(item 14; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 14; undo)	p	other any.problems(undo)	
+other any.menu.file(item 14; undo)	q	other left	exit 0
+other any.menu.file(item 14; undo)	r	other any.menu.file(item 11; undo)	
+other any.menu.file(item 14; undo)	s	other any.menu.file(item 6; undo)	
+other any.menu.file(item 14; undo)	u	other flow(DISPLAYS) +unsaved	change
+other any.menu.file(item 14; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 14; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Down	other any.menu.file(item 0; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Enter	other left	exit 0
+other any.menu.file(item 14; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	Up	other any.menu.file(item 12; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	c	other any.changes(undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
+other any.menu.file(item 14; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	n	other any.new(undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	p	other any.problems(undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	q	other left	exit 0
+other any.menu.file(item 14; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
+other any.menu.file(item 14; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
+other any.menu.file(item 14; undo) +unsaved	u	other flow +unsaved	change
 other any.menu.file(item 1; undo)	Click File	other flow(DISPLAYS; undo)	
 other any.menu.file(item 1; undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.file(item 1; undo)	Click outside	other flow(DISPLAYS; undo)	
@@ -1848,11 +1866,12 @@ other any.menu.file(item 1; undo)	Up	other any.menu.file(item 0; undo)
 other any.menu.file(item 1; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 1; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 1; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 1; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 1; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 1; undo)	n	other any.new(undo)	
 other any.menu.file(item 1; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 1; undo)	p	other any.problems(undo)	
 other any.menu.file(item 1; undo)	q	other left	exit 0
-other any.menu.file(item 1; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 1; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 1; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 1; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 1; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -1873,9 +1892,10 @@ other any.menu.file(item 1; undo) +unsaved	Up	other any.menu.file(item 0; undo) 
 other any.menu.file(item 1; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 1; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 1; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 1; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 1; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 1; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -1896,11 +1916,12 @@ other any.menu.file(item 3)	Up	other any.menu.file(item 1)
 other any.menu.file(item 3)	c	other any.menu.file(item 7)	
 other any.menu.file(item 3)	d	other any.menu.file(item 4)	
 other any.menu.file(item 3)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 3)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 3)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 3)	n	other any.new	
 other any.menu.file(item 3)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 3)	p	other any.problems	
 other any.menu.file(item 3)	q	other left	exit 0
-other any.menu.file(item 3)	r	other any.menu.file(item 10)	
+other any.menu.file(item 3)	r	other any.menu.file(item 11)	
 other any.menu.file(item 3)	s	other any.menu.file(item 6)	
 other any.menu.file(item 3) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 3) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
@@ -1918,9 +1939,10 @@ other any.menu.file(item 3) +unsaved	Up	other any.menu.file(item 1) +unsaved
 other any.menu.file(item 3) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 3) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 3) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 3) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 3) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 3) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 3) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 3) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 3) +unsaved	q	other left	exit 0
 other any.menu.file(item 3) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 3) +unsaved	s	other any.save +unsaved	prepare
@@ -1941,11 +1963,12 @@ other any.menu.file(item 3; undo)	Up	other any.menu.file(item 1; undo)
 other any.menu.file(item 3; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 3; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 3; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 3; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 3; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 3; undo)	n	other any.new(undo)	
 other any.menu.file(item 3; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 3; undo)	p	other any.problems(undo)	
 other any.menu.file(item 3; undo)	q	other left	exit 0
-other any.menu.file(item 3; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 3; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 3; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 3; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 3; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -1966,9 +1989,10 @@ other any.menu.file(item 3; undo) +unsaved	Up	other any.menu.file(item 1; undo) 
 other any.menu.file(item 3; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 3; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 3; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 3; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 3; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 3; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -1988,11 +2012,12 @@ other any.menu.file(item 4)	Shrink	other any.too-small
 other any.menu.file(item 4)	Up	other any.menu.file(item 1)	
 other any.menu.file(item 4)	c	other any.menu.file(item 7)	
 other any.menu.file(item 4)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 4)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 4)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 4)	n	other any.new	
 other any.menu.file(item 4)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 4)	p	other any.problems	
 other any.menu.file(item 4)	q	other left	exit 0
-other any.menu.file(item 4)	r	other any.menu.file(item 10)	
+other any.menu.file(item 4)	r	other any.menu.file(item 11)	
 other any.menu.file(item 4)	s	other any.menu.file(item 6)	
 other any.menu.file(item 4)	u	other any.menu.file(item 3)	
 other any.menu.file(item 4) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -2010,9 +2035,10 @@ other any.menu.file(item 4) +unsaved	Shrink	other any.too-small +unsaved
 other any.menu.file(item 4) +unsaved	Up	other any.menu.file(item 1) +unsaved	
 other any.menu.file(item 4) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 4) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 4) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 4) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 4) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 4) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 4) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 4) +unsaved	q	other left	exit 0
 other any.menu.file(item 4) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 4) +unsaved	s	other any.save +unsaved	prepare
@@ -2032,11 +2058,12 @@ other any.menu.file(item 4; undo)	Shrink	other any.too-small(undo)
 other any.menu.file(item 4; undo)	Up	other any.menu.file(item 3; undo)	
 other any.menu.file(item 4; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 4; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 4; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 4; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 4; undo)	n	other any.new(undo)	
 other any.menu.file(item 4; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 4; undo)	p	other any.problems(undo)	
 other any.menu.file(item 4; undo)	q	other left	exit 0
-other any.menu.file(item 4; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 4; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 4; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 4; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 4; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -2055,9 +2082,10 @@ other any.menu.file(item 4; undo) +unsaved	Shrink	other any.too-small(undo) +uns
 other any.menu.file(item 4; undo) +unsaved	Up	other any.menu.file(item 3; undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 4; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 4; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 4; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 4; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 4; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -2078,11 +2106,12 @@ other any.menu.file(item 6)	Up	other any.menu.file(item 1)
 other any.menu.file(item 6)	c	other any.menu.file(item 7)	
 other any.menu.file(item 6)	d	other any.menu.file(item 4)	
 other any.menu.file(item 6)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 6)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 6)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 6)	n	other any.new	
 other any.menu.file(item 6)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 6)	p	other any.problems	
 other any.menu.file(item 6)	q	other left	exit 0
-other any.menu.file(item 6)	r	other any.menu.file(item 10)	
+other any.menu.file(item 6)	r	other any.menu.file(item 11)	
 other any.menu.file(item 6)	u	other any.menu.file(item 3)	
 other any.menu.file(item 6) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 6) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
@@ -2101,9 +2130,10 @@ other any.menu.file(item 6) +unsaved	Up	other any.menu.file(item 1) +unsaved
 other any.menu.file(item 6) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 6) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 6) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 6) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 6) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 6) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 6) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 6) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 6) +unsaved	q	other left	exit 0
 other any.menu.file(item 6) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 6) +unsaved	s	other any.save +unsaved	prepare
@@ -2124,11 +2154,12 @@ other any.menu.file(item 6; undo)	Up	other any.menu.file(item 3; undo)
 other any.menu.file(item 6; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 6; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 6; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 6; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 6; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 6; undo)	n	other any.new(undo)	
 other any.menu.file(item 6; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 6; undo)	p	other any.problems(undo)	
 other any.menu.file(item 6; undo)	q	other left	exit 0
-other any.menu.file(item 6; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 6; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 6; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 6; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
@@ -2148,9 +2179,10 @@ other any.menu.file(item 6; undo) +unsaved	Up	other any.menu.file(item 3; undo) 
 other any.menu.file(item 6; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 6; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 6; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 6; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 6; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 6; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -2170,11 +2202,12 @@ other any.menu.file(item 7)	Shrink	other any.too-small
 other any.menu.file(item 7)	Up	other any.menu.file(item 1)	
 other any.menu.file(item 7)	d	other any.menu.file(item 4)	
 other any.menu.file(item 7)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 7)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 7)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 7)	n	other any.new	
 other any.menu.file(item 7)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 7)	p	other any.problems	
 other any.menu.file(item 7)	q	other left	exit 0
-other any.menu.file(item 7)	r	other any.menu.file(item 10)	
+other any.menu.file(item 7)	r	other any.menu.file(item 11)	
 other any.menu.file(item 7)	s	other any.menu.file(item 6)	
 other any.menu.file(item 7)	u	other any.menu.file(item 3)	
 other any.menu.file(item 7) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -2194,9 +2227,10 @@ other any.menu.file(item 7) +unsaved	Up	other any.menu.file(item 6) +unsaved
 other any.menu.file(item 7) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 7) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 7) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 7) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 7) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 7) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 7) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 7) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 7) +unsaved	q	other left	exit 0
 other any.menu.file(item 7) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 7) +unsaved	s	other any.save +unsaved	prepare
@@ -2216,11 +2250,12 @@ other any.menu.file(item 7; undo)	Shrink	other any.too-small(undo)
 other any.menu.file(item 7; undo)	Up	other any.menu.file(item 3; undo)	
 other any.menu.file(item 7; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 7; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 7; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 7; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 7; undo)	n	other any.new(undo)	
 other any.menu.file(item 7; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 7; undo)	p	other any.problems(undo)	
 other any.menu.file(item 7; undo)	q	other left	exit 0
-other any.menu.file(item 7; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 7; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 7; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 7; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 7; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -2241,9 +2276,10 @@ other any.menu.file(item 7; undo) +unsaved	Up	other any.menu.file(item 6; undo) 
 other any.menu.file(item 7; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 7; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 7; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 7; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 7; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 7; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
@@ -2254,8 +2290,8 @@ other any.menu.file(item 8)	Click outside	other flow(DISPLAYS)
 other any.menu.file(item 8)	Click tab	other flow(DISPLAYS)	
 other any.menu.file(item 8)	Ctrl-C	other left	exit 0
 other any.menu.file(item 8)	Ctrl-F	other any.find	
-other any.menu.file(item 8)	Down	other any.menu.file(item 11)	
-other any.menu.file(item 8)	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 8)	Down	other any.menu.file(item 9)	
+other any.menu.file(item 8)	Enter	other any.problems	
 other any.menu.file(item 8)	Esc	other flow(DISPLAYS)	
 other any.menu.file(item 8)	F10	other flow(DISPLAYS)	
 other any.menu.file(item 8)	Left	other any.menu.actions(item 1)	
@@ -2265,11 +2301,12 @@ other any.menu.file(item 8)	Up	other any.menu.file(item 1)
 other any.menu.file(item 8)	c	other any.menu.file(item 7)	
 other any.menu.file(item 8)	d	other any.menu.file(item 4)	
 other any.menu.file(item 8)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 8)	h	other any.menu.file.history(item 11 › 0)	
+other any.menu.file(item 8)	h	other any.menu.file.history(item 12 › 0)	
 other any.menu.file(item 8)	n	other any.new	
 other any.menu.file(item 8)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 8)	p	other any.problems	
 other any.menu.file(item 8)	q	other left	exit 0
-other any.menu.file(item 8)	r	other any.menu.file(item 10)	
+other any.menu.file(item 8)	r	other any.menu.file(item 11)	
 other any.menu.file(item 8)	s	other any.menu.file(item 6)	
 other any.menu.file(item 8)	u	other any.menu.file(item 3)	
 other any.menu.file(item 8) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
@@ -2278,8 +2315,8 @@ other any.menu.file(item 8) +unsaved	Click outside	other flow(DISPLAYS) +unsaved
 other any.menu.file(item 8) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 8) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file(item 8) +unsaved	Ctrl-F	other any.find +unsaved	
-other any.menu.file(item 8) +unsaved	Down	other any.menu.file(item 10) +unsaved	
-other any.menu.file(item 8) +unsaved	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 8) +unsaved	Down	other any.menu.file(item 9) +unsaved	
+other any.menu.file(item 8) +unsaved	Enter	other any.problems +unsaved	
 other any.menu.file(item 8) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 8) +unsaved	F10	other flow(DISPLAYS) +unsaved	
 other any.menu.file(item 8) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
@@ -2289,9 +2326,10 @@ other any.menu.file(item 8) +unsaved	Up	other any.menu.file(item 7) +unsaved
 other any.menu.file(item 8) +unsaved	c	other any.changes +unsaved	
 other any.menu.file(item 8) +unsaved	d	other any.menu.file(item 4) +unsaved	
 other any.menu.file(item 8) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 8) +unsaved	h	other any.menu.file.history(item 11 › 0) +unsaved	
+other any.menu.file(item 8) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
 other any.menu.file(item 8) +unsaved	n	other any.new +unsaved	
 other any.menu.file(item 8) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 8) +unsaved	p	other any.problems +unsaved	
 other any.menu.file(item 8) +unsaved	q	other left	exit 0
 other any.menu.file(item 8) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
 other any.menu.file(item 8) +unsaved	s	other any.save +unsaved	prepare
@@ -2302,8 +2340,8 @@ other any.menu.file(item 8; undo)	Click outside	other flow(DISPLAYS; undo)
 other any.menu.file(item 8; undo)	Click tab	other flow(DISPLAYS; undo)	
 other any.menu.file(item 8; undo)	Ctrl-C	other left	exit 0
 other any.menu.file(item 8; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.file(item 8; undo)	Down	other any.menu.file(item 11; undo)	
-other any.menu.file(item 8; undo)	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 8; undo)	Down	other any.menu.file(item 9; undo)	
+other any.menu.file(item 8; undo)	Enter	other any.problems(undo)	
 other any.menu.file(item 8; undo)	Esc	other flow(DISPLAYS; undo)	
 other any.menu.file(item 8; undo)	F10	other flow(DISPLAYS; undo)	
 other any.menu.file(item 8; undo)	Left	other any.menu.actions(item 1; undo)	
@@ -2313,11 +2351,12 @@ other any.menu.file(item 8; undo)	Up	other any.menu.file(item 3; undo)
 other any.menu.file(item 8; undo)	c	other any.menu.file(item 7; undo)	
 other any.menu.file(item 8; undo)	d	other any.menu.file(item 4; undo)	
 other any.menu.file(item 8; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
-other any.menu.file(item 8; undo)	h	other any.menu.file.history(item 11 › 0; undo)	
+other any.menu.file(item 8; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
 other any.menu.file(item 8; undo)	n	other any.new(undo)	
 other any.menu.file(item 8; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 8; undo)	p	other any.problems(undo)	
 other any.menu.file(item 8; undo)	q	other left	exit 0
-other any.menu.file(item 8; undo)	r	other any.menu.file(item 10; undo)	
+other any.menu.file(item 8; undo)	r	other any.menu.file(item 11; undo)	
 other any.menu.file(item 8; undo)	s	other any.menu.file(item 6; undo)	
 other any.menu.file(item 8; undo)	u	other flow(DISPLAYS) +unsaved	change
 other any.menu.file(item 8; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
@@ -2327,8 +2366,8 @@ other any.menu.file(item 8; undo) +unsaved	Click outside	other flow(NEW; undo) +
 other any.menu.file(item 8; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file(item 8; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.file(item 8; undo) +unsaved	Down	other any.menu.file(item 10; undo) +unsaved	
-other any.menu.file(item 8; undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	change, editor
+other any.menu.file(item 8; undo) +unsaved	Down	other any.menu.file(item 9; undo) +unsaved	
+other any.menu.file(item 8; undo) +unsaved	Enter	other any.problems(undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
@@ -2338,58 +2377,160 @@ other any.menu.file(item 8; undo) +unsaved	Up	other any.menu.file(item 7; undo) 
 other any.menu.file(item 8; undo) +unsaved	c	other any.changes(undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
-other any.menu.file(item 8; undo) +unsaved	h	other any.menu.file.history(item 11 › 0; undo) +unsaved	
+other any.menu.file(item 8; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	n	other any.new(undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 8; undo) +unsaved	p	other any.problems(undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	q	other left	exit 0
 other any.menu.file(item 8; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
 other any.menu.file(item 8; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
 other any.menu.file(item 8; undo) +unsaved	u	other flow +unsaved	change
-other any.menu.file.history(item 11 › 0)	Click File	other flow(DISPLAYS)	
-other any.menu.file.history(item 11 › 0)	Click button	other flow(DISPLAYS)	
-other any.menu.file.history(item 11 › 0)	Click outside	other flow(DISPLAYS)	
-other any.menu.file.history(item 11 › 0)	Click tab	other flow(DISPLAYS)	
-other any.menu.file.history(item 11 › 0)	Ctrl-C	other left	exit 0
-other any.menu.file.history(item 11 › 0)	Ctrl-F	other any.find	
-other any.menu.file.history(item 11 › 0)	Enter	other any.history.version	
-other any.menu.file.history(item 11 › 0)	Esc	other any.menu.file(item 11)	
-other any.menu.file.history(item 11 › 0)	Left	other any.menu.file(item 11)	
-other any.menu.file.history(item 11 › 0)	Shrink	other any.too-small	
-other any.menu.file.history(item 11 › 0)	q	other left	exit 0
-other any.menu.file.history(item 11 › 0) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file.history(item 11 › 0) +unsaved	Ctrl-F	other any.find +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Enter	other any.history.version +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Esc	other any.menu.file(item 11) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Left	other any.menu.file(item 11) +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file.history(item 11 › 0) +unsaved	q	other left	exit 0
-other any.menu.file.history(item 11 › 0; undo)	Click File	other flow(DISPLAYS; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Click button	other flow(DISPLAYS; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Click outside	other flow(DISPLAYS; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Click tab	other flow(DISPLAYS; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Ctrl-C	other left	exit 0
-other any.menu.file.history(item 11 › 0; undo)	Ctrl-F	other any.find(undo)	
-other any.menu.file.history(item 11 › 0; undo)	Enter	other any.history.version(undo)	
-other any.menu.file.history(item 11 › 0; undo)	Esc	other any.menu.file(item 11; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Left	other any.menu.file(item 11; undo)	
-other any.menu.file.history(item 11 › 0; undo)	Shrink	other any.too-small(undo)	
-other any.menu.file.history(item 11 › 0; undo)	q	other left	exit 0
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Ctrl-C	other left	exit 0
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Enter	other any.history.version(undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Esc	other any.menu.file(item 11; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Left	other any.menu.file(item 11; undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file.history(item 11 › 0; undo) +unsaved	q	other left	exit 0
+other any.menu.file(item 9)	Click File	other flow(DISPLAYS)	
+other any.menu.file(item 9)	Click button	other flow(DISPLAYS)	
+other any.menu.file(item 9)	Click outside	other flow(DISPLAYS)	
+other any.menu.file(item 9)	Click tab	other flow(DISPLAYS)	
+other any.menu.file(item 9)	Ctrl-C	other left	exit 0
+other any.menu.file(item 9)	Ctrl-F	other any.find	
+other any.menu.file(item 9)	Down	other any.menu.file(item 12)	
+other any.menu.file(item 9)	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9)	Esc	other flow(DISPLAYS)	
+other any.menu.file(item 9)	F10	other flow(DISPLAYS)	
+other any.menu.file(item 9)	Left	other any.menu.actions(item 1)	
+other any.menu.file(item 9)	Right	other any.menu.actions(item 1)	
+other any.menu.file(item 9)	Shrink	other any.too-small	
+other any.menu.file(item 9)	Up	other any.menu.file(item 8)	
+other any.menu.file(item 9)	c	other any.menu.file(item 7)	
+other any.menu.file(item 9)	d	other any.menu.file(item 4)	
+other any.menu.file(item 9)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9)	h	other any.menu.file.history(item 12 › 0)	
+other any.menu.file(item 9)	n	other any.new	
+other any.menu.file(item 9)	o	other any.menu.file.open(item 1 › 0)	
+other any.menu.file(item 9)	p	other any.problems	
+other any.menu.file(item 9)	q	other left	exit 0
+other any.menu.file(item 9)	r	other any.menu.file(item 11)	
+other any.menu.file(item 9)	s	other any.menu.file(item 6)	
+other any.menu.file(item 9)	u	other any.menu.file(item 3)	
+other any.menu.file(item 9) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 9) +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.file(item 9) +unsaved	Down	other any.menu.file(item 11) +unsaved	
+other any.menu.file(item 9) +unsaved	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	F10	other flow(DISPLAYS) +unsaved	
+other any.menu.file(item 9) +unsaved	Left	other any.menu.actions(item 1) +unsaved	
+other any.menu.file(item 9) +unsaved	Right	other any.menu.actions(item 1) +unsaved	
+other any.menu.file(item 9) +unsaved	Shrink	other any.too-small +unsaved	
+other any.menu.file(item 9) +unsaved	Up	other any.menu.file(item 8) +unsaved	
+other any.menu.file(item 9) +unsaved	c	other any.changes +unsaved	
+other any.menu.file(item 9) +unsaved	d	other any.menu.file(item 4) +unsaved	
+other any.menu.file(item 9) +unsaved	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9) +unsaved	h	other any.menu.file.history(item 12 › 0) +unsaved	
+other any.menu.file(item 9) +unsaved	n	other any.new +unsaved	
+other any.menu.file(item 9) +unsaved	o	other any.menu.file.open(item 1 › 0) +unsaved	
+other any.menu.file(item 9) +unsaved	p	other any.problems +unsaved	
+other any.menu.file(item 9) +unsaved	q	other left	exit 0
+other any.menu.file(item 9) +unsaved	r	other any.question.confirm(yes y.question.revert) +unsaved	
+other any.menu.file(item 9) +unsaved	s	other any.save +unsaved	prepare
+other any.menu.file(item 9) +unsaved	u	other any.menu.file(item 3) +unsaved	
+other any.menu.file(item 9; undo)	Click File	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	Click button	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	Click outside	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	Click tab	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	Ctrl-C	other left	exit 0
+other any.menu.file(item 9; undo)	Ctrl-F	other any.find(undo)	
+other any.menu.file(item 9; undo)	Down	other any.menu.file(item 12; undo)	
+other any.menu.file(item 9; undo)	Enter	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9; undo)	Esc	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	F10	other flow(DISPLAYS; undo)	
+other any.menu.file(item 9; undo)	Left	other any.menu.actions(item 1; undo)	
+other any.menu.file(item 9; undo)	Right	other any.menu.actions(item 1; undo)	
+other any.menu.file(item 9; undo)	Shrink	other any.too-small(undo)	
+other any.menu.file(item 9; undo)	Up	other any.menu.file(item 8; undo)	
+other any.menu.file(item 9; undo)	c	other any.menu.file(item 7; undo)	
+other any.menu.file(item 9; undo)	d	other any.menu.file(item 4; undo)	
+other any.menu.file(item 9; undo)	e	other flow(DISPLAYS; undo) +unsaved	change, editor
+other any.menu.file(item 9; undo)	h	other any.menu.file.history(item 12 › 0; undo)	
+other any.menu.file(item 9; undo)	n	other any.new(undo)	
+other any.menu.file(item 9; undo)	o	other any.menu.file.open(item 1 › 0; undo)	
+other any.menu.file(item 9; undo)	p	other any.problems(undo)	
+other any.menu.file(item 9; undo)	q	other left	exit 0
+other any.menu.file(item 9; undo)	r	other any.menu.file(item 11; undo)	
+other any.menu.file(item 9; undo)	s	other any.menu.file(item 6; undo)	
+other any.menu.file(item 9; undo)	u	other flow(DISPLAYS) +unsaved	change
+other any.menu.file(item 9; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file(item 9; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Down	other any.menu.file(item 11; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	change, editor
+other any.menu.file(item 9; undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	F10	other flow(NEW; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Left	other any.menu.actions(item 1; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Right	other any.menu.actions(item 1; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	Up	other any.menu.file(item 8; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	c	other any.changes(undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	d	other any.menu.file(item 4; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	e	other flow(NEW; undo) +unsaved	change, editor
+other any.menu.file(item 9; undo) +unsaved	h	other any.menu.file.history(item 12 › 0; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	n	other any.new(undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	o	other any.menu.file.open(item 1 › 0; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	p	other any.problems(undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	q	other left	exit 0
+other any.menu.file(item 9; undo) +unsaved	r	other any.question.confirm(yes y.question.revert; undo) +unsaved	
+other any.menu.file(item 9; undo) +unsaved	s	other any.save(undo) +unsaved	prepare
+other any.menu.file(item 9; undo) +unsaved	u	other flow +unsaved	change
+other any.menu.file.history(item 12 › 0)	Click File	other flow(DISPLAYS)	
+other any.menu.file.history(item 12 › 0)	Click button	other flow(DISPLAYS)	
+other any.menu.file.history(item 12 › 0)	Click outside	other flow(DISPLAYS)	
+other any.menu.file.history(item 12 › 0)	Click tab	other flow(DISPLAYS)	
+other any.menu.file.history(item 12 › 0)	Ctrl-C	other left	exit 0
+other any.menu.file.history(item 12 › 0)	Ctrl-F	other any.find	
+other any.menu.file.history(item 12 › 0)	Enter	other any.history.version	
+other any.menu.file.history(item 12 › 0)	Esc	other any.menu.file(item 12)	
+other any.menu.file.history(item 12 › 0)	Left	other any.menu.file(item 12)	
+other any.menu.file.history(item 12 › 0)	Shrink	other any.too-small	
+other any.menu.file.history(item 12 › 0)	q	other left	exit 0
+other any.menu.file.history(item 12 › 0) +unsaved	Click File	other flow(DISPLAYS) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Click button	other flow(DISPLAYS) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Click outside	other flow(DISPLAYS) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Click tab	other flow(DISPLAYS) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file.history(item 12 › 0) +unsaved	Ctrl-F	other any.find +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Enter	other any.history.version +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Esc	other any.menu.file(item 12) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Left	other any.menu.file(item 12) +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	Shrink	other any.too-small +unsaved	
+other any.menu.file.history(item 12 › 0) +unsaved	q	other left	exit 0
+other any.menu.file.history(item 12 › 0; undo)	Click File	other flow(DISPLAYS; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Click button	other flow(DISPLAYS; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Click outside	other flow(DISPLAYS; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Click tab	other flow(DISPLAYS; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Ctrl-C	other left	exit 0
+other any.menu.file.history(item 12 › 0; undo)	Ctrl-F	other any.find(undo)	
+other any.menu.file.history(item 12 › 0; undo)	Enter	other any.history.version(undo)	
+other any.menu.file.history(item 12 › 0; undo)	Esc	other any.menu.file(item 12; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Left	other any.menu.file(item 12; undo)	
+other any.menu.file.history(item 12 › 0; undo)	Shrink	other any.too-small(undo)	
+other any.menu.file.history(item 12 › 0; undo)	q	other left	exit 0
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Click File	other flow(NEW; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Click facts	other flow(NEW; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Click outside	other flow(NEW; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Click tab	other flow(NEW; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-C	other left	exit 0
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Enter	other any.history.version(undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Esc	other any.menu.file(item 12; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Left	other any.menu.file(item 12; undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.menu.file.history(item 12 › 0; undo) +unsaved	q	other left	exit 0
 other any.menu.file.manage	Click button	other flow(DISPLAYS)	
 other any.menu.file.manage	Ctrl-C	other left	exit 0
 other any.menu.file.manage	Ctrl-F	other any.find	
@@ -2635,6 +2776,7 @@ other any.problems	F1	other any.about
 other any.problems	Shrink	other any.too-small	
 other any.problems	q	other left	exit 0
 other any.problems +unsaved	Click button	other any.filter +unsaved	
+other any.problems +unsaved	Click outside	other any.filter +unsaved	
 other any.problems +unsaved	Ctrl-C	other left	exit 0
 other any.problems +unsaved	Ctrl-F	other any.find +unsaved	
 other any.problems +unsaved	Enter	other any.filter +unsaved	

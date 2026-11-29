@@ -281,9 +281,14 @@ pub const SPACE_HINT: &str = "[Space] activates it";
 /// The hint under the facts of a font of your own.
 pub const OWN_HINT: &str = "[Enter] opens it to install as a system font";
 
-/// The hint under the facts of a font that is not installed.
+/// The hint under the facts of a font that is not installed: what is
+/// missing, then what to do, with the package that installs the font
+/// where vtium's catalog names it.
 pub fn missing_hint(named: &str) -> String {
-    format!("No font file is installed for {named}.")
+    format!(
+        "No font file is installed for {named}. {}",
+        vtium_config_core::packages::advice(named)
+    )
 }
 
 /// The first item of the list: Activate missing, with its count.
