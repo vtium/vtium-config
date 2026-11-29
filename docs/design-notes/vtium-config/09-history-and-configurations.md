@@ -19,15 +19,15 @@ The person wants to see how far padnoir has come since 10:20, before Evening and
 ├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
 │ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes · none                          │
-│ Edit as text…                                │─────────────┐           ┌────────────────────────┐
-├──────────────────────────────────────────────┤             │◄─┬────────│ Laptop keys            │
-│ Revert to saved… · nothing to drop           │┌──────────────────────┐ │ AT Translated Set 2 k… │
-│ History                                    › ││ 2026-11-28 11:30     │ └────────────────────────┘
-├──────────────────────────────────────────────┤│ 2026-11-28 11:00     │┄roaming inputs
-│ Quit                                     q   ││ 2026-11-28 10:20     │
-└──────────────────────────────────────────────┘│ 2026-11-28 09:40     │ ┌────────────────────────┐
- ROAMING                      ┆ Active terminal └──────────────────────┘┄│ All mice and touchpads │
- These inputs type into the   ┆ the terminal on screen       ┆           │ mice, touchpads, trac… │
+│ Problems                             Alt+P   │─────────────┐           ┌────────────────────────┐
+│ Edit as text…                                │             │◄─┬────────│ Laptop keys            │
+├──────────────────────────────────────────────┤T 2          │  ┆        │ AT Translated Set 2 k… │
+│ Revert to saved… · nothing to drop           │┌──────────────────────┐ └────────────────────────┘
+│ History                                    › ││ 2026-11-28 11:30     │┄roaming inputs
+├──────────────────────────────────────────────┤│ 2026-11-28 11:00     │
+│ Quit                                     q   ││ 2026-11-28 10:20     │ ┌────────────────────────┐
+└──────────────────────────────────────────────┘│ 2026-11-28 09:40     │┄│ All mice and touchpads │
+ These inputs type into the   ┆ the terminal on └──────────────────────┘ │ mice, touchpads, trac… │
  active terminal.             └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
  1 keyboard and 1 display are in no path yet.
  ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -41,7 +41,7 @@ The person wants to see how far padnoir has come since 10:20, before Evening and
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H, and in the menu the letters N, O, P, E, H and Q. The greyed items' letters are not marked. Highlighted: the Flow tab, and in the submenu `2026-11-28 11:00`.*
 
 Picking that entry opens a sheet that counts nothing and asks nothing. It says how long the version was installed: `Installed until 2026-11-28 11:00, when a save of padnoir replaced it.` `[v]` shows what the version would change, and `[a]` uses it. Esc closes the sheet. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 keeps History's words, View changes and Use this version.
 
@@ -253,14 +253,14 @@ File › Open › lists the configurations, the open one checked. Opening anothe
 ├──────────────────────────────────────────┤│   Manage configurations…     │
 │ Save…                           Ctrl+S   │└──────────────────────────────┘m vtium.conf
 │ Show changes                             │       ○ 3 fonts not active
-│ Edit as text…                            │       [Enter] says which and why
-├──────────────────────────────────────────┤
-│ Revert to saved…                         │ console draws it ────────────────────────────────────┐
+│ Problems                         Alt+P   │       [Enter] says which and why
+│ Edit as text…                            │
+├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
+│ Revert to saved…                         │                                                      │
 │ History                                › │                                                      │
 ├──────────────────────────────────────────┤                                                      │
 │ Quit                                 q   │                                                      │
 └──────────────────────────────────────────┘                                                      │
-   solarized-black                │ │                                                             │
    solarized-white                │ │                                                             │
    soft-black                     │ │                                                             │
    base16-dark                    │ │                                                             │
@@ -275,7 +275,7 @@ File › Open › lists the configurations, the open one checked. Opening anothe
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, the letters N, O, U, S, c, E, R, H and Q. In the submenu, Manage configurations… has its M marked. Redo is greyed out, so its letter is not marked. Highlighted: the Looks tab.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, the letters N, O, U, S, c, P, E, R, H and Q. In the submenu, Manage configurations… has its M marked. Redo is greyed out, so its letter is not marked. Highlighted: the Looks tab.*
 
 The submenu's last item, Manage configurations…, opens a sheet that opens, renames and deletes them. Each configuration shows its state against the installed file, as `vtium config draft list` prints it. They live under `~/.config/vtium/drafts/`, and `/etc/vtium/vtium.conf` holds what is saved.
 

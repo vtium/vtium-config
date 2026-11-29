@@ -390,14 +390,14 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 ├──────────────────────────────────────────┤       No filter
 │ Save…                           Ctrl+S   │theme  vtium's own pictures, from vtium.conf
 │ Show changes                             │       ○ 3 fonts not active
-│ Edit as text…                            │       [Enter] says which and why
-├──────────────────────────────────────────┤
-│ Revert to saved…                         │ console draws it ────────────────────────────────────┐
-│ History                                › │sk:~/notes$ ls -l                                     │
-├──────────────────────────────────────────┤r-x  2 user user 4096 Nov 10 09:12 drafts             │
-│ Quit                                 q   │r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-└──────────────────────────────────────────┘r-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-white                │ │user@desk:~/notes$ colors                                    │
+│ Problems                         Alt+P   │       [Enter] says which and why
+│ Edit as text…                            │
+├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
+│ Revert to saved…                         │sk:~/notes$ ls -l                                     │
+│ History                                › │r-x  2 user user 4096 Nov 10 09:12 drafts             │
+├──────────────────────────────────────────┤r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+│ Quit                                 q   │r-x  1 user user  512 Nov  9 17:40 build.sh           │
+└──────────────────────────────────────────┘sk:~/notes$ colors                                    │
    soft-black                     │ │red green yellow magenta cyan white                          │
    base16-dark                    │ │grey red green yellow magenta cyan white                     │
    base16-light                   │ │Bold text and italic text beside plain text.                 │
@@ -412,7 +412,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
  [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, U of Undo, S of Save… and c of Show changes. Also E of Edit as text…, R of Revert to saved…, H of History and Q of Quit. Highlighted: the File menu, row 3, `New…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, U of Undo, S of Save… and c of Show changes. Also P of Problems, E of Edit as text…, R of Revert to saved…, H of History and Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
 Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list shows 10 pt again, the top row loses its ●, and the message line says what Undo did.
 

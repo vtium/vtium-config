@@ -35,10 +35,10 @@ Two of padnoir's four problems come from `vtium check-config`, the console's own
      change.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
-     installed.
-     To install a font that a font set needs, see
-     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
-     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
+     installed. To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font.
+     To resolve this, make the font files available on this machine. Install the package
+     ttf-nerd-fonts-symbols-mono.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
 ```
@@ -75,8 +75,8 @@ Some problems have no fix that vtium-config can make. Their macro only goes to t
                                   │
                                   │ Fonts by role
                                   │   Text          Cullet Mono                       ● active
-                                  │   Text          /usr/share/fonts/misc/ter-u16n.otb○ not active
-                                  │   Text          /usr/local/share/fonts/NotoColorEmoji.ttf○ not
+                                  │   Text          …sr/share/fonts/misc/ter-u16n.otb ○ not active
+                                  │   Text          …l/share/fonts/NotoColorEmoji.ttf ○ not active
                                   │   Text          Symbols Nerd Font Mono            ✗ missing
                                   │
                                   │ ┌ as the console draws it ────────────────────────────────────┐
@@ -273,10 +273,10 @@ The top row now counts two problems. The document itself activates Terminus, so 
      nobody else write them.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
-     installed.
-     To install a font that a font set needs, see
-     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
-     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
+     installed. To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font.
+     To resolve this, make the font files available on this machine. Install the package
+     ttf-nerd-fonts-symbols-mono.
 
  Problems that stop Save come first, then warnings, each group in the tabs' order.
 
@@ -389,8 +389,8 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  Each terminal uses the change at its next login. sudo asks for your password once.              │
-│                                                                                                  │
+│  What it activates or deactivates takes effect at the next login.                                │
+│  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
