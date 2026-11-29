@@ -1,14 +1,14 @@
 //! The screens of the rebuilt TUI as text snapshots: each node the map
-//! reaches, by the fewest keys from the start that the committed map of a
-//! vtium console gives, drawn at 100×30 and at 80×25, on the screen map's
-//! machine and on the large machine. Each snapshot holds the four
-//! screens, each followed by the grid of the attributes its cells keep
-//! without color. They are goldens, provisional until the maintainer
-//! accepts the layout, and `VTIUM_CONFIG_BLESS=1 cargo test -p
-//! vtium-config --test scenarios screens` writes them again under
-//! `tests/scenarios/snapshots/`.
+//! reaches, drawn at 100×30 and at 80×25, on the screen map's machine and
+//! on the large machine, each by the keys that [`super::walk`] finds reach
+//! it there. Each snapshot holds the four screens, each followed by the
+//! grid of the attributes its cells keep without color. They are goldens,
+//! provisional until the maintainer accepts the layout, and
+//! `VTIUM_CONFIG_BLESS=1 cargo test -p vtium-config --test scenarios
+//! every_screen` writes them again under `tests/scenarios/snapshots/`.
 //!
-//! The test also checks each screen: every row is the screen's width;
+//! The test also checks each screen: the keys reach the node the snapshot
+//! names; every row is the screen's width;
 //! at 80×25 the same keys reach the same node, and every button of the
 //! action bar at 100×30 is on the bar or behind More, so the screen is
 //! cramped but still works; and drawn without color, as under `NO_COLOR`
@@ -20,7 +20,7 @@
 //!   colors, `NO_COLOR` and a monochrome console".
 //! - ADR-1206 D5, "The screens are text snapshots".
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use ratatui_core::buffer::Buffer;
@@ -28,66 +28,11 @@ use ratatui_core::style::{Color, Modifier};
 
 use super::explore;
 use super::sim::{self, Machine, Sim, Term};
+use super::walk::{self, mouse, not_on};
 
 /// The sizes every screen is checked at: the one vtium-config is designed
 /// for, and the minimum.
 const SIZES: [(u16, u16); 2] = [(100, 30), (80, 25)];
-
-/// The fewest keys from the start at 80×25 to each node, by the committed
-/// map of a vtium console, read as a graph of its lines. The keys that
-/// resize the terminal are left out, so each path works at both sizes.
-fn shortest() -> BTreeMap<String, Vec<String>> {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/map-vtium.tsv");
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let mut next: BTreeMap<&str, Vec<(&str, &str)>> = BTreeMap::new();
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("from\t"))
-    {
-        let mut cols = line.split('\t');
-        let (Some(from), Some(key), Some(to)) = (cols.next(), cols.next(), cols.next()) else {
-            continue;
-        };
-        if matches!(key, "Shrink" | "Grow") || from.contains("below 80×25") {
-            continue;
-        }
-        next.entry(from).or_default().push((key, to));
-    }
-    let start = super::state::of(&Sim::start(Term::Vtium, Machine::Map, 80, 25)).to_string();
-    let mut keys: BTreeMap<&str, Vec<String>> = BTreeMap::from([(start.as_str(), Vec::new())]);
-    let mut queue = VecDeque::from([start.as_str()]);
-    while let Some(state) = queue.pop_front() {
-        let here = keys.get(state).cloned().unwrap_or_default();
-        for (key, to) in next.get(state).into_iter().flatten() {
-            if !keys.contains_key(to) {
-                let mut k = here.clone();
-                k.push((*key).to_owned());
-                keys.insert(to, k);
-                queue.push_back(to);
-            }
-        }
-    }
-    // a state reads `vtium NODE(…) +unsaved`; the node is its second word
-    let mut by_node: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for (state, k) in keys {
-        let node = state
-            .split_whitespace()
-            .nth(1)
-            .unwrap_or_default()
-            .split('(')
-            .next()
-            .unwrap_or_default()
-            .to_owned();
-        if node.is_empty() || node == "left" {
-            continue;
-        }
-        let shorter = by_node.get(&node).is_none_or(|have| k.len() < have.len());
-        if shorter {
-            by_node.insert(node, k);
-        }
-    }
-    by_node
-}
 
 /// The TUI on `machine` at `size`, drawn in color or not, after `keys`.
 fn reach(machine: Machine, size: (u16, u16), color: bool, keys: &[String]) -> Sim {
@@ -142,7 +87,10 @@ fn shape(symbol: &str) -> bool {
 /// keeps an attribute or a shape that reads without it: a cell with a
 /// background color, such as a highlight, keeps an attribute, such as
 /// reverse video, and a colored cell that is no letter, digit or shape,
-/// keeps one too.
+/// keeps one too. A cell in a 24-bit color is a sample of a color scheme
+/// the person sets up, such as a scheme's sample line on its background,
+/// since the TUI draws its own marks in the sixteen colors; the hex values
+/// beside the sample say the same without color.
 fn marks_survive_without_color(color: &Buffer, mono: &Buffer) -> Result<(), String> {
     let a = color.area;
     for y in a.y..a.bottom() {
@@ -156,7 +104,8 @@ fn marks_survive_without_color(color: &Buffer, mono: &Buffer) -> Result<(), Stri
             if m.fg != Color::Reset || m.bg != Color::Reset {
                 return Err(format!("{x},{y} has color under NO_COLOR"));
             }
-            let plain = m.modifier.is_empty();
+            let sample = matches!(c.bg, Color::Rgb(..)) || matches!(c.fg, Color::Rgb(..));
+            let plain = m.modifier.is_empty() && !sample;
             if c.bg != Color::Reset && plain {
                 return Err(format!(
                     "{:?} at {x},{y} is set apart by its background color alone",
@@ -197,59 +146,122 @@ fn snapshot_path(node: &str) -> PathBuf {
 #[test]
 fn every_screen_fits_works_at_80x25_and_reads_without_color() {
     let bless = std::env::var_os("VTIUM_CONFIG_BLESS").is_some();
-    let nodes: Vec<(String, Vec<String>)> = shortest().into_iter().collect();
-    assert!(nodes.len() > 30, "the map reaches {} nodes", nodes.len());
-    let found = super::par::map(&nodes, |(node, keys)| {
+    let graph = walk::graph();
+    assert!(
+        graph.nodes.len() > 30,
+        "the map reaches {} nodes",
+        graph.nodes.len()
+    );
+    let mut walked: BTreeMap<(Machine, (u16, u16)), walk::Paths> = BTreeMap::new();
+    // the walk on the map's own size and machine first, whose paths the
+    // walk then tries on the other sizes and machines
+    let own = walk::paths(Machine::Map, (80, 25), &graph, None);
+    for machine in Machine::BOTH {
+        for size in SIZES {
+            let p = if (machine, size) == (Machine::Map, (80, 25)) {
+                own.clone()
+            } else {
+                walk::paths(machine, size, &graph, Some(&own))
+            };
+            walked.insert((machine, size), p);
+        }
+    }
+    let nodes: Vec<&String> = graph.nodes.iter().collect();
+    let found = super::par::map(&nodes, |node| {
         let mut failures = Vec::new();
         let mut text = String::new();
-        let scenario = |machine: Machine, (c, r): (u16, u16)| {
-            format!(
-                "{} {c}×{r} on the {} machine: {}",
-                node,
-                machine.name(),
-                keys.join(" ")
-            )
+        let keys_at = |machine: Machine, size: (u16, u16)| -> Option<Vec<String>> {
+            walked
+                .get(&(machine, size))
+                .and_then(|p| p.get(node.as_str()))
+                .map(|k| k.iter().map(|k| (*k).to_owned()).collect())
         };
         for machine in Machine::BOTH {
-            let wide = reach(machine, (100, 30), true, keys);
+            let wide_keys = keys_at(machine, (100, 30));
             for size in SIZES {
-                let sim = reach(machine, size, true, keys);
-                let mono = reach(machine, size, false, keys);
+                let (c, r) = size;
+                if let Some(why) = not_on(machine, node) {
+                    if keys_at(machine, size).is_some() {
+                        failures.push(format!(
+                            "{node} {c}×{r} on the {} machine: the walk reaches the node, which NOT_ON says the machine lacks: take it out of NOT_ON",
+                            machine.name()
+                        ));
+                    }
+                    text.push_str(&format!(
+                        "== {} machine, {c}×{r}: no {node}, because {why}\n",
+                        machine.name()
+                    ));
+                    continue;
+                }
+                let Some(keys) = keys_at(machine, size) else {
+                    failures.push(format!(
+                        "{node} {c}×{r} on the {} machine: no keys reach the node",
+                        machine.name()
+                    ));
+                    text.push_str(&format!(
+                        "== {} machine, {c}×{r}: no keys reach {node}\n",
+                        machine.name()
+                    ));
+                    continue;
+                };
+                let at = format!(
+                    "{node} {c}×{r} on the {} machine: {}",
+                    machine.name(),
+                    keys.join(" ")
+                );
+                let sim = reach(machine, size, true, &keys);
+                let mono = reach(machine, size, false, &keys);
                 let (color_buf, mono_buf) = (sim.draw(), mono.draw());
-                let at = scenario(machine, size);
+                if sim.app.node() != node.as_str() || mono.app.node() != node.as_str() {
+                    failures.push(format!(
+                        "{at}: the keys reach {} instead of {node}",
+                        sim.app.node()
+                    ));
+                }
                 for (y, row) in sim::rows(&color_buf).iter().enumerate() {
-                    if sim::width(row) != usize::from(size.0) {
+                    if sim::width(row) != usize::from(c) {
                         failures.push(format!("{at}: row {y} is not the screen's width: {row:?}"));
                     }
                 }
                 if let Err(e) = marks_survive_without_color(&color_buf, &mono_buf) {
                     failures.push(format!("{at}: {e}"));
                 }
-                // More and a click land on what the width puts there, so
-                // their keys reach other screens at other widths
-                let by_width = keys.iter().any(|k| k == "." || k.starts_with("Click"));
-                if size == (80, 25) && !by_width && sim.exited.is_none() && wide.exited.is_none() {
-                    if sim.app.node() != wide.app.node() {
-                        failures.push(format!(
-                            "{at}: the keys reach {} at 80×25 and {} at 100×30",
-                            sim.app.node(),
-                            wide.app.node()
-                        ));
-                    } else {
-                        let lost: Vec<String> =
-                            bar_ids(&wide).difference(&bar_ids(&sim)).cloned().collect();
-                        if !lost.is_empty() {
+                // the keys that reach the node at 100×30 reach it at 80×25
+                // too, with every button; More and a click land on what the
+                // width puts there, so their keys reach other screens at
+                // other widths
+                if let Some(wide_keys) = wide_keys.as_ref().filter(|_| size == (80, 25)) {
+                    let by_width = wide_keys.iter().any(|k| k == "." || mouse(k));
+                    let wide = reach(machine, (100, 30), true, wide_keys);
+                    let small = reach(machine, size, true, wide_keys);
+                    if !by_width && small.exited.is_none() && wide.exited.is_none() {
+                        let at = format!(
+                            "{node} 80×25 on the {} machine: {}",
+                            machine.name(),
+                            wide_keys.join(" ")
+                        );
+                        if small.app.node() != wide.app.node() {
                             failures.push(format!(
-                                "{at}: the action bar at 80×25 loses {lost:?}, neither on it nor behind More"
+                                "{at}: the keys reach {} at 80×25 and {} at 100×30",
+                                small.app.node(),
+                                wide.app.node()
                             ));
+                        } else {
+                            let lost: Vec<String> = bar_ids(&wide)
+                                .difference(&bar_ids(&small))
+                                .cloned()
+                                .collect();
+                            if !lost.is_empty() {
+                                failures.push(format!(
+                                    "{at}: the action bar at 80×25 loses {lost:?}, neither on it nor behind More"
+                                ));
+                            }
                         }
                     }
                 }
                 text.push_str(&format!(
-                    "== {} machine, {}×{}: {} (keys: {})\n",
+                    "== {} machine, {c}×{r}: {} (keys: {})\n",
                     machine.name(),
-                    size.0,
-                    size.1,
                     sim.app.node(),
                     keys.join(" ")
                 ));

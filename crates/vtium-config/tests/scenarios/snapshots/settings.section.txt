@@ -1,4 +1,4 @@
-== map machine, 100×30: settings.section (keys: 5 Click button)
+== map machine, 100×30: settings.section (keys: 5 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Fonts and text                                       24 settings 
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrr.bbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr
-== map machine, 80×25: settings.section (keys: 5 Click button)
+== map machine, 80×25: settings.section (keys: 5 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbbbbbrrrrrrrr.bbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbrrrrrr............bbbrrrrrr
-== large machine, 100×30: settings.section (keys: 5 Click button)
+== large machine, 100×30: settings.section (keys: 5 Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Settings                        │ Fonts and text                                       24 settings 
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrr.bbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrr.bbbbbrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr
-== large machine, 80×25: settings.section (keys: 5 Click button)
+== large machine, 80×25: settings.section (keys: 5 Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Settings                 │ Fonts and text                          24 settings 

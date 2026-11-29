@@ -1,4 +1,4 @@
-== map machine, 100×30: any.history.view (keys: Alt-F h Enter Click button)
+== map machine, 100×30: any.history.view (keys: Alt-F h Enter v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Version 2026-11-27 09:00  against the open document, read-only   ✓ Changes only    Whole file      
@@ -60,7 +60,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrrrrrr.bbbbbrrrrrr..........................................................bbbbbbbbrrrrrr
-== map machine, 80×25: any.history.view (keys: Alt-F h Enter Click button)
+== map machine, 80×25: any.history.view (keys: Alt-F h Enter v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Version 2026-11-27 09:00                     ✓ Changes only    Whole file      
@@ -112,7 +112,7 @@
 ................................................................................
 ................................................................................
 .bbbrrrrrrrrrrrr.bbbbbrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 100×30: any.history.view (keys: Alt-F h Enter Click button)
+== large machine, 100×30: any.history.view (keys: Alt-F h Enter v)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Version 2026-11-02 06:00  against the open document, read-only   ✓ Changes only    Whole file      
@@ -174,7 +174,7 @@
 ....................................................................................................
 ....................................................................................................
 .bbbrrrrrrrrrrrr.bbbbbrrrrrr..........................................................bbbbbbbbrrrrrr
-== large machine, 80×25: any.history.view (keys: Alt-F h Enter Click button)
+== large machine, 80×25: any.history.view (keys: Alt-F h Enter v)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
 ────────────────────────────────────────────────────────────────────────────────
  Version 2026-11-02 06:00                     ✓ Changes only    Whole file      

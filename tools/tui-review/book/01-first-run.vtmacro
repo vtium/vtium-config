@@ -1,0 +1,26 @@
+Set Live
+Expect At flow
+Screenshot 01-flow
+Alt+N
+Screenshot 01-fonts
+Alt+E
+Screenshot 01-effects
+Alt+L
+Screenshot 01-looks
+Alt+S
+Screenshot 01-settings
+Alt+P
+Expect "Problems"
+Screenshot 01-problems
+Escape
+Alt+O
+F10
+Expect "Revert to saved"
+Screenshot 01-file
+Escape
+Alt+N
+Alt+A
+Expect "Try live"
+Screenshot 01-actions
+Escape
+Expect At fonts
