@@ -192,6 +192,15 @@ fn switch(font: &str) -> Vec<u8> {
     format!("\x1b]50;{font}\x1b\\\x1b]50;?\x1b\\\x1b[c").into_bytes()
 }
 
+/// Try live's switch to `font`, with the line a macro's live run logs
+/// before the bytes go.
+fn trial_switch(font: &str) -> Effect {
+    Effect::Trial {
+        command: format!("Try live, which switches the console's font to {font}"),
+        bytes: switch(font),
+    }
+}
+
 // The questions at start and the replies.
 
 #[test]
@@ -230,7 +239,7 @@ fn replies_reach_their_askers_in_order() {
     let mut app = live(Machine::Map, MAP);
     assert_eq!(
         press(&mut app, Key::char('t')),
-        [Effect::Write(switch("Terminus")), Effect::Wait(trial::TICK)]
+        [trial_switch("Terminus"), Effect::Wait(trial::TICK)]
     );
     assert_eq!(
         press(&mut app, Key::ctrl('c')),
@@ -466,7 +475,7 @@ fn t_on_a_look_tries_its_font_set() {
     keys(&mut app, &["Alt-L"]);
     assert_eq!(
         press(&mut app, Key::char('t')),
-        [Effect::Write(switch("proof")), Effect::Wait(trial::TICK)]
+        [trial_switch("proof"), Effect::Wait(trial::TICK)]
     );
     assert!(text(&app).contains("Trying big (proof) on this console: 10 s left."));
 }
@@ -533,7 +542,7 @@ fn actions_try_live_tries_what_the_screen_highlights() {
     let mut app = live(Machine::Map, MAP);
     assert_eq!(
         keys(&mut app, &["Alt-A", "t"]),
-        [Effect::Write(switch("Terminus")), Effect::Wait(trial::TICK)]
+        [trial_switch("Terminus"), Effect::Wait(trial::TICK)]
     );
     assert_eq!(app.node(), "any.trial");
 }

@@ -253,7 +253,7 @@ impl Bench {
                 break;
             }
             let event = match effect {
-                Effect::Write(bytes) => {
+                Effect::Write(bytes) | Effect::Trial { bytes, .. } => {
                     for reply in self.console(&bytes) {
                         queue.extend(self.app.event(Event::Reply(reply)));
                     }

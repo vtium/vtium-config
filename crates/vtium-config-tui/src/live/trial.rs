@@ -9,7 +9,10 @@
 //! hands it here. Where the terminal cannot switch its font, the message
 //! line says why and nothing is sent. While a macro plays on a scratch
 //! copy, the message line says which font set or look the trial would
-//! try, and nothing is sent either.
+//! try, and nothing is sent either. During a live run, the switch goes as
+//! an effect of its own, which the loop logs before the bytes go; where
+//! the run cannot log it, the bytes do not go, and [`unlogged`] ends the
+//! trial with the console as it was.
 //!
 //! References:
 //! - ADR-1201 D4, "The live trial, on a key": `t`, the countdown of ten
@@ -19,10 +22,12 @@
 //!   preview, never a change.
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": Try live
 //!   shows the font set or look it would try, and does not act.
+//! - ADR-1208 D5, "A live run says what it does": Try live's switch is
+//!   logged before it goes, and one that cannot be logged does not go.
 
 use std::time::Duration;
 
-use vtium_config_core::ui::{Effect, Shared};
+use vtium_config_core::ui::{Asker, Effect, Shared};
 use vtium_config_widgets::keys::Key;
 
 use super::{State, follow, words};
@@ -126,7 +131,7 @@ fn begin(shared: &mut Shared, state: &mut State, font: String, what: String) -> 
         before,
         left: TICKS,
     });
-    let mut out = follow(shared);
+    let mut out = follow(shared, state);
     out.push(Effect::Wait(TICK));
     out
 }
@@ -154,7 +159,24 @@ pub fn put_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     };
     shared.message = Some(words::put_back(&t.before));
     shared.console.want = Some(t.before);
-    follow(shared)
+    follow(shared, state)
+}
+
+/// The trial's switch did not go to the console: a macro's live run could
+/// not log it, for the reason `why`. The trial ends with the console as it
+/// was, and the queries sent with the switch are forgotten, since no reply
+/// to them will come.
+pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
+    let console = &mut shared.console;
+    if let Some(t) = state.trial.take() {
+        console.want = Some(t.before);
+    }
+    console.in_flight = None;
+    shared.askers.forget(Asker::Switch);
+    shared.message = Some(vtium_config_core::ui::Message {
+        line: why,
+        more: None,
+    });
 }
 
 /// One second of the countdown: the next wait, or at its end, the font
