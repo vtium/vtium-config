@@ -349,6 +349,22 @@ fn fits(value: &str) -> bool {
 mod tests {
     use super::*;
 
+    /// What a fix that only goes to its place says there shows whole on
+    /// the message line at the 80×25 minimum, which keeps 79 columns for
+    /// it, so no advice is cut.
+    #[test]
+    fn each_fix_s_advice_fits_the_message_line_at_80_columns() {
+        for kind in Kind::ALL {
+            if let Some(then) = kind.row().then {
+                assert!(
+                    then.chars().count() <= 79,
+                    "{kind:?}: {} columns: {then}",
+                    then.chars().count()
+                );
+            }
+        }
+    }
+
     #[test]
     fn the_check_s_line_on_a_missing_font_names_the_font() {
         use vtium_settings::fonts_report::{Named, missing, missing_version};
