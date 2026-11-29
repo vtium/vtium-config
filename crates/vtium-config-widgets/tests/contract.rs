@@ -597,3 +597,45 @@ fn the_views_table_follows_the_tab_bar() -> Result<(), String> {
     }
     Ok(())
 }
+
+// Try live is gone: no screen of a tab answers `t` or `k`, and the Actions
+// menu's letters no longer hold `t`. Use, on `u`, acts on the Looks tab's
+// list and on a look's card, and its countdown keeps a look on Enter.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live, and the Fonts and Effects tabs' previews alone.
+#[test]
+fn no_tab_answers_t_or_k_and_u_uses_a_look() {
+    let letters = |key: &str| -> Vec<String> {
+        key.split([',', ' '])
+            .filter(|k| !k.is_empty())
+            .map(str::to_owned)
+            .collect()
+    };
+    for node in contract::nodes() {
+        // a value being typed takes every letter, and a menu's letters
+        // choose its items
+        if node.id.contains("typing") || node.id == "any.search" || node.id == "any.find" {
+            continue;
+        }
+        for row in node.rows().filter(|r| r.supported) {
+            if row.id.starts_with("letters.layer.menu.") && row.id != "letters.layer.menu.actions" {
+                continue;
+            }
+            let keys = letters(row.key);
+            assert!(
+                !keys.iter().any(|k| k == "t" || k == "k"),
+                "{} answers {} on {}",
+                row.id,
+                row.key,
+                node.id
+            );
+        }
+    }
+    for (node, row) in [("looks", "u.view.looks"), ("looks.look", "u.layer.look")] {
+        let n = contract::node(node).expect("the node");
+        assert!(n.rows().any(|r| r.id == row), "{node} offers {row}");
+    }
+    let enter = contract::row("enter.use").expect("Use's Enter");
+    assert_eq!((enter.key, enter.state), ("Enter", "use"));
+}

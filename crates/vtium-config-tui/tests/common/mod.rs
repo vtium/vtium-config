@@ -57,6 +57,16 @@ impl Machine {
         }
     }
 
+    /// The terminal the console runs vtium-config in on this machine, as
+    /// the session's `VTIUM_HEAD` names it: the terminal of the first
+    /// display.
+    pub fn head(self) -> &'static str {
+        match self {
+            Machine::Map => "desk",
+            Machine::Large => "gpu0",
+        }
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Machine::Map => "map",
@@ -134,7 +144,6 @@ impl Tab<Shared, Action, Command> for Fonts {
                     Edit::Text(text),
                 )))]
             }
-            "t.view.fonts" => vec![Command::Change(Change::Try("Terminus".to_owned()))],
             "n.view.fonts" => {
                 let installed = shared.document().installed().text.clone();
                 vec![Command::Change(Change::Document(document::Change::new(
@@ -613,4 +622,12 @@ impl Pty {
             out
         })
     }
+}
+
+/// The shared state of `machine` as vtium-config sees it in a session of
+/// the console: `VTIUM_HEAD` names the console's terminal.
+pub fn console_shared(machine: Machine) -> Shared {
+    let mut shared = machine.shared();
+    shared.machine.head = Some(machine.head().to_owned());
+    shared
 }

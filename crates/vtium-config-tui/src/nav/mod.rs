@@ -281,6 +281,11 @@ impl Nav {
                 Some(no) => self.row_of_item(no),
                 None => Step::Nothing,
             },
+            // the quit question's answers are the shell's
+            crate::app::keep::SAVE_THEN_QUIT | crate::app::keep::QUIT_NOW => {
+                self.question = None;
+                Step::Shell(Action::of(id))
+            }
             "n.question" | "esc.question" | "ctrl-c.question" => {
                 self.question = None;
                 Step::Nothing

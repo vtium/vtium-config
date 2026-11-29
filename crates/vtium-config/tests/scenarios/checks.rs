@@ -147,7 +147,7 @@ fn one_node(sim: &Sim) -> Result<(), String> {
         || nav.question().is_some()
         || nav.search().is_some()
         || !nav.sheets().is_empty()
-        || app.live().trial.is_some()
+        || app.live().using.is_some()
     {
         return Ok(());
     }
@@ -217,7 +217,7 @@ fn bar_node(sim: &Sim) -> &'static str {
 ///   search shows `[?] Search`.
 fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
     let app = &sim.app;
-    if app.size().too_small() || app.node() == "any.trial" {
+    if app.size().too_small() || app.node() == "any.use" {
         return Ok(());
     }
     let node = bar_node(sim);

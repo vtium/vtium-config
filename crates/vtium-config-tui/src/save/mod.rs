@@ -444,7 +444,7 @@ pub(crate) fn press(press: Press, shared: &mut Shared, nav: &mut Nav) -> Vec<Eff
 /// `scratch` holds. A save that activated or deactivated a resource asks
 /// the loop to read the batch again, since the fonts' marks and the
 /// problems are judged against it, and a save that installed system fonts
-/// finds the fonts again. `live` is the live trial's state, which a save
+/// finds the fonts again. `live` is the live console's state, which a save
 /// tells what leaving gives back.
 pub(crate) fn came(
     came: Came,

@@ -25,7 +25,7 @@
 //! and the terminal it reads and writes.
 //!
 //! [`live`] asks the terminal what it is, hands each reply to whoever
-//! asked, runs the live trial, gives the console its font back on leaving,
+//! asked, applies a look for Use, gives the console its font back on leaving,
 //! and reads the machine for the Actions menu.
 //!
 //! [`sheets`] holds the sheets over a tab, such as F1's help, Find and the

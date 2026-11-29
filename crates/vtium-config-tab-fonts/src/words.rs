@@ -1,7 +1,7 @@
 //! What the Fonts tab says on screen: the filter line and its count, the
 //! words of the tree's rows and of Active fonts, the labels of its facts
-//! and detail, and the messages of Space, Try live and the install of a
-//! font of your own.
+//! and detail, and the messages of Space and the install of a font of
+//! your own.
 //!
 //! The marks a font carries, `● active` and the rest, are vtium-config-core's
 //! ([`vtium_config_core::fontuse::State::mark`]), so every screen shows
@@ -631,40 +631,6 @@ pub fn deactivate_step(name: &str) -> String {
 /// The question before a font a look uses is deactivated.
 pub fn deactivate_question(name: &str, users: &str) -> String {
     format!("Deactivate {name}? {users} uses it and draws without it. [y] Deactivate  [n] Keep")
-}
-
-/// `t` on a row that holds no font file.
-pub const TRY_NO_FONT: &str = "This line holds no font to try. Move to a font, then press [t].";
-
-/// `t` on a font of your own.
-pub fn try_own(name: &str) -> String {
-    format!(
-        "{name} cannot be tried: the font is in your own folder, and the console takes only system fonts."
-    )
-}
-
-/// `t` on a path the console would spell another way.
-pub fn try_unplain(name: &str) -> String {
-    format!("{name} cannot be tried: the console does not take its path ([F1]).")
-}
-
-/// What F1 opens behind [`try_unplain`].
-pub const TRY_UNPLAIN_MORE: &str =
-    "A font's path must be UTF-8 text with no control character, no #, and no space at either end.";
-
-/// `t` on a font the document does not activate.
-pub fn try_inactive(name: &str) -> String {
-    format!("{name} cannot be tried: it is not active. [Space] activates it.")
-}
-
-/// `t` on a font that fails the trust rule.
-pub fn try_untrusted(name: &str) -> String {
-    format!("{name} cannot be tried: it fails the trust rule ([F1]).")
-}
-
-/// `t` on a font that is not installed.
-pub fn try_missing(name: &str) -> String {
-    format!("{name} cannot be tried: it is not installed.")
 }
 
 /// Enter in the detail of a font that is a system font already.

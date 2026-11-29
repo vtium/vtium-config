@@ -9,7 +9,7 @@
 //! highlight moved on is not shown. The pictures' [`Answer`] becomes the
 //! loop's effects: the bytes that delete the picture on the screen, the
 //! bytes that show the new one at its cell, and the next step. Its line
-//! goes on the message row, unless the live trial's countdown holds it.
+//! goes on the message row, unless Use's countdown holds it.
 //! Where a sheet, a menu or a question covers the tab, or the open tab
 //! previews nothing, the picture on the screen is deleted.
 //!
@@ -151,7 +151,7 @@ impl App {
 
     /// The loop's effects for `answer`: the picture on the screen deleted,
     /// the new one shown at its cell, then the next step. Its line goes on
-    /// the message row, unless the live trial's countdown holds it.
+    /// the message row, unless Use's countdown holds it.
     fn take_answer(&mut self, answer: Answer) -> Vec<Effect> {
         let mut out = Vec::new();
         if answer.delete {
@@ -161,7 +161,7 @@ impl App {
             out.push(Effect::Write(show.bytes()));
         }
         if let Some(say) = answer.say
-            && self.live.trial.is_none()
+            && self.live.using.is_none()
         {
             self.shared.say(say);
         }

@@ -1,5 +1,5 @@
 //! What each action does to the tab: the moves through the list or
-//! among the matches of a kept filter, Enter on an item, `t`, `p`, `w` and
+//! among the matches of a kept filter, Enter on an item, `u`, `p`, `w` and
 //! Space, a card's moves, steps, list boxes, typed name and Activate, a
 //! detail's scroll, the clicks on each, and Find's request to highlight
 //! an item. The navigation module hands the tab an action by its row of
@@ -9,7 +9,7 @@
 //! References:
 //! - ADR-1206 D2: update hands the open tab an action from the key table, and the tab returns commands.
 //! - ADR-1403 D11, "The list box", "Search, on ?" and "Fonts the configuration uses but has not activated".
-//! - ADR-1201 D4: `t` tries a look or a font set on the live console, and `w` lets programs resize the grid after a question.
+//! - ADR-1201 D4: `u` uses a look on the live console, and `w` lets programs resize the grid after a question.
 
 use ratatui_core::layout::Position;
 use vtium_config_core::document::{Change, ConfEdit, Edit};
@@ -142,7 +142,7 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
         ("pgdn", ..) => step(tab, shared, page(tab)),
         ("enter", ..) => return open(tab, item),
         (_, "space.view.resources", Some(i)) => return resources::space(shared, i),
-        (_, "t.view.looks", Some(i)) => return try_live(i),
+        (_, "u.view.looks", Some(i)) => return use_look(i),
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
@@ -224,17 +224,17 @@ fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
     }
 }
 
-/// `t`: tries the look or the font set on the live console. The live
-/// console's module decides whether the trial can run, and says why where
-/// it cannot, in the words every screen uses.
+/// `u`: uses the look on the live console. The live console's module
+/// decides whether the console can take it, and says why where it cannot,
+/// in the words every screen uses. Use acts on a look alone, so on any
+/// other item the message line says so.
 ///
 /// References:
-/// - ADR-1201 D4, its note of 2026-11-28: a trial is refused only by a problem of the configuration or by the console's own limits.
-fn try_live(item: &Item) -> Vec<Command> {
+/// - ADR-1201 D4, its note of 2026-11-29: Use applies a look, and a font set reaches the console only through a look.
+fn use_look(item: &Item) -> Vec<Command> {
     match item {
-        Item::Look(name) => vec![Command::Change(UiChange::TryLook(name.clone()))],
-        Item::FontSet(name) => vec![Command::Change(UiChange::Try(name.clone()))],
-        _ => Vec::new(),
+        Item::Look(name) => vec![Command::Change(UiChange::Use(name.clone()))],
+        _ => say(words::USE_A_LOOK),
     }
 }
 
@@ -312,7 +312,7 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
 
 /// The card's own keys: Up and Down between its rows, Left and Right
 /// step a line, Enter opens a line's list box, types the name or opens
-/// what the look misses, `A` activates its fonts, `t` tries it, and Esc
+/// what the look misses, `A` activates its fonts, `u` uses it, and Esc
 /// goes back to the list with the look highlighted.
 fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action) -> Vec<Command> {
     if let Some(at) = click(action) {
@@ -348,7 +348,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
             }
         }
         "shift-a.layer.look" => return missing::activate(shared.fonts.used(), &look.name),
-        "t.layer.look" => return try_live(&Item::Look(look.name.clone())),
+        "u.layer.look" => return use_look(&Item::Look(look.name.clone())),
         row if verb(action) == "enter" || row.starts_with("list.") => {
             return enter_card(tab, shared, look);
         }

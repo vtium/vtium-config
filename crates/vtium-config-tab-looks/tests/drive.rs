@@ -517,24 +517,30 @@ fn space_activates_a_scheme_file_and_a_built_in_scheme_is_always_active() {
     );
 }
 
-/// `t` hands the trial of a look to the live console's module in every
-/// terminal, so the module, which knows the terminal, tries it or says
-/// why not in the words every screen uses, and the tab has no words of
-/// its own for that.
+/// `u` hands a look to the live console's module in every terminal, so
+/// the module, which knows the terminal, uses it or says why not in the
+/// words every screen uses, and the tab has no words of its own for
+/// that. On a font set, Use says that it acts on a look.
 #[test]
-fn t_hands_the_trial_to_the_live_module_in_every_terminal() {
+fn u_hands_the_look_to_the_live_module_in_every_terminal() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
     go_to(&mut tab, &shared, a_look);
     for live in [Live::On, Live::NotVtium, Live::OpsOff, Live::Asking] {
         shared.console.live = live;
-        let made = act(&mut tab, &shared, "t.view.looks");
+        let made = act(&mut tab, &shared, "u.view.looks");
         assert!(
-            matches!(made.as_slice(), [Command::Change(UiChange::TryLook(n))] if n == "big"),
+            matches!(made.as_slice(), [Command::Change(UiChange::Use(n))] if n == "big"),
             "{live:?}: {made:?}"
         );
     }
+    go_to(&mut tab, &shared, |i| matches!(i, Item::FontSet(_)));
+    let made = act(&mut tab, &shared, "u.view.looks");
+    assert!(
+        matches!(made.as_slice(), [Command::Change(UiChange::Say(m))] if m.line == words::USE_A_LOOK),
+        "{made:?}"
+    );
 }
 
 #[test]

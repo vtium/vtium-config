@@ -1,33 +1,20 @@
-//! The words the live console's module puts on the screen: the trial's
-//! wait for the console's answer, its countdown and its end, its refusals,
-//! what the console's answer showed where the trial did not run, the line while vtium-config gives
-//! the console its font back, the results of the Actions menu's items and
-//! of reading the fonts again, and the reasons beside a greyed item. Each message is one line at 80
+//! The words the live console's module puts on the screen: Use's wait for
+//! the console's answer, its question and countdown, its end, its
+//! refusals, what the console's answer showed where the look did not run,
+//! the line while vtium-config gives the console its font back, the
+//! results of the Actions menu's items and of reading the fonts again, and
+//! the reasons beside a greyed item. Each message is one line at 80
 //! columns, and the rest of it moves behind F1.
 //!
 //! References:
 //! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where
 //!   a paragraph was, and keys in brackets.
-//! - ADR-1201 D4, "The live trial, on a key": the countdown, `k`, and the
-//!   font put back.
+//! - ADR-1201 D4, its note of 2026-11-29: Use's question on the message row, its countdown, and the console put back.
 //! - ADR-1514 D2: each text is a constant, or a function whose arguments
 //!   are named inside its text, with a comment that says what it is for
 //!   and where it shows.
 
 use vtium_config_core::ui::Message;
-
-/// Try live, greyed in a terminal that is not a vtium console.
-pub const NOT_VTIUM: &str = "not a vtium console";
-
-/// Try live, greyed on a vtium console with `allow-font-ops` off.
-pub const OPS_OFF: &str = "allow-font-ops is off";
-
-/// Try live, greyed while this terminal has not answered the questions
-/// at start.
-pub const ASKING: &str = "still asking this terminal";
-
-/// Try live, greyed on a screen with nothing to try.
-pub const NOTHING_TO_TRY: &str = "nothing to try here";
 
 /// Install as a system font…, greyed where the highlighted item is not a
 /// font file from the person's own folders.
@@ -48,22 +35,22 @@ fn shown(font: &str) -> &str {
     }
 }
 
-/// Why `t` cannot try anything in this terminal, as the message line says
+/// Why `u` cannot use a look in this terminal, as the message line says
 /// it, where it cannot.
 pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
     use vtium_config_core::ui::Live;
     let (line, more) = match live {
         Live::On => return None,
         Live::Asking => (
-            "Try live waits for this terminal's answers. Try again in a moment.",
+            "Use waits for this terminal's answers. Try again in a moment.",
             "vtium-config asks this terminal what it is when it starts, and waits at most one second for the answers.",
         ),
         Live::NotVtium => (
-            "Try live is off: this terminal is not a vtium console. [F1] says more.",
-            "Only a vtium console switches its font when vtium-config asks. You can still save fonts and looks. The console takes a changed look when vtium starts again, and a font you activate at its next login. Run vtium-config on the vtium console to try a font there.",
+            "Use is off: this terminal is not a vtium console. [F1] says more.",
+            "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. The console takes a saved look when vtium starts again, and a font you activate at its next login. Run vtium-config on the vtium console to use a look there at once.",
         ),
         Live::OpsOff => (
-            "Try live is off: allow-font-ops is off. Settings › Running vtium turns it on.",
+            "Use is off: allow-font-ops is off. Settings › Running vtium turns it on.",
             "A vtium console switches its font for vtium-config only while allow-font-ops is on. Turn it on in Settings › Running vtium, save, then start vtium and vtium-config again.",
         ),
     };
@@ -73,39 +60,19 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
     })
 }
 
-/// The countdown of the trial of `what` with `left` seconds to go.
-pub fn countdown(what: &str, left: u8) -> Message {
-    Message {
-        line: format!("Trying {what} on this console: {left} s left."),
-        more: Some(
-            "[k] keeps it for this session; any other key, or the end, puts it back.".to_owned(),
-        ),
-    }
+/// The question on the message row while the console draws a look, with
+/// `left` seconds to go before the console goes back.
+pub fn keep_question(left: u8) -> String {
+    format!("Keep this look? [Enter] Keep  [Esc] Go back  ({left} s)")
 }
 
-/// What a trial is of: a font, or a look and its font set.
-pub fn trial_of(font: &str, look: Option<&str>) -> String {
-    match look {
-        Some(look) => {
-            let font = shown(font);
-            format!("{look} ({font})")
-        }
-        None => shown(font).to_owned(),
-    }
-}
-
-/// The line after `k` kept the font `font`.
-pub fn kept(font: &str) -> Message {
+/// What Use applies, as the message row names it: the look and its font.
+pub fn look_of(look: &str, font: &str) -> String {
     let font = shown(font);
-    Message {
-        line: format!(
-            "The console keeps {font} until you quit. To keep it after, choose it and save."
-        ),
-        more: None,
-    }
+    format!("{look} ({font})")
 }
 
-/// The line once the console shows `font` again after a trial.
+/// The line once the console shows `font` again after Use went back.
 pub fn put_back(font: &str) -> Message {
     let font = shown(font);
     Message {
@@ -114,12 +81,48 @@ pub fn put_back(font: &str) -> Message {
     }
 }
 
-/// The trial's sheet while vtium-config waits for the console's answer to
-/// the trial of `what`, before the countdown starts.
-pub fn asking(what: &str) -> Message {
+/// The message row while vtium-config waits for the console's answer to
+/// Use of `what`, before the countdown starts.
+pub fn asking(what: &str) -> String {
+    format!("Asking the console to use {what}…")
+}
+
+/// The line when the look `look`, which Enter kept, was not saved, so the
+/// console goes back to `font`, and the draft keeps the change.
+pub fn not_kept(look: &str, font: &str) -> Message {
+    let font = shown(font);
     Message {
-        line: format!("Asking the console to try {what}…"),
-        more: Some("The countdown starts once the console answers.".to_owned()),
+        line: format!(
+            "{look} is not saved, so the console shows {font} again. The draft keeps it."
+        ),
+        more: None,
+    }
+}
+
+/// The line when Enter kept the look `look`, which the saved configuration
+/// already gives this console's terminal, so nothing waits to be saved.
+pub fn in_use(look: &str) -> Message {
+    Message {
+        line: format!("The console uses {look}, which the saved configuration already gives it."),
+        more: None,
+    }
+}
+
+/// The change Enter makes, as Undo names it: the terminal `head` uses the
+/// look `look`.
+pub fn use_step(look: &str, head: &str) -> String {
+    format!("look = {look} in {head}")
+}
+
+/// The line when the open configuration runs several terminals and none
+/// is known to be this console's, so Use has no terminal to give the look.
+pub fn no_head() -> Message {
+    Message {
+        line: "Use cannot tell which terminal this console is. [F1] says more.".to_owned(),
+        more: Some(
+            "The configuration runs several terminals, and vtium did not say which one this console belongs to. Give the look to a terminal on the Flow tab's card, then save."
+                .to_owned(),
+        ),
     }
 }
 
@@ -136,8 +139,8 @@ pub fn kept_its_font(kept: &str, tried: &str) -> Message {
     }
 }
 
-/// The line when the console's answer shows it tries `font` but cannot
-/// draw it at `points`, the size the look sets, so the trial ends.
+/// The line when the console's answer shows it draws `font` but cannot
+/// draw it at `points`, the size the look sets, so Use ends.
 pub fn size_kept(font: &str, points: u32) -> Message {
     let font = shown(font);
     let line = match points {
@@ -153,24 +156,23 @@ pub fn size_kept(font: &str, points: u32) -> Message {
     }
 }
 
-/// The line when the console on this VT runs a vtium older than Try live's
-/// forms: it left the trial's query unanswered.
+/// The line when the console on this VT runs a vtium older than the forms
+/// Use sends: it left the trial's query unanswered.
 pub fn older_console() -> Message {
     Message {
         line: "The console on this VT runs an older vtium. [F1] says how to restart it.".to_owned(),
         more: Some(
-            "The console still runs the vtium from before an update, which does not know how vtium-config tries looks. Restart it to try looks: log out and in again, or [Ctrl+S] Save and answer [y] to restart vtium on this VT."
+            "The console still runs the vtium from before an update, which does not know how vtium-config uses looks. Restart it to use looks: log out and in again, or [Ctrl+S] Save and answer [y] to restart vtium on this VT."
                 .to_owned(),
         ),
     }
 }
 
-/// The line when the console gave no answer to a trial within a second,
-/// so the trial stopped.
+/// The line when the console gave no answer to Use within a second, so
+/// Use stopped.
 pub fn no_answer() -> Message {
     Message {
-        line: "The console gave no answer in time, so Try live stopped. [t] tries again."
-            .to_owned(),
+        line: "The console gave no answer in time, so Use stopped. [u] tries again.".to_owned(),
         more: Some(
             "vtium-config waits one second for the console to answer. If it never answers, restart vtium on this VT."
                 .to_owned(),
@@ -178,65 +180,39 @@ pub fn no_answer() -> Message {
     }
 }
 
-/// What a macro's live run logs before Try live switches the console to
+/// What a macro's live run logs before Use switches the console to
 /// `font`: the font as the switch names it, a font file by its full path.
-pub fn trial_command(font: &str) -> String {
-    format!("Try live, which switches the console's font to {font}")
+pub fn use_command(font: &str) -> String {
+    format!("Use, which switches the console's font to {font}")
 }
 
-/// The line when `t` asks for a trial of `what` while a macro plays on a
-/// scratch copy, where Try live acts on nothing.
-pub fn scratch_trial(what: &str) -> Message {
+/// The line when `u` asks to use `what` while a macro plays on a scratch
+/// copy, where Use acts on nothing.
+pub fn scratch_use(what: &str) -> Message {
     Message {
-        line: format!("Try live would try {what}, but a scratch copy changes nothing."),
+        line: format!("Use would apply {what}, but a scratch copy changes nothing."),
         more: None,
     }
 }
 
-/// What a trial that the configuration refuses is of, as its words name
-/// it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tried<'a> {
-    /// A look, by its name.
-    Look(&'a str),
-    /// A font set, by its name.
-    FontSet(&'a str),
-}
-
-impl Tried<'_> {
-    /// The trial's subject, as a sentence names it: "the look big" or "the
-    /// font set terminus".
-    fn subject(&self) -> String {
-        match self {
-            Tried::Look(look) => format!("the look {look}"),
-            Tried::FontSet(set) => format!("the font set {set}"),
-        }
-    }
-
-    /// Where `[f] Fix` resolves the trial's problem.
-    fn fix_place(&self) -> &'static str {
-        match self {
-            Tried::Look(_) => "on the look's card",
-            Tried::FontSet(_) => "in the font set's detail",
-        }
-    }
-}
-
-/// The line when `t` tries the font set `name`, which only the document
+/// The line when `u` uses a look whose font set `name` only the document
 /// holds, so the console cannot read it until Save installs it.
-pub fn try_after_save(name: &str) -> Message {
+pub fn use_after_save(name: &str) -> Message {
     Message {
-        line: format!("{name} can be tried after [Ctrl+S] Save, which installs it."),
+        line: format!(
+            "The font set {name} is installed by [Ctrl+S] Save, and then [u] uses the look."
+        ),
         more: None,
     }
 }
 
 /// The line when the check of the configuration finds the problem `text`
-/// in what `t` would try, with the rest of what the check says, `more`.
+/// in the look `u` would use, with the rest of what the check says,
+/// `more`.
 pub fn check_problem(text: &str, more: Option<&str>) -> Message {
     let fix = "[Alt+P] Problems shows the problem with its [f] Fix.";
     Message {
-        line: format!("Try live waits for a problem to be fixed: {text}"),
+        line: format!("Use waits for a problem to be fixed: {text}"),
         more: Some(match more {
             Some(more) => format!("{text} {more} {fix}"),
             None => format!("{text} {fix}"),
@@ -244,56 +220,39 @@ pub fn check_problem(text: &str, more: Option<&str>) -> Message {
     }
 }
 
-/// The line when `n` fonts that `what` draws with are not active in the
-/// document.
-pub fn fonts_not_active(what: Tried<'_>, n: usize) -> Message {
-    let (fonts, are) = match n {
-        1 => ("1 font".to_owned(), "is"),
-        n => (format!("{n} fonts"), "are"),
-    };
-    Message {
-        line: format!(
-            "{fonts} of {subject} {are} not active. [f] Fix {place} activates them.",
-            subject = what.subject(),
-            place = what.fix_place()
+/// The line when `n` fonts that the look `look` draws with are not active
+/// in the document.
+pub fn fonts_not_active(look: &str, n: usize) -> Message {
+    let line = match n {
+        1 => format!(
+            "1 font of the look {look} is not active. [f] Fix on the look's card activates it."
         ),
-        more: Some(format!(
-            "Try live draws {subject} only with the fonts the configuration activates. Once they are active, Try live tries it before you save.",
-            subject = what.subject()
-        )),
-    }
-}
-
-/// The line when the font `font`, which `what` draws with, fails the trust
-/// rule for the reason `check`; `own` for a font in the person's own
-/// folders.
-pub fn font_untrusted(what: Tried<'_>, font: &str, check: &str, own: bool) -> Message {
-    let line = if own {
-        format!(
-            "{font} is in your own folder, so Try live cannot draw {subject}. [F1] says more.",
-            subject = what.subject()
-        )
-    } else {
-        format!(
-            "{font} fails the trust rule, so Try live cannot draw {subject}. [F1] says why.",
-            subject = what.subject()
-        )
+        n => format!(
+            "{n} fonts of the look {look} are not active. [f] Fix on the look's card activates them."
+        ),
     };
     Message {
         line,
         more: Some(format!(
-            "{check} The console draws only fonts that root installed in a folder that only root can change. [f] Fix {place} says what to do.",
-            place = what.fix_place()
+            "Use draws the look {look} only with the fonts the configuration activates. Once they are active, Use applies it before you save."
         )),
     }
 }
 
-/// The line when a tab asks to try a size alone, which the live trial does
-/// not try: a look's trial tries its size with its font.
-pub fn size_not_built() -> Message {
+/// The line when the font `font`, which the look `look` draws with, fails
+/// the trust rule for the reason `check`; `own` for a font in the person's
+/// own folders.
+pub fn font_untrusted(look: &str, font: &str, check: &str, own: bool) -> Message {
+    let line = if own {
+        format!("{font} is in your own folder, so Use cannot draw the look {look}. [F1] says more.")
+    } else {
+        format!("{font} fails the trust rule, so Use cannot draw the look {look}. [F1] says why.")
+    };
     Message {
-        line: "Trying a size live is not built yet. The preview shows it.".to_owned(),
-        more: None,
+        line,
+        more: Some(format!(
+            "{check} The console draws only fonts that root installed in a folder that only root can change. [f] Fix on the look's card says what to do."
+        )),
     }
 }
 
@@ -337,10 +296,6 @@ pub fn devices_unread() -> Message {
         more: None,
     }
 }
-
-/// Try live's name: the Actions menu's item, and the title of the
-/// trial's sheet.
-pub const TRIAL_TITLE: &str = "Try live";
 
 /// The title of the sheet before a system font is installed.
 pub const SYSTEM_FONT_TITLE: &str = "Install as a system font";

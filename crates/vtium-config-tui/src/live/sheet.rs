@@ -1,22 +1,14 @@
-//! The live console's two sheets over the viewer: the trial's countdown,
-//! which stays small so the preview stays in sight, and the question
-//! before a system font is installed, which shows the exact command
-//! before it runs. The view draws them after the open tab and before an
-//! open menu. Each line is cut to the sheet's width, and the command runs
-//! on over as many lines as it needs.
-//!
-//! The countdown's sheet is as wide as its longer line, at the viewer's
-//! right edge above the message row, so its two lines stay whole from
-//! 80×25 up and the rest of the screen stays in sight. Its width is
-//! counted at the countdown's first second, so the sheet keeps its place
-//! while the seconds count down. Before the countdown starts, the same
-//! sheet says that vtium-config asks the console to try the font, in
-//! lines no longer than the countdown's.
+//! The live console's sheet over the viewer: the question before a system
+//! font is installed, which shows the exact command before it runs. The
+//! view draws it after the open tab and before an open menu. Each line is
+//! cut to the sheet's width, and the command runs on over as many lines as
+//! it needs. Use's question needs no sheet: it takes the message row, so
+//! the console's whole screen stays in sight.
 //!
 //! References:
-//! - ADR-1201 D4, "The live trial, on a key": the countdown.
 //! - ADR-1205 D5: the question before a font of the person's own is
 //!   installed shows the exact command first.
+//! - ADR-1201 D4, its note of 2026-11-29: Use asks on the message row.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -36,31 +28,6 @@ pub fn draw(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
         height: viewer.height.saturating_sub(1),
         ..viewer
     };
-    if let Some(t) = &app.live().trial {
-        // the countdown starts once the console's answer shows the trial
-        // runs, and until then the sheet says vtium-config asks
-        let line = if t.answered {
-            words::countdown(&t.what, t.left)
-        } else {
-            words::asking(&t.what)
-        };
-        let more = line.more.unwrap_or_default();
-        let w = countdown_width(&t.what, within.width);
-        let inner = usize::from(w.saturating_sub(4)).max(1);
-        let mut lines = wrapped(&line.line, inner, Role::Heading);
-        lines.extend(wrapped(&more, inner, Role::Dim));
-        // at the viewer's right edge, above the message row, so the
-        // preview stays in sight
-        let h = rows(&lines).min(within.height);
-        let area = Rect::new(
-            within.right().saturating_sub(w),
-            within.bottom().saturating_sub(h),
-            w,
-            h,
-        );
-        show(buf, area, words::TRIAL_TITLE, &lines, color);
-        return;
-    }
     let w = within.width.saturating_sub(4).min(WIDEST);
     // inside the borders, a cell in from each side
     let inner = usize::from(w.saturating_sub(4)).max(1);
@@ -95,22 +62,6 @@ pub fn draw(app: &App, buf: &mut Buffer, viewer: Rect, color: bool) {
         let area = sheet::centered(within, w, rows(&lines).min(within.height));
         show(buf, area, words::SYSTEM_FONT_TITLE, &lines, color);
     }
-}
-
-/// The width of the countdown's sheet for a trial of `what`, at most
-/// `most`: its longer line and the borders, with the line counted at the
-/// countdown's first second, so the sheet keeps its width while the
-/// seconds count down.
-fn countdown_width(what: &str, most: u16) -> u16 {
-    let first = words::countdown(what, super::trial::TICKS);
-    let longest = first
-        .line
-        .chars()
-        .count()
-        .max(first.more.unwrap_or_default().chars().count());
-    u16::try_from(longest.saturating_add(4))
-        .unwrap_or(u16::MAX)
-        .min(most)
 }
 
 /// The height of a sheet holding `lines`, its borders included.
@@ -160,25 +111,5 @@ fn show(buf: &mut Buffer, area: Rect, title: &str, lines: &[(String, Role)], col
             usize::from(inner.width),
             role.style(color).cell(),
         );
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A trial of a long name is as wide as its first second's line, and
-    /// no wider than the viewer.
-    #[test]
-    fn the_countdown_s_width_is_its_first_second_s() {
-        // "Trying My-Look-For-The-Big-Displays (cullet-mono) on this
-        // console: 10 s left." is 77 characters, and the borders take 4
-        let what = "My-Look-For-The-Big-Displays (cullet-mono)";
-        assert_eq!(countdown_width(what, 100), 81);
-        assert_eq!(countdown_width(what, 80), 80);
-        // a short name takes the width of the line under it, "[k] keeps
-        // it for this session; any other key, or the end, puts it back.",
-        // 71 characters
-        assert_eq!(countdown_width("big (proof)", 100), 75);
     }
 }

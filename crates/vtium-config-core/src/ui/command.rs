@@ -30,15 +30,16 @@ pub enum Command {
 pub enum Effect {
     /// Bytes to write to the terminal.
     Write(Vec<u8>),
-    /// Try live's switch of the console to the font it tries: `bytes` to
-    /// write to the terminal, as [`Effect::Write`] writes them. During a
-    /// macro's live run, the loop logs `command`, the line that says what
-    /// the switch does, before the bytes go. Where the line cannot be
-    /// logged, the bytes do not go, and the loop tells the TUI so.
+    /// Use's switch of the console to the look's font, in the console's
+    /// trial form: `bytes` to write to the terminal, as [`Effect::Write`]
+    /// writes them. During a macro's live run, the loop logs `command`,
+    /// the line that says what the switch does, before the bytes go. Where
+    /// the line cannot be logged, the bytes do not go, and the loop tells
+    /// the TUI so.
     ///
     /// References:
-    /// - ADR-1208 D5, "A live run says what it does": Try live is one of
-    ///   a live run's real commands, each logged before it runs.
+    /// - ADR-1208 D5, "A live run says what it does": Use's switch is one
+    ///   of a live run's real commands, each logged before it runs.
     Trial { command: String, bytes: Vec<u8> },
     /// Starts a wait, which ends in a timeout unless another wait replaces
     /// it.
@@ -127,14 +128,13 @@ pub enum Change {
     Say(super::Message),
     /// Clears the message line.
     Quiet,
-    /// Tries this font set on the live console.
-    Try(String),
-    /// Tries the look of this name on the live console: its font set, its
-    /// color scheme and its size.
-    TryLook(String),
-    /// Tries the size `points` on the live console's grid, measured in the
-    /// font set `font`, or the font the console draws where it is `None`.
-    TrySize { font: Option<String>, points: u32 },
+    /// Uses the look of this name on the live console at once, its font
+    /// set at its size, and asks whether to keep it while a countdown
+    /// runs.
+    ///
+    /// References:
+    /// - ADR-1201 D4, its note of 2026-11-29: Use, its countdown, and Keep, which makes the look the configuration's and opens Save.
+    Use(String),
 }
 
 /// A request to the navigation module.

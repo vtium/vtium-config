@@ -138,7 +138,7 @@ fn buttons_that_act(map: &Map) -> BTreeMap<(String, String), bool> {
         .filter(|(abs, _)| {
             !matches!(
                 abs.kind,
-                StateKind::Left | StateKind::TooSmall | StateKind::Menu | StateKind::Trial
+                StateKind::Left | StateKind::TooSmall | StateKind::Menu | StateKind::Use
             )
         })
         .collect();
@@ -571,10 +571,7 @@ fn every_file_and_actions_item_is_routed() {
     let shared = sim.app.shared();
     let mut failures = BTreeSet::new();
     for tab in sim.app.tabs() {
-        let cx = Context {
-            shared,
-            node: tab.node(),
-        };
+        let cx = Context { shared };
         let own = tab.own_font(shared).is_some();
         let lines: Vec<(&str, Line)> = [
             ("File", menus::file::lines(&cx)),
@@ -582,7 +579,7 @@ fn every_file_and_actions_item_is_routed() {
             ("File › History", menus::submenu(Submenu::History, &cx)),
             (
                 "Actions",
-                menus::actions::lines(&cx, tab.menu_items(shared), own),
+                menus::actions::lines(tab.menu_items(shared), own),
             ),
         ]
         .into_iter()

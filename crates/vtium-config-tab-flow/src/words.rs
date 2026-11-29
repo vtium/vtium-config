@@ -614,22 +614,8 @@ pub const ACTIVE_COMPLETE: &str =
 /// NEW PATH's status while it goes to Active terminal and holds no input.
 pub const ACTIVE_NEEDS_INPUT: &str = "Pick an input to type into the active terminal.";
 
-// `t` and `p`, which say what the terminal allows.
+// `p`, which says what the terminal allows.
 
-/// The message line for `t` while live trial is on.
-pub const LIVE_ON: &str =
-    "Live trial is on: [t] in the Looks tab tries a font set on this console.";
-/// The message line for `t` and `p` while the console has allow-font-ops
-/// off.
-pub const OPS_OFF: &str = "Live trial is off: this vtium console has allow-font-ops off.";
-/// What F1 opens behind [`OPS_OFF`].
-pub const OPS_OFF_MORE: &str = "Live trial is off: this vtium console has allow-font-ops turned off, so t cannot try a font on it. To turn it on, change allow-font-ops in the Settings tab, save, and restart vtium and vtium-config.";
-/// The message line for `t` in a terminal that is not a vtium console.
-pub const NOT_VTIUM: &str = "Live trial is off: this terminal is not a vtium console.";
-/// The message line for `t` while vtium-config still asks what the
-/// terminal is.
-pub const TRIAL_ASKING: &str =
-    "Live trial is not ready: vtium-config is still asking what this terminal is.";
 /// The message line for `p` in a terminal that is not a vtium console.
 pub const PREVIEW_NOT_HERE: &str =
     "Previewing a path needs a vtium console, and this terminal is not one.";
@@ -684,10 +670,6 @@ mod tests {
             DEFAULT_FONT_PREVIEW,
             ACTIVE_PICKED,
             ACTIVE_UNPICKED,
-            LIVE_ON,
-            OPS_OFF,
-            NOT_VTIUM,
-            TRIAL_ASKING,
             PREVIEW_NOT_HERE,
             PREVIEW_ASKING,
             PREVIEW_LATER,

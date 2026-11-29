@@ -34,6 +34,10 @@ pub const NO_LOOKS: &str = "No look yet";
 pub const NO_LOOKS_NOTE: &str =
     "A look puts a font set, a size, a color scheme and a vtlook together for a terminal.";
 
+/// `[u]` on an item of the list that is not a look: Use acts on a look,
+/// and a font set reaches the console only through a look.
+pub const USE_A_LOOK: &str = "Use acts on a look. Highlight one under Looks, then press [u].";
+
 /// Enter on the row that says the document has no look.
 pub const NO_LOOK_TO_OPEN: &str = "The configuration has no look to open yet.";
 

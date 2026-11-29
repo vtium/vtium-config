@@ -453,60 +453,25 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
 
 The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
-## Trying a font on the console
+## Using the look on the console
 
-The person wants to see the change on the console before saving it. With My-Look highlighted in the Looks list, `t`, or Actions › Try live, tries the look on this console: its font set at its size, 11 pt. A trial goes ahead even where the console already draws the font set, at its size or another. Only a problem of the configuration stops it. My-Look still has 3 fonts that are not active, so the message line says "3 fonts of the look My-Look are not active. [f] Fix on the look's card activates them." Once the draft activates them, the trial draws them before Save.
+The person wants to see the change on the console before saving it. With My-Look highlighted in the Looks list, `u` (Use) applies the look to this console at once: its font set at its size, 11 pt. Use goes ahead even where the console already draws the font set, at its size or another. Only a problem of the configuration stops it. My-Look still has 3 fonts that are not active, so the message line says "3 fonts of the look My-Look are not active. [f] Fix on the look's card activates them." Once the draft activates them, Use draws them before Save.
 
-To see how a trial works, the person goes to Fonts, opens Monospace and DejaVu Sans Mono, highlights its Regular style and presses `t`. The console draws DejaVu Sans Mono for 10 seconds. The countdown is a small sheet, so the screen stays in sight.
+Once the console draws the look, the message row asks "Keep this look? [Enter] Keep  [Esc] Go back  (10 s)" and counts down. Esc, any other key or the end of the countdown puts the console back as it was, and nothing is written: the draft and vtium.conf stay as they were. Enter within the countdown makes My-Look the look of the console's terminal, as one change, and opens Save's review at once. One Save then makes the look saved and in use. Save writes the whole draft, so its review lists the change to 11 pt as well. If the person leaves Save, or the save fails, the console goes back and the change stays in the draft. [Chapter 3](03-saving.md) goes through Save.
 
-```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
-────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ DejaVu Sans Mono Regular
- ○ not all active · Activate missing fonts (1)                │
- ▾ Bitmap                         3 fonts · 2 active          │ file    DejaVuSansMono.ttf
-   ▸ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/TTF
-   ▸ Built into vtium             2 fonts · 2 active          │ kind    outline, monospaced, box d…
- ▾ Outline                        4 fonts · 2 active          │ covers  Latin, Greek, Cyrillic
-   ▾ Monospace                    2 fonts · 2 active          │ sizes   any
-     ▸ Cullet Mono                ● active · My-Look · Regula…│ state   ● active
-     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │ trust   trusted
-       Regular  DejaVuSansMono.t… ● active                    │ set by  batch.conf lists it.
-   ▾ Sans serif                   1 font · 0 active           │ used by no look
-     ▾ Mine                       not usable yet · Regular · …│
-       Regular  Mine-Regular.ttf  not usable yet              │ This terminal shows no pictures.
-   ▾ Symbols and glyphs           1 font · 0 active           │
-     ▾ Noto Color Emoji           ○ not active · fails trust …│
-       Regular  NotoColorEmoji.t… ○ not active · fails trust  │
-┌ sample characters ────────────────────────────────────────┐ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                                                           │ │
-│                        ┌ Try live ───────────────────────────────────────────────────────────────┐
-│                        │ Trying DejaVuSansMono.ttf on this console: 10 s left.                   │
-│                        │ [k] keeps it for this session; any other key, or the end, puts it back. │
-│                        └─────────────────────────────────────────────────────────────────────────┘
-└───────────────────────────────────────────────────────────┘ │
-────────────────────────────────────────────────────────────────────────────────────────────────────
- [k] Keep  [any other key] Put back                                                   [Ctrl+C] Quit
-```
+The Fonts and Effects tabs preview a font or an effect and send nothing to the console. A font reaches the console only through a look that is used.
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 12, `Regular  DejaVuSansMono.t…  ● active`.*
+### When Use cannot run
 
-`k` would keep the font on the console until vtium-config quits. The person presses Esc instead, and the message line says "The console shows cullet-mono again." A trial is a preview and never a change, so the document is as it was and the top row still counts one change.
+Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `u` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason.
 
-### When Try live cannot run
-
-Try live needs a vtium console with `allow-font-ops` on, and padnoir's console is one. Elsewhere `t` says why it cannot run, in one line on the message row, and F1 opens the rest of the reason. The Actions menu greys Try live out, with a short reason after a dot.
-
-- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Try live is off: this terminal is not a vtium console. [F1] says more."
-- On a vtium console whose `allow-font-ops` is off, it reads "Try live is off: allow-font-ops is off. Settings › Running vtium turns it on."
-- On a font the console will not take, such as one activated since the person logged in, it reads "The console refused DejaVuSansMono.ttf: it takes only trusted system fonts. [F1] says more."
+- In an ssh session from another machine, or any terminal that is not a vtium console, the line reads "Use is off: this terminal is not a vtium console. [F1] says more."
+- On a vtium console whose `allow-font-ops` is off, it reads "Use is off: allow-font-ops is off. Settings › Running vtium turns it on."
+- On a look whose font the console will not take, it reads "The console kept cullet-mono and did not take DejaVuSansMono.ttf. [F1] says more."
 
 ## Quitting
 
-`q` quits at once and asks nothing, because the draft already holds the change. One line on the shell says that the change waits:
+`q` asks first, because one change is not saved: "1 change is not saved. [s] Save, then quit  [q] Quit, the draft keeps it  [Esc] Stay". The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
 
 `vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.`
 
