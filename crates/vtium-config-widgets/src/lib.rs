@@ -37,3 +37,4 @@ pub mod menu;
 pub mod roles;
 pub mod search;
 pub mod tab;
+pub mod words;

@@ -23,6 +23,7 @@ use crate::canvas;
 use crate::color::Style;
 use crate::roles::Role;
 use crate::tab::Choices;
+use crate::words;
 
 /// The foot's offer of the search, which a click on it opens.
 const SEARCH: &str = "[?] Search";
@@ -46,7 +47,7 @@ pub(super) fn search_place(rect: Rect) -> Option<Rect> {
 /// The cells inside the border that the foot of a box with `count`
 /// choices needs for the most it can count and its `[?] Search`.
 pub(super) fn foot_cells(count: usize) -> usize {
-    canvas::cells(&format!(" ↓ {count} more "))
+    canvas::cells(&format!(" {} ", words::more_below(count)))
         .saturating_add(SEARCH.len())
         .saturating_add(2)
 }
@@ -81,8 +82,8 @@ impl ListBox {
         let below = self
             .showable(choices)
             .saturating_sub(first.saturating_add(places.rows.len()));
-        let above = (first > 0).then(|| format!("↑ {first} more"));
-        let below = (below > 0).then(|| format!("↓ {below} more"));
+        let above = (first > 0).then(|| words::more_above(first));
+        let below = (below > 0).then(|| words::more_below(below));
         let top = border('┌', '┐', inner, above.as_deref(), None);
         put(buf, rect.x, rect.y, &top, row);
         let search = places.search.is_some().then_some(SEARCH);

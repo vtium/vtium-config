@@ -26,7 +26,7 @@
 
 use ratatui_core::layout::Rect;
 
-use super::{Run, lettered, width};
+use super::{Run, lettered, width, words};
 use crate::roles::Role;
 
 /// One of the top row's two menus.
@@ -172,7 +172,7 @@ fn facts(f: &Facts<'_>, name: bool, number: bool, words: bool) -> Vec<Piece> {
             out.push(piece(" · ", Role::Facts));
         }
         out.push(match mode {
-            Mode::ScratchCopy => piece("scratch copy", Role::ScratchCopy),
+            Mode::ScratchCopy => piece(words::SCRATCH_COPY, Role::ScratchCopy),
             Mode::Live => piece("LIVE", Role::Live),
         });
     }
@@ -191,7 +191,7 @@ fn facts(f: &Facts<'_>, name: bool, number: bool, words: bool) -> Vec<Piece> {
             out.push(piece(" ", Role::Facts));
             out.push(Piece {
                 text: if words {
-                    format!("{n} not saved")
+                    words::not_saved(n)
                 } else {
                     n.to_string()
                 },

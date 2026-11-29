@@ -23,8 +23,8 @@ use vtium_config_core::fixture;
 use vtium_config_core::found::effects::{self, Group};
 use vtium_config_core::preview::{Applied, Previewed, Shows};
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
-use vtium_config_tab_effects::Effects;
 use vtium_config_tab_effects::list::{self, Item};
+use vtium_config_tab_effects::{Effects, words};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
 use vtium_config_widgets::search::Outcome;
@@ -157,7 +157,7 @@ fn the_large_machine_s_list_scrolls_to_its_last_item_and_back() {
         assert_eq!(tab.highlighted(&shared), None);
         let text = rows_of(&screen(&tab, &shared, w, h, true)).join("\n");
         assert!(text.contains("1–"), "{text}");
-        assert!(text.contains("No filter"), "{text}");
+        assert!(text.contains(words::NO_FILTER), "{text}");
     }
 }
 
@@ -275,7 +275,7 @@ fn the_list_of_groups_shows_one_group() {
         assert_eq!(tab.highlighted(&shared), Some(Item::Map(0)), "{machine}");
         let text = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
         assert!(text.contains("Show: Color maps ▾"), "{text}");
-        assert!(!text.contains("No filter"), "{text}");
+        assert!(!text.contains(words::NO_FILTER), "{text}");
         // Esc closes the box and changes nothing
         act(&mut tab, &shared, "up.view");
         act(&mut tab, &shared, "enter.view.effects");
@@ -360,7 +360,7 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
     for said in [
         "Show: Filters ▾",
         "scanlines  spatial filter · planned, slice 4",
-        "planned: vtium reads it and does nothing yet",
+        words::DOES_PLANNED,
         "period     3",
         "in no vtlook",
     ] {
@@ -385,7 +385,7 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
         "Filter scanlines",
         "spatial: runs on the GPU path only, before the turn",
         "does nothing with it until ADR-1304 slice 4 builds it",
-        "vtlooks that name it",
+        words::D_NAMED,
     ] {
         assert!(detail.contains(said), "{said:?}\n{detail}");
     }
@@ -579,7 +579,7 @@ fn the_tab_offers_the_search_by_name() {
         s.count(),
         list::items(&shared.found.effects, Group::All).len()
     );
-    assert_eq!(s.text(0, 0).as_deref(), Some("No filter"));
+    assert_eq!(s.text(0, 0).as_deref(), Some(words::NO_FILTER));
     assert_eq!(tab.letter(), 'e');
     assert_eq!(tab.name(), "Effects");
 }

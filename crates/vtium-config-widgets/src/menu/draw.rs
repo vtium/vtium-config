@@ -18,6 +18,7 @@ use ratatui_core::layout::{Position, Rect};
 use super::{Entry, Item, MenuPlaces, Open, Opens, Pick, Pull};
 use crate::frame::{Run, clear, cut, lettered, paint, width};
 use crate::roles::Role;
+use crate::words;
 
 /// An open menu as it is drawn, and its places.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -203,7 +204,7 @@ impl Builder {
         self.runs.push(rule(top, "┌", "┐"));
         let mut y = top.saturating_add(1);
         if win.up {
-            self.more(x, y, inner, format!("↑ {} more", win.start));
+            self.more(x, y, inner, words::more_above(win.start));
             y = y.saturating_add(1);
         }
         for (i, entry) in pull
@@ -229,7 +230,7 @@ impl Builder {
                 .entries
                 .len()
                 .saturating_sub(win.start.saturating_add(win.count));
-            self.more(x, y, inner, format!("↓ {after} more"));
+            self.more(x, y, inner, words::more_below(after));
             y = y.saturating_add(1);
         }
         self.runs.push(rule(y, "└", "┘"));

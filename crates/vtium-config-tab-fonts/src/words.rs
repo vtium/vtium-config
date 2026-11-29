@@ -9,6 +9,9 @@
 //! mark and the short forms a narrow column takes.
 //!
 //! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated":
 //!   the marks, their words and their roles, and the figure's cut of
 //!   `not active · fails trust` to `not active · trust`.
@@ -31,8 +34,9 @@ pub const FONTS: &str = "Fonts";
 /// The built-in fonts' mark: they need no batch.
 pub const ALWAYS: (&str, Role) = ("● always active", Role::Active);
 
-/// The name of the filter that keeps every font.
-pub const ALL_FONTS: &str = "All fonts";
+/// The name of the filter that keeps every font, which [`filter_name`]
+/// gives.
+const ALL_FONTS: &str = "All fonts";
 
 /// The filter's name, as the filter line and the list of filters show it.
 pub fn filter_name(filter: Filter) -> String {
@@ -49,13 +53,17 @@ pub fn filter_name(filter: Filter) -> String {
             FontGroup::BoxDrawing => "Box-drawing fonts",
         }
         .to_owned(),
-        Filter::Script(s) => format!("Fonts for {}", s.replace('_', " ")),
+        Filter::Script(s) => {
+            let script = s.replace('_', " ");
+            format!("Fonts for {script}")
+        }
     }
 }
 
 /// The filter line's left part: which filter the list shows.
 pub fn show(filter: Filter) -> String {
-    format!(" Show: {} ▾", filter_name(filter))
+    let filter = filter_name(filter);
+    format!(" Show: {filter} ▾")
 }
 
 /// "1 font" or "N fonts".
@@ -69,12 +77,14 @@ pub fn fonts(n: usize) -> String {
 /// The filter line's count: how many fonts the list shows and how many of
 /// them are active.
 pub fn count(shown: usize, active: usize) -> String {
-    format!("{} · {active} active", fonts(shown))
+    let shown = fonts(shown);
+    format!("{shown} · {active} active")
 }
 
 /// The filter line's count while the search filters the list.
 pub fn count_of(shown: usize, of: usize) -> String {
-    format!("{shown} of {}", fonts(of))
+    let of = fonts(of);
+    format!("{shown} of {of}")
 }
 
 /// What the filter line adds while the search filters the list.
@@ -98,10 +108,12 @@ pub fn files(n: usize) -> String {
 /// What a family's row adds after its mark: its styles and how many
 /// files it has, as ` · Regular Bold Italic Bold Italic · 4 files`.
 pub fn family_aside(styles: &[String], n: usize) -> String {
+    let files = files(n);
     if styles.is_empty() {
-        format!(" · {}", files(n))
+        format!(" · {files}")
     } else {
-        format!(" · {} · {}", styles.join(" "), files(n))
+        let styles = styles.join(" ");
+        format!(" · {styles} · {files}")
     }
 }
 
@@ -110,7 +122,11 @@ pub fn family_aside(styles: &[String], n: usize) -> String {
 /// active`. A family that is wholly active shares the mark `● active`.
 pub fn family_mark(active: usize, n: usize) -> Vec<(String, Role)> {
     if active == 0 {
-        vec![("○ not active".to_owned(), Role::Inactive)]
+        State::NotActive
+            .mark()
+            .into_iter()
+            .map(|(w, role)| (w.to_owned(), role))
+            .collect()
     } else {
         vec![(format!("○ {active} of {n} active"), Role::Inactive)]
     }
@@ -220,7 +236,10 @@ pub fn covers(scripts: &[&str]) -> String {
 pub fn sizes(outline: bool, strikes: &[String]) -> String {
     match (outline, strikes.is_empty()) {
         (true, true) => "any".to_owned(),
-        (true, false) => format!("any, and bitmaps for {}", strikes.join(", ")),
+        (true, false) => {
+            let strikes = strikes.join(", ");
+            format!("any, and bitmaps for {strikes}")
+        }
         (false, _) => strikes.join(", "),
     }
 }
@@ -236,19 +255,134 @@ pub const LABEL: usize = 8;
 /// The width of the label column of a font's detail.
 pub const DETAIL_LABEL: usize = 12;
 
-/// The facts' labels.
+/// The label of a font's file in its facts beside the list.
 pub const FILE: &str = "file";
+
+/// The label of a font's folder in its facts beside the list.
 pub const FOLDER: &str = "folder";
+
+/// The label of a face's kind in a font's facts beside the list.
 pub const KIND: &str = "kind";
+
+/// The label of the scripts a face covers in a font's facts beside the
+/// list.
 pub const COVERAGE: &str = "covers";
+
+/// The label of the sizes a face supplies in a font's facts beside the
+/// list.
 pub const SIZES: &str = "sizes";
+
+/// The label of a font's state in its facts beside the list.
 pub const STATE: &str = "state";
+
+/// The label of the trust rule's result in a font's facts beside the
+/// list.
 pub const TRUST: &str = "trust";
+
+/// The label in a font's facts beside the list of where its activation
+/// comes from.
 pub const FROM: &str = "set by";
+
+/// The label in a font's facts beside the list of the looks that use it.
 pub const USED_BY: &str = "used by";
+
+/// The label in the facts beside the list of the name a font set gives a
+/// font that was not found.
 pub const NAMED: &str = "named";
+
+/// The label in a font's facts beside the list of the font it repeats.
 pub const DUPLICATE: &str = "repeats";
+
+/// The trust line of a font that passes the trust rule, in its facts and
+/// its detail.
 pub const TRUSTED: &str = "trusted";
+
+/// The label of a font's file in its detail.
+pub const D_FILE: &str = "File";
+
+/// The label of a face's name in a font's detail, where the file holds
+/// several faces.
+pub const D_FACE: &str = "Face";
+
+/// The label of a face's kind in a font's detail.
+pub const D_KIND: &str = "Kind";
+
+/// The label of the characters a face covers in a font's detail.
+pub const D_COVERS: &str = "Covers";
+
+/// The label of the sizes a face supplies in a font's detail.
+pub const D_SIZES: &str = "Sizes";
+
+/// The label of a font's state in its detail.
+pub const D_STATE: &str = "State";
+
+/// The label of the trust rule's result in a font's detail.
+pub const D_TRUST: &str = "Trust";
+
+/// The label in a font's detail of where its activation comes from.
+pub const D_FROM: &str = "From";
+
+/// The label in a font's detail of the font it repeats.
+pub const D_DUPLICATE: &str = "Duplicate";
+
+/// The label in a font's detail of the looks that use it.
+pub const D_USED_BY: &str = "Used by";
+
+/// The label in the detail of a font that was not found of the name a
+/// font set gives it.
+pub const D_NAMED: &str = "Named";
+
+/// What a face's kind line adds in a font's detail where the face belongs
+/// to groups of fonts, such as Nerd Fonts.
+pub fn belongs_to(groups: &str) -> String {
+    format!(" · belongs to {groups}")
+}
+
+/// What a face covers, in a font's detail: how many characters, and the
+/// scripts it covers in full, or that it covers none in full.
+pub fn detail_covers(n: u32, scripts: &[&str]) -> String {
+    if scripts.is_empty() {
+        format!("{n} characters, and no script in full")
+    } else {
+        let scripts = covers(scripts);
+        format!("{n} characters: {scripts}")
+    }
+}
+
+/// The sizes a face supplies, in a font's detail: any, for outlines, and
+/// its bitmap sizes.
+pub fn detail_sizes(outline: bool, strikes: &[String]) -> String {
+    match (outline, strikes.is_empty()) {
+        (true, true) => "any size, since it has outlines".to_owned(),
+        (true, false) => {
+            let strikes = strikes.join(", ");
+            format!("any size, since it has outlines, and bitmaps for {strikes}")
+        }
+        (false, _) => strikes.join(", "),
+    }
+}
+
+/// Where the activation of a font that only the changes not saved
+/// activate comes from, in its detail.
+pub const FROM_NOT_SAVED: &str = "the change not saved, which Save makes real";
+
+/// What a font's detail adds to its title where the face states its
+/// version.
+pub fn version(v: &str) -> String {
+    format!(", version {v}")
+}
+
+/// What a font's facts beside the list say, in place of where its
+/// activation comes from, while only the changes not saved activate it.
+pub const CHANGED_NOT_SAVED: &str = "changed, not saved";
+
+/// The name in the tree of the node of fonts that a font set names and
+/// that are not installed.
+pub const NOT_INSTALLED: &str = "Not installed";
+
+/// The name in the tree of the node of fonts found outside the font
+/// folders.
+pub const OUTSIDE_FOLDERS: &str = "Outside the font folders";
 
 /// The trust line of a font that fails the rule.
 pub fn fails(check: &str) -> String {
@@ -298,10 +432,8 @@ pub const INSTALL: &str = "Install";
 /// missing, then what to do, with the package that installs the font
 /// where vtium's catalog names it.
 pub fn missing_hint(named: &str) -> String {
-    format!(
-        "No font file is installed for {named}. {}",
-        vtium_config_core::packages::advice(named)
-    )
+    let advice = vtium_config_core::packages::advice(named);
+    format!("No font file is installed for {named}. {advice}")
 }
 
 /// The first item of the list: Activate missing, with its count.
@@ -322,14 +454,24 @@ pub fn not_all_row(name: &str, fails_trust: usize, missing: usize) -> String {
     if missing > 0 {
         parts.push(format!("{missing} missing"));
     }
-    format!(" · {name}'s fonts: {}", parts.join(", "))
+    let parts = parts.join(", ");
+    format!(" · {name}'s fonts: {parts}")
 }
 
-/// The facts' labels of a node of the tree.
+/// The label in a node's facts beside the list of the fonts it holds.
 pub const FONTS_LABEL: &str = "fonts";
+
+/// The label in a group's facts beside the list of the families it holds.
 pub const FAMILIES: &str = "has";
+
+/// The label in a family's facts beside the list of its styles.
 pub const STYLES: &str = "styles";
+
+/// The label in a family's facts beside the list of its files.
 pub const FILES: &str = "files";
+
+/// The label in a node's facts beside the list of the class its fonts are
+/// in, bitmap or outline.
 pub const CLASS: &str = "class";
 
 /// The facts of a group: how many families it holds.
@@ -346,10 +488,11 @@ pub const GROUP_SPACE: &str = "[Space] activates a family or one style, not a wh
 
 /// The facts of a family: what Space does on it.
 pub fn family_hint(n: usize, deactivate: bool) -> String {
+    let fonts = fonts(n);
     if deactivate {
-        format!("[Space] deactivates its {}", fonts(n))
+        format!("[Space] deactivates its {fonts}")
     } else {
-        format!("[Space] activates its {}", fonts(n))
+        format!("[Space] activates its {fonts}")
     }
 }
 
@@ -361,24 +504,35 @@ pub fn fail_trust(n: usize) -> String {
     }
 }
 
-/// The facts of the first item: the fonts Activate missing would act on.
+/// The heading in the first item's facts over the fonts Activate missing
+/// would activate.
 pub const ACTIVATES: &str = "Activates:";
+
+/// The heading in the first item's facts over the fonts that stay off on
+/// purpose, which Activate missing leaves as they are.
 pub const STAYS_OFF: &str = "Stays off on purpose:";
+
+/// The heading in the first item's facts over the fonts that Activate
+/// missing cannot activate.
 pub const CANNOT: &str = "Cannot be activated:";
+
+/// The foot of the first item's facts: what A and Enter do there.
 pub const ACTIVATE_FOOT: &str = "[A] or [Enter] activates them as one change";
 
 /// The facts beside the filter line: how many fonts the scan found,
 /// what a filter leaves out, how many the font helper is still
 /// describing, and what Enter does there.
 pub fn filter_facts(found: usize, waiting: usize) -> Vec<String> {
+    let found = fonts(found);
     let mut out = vec![
-        format!("{} found", fonts(found)),
+        format!("{found} found"),
         String::new(),
         FILTER_LEAVES_OUT.to_owned(),
     ];
     if waiting > 0 {
         out.push(String::new());
-        out.push(format!("The font helper is describing {}.", fonts(waiting)));
+        let waiting = fonts(waiting);
+        out.push(format!("The font helper is describing {waiting}."));
     }
     out.push(String::new());
     out.push("[Enter] lists the filters".to_owned());
@@ -404,8 +558,10 @@ pub fn none_match(entry: &str) -> String {
 /// How to go on after a search matched nothing.
 pub const NONE_MATCH_HINT: &str = "[Backspace] edits the pattern; [Esc] clears it.";
 
-/// The picture's title, by what it shows.
+/// The picture's title while it shows the picture of the console.
 pub const PICTURE: &str = "picture of the console";
+
+/// The picture's title while it shows the font's sample characters.
 pub const SAMPLE: &str = "sample characters";
 
 /// `p` where this terminal shows no pictures.
@@ -426,12 +582,14 @@ pub const SPACE_BUILT_IN: &str = "This font is built into vtium, so it is always
 
 /// The change Space makes on a family, as Undo names it.
 pub fn activate_family_step(name: &str, n: usize) -> String {
-    format!("Activate {name} ({})", fonts(n))
+    let fonts = fonts(n);
+    format!("Activate {name} ({fonts})")
 }
 
 /// The change Space makes on a wholly active family, as Undo names it.
 pub fn deactivate_family_step(name: &str, n: usize) -> String {
-    format!("Deactivate {name} ({})", fonts(n))
+    let fonts = fonts(n);
+    format!("Deactivate {name} ({fonts})")
 }
 
 /// What Space says of a family's fonts that fail the trust rule, which

@@ -67,14 +67,20 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                 return (String::new(), out);
             };
             let place = words::place_words(f.place);
-            out.push(entry("File", format!("{}   {place}", f.path().display())));
+            out.push(entry(
+                words::D_FILE,
+                format!("{}   {place}", f.path().display()),
+            ));
             match &f.described {
                 None => out.push(plain(words::DESCRIBING, Role::Dim)),
                 Some(Described::Font(d)) => {
                     let several = d.faces.len() > 1;
                     for face in &d.faces {
                         if several {
-                            out.push(entry("Face", words::face_name(&face.family, &face.style)));
+                            out.push(entry(
+                                words::D_FACE,
+                                words::face_name(&face.family, &face.style),
+                            ));
                         }
                         let mut kind = format!(
                             "{}, {}",
@@ -83,33 +89,18 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                         );
                         if !face.groups.is_empty() {
                             let groups: Vec<&str> = face.groups.iter().map(|g| g.name()).collect();
-                            kind.push_str(&format!(" · belongs to {}", groups.join(", ")));
+                            kind.push_str(&words::belongs_to(&groups.join(", ")));
                         }
-                        out.push(entry("Kind", kind));
-                        let covers = if face.scripts.is_empty() {
-                            format!("{} characters, and no script in full", face.codepoints)
-                        } else {
-                            format!(
-                                "{} characters: {}",
-                                face.codepoints,
-                                words::covers(&face.scripts)
-                            )
-                        };
-                        out.push(entry("Covers", covers));
+                        out.push(entry(words::D_KIND, kind));
+                        let covers = words::detail_covers(face.codepoints, &face.scripts);
+                        out.push(entry(words::D_COVERS, covers));
                         let strikes: Vec<String> = face
                             .strikes
                             .iter()
                             .map(|s| words::strike(s.width, s.height))
                             .collect();
-                        let sizes = match (face.outline, strikes.is_empty()) {
-                            (true, true) => "any size, since it has outlines".to_owned(),
-                            (true, false) => format!(
-                                "any size, since it has outlines, and bitmaps for {}",
-                                strikes.join(", ")
-                            ),
-                            (false, _) => strikes.join(", "),
-                        };
-                        out.push(entry("Sizes", sizes));
+                        let sizes = words::detail_sizes(face.outline, &strikes);
+                        out.push(entry(words::D_SIZES, sizes));
                     }
                 }
                 Some(Described::NotAFont(why) | Described::Unknown(why)) => {
@@ -117,26 +108,26 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                 }
             }
             if let Some(state) = state {
-                out.push(entry("State", state.words()));
+                out.push(entry(words::D_STATE, state.words()));
                 match state {
                     State::FailsTrust { own: true, .. } => {
                         out.push(entry("", words::OWN_STATE));
                     }
                     State::FailsTrust { check, .. } => {
-                        out.push(entry("Trust", words::fails(check)));
+                        out.push(entry(words::D_TRUST, words::fails(check)));
                     }
-                    _ => out.push(entry("Trust", words::TRUSTED)),
+                    _ => out.push(entry(words::D_TRUST, words::TRUSTED)),
                 }
             }
             if shared.document().content().active.get(f.path()).is_some() {
-                out.push(entry("From", "the change not saved, which Save makes real"));
+                out.push(entry(words::D_FROM, words::FROM_NOT_SAVED));
             } else if let Some(from) = batch::activated_by(&f.resource.origin) {
-                out.push(entry("From", from));
+                out.push(entry(words::D_FROM, from));
             }
             if let Some(dup) = &f.duplicate {
-                out.push(entry("Duplicate", dup.words()));
+                out.push(entry(words::D_DUPLICATE, dup.words()));
             }
-            out.push(entry("Used by", users));
+            out.push(entry(words::D_USED_BY, users));
             if matches!(state, Some(State::FailsTrust { own: false, .. })) {
                 out.push(plain("", Role::Row));
                 out.push(plain(words::TRUST_RULE, Role::Dim));
@@ -146,7 +137,7 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                 Some(face) => {
                     let mut t = format!("{name}  {}", words::face_name(&face.family, &face.style));
                     if let Some(v) = &face.version {
-                        t.push_str(&format!(", version {v}"));
+                        t.push_str(&words::version(v));
                     }
                     t
                 }
@@ -154,8 +145,8 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
             }
         }
         Item::BuiltIn(name) => {
-            out.push(entry("Kind", words::BUILT_IN_KIND));
-            out.push(entry("State", words::ALWAYS.0));
+            out.push(entry(words::D_KIND, words::BUILT_IN_KIND));
+            out.push(entry(words::D_STATE, words::ALWAYS.0));
             out.push(entry("", words::BUILT_IN_STATE));
             name.to_owned()
         }
@@ -163,15 +154,15 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
             let Some(font) = known.used.fonts.get(u) else {
                 return (String::new(), out);
             };
-            out.push(entry("Named", font.named.clone()));
+            out.push(entry(words::D_NAMED, font.named.clone()));
             if let Some(path) = &font.path {
-                out.push(entry("File", path.display().to_string()));
+                out.push(entry(words::D_FILE, path.display().to_string()));
             }
-            out.push(entry("State", font.state.words()));
+            out.push(entry(words::D_STATE, font.state.words()));
             if let Some(why) = font.state.reason() {
                 out.push(entry("", why));
             }
-            out.push(entry("Used by", users));
+            out.push(entry(words::D_USED_BY, users));
             known
                 .fields
                 .get(at)

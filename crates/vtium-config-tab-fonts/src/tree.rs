@@ -56,8 +56,8 @@ impl Top {
     pub fn name(self) -> &'static str {
         match self {
             Top::Kind(k) => k.name(),
-            Top::NotInstalled => "Not installed",
-            Top::Elsewhere => "Outside the font folders",
+            Top::NotInstalled => crate::words::NOT_INSTALLED,
+            Top::Elsewhere => crate::words::OUTSIDE_FOLDERS,
             Top::Active => crate::words::ACTIVE_FONTS,
         }
     }
@@ -601,7 +601,7 @@ mod tests {
             (2, "Noto Serif"),
             (3, "#3"),
             (3, "#4"),
-            (0, "Not installed"),
+            (0, crate::words::NOT_INSTALLED),
             (1, "#5"),
         ];
         let want: Vec<(usize, String)> = want.iter().map(|(d, n)| (*d, (*n).to_owned())).collect();
