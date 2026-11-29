@@ -24,7 +24,7 @@ pub fn page(stamp: &Stamp) -> String {
                 for paragraph in help::DESCRIPTION {
                     w.paragraph(paragraph);
                 }
-                w.paragraph(help::DRAFTS);
+                w.paragraph(help::words::DRAFTS);
             }
             "COMMANDS" => commands(w),
             "OPTIONS" => options(w),
