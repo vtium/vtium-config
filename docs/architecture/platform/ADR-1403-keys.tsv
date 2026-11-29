@@ -1,6 +1,6 @@
 id	key	state	means	status	note	decided	issue	label	page
 q.view	q	view	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once.	supported		ADR-1403 D7, D11; ADR-1201 D4	#479	Quit	
-q.layer	q	layer	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once.	supported	a card, detail, part maker or picker of the Flow view, and the new-frit form's last row	ADR-1403 D7, D11; ADR-1201 D4		Quit	1
+q.layer	q	layer	Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once.	supported	a card, detail, part maker or picker of the Flow tab, and the new-frit form's last row	ADR-1403 D7, D11; ADR-1201 D4		Quit	1
 q.typing	q	typing	Types the letter q.	supported	a value being typed takes every letter	ADR-1403 D7		-	
 q.question	q	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 s.question.quit	s	question	Opens Save's review, and quits vtium-config once the save has gone through and its last screen closes. If you leave Save, vtium-config stays open.	supported		ADR-1403 D11		Save, then quit	
@@ -8,7 +8,7 @@ q.question.quit	q	question	Quits vtium-config. The draft keeps the changes, and 
 q.use	q	use	Puts the console back as it was before Use, and writes nothing, as [Esc] does.	supported		ADR-1201 D4; ADR-1403 D11		-	
 q.too-small	q	too-small	Quits vtium-config. With changes that are not saved, it asks first, as [q] does on a tab.	supported		ADR-1201 D3	#412	quit	
 esc.view	Esc	view	Does nothing here.	supported		ADR-1403 D7		-	
-esc.view.flow	Esc	view:flow	Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear.	supported	the one view where Esc acts with nothing open	ADR-1403 D7		clear	
+esc.view.flow	Esc	view:flow	Clears NEW PATH. If you were revising a path, the path leaves the configuration. While NEW PATH is empty, says that there is nothing to clear.	supported	the one tab where Esc acts with nothing open	ADR-1403 D7		clear	
 esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the file view and Restore's list included	ADR-1403 D7		back	1
 esc.layer.look	Esc	layer:look	Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	an added path's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
@@ -17,13 +17,13 @@ esc.typing	Esc	typing	Cancels what you typed and goes back.	supported		ADR-1403 
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel	
 esc.use	Esc	use	Puts the console back as it was before Use, and writes nothing: the draft and vtium.conf stay as they were.	supported		ADR-1201 D4; ADR-1403 D11		go back	
 esc.too-small	Esc	too-small	Does nothing here.	supported		ADR-1201 D3		-	
-tab.view	Tab	view	Moves to the next view.	supported		ADR-1403 D7		next view	
+tab.view	Tab	view	Moves to the next tab.	supported		ADR-1403 D7		next tab	
 tab.layer	Tab	layer	Does nothing until you close what is open with [Esc].	supported		ADR-1403 D7		-	
 tab.typing	Tab	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
 tab.question	Tab	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 tab.use	Tab	use	Puts the console back as it was before Use, and writes nothing, as [Esc] does.	supported		ADR-1201 D4; ADR-1403 D11		-	
 tab.too-small	Tab	too-small	Does nothing here.	supported		ADR-1201 D3		-	
-shift-tab.view	Shift-Tab	view	Moves to the view before.	supported		ADR-1403 D7		view before	
+shift-tab.view	Shift-Tab	view	Moves to the tab before.	supported		ADR-1403 D7		tab before	
 shift-tab.layer	Shift-Tab	layer	Does nothing until you close what is open with [Esc].	supported		ADR-1403 D7		-	
 shift-tab.typing	Shift-Tab	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
 shift-tab.question	Shift-Tab	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
@@ -35,7 +35,7 @@ shift-tab.too-small	Shift-Tab	too-small	Does nothing here.	supported		ADR-1201 D
 4.view	4	view	Goes straight to the Flow tab.	supported		ADR-1403 D10	#412	go to tab	
 5.view	5	view	Goes straight to the Settings tab.	supported		ADR-1403 D10	#412	go to tab	
 6.view	6	view	Goes straight to the Help tab.	supported		ADR-1403 D10	#412	go to tab	
-ctrl-c.any	Ctrl-C	any	Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit	
+ctrl-c.any	Ctrl-C	any	Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit	
 ctrl-c.question	Ctrl-C	question	Cancels the question, as [Esc] does. Nothing changes.	supported	the one state where Ctrl-C does not quit	ADR-1403 D7		cancel	
 ctrl-c.use	Ctrl-C	use	Puts the console back as it was before Use, then quits vtium-config without asking. The draft keeps every change.	supported		ADR-1201 D4; ADR-1403 D11		quit	
 ctrl-c.too-small	Ctrl-C	too-small	Quits vtium-config once the console's font and size are back, without asking. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D3	#412	quit	
@@ -46,7 +46,7 @@ n.question.system-font	n	question	Installs the fonts as system fonts and leaves 
 other.question	any other key	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 s.view.help	s	view:help	Does nothing here.	supported	Help's tab bar shows no action	ADR-1403 D7		-	
 i.view.help	i	view:help	Does nothing here.	supported		ADR-1403 D7	#412	-	
-r.view.looks	r	view:looks	On a look, asks whether to delete it. On a font set, marks it for removal at the next install, or takes the mark back.	supported		ADR-1201 D3; ADR-1403 D10	#379	remove	
+r.view.looks	r	view:looks	On a look, asks whether to remove it. On a font set, marks it for removal at the next save, or takes the mark back.	supported		ADR-1201 D3; ADR-1403 D10	#379	remove	
 n.view.looks	n	view:looks	Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set.	supported		ADR-1201 D3; ADR-1205 D1; ADR-1403 D10	#379	new	1
 u.view.looks	u	view:looks	On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look.	supported	the look's font set and size reach the console at once; its color scheme, vtlook and pointer theme take effect when vtium starts with the saved look	ADR-1201 D4; ADR-1403 D10, D11	#379	use	1
 enter.view.looks	Enter	view:looks	On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail.	supported		ADR-1205 D1, D6, D10; ADR-1403 D10	#379	open	1
@@ -66,14 +66,14 @@ right.layer.scheme-edit	Right	layer:scheme-edit	Moves to the color in the right 
 enter.layer.scheme-edit	Enter	layer:scheme-edit	Shows the highlighted color's choices as a list: Type a color as #rrggbb…, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. [Enter] keeps a color as one change, which [Ctrl+Z] takes back.	supported		ADR-1205 D10; ADR-1403 D11	#479	change	1
 hash.layer.scheme-edit	#	layer:scheme-edit	Lets you type the highlighted color as # and six hex digits, such as #1e90ff. [Enter] keeps it as one change, and a text that is not a color stays typed while the message line says why.	supported		ADR-1205 D10; ADR-1403 D11	#479	type hex	1
 o.view	o	view	Does nothing here.	supported		ADR-1403 D7	#412	-	
-up.layer.list	Up	layer:list	Moves to the item above.	supported	the Flow view's picker does this today	ADR-1403 D7		move	1
-down.layer.list	Down	layer:list	Moves to the item below.	supported	the Flow view's picker does this today	ADR-1403 D7		move	1
-home.layer.list	Home	layer:list	Goes to the first item.	supported	the Flow view's picker does this today	ADR-1403 D7		first	
-end.layer.list	End	layer:list	Goes to the last item.	supported	the Flow view's picker does this today	ADR-1403 D7		last	
-pgup.layer.list	PgUp	layer:list	Moves up by a page.	supported	the Flow view's picker does this today	ADR-1403 D7		page up	
-pgdn.layer.list	PgDn	layer:list	Moves down by a page.	supported	the Flow view's picker does this today	ADR-1403 D7		page down	
-enter.layer.list	Enter	layer:list	Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead.	supported	the Flow view's picker does this today	ADR-1403 D7, D11	#479	pick	1
-esc.layer.list	Esc	layer:list	Closes the list without picking.	supported	the Flow view's picker does this today	ADR-1403 D7		back	1
+up.layer.list	Up	layer:list	Moves to the item above.	supported	the Flow tab's picker does this today	ADR-1403 D7		move	1
+down.layer.list	Down	layer:list	Moves to the item below.	supported	the Flow tab's picker does this today	ADR-1403 D7		move	1
+home.layer.list	Home	layer:list	Goes to the first item.	supported	the Flow tab's picker does this today	ADR-1403 D7		first	
+end.layer.list	End	layer:list	Goes to the last item.	supported	the Flow tab's picker does this today	ADR-1403 D7		last	
+pgup.layer.list	PgUp	layer:list	Moves up by a page.	supported	the Flow tab's picker does this today	ADR-1403 D7		page up	
+pgdn.layer.list	PgDn	layer:list	Moves down by a page.	supported	the Flow tab's picker does this today	ADR-1403 D7		page down	
+enter.layer.list	Enter	layer:list	Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead.	supported	the Flow tab's picker does this today	ADR-1403 D7, D11	#479	pick	1
+esc.layer.list	Esc	layer:list	Closes the list without picking.	supported	the Flow tab's picker does this today	ADR-1403 D7		back	1
 list.settings-values	Enter	layer:settings-section	Shows the key's allowed values as a list to pick from, with the highlight on the value the key has now.	supported		ADR-1403 D7		-	
 enter.view.settings	Enter	view:settings	Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed.	supported		ADR-1201 D3		open	1
 enter.layer.settings-section	Enter	layer:settings-section	Lets you type the highlighted key's value, or shows its allowed values as a list.	supported		ADR-1201 D3		change	1
@@ -103,7 +103,7 @@ enter.view.flow	Enter	view:flow	Opens the highlighted box: a part's detail, a pa
 space.view.flow	Space	view:flow	Picks the highlighted part into NEW PATH, or takes it out.	supported		ADR-1403 D7		pick	1
 a.view.flow	a	view:flow	Adds the path in NEW PATH to the configuration.	supported		ADR-1403 D7		add path	1
 e.view.flow	e	view:flow	Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one.	supported		ADR-1403 D7		revise	1
-d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices	
+d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices again	
 p.view.flow	p	view:flow	Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal.	planned	today p prints that the preview of a path comes later in a vtium console, and is not available in another terminal	ADR-1403 D7	#453	preview	
 up.view	Up	view	Moves to the item above.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1
 down.view	Down	view	Moves to the item below.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1
@@ -186,11 +186,10 @@ end.layer.flow-choices	End	layer:flow-choices	Goes to the last choice.	supported
 pgup.layer.flow-choices	PgUp	layer:flow-choices	Moves up by a page, as far as the label line.	supported		ADR-1403 D7		page up	
 pgdn.layer.flow-choices	PgDn	layer:flow-choices	Moves down by a page.	supported		ADR-1403 D7		page down	
 enter.layer.flow-choices	Enter	layer:flow-choices	Picks the part narrowed to the highlighted choice into NEW PATH, and closes the detail.	supported		ADR-1403 D7		pick	1
-click-tab.view.flow	Click on a view's name	view:flow	Switches to that view.	supported	mouse reporting is on only while the Flow view is in front	ADR-1403 D7		-	
 click-box.view.flow	Click on a box	view:flow	Highlights the box. A second click on the highlighted box opens it.	supported		ADR-1403 D7		-	
 wheel-up.view.flow	Wheel up	view:flow	Moves to the box above, as [Up] does.	supported		ADR-1403 D7		-	
 wheel-down.view.flow	Wheel down	view:flow	Moves to the box below, as [Down] does.	supported		ADR-1403 D7		-	
-click.layer	Click	layer	Does nothing until you close what is open with [Esc].	supported	a click on a view's name or on a box changes nothing while something is open over the Flow view	ADR-1403 D7		-	
+click.layer	Click	layer	Does nothing until you close what is open with [Esc].	supported	a click on a tab's name or on a box changes nothing while something is open over the Flow tab	ADR-1403 D7		-	
 wheel-up.layer	Wheel up	layer	Acts as [Up] does in what is open.	supported		ADR-1403 D7		-	
 wheel-down.layer	Wheel down	layer	Acts as [Down] does in what is open.	supported		ADR-1403 D7		-	
 click.typing	Click	typing	Does nothing while you type.	supported		ADR-1403 D7		-	
@@ -252,7 +251,7 @@ esc.typing.find	Esc	typing:find	Closes Find. Nothing moves.	supported		ADR-1403 
 backspace.typing.find	Backspace	typing:find	Deletes the character before the cursor. On an empty entry, closes Find.	supported		ADR-1403 D11	#479	-	
 updown.layer.manage	Up, Down	layer:manage	Moves through the configurations.	supported		ADR-1403 D11	#479	move	
 enter.layer.manage	Enter	layer:manage	Opens the highlighted configuration, and keeps the one that was open.	supported		ADR-1403 D11	#479	Open	
-r.layer.manage	r	layer:manage	Asks for a new name for the highlighted configuration.	supported		ADR-1403 D8, D11	#479	Rename…	
+f2.layer.manage	F2	layer:manage	Lets you type a new name for the highlighted configuration, as [F2] renames a color scheme.	supported		ADR-1403 D8, D11	#479	Rename…	
 delete.layer.manage	Delete	layer:manage	Asks once, naming what is lost, then deletes the highlighted configuration. /etc is untouched. On the open configuration it is greyed out, with the reason.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Delete…	
 d.layer.manage	d	layer:manage	Does what [Del] does: asks once, then deletes the highlighted configuration.	supported		ADR-1403 D8, D11	#479	-	
 esc.layer.manage	Esc	layer:manage	Closes the sheet.	supported		ADR-1403 D11	#479	Close	

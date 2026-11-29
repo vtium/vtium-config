@@ -416,27 +416,31 @@ fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
 }
 
 /// The buttons of the action bar on `node`, as the sheet on top, the open
-/// tab or the tables give them.
+/// tab or the tables give them. Undo shows only while there is a step to
+/// undo, and Redo only while there is one to redo, on a sheet's bar too.
 fn buttons_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
+    let shared = app.shared();
+    let history = shared.documents.history();
+    let (undo, redo) = (history.to_undo().is_some(), history.to_redo().is_some());
+    let stepless =
+        |id: &str| id.starts_with("ctrl-z.") && !undo || id.starts_with("ctrl-y.") && !redo;
     // a sheet on top names its own buttons
     if let Some(sheet) = app.nav().sheets().last().filter(|s| s.node() == node) {
-        return sheet.bar();
+        let mut bar = sheet.bar();
+        bar.buttons
+            .retain(|b| !b.action.is_some_and(|id| stepless(id)));
+        return bar;
     }
-    let shared = app.shared();
     let tab = app.tabs().get(app.nav().tab()).filter(|_| node == tab_node);
     let rows = match tab {
         Some(tab) => tab.bar(shared),
         None => contract::buttons(node),
     };
-    let history = shared.documents.history();
-    let (undo, redo) = (history.to_undo().is_some(), history.to_redo().is_some());
     // `[f] Fix` shows only while the tab's screen shows a problem
     let fix = tab.is_some() && app.fix_here().is_some();
     let mut bar = Bar::from_rows(rows.into_iter().filter(|r| {
         let id = r.id;
-        !(id.starts_with("ctrl-z.") && !undo
-            || id.starts_with("ctrl-y.") && !redo
-            || vtium_config_widgets::tab::FIX_ROWS.contains(&id) && !fix)
+        !(stepless(id) || vtium_config_widgets::tab::FIX_ROWS.contains(&id) && !fix)
     }));
     for (row, label) in tab.map(|t| t.bar_labels(shared)).unwrap_or_default() {
         if let Some(button) = bar.buttons.iter_mut().find(|b| b.action == Some(row)) {

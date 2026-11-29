@@ -874,7 +874,7 @@ fn rename_renames_a_kept_configuration_and_the_open_one_on_the_desk() {
     for _ in up..at {
         press(&mut app, plain(Code::Up));
     }
-    press(&mut app, Key::char('r'));
+    press(&mut app, plain(Code::F(2)));
     typed(&mut app, "-main");
     press(&mut app, plain(Code::Enter));
     assert_eq!(app.shared().document().name(), "lab-main");
