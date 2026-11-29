@@ -5,13 +5,13 @@
 # tui-demo.rs says what each fixture is. The TUI runs inside tui-demo, so
 # the vtium-config binary that make tui-demo still names is not run.
 #
-# usage: demo draft|large TUI-DEMO [VTIUM-CONFIG]
+# usage: demo draft|large|book TUI-DEMO [VTIUM-CONFIG]
 set -eu
-[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "usage: demo draft|large TUI-DEMO [VTIUM-CONFIG]" >&2; exit 2; }
+[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "usage: demo draft|large|book TUI-DEMO [VTIUM-CONFIG]" >&2; exit 2; }
 fixture=$1 demo=$2
 case $fixture in
-  draft|large) ;;
-  *) echo "demo: FIXTURE is draft or large, not $fixture" >&2; exit 2 ;;
+  draft|large|book) ;;
+  *) echo "demo: FIXTURE is draft, large or book, not $fixture" >&2; exit 2 ;;
 esac
 root=$(mktemp -d "${TMPDIR:-/tmp}/vtium-tui-demo.XXXXXX")
 trap 'rm -rf "$root"' EXIT
