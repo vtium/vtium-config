@@ -13,7 +13,7 @@ The tab lays out the tree once for each change of the fonts found. It works out 
 | Path | What it is |
 |---|---|
 | `src/lib.rs` | The tab's state, its nodes of the interface tree, its draw, its action bar and its labels. Its F1 text, its items for Find, and the search it is handed. The font a system install acts on, and what the picture shows. |
-| `src/act.rs` | What each action does: the moves, Enter, Right, Left and Esc on the tree, Space at a family or a style, Activate missing, `t` and `p`. The list box of the filters, the detail's keys, a click, and Find's request to highlight a font. |
+| `src/act.rs` | What each action does: the moves, Enter, Right, Left and Esc on the tree, Space at a family or a style, Activate missing and `p`. The list box of the filters, the detail's keys, a click, and Find's request to highlight a font. |
 | `src/tree.rs` | The tree: each font's place in it, the layout of the fonts found, laid out once for each change of them, and the rows a key shows, from one walk that steps over each closed node. |
 | `src/states.rs` | Every font the tab lists with its state, its users, the fields the search matches and an active font's source, the places of Active fonts, and each node's counts, built once for each change. |
 | `src/active.rs` | Where an active font's activation comes from, and the path a row under Active fonts shows. |
@@ -24,7 +24,7 @@ The tab lays out the tree once for each change of the fonts found. It works out 
 | `src/layout.rs` | Where the list, the picture, the rule and the facts go in the viewer. |
 | `src/words.rs` | What the tab says on screen: every string of more than one word the tab shows, each with a comment that says what it is for and where it shows. `make strings-check` holds the file to the rules of docs/contributing/strings.md. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
-| `tests/drive.rs` | The tab driven through its `Tab` methods: every row of its nodes, Space, Activate missing, the bar's labels, `t`, `p` and the preview. The filters, the shell's search, the detail, the clicks, F1, Find, and no folder read on a key. |
+| `tests/drive.rs` | The tab driven through its `Tab` methods: every row of its nodes, Space, Activate missing, the bar's labels, that `t` sends nothing, `p` and the preview. The filters, the shell's search, the detail, the clicks, F1, Find, and no folder read on a key. |
 | `tests/caption.rs` | The line under the picture, such as how the font makes superscripts. |
 | `tests/fresh.rs` | Activate missing on a fresh machine, where vtium and vtium-fonts were just installed: afterwards no problem is left. |
 | `tests/active.rs` | Active fonts: every active font with its source, the divider, the draft's activation joining it and Space's deactivation leaving it as one change, Space refused on the category itself, a package's font, a font of your own the draft installs, the screens at both sizes, and the large machine's active fonts opened without the tree being laid out again. |

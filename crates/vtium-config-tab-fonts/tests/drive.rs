@@ -1,7 +1,7 @@
 //! The Fonts tab driven through its `Tab` methods on the screen map's
 //! machine and on the large one: every row of the tab's nodes, Space and
 //! Activate missing and the changes they return, the action bar's
-//! button and its count, Try live's command, the picture's switch and
+//! button and its count, that `t` sends nothing, the picture's switch and
 //! the preview, the filters, the shell's search handed to the tab, the
 //! detail and the install of a font of your own, the clicks on the places
 //! the tab returns, F1's text and Find's items, and that a key that

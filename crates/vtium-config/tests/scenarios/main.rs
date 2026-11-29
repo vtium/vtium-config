@@ -291,6 +291,32 @@ fn every_key_in_every_state_keeps_the_rules() {
 /// names is a row of the table, every key row applies in at least one
 /// node, and every key a supported row names is a key of the explorer's
 /// alphabet.
+// Try live is gone: in the explored map of every kind of terminal, `t`
+// moves no screen of a tab and causes nothing there. It acts only where
+// any key does, on Use's countdown, which it ends, and where a value is
+// typed, which takes it as a letter.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: Use in place of Try live.
+#[test]
+fn no_tab_answers_t_in_the_explored_map() {
+    for term in Term::ALL {
+        let text = std::fs::read_to_string(map_path(term)).expect("the committed map");
+        let acting: Vec<&str> = text
+            .lines()
+            .filter(|l| l.split('\t').nth(1) == Some("t"))
+            .filter(|l| {
+                let from = l.split('\t').next().unwrap_or_default();
+                !(from.contains("any.use")
+                    || from.contains("typing")
+                    || from.contains("any.search")
+                    || from.contains("any.find"))
+            })
+            .collect();
+        assert!(acting.is_empty(), "{}: t acts: {acting:#?}", term.name());
+    }
+}
+
 #[test]
 fn the_interface_tree_and_the_key_table_name_each_other() {
     let t = tables::tables();

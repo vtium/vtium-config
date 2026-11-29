@@ -155,7 +155,7 @@ impl Console {
                         while !rest.is_empty() {
                             let taken = t.input(rest);
                             // as the console does: a font it takes, and
-                            // the live trial that its `trial:?` reports
+                            // the trial that its `trial:?` reports
                             if let Some(request) = t.take_font_switch() {
                                 let name = request.name;
                                 let ok = takes.contains(&name.as_str());

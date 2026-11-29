@@ -10,7 +10,7 @@
 mod answers;
 pub mod fix;
 mod install;
-pub mod keep;
+pub(crate) mod keep;
 pub mod update;
 pub mod words;
 

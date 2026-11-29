@@ -5,8 +5,8 @@
 //!
 //! The stand-in tabs act as a tab crate's tab does, through the `Tab`
 //! trait alone: Fonts returns a change to the document on Space, asks to
-//! open its detail on Enter, offers the `?` search over its fonts, and
-//! tries a font live on `t`; Looks asks a question on `n` and adds an item
+//! open its detail on Enter, and offers the `?` search over its fonts;
+//! Looks asks a question on `n` and adds an item
 //! to the Actions menu. Each keeps a log of every action it was handed,
 //! so a test sees what reached the tab.
 

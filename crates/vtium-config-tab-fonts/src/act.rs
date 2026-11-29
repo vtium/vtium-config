@@ -1,7 +1,6 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
-//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `t`
-//! and `p`, the list box of the filters, the detail's scroll and its
+//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `p`, the list box of the filters, the detail's scroll and its
 //! Enter, a click, and Find's request to highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
 //! nodes. The shell takes the keys of the `?` search's row, and the

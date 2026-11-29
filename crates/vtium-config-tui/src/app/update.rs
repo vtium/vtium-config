@@ -18,7 +18,7 @@
 //! A reply, the end of a wait and the first resize go to the live
 //! console's module, [`crate::live`]. While Use's question counts down, it
 //! takes every key and click before the navigation module does. `q` asks
-//! first while changes are not saved ([`super::keep`]). Quitting gives the
+//! first while changes are not saved (`app/keep.rs`). Quitting gives the
 //! console its start font back first, and from then on only the replies
 //! due, the end of the wait and a signal still count.
 //!

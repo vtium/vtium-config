@@ -2,7 +2,7 @@
 //! machine and the large one: every row of each of its nodes, a kept pick
 //! of each card line's list box as one change, the sizes a bitmap font
 //! supplies, Left and Right, the typed name, Activate on a look, Space on
-//! a color scheme, `t`, `p`, `w` and its question, the search, F1, Find,
+//! a color scheme, `u`, `p`, `w` and its question, the search, F1, Find,
 //! and the clicks on the places the tab returns.
 //!
 //! References:
