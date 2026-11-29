@@ -232,31 +232,31 @@ impl Cache {
         }
     }
 
-    /// The cache file's bytes.
-    fn encode(&self) -> Vec<u8> {
-        let mut out = Vec::new();
-        out.extend_from_slice(MAGIC);
-        out.extend_from_slice(&LAYOUT.to_le_bytes());
-        put_bytes(&mut out, VERSION.as_bytes());
-        put_u32(&mut out, self.entries.len());
+    /// Writes the cache file's bytes to `out`, entry by entry, so a save
+    /// holds no second copy of the cache in memory.
+    fn write_to(&self, out: &mut impl Write) -> std::io::Result<()> {
+        out.write_all(MAGIC)?;
+        out.write_all(&LAYOUT.to_le_bytes())?;
+        put_bytes(out, VERSION.as_bytes())?;
+        put_u32(out, self.entries.len())?;
         for (path, e) in &self.entries {
-            put_bytes(&mut out, path.as_os_str().as_bytes());
-            out.extend_from_slice(&e.stamp.size.to_le_bytes());
+            put_bytes(out, path.as_os_str().as_bytes())?;
+            out.write_all(&e.stamp.size.to_le_bytes())?;
             for t in [e.stamp.modified, e.stamp.changed] {
-                out.extend_from_slice(&t.0.to_le_bytes());
-                out.extend_from_slice(&t.1.to_le_bytes());
+                out.write_all(&t.0.to_le_bytes())?;
+                out.write_all(&t.1.to_le_bytes())?;
             }
             let (tag, bytes) = self.parts(&e.said);
-            out.push(tag);
-            put_bytes(&mut out, bytes);
+            out.write_all(&[tag])?;
+            put_bytes(out, bytes)?;
         }
-        out
+        Ok(())
     }
 
     /// Writes the cache back to its file, where it changed, dropping each
-    /// entry whose file is gone. The file is written
-    /// beside its place and renamed over it, so a cache that another run
-    /// of vtium-config reads is always whole.
+    /// entry whose file is gone. The file is written beside its place and
+    /// renamed over it, so a cache that another run of vtium-config reads
+    /// is always whole.
     pub fn save(&mut self) -> std::io::Result<()> {
         let Some(file) = self.file.clone() else {
             return Ok(());
@@ -277,7 +277,11 @@ impl Cache {
         name.push(format!(".{}", std::process::id()));
         let draft = PathBuf::from(name);
         let written = std::fs::File::create(&draft)
-            .and_then(|mut f| f.write_all(&self.encode()).and_then(|()| f.sync_all()))
+            .and_then(|f| {
+                let mut out = std::io::BufWriter::new(f);
+                self.write_to(&mut out)?;
+                out.into_inner().map_err(|e| e.into_error())?.sync_all()
+            })
             .and_then(|()| std::fs::rename(&draft, &file));
         if written.is_err() {
             let _ = std::fs::remove_file(&draft);
@@ -379,13 +383,13 @@ fn entries(bytes: &[u8]) -> Option<BTreeMap<PathBuf, Entry>> {
     r.0.is_empty().then_some(out)
 }
 
-fn put_u32(out: &mut Vec<u8>, n: usize) {
-    out.extend_from_slice(&u32::try_from(n).unwrap_or(u32::MAX).to_le_bytes());
+fn put_u32(out: &mut impl Write, n: usize) -> std::io::Result<()> {
+    out.write_all(&u32::try_from(n).unwrap_or(u32::MAX).to_le_bytes())
 }
 
-fn put_bytes(out: &mut Vec<u8>, bytes: &[u8]) {
-    put_u32(out, bytes.len());
-    out.extend_from_slice(bytes);
+fn put_bytes(out: &mut impl Write, bytes: &[u8]) -> std::io::Result<()> {
+    put_u32(out, bytes.len())?;
+    out.write_all(bytes)
 }
 
 /// Reads the cache file's fields in order, each read failing past the end.
