@@ -982,7 +982,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Space | activate | On a family, activates every file of it that passes the trust rule, or deactivates them where they are all active, as one change. On a style, activates its file, or deactivates it where it is active. Deactivating asks first when a look uses it. On bitmap or outline and on a class, does nothing, since a whole group is too wide to activate, and the action bar does not offer it there. |
+| Space | activate | On a family, activates every file of it that passes the trust rule, or deactivates them where they are all active, as one change. On a style, activates its file, or deactivates it where it is active. Deactivating asks first when a look uses it. On a family or a style of your own, asks whether to install every file of it that is not installed yet as a system font and activate it, as one change. On bitmap or outline and on a class, does nothing, since a whole group is too wide to activate, and the action bar does not offer it there. |
 | A | Activate missing | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
 | ? | Search | Opens the search row, which filters the list on this screen as you type. |
 | Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class or a family, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate missing fonts, activates them as [A] does. |
@@ -1075,7 +1075,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | scroll | Scrolls the detail up by a line. |
 | Down | scroll | Scrolls the detail down by a line. |
-| Enter | install as system font | On a font from your own folders, asks whether to install it as a system font. The question shows the exact command first. |
+| Enter | install and activate | On a font from your own folders, asks whether to install it as a system font and activate it. The question shows what the install copies where. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
@@ -1415,15 +1415,16 @@ The question before a font, a color map, a shader, a color scheme or a pointer t
 
 ## `any.question.system-font`
 
-The question before a font from your own folders is installed as a system font, which shows the exact command.
+The question before fonts from your own folders are installed as system fonts, with what the install copies where: install and activate them, or install them only.
 
-**Open it:** Enter in the detail of a font from your own folders.
+**Open it:** Space on a family or a style of your own in fonts; Enter in the detail of a font from your own folders; Actions › Install as a system font….
 
-**Leave it:** Y installs the font; Esc and Ctrl-C go back without acting; every other key does nothing.
+**Leave it:** Y installs the fonts and activates them, and n installs them only, each as one change that Save makes real; Esc and Ctrl-C go back without acting; every other key does nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| y | yes | Answers yes, and vtium-config does what the question asks. |
+| y | install and activate | Installs the fonts as system fonts and activates them, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
+| n | install only | Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then. |
 | Esc | cancel | Cancels the question. Nothing changes. |
 | Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
 | q | - | Does nothing. The question stays until you answer it or cancel it. |
