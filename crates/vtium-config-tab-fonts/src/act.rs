@@ -1,6 +1,6 @@
 //! What each action does to the tab: the moves through the list, Enter
 //! on the filter line, the configuration's row, a node of the tree or a
-//! font, Right, Left and Esc on the tree, Space and Activate missing, `t`
+//! font, in the tree or under Active fonts, Right, Left and Esc on the tree, Space and Activate missing, `t`
 //! and `p`, the list box of the filters, the detail's scroll and its
 //! Enter, a click, and Find's request to highlight a font. The navigation module hands the tab an action by its
 //! row of the key table, so each arm here answers rows of the tab's
@@ -185,12 +185,11 @@ fn step(tab: &mut Fonts, shared: &Shared, by: isize) {
 }
 
 /// Opens the node at the entry `e` of the tree, or closes it: a
-/// first-level node is open until the person closes it, and any other
-/// node closed until the person opens it.
+/// first-level node other than Active fonts is open until the person
+/// closes it, and any other node closed until the person opens it.
 fn set_open(tab: &mut Fonts, known: &Known, e: usize, open: bool) {
     let Some(n) = known.node(e) else { return };
-    let default = matches!(n.level, Level::Top(_));
-    if open == default {
+    if open == n.level.open_by_default() {
         tab.toggled.remove(&n.id);
     } else {
         tab.toggled.insert(n.id);
@@ -261,7 +260,7 @@ fn enter(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
             Vec::new()
         }
         Sel::Activate => activate_missing(&tab.known(shared)),
-        Sel::Item(item) => {
+        Sel::Item(item) | Sel::Active(item) => {
             let own = tab.file(shared).is_some_and(own::is_own);
             tab.open = Open::Detail { item, top: 0, own };
             Vec::new()
@@ -330,7 +329,7 @@ pub fn space_on(tab: &Fonts, shared: &Shared, known: &Known) -> Space {
     match tab.sel {
         Sel::Filter => return Space::Off(message(words::SPACE_ON_FILTER)),
         Sel::Activate => return Space::Off(message(words::SPACE_ON_ACTIVATE)),
-        Sel::Node(_) | Sel::Item(_) => {}
+        Sel::Node(_) | Sel::Item(_) | Sel::Active(_) => {}
     }
     let Some(e) = tab.sel_entry(known) else {
         return Space::Off(message(words::SPACE_ON_FILTER));
@@ -541,9 +540,8 @@ fn space(tab: &Fonts, shared: &Shared, action: &Action) -> Vec<Command> {
 /// or why the console would refuse it.
 fn try_live(tab: &Fonts, shared: &Shared) -> Vec<Command> {
     let known = tab.known(shared);
-    let item = match tab.sel {
-        Sel::Item(item) => item,
-        _ => return say(words::TRY_NO_FONT),
+    let Some(item) = tab.sel.item() else {
+        return say(words::TRY_NO_FONT);
     };
     match item {
         Item::BuiltIn(name) => vec![Command::Change(Change::Try(name.to_owned()))],

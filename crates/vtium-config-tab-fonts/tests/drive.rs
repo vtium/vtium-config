@@ -100,7 +100,10 @@ fn every_row_of_the_tab_s_nodes_acts_or_does_nothing_and_only_space_and_a_change
                         act(&mut tab, &shared, "enter.view.fonts");
                     }
                     "fonts.font" => {
+                        // the last row above the divider before Active
+                        // fonts is a font
                         act(&mut tab, &shared, "end.view");
+                        act(&mut tab, &shared, "up.view");
                         act(&mut tab, &shared, "enter.view.fonts");
                     }
                     _ => {

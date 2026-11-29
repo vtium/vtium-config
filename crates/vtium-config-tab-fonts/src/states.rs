@@ -41,6 +41,9 @@ use vtium_config_core::fontuse::{self, Counts, State, Used};
 use vtium_config_core::found::fonts::FontFile;
 use vtium_config_core::ui::Shared;
 
+use vtium_config_core::found::families;
+
+use crate::active::{self, Source};
 use crate::tree::{self, Entry, Layout, Node, NodeId, Spot, Top, Tree};
 
 /// One font of the list.
@@ -77,6 +80,9 @@ pub struct Known {
     pub states: Vec<Option<State>>,
     /// Each item's family and file name, which the search matches.
     pub fields: Vec<[String; 2]>,
+    /// Where each active item's activation comes from; `None` for an
+    /// item that is not active.
+    pub sources: Vec<Option<Source>>,
     /// How many fonts are under each entry of the tree, and how many of
     /// them are active.
     pub counts_of: Vec<(usize, usize)>,
@@ -169,11 +175,25 @@ impl Known {
         }
         let first = layout.fonts.len();
         let spots: Vec<&Spot> = more.iter().collect();
-        let tree = Tree::new(
-            &layout,
-            tree::build(&spots, first, layout.entries.len()),
-            items.len(),
-        );
+        let mut entries = tree::build(&spots, first, layout.entries.len());
+        let fields: Vec<[String; 2]> = items
+            .iter()
+            .map(|item| fields_of(shared, &used, *item))
+            .collect();
+        let sources: Vec<Option<Source>> = items
+            .iter()
+            .zip(&states)
+            .map(|(item, state)| {
+                let active = state.as_ref().is_none_or(|s| *s == State::Active);
+                active.then(|| active::source(shared, &used, *item))
+            })
+            .collect();
+        // every active font a second time, under Active fonts at the end
+        let base = layout.entries.len().saturating_add(entries.len());
+        let listed = active_spots(&layout, &more, &items, &fields, &sources);
+        let refs: Vec<(&Spot, usize)> = listed.iter().map(|(s, at)| (s, *at)).collect();
+        entries.extend(tree::build_of(&refs, base));
+        let tree = Tree::new(&layout, entries, items.len());
 
         let batch = shared.batch().map(|view| view.batch());
         let mut installed = BTreeMap::new();
@@ -181,10 +201,6 @@ impl Known {
             let holds = batch.is_some_and(|b| b.holds(f.path()));
             installed.insert(f.path().to_path_buf(), holds);
         }
-        let fields = items
-            .iter()
-            .map(|item| fields_of(shared, &used, *item))
-            .collect();
         let mut known = Known {
             key: Some(key(shared)),
             counts: used.counts(),
@@ -192,6 +208,7 @@ impl Known {
             more,
             states,
             fields,
+            sources,
             counts_of: Vec::new(),
             used_at,
             installed,
@@ -207,7 +224,15 @@ impl Known {
     /// active, from one walk of the tree's fonts.
     fn count_nodes(&self) -> Vec<(usize, usize)> {
         let mut out = vec![(0usize, 0usize); self.tree.len()];
-        for (at, &e) in self.tree.leaf_of.iter().enumerate() {
+        let listed = self.tree.active_of.iter().enumerate();
+        let entries = self
+            .tree
+            .leaf_of
+            .iter()
+            .copied()
+            .enumerate()
+            .chain(listed.filter_map(|(at, e)| e.map(|e| (at, e))));
+        for (at, e) in entries {
             let active = usize::from(self.active(at));
             let mut up = Some(e);
             while let Some(x) = up {
@@ -236,9 +261,24 @@ impl Known {
         self.tree.nodes.get(&id).copied()
     }
 
-    /// The entry of `item`.
+    /// The entry of `item`: its place in the tree above the divider.
     pub fn item_entry(&self, item: Item) -> Option<usize> {
         self.tree.leaf_of.get(self.position(item)?).copied()
+    }
+
+    /// The entry of `item` under Active fonts, where it is listed there.
+    pub fn active_entry(&self, item: Item) -> Option<usize> {
+        self.tree
+            .active_of
+            .get(self.position(item)?)
+            .copied()
+            .flatten()
+    }
+
+    /// Where the activation of the item at `at` comes from, where it is
+    /// active.
+    pub fn source(&self, at: usize) -> Option<&Source> {
+        self.sources.get(at).and_then(Option::as_ref)
     }
 
     /// The spot of the font at `at` in the list.
@@ -294,6 +334,56 @@ impl Known {
             None => false,
         }
     }
+}
+
+/// The spots under Active fonts of the items that `sources` marks active,
+/// each with its number among the tab's fonts, sorted as the tree sorts
+/// its fonts: the fonts built into vtium, which have no family, first,
+/// then by family regardless of case, by style and by file name. A file
+/// keeps the family and style of its place in the tree, and a font no
+/// file was found for goes by the name the font set gives it.
+fn active_spots(
+    layout: &Layout,
+    more: &[Spot],
+    items: &[Item],
+    fields: &[[String; 2]],
+    sources: &[Option<Source>],
+) -> Vec<(Spot, usize)> {
+    let place = |at: usize| match at.checked_sub(layout.fonts.len()) {
+        Some(m) => more.get(m),
+        None => layout.fonts.get(at).map(|(_, s)| s),
+    };
+    let mut listed: Vec<(Spot, usize, String)> = Vec::new();
+    for (at, item) in items.iter().enumerate() {
+        if sources.get(at).is_none_or(Option::is_none) {
+            continue;
+        }
+        let [family, file] = fields.get(at).cloned().unwrap_or_default();
+        let (family, style) = match item {
+            Item::BuiltIn(_) => (None, String::new()),
+            Item::File(_) => place(at).map_or((Some(family), String::new()), |s| {
+                (s.family.clone(), s.style.clone())
+            }),
+            Item::Named(_) => (Some(family), String::new()),
+        };
+        let spot = Spot {
+            top: Top::Active,
+            class: None,
+            family,
+            style,
+        };
+        listed.push((spot, at, file));
+    }
+    listed.sort_by_cached_key(|(s, _, file)| {
+        (
+            s.family.as_deref().map(str::to_lowercase),
+            s.family.clone(),
+            families::style_order(&s.style),
+            s.style.clone(),
+            file.clone(),
+        )
+    });
+    listed.into_iter().map(|(s, at, _)| (s, at)).collect()
 }
 
 /// The family and file name of `item`, which the `?` search matches.
