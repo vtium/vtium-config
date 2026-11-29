@@ -15,7 +15,7 @@
    ○ Keyboard 04 (by id)   id 046d:c304                                         
    ○ Keyboard 05 (by id)   id 046d:c305                                         
    ○ Keyboard 06 (by id)   id 046d:c306                                         
-   ○ Keyboard 07 (by id)   id 046d:c307                                         
+   ● Keyboard 07 (by id)   id 046d:c307                                         
    ○ Keyboard 08 (by id)   id 046d:c308                                         
    ○ Keyboard 09 (by id)   id 046d:c309                                         
    ○ Keyboard 10 (by id)   id 046d:c30a                                         

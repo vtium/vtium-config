@@ -3577,6 +3577,7 @@ vtium flow(INPUTS)	Click File	vtium any.menu.file(item 0)
 vtium flow(INPUTS)	Click row	vtium flow(DISPLAYS)	
 vtium flow(INPUTS)	Ctrl-C	vtium left	exit 0
 vtium flow(INPUTS)	Ctrl-F	vtium any.find	
+vtium flow(INPUTS)	Down	vtium flow	
 vtium flow(INPUTS)	End	vtium flow	
 vtium flow(INPUTS)	Enter	vtium flow.info	
 vtium flow(INPUTS)	F1	vtium any.about	
@@ -3584,7 +3585,7 @@ vtium flow(INPUTS)	F10	vtium any.menu.file(item 0)
 vtium flow(INPUTS)	Home	vtium flow(DISPLAYS)	
 vtium flow(INPUTS)	Left	vtium flow(TERMINALS)	
 vtium flow(INPUTS)	PgDn	vtium flow(DISPLAYS)	
-vtium flow(INPUTS)	Right	vtium flow(TERMINALS)	
+vtium flow(INPUTS)	Right	vtium flow	
 vtium flow(INPUTS)	Shift-Tab	vtium looks(Looks)	
 vtium flow(INPUTS)	Shrink	vtium any.too-small	
 vtium flow(INPUTS)	Tab	vtium settings(Settings)	
@@ -3645,6 +3646,7 @@ vtium flow(INPUTS; undo)	Click row	vtium flow(DISPLAYS; undo)
 vtium flow(INPUTS; undo)	Ctrl-C	vtium left	exit 0
 vtium flow(INPUTS; undo)	Ctrl-F	vtium any.find(undo)	
 vtium flow(INPUTS; undo)	Ctrl-Z	vtium flow(INPUTS) +unsaved	change
+vtium flow(INPUTS; undo)	Down	vtium flow(undo)	
 vtium flow(INPUTS; undo)	End	vtium flow(undo)	
 vtium flow(INPUTS; undo)	Enter	vtium flow.info(undo)	
 vtium flow(INPUTS; undo)	F1	vtium any.about(undo)	
@@ -3652,7 +3654,7 @@ vtium flow(INPUTS; undo)	F10	vtium any.menu.file(item 0; undo)
 vtium flow(INPUTS; undo)	Home	vtium flow(DISPLAYS; undo)	
 vtium flow(INPUTS; undo)	Left	vtium flow(TERMINALS; undo)	
 vtium flow(INPUTS; undo)	PgDn	vtium flow(DISPLAYS; undo)	
-vtium flow(INPUTS; undo)	Right	vtium flow(TERMINALS; undo)	
+vtium flow(INPUTS; undo)	Right	vtium flow(undo)	
 vtium flow(INPUTS; undo)	Shift-Tab	vtium looks(Looks; undo)	
 vtium flow(INPUTS; undo)	Shrink	vtium any.too-small(undo)	
 vtium flow(INPUTS; undo)	Tab	vtium settings(Settings; undo)	
@@ -3681,6 +3683,7 @@ vtium flow(INPUTS; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium flow(INPUTS; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium flow(INPUTS; undo) +unsaved	Ctrl-Z	vtium flow(INPUTS) +unsaved	change
+vtium flow(INPUTS; undo) +unsaved	Down	vtium flow(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	End	vtium flow(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Enter	vtium flow.info(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
@@ -3688,7 +3691,7 @@ vtium flow(INPUTS; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved
 vtium flow(INPUTS; undo) +unsaved	Home	vtium flow(DISPLAYS; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Left	vtium flow(TERMINALS; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	PgDn	vtium flow(DISPLAYS; undo) +unsaved	
-vtium flow(INPUTS; undo) +unsaved	Right	vtium flow(TERMINALS; undo) +unsaved	
+vtium flow(INPUTS; undo) +unsaved	Right	vtium flow(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Shift-Tab	vtium looks(Looks; undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium flow(INPUTS; undo) +unsaved	Tab	vtium settings(Settings; undo) +unsaved	
@@ -4294,6 +4297,7 @@ vtium flow(TERMINALS)	Click File	vtium any.menu.file(item 0)
 vtium flow(TERMINALS)	Click row	vtium flow(DISPLAYS)	
 vtium flow(TERMINALS)	Ctrl-C	vtium left	exit 0
 vtium flow(TERMINALS)	Ctrl-F	vtium any.find	
+vtium flow(TERMINALS)	Down	vtium flow	
 vtium flow(TERMINALS)	End	vtium flow	
 vtium flow(TERMINALS)	Enter	vtium flow.card(TERMINAL)	
 vtium flow(TERMINALS)	F1	vtium any.about	
@@ -4326,6 +4330,7 @@ vtium flow(TERMINALS) +unsaved	Click row	vtium flow(DISPLAYS) +unsaved
 vtium flow(TERMINALS) +unsaved	Ctrl-C	vtium left	exit 0
 vtium flow(TERMINALS) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium flow(TERMINALS) +unsaved	Ctrl-S	vtium any.save +unsaved	prepare
+vtium flow(TERMINALS) +unsaved	Down	vtium flow +unsaved	
 vtium flow(TERMINALS) +unsaved	End	vtium flow +unsaved	
 vtium flow(TERMINALS) +unsaved	Enter	vtium flow.card(TERMINAL) +unsaved	
 vtium flow(TERMINALS) +unsaved	F1	vtium any.about +unsaved	
@@ -4358,6 +4363,7 @@ vtium flow(TERMINALS; undo)	Click row	vtium flow(DISPLAYS; undo)
 vtium flow(TERMINALS; undo)	Ctrl-C	vtium left	exit 0
 vtium flow(TERMINALS; undo)	Ctrl-F	vtium any.find(undo)	
 vtium flow(TERMINALS; undo)	Ctrl-Z	vtium flow(TERMINALS) +unsaved	change
+vtium flow(TERMINALS; undo)	Down	vtium flow(undo)	
 vtium flow(TERMINALS; undo)	End	vtium flow(undo)	
 vtium flow(TERMINALS; undo)	Enter	vtium flow.card(TERMINAL; undo)	
 vtium flow(TERMINALS; undo)	F1	vtium any.about(undo)	
@@ -4392,6 +4398,7 @@ vtium flow(TERMINALS; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium flow(TERMINALS; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium flow(TERMINALS; undo) +unsaved	Ctrl-S	vtium any.save(undo) +unsaved	prepare
 vtium flow(TERMINALS; undo) +unsaved	Ctrl-Z	vtium flow(TERMINALS) +unsaved	change
+vtium flow(TERMINALS; undo) +unsaved	Down	vtium flow(undo) +unsaved	
 vtium flow(TERMINALS; undo) +unsaved	End	vtium flow(undo) +unsaved	
 vtium flow(TERMINALS; undo) +unsaved	Enter	vtium flow.card(TERMINAL; undo) +unsaved	
 vtium flow(TERMINALS; undo) +unsaved	F1	vtium any.about(undo) +unsaved	

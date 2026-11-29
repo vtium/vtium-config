@@ -14,7 +14,7 @@
    [Space] on a part in PARTS joins it; [Enter] on a part here takes it out.                        
                                                                                                     
  WHAT THIS TERMINAL DRAWS                                                                           
-   Font set from vtium.conf  →  default look (built in)  →  no display                              
+   Font set from vtium.conf  →  default look  →  no display                                         
    Effects: No filter, the built-in vtlook, which changes no color.                                 
                                                                                                     
                                                                                                     
