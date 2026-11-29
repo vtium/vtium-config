@@ -24,6 +24,7 @@ use common::{
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
+use vtium_config_core::fontuse::State;
 use vtium_config_core::found;
 use vtium_config_core::ui::{Action, Change, Command, Shared};
 use vtium_config_tab_fonts::list::Sel;
@@ -198,7 +199,7 @@ fn a_family_s_row_shows_its_styles_its_files_and_its_mark() {
             .unwrap_or_default()
     };
     let r = row(&tab, &shared);
-    assert!(r.contains("○ not active"), "{r}");
+    assert!(r.contains(&State::NotActive.words()), "{r}");
     // the styles in their order, then the count of files, which F1 shows
     // whole where the row is cut
     screen(&tab, &shared, 100, 30, true);
