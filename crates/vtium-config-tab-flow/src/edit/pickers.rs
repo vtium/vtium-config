@@ -112,14 +112,14 @@ pub fn check_typed(stage: Stage, key: &str, typed: &str) -> Result<String, Strin
         Kind::Display => "display",
         Kind::Input => "input",
     };
-    let text = format!("version = 1\n[head t]\n[rules]\n{kind} {sel} -> t\n");
+    let text = format!("version = 1\n[head t]\n[rules]\n{kind} {sel} -> t\n"); // not on screen: vtium.conf that the reader checks the typed value in
     let read = vtium_settings::reading(text.as_bytes());
     // the parser's sentence names a rule, and the person typed a value of
     // the picker's kind, so the refusal names that
     if read.errors.errors.is_empty() {
         Ok(sel)
     } else {
-        Err(words::typed_refused(key))
+        Err(words::typed_refused(key).to_owned())
     }
 }
 
@@ -144,11 +144,11 @@ pub fn draw(flow: &Flow, stage: Stage, p: &Picker, buf: &mut Buffer, area: Rect,
     let mut s = Sheet::new(buf, area, color);
     s.crumb(stage.name());
     let x = s.put_bold(1, 2, &p.label.to_uppercase(), Role::Heading);
-    let about = words::picker_about(p.key, p.label);
+    let about = words::picker_about(p.key);
     s.put(
         x.saturating_add(3),
         2,
-        &fit(&about, width.saturating_sub(x).saturating_sub(4)),
+        &fit(about, width.saturating_sub(x).saturating_sub(4)),
         Role::Dim,
     );
     let words_w = list

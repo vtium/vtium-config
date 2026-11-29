@@ -18,8 +18,8 @@ The crate forbids unsafe code and denies the lints that find a panic: unchecked 
 | `src/inputs.rs` | The inputs sorted into keyboards, pointers and the other inputs; which terminals hold a device; and the list of the other inputs. |
 | `src/info.rs` | A display or an input of a path, read-only: what matches it and where it goes. |
 | `src/page/` | The page: `layout.rs` lays the document out as boxes, lines and text, `draw.rs` draws a window on it, `colors.rs` names the role of each element, and `mod.rs` holds the highlight, the scroll and the moves. |
-| `src/words.rs` | The words the tab shows, each fact in one line and each key in brackets. |
-| `src/edit/` | The editing: NEW PATH's keys and revising a path (`new_path.rs`), a terminal's card and its list box (`card.rs`), the part makers (`makers.rs`) and their pickers (`pickers.rs`), a part's label and narrowing choices (`labels.rs`), and `plan.rs`, which turns the paths back into vtium.conf's heads, rules and labels, so a configuration that changed nothing writes nothing. Its words are in `words.rs`. |
+| `src/words.rs` | What the page says on screen: every string of more than one word the page, its parts and its messages show, each fact in one line and each key in brackets, with a comment on each that says what it is for and where it shows. `make strings-check` holds the file to the rules of docs/contributing/strings.md. |
+| `src/edit/` | The editing: NEW PATH's keys and revising a path (`new_path.rs`), a terminal's card and its list box (`card.rs`), the part makers (`makers.rs`) and their pickers (`pickers.rs`), a part's label and narrowing choices (`labels.rs`), and `plan.rs`, which turns the paths back into vtium.conf's heads, rules and labels, so a configuration that changed nothing writes nothing. Its words are in its own `words.rs`, which `make strings-check` holds to the same rules. |
 
 ## Bounds
 
