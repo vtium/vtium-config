@@ -191,7 +191,7 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
             assert_eq!(item.place, "Help");
             assert!(!item.fact.is_empty());
         }
-        assert_eq!(items[0].fact, "34 keys".to_owned());
+        assert_eq!(items[0].fact, "35 keys".to_owned());
         assert_eq!(items[8].fact, "29 commands".to_owned());
         assert!(
             items[0]

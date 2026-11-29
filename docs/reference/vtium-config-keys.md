@@ -1013,6 +1013,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | p | preview | Switches the preview between the sample characters and the picture of the console. In a terminal that does not support images, says that it cannot show the picture. |
 | n | - | Does nothing here. New font sets are made in the Looks tab. |
 | r | - | Does nothing here. Font sets are removed in the Looks tab. |
+| F5 | read fonts | Reads the font folders again, so a font installed or removed since vtium-config started shows in the list. The font helper describes only the new and changed font files. |
 | Alt-F | File | Opens the File menu, which holds what you do with the configuration as a document. |
 | Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
 | Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |

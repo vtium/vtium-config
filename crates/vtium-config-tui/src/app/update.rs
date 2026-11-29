@@ -61,6 +61,9 @@ pub enum Route {
     /// Actions › Read devices again: the loop reads the devices and the
     /// resources again.
     Devices,
+    /// `[F5]` on the Fonts tab: the shell reads the font folders again,
+    /// and the font helper describes the new and changed font files.
+    ReadFonts,
     /// Actions › Install as a system font…: the loop readies the font file
     /// the open tab highlights, and the shell asks before it installs it.
     SystemFont,
@@ -110,6 +113,9 @@ pub enum Route {
     Unbuilt(&'static str),
 }
 
+/// The row of `[F5]` on the Fonts tab, which reads the font folders again.
+pub const READ_FONTS: &str = "f5.view.fonts";
+
 /// Who acts on the row `id`.
 pub fn route(id: &str) -> Route {
     match id {
@@ -117,6 +123,7 @@ pub fn route(id: &str) -> Route {
         "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
         "q.view" | "q.layer" | "q.too-small" | "ctrl-c.any" | "ctrl-c.too-small" => Route::Quit,
         actions::READ_DEVICES => Route::Devices,
+        READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
         live::INSTALL_FONT => Route::InstallFont,
         menus::file::NEW => Route::New,
@@ -442,6 +449,7 @@ impl App {
             Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
             Route::Quit => self.quit(0),
             Route::Devices => vec![Effect::Desk(Op::Devices)],
+            Route::ReadFonts => self.read_fonts(),
             Route::SystemFont => {
                 let own = self
                     .tabs
@@ -658,6 +666,33 @@ impl App {
         self.shared.present = present;
         self.shared.found.again();
         self.shared.message = Some(words::devices(&came, &went));
+    }
+
+    /// `[F5]` on the Fonts tab: reads every folder again, says how many
+    /// font files came and went, and asks the font helper about every font
+    /// file again, while each keeps its description on screen. The
+    /// describing step's cache answers for the files that did not change,
+    /// so only new and changed files cost the font helper's time. The
+    /// batch is read again too, since a package that installs a font may
+    /// also activate it.
+    ///
+    /// References:
+    /// - ADR-1205 D3: the font helper describes the font files while the TUI goes on reading keys.
+    /// - ADR-1206 D10, "Responsive on a small board": the folders are read on this key, never on a keypress that filters or moves.
+    fn read_fonts(&mut self) -> Vec<Effect> {
+        let paths = |fonts: &vtium_config_core::found::Fonts| -> std::collections::BTreeSet<std::path::PathBuf> {
+            fonts.files().iter().map(|f| f.path().to_path_buf()).collect()
+        };
+        let before = paths(&self.shared.found.fonts);
+        self.shared.found.again();
+        self.shared.found.fonts.ask_again();
+        let after = paths(&self.shared.found.fonts);
+        let came = after.difference(&before).count();
+        let went = before.difference(&after).count();
+        self.shared.message = Some(words::fonts_read(came, went));
+        let mut out = vec![Effect::Desk(Op::Fonts)];
+        out.extend(self.describe_found());
+        out
     }
 
     /// The font file the loop readied as a system font: the question,

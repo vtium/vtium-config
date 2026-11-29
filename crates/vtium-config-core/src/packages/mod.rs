@@ -6,7 +6,7 @@
 //! The table is a copy of the `source` and `package` columns of
 //! `tools/fonts/packages.tsv`, the table that `make install-fonts` writes
 //! the vtium-fonts package's list from, one row for each font. The copy is
-//! generated in [`table`](mod@table) and compiled in, so vtium-config reads
+//! generated in the private module `table` and compiled in, so vtium-config reads
 //! no file for it. The test `the_table_matches_packages_tsv` fails when
 //! the copy differs from the tool's table, and `VTIUM_CONFIG_BLESS=1 cargo
 //! test -p vtium-config-core packages` writes the copy again. The packages

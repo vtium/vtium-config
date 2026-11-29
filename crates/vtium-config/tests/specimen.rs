@@ -33,6 +33,7 @@ fn tools(frits: PathBuf, looks: PathBuf, euid: u32) -> Tools {
         locale: "C".to_owned(),
         looks,
         euid,
+        fonts_cache: None,
         kept: Arc::default(),
     }
 }
@@ -462,4 +463,85 @@ fn the_font_helper_draws_a_pointer_theme_s_card() {
     let square = p.width / 5;
     let mid = usize::try_from((square / 2 * p.width + square / 2) * 4).unwrap_or(0);
     assert_eq!(p.rgba.get(mid..mid + 4), Some(&[0xff, 0, 0, 0xff][..]));
+}
+
+/// Every description the describing step sends, until it has sent one for
+/// each of `count` files. The wait is bounded only so that a test fails
+/// instead of hanging.
+fn described(
+    tools: &Tools,
+    paths: Vec<PathBuf>,
+) -> Vec<(PathBuf, vtium_config::discover::Described)> {
+    let count = paths.len();
+    let (sent, came) = mpsc::channel();
+    let back = Back::new(Some(Arc::new(move || {
+        let _ = sent.send(());
+    })));
+    tools.describe(paths, &back);
+    let mut out = Vec::new();
+    while out.len() < count {
+        came.recv_timeout(Duration::from_secs(60))
+            .expect("the step answers");
+        for answer in back.take() {
+            match answer {
+                Helped::Described(some) => out.extend(some),
+                other => panic!("descriptions: {other:?}"),
+            }
+        }
+    }
+    out
+}
+
+/// The describing step keeps what the font helper said of each font file,
+/// so the next start describes an unchanged file without the font helper,
+/// and asks it again about a file that changed. The second and third runs
+/// have a font helper that cannot start, so only the cache can answer.
+///
+/// References:
+/// - ADR-1205 D3: the font helper describes the font files while the TUI goes on reading keys.
+#[test]
+fn the_describing_step_asks_the_font_helper_only_about_new_or_changed_files() {
+    use vtium_config::discover::Described;
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target")
+        .join(format!(
+            "vtium-config-describe-cache-{}",
+            std::process::id()
+        ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the folder");
+    let font = dir.join("ter-u16n.bdf");
+    std::fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium-font/data/ter-u16n.bdf"),
+        &font,
+    )
+    .expect("the font is copied");
+    let mut first = tools(dir.clone(), dir.clone(), 0);
+    first.fonts_cache = Some(dir.join("cache/vtium-config/fonts"));
+    let fresh = described(&first, vec![font.clone()]);
+    let family = |d: &[(PathBuf, Described)]| match d {
+        [(path, Described::Font(d))] if *path == font => d.faces.first().map(|f| f.family.clone()),
+        other => panic!("one description: {other:?}"),
+    };
+    assert_eq!(family(&fresh).as_deref(), Some("Terminus"));
+    let no_helper = Tools {
+        helper: Helper::at("/nonexistent/vtium-config"),
+        ..first.clone()
+    };
+    assert_eq!(described(&no_helper, vec![font.clone()]), fresh);
+    std::fs::File::options()
+        .append(true)
+        .open(&font)
+        .and_then(|mut f| std::io::Write::write_all(&mut f, b"\n"))
+        .expect("the font changes");
+    let changed = described(&no_helper, vec![font.clone()]);
+    assert!(
+        matches!(changed.as_slice(), [(_, Described::Unknown(_))]),
+        "a changed font goes to the font helper: {changed:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }
