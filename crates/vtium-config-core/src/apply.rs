@@ -5,9 +5,9 @@
 //! It holds the whole edited `vtium.conf`, each frit to write under
 //! `fonts/`, each color scheme to write under `palettes/`
 //! ([`crate::schemes::install`]), and the whole edited `batch.conf`, the
-//! list of the active resources ([`crate::batch`]). A draft that installs
-//! a font as a system font holds that one file, `system-font/NAME`, and
-//! nothing else.
+//! list of the active resources ([`crate::batch`]). Each font of the
+//! person's own that the draft installs as a system font is the file
+//! `system-font/NAME`, beside the draft's other files or alone.
 //! `MANIFEST` lists the files, one line a file, tab-separated: `write` or
 //! `remove`, the file's name in the draft, and the SHA-256 of the installed
 //! file it replaces as it was when the draft was made, or `new`. A last
@@ -51,10 +51,11 @@
 //!    read from a copy in a private folder under `/run`, or under the
 //!    user's runtime folder when `apply` runs as a user (`frit_copies`);
 //!    and a system font with the font helper, which must describe a copy
-//!    root made of the font's bytes ([`SystemFont`]). A system font's draft
-//!    that holds any other file is refused, so that draft runs no
-//!    `check-config`;
-//! 4. writes the color schemes, then the frits, then the batch file, then
+//!    root made of the font's bytes ([`SystemFont`]). A draft that holds
+//!    only system fonts runs no `check-config`, and the batch file's check
+//!    counts each system font the draft writes as there;
+//! 4. writes the system fonts, then the color schemes, then the frits,
+//!    then the batch file, then
 //!    vtium.conf, so the batch file never activates a scheme and
 //!    vtium.conf never names a frit or a resource that is not yet there,
 //!    and removes frits and then schemes last. Each file goes in through
@@ -69,13 +70,15 @@
 //!    with the reason, or `not written PATH` after a failure, and exits 0
 //!    when it wrote them all. After it writes a system font, it checks the
 //!    font against the trust rule and prints `untrusted PATH` with the
-//!    reason when it fails, and exits 1.
+//!    reason when it fails, writes none of the files after it, and exits
+//!    1.
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
 //! References:
 //! - ADR-1201 D5: the draft a save becomes, and `apply` as the privileged step.
 //! - ADR-1205 D5: the system font's draft, its folder, and the trust check after the write.
+//! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 
@@ -361,6 +364,12 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
     std::fs::create_dir(dir.join("fonts"))?;
     std::fs::create_dir(dir.join(schemes::DRAFT_FOLDER))?;
     let mut manifest = String::new();
+    if !plan.system_fonts.is_empty() {
+        std::fs::create_dir(dir.join(SYSTEM_FONT))?;
+    }
+    for font in &plan.system_fonts {
+        manifest.push_str(&font.write_into(&dir)?);
+    }
     for file in &plan.files {
         let name = name_for(targets, &file.path).ok_or_else(|| {
             io::Error::new(
@@ -505,24 +514,30 @@ impl SystemFont {
     /// names the installed file it replaces by its hash, so `apply` refuses
     /// it if that file changes before the install.
     pub fn write_draft(&self, root: &Path) -> io::Result<PathBuf> {
+        std::fs::create_dir_all(root)?;
+        let dir = new_dir(root)?;
+        std::fs::create_dir(dir.join(SYSTEM_FONT))?;
+        let line = self.write_into(&dir)?;
+        std::fs::write(dir.join(MANIFEST), line)?;
+        Ok(dir)
+    }
+
+    /// Writes the font into the folder `system-font/` of the draft `dir`,
+    /// which exists, and returns the draft's manifest line for it. The line
+    /// names the installed file it replaces by its hash, so `apply`
+    /// refuses the draft if that file changes before the install.
+    fn write_into(&self, dir: &Path) -> io::Result<String> {
         let name = self
             .target
             .file_name()
             .and_then(|n| n.to_str())
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no font file name"))?;
-        std::fs::create_dir_all(root)?;
-        let dir = new_dir(root)?;
-        std::fs::create_dir(dir.join(SYSTEM_FONT))?;
         std::fs::write(dir.join(SYSTEM_FONT).join(name), &self.bytes)?;
         let was = self
             .installed
             .as_deref()
             .map_or_else(|| "new".to_owned(), hash);
-        std::fs::write(
-            dir.join(MANIFEST),
-            format!("write\t{SYSTEM_FONT}/{name}\t{was}\n"),
-        )?;
-        Ok(dir)
+        Ok(format!("write\t{SYSTEM_FONT}/{name}\t{was}\n"))
     }
 }
 
@@ -1109,7 +1124,7 @@ fn apply(
     let mut removals = Vec::new();
     let mut scheme_writes: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     let mut scheme_removals: Vec<PathBuf> = Vec::new();
-    let mut system_font = None;
+    let mut system_fonts: Vec<Staged> = Vec::new();
     // the widest acceptance the manifest records: every problem covers a
     // missing route too
     let accepts = if entries.contains(&Entry::Accept(Accepts::Problems)) {
@@ -1119,17 +1134,21 @@ fn apply(
     } else {
         Accepts::Nothing
     };
-    // a font installed as a system font travels in a draft of its own,
-    // never beside a change that activates it
-    let fonts = entries
+    // the system fonts the draft writes go in before the batch file, so
+    // its check counts them as there, and their trust is checked once
+    // each is written
+    let is_system_font =
+        |e: &Entry| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some());
+    let fonts_only = entries
         .iter()
-        .filter(|e| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some()))
-        .count();
-    if fonts > 0 && (fonts > 1 || entries.len() > 1) {
-        return Err(format!(
-            "{MANIFEST}: a draft that installs a system font holds that one font and nothing else"
-        ));
-    }
+        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_)));
+    let new_fonts: Vec<PathBuf> = entries
+        .iter()
+        .filter_map(|e| match e {
+            Entry::Write { name, .. } if is_system_font(e) => target(targets, name).ok(),
+            _ => None,
+        })
+        .collect();
     // the frits' directory passes the console's own walk before apply
     // reads anything in it, step 2's look at an installed frit included,
     // and whether or not the bundle holds vtium.conf
@@ -1212,7 +1231,7 @@ fn apply(
             let bytes = read_at(&folder, font, crate::outline::OUTLINE_BYTES_MAX, &owners)
                 .map_err(|e| format!("{SYSTEM_FONT}/{e}"))?;
             described(helper, name, font, &bytes)?;
-            system_font = Some(Staged {
+            system_fonts.push(Staged {
                 target: path,
                 bytes: Some(bytes),
                 frit: false,
@@ -1257,7 +1276,8 @@ fn apply(
                     u64::try_from(vtium_settings::batch::BATCH_MAX).unwrap_or(0),
                     &owners,
                 )?;
-                check_batch(&bytes, &path, &new_schemes)?;
+                let new: Vec<PathBuf> = new_schemes.iter().chain(&new_fonts).cloned().collect();
+                check_batch(&bytes, &path, &new)?;
                 bytes
             }
             None => read_at(&draft, name, CONF_MAX, &owners)?,
@@ -1273,8 +1293,12 @@ fn apply(
             _ => frits.push(staged),
         }
     }
-    if let Some(font) = system_font {
-        return install_system_font(&font, out);
+    if fonts_only && !system_fonts.is_empty() {
+        let mut failed = false;
+        for font in &system_fonts {
+            install_system_font(font, &mut failed, out);
+        }
+        return Ok(!failed);
     }
     // a draft that moves the frits' directory writes or removes no frit,
     // whose path was taken from the directory before the move
@@ -1336,8 +1360,8 @@ fn apply(
             out,
         )?;
     }
-    // step 4: color schemes, frits, the batch file, vtium.conf, then the
-    // frits' removals and the schemes' removals
+    // step 4: system fonts, color schemes, frits, the batch file,
+    // vtium.conf, then the frits' removals and the schemes' removals
     let order: Vec<Staged> = frits
         .into_iter()
         .chain(batch)
@@ -1349,6 +1373,9 @@ fn apply(
         }))
         .collect();
     let mut failed = false;
+    for font in &system_fonts {
+        install_system_font(font, &mut failed, out);
+    }
     if let Some(held) = &mut schemes_dir {
         held.write_each(&scheme_writes, &mut failed, out);
     }
@@ -1891,13 +1918,19 @@ impl FritsDir {
 /// read a kept copy as one more font. The font is then checked against
 /// the trust rule, so the person learns at once whether vtium can
 /// activate it. Prints `wrote PATH`, or `failed PATH` with the reason,
-/// and `untrusted PATH` with the reason when the font fails the rule.
+/// and `untrusted PATH` with the reason when the font fails the rule; both
+/// set `failed`, so no file after it is written. With `failed` set already,
+/// it writes nothing and prints `not written PATH`.
 ///
 /// References:
 /// - ADR-1205 D5: the copy is root's with mode 0644, and vtium-config
 ///   checks it against D4's rule afterwards.
-fn install_system_font(font: &Staged, out: &mut dyn Write) -> Result<bool, String> {
+fn install_system_font(font: &Staged, failed: &mut bool, out: &mut dyn Write) {
     let path = &font.target;
+    if *failed {
+        let _ = writeln!(out, "not written\t{}", path.display());
+        return;
+    }
     let written = (|| {
         if let Some(folder) = path.parent() {
             make_readable_folders(folder)?;
@@ -1913,15 +1946,13 @@ fn install_system_font(font: &Staged, out: &mut dyn Write) -> Result<bool, Strin
     })();
     if let Err(e) = written {
         let _ = writeln!(out, "failed\t{}\t{e}", path.display());
-        return Ok(false);
+        *failed = true;
+        return;
     }
     let _ = writeln!(out, "wrote\t{}", path.display());
-    match crate::batch::trusted(path, rustix::process::geteuid().as_raw()) {
-        Ok(()) => Ok(true),
-        Err(why) => {
-            let _ = writeln!(out, "untrusted\t{}\t{why}", path.display());
-            Ok(false)
-        }
+    if let Err(why) = crate::batch::trusted(path, rustix::process::geteuid().as_raw()) {
+        let _ = writeln!(out, "untrusted\t{}\t{why}", path.display());
+        *failed = true;
     }
 }
 
@@ -2551,11 +2582,13 @@ mod tests {
         assert!(!base.join("local-fonts").exists());
     }
 
-    /// A draft that installs a system font holds that font alone, so
-    /// installing a font never activates it or changes vtium.conf.
+    /// A draft may install a system font beside its other files: `apply`
+    /// reads the font and asks the font helper about it, where it once
+    /// refused such a draft for its shape, and writes nothing when the
+    /// helper refuses the font.
     #[test]
-    fn a_system_font_travels_in_a_draft_of_its_own() {
-        let base = base("system-font-alone");
+    fn a_system_font_travels_beside_the_draft_s_other_files() {
+        let base = base("system-font-beside");
         let dir = base.join("draft");
         std::fs::create_dir_all(dir.join("system-font")).unwrap();
         std::fs::write(dir.join("system-font/A.ttf"), b"OTTO").unwrap();
@@ -2573,11 +2606,9 @@ mod tests {
             &mut Vec::new(),
         )
         .unwrap_err();
-        assert!(
-            why.contains("holds that one font and nothing else"),
-            "{why}"
-        );
+        assert!(why.starts_with("system-font/A.ttf"), "{why}");
         assert!(!base.join("local-fonts").exists());
+        assert!(!base.join("vtium.conf").exists());
     }
 
     /// A font helper that cannot start, for the checks that refuse a draft
@@ -2726,6 +2757,7 @@ mod tests {
                 },
             ],
             removals: Vec::new(),
+            system_fonts: Vec::new(),
             accepts: Accepts::Nothing,
         };
         // a check that fails, the console's or the frit reader's, writes

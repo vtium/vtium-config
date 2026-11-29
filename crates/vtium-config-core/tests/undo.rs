@@ -230,6 +230,46 @@ fn a_save_keeps_the_history_and_undo_past_it_is_a_change_not_saved() {
     assert_eq!(&drafted(&docs), content);
 }
 
+/// The install of a font of the person's own and the activation of its
+/// copy are one step, which Undo takes back whole before a save. After
+/// the save the font stays installed, so undoing past the save takes back
+/// the activation alone and installs nothing again.
+#[test]
+fn undo_takes_an_install_and_its_activation_back_together_and_a_save_keeps_the_font() {
+    let mut docs = open();
+    let mine = PathBuf::from("/home/user/.fonts/Mine.ttf");
+    let copy = PathBuf::from("/usr/local/share/fonts/Mine.ttf");
+    let both = Change::new(
+        "Install and activate Mine.ttf",
+        Edit::All(vec![
+            Edit::Install {
+                source: mine.clone(),
+                target: Some(copy.clone()),
+            },
+            Edit::Active {
+                path: copy.clone(),
+                change: Some(batch::Change::Activate),
+            },
+        ]),
+    );
+    docs.change(both.clone()).expect("made");
+    assert_eq!(docs.document().count(), 2);
+    assert_eq!(
+        docs.document().review().installs,
+        [(mine.clone(), copy.clone())]
+    );
+    docs.undo().expect("undone");
+    assert_eq!(docs.document().count(), 0);
+    assert_eq!(docs.document().content().active.install_of(&mine), None);
+    docs.redo().expect("redone");
+    docs.saved(installed());
+    assert_eq!(docs.document().content().active.install_of(&mine), None);
+    for step in docs.history().steps() {
+        assert_eq!(step.before.active.install_of(&mine), None, "{}", step.name);
+        assert_eq!(step.after.active.install_of(&mine), None, "{}", step.name);
+    }
+}
+
 #[test]
 fn the_message_line_says_what_undo_and_redo_did() {
     let content = Content {

@@ -210,27 +210,83 @@ pub const TRIAL_TITLE: &str = "Try live";
 /// The title of the sheet before a system font is installed.
 pub const SYSTEM_FONT_TITLE: &str = "Install as a system font";
 
-/// The last line of that sheet.
-pub const SYSTEM_FONT_NOW: &str =
-    "sudo asks for your password. This acts now: it is not a change that waits for Save.";
-
-/// The question on the message row before the font `source` is installed
-/// as a system font, while the sheet above it shows the command.
-pub fn system_font_question(source: &str) -> String {
-    format!("Install {} as a system font?", shown(source))
+/// The last line of that sheet: when the copy of the `n` fonts happens,
+/// and how to take the change back before then.
+pub fn system_font_save(n: usize) -> String {
+    match n {
+        1 => "Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this change back before then.".to_owned(),
+        n => format!("Nothing is copied yet. [Ctrl+S] Save copies the {n} fonts with sudo, and [Ctrl+Z] takes this change back before then."),
+    }
 }
 
-/// The sheet's first line: what the install copies where, and that the
-/// command follows.
+/// The question on the message row before the fonts of `name` are
+/// installed as system fonts, `n` of them, while the sheet above it shows
+/// what the install copies where.
+pub fn system_font_question(name: &str, n: usize) -> String {
+    match n {
+        1 => format!("Install {} as a system font and activate it?", shown(name)),
+        n => format!("Install the {n} fonts of {name} as system fonts and activate them?"),
+    }
+}
+
+/// A line of the sheet: what the install copies where.
 pub fn system_font_copy(ready: &super::machine::Ready) -> String {
     let source = ready.source.display().to_string();
     let target = ready.target.display();
     match ready.placement {
-        vtium_config_core::apply::Placement::Replaces => format!(
-            "Replace {target} with {}? vtium-config runs:",
-            shown(&source)
+        vtium_config_core::apply::Placement::Replaces => {
+            format!("Replace {target} with {}.", shown(&source))
+        }
+        _ => format!("Copy {} to {target}.", shown(&source)),
+    }
+}
+
+/// The sheet's line under the copies it has no room for: `n` more.
+pub fn system_font_more(n: usize) -> String {
+    match n {
+        1 => "1 more font.".to_owned(),
+        n => format!("{n} more fonts."),
+    }
+}
+
+/// The change the question's yes makes, as Undo names it: the fonts of
+/// `name`, `n` of them, installed and activated.
+pub fn install_activate_step(name: &str, n: usize) -> String {
+    match n {
+        1 => format!("Install and activate {}", shown(name)),
+        n => format!("Install and activate {name} ({n} fonts)"),
+    }
+}
+
+/// The change the question's `[n]` makes, as Undo names it: the fonts of
+/// `name`, `n` of them, installed and left not active.
+pub fn install_step(name: &str, n: usize) -> String {
+    match n {
+        1 => format!("Install {}", shown(name)),
+        n => format!("Install {name} ({n} fonts)"),
+    }
+}
+
+/// The line after the question's yes: what Save then does.
+pub fn install_activated(name: &str) -> Message {
+    Message {
+        line: format!(
+            "Save installs {} as a system font and activates it.",
+            shown(name)
         ),
-        _ => format!("Copy {} to {target}? vtium-config runs:", shown(&source)),
+        more: None,
+    }
+}
+
+/// The line after the question's `[n]`: what Save then does, and the key
+/// that activates the font.
+pub fn install_only(name: &str) -> Message {
+    Message {
+        line: format!(
+            "Save installs {} as a system font. [Space] activates it.",
+            shown(name)
+        ),
+        more: None,
     }
 }
 
@@ -238,14 +294,6 @@ pub fn system_font_copy(ready: &super::machine::Ready) -> String {
 pub fn system_font_identical(target: &str) -> Message {
     Message {
         line: format!("{target} already holds this font, so nothing needs doing."),
-        more: None,
-    }
-}
-
-/// The line after the install of `target` ended.
-pub fn system_font_installed(target: &str) -> Message {
-    Message {
-        line: format!("Installed {target}. Activate it in Fonts to use it."),
         more: None,
     }
 }

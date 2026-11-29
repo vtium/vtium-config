@@ -92,3 +92,28 @@ pub fn no_head_uses(look: &str, head: Option<&str>) -> String {
 
 pub const NO_HISTORY: &str =
     "Nothing to restore: no install has replaced a vtium.conf yet, so there is no earlier file.";
+
+/// The check a font of the person's own fails, where the Fonts tab, the
+/// font's detail, `[F1]` and `vtium config active` give why vtium does not
+/// use the font: `path` is the font's file.
+pub fn own_folder(path: &str) -> String {
+    format!(
+        "{path} is in your own folder. vtium uses a font from there once you install it as a system font."
+    )
+}
+
+/// Why Save installs nothing when a font of the person's own that the
+/// draft installs as a system font cannot be installed now: `why` is the
+/// reason, which names the file.
+pub fn install_refused(why: &str) -> String {
+    format!("nothing installed: {why} The draft keeps your changes.")
+}
+
+/// Why Save installs nothing when a font of the person's own would now go
+/// to `now`, not to `then`, the path where the draft installs and
+/// activates it: `source` is the font's file.
+pub fn install_moved(source: &str, then: &str, now: &str) -> String {
+    format!(
+        "nothing installed: the draft installs {source} as {then}, and the install would now write {now}. Undo the install, and install the font again."
+    )
+}

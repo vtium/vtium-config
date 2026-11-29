@@ -289,7 +289,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
-Alt+A opens Actions, which act at once on the machine or on the console, outside the document. They never wait for Save, and they never count as a change. Try live is live, because padnoir's console is a vtium console. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
+Alt+A opens Actions. Try live and Read devices again act at once, outside the document. They never wait for Save, and they never count as a change. Install as a system font asks first, and its answer is a change to the document, which Save makes real. Try live is live, because padnoir's console is a vtium console. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

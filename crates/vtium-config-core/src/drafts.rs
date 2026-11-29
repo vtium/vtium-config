@@ -447,6 +447,37 @@ impl Session<'_> {
         Ok(Some(FileEdit { path, old, new }))
     }
 
+    /// The fonts of the person's own that the draft `name` installs as
+    /// system fonts, each read again now, so the install copies the font
+    /// as it is at Save. A font already installed with the same bytes needs
+    /// no copy and is left out. A font that can no longer be read, or that
+    /// would now go to another path than the one the draft activates,
+    /// refuses the install with the reason.
+    ///
+    /// References:
+    /// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
+    pub fn system_fonts(&self, name: &str) -> Result<Vec<crate::apply::SystemFont>, Fail> {
+        use crate::apply::{Placement, SystemFont};
+        let changes = self.store.batch_changes(name)?;
+        let targets = self.paths.targets();
+        let mut fonts = Vec::new();
+        for (source, target) in changes.installs() {
+            let font = SystemFont::read(source, &targets)
+                .map_err(|why| Fail::Check(crate::words::install_refused(&why)))?;
+            if font.target != target {
+                return Err(Fail::Check(crate::words::install_moved(
+                    &source.display().to_string(),
+                    &target.display().to_string(),
+                    &font.target.display().to_string(),
+                )));
+            }
+            if font.placement() != Placement::Identical {
+                fonts.push(font);
+            }
+        }
+        Ok(fonts)
+    }
+
     /// Takes out of the draft `name` each change to the active resources
     /// that the system now matches, as after an install: what is left is
     /// what an install still has to do.
@@ -763,8 +794,14 @@ impl Session<'_> {
                 crate::apply::FRITS_MOVE_FIRST
             )));
         }
+        let system_fonts = self.system_fonts(name)?;
         let same = installed.as_deref() == Some(text);
-        if same && batch.is_none() && frits.is_empty() && schemes.is_empty() {
+        if same
+            && batch.is_none()
+            && frits.is_empty()
+            && schemes.is_empty()
+            && system_fonts.is_empty()
+        {
             let _ = writeln!(
                 out,
                 "Nothing to install: draft {name} is the same as the installed vtium.conf."
@@ -814,6 +851,7 @@ impl Session<'_> {
             plan: Plan {
                 files: kept_schemes.chain(kept).chain(batch).chain(conf).collect(),
                 removals,
+                system_fonts,
                 accepts,
             },
             replaced: if same { None } else { installed },
@@ -1318,6 +1356,7 @@ mod tests {
             plan: Plan {
                 files,
                 removals: Vec::new(),
+                system_fonts: Vec::new(),
                 accepts: Accepts::Nothing,
             },
             replaced: None,

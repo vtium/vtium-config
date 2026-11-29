@@ -259,7 +259,7 @@ fn a_font_of_your_own_says_why_vtium_cannot_use_it_yet() {
         &[
             "Mine-Regular.ttf  Mine Regular",
             "not usable yet",
-            "vtium uses only system fonts",
+            "in your own folder",
             "your folder",
         ],
         false,

@@ -35,6 +35,10 @@ pub struct Plan {
     /// vtium.conf.
     pub files: Vec<FileEdit>,
     pub removals: Vec<Removal>,
+    /// The fonts of the person's own it installs as system fonts, which
+    /// go in before every other file, so the batch file it writes can
+    /// activate them.
+    pub system_fonts: Vec<crate::apply::SystemFont>,
     /// What the install accepts from `vtium check-config` beyond a pass,
     /// because the person confirmed it. The draft's `MANIFEST` records it,
     /// and `apply` then accepts the same from the check.
@@ -64,12 +68,15 @@ pub enum Accepts {
 impl Plan {
     /// Whether the save changes nothing.
     pub fn is_empty(&self) -> bool {
-        self.files.is_empty() && self.removals.is_empty()
+        self.files.is_empty() && self.removals.is_empty() && self.system_fonts.is_empty()
     }
 
     /// How many files the save writes or removes.
     pub fn len(&self) -> usize {
-        self.files.len().saturating_add(self.removals.len())
+        self.files
+            .len()
+            .saturating_add(self.removals.len())
+            .saturating_add(self.system_fonts.len())
     }
 
     /// How many font sets the save writes or removes.

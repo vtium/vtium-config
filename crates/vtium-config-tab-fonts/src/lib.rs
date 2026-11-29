@@ -29,13 +29,15 @@
 //!
 //! Space activates or deactivates a family, every file of it that passes
 //! the trust rule, or a single style, as one change, and asks first when
-//! a look uses a font it would deactivate. On bitmap, outline or a class
+//! a look uses a font it would deactivate. On a family or a style of your
+//! own, Space starts the install of its files as system fonts, whose
+//! question offers to activate them too ([`own`]). On bitmap, outline or a class
 //! it does nothing, and the action bar does not offer it there. While
 //! the configuration uses fonts that are installed and trusted but not
 //! active, the list's first item and the action bar's `[A] Activate
 //! missing (3)` activate them all as one change, leaving the fonts turned
 //! off on purpose off. Enter opens a font's full detail, where Enter on a
-//! font of your own starts its install as a system font. `t` returns the
+//! font of your own starts its install as a system font too. `t` returns the
 //! font's path for the shell's live trial, or says why the console would
 //! refuse it.
 //!
@@ -551,17 +553,20 @@ impl Tab<Shared, Action, Command> for Fonts {
     }
 
     /// Activate missing counts its fonts, and Space says `Deactivate` on
-    /// a family or a font it deactivates.
+    /// a family or a font it deactivates, and `Install` on a family or a
+    /// font of your own, which it installs.
     fn bar_labels(&self, shared: &Shared) -> Vec<(&'static str, String)> {
         let known = self.known(shared);
         let mut labels = vec![(
             ROW_ACTIVATE,
             vtium_config_core::fontuse::activate::words::button(known.counts.not_active),
         )];
-        if let act::Space::Changes(files) = act::space_on(self, shared, &known)
-            && files.deactivate
-        {
-            labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
+        match act::space_on(self, shared, &known) {
+            act::Space::Changes(files) if files.deactivate => {
+                labels.push((ROW_SPACE, words::DEACTIVATE.to_owned()));
+            }
+            act::Space::Install { .. } => labels.push((ROW_SPACE, words::INSTALL.to_owned())),
+            _ => {}
         }
         labels
     }

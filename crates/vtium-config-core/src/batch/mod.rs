@@ -12,7 +12,11 @@
 //! reverted or removed.
 //!
 //! `NAME.batch` keeps changes, one `activate PATH` or `deactivate PATH`
-//! on each line, and not a copy of the batch file. The install applies
+//! on each line, and not a copy of the batch file. A line `install SOURCE`,
+//! a tab, and `TARGET` records a font of the person's own at SOURCE that
+//! the draft installs as a system font at TARGET, which the install
+//! copies there before it writes the batch file, so the same draft can
+//! activate TARGET. The install applies
 //! them to the batch file as it is then, so a line root wrote by hand
 //! stays. When no batch file is installed, or vtium refuses the one that
 //! is, the install starts from the list of a fresh install, as vtium does,
@@ -26,6 +30,7 @@
 //! - ADR-1205 D4, as amended on 2026-11-27: the packages' lists, root's lists and the `-` lines of batch.conf.
 //! - ADR-1205 D8: deactivating a resource warns and names the looks that use it.
 //! - ADR-1403 D8: a draft keeps its font set changes beside it in the same way.
+//! - ADR-1205 D5, its note of 2026-11-28: a font of the person's own installs as a system font with the draft that activates it.
 
 mod command;
 mod installed;
@@ -78,6 +83,10 @@ pub struct Changes {
     list: Vec<(PathBuf, Change)>,
     /// Each path's place in `list`.
     index: BTreeMap<PathBuf, usize>,
+    /// Each font of the person's own that the draft installs as a system
+    /// font, by its path, with the path the install copies it to, in the
+    /// order they were made.
+    installs: Vec<(PathBuf, PathBuf)>,
 }
 
 impl Changes {
@@ -88,6 +97,20 @@ impl Changes {
         for (n, line) in text.lines().enumerate() {
             let line = line.trim();
             if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            if let Some(rest) = line.strip_prefix("install ") {
+                let pair = rest
+                    .split_once('\t')
+                    .and_then(|(s, t)| Some((plain(s.trim())?, plain(t.trim())?)));
+                let Some((source, target)) = pair else {
+                    return Err(Fail::File(format!(
+                        "{} line {}: vtium-config cannot read this line. An install line reads install SOURCE, a tab, and TARGET, with absolute paths.",
+                        shown.display(),
+                        n.saturating_add(1)
+                    )));
+                };
+                changes.set_install(source, Some(target));
                 continue;
             }
             let parsed = line.split_once(' ').and_then(|(word, rest)| {
@@ -115,18 +138,59 @@ impl Changes {
         let mut out = format!(
             "# The changes that draft {draft} makes to the resources vtium may use.\n# vtium-config applies them when it installs the draft.\n"
         );
+        for (source, target) in &self.installs {
+            out.push_str(&format!(
+                "install {}\t{}\n",
+                source.display(),
+                target.display()
+            ));
+        }
         for (path, change) in &self.list {
             out.push_str(&format!("{} {}\n", change.word(), path.display()));
         }
         out
     }
 
+    /// Whether the draft changes no resource and installs no font.
     pub fn is_empty(&self) -> bool {
-        self.list.is_empty()
+        self.list.is_empty() && self.installs.is_empty()
     }
 
+    /// How many changes the draft makes: each activation, deactivation
+    /// and font it installs as a system font.
     pub fn len(&self) -> usize {
-        self.list.len()
+        self.list.len().saturating_add(self.installs.len())
+    }
+
+    /// Where the draft installs the font of the person's own at `source`
+    /// as a system font, if it installs it.
+    pub fn install_of(&self, source: &Path) -> Option<&Path> {
+        self.installs
+            .iter()
+            .find(|(s, _)| s == source)
+            .map(|(_, t)| t.as_path())
+    }
+
+    /// Each font of the person's own the draft installs as a system font,
+    /// with where the install copies it, in order.
+    pub fn installs(&self) -> impl Iterator<Item = (&Path, &Path)> {
+        self.installs
+            .iter()
+            .map(|(s, t)| (s.as_path(), t.as_path()))
+    }
+
+    /// Makes the draft install the font of the person's own at `source`
+    /// as a system font at `target`, or with `None` takes that install
+    /// back. A second install to the same `target` takes the place of the
+    /// first, since one file can be installed there.
+    pub fn set_install(&mut self, source: PathBuf, target: Option<PathBuf>) {
+        match target {
+            Some(target) => {
+                self.installs.retain(|(s, t)| *s != source && *t != target);
+                self.installs.push((source, target));
+            }
+            None => self.installs.retain(|(s, _)| *s != source),
+        }
     }
 
     /// The change for `path`, if the draft makes one.
@@ -172,8 +236,10 @@ impl Changes {
 
     /// Keeps only the changes that `base`, the batch the system holds,
     /// does not already match: an activation of a path it lists, and a
-    /// deactivation of a path it lacks, are no change.
+    /// deactivation of a path it lacks, are no change. The installs go
+    /// too, because an install settles only after it wrote every font.
     pub fn settle(&mut self, base: &Batch) {
+        self.installs.clear();
         self.list.retain(|(path, change)| match change {
             Change::Activate => !base.holds(path),
             Change::Deactivate => base.holds(path),

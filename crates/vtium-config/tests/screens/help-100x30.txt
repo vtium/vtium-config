@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 44  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 46  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font
@@ -9,10 +9,12 @@
   Settings           │   [Space]  On a family, activates every file of it that passes the trust
   Help               │            rule, or deactivates them where they are all active, as one
   Menus and Save     │            change. On a style, activates its file, or deactivates it where
-  Mouse              │            it is active. Deactivating asks first when a look uses it. On
-  Commands           │            bitmap or outline and on a class, does nothing, since a whole
-  About              │            group is too wide to activate, and the action bar does not offer
-                     │            it there.
+  Mouse              │            it is active. Deactivating asks first when a look uses it. On a
+  Commands           │            family or a style of your own, asks whether to install every file
+  About              │            of it that is not installed yet as a system font and activate it,
+                     │            as one change. On bitmap or outline and on a class, does nothing,
+                     │            since a whole group is too wide to activate, and the action bar
+                     │            does not offer it there.
                      │   [A]      Activates the fonts the configuration uses that are installed and
                      │            trusted but not active, as one change, which Undo takes back and
                      │            Save makes real. Says what it activated.
@@ -24,7 +26,5 @@
                      │            as [A] does.
                      │   [Right]  Opens the highlighted bitmap or outline, class or family, and on
                      │            an open one moves to its first row.
-                     │   [Left]   Closes the highlighted bitmap or outline, class or family where
-                     │            it is open, else the one the highlighted row is in, and moves to
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit

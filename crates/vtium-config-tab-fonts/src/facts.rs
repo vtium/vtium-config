@@ -177,6 +177,7 @@ fn node(known: &Known, shared: &Shared, e: usize, space: &Space, width: usize) -
     out.push(fact(words::USED_BY, words::users(&users, 3)));
     let hint = match space {
         Space::Changes(files) => words::family_hint(files.files.len(), files.deactivate),
+        Space::Install { paths, .. } => words::install_hint(paths.len()),
         Space::Says(m) | Space::Off(m) => m.line.clone(),
     };
     out.push(Vec::new());
@@ -304,14 +305,16 @@ fn font(known: &Known, shared: &Shared, item: Item, width: usize) -> Vec<FactLin
             }
             out.push(fact(words::USED_BY, words::users(users, 3)));
             let hint = match state {
-                Some(State::FailsTrust { own: true, .. }) => Some(words::OWN_HINT),
-                Some(State::NotActive) if !users.is_empty() => Some(words::ACTIVATE_HINT),
-                Some(State::NotActive | State::TurnedOff(_)) => Some(words::SPACE_HINT),
+                Some(State::FailsTrust { own: true, .. }) => Some(words::install_hint(1)),
+                Some(State::NotActive) if !users.is_empty() => {
+                    Some(words::ACTIVATE_HINT.to_owned())
+                }
+                Some(State::NotActive | State::TurnedOff(_)) => Some(words::SPACE_HINT.to_owned()),
                 _ => None,
             };
             if let Some(hint) = hint {
                 out.push(Vec::new());
-                out.push(vec![(hint.to_owned(), Role::Dim)]);
+                out.push(vec![(hint, Role::Dim)]);
             }
         }
         Item::BuiltIn(name) => {

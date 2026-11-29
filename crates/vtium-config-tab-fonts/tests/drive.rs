@@ -28,6 +28,7 @@ use common::{
 };
 use vtium_config_core::batch::Change as Batch;
 use vtium_config_core::document::Edit;
+use vtium_config_core::fontuse::State;
 use vtium_config_core::found;
 use vtium_config_core::found::fonts::Filter;
 use vtium_config_core::preview::Shows;
@@ -183,12 +184,11 @@ fn space_on_a_font_turned_off_on_purpose_turns_it_on_and_on_an_active_one_asks_f
 }
 
 #[test]
-fn space_says_why_it_cannot_change_a_font_of_your_own_one_that_fails_trust_or_one_not_installed() {
+fn space_says_why_it_cannot_change_a_font_that_fails_trust_or_one_not_installed() {
     let mut shared = map();
     every_state(&mut shared);
     let mut tab = Fonts::new(true);
     for (name, word) in [
-        ("Mine-Regular.ttf", "in your own folder"),
         ("NotoColorEmoji.ttf", "fails the trust rule"),
         ("JetBrains Mono", "is not installed"),
     ] {
@@ -204,6 +204,115 @@ fn space_says_why_it_cannot_change_a_font_of_your_own_one_that_fails_trust_or_on
     let made = act(&mut tab, &shared, "space.view.fonts");
     assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_FILTER));
     shared.message = None;
+}
+
+/// The font of your own in the screen map's fixture.
+const OWN: &str = vtium_config_core::fixture::found::OWN_FONT;
+
+/// A second file of the family Mine in your own folder, beside `OWN`.
+const OWN_BOLD: &str = "/home/user/.local/share/fonts/Mine-Bold.ttf";
+
+/// Where the install copies `OWN`.
+const OWN_TARGET: &str = "/usr/local/share/fonts/Mine-Regular.ttf";
+
+/// The screen map's machine, with `OWN_BOLD` found beside `OWN` as a
+/// second font of the family Mine.
+fn two_of_mine() -> Shared {
+    let mut shared = map();
+    let mut files = shared.found.fonts.files().to_vec();
+    let mut bold = files
+        .iter()
+        .find(|f| f.path() == std::path::Path::new(OWN))
+        .cloned()
+        .expect("the font of your own");
+    bold.resource.path = PathBuf::from(OWN_BOLD);
+    files.push(bold);
+    shared.found.fonts = vtium_config_core::found::fonts::Fonts::new(files);
+    shared
+}
+
+/// The paths the commands hand the desk to install as system fonts.
+fn installs(commands: &[Command]) -> Option<Vec<PathBuf>> {
+    commands.iter().find_map(|c| match c {
+        Command::Effect(Effect::Desk(Op::SystemFont { paths, .. })) => Some(paths.clone()),
+        _ => None,
+    })
+}
+
+#[test]
+fn space_installs_a_style_of_your_own_or_every_file_of_a_family_and_never_a_class() {
+    let shared = two_of_mine();
+    let mut tab = Fonts::new(true);
+    go_to(&mut tab, &shared, "Mine-Regular.ttf");
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert!(edits(&made).is_empty(), "{made:?}");
+    assert_eq!(installs(&made), Some(vec![PathBuf::from(OWN)]));
+    assert!(
+        tab.bar_labels(&shared)
+            .contains(&("space.view.fonts", words::INSTALL.to_owned())),
+        "the bar says [Space] Install"
+    );
+    // Left goes to the family, whose Space installs both of its files
+    act(&mut tab, &shared, "left.view.fonts");
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    let mut paths = installs(&made).expect("the family's install");
+    paths.sort();
+    assert_eq!(paths, [PathBuf::from(OWN_BOLD), PathBuf::from(OWN)]);
+    // Left again goes to the class, where Space installs nothing
+    act(&mut tab, &shared, "left.view.fonts");
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(installs(&made), None, "{made:?}");
+    assert!(edits(&made).is_empty(), "{made:?}");
+    assert_eq!(said(&made).as_deref(), Some(words::SPACE_ON_GROUP));
+}
+
+#[test]
+fn a_font_of_your_own_the_document_installs_shows_as_its_copy_will() {
+    let mut shared = map();
+    let install = Edit::Install {
+        source: PathBuf::from(OWN),
+        target: Some(PathBuf::from(OWN_TARGET)),
+    };
+    let activate = Edit::Active {
+        path: PathBuf::from(OWN_TARGET),
+        change: Some(Batch::Activate),
+    };
+    let mut tab = Fonts::new(true);
+    // installed and activated in one step, the font comes back active
+    let made = shared.change(vtium_config_core::document::Change::new(
+        "install and activate",
+        Edit::All(vec![install.clone(), activate]),
+    ));
+    assert!(made.is_ok(), "{made:?}");
+    go_to(&mut tab, &shared, "Mine-Regular.ttf");
+    assert_eq!(state_of(&tab, &shared, OWN), Some(State::Active));
+    // installed only, it comes back not active, and Space activates the
+    // copy the install makes
+    shared.undo();
+    let made = shared.change(vtium_config_core::document::Change::new("install", install));
+    assert!(made.is_ok(), "{made:?}");
+    assert_eq!(state_of(&tab, &shared, OWN), Some(State::NotActive));
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(
+        edits(&made),
+        [Edit::Active {
+            path: PathBuf::from(OWN_TARGET),
+            change: Some(Batch::Activate),
+        }]
+    );
+}
+
+/// The state the tab gives the font file at `path`.
+fn state_of(tab: &Fonts, shared: &Shared, path: &str) -> Option<State> {
+    let known = tab.known(shared);
+    let i = shared
+        .found
+        .fonts
+        .files()
+        .iter()
+        .position(|f| f.path() == std::path::Path::new(path))?;
+    let at = known.position(Item::File(i))?;
+    known.state(at).cloned()
 }
 
 #[test]
@@ -510,8 +619,8 @@ fn a_font_s_detail_scrolls_and_enter_installs_only_a_font_of_your_own() {
     let made = act(&mut tab, &shared, "enter.layer.font");
     assert!(matches!(
         made.as_slice(),
-        [Command::Change(Change::Say(_)), Command::Effect(Effect::Desk(Op::SystemFont(p)))]
-            if p == &PathBuf::from(vtium_config_core::fixture::found::OWN_FONT)
+        [Command::Change(Change::Say(_)), Command::Effect(Effect::Desk(Op::SystemFont { paths, .. }))]
+            if paths == &[PathBuf::from(vtium_config_core::fixture::found::OWN_FONT)]
     ));
     act(&mut tab, &shared, "esc.layer");
     assert_eq!(tab.node(), "fonts");

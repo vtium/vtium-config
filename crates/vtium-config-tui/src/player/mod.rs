@@ -683,9 +683,6 @@ pub mod words {
     pub const NO_LOG: &str =
         "vtium-config: a live run has no log to write its commands to, so it does not run.";
 
-    /// Install as a system font on a scratch copy.
-    pub const SCRATCH_INSTALL: &str = "On a scratch copy, nothing is installed.";
-
     /// The line that refuses a live run asked for by one side alone, or
     /// `None` where both or neither ask.
     pub fn live_mismatch(file: &str, set_live: bool, flag: bool) -> Option<String> {
