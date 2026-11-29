@@ -19,18 +19,18 @@ use crate::ui::Shared;
 
 /// The installed vtium.conf: two heads, a look, and three rules, the
 /// second naming the keyboard at `pci-0:3.3`.
-pub const INSTALLED: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+pub const INSTALLED: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
 
 /// The open configuration's name.
 pub const NAME: &str = "workstation";
 
 /// The open configuration's vtium.conf: the installed file with one line
 /// more, a size for the look big, which is the one change not saved.
-pub const DRAFT: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+pub const DRAFT: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[head desk]\nlook = big\n[head panel]\n[rules]\ndisplay * -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n"; // not on screen: the fixture's stand-in for a machine
 
 /// The version in the installed history, which the save before this one
 /// replaced.
-pub const VERSION: &str = "# mine\nfont-name=unifont\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[head desk]\nlook = proof\n[head panel]\n[rules]\ndisplay * -> desk\n";
+pub const VERSION: &str = "# mine\nfont-name=unifont\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[head desk]\nlook = proof\n[head panel]\n[rules]\ndisplay * -> desk\n"; // not on screen: the fixture's stand-in for a machine
 
 /// When that version was replaced, in seconds since 1970: 2026-11-27 at
 /// 09:00 UTC.
@@ -42,7 +42,7 @@ pub fn frits() -> BTreeMap<String, Vec<u8>> {
     [
         ("broken", &b"source=builtin:unifont\nantialias=red\n"[..]),
         ("minspec-16", b"source=builtin:unifont\n"),
-        ("proof", b"source=font:JetBrains Mono\n"),
+        ("proof", b"source=font:JetBrains Mono\n"), // not on screen: the fixture's stand-in for a machine
         ("tiny5", b"source=bdf:/x/Tiny5Mono.bdf\n"),
         ("latin1", b"source=kbd:lat1-16 # \xe9\n"),
     ]
@@ -70,7 +70,7 @@ pub fn present() -> Present {
     keyboard.path = Some("pci-0000:15:00.0-usb-0:3.3".to_owned());
     keyboard.id = Some((0x046d, 0xc31c));
     let mut power = Identity::input().with_class(Class::Key);
-    power.name = Some("Power Button".to_owned());
+    power.name = Some("Power Button".to_owned()); // not on screen: the fixture's stand-in for a machine
     power.path = Some("LNXPWRBN/button/input0".to_owned());
     Present {
         devices: vec![
@@ -128,7 +128,7 @@ pub fn checked(shared: &mut Shared) {
         problems: vec![format!(
             "{}:{line}: {}",
             shown.display(),
-            missing("proof", "JetBrains Mono", Named::ByName)
+            missing("proof", "JetBrains Mono", Named::ByName) // not on screen: the fixture's stand-in for a machine
         )],
         notes: Vec::new(),
     };

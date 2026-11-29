@@ -88,8 +88,8 @@ pub fn frits() -> BTreeMap<String, Vec<u8>> {
 
 /// The fonts vtium-fonts carries, each with its family.
 const CARRIED: [(&str, &str); 4] = [
-    ("Px437_IBM_VGA_9x16.ttf", "Px437 IBM VGA 9x16"),
-    ("Glass_TTY_VT220.ttf", "Glass TTY VT220"),
+    ("Px437_IBM_VGA_9x16.ttf", "Px437 IBM VGA 9x16"), // not on screen: the fixture's stand-in for a machine
+    ("Glass_TTY_VT220.ttf", "Glass TTY VT220"), // not on screen: the fixture's stand-in for a machine
     ("Tiny5Mono.bdf", "Tiny5 Mono"),
     ("unscii-8.bdf", "Unscii"),
 ];
@@ -99,15 +99,15 @@ const CARRIED: [(&str, &str); 4] = [
 const DEPENDENCIES: [(&str, &str); 3] = [
     (
         "/usr/share/fonts/TTF/JetBrainsMono-Regular.ttf",
-        "JetBrains Mono",
+        "JetBrains Mono", // not on screen: the fixture's stand-in for a machine
     ),
     (
         "/usr/share/fonts/TTF/JetBrainsMono-Bold.ttf",
-        "JetBrains Mono",
+        "JetBrains Mono", // not on screen: the fixture's stand-in for a machine
     ),
     (
         "/usr/share/fonts/noto/NotoColorEmoji.ttf",
-        "Noto Color Emoji",
+        "Noto Color Emoji", // not on screen: the fixture's stand-in for a machine
     ),
 ];
 
@@ -169,7 +169,7 @@ pub fn found() -> Found {
         let family = match name {
             n if n.starts_with("ter-") => "Terminus",
             n if n.starts_with("unifont") => "Unifont",
-            _ => "Cullet Mono",
+            _ => "Cullet Mono", // not on screen: the fixture's stand-in for a machine
         };
         let path = format!("{PACKAGE_FONTS}/{name}");
         files.push(font(&path, family, Place::Vtium, Origin::FreshInstall));
@@ -291,11 +291,11 @@ pub fn check(shared: &Shared) -> crate::drafts::Checked {
         let family = font.named.strip_prefix("font:");
         match (&font.state, &font.path, family) {
             (State::NotActive, Some(path), Some(family)) => problems.push(format!(
-                "Font set {set} needs the font {family}, and its file {} is not active, so vtium treats the font as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.",
+                "Font set {set} needs the font {family}, and its file {} is not active, so vtium treats the font as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::NotActive, Some(path), None) => problems.push(format!(
-                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active, so vtium treats it as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.",
+                "/etc/vtium/fonts/{set}.vtfrit:1: The font {} is not active, so vtium treats it as missing and draws its characters from the next font in the set. A font is active while {batch} lists the file's path. To activate it, press Space on it in vtium-config's Fonts tab, or run vtium-config activate with the file's path, then install the change.", // not on screen: the fixture's stand-in for a machine
                 path.display()
             )),
             (State::Missing, None, Some(family)) => {
@@ -317,7 +317,11 @@ pub fn check(shared: &Shared) -> crate::drafts::Checked {
                     Some(v) => fonts_report::missing_version(set, family, v, Named::ByName),
                     None => fonts_report::missing(set, family, Named::ByName),
                 };
-                for more in url.map(fonts_report::page).into_iter().chain([fonts_report::how_to_install()]) {
+                for more in url
+                    .map(fonts_report::page)
+                    .into_iter()
+                    .chain([fonts_report::how_to_install()])
+                {
                     line.push(' ');
                     line.push_str(&more);
                 }
