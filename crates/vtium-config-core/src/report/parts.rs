@@ -7,10 +7,7 @@ use super::Machine;
 use super::edid::Edid;
 use super::read::{FILE_MAX, indented};
 use super::units::{Journal, Unit, Units, revision};
-
-/// What the opening part says: what the report holds and what to check
-/// before sharing it.
-pub const HOLDS: &str = "This report holds what a vtium bug report needs: the vtium builds installed and the features each was built with, the kernel and the distribution, the state of each vtium console, the displays the kernel sees, vtium's configuration, and the log of each vtium console. It leaves out the machine's hostname and each monitor's serial number. It can still name user accounts: a login writes the user's name to the log, vtium console status names the user of each graphical session, and a line of vtium.conf can hold a user's name or home directory. The logs' times show your time zone, and they hold what vtium logged about the programs it ran. Read the report through before you share it, and remove anything you would rather keep to yourself. Attach it to an issue at https://github.com/vtium/vtium/issues with what you saw and what you expected.\n";
+use super::words;
 
 /// The packaged console, whose `console status` and `check-config` the
 /// report runs.
@@ -30,17 +27,17 @@ fn os_release<'a>(text: &'a str, key: &str) -> Option<&'a str> {
 pub fn system(m: &Machine, _: &Units) -> String {
     let mut s = String::new();
     match m.text("/proc/sys/kernel/osrelease", 256) {
-        Ok(r) => s.push_str(&format!("kernel: {}\n", r.trim())),
+        Ok(r) => s.push_str(&format!("{}\n", words::kernel(r.trim()))),
         Err(e) => s.push_str(&format!(
-            "kernel: {}\n",
-            m.cannot("/proc/sys/kernel/osrelease", &e)
+            "{}\n",
+            words::kernel(&m.cannot("/proc/sys/kernel/osrelease", &e))
         )),
     }
     match m.text("/proc/sys/kernel/arch", 256) {
-        Ok(a) => s.push_str(&format!("architecture: {}\n", a.trim())),
+        Ok(a) => s.push_str(&format!("{}\n", words::architecture(a.trim()))),
         Err(_) => s.push_str(&format!(
-            "architecture: {} (taken from vtium-config's build, because the kernel does not say)\n",
-            std::env::consts::ARCH
+            "{}\n",
+            words::architecture_of_build(std::env::consts::ARCH)
         )),
     }
     let release = ["/etc/os-release", "/usr/lib/os-release"]
@@ -48,25 +45,27 @@ pub fn system(m: &Machine, _: &Units) -> String {
         .find_map(|f| m.text(f, 64 * 1024).ok());
     match release {
         Some(text) => {
-            let name = os_release(&text, "NAME").unwrap_or("no NAME");
+            let name = os_release(&text, "NAME").unwrap_or(words::NO_NAME);
             match os_release(&text, "VERSION_ID") {
-                Some(v) => s.push_str(&format!("distribution: {name}, version {v}\n")),
-                None => s.push_str(&format!("distribution: {name}\n")),
+                Some(v) => s.push_str(&format!("{}\n", words::distribution_version(name, v))),
+                None => s.push_str(&format!("{}\n", words::distribution(name))),
             }
         }
-        None => s.push_str("distribution: unknown (there is no /etc/os-release)\n"),
+        None => s.push_str(&format!("{}\n", words::DISTRIBUTION_UNKNOWN)),
     }
     let systemd = m.path("/run/systemd/system").is_dir();
     s.push_str(if systemd {
-        "systemd: running as the init system\n"
+        words::SYSTEMD_INIT
     } else {
-        "systemd: not the init system\n"
+        words::SYSTEMD_NOT_INIT
     });
+    s.push('\n');
     s.push_str(if m.path("/run/systemd/seats").is_dir() {
-        "logind: runs\n"
+        words::LOGIND_RUNS
     } else {
-        "logind: not running\n"
+        words::LOGIND_NOT_RUNNING
     });
+    s.push('\n');
     s
 }
 
@@ -75,28 +74,28 @@ pub fn system(m: &Machine, _: &Units) -> String {
 fn vtium_subcommand(m: &Machine, words: &[&str], label: &str) -> String {
     let path = m.path(VTIUM);
     if !path.is_file() {
-        return format!("{VTIUM} is not installed, so {label} cannot run.\n");
+        return format!("{}\n", words::subcommand_not_installed(VTIUM, label));
     }
     let named = words.join(" ");
     let help = m.run(&path, &["--help"]).map(|r| r.out).unwrap_or_default();
-    if !help.contains(&format!("vtium {named}")) {
-        return format!("{label}: this vtium has no {named}\n");
+    let listed = format!("vtium {named}"); // not on screen: the subcommand as vtium's help names it
+    if !help.contains(&listed) {
+        return format!("{}\n", words::subcommand_missing(label, &named));
     }
     match m.run(&path, words) {
         Ok(ran) => {
-            let code = ran.code.map_or_else(
-                || "stopped by a signal".to_owned(),
-                |c| format!("exits {c}"),
-            );
+            let code = ran
+                .code
+                .map_or_else(|| words::STOPPED_BY_SIGNAL.to_owned(), words::exits);
             let both = format!("{}{}", ran.out, ran.err);
             let text = if both.trim().is_empty() {
-                "    (it printed nothing)\n".to_owned()
+                format!("    {}\n", words::PRINTED_NOTHING)
             } else {
                 indented(&both)
             };
             format!("{label} {code}:\n{text}")
         }
-        Err(e) => format!("{label}: cannot run it: {e}\n"),
+        Err(e) => format!("{}\n", words::cannot_run(label, &e)),
     }
 }
 
@@ -110,14 +109,14 @@ fn property<'a>(text: &'a str, key: &str) -> &'a str {
 
 /// The consoles part: `vtium console status`, and each unit's state.
 pub fn consoles(m: &Machine, units: &Units) -> String {
-    let mut s = vtium_subcommand(m, &["console", "status"], "vtium console status");
+    let mut s = vtium_subcommand(m, &["console", "status"], "vtium console status"); // not on screen: a command, not words
     s.push('\n');
     if let Some(why) = &units.listed {
         s.push_str(why);
         s.push('\n');
     }
     if units.units.is_empty() {
-        s.push_str(&format!("No vtium@, vtium-dev@, vtium-getty@ or vtium-dev-getty@ unit is loaded, and the journal of {} names none.\n", m.boot_words()));
+        s.push_str(&format!("{}\n", words::no_unit_loaded(m.boot_words())));
         return s;
     }
     let systemctl = m.program("systemctl");
@@ -146,28 +145,27 @@ pub fn consoles(m: &Machine, units: &Units) -> String {
             Some(Ok(ran)) => {
                 let o = &ran.out;
                 match (property(o, "ActiveState"), property(o, "SubState")) {
-                    ("", _) => line.push_str(" systemctl gives no state"),
+                    ("", _) => line.push_str(&format!(" {}", words::NO_STATE)),
                     (active, "") => line.push_str(&format!(" {active}")),
                     (active, sub) => line.push_str(&format!(" {active} ({sub})")),
                 }
                 let since = property(o, "ActiveEnterTimestamp");
                 if !since.is_empty() {
-                    line.push_str(&format!(" since {since}"));
+                    line.push_str(&format!(" {}", words::since(since)));
                 }
                 let n = property(o, "NRestarts");
                 if !n.is_empty() {
-                    let times = if n == "1" { "time" } else { "times" };
-                    line.push_str(&format!(", restarted {n} {times}"));
+                    line.push_str(&format!(", {}", words::restarted(n)));
                 }
             }
-            Some(Err(e)) => line.push_str(&format!(" cannot run systemctl: {e}")),
-            None => line.push_str(" state unknown without systemctl"),
+            Some(Err(e)) => line.push_str(&format!(" {}", words::cannot_run_systemctl(&e))),
+            None => line.push_str(&format!(" {}", words::STATE_UNKNOWN)),
         }
         if journal
             && !u.name.contains("-getty@")
             && let Some(r) = revision(m, &u.name)
         {
-            line.push_str(&format!(", revision {r}"));
+            line.push_str(&format!(", {}", words::revision(&r)));
         }
         s.push_str(&line);
         s.push('\n');
@@ -210,13 +208,11 @@ fn line(m: &Machine, dir: &str, file: &str) -> Option<String> {
     (!line.is_empty()).then_some(line)
 }
 
-const NO_CARD: &str = "No DRM card in /sys/class/drm.\n";
-
 /// The displays part: each card's driver and render node, and each of its
 /// connectors.
 pub fn displays(m: &Machine, _: &Units) -> String {
     let cards = match cards(m) {
-        Ok(c) if c.is_empty() => return NO_CARD.to_owned(),
+        Ok(c) if c.is_empty() => return format!("{}\n", words::NO_CARD),
         Ok(c) => c,
         Err(e) => return format!("{}\n", m.cannot("/sys/class/drm", &e)),
     };
@@ -234,27 +230,27 @@ pub fn displays(m: &Machine, _: &Units) -> String {
             .find(|r| r.starts_with("renderD"));
         s.push_str(&format!(
             "card{n}: {}, {}\n",
-            driver.map_or_else(|| "no driver".to_owned(), |d| format!("driver {d}")),
+            driver.map_or_else(|| words::NO_DRIVER.to_owned(), |d| words::driver(&d)),
             render.map_or_else(
-                || "no render node".to_owned(),
-                |r| format!("render node {r}")
+                || words::NO_RENDER_NODE.to_owned(),
+                |r| words::render_node(&r)
             ),
         ));
         for (name, dir) in connectors(m, Some(n)) {
             let mut said = vec![
-                line(m, &dir, "status").unwrap_or_else(|| "status unknown".to_owned()),
-                line(m, &dir, "enabled").unwrap_or_else(|| "enabled state unknown".to_owned()),
+                line(m, &dir, "status").unwrap_or_else(|| words::STATUS_UNKNOWN.to_owned()),
+                line(m, &dir, "enabled").unwrap_or_else(|| words::ENABLED_UNKNOWN.to_owned()),
             ];
             if let Some(mode) = line(m, &dir, "modes") {
-                said.push(format!("preferred mode {mode}"));
+                said.push(words::preferred_mode(&mode));
             }
             if let Some(edid) = Edid::read(m, &dir) {
-                said.push(edid.name().map_or_else(
-                    || "monitor has no name".to_owned(),
-                    |n| format!("monitor {n}"),
-                ));
+                said.push(
+                    edid.name()
+                        .map_or_else(|| words::MONITOR_NO_NAME.to_owned(), |n| words::monitor(&n)),
+                );
                 if let Some((w, h)) = edid.mm() {
-                    said.push(format!("{w}x{h} mm"));
+                    said.push(words::size_mm(w, h));
                 }
             }
             s.push_str(&format!("  {name}: {}\n", said.join(", ")));
@@ -275,26 +271,24 @@ pub fn configuration(m: &Machine, _: &Units) -> String {
                 .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
                 .map(|l| format!("    {l}\n"))
                 .collect();
-            s.push_str(&format!("{conf}, without comments and blank lines:\n"));
-            s.push_str(if kept.is_empty() {
-                "    (it sets nothing)\n"
+            s.push_str(&format!("{}\n", words::conf_kept(conf)));
+            if kept.is_empty() {
+                s.push_str(&format!("    {}\n", words::SETS_NOTHING));
             } else {
-                &kept
-            });
+                s.push_str(&kept);
+            }
         }
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
-            s.push_str(&format!(
-                "There is no {conf}, so vtium uses its defaults.\n"
-            ));
+            s.push_str(&format!("{}\n", words::no_conf(conf)));
         }
         Err(e) => s.push_str(&format!("{}\n", m.cannot(conf, &e))),
     }
     for dir in ["/etc/vtium", "/etc/vtium/fonts"] {
         match m.names(dir) {
-            Ok(names) if names.is_empty() => s.push_str(&format!("{dir} is empty.\n")),
-            Ok(names) => s.push_str(&format!("Files in {dir}: {}\n", names.join(", "))),
+            Ok(names) if names.is_empty() => s.push_str(&format!("{}\n", words::dir_empty(dir))),
+            Ok(names) => s.push_str(&format!("{}\n", words::files_in(dir, &names.join(", ")))),
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                s.push_str(&format!("There is no {dir}.\n"));
+                s.push_str(&format!("{}\n", words::no_dir(dir)));
             }
             Err(e) => s.push_str(&format!("{}\n", m.cannot(dir, &e))),
         }
@@ -302,7 +296,7 @@ pub fn configuration(m: &Machine, _: &Units) -> String {
     s.push_str(&vtium_subcommand(
         m,
         &["check-config"],
-        "vtium check-config",
+        "vtium check-config", // not on screen: a command, not words
     ));
     s
 }
@@ -310,41 +304,30 @@ pub fn configuration(m: &Machine, _: &Units) -> String {
 /// The logs part: each unit's latest log lines in the boot the report
 /// reads.
 pub fn logs(m: &Machine, units: &Units) -> String {
-    let mut s = String::from(
-        "The font helper and the image helper run inside their console's unit, so their lines are in its log.\n",
-    );
+    let mut s = format!("{}\n", words::HELPERS_IN_UNIT);
     match &units.journal {
         Journal::Missing => {
-            s.push_str("journalctl is not on this machine, so the report has no log.\n");
+            s.push_str(&format!("{}\n", words::NO_JOURNALCTL));
             return s;
         }
         Journal::Unreadable(said) => {
-            s.push_str(&format!(
-                "You cannot read the journal. Run the report as root (sudo vtium-config report > vtium-report.txt), or have root add your user to the systemd-journal group, whose members can read the whole journal: usermod -aG systemd-journal followed by your user name, and log in again. journalctl said: {said}\n"
-            ));
+            s.push_str(&format!("{}\n", words::journal_unreadable(said)));
             return s;
         }
         Journal::NoPreviousBoot(said) => {
-            s.push_str(&format!(
-                "The journal has no earlier boot, so there is no log of the previous boot. journald keeps logs across a reboot only when /var/log/journal exists. journalctl said: {said}\n"
-            ));
+            s.push_str(&format!("{}\n", words::no_previous_boot(said)));
             return s;
         }
         Journal::Readable => {}
     }
     let logged: Vec<&Unit> = units.units.iter().filter(|u| u.log.is_some()).collect();
     if logged.is_empty() {
-        s.push_str(&format!(
-            "No vtium@, vtium-dev@, vtium-getty@ or vtium-dev-getty@ unit logged anything in {}.\n",
-            m.boot_words()
-        ));
+        s.push_str(&format!("{}\n", words::nothing_logged(m.boot_words())));
     }
     for u in logged {
         s.push_str(&format!(
-            "\n{}, its last {} lines in {}:\n{}",
-            u.name,
-            m.lines,
-            m.boot_words(),
+            "\n{}\n{}",
+            words::last_lines(&u.name, m.lines, m.boot_words()),
             indented(u.log.as_deref().unwrap_or_default())
         ));
     }
@@ -355,10 +338,10 @@ pub fn logs(m: &Machine, units: &Units) -> String {
 /// root.
 pub fn kernel_state(m: &Machine, _: &Units) -> String {
     if m.euid != 0 {
-        return "needs root: sudo vtium-config report > vtium-report.txt\n".to_owned();
+        return format!("{}\n", words::NEEDS_ROOT);
     }
     let cards = match cards(m) {
-        Ok(c) if c.is_empty() => return NO_CARD.to_owned(),
+        Ok(c) if c.is_empty() => return format!("{}\n", words::NO_CARD),
         Ok(c) => c,
         Err(e) => return format!("{}\n", m.cannot("/sys/class/drm", &e)),
     };
@@ -388,7 +371,11 @@ pub fn kernel_state(m: &Machine, _: &Units) -> String {
         }
         match (read, first_error) {
             (Some((path, text)), _) => {
-                s.push_str(&format!("card{n}, from {path}:\n{}", indented(&text)));
+                s.push_str(&format!(
+                    "{}\n{}",
+                    words::card_state(n, path),
+                    indented(&text)
+                ));
             }
             (None, Some(e)) => s.push_str(&format!(
                 "card{n}: {}\n",

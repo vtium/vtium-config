@@ -33,6 +33,7 @@
 pub mod activate;
 pub mod checked;
 pub mod states;
+pub mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -43,7 +44,7 @@ use crate::found::Fonts;
 use crate::frit::{Frit, Origin};
 
 pub use activate::{Activated, Scope, activate};
-pub use states::{Counts, NOT_ALL_ACTIVE, NOT_INSTALLED, Off, State, judge};
+pub use states::{Counts, NOT_ALL_ACTIVE, Off, State, judge};
 
 /// What the walk reads besides the document.
 pub struct Machine<'a> {

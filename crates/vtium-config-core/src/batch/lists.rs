@@ -31,6 +31,8 @@ use vtium_settings::batch::{
 
 use crate::apply::Targets;
 
+use super::words;
+
 /// The two folders of lists: the packages' folder, whose files the
 /// package manager owns, and root's, beside the batch file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -217,18 +219,15 @@ fn masked(read: &Read, trust: &Trust) -> BTreeMap<PathBuf, PathBuf> {
 pub fn origin_words(origin: Origin<'_>) -> &str {
     match origin {
         Origin::BatchFile => "batch.conf",
-        Origin::FreshInstall => "fresh install",
+        Origin::FreshInstall => words::FRESH_INSTALL,
         Origin::List(list) => &list.name,
     }
 }
 
-/// The state `vtium config active` prints for a path that a list
-/// activates and where no file is installed. The batch does not judge
-/// such a path, because a package's list names optional fonts on
-/// purpose, so vtium-config looks for the file itself.
-pub const NOT_INSTALLED: &str = "not installed";
-
-/// Whether no file, folder or link is at `path`.
+/// Whether no file, folder or link is at `path`, which `vtium config
+/// active` says as [`words::NOT_INSTALLED`] for a path a list activates.
+/// The batch does not judge such a path, because a package's list names
+/// optional fonts on purpose, so vtium-config looks for the file itself.
 pub fn not_installed(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_err()
 }
@@ -257,21 +256,17 @@ pub fn activated_by(origin: &crate::found::Origin) -> Option<String> {
     use crate::found::Origin as Found;
     Some(match origin {
         Found::Nothing => return None,
-        Found::BatchFile => "Active: batch.conf lists it.".to_owned(),
-        Found::FreshInstall => "Active: the list of a fresh install activates it.".to_owned(),
+        Found::BatchFile => words::ACTIVE_BY_BATCH_FILE.to_owned(),
+        Found::FreshInstall => words::ACTIVE_BY_FRESH_INSTALL.to_owned(),
         Found::List {
             name,
             folder: Folder::Package,
-        } => format!("Active: the {name} package activates it."),
+        } => words::active_by_package(name),
         Found::List {
             name,
             folder: Folder::Admin,
-        } => format!("Active: root's list {name} in /etc/vtium/batch.d activates it."),
-        Found::TurnedOff { list: Some(name) } => {
-            format!("Not active: a line of batch.conf turns off what the {name} list activates.")
-        }
-        Found::TurnedOff { list: None } => {
-            "Not active: a line of batch.conf turns it off.".to_owned()
-        }
+        } => words::active_by_root(name),
+        Found::TurnedOff { list: Some(name) } => words::off_by_batch_file_over(name),
+        Found::TurnedOff { list: None } => words::OFF_BY_BATCH_FILE.to_owned(),
     })
 }

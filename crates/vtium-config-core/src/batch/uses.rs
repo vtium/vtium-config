@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::kind;
+use super::{kind, words};
 
 /// Where [`uses`] finds what the looks name: the font sets' folder, the
 /// folders of the color schemes, and the color maps and shaders each
@@ -237,35 +237,13 @@ pub fn users(path: &Path, conf: &str, places: &Places<'_>) -> Vec<String> {
     uses(path, conf, places)
         .into_iter()
         .map(|u| {
-            match (&u.through, &u.look) {
-                (Through::PointerTheme, None) => {
-                    return "vtium.conf's pointer-theme names this pointer theme. From the next login after the install, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place.".to_owned();
-                }
-                (Through::PointerTheme, Some(name)) => {
-                    return format!("Look {name} uses this pointer theme. From the next login after the install, look {name} shows vtium's own pointer pictures in its place.");
-                }
-                _ => {}
+            let look = u.look.as_deref();
+            match &u.through {
+                Through::PointerTheme => words::deactivate_pointer_theme(look),
+                Through::FontSet(frit) => words::deactivate_font(look, frit),
+                Through::Palette => words::deactivate_palette(look),
+                Through::Vtlook(vtlook) => words::deactivate_through_vtlook(look, kind, vtlook),
             }
-            let (who, after) = match &u.look {
-                None => (
-                    "The top level of vtium.conf".to_owned(),
-                    "each head that uses the top level renders".to_owned(),
-                ),
-                Some(name) => (format!("Look {name}"), format!("look {name} renders")),
-            };
-            let (uses, without) = match &u.through {
-                Through::FontSet(frit) => (
-                    format!("this font through the font set {frit}"),
-                    "without it",
-                ),
-                Through::Palette => ("this color scheme".to_owned(), "without it"),
-                Through::Vtlook(vtlook) => (
-                    format!("this {kind} through the vtlook {vtlook}"),
-                    "with no filter",
-                ),
-                Through::PointerTheme => (String::new(), ""),
-            };
-            format!("{who} uses {uses}. From the next login after the install, {after} {without}.")
         })
         .collect()
 }

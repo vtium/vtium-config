@@ -58,25 +58,25 @@ pub fn installed() -> String {
     for card in 0..CARDS {
         let _ = write!(
             out,
-            "[look card{card}]\nfont-name = proof\nfont-size = {}\n",
+            "[look card{card}]\nfont-name = proof\nfont-size = {}\n", // not on screen: the fixture's stand-in for a machine
             10 + card % 5
         );
     }
     for card in 0..CARDS {
-        let _ = write!(out, "[head gpu{card}]\nlook = card{card}\n");
+        let _ = write!(out, "[head gpu{card}]\nlook = card{card}\n"); // not on screen: the fixture's stand-in for a machine
     }
     out.push_str("[rules]\n");
     for card in 0..CARDS {
         for port in 1..=DISPLAYS_PER_CARD {
-            let _ = writeln!(out, "display connector:card{card}/DP-{port} -> gpu{card}");
+            let _ = writeln!(out, "display connector:card{card}/DP-{port} -> gpu{card}"); // not on screen: the fixture's stand-in for a machine
         }
     }
     for n in 0..KEYBOARDS.saturating_add(POINTERS) {
-        let _ = writeln!(out, "input path:{} -> gpu{}", port_path(n), n % CARDS);
+        let _ = writeln!(out, "input path:{} -> gpu{}", port_path(n), n % CARDS); // not on screen: the fixture's stand-in for a machine
     }
     out.push_str("input * -> ignore\n[labels]\n");
     for card in 0..CARDS {
-        let _ = writeln!(out, "connector:card{card}/DP-1 = Card {card}, left");
+        let _ = writeln!(out, "connector:card{card}/DP-1 = Card {card}, left"); // not on screen: the fixture's stand-in for a machine
     }
     out
 }
@@ -87,7 +87,7 @@ pub fn frits() -> BTreeMap<String, Vec<u8>> {
         .map(|n| {
             (
                 format!("set-{n:02}"),
-                format!("source=builtin:unifont\n# set {n}\n").into_bytes(),
+                format!("source=builtin:unifont\n# set {n}\n").into_bytes(), // not on screen: the fixture's stand-in for a machine
             )
         })
         .collect()
@@ -140,7 +140,7 @@ pub fn shared() -> Shared {
     let open = installed.replacen("font-size = 10", "font-size = 11", 1);
     let mut desk = InMemory::new();
     for n in 1..CONFIGURATIONS {
-        let text = format!("# configuration {n}\n{installed}");
+        let text = format!("# configuration {n}\n{installed}"); // not on screen: the fixture's stand-in for a machine
         desk = desk.with_draft(
             &format!("lab-{n:02}"),
             Content {
@@ -157,7 +157,7 @@ pub fn shared() -> Shared {
             draft: NAME.to_owned(),
             number: u32::try_from(number).unwrap_or(0),
             when: FIRST_WHEN.saturating_add(n.saturating_mul(3600)),
-            text: format!("# version {number}\n{installed}"),
+            text: format!("# version {number}\n{installed}"), // not on screen: the fixture's stand-in for a machine
         });
     }
     let mut shared = super::machine(
@@ -191,7 +191,7 @@ pub fn checked(shared: &mut Shared) {
                 "{}:{}: {}",
                 shown.display(),
                 i.saturating_add(1),
-                missing("proof", "JetBrains Mono", Named::ByName)
+                missing("proof", "JetBrains Mono", Named::ByName) // not on screen: the fixture's stand-in for a machine
             )
         })
         .collect();

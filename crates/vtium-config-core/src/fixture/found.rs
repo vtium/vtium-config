@@ -42,7 +42,7 @@ pub const LARGE_VTLOOKS: usize = 200;
 /// The trust rule's refusal of a file that belongs to user 1000.
 fn not_root(path: &str) -> Result<(), String> {
     Err(format!(
-        "{path}: the file belongs to user 1000, and only root may own it."
+        "{path}: the file belongs to user 1000, and only root may own it." // not on screen: the fixture's stand-in for a machine
     ))
 }
 
@@ -163,7 +163,7 @@ pub fn described(path: &Path) -> Described {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
     let faces = match name {
         "DejaVuSansMono.ttf" => vec![face(
-            "DejaVu Sans Mono",
+            "DejaVu Sans Mono", // not on screen: the fixture's stand-in for a machine
             true,
             true,
             &["Latin", "Greek", "Cyrillic"],
@@ -183,21 +183,21 @@ pub fn described(path: &Path) -> Described {
             )
         }],
         "NotoColorEmoji.ttf" => vec![face(
-            "Noto Color Emoji",
+            "Noto Color Emoji", // not on screen: the fixture's stand-in for a machine
             true,
             false,
             &[],
             &[Group::ColorEmoji],
         )],
         "cullet-mono.otf" => vec![face(
-            "Cullet Mono",
+            "Cullet Mono", // not on screen: the fixture's stand-in for a machine
             true,
             true,
             &["Latin", "Greek", "Cyrillic"],
             &[Group::BoxDrawing, Group::NerdFonts],
         )],
         "Mine-Regular.ttf" => vec![face("Mine", true, false, &["Latin"], &[])],
-        _ => return Described::NotAFont("there is no such file".to_owned()),
+        _ => return Described::NotAFont("there is no such file".to_owned()), // not on screen: the fixture's stand-in for a machine
     };
     Described::Font(Description {
         format: Format::OpenType,
@@ -289,7 +289,7 @@ pub fn padnoir_effects() -> Effects {
                 "green",
                 From::Administrator,
                 vec![filter(false, "glow", &[], Built::Unknown)],
-                Err("/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind or cube".to_owned()),
+                Err("/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind or cube".to_owned()), // not on screen: the fixture's stand-in for a machine
                 &[],
             ),
             vtlook(
@@ -384,7 +384,7 @@ pub fn padnoir_palettes() -> Palettes {
                 etc,
                 "broken",
                 Origin::Nothing,
-                Err("/etc/vtium/palettes/broken.palette:3: This line is not a setting. Each line of a color scheme reads key = value, or is a comment that starts with #.".to_owned()),
+                Err("/etc/vtium/palettes/broken.palette:3: This line is not a setting. Each line of a color scheme reads key = value, or is a comment that starts with #.".to_owned()), // not on screen: the fixture's stand-in for a machine
             ),
         ],
         folders: Vec::new(),
@@ -401,7 +401,7 @@ pub fn padnoir_pointers() -> Vec<Resource> {
         Origin::Nothing,
     );
     stray.trust = Err(
-        "/usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves the theme's folder."
+        "/usr/share/icons/stray/cursors/left_ptr: this symbolic link leaves the theme's folder." // not on screen: the fixture's stand-in for a machine
             .to_owned(),
     );
     vec![
@@ -532,7 +532,7 @@ fn large_description(i: usize) -> Described {
         .filter(|g| (*g as usize + i).is_multiple_of(4))
         .collect();
     let mut f = face(
-        &format!("Family {i:04}"),
+        &format!("Family {i:04}"), // not on screen: the fixture's stand-in for a machine
         outline,
         i.is_multiple_of(2),
         &scripts,
@@ -595,7 +595,7 @@ fn large_effects() -> Effects {
         if bloom {
             let file = look.file.clone().unwrap_or_default();
             look.reads = Err(format!(
-                "{}:9: spatial filter 2 of 2, bloom: checking: found bloom, needs scanlines, sharpen, mask, curvature or crt",
+                "{}:9: spatial filter 2 of 2, bloom: checking: found bloom, needs scanlines, sharpen, mask, curvature or crt", // not on screen: the fixture's stand-in for a machine
                 file.display()
             ));
         }

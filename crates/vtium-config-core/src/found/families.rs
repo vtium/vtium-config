@@ -33,6 +33,7 @@ use crate::describe::{Format, Group};
 use crate::discover::Described;
 
 use super::fonts::FontFile;
+use super::words;
 
 /// How a font draws: from bitmaps at fixed sizes, or from outlines at any
 /// size.
@@ -86,18 +87,18 @@ impl Class {
     /// The class's name, as the tree's second level shows it.
     pub const fn name(self) -> &'static str {
         match self {
-            Class::Monospace => "Monospace",
-            Class::SansSerif => "Sans serif",
-            Class::Serif => "Serif",
-            Class::Console => "Console fonts (PSF)",
-            Class::OpenTypeBitmap => "OpenType bitmaps",
-            Class::BdfPcf => "BDF and PCF fonts",
-            Class::Hex => "Unifont .hex fonts",
-            Class::Proportional => "Proportional",
-            Class::Symbols => "Symbols and glyphs",
-            Class::BuiltIn => "Built into vtium",
-            Class::Waiting => "Not described yet",
-            Class::Unreadable => "Cannot be read",
+            Class::Monospace => words::MONOSPACE,
+            Class::SansSerif => words::SANS_SERIF,
+            Class::Serif => words::SERIF,
+            Class::Console => words::CONSOLE,
+            Class::OpenTypeBitmap => words::OPENTYPE_BITMAP,
+            Class::BdfPcf => words::BDF_PCF,
+            Class::Hex => words::HEX,
+            Class::Proportional => words::PROPORTIONAL,
+            Class::Symbols => words::SYMBOLS,
+            Class::BuiltIn => words::BUILT_IN,
+            Class::Waiting => words::WAITING,
+            Class::Unreadable => words::UNREADABLE,
         }
     }
 }

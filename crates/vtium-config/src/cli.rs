@@ -181,7 +181,7 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
         .ok()
         .and_then(|o| match o.words.split_first() {
             Some((c, rest)) if c == "report" && crate::report::saves(rest) => {
-                Some(crate::report::ROOT_SAVES_NOTHING.to_owned())
+                Some(crate::report::words::ROOT_SAVES_NOTHING.to_owned())
             }
             _ => None,
         });

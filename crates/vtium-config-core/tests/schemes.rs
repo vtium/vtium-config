@@ -190,10 +190,8 @@ fn revert_to_saved_drops_the_scheme_changes() {
         .expect("made");
     let lost = vtium_config_core::versions::revert::lost(docs.document());
     assert_eq!(lost.schemes, 2);
-    assert_eq!(
-        vtium_config_core::versions::words::lost(&lost),
-        "2 changes are lost: 2 color scheme changes."
-    );
+    let said = vtium_config_core::versions::words::lost(&lost);
+    assert!(said.contains(&schemes::words::count(2)), "{said}");
     assert_eq!(
         docs.change(vtium_config_core::versions::revert::revert(Some(INSTALLED))),
         Ok(Done::Made)
@@ -350,9 +348,7 @@ fn a_scheme_the_strict_reader_refuses_names_the_scheme_and_the_line() {
     let broken = "background = #202020\npalette = 300=#ffffff\n";
     let refused = schemes::refusal("mine", broken.as_bytes()).expect("refused");
     assert!(
-        refused.starts_with(
-            "The color scheme mine is not installed, because vtium cannot read its line 2: "
-        ),
+        refused.starts_with(&schemes::words::unreadable_line("mine", 2, "")),
         "{refused}"
     );
 }

@@ -122,8 +122,8 @@ fn install_schemes(shared: &mut Shared) {
         .filter(|f| f.resource.path.parent() == Some(admin))
         .map(|f| {
             let text = match &f.colors {
-                Ok(p) => crate::schemes::text(&format!("{}: a scheme of the fixture", f.name), p),
-                Err(_) => "this line is not a setting\n".to_owned(),
+                Ok(p) => crate::schemes::text(&format!("{}: a scheme of the fixture", f.name), p), // not on screen: the fixture's stand-in for a machine
+                Err(_) => "this line is not a setting\n".to_owned(), // not on screen: the fixture's stand-in for a machine
             };
             (f.name.clone(), text.into_bytes())
         })

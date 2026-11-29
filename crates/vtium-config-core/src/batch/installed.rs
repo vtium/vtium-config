@@ -7,7 +7,7 @@ use vtium_settings::batch::{self as active, Batch, Entry, off_line};
 
 use crate::apply::Targets;
 
-use super::{Change, Changes, Start, View};
+use super::{Change, Changes, Start, View, words};
 
 /// The batch file that an install to `targets` writes: the one vtium
 /// reads, [`active::BATCH_FILE`], for the system's directories, and
@@ -116,10 +116,7 @@ impl Installed {
                 .filter(|&&b| b == b'\n')
                 .count()
                 .saturating_add(1);
-            format!(
-                "{}:{line}: this line is not UTF-8 text. vtium ignores the line, and vtium-config cannot keep it in the file it writes. Fix the line or remove it as root, then install again.",
-                path.display()
-            )
+            words::not_utf8(&path.display().to_string(), line)
         })
     }
 }
@@ -137,7 +134,7 @@ pub const HEADER: &str = "\
 # vtium-config activate and vtium-config deactivate change it through a
 # draft, and root can edit it.
 
-";
+"; // not on screen: the comment vtium-config writes atop batch.conf
 
 /// The path a line of a batch file names, if it names one.
 fn line_path(line: &str) -> Option<PathBuf> {

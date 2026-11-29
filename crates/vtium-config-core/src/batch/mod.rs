@@ -38,6 +38,7 @@ mod lists;
 mod missing;
 mod resource;
 mod uses;
+pub mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -49,8 +50,7 @@ use crate::outcome::Fail;
 pub use command::{Done, Resources, State, command};
 pub use installed::{HEADER, Installed, applied, base, batch_file, fresh};
 pub use lists::{
-    Folders, NOT_INSTALLED, Off, Start, View, activated_by, list_lines, not_installed,
-    origin_words, start,
+    Folders, Off, Start, View, activated_by, list_lines, not_installed, origin_words, start,
 };
 pub use resource::{kind, named, rule_user, trusted};
 pub use uses::{
@@ -104,10 +104,9 @@ impl Changes {
                     .split_once('\t')
                     .and_then(|(s, t)| Some((plain(s.trim())?, plain(t.trim())?)));
                 let Some((source, target)) = pair else {
-                    return Err(Fail::File(format!(
-                        "{} line {}: vtium-config cannot read this line. An install line reads install SOURCE, a tab, and TARGET, with absolute paths.",
-                        shown.display(),
-                        n.saturating_add(1)
+                    return Err(Fail::File(words::bad_install_line(
+                        &shown.display().to_string(),
+                        n.saturating_add(1),
                     )));
                 };
                 changes.set_install(source, Some(target));
@@ -122,10 +121,9 @@ impl Changes {
                 Some((plain(rest.trim())?, change))
             });
             let Some((path, change)) = parsed else {
-                return Err(Fail::File(format!(
-                    "{} line {}: vtium-config cannot read this line. Each line reads activate PATH or deactivate PATH, with an absolute path.",
-                    shown.display(),
-                    n.saturating_add(1)
+                return Err(Fail::File(words::bad_change_line(
+                    &shown.display().to_string(),
+                    n.saturating_add(1),
                 )));
             };
             changes.set(path, Some(change));
@@ -136,11 +134,11 @@ impl Changes {
     /// The text of the `NAME.batch` file of the draft `draft`.
     pub fn text(&self, draft: &str) -> String {
         let mut out = format!(
-            "# The changes that draft {draft} makes to the resources vtium may use.\n# vtium-config applies them when it installs the draft.\n"
+            "# The changes that draft {draft} makes to the resources vtium may use.\n# vtium-config applies them when it installs the draft.\n" // not on screen: the comment atop a draft's NAME.batch file
         );
         for (source, target) in &self.installs {
             out.push_str(&format!(
-                "install {}\t{}\n",
+                "install {}\t{}\n", // not on screen: a line of a draft's NAME.batch file
                 source.display(),
                 target.display()
             ));
@@ -248,13 +246,11 @@ impl Changes {
     }
 }
 
-/// `1 change to the active resources`, or `N changes ...`, as the state
-/// line and `revert --dry-run` count a draft's changes.
+/// [`words::resource_changes`], at the path the crate's root names it by
+/// until the root's own move of its words names it there (ADR-1514 D8,
+/// slice 2).
 pub fn resource_changes(n: usize) -> String {
-    match n {
-        1 => "1 change to the active resources".to_owned(),
-        n => format!("{n} changes to the active resources"),
-    }
+    words::resource_changes(n)
 }
 
 /// `word` as a path the batch file can list: an absolute path without

@@ -16,7 +16,7 @@
 use vtium_config_widgets::canvas::{self, Row, put, span};
 use vtium_config_widgets::color::{Color, Style};
 
-use super::{Place, Preview};
+use super::{Place, Preview, words};
 
 /// The sample content of the Looks and Effects tabs' preview, one line a
 /// row, each run of text with its style: a shell prompt, a short listing,
@@ -46,12 +46,12 @@ pub fn sample_rows() -> Vec<Row> {
     vec![
         prompt("$ ls -l"),
         vec![
-            span("drwxr-xr-x  2 user user 4096 Nov 10 09:12 ", Style::PLAIN),
+            span("drwxr-xr-x  2 user user 4096 Nov 10 09:12 ", Style::PLAIN), // not on screen: the sample screen's ls -l output, not words
             span("drafts", c(Color::Cyan)),
         ],
-        plain("-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt"),
+        plain("-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt"), // not on screen: the sample screen's ls -l output, not words
         vec![
-            span("-rwxr-xr-x  1 user user  512 Nov  9 17:40 ", Style::PLAIN),
+            span("-rwxr-xr-x  1 user user  512 Nov  9 17:40 ", Style::PLAIN), // not on screen: the sample screen's ls -l output, not words
             span("build.sh", c(Color::BrightGreen)),
         ],
         prompt("$ colors"),
@@ -73,17 +73,17 @@ pub fn sample_rows() -> Vec<Row> {
             span("white", c(Color::BrightWhite)),
         ],
         vec![
-            span("Bold text", bold),
+            span(words::SAMPLE_BOLD, bold),
             span(" and ", Style::PLAIN),
-            span("italic text", italic),
-            span(" beside plain text.", Style::PLAIN),
+            span(words::SAMPLE_ITALIC, italic),
+            span(words::SAMPLE_PLAIN, Style::PLAIN),
         ],
         plain("┌──────────┬──────────┐"),
         plain("│ name     │ size     │"),
         plain("├──────────┼──────────┤"),
         plain("│ plan.txt │ 1.8 KiB  │"),
         plain("└──────────┴──────────┘"),
-        plain("Accents: café, naïve, Ångström, Straße, žluťoučký"),
+        plain(words::SAMPLE_ACCENTS),
         prompt("$ "),
     ]
 }
