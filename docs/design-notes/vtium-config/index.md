@@ -28,7 +28,7 @@ Every key a screen names for pressing is written in brackets, as `[Ctrl+S] Save`
 
 ## The person and the machine
 
-One person uses vtium-config on padnoir, a laptop. Its display is the built-in panel, eDP-1, and its HDMI-A-1 connector has nothing plugged in. Its inputs are the AT Translated Set 2 keyboard, a SynPS/2 Synaptics TouchPad, the ThinkPad Extra Buttons and a power button. vtium-config runs on padnoir's console, which is a vtium console, so it can try a font there live.
+One person uses vtium-config on padnoir, a laptop. Its display is the built-in panel, eDP-1, and its HDMI-A-1 connector has nothing plugged in. Its inputs are the AT Translated Set 2 keyboard, a SynPS/2 Synaptics TouchPad, the ThinkPad Extra Buttons and a power button. vtium-config runs on padnoir's console, which is a vtium console, so Use can apply a look to it.
 
 The machine's fonts are few, so each one shows a case:
 
@@ -46,7 +46,7 @@ The person keeps one configuration, padnoir, from chapter to chapter, and [chapt
 | | Chapter | What the person does | The top row at its end |
 |---|---|---|---|
 | 1 | [Opening vtium-config on a first run](01-first-run.md) | runs vtium-config for the first time and meets the frame, the Problems screen, the tabs with the Fonts tab's tree, and the menus | `padnoir · 4 problems` |
-| 2 | [Choosing a font and its size](02-font-and-size.md) | browses the fonts' tree, sets My-Look to 11 pt, undoes and redoes it, and tries a font live | `padnoir ● 1 not saved · 4 problems` |
+| 2 | [Choosing a font and its size](02-font-and-size.md) | browses the fonts' tree, sets My-Look to 11 pt, undoes and redoes it, and uses the look on the console, with 10 s to keep it | `padnoir ● 1 not saved · 4 problems` |
 | 3 | [Saving, and what Save shows](03-saving.md) | comes back to the change, reads Show changes and Save's review, and saves | `padnoir · 4 problems`, 11 pt saved |
 | 4 | [When the file changed on disk](04-changed-on-disk.md) | saves 12 pt while root has changed the file by hand, and merges the two | `padnoir · 4 problems`, 12 pt saved |
 | 5 | [Looks and effects](05-looks-and-effects.md) | reads the Looks tab's lists and the Effects tab, makes the look Evening, and saves | `padnoir · 4 problems` |
