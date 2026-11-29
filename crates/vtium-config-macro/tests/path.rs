@@ -5,8 +5,8 @@
 //! - ADR-1208 D6: the failure report and its keys from the start.
 
 use vtium_config_macro::{
-    Character, Count, Key, KeyPath, KeyPress, KeyStep, Label, Mods, Step, Text, failure_name,
-    failure_report, parse, words,
+    Character, Count, Key, KeyPath, KeyPress, KeyStep, Label, Mods, Step, Text, failure_report,
+    parse, words,
 };
 
 fn ch(mods: Mods, c: char) -> KeyPress {
@@ -74,19 +74,6 @@ fn a_key_path_reads_back_from_its_text() {
     );
     // A digit is a key of its own, not a count.
     assert_eq!("Down 3".parse::<KeyPath>().unwrap().keys().len(), 2);
-}
-
-#[test]
-fn failure_name_reads_as_the_scenario_tests_name_one() {
-    let p: KeyPath = "Up Up Enter Down r q l".parse().unwrap();
-    assert_eq!(
-        failure_name("vtium 80×25", &p),
-        "vtium 80×25: Up Up Enter Down r q l"
-    );
-    assert_eq!(
-        failure_name("vtium 80×25", &KeyPath::new()),
-        words::no_keys("vtium 80×25")
-    );
 }
 
 #[test]

@@ -49,9 +49,6 @@ use vtium_config_widgets::keys::{Code, Key, Mods};
 use crate::sheets::{Act, Sheet};
 use draw::Shown;
 
-/// The installed file Show changes compares the document against.
-pub const INSTALLED: &str = "/etc/vtium/vtium.conf";
-
 /// The action of File › Show changes, which the Problems list also hands
 /// over for a line of vtium.conf. Carrying a line, it opens the whole file
 /// at that line.

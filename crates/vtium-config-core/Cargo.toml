@@ -63,3 +63,15 @@ vtium-config-macro = { path = "../vtium-config-macro" }
 # map's machine and a large one, each a `Shared` over a desk kept in
 # memory. Tests and tools turn it on; vtium-config's binary does not.
 fixture = []
+# The hooks that only tests read: how often this thread read each kind's
+# folders, the origins of a specimen's characters, the shared state's font
+# state of a file, and the console's font sets for a fresh install. Only
+# [dev-dependencies] lines turn it on, so no shipped binary carries them.
+#
+# References:
+# - ADR-1515: code that only tests name stays out of the shipped build.
+test-hooks = []
+
+[dev-dependencies]
+# The crate's own test hooks, for its integration tests.
+vtium-config-core = { path = ".", features = ["test-hooks"] }

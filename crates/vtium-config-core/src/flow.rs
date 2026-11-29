@@ -312,59 +312,9 @@ impl Flow {
         ]
     }
 
-    /// The column `item` sits in.
-    pub fn column_of(&self, item: Item) -> usize {
-        match item {
-            Item::Base | Item::Display(_) => 0,
-            Item::Rule(r) => match self.rules.get(r).map(|r| r.kind) {
-                Some(Kind::Input) => 4,
-                _ => 1,
-            },
-            Item::New(New::DisplayRule) => 1,
-            Item::Head(_) | Item::Special(_) | Item::Policy | Item::New(New::Head) => 2,
-            Item::HeadLook(_) | Item::Look(_) | Item::New(New::Look) => 3,
-            Item::New(New::InputRule) => 4,
-            Item::Input(_) => 5,
-        }
-    }
-
     /// Whether `item` is in the flow as it stands.
     pub fn has(&self, item: Item) -> bool {
         self.columns().iter().any(|c| c.contains(&item))
-    }
-
-    /// The items `item`'s lines reach toward the heads, which `f` steps
-    /// through: a device's rule; a rule's target; and from a head, a look
-    /// or a target that is not a head, the rules that send to it.
-    pub fn follows(&self, item: Item) -> Vec<Item> {
-        let device = |d: Option<&Device>| d.and_then(|d| d.rule).map(Item::Rule);
-        let sending = |to: &dyn Fn(Target, Kind) -> bool| -> Vec<Item> {
-            self.rules
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| to(self.target(r), r.kind))
-                .map(|(i, _)| Item::Rule(i))
-                .collect()
-        };
-        match item {
-            Item::Display(d) => device(self.displays.get(d)).into_iter().collect(),
-            Item::Input(d) => device(self.inputs.get(d)).into_iter().collect(),
-            Item::Rule(r) => {
-                let Some(rule) = self.rules.get(r) else {
-                    return Vec::new();
-                };
-                match (self.target(rule), rule.kind) {
-                    (Target::Head(h), Kind::Display) => vec![Item::Head(h)],
-                    (Target::Head(h), Kind::Input) => vec![Item::HeadLook(h)],
-                    (Target::Special(s), _) => vec![Item::Special(s)],
-                    (Target::Missing, _) => Vec::new(),
-                }
-            }
-            Item::Head(h) => sending(&|t, k| t == Target::Head(h) && k == Kind::Display),
-            Item::HeadLook(h) => sending(&|t, k| t == Target::Head(h) && k == Kind::Input),
-            Item::Special(s) => sending(&|t, _| t == Target::Special(s)),
-            Item::Base | Item::Look(_) | Item::Policy | Item::New(_) => Vec::new(),
-        }
     }
 
     /// The name an item goes by in the status line's list of tags and on
@@ -402,19 +352,5 @@ impl Flow {
             Item::Policy => crate::words::policy(&self.policy),
             Item::New(_) => String::new(),
         }
-    }
-
-    /// The heads that can be active: those a display present is sent to.
-    pub fn activatable(&self) -> Vec<usize> {
-        (0..self.heads.len())
-            .filter(|h| {
-                self.displays.iter().any(|d| {
-                    d.found
-                        && d.rule
-                            .and_then(|r| self.rules.get(r))
-                            .is_some_and(|r| self.target(r) == Target::Head(*h))
-                })
-            })
-            .collect()
     }
 }

@@ -471,7 +471,7 @@ Use needs a vtium console with `allow-font-ops` on, and padnoir's console is one
 
 ## Quitting
 
-`q` asks first, because one change is not saved: "1 change is not saved. [s] Save, then quit  [q] Quit, the draft keeps it  [Esc] Stay". The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
+`q` asks first, because one change is not saved: "1 change is not saved. If you quit, the draft keeps it.", with `[s] Save, then quit  [Esc] Cancel  [q] Quit` on the action bar. The person presses `q` again, and vtium-config quits. The draft already holds the change, and one line on the shell says that it waits:
 
 `vtium-config: padnoir has 1 change, not saved. vtium config tui opens it again.`
 

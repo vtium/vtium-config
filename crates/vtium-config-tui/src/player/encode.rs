@@ -21,8 +21,8 @@
 //! - ADR-1208 D2: a letter after a modifier names the key, and a modifier
 //!   is the left-hand key unless the macro names the right.
 
-use vtium_config_macro::{Character, Key as MacroKey, KeyPress, Mods as MacroMods};
-use vtium_config_widgets::keys::{Button, Code, Decoder, Event, Key, Mods, Mouse};
+use vtium_config_macro::{Key as MacroKey, KeyPress, Mods as MacroMods};
+use vtium_config_widgets::keys::{Decoder, Event, Key};
 use vtium_term::{Key as TermKey, MouseButton, MouseEvent, Terminal};
 
 use super::words;
@@ -226,44 +226,6 @@ fn read_as(events: &[Event]) -> String {
     }
 }
 
-/// The key a macro writes for `key`, as the TUI decodes it, or `None` for
-/// a key that a macro has no name for, such as Insert. A
-/// [`Encoder::key`] of the result gives `key` again for every key the
-/// decoder makes from a vtium console's bytes.
-pub fn press_of(key: &Key) -> Option<KeyPress> {
-    let named = match key.code {
-        Code::Up => MacroKey::Up,
-        Code::Down => MacroKey::Down,
-        Code::Left => MacroKey::Left,
-        Code::Right => MacroKey::Right,
-        Code::Home => MacroKey::Home,
-        Code::End => MacroKey::End,
-        Code::PageUp => MacroKey::PageUp,
-        Code::PageDown => MacroKey::PageDown,
-        Code::Enter => MacroKey::Enter,
-        Code::Tab => MacroKey::Tab,
-        Code::Backspace => MacroKey::Backspace,
-        Code::Delete => MacroKey::Delete,
-        Code::Escape => MacroKey::Escape,
-        Code::F(n) => MacroKey::NAMED
-            .iter()
-            .find(|(name, _)| *name == format!("F{n}"))
-            .map(|(_, k)| *k)?,
-        Code::Char(' ') => MacroKey::Space,
-        Code::Char(c) => MacroKey::Char(Character::new(c)?),
-        Code::Insert => return None,
-    };
-    Some(KeyPress {
-        mods: MacroMods {
-            ctrl: key.mods.contains(Mods::CTRL),
-            alt: key.mods.contains(Mods::ALT),
-            shift: key.mods.contains(Mods::SHIFT),
-            ..MacroMods::NONE
-        },
-        key: named,
-    })
-}
-
 /// The key the action bar writes in its brackets, such as `Ctrl+S`,
 /// `PgDn` or `Space`, as a macro's key, or `None` for a key a macro has
 /// no name for.
@@ -284,17 +246,6 @@ pub fn press_of_bar(bar_key: &str) -> Option<KeyPress> {
     }
 }
 
-/// Whether `event` is the press of the left button.
-pub fn is_press(event: &Event) -> bool {
-    matches!(
-        event,
-        Event::Mouse(Mouse {
-            button: Button::Press(0),
-            ..
-        })
-    )
-}
-
 #[cfg(test)]
 #[expect(
     clippy::unwrap_used,
@@ -304,6 +255,57 @@ pub fn is_press(event: &Event) -> bool {
 )]
 mod tests {
     use super::*;
+    use vtium_config_macro::Character;
+    use vtium_config_widgets::keys::{Button, Code, Mods, Mouse};
+
+    /// The key a macro writes for `key`, as the TUI decodes it, or `None` for
+    /// a key that a macro has no name for, such as Insert. A
+    /// `Encoder::key` of the result gives `key` again for every key the
+    /// decoder makes from a vtium console's bytes.
+    fn press_of(key: &Key) -> Option<KeyPress> {
+        let named = match key.code {
+            Code::Up => MacroKey::Up,
+            Code::Down => MacroKey::Down,
+            Code::Left => MacroKey::Left,
+            Code::Right => MacroKey::Right,
+            Code::Home => MacroKey::Home,
+            Code::End => MacroKey::End,
+            Code::PageUp => MacroKey::PageUp,
+            Code::PageDown => MacroKey::PageDown,
+            Code::Enter => MacroKey::Enter,
+            Code::Tab => MacroKey::Tab,
+            Code::Backspace => MacroKey::Backspace,
+            Code::Delete => MacroKey::Delete,
+            Code::Escape => MacroKey::Escape,
+            Code::F(n) => MacroKey::NAMED
+                .iter()
+                .find(|(name, _)| *name == format!("F{n}"))
+                .map(|(_, k)| *k)?,
+            Code::Char(' ') => MacroKey::Space,
+            Code::Char(c) => MacroKey::Char(Character::new(c)?),
+            Code::Insert => return None,
+        };
+        Some(KeyPress {
+            mods: MacroMods {
+                ctrl: key.mods.contains(Mods::CTRL),
+                alt: key.mods.contains(Mods::ALT),
+                shift: key.mods.contains(Mods::SHIFT),
+                ..MacroMods::NONE
+            },
+            key: named,
+        })
+    }
+
+    /// Whether `event` is the press of the left button.
+    fn is_press(event: &Event) -> bool {
+        matches!(
+            event,
+            Event::Mouse(Mouse {
+                button: Button::Press(0),
+                ..
+            })
+        )
+    }
 
     fn press(text: &str) -> KeyPress {
         let path: vtium_config_macro::KeyPath = text.parse().expect("a key");

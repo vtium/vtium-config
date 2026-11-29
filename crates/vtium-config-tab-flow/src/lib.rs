@@ -148,7 +148,9 @@ impl FlowTab {
     }
 
     /// Draws in color from now on where `color` holds, as the shell finds
-    /// out from the terminal and `NO_COLOR`.
+    /// out from the terminal and `NO_COLOR`. Only tests change it on a tab
+    /// that is open, to draw one screen in color and without.
+    #[cfg(any(test, feature = "test-hooks"))]
     pub fn set_color(&mut self, color: bool) {
         self.color = color;
     }

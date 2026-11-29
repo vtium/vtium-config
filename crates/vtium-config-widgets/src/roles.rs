@@ -213,14 +213,6 @@ impl Role {
         self.entry().0
     }
 
-    /// The role named `name`.
-    pub fn of_name(name: &str) -> Option<Role> {
-        TABLE
-            .iter()
-            .find(|(_, n, _)| *n == name)
-            .map(|(r, _, _)| *r)
-    }
-
     /// The role's look in the `console` set, today's look.
     pub fn look(self) -> Style {
         self.entry().1
@@ -283,7 +275,7 @@ mod tests {
             Role::Live => (Some(93), true, false, true),
             Role::Heading => (Some(97), true, false, false),
             Role::Problems => text(palette::ERROR),
-            Role::Dim | Role::MenuGreyed | Role::SearchHelp | Role::Inactive => text(palette::GREY),
+            Role::Dim | Role::MenuGreyed | Role::SearchHelp | Role::Inactive => text(Color::Grey),
             Role::SetAside => text(Color::Grey),
             Role::Active | Role::DiffAdded | Role::Input => text(Color::Green),
             Role::Missing | Role::DiffRemoved => text(Color::Red),
@@ -302,10 +294,12 @@ mod tests {
         for (i, role) in all.iter().enumerate() {
             assert!(!all.iter().skip(i + 1).any(|r| r == role), "{role:?} twice");
             assert!(!role.name().is_empty(), "{role:?}");
-            assert_eq!(Role::of_name(role.name()), Some(*role));
+            assert!(
+                !all.iter().skip(i + 1).any(|r| r.name() == role.name()),
+                "{role:?}'s name twice"
+            );
         }
-        assert_eq!(Role::of_name("menu-highlight"), Some(Role::MenuHighlight));
-        assert_eq!(Role::of_name("blue"), None);
+        assert_eq!(Role::MenuHighlight.name(), "menu-highlight");
     }
 
     #[test]

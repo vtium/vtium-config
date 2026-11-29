@@ -236,25 +236,6 @@ pub fn column(row: &Row, cell: usize) -> usize {
     chars.saturating_add(cell.saturating_sub(used))
 }
 
-/// `text` in at most `n` cells of the console's screen, cut in the middle
-/// with `…`, so the end that tells devices apart still shows.
-pub fn mid(text: &str, n: usize) -> String {
-    if cells(text) <= n {
-        return text.to_owned();
-    }
-    if n < 5 {
-        return fit(text, n);
-    }
-    let shown_text = printable(text);
-    let parts = clusters(&shown_text);
-    let head = n.saturating_sub(1).div_ceil(2);
-    let tail = n.saturating_sub(1).saturating_sub(head);
-    let mut out = kept(&parts, head, false);
-    out.push('…');
-    out.push_str(&kept(&parts, tail, true));
-    out
-}
-
 /// `text` in at most `n` cells of the console's screen, cut at its start
 /// with `…`, so a path keeps its file name.
 pub fn tail(text: &str, n: usize) -> String {
@@ -413,10 +394,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_long_name_is_cut_in_the_middle_or_at_its_start_and_keeps_its_end() {
-        assert_eq!(mid("edid:AAA:0x0001:LARGE00001", 13), "edid:A…E00001");
-        assert_eq!(mid("keyboard", 10), "keyboard");
-        assert_eq!(mid("Logitech USB Receiver", 10), "Logit…iver");
+    fn a_long_name_is_cut_at_its_start_and_keeps_its_end() {
         assert_eq!(tail("/usr/share/fonts/Tiny5.bdf", 11), "…/Tiny5.bdf");
         assert_eq!(tail("/x/Tiny5.bdf", 12), "/x/Tiny5.bdf");
         assert_eq!(tail("ab键盘", 4), "…盘");
@@ -469,7 +447,6 @@ mod tests {
         assert_eq!(wrap("கொகொகொ", 4, 9), ["கொகொ", "கொ"]);
         // the last line kept marks the text left out
         assert_eq!(wrap("键盘 键盘 键盘", 9, 1), ["键盘 键…"]);
-        assert_eq!(mid("键盘ab键盘cd键盘", 9), "键盘…键盘");
         assert_eq!(pick(4, &["键盘键", "键盘"]), "键盘");
     }
 

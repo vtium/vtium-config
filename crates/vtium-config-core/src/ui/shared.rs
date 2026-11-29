@@ -22,13 +22,13 @@
 //! - ADR-1206 D2, its note of 2026-11-28: `shared` holds the font states, and one step of update recomputes them.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use vtium_config_widgets::tab::{Fixes, Previews};
 
 use crate::document::{self, Documents};
 use crate::drafts::Checked;
-use crate::fontuse::{FontStates, State};
+use crate::fontuse::FontStates;
 pub use crate::preview::Pictures;
 
 /// What every tab reads.
@@ -187,7 +187,8 @@ impl Shared {
     /// The state of the font file at `path` for the open document: a file
     /// the scan found, or one a font set of the document names, as the
     /// font states hold it; `None` for any other.
-    pub fn font_state(&self, path: &Path) -> Option<&State> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn font_state(&self, path: &std::path::Path) -> Option<&crate::fontuse::State> {
         let table = self.fonts.table();
         if let Some(u) = table.used_at(path) {
             return table.used.fonts.get(u).map(|f| &f.state);
@@ -507,11 +508,6 @@ impl Askers {
         self.waiting.push_back((asker, query));
     }
 
-    /// The oldest query not yet answered, and who asked it.
-    pub fn front(&self) -> Option<(Asker, Query)> {
-        self.waiting.front().copied()
-    }
-
     /// Takes the oldest query off the queue.
     pub fn pop(&mut self) -> Option<(Asker, Query)> {
         self.waiting.pop_front()
@@ -587,6 +583,7 @@ mod tests {
     use super::*;
     use crate::document::{Base, Change, Content, Document, Edit, InMemory, Installed};
     use crate::drafts::Verdict;
+    use std::path::Path;
 
     const TEXT: &str = "version = 1\n[look big]\nfnot-size = 11\n";
     const SHOWN: &str = "/home/user/.config/vtium/drafts/north.conf";

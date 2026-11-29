@@ -57,7 +57,7 @@ use std::time::Duration;
 
 pub use chord::Unpressable;
 pub use parse::{Error, Parser, parse, parse_bytes};
-pub use path::{KeyPath, failure_name, failure_report};
+pub use path::{KeyPath, failure_report};
 
 /// The bounds on a macro, each one in this one place.
 pub mod bounds {

@@ -275,11 +275,6 @@ pub fn not_in_key_path(word: &str) -> String {
     format!("{word} is not a key in a key path.")
 }
 
-/// A failure's name, `scene` its scene, when no key was pressed yet.
-pub fn no_keys(scene: &str) -> String {
-    format!("{scene}: no keys")
-}
-
 /// The failure report's second line, `keys` every key pressed from the
 /// start.
 pub fn keys_from_start(keys: &str) -> String {

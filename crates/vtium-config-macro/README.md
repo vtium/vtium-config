@@ -14,7 +14,7 @@ Expect Saved
 
 `parse` reads a macro file's text into a `Macro`, which keeps every line as a `Step`, comments and blank lines included. So the step at index `i` is on line `i + 1`. It stops at the first line that does not parse and returns an `Error` that names the line and says what the line should hold, as in `line 3: Clik is not a step. A step is a key, Type, Click, Expect, Sleep, Screenshot or Set Live.` `Parser` reads the same lines one at a time, for a macro that arrives on standard input. Its `read` takes one line from a reader and never reads more than a line may hold. So a stream is bounded by its step count and its line length, not by a file's size. A `Macro` writes canonical text that parses back into the same `Macro`. The canonical line puts one space between words and writes the modifiers in the order Ctrl, Alt, Shift, with `R` before a right-hand one. It writes `Escape` for `Esc`, leaves out a count of 1, and writes a pause in whole seconds where it can. It uses double quotes unless the text holds one, then single quotes, then backticks.
 
-`KeyPath` holds the keys a player pressed from the start of a run and writes them as `Alt+N Down Down Space`. `failure_name` names a failure as the scenario tests name one, `vtium 80×25: Up Up Enter`, and `failure_report` writes the report of a failed step with its keys from the start. `KeyPath::to_macro` turns the keys into a macro that plays them again.
+`KeyPath` holds the keys a player pressed from the start of a run and writes them as `Alt+N Down Down Space`. `failure_report` writes the report of a failed step with its keys from the start. `KeyPath::to_macro` turns the keys into a macro that plays them again.
 
 A macro can press any Ctrl or Alt chord and every other key, Esc included. Each modifier means the left-hand key unless the macro writes `RCtrl`, `RAlt` or `RShift` for the right-hand one, and `LCtrl`, `LAlt` and `LShift` name the left-hand key outright. A `Mods` keeps each modifier's side. A terminal sends the same bytes for a chord from either side, so the side matters only where an input path can tell the sides apart.
 
@@ -42,7 +42,7 @@ The crate knows nothing of the TUI. Its keys are names and characters with a set
 | `src/chord.rs` | The key a chord presses, by the bytes a terminal sends for it, and `Unpressable`, the refusal of a bare `#`. |
 | `src/parse.rs` | `parse`, `parse_bytes`, `Parser` and `Error`: the text of a macro to its steps, the bounded reader of a stream, and the messages of each error. |
 | `src/write.rs` | The canonical text of a key, a step and a macro. |
-| `src/path.rs` | `KeyPath`, `failure_name` and `failure_report`. |
+| `src/path.rs` | `KeyPath` and `failure_report`. |
 | `src/words.rs` | What the errors say: each line's message, and the words of the key path and the failure report. The step names and key names are the macro's syntax and stay in the code that reads and writes it. `make strings-check` holds the crate to ADR-1514's rules. |
 | `tests/grammar.rs` | Each row of the grammar, parsed and written back. |
 | `tests/errors.rs` | Each error and each bound, with its line and its message. |

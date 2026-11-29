@@ -1,6 +1,6 @@
 //! The loop around the App, and the terminal it reads and writes.
 //!
-//! [`drive`] is the one loop: it takes what the [`Port`] gives, decodes
+//! [`drive_with`] is the one loop: it takes what the [`Port`] gives, decodes
 //! the bytes into keys, clicks and replies, hands each to [`App::event`],
 //! carries out the effects that come back, and draws the screen after each
 //! turn, through ratatui, which writes only the cells that changed. The
@@ -80,7 +80,7 @@ use vtium_config_core::preview::kitty;
 
 use crate::app::{App, Event, Size};
 use crate::live::helper::{Back, Waker};
-use crate::live::machine::{Machine, Nowhere};
+use crate::live::machine::Machine;
 use crate::player::Pace;
 use crate::player::fix::Playing;
 use crate::save::{Came, Step};
@@ -89,7 +89,8 @@ pub use wake::Wake;
 
 /// Mouse reporting on: button presses (mode 1000) in SGR's form (1006).
 pub const MOUSE_ON: &[u8] = b"\x1b[?1000h\x1b[?1006h";
-/// Mouse reporting off.
+/// Mouse reporting off, which the tests find in what [`LEAVE`] writes.
+#[cfg(any(test, feature = "test-hooks"))]
 pub const MOUSE_OFF: &[u8] = b"\x1b[?1006l\x1b[?1000l";
 /// The alternate screen, the cursor hidden, and mouse reporting on.
 pub const ENTER: &[u8] = b"\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h";
@@ -208,13 +209,6 @@ impl Painter {
         self.terminal.clear()?;
         Ok(self.terminal.backend_mut().take())
     }
-}
-
-/// Runs `app` on `port` until it leaves, on a loop with no machine to
-/// read: Read devices again and Install as a system font… say that they
-/// cannot act here.
-pub fn drive(port: &mut dyn Port, app: App) -> io::Result<Left> {
-    drive_on(port, &mut Nowhere, app)
 }
 
 /// Runs `app` on `port` until it leaves, reading and acting on `machine`

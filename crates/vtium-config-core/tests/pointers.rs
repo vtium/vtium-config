@@ -181,7 +181,7 @@ fn the_card_goes_with_the_highlight_and_needs_no_font_helper_without_pictures() 
                 Ok(card(PointerShape::Text)),
             );
             assert!(came.show.is_some());
-            let nothing = Preview::nothing(&shared, &facts);
+            let nothing = Preview::of(&shared, &facts, Source::Nothing);
             assert!(pictures.ask(&nothing, place(grid)).delete, "{grid:?}");
 
             let shared = on(build(), false);
