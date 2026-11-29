@@ -200,6 +200,9 @@ impl Painter {
         let backend = self.terminal.backend_mut();
         backend.set_size(size.cols, size.rows);
         backend.set_color(app.color());
+        // the Backend places its cursor by the console's rule as it writes
+        // the frame, after the view has drawn it
+        let _rule = app.shared().measure();
         self.terminal.draw(|frame| view::draw(app, frame))?;
         Ok(self.terminal.backend_mut().take())
     }

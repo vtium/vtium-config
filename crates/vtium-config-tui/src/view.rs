@@ -16,6 +16,11 @@
 //! screen at another size, for the picture of vtium-config's own screen
 //! in another font.
 //!
+//! Each of the view's entries, [`layout`], [`draw`] and [`screen_at`],
+//! measures text by the console's `cluster-width` rule that the shared
+//! state read at start, so the rows the view lays out count the cells the
+//! console gives each character.
+//!
 //! References:
 //! - ADR-1206 D5, "ratatui draws what changed": the cells under a kitty
 //!   graphics picture are marked to skip.
@@ -74,6 +79,7 @@ pub struct MenuShown {
 
 /// The layout of the screen for `app`.
 pub fn layout(app: &App) -> Layout {
+    let _rule = app.shared().measure();
     layout_at(app, app.size())
 }
 
@@ -208,6 +214,7 @@ fn node_at(app: &App, size: Size) -> &'static str {
 /// Draws the screen for `app` into `frame`, with the cells under the
 /// picture that shows marked to skip.
 pub fn draw(app: &App, frame: &mut Frame<'_>) {
+    let _rule = app.shared().measure();
     draw_at(app, app.size(), frame);
     skip_picture(app, frame.buffer_mut());
 }
@@ -240,6 +247,7 @@ fn skip_picture(app: &App, buf: &mut Buffer) {
 /// preview's place is read from, so the screen is then drawn again at
 /// the App's own size, and that frame is thrown away.
 pub fn screen_at(app: &App, size: Size) -> Vec<Row> {
+    let _rule = app.shared().measure();
     let drawn = |size: Size, keep: &mut dyn FnMut(&Buffer)| {
         // a backend in memory cannot fail
         let Ok(mut terminal) = Terminal::new(TestBackend::new(size.cols, size.rows));

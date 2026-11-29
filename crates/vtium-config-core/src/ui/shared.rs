@@ -70,12 +70,22 @@ pub struct Shared {
     /// found them through the console's active fonts once vtium-config
     /// started.
     pub sources: BTreeMap<String, crate::specimen::Sources>,
+    /// The console's `cluster-width` rule, which decides whether a
+    /// syllable with a spacing vowel sign takes one character cell or two.
+    /// vtium reads the key only when it starts, so this is read once, from
+    /// the installed vtium.conf that vtium-config starts with, and nothing
+    /// changes it: a Save that changes the key leaves the console on the
+    /// old rule until vtium starts again, and vtium-config measures text by
+    /// that rule until it starts again too. No reply of the console
+    /// reports its rule.
+    cluster_width: vtium_term::ClusterWidth,
 }
 
 impl Shared {
     /// The shared state at start: `documents`, with the devices `present`,
     /// and the terminal not yet asked what it is.
     pub fn new(documents: Documents, present: crate::flowmodel::Present) -> Shared {
+        let cluster_width = cluster_width(documents.document().installed().text.as_deref());
         Shared {
             documents,
             console: Console::default(),
@@ -89,7 +99,17 @@ impl Shared {
             check: None,
             fonts: FontStates::default(),
             sources: BTreeMap::new(),
+            cluster_width,
         }
+    }
+
+    /// Measures text by the console's `cluster-width` rule, the one the
+    /// installed vtium.conf set when vtium-config started, until the
+    /// returned guard drops. The shell's update handles each event, and
+    /// its view draws each frame, inside this guard, so every row a tab or
+    /// sheet lays out counts the cells the console gives each character.
+    pub fn measure(&self) -> vtium_config_widgets::canvas::MeasureBy {
+        vtium_config_widgets::canvas::measure_by(self.cluster_width)
     }
 
     /// The open document.
@@ -398,6 +418,20 @@ impl FontReads {
             system_fonts: Some(crate::apply::local_fonts(&targets)),
             euid,
         }
+    }
+}
+
+/// The `cluster-width` rule that the vtium.conf `conf` sets at its top
+/// level, as vtium reads it when it starts: `single` where the key says so,
+/// and `double`, the default, otherwise or where no vtium.conf is
+/// installed.
+fn cluster_width(conf: Option<&str>) -> vtium_term::ClusterWidth {
+    match conf
+        .and_then(|c| vtium_settings::setting(c, "cluster-width"))
+        .as_deref()
+    {
+        Some("single") => vtium_term::ClusterWidth::Single,
+        _ => vtium_term::ClusterWidth::Double,
     }
 }
 
