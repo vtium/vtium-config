@@ -40,7 +40,10 @@
 //! the source the TUI whenever it rests, and takes from it the next key.
 //! A key or a click from the terminal stops the source, and the TUI does
 //! not act on it. Before a real command, the loop asks the source, which
-//! logs a live run's command or refuses to run it.
+//! logs a live run's command or refuses to run it: Try live's switch of
+//! the console, the install of a system font, and each command of Save's
+//! privileged step. A switch the source refuses does not go, and the loop
+//! tells the TUI, so the trial ends and no reply is awaited for it.
 //!
 //! References:
 //! - ADR-1206 D2: the loop turns every wake into a message, and performs
@@ -257,6 +260,14 @@ pub fn drive_with(
                         // drawn whole
                         if bytes == kitty::delete(kitty::IMAGE_ID) {
                             port.write(&painter.forget()?)?;
+                        }
+                    }
+                    // a live run logs Try live's switch before the bytes
+                    // go, and a switch it cannot log does not go
+                    Effect::Trial { command, bytes } => {
+                        match source.as_deref_mut().map(|s| s.before_real(&command)) {
+                            Some(Err(why)) => queue.extend(app.event(Event::TrialUnlogged(why))),
+                            _ => port.write(&bytes)?,
                         }
                     }
                     Effect::Wait(after) => port.arm(after),

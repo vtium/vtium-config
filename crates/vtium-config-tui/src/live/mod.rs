@@ -264,7 +264,7 @@ fn switch_answer(shared: &mut Shared, state: &mut State, answer: Answer) -> Vec<
     if shown.is_some() {
         shared.console.shown_font = shown;
     }
-    follow(shared)
+    follow(shared, state)
 }
 
 /// The end of a wait. At start it is the deadline for a terminal that does
@@ -285,8 +285,10 @@ pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 
 /// Sends the font the console is to draw, where no switch is outstanding
 /// and the console draws another: one switch at a time, naming whatever
-/// is wanted when the last reply came.
-pub fn follow(shared: &mut Shared) -> Vec<Effect> {
+/// is wanted when the last reply came. The switch to the font of the
+/// trial under way goes as [`Effect::Trial`], with the line a macro's
+/// live run logs before the bytes go.
+pub fn follow(shared: &mut Shared, state: &State) -> Vec<Effect> {
     let console = &shared.console;
     if console.live != Live::On || console.in_flight.is_some() {
         return Vec::new();
@@ -298,8 +300,15 @@ pub fn follow(shared: &mut Shared) -> Vec<Effect> {
         return Vec::new();
     }
     let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, &name));
+    let effect = match &state.trial {
+        Some(t) if t.font == name => Effect::Trial {
+            command: words::trial_command(&name),
+            bytes,
+        },
+        _ => Effect::Write(bytes),
+    };
     shared.console.in_flight = Some(name);
-    vec![Effect::Write(bytes)]
+    vec![effect]
 }
 
 #[cfg(test)]
@@ -379,7 +388,7 @@ mod tests {
     fn one_switch_is_outstanding_at_a_time() {
         let (mut shared, mut state) = on_vtium("unifont");
         shared.console.want = Some("tiny5".into());
-        let out = follow(&mut shared);
+        let out = follow(&mut shared, &state);
         assert_eq!(
             out,
             [Effect::Write(
@@ -388,7 +397,7 @@ mod tests {
         );
         shared.console.want = Some("proof".into());
         assert!(
-            follow(&mut shared).is_empty(),
+            follow(&mut shared, &state).is_empty(),
             "tiny5's switch is in flight"
         );
         // the answer to tiny5's switch sends the font wanted since
@@ -406,14 +415,14 @@ mod tests {
     fn a_reply_naming_another_font_is_the_console_s_refusal() {
         let (mut shared, mut state) = on_vtium("unifont");
         shared.console.want = Some("tiny5".into());
-        follow(&mut shared);
+        follow(&mut shared, &state);
         reply(&mut shared, &mut state, Reply::Font("unifont".into()));
         assert!(shared.console.refused.contains("tiny5"));
         assert_eq!(shared.console.want.as_deref(), Some("unifont"));
         // a refused font is not sent again
         reply(&mut shared, &mut state, Reply::Attributes);
         shared.console.want = Some("tiny5".into());
-        assert!(follow(&mut shared).is_empty());
+        assert!(follow(&mut shared, &state).is_empty());
     }
 
     /// A vtium console's text area comes with the requests at start, and

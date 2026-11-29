@@ -374,7 +374,7 @@ impl Sim {
                 break;
             }
             let event = match effect {
-                Effect::Write(bytes) => {
+                Effect::Write(bytes) | Effect::Trial { bytes, .. } => {
                     for reply in self.terminal(&bytes, did) {
                         queue.extend(self.app.event(Event::Reply(reply)));
                     }

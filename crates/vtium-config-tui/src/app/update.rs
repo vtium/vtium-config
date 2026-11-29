@@ -303,6 +303,10 @@ impl App {
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
                 save::came(came, &mut self.shared, &mut self.nav, scratch)
             }
+            Event::TrialUnlogged(why) => {
+                trial::unlogged(&mut self.shared, &mut self.live, why);
+                Vec::new()
+            }
             Event::Said(said) => {
                 self.shared.message = Some(said);
                 Vec::new()

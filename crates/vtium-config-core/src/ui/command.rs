@@ -30,6 +30,16 @@ pub enum Command {
 pub enum Effect {
     /// Bytes to write to the terminal.
     Write(Vec<u8>),
+    /// Try live's switch of the console to the font it tries: `bytes` to
+    /// write to the terminal, as [`Effect::Write`] writes them. During a
+    /// macro's live run, the loop logs `command`, the line that says what
+    /// the switch does, before the bytes go. Where the line cannot be
+    /// logged, the bytes do not go, and the loop tells the TUI so.
+    ///
+    /// References:
+    /// - ADR-1208 D5, "A live run says what it does": Try live is one of
+    ///   a live run's real commands, each logged before it runs.
+    Trial { command: String, bytes: Vec<u8> },
     /// Starts a wait, which ends in a timeout unless another wait replaces
     /// it.
     Wait(Duration),

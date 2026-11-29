@@ -576,6 +576,12 @@ impl Askers {
         self.waiting.clear();
     }
 
+    /// Forgets every query of `asker`, whose bytes never went to the
+    /// terminal, so no reply is due for them.
+    pub fn forget(&mut self, asker: Asker) {
+        self.waiting.retain(|(a, _)| *a != asker);
+    }
+
     /// How many queries are outstanding.
     pub fn len(&self) -> usize {
         self.waiting.len()
