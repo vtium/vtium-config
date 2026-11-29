@@ -5831,6 +5831,7 @@ vtium fonts(Mine; undo) +unsaved	Enter	vtium fonts.font(undo) +unsaved
 vtium fonts(Mine; undo) +unsaved	Esc	vtium fonts(Sans; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(Mine; undo) +unsaved	F5	vtium fonts(Mine; undo) +unsaved	fonts
 vtium fonts(Mine; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	Left	vtium fonts(Sans; undo) +unsaved	
 vtium fonts(Mine; undo) +unsaved	PgDn	vtium fonts(Outline; undo) +unsaved	
@@ -6188,6 +6189,7 @@ vtium fonts(Sans; undo) +unsaved	Down	vtium fonts(Mine; undo) +unsaved
 vtium fonts(Sans; undo) +unsaved	End	vtium fonts(Not; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	F10	vtium any.menu.file(item 0; undo) +unsaved	
+vtium fonts(Sans; undo) +unsaved	F5	vtium fonts(Sans; undo) +unsaved	fonts
 vtium fonts(Sans; undo) +unsaved	Home	vtium fonts(=Show:; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	PgDn	vtium fonts(Mine; undo) +unsaved	
 vtium fonts(Sans; undo) +unsaved	PgUp	vtium fonts(Outline; undo) +unsaved	
