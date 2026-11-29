@@ -320,6 +320,92 @@ fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
     }
 }
 
+/// Each kind of resource the save activates or deactivates has its own
+/// heading, told apart by the path alone: a pointer theme, a color map and
+/// a shader are no fonts. The review's first line counts the changes of
+/// one kind by its name, and those of several kinds together, so that it
+/// fits in 80 columns, as each heading does.
+#[test]
+fn the_review_gives_each_kind_of_resource_its_own_heading() {
+    use vtium_config_core::batch::Change as Batch;
+    let active = |path: &str, change: Batch| Edit::Active {
+        path: std::path::PathBuf::from(path),
+        change: Some(change),
+    };
+    let first_line = |shared: &Shared| -> String {
+        let lines = Review::of(shared, None).lines();
+        lines.into_iter().next().expect("the heading").0
+    };
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        shared
+            .change(Change::new(
+                "activate a pointer theme",
+                active("/usr/share/icons/Test-Theme", Batch::Activate),
+            ))
+            .expect("made");
+        let head = first_line(&shared);
+        assert!(
+            head.ends_with(" · 1 change to the active pointer themes"),
+            "{head}"
+        );
+        let mut shared = machine.shared();
+        shared
+            .change(Change::new(
+                "activate an effect and a pointer theme",
+                Edit::All(vec![
+                    active("/usr/share/icons/Test-Theme", Batch::Activate),
+                    active("/etc/vtium/looks/test-map.cube", Batch::Activate),
+                    active("/etc/vtium/looks/test-crt.vtshader", Batch::Activate),
+                    active("/etc/vtium/looks/test-glow.vtshader", Batch::Activate),
+                ]),
+            ))
+            .expect("made");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(head.ends_with(" · 4 changes to what is active"), "{head}");
+        assert!(head.chars().count() <= 80, "{head}");
+        assert!(
+            !lines
+                .iter()
+                .any(|l| l == " Fonts it activates or deactivates"),
+            "{lines:#?}"
+        );
+        for (heading, first) in [
+            (
+                " Pointer themes it activates or deactivates",
+                "/usr/share/icons/Test-Theme",
+            ),
+            (
+                " Color maps it activates or deactivates",
+                "/etc/vtium/looks/test-map.cube",
+            ),
+            (
+                " Shaders it activates or deactivates",
+                "/etc/vtium/looks/test-crt.vtshader",
+            ),
+        ] {
+            let at = lines
+                .iter()
+                .position(|l| l == heading)
+                .unwrap_or_else(|| panic!("no {heading} in {lines:#?}"));
+            assert_eq!(lines.get(at + 1), Some(&format!("        +{first}")));
+        }
+        assert!(
+            lines
+                .iter()
+                .skip(1)
+                .filter(|l| l.contains("activates or deactivates"))
+                .all(|l| l.chars().count() <= 80),
+            "{lines:#?}"
+        );
+    }
+}
+
 #[test]
 fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
     let (mut app, _, _) = app(Machine::Map, (100, 30));

@@ -46,7 +46,7 @@ pub use lists::{
     Folders, NOT_INSTALLED, Off, Start, View, activated_by, list_lines, not_installed,
     origin_words, start,
 };
-pub use resource::{kind, rule_user, trusted};
+pub use resource::{kind, named, rule_user, trusted};
 pub use uses::{
     Places, Through, Use, drawing_palette, drawing_vtlook, named_files, users, uses, vtlook_files,
 };

@@ -32,6 +32,7 @@ pub use undo::{History, Step};
 
 use crate::batch::{self, Changes};
 use crate::drafts::FritEdit;
+use crate::found::Kind;
 use crate::schemes::SchemeChanges;
 use crate::store::FritChanges;
 
@@ -187,16 +188,24 @@ pub struct Review {
 }
 
 impl Review {
-    /// The resources the save activates or deactivates, in two lists, each
-    /// in the order the changes were made: the color schemes' files
-    /// ([`crate::schemes::is_file`]), and every other resource's, the
-    /// fonts among them.
-    pub fn activations(&self) -> Activations<'_> {
-        let (schemes, others) = self
-            .active
-            .iter()
-            .partition(|(path, _)| crate::schemes::is_file(path));
-        Activations { others, schemes }
+    /// The resources the save activates or deactivates, grouped by their
+    /// kind in the order of [`Kind::ALL`], each group in the order the
+    /// changes were made. A kind the save does not change has no group.
+    /// The kind is told by the path alone ([`crate::batch::named`]), so a
+    /// screen draws the groups without reading a file.
+    pub fn activations(&self) -> Vec<Activations<'_>> {
+        Kind::ALL
+            .into_iter()
+            .map(|kind| Activations {
+                kind,
+                changes: self
+                    .active
+                    .iter()
+                    .filter(|(path, _)| crate::batch::named(path) == kind)
+                    .collect(),
+            })
+            .filter(|group| !group.changes.is_empty())
+            .collect()
     }
 
     /// How many changes saving makes: the count not saved.
@@ -209,14 +218,12 @@ impl Review {
     }
 }
 
-/// What [`Review::activations`] gives: the activations of color schemes,
-/// and of every other resource.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// One group of what [`Review::activations`] gives: the activations and
+/// deactivations of one kind of resource.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Activations<'a> {
-    /// The fonts and the other resources that are no color scheme.
-    pub others: Vec<&'a (PathBuf, batch::Change)>,
-    /// The color schemes.
-    pub schemes: Vec<&'a (PathBuf, batch::Change)>,
+    pub kind: Kind,
+    pub changes: Vec<&'a (PathBuf, batch::Change)>,
 }
 
 /// The open configuration: the draft's name, what it holds, and what is
