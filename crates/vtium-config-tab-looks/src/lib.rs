@@ -141,9 +141,6 @@ enum Open {
 #[derive(Debug)]
 pub struct Looks {
     color: bool,
-    /// The locale whose lines the detailed specimen shows, in a vtium
-    /// console with the picture on.
-    locale: String,
     /// The highlighted item, by its place in [`list::items`].
     highlight: usize,
     /// The first row of the list shown.
@@ -189,7 +186,6 @@ impl Looks {
     pub fn new(color: bool) -> Looks {
         Looks {
             color,
-            locale: String::new(),
             highlight: 0,
             offset: 0,
             picture: false,
@@ -200,15 +196,6 @@ impl Looks {
             names: RefCell::new(Vec::new()),
             form: None,
             scheme: None,
-        }
-    }
-
-    /// This tab, showing the detailed specimen's lines for `locale` in a
-    /// vtium console.
-    pub fn with_locale(self, locale: impl Into<String>) -> Looks {
-        Looks {
-            locale: locale.into(),
-            ..self
         }
     }
 
@@ -229,6 +216,7 @@ impl Looks {
     }
 
     /// A color scheme's form, if one is open.
+    #[cfg(any(test, feature = "test-hooks"))]
     pub fn scheme_form(&self) -> Option<&forms::scheme::Form> {
         self.scheme.as_ref()
     }

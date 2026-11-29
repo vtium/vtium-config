@@ -189,7 +189,9 @@ fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes) {
     let lines = match (in_console, tab.picture) {
         (false, _) => Vec::new(),
         (true, false) => console::sample_rows(),
-        (true, true) => vtium_config_core::specimen::detail_lines(&tab.locale)
+        // the tab names no locale, so the detailed specimen shows no
+        // locale's own lines
+        (true, true) => vtium_config_core::specimen::detail_lines("")
             .into_iter()
             .map(|l| vec![canvas::span(l, vtium_config_widgets::color::Style::PLAIN)])
             .collect(),
