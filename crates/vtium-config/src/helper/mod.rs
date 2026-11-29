@@ -18,6 +18,7 @@
 
 pub mod facts;
 pub mod steps;
+mod words;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

@@ -36,6 +36,7 @@ use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_settings::Trust;
 
 use crate::start::{Ready, Start};
+use crate::words;
 
 /// The key of vtium.conf that locks live runs out.
 pub const LOCK_KEY: &str = "allow-macro-live";
@@ -85,7 +86,7 @@ pub fn parse(rest: &[String]) -> Result<Option<Asked>, String> {
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--macro" | "--macro-debug" => {
-                let value = it.next().ok_or_else(|| format!("{arg} needs a value"))?;
+                let value = it.next().ok_or_else(|| words::needs_value(arg))?;
                 let taken = if arg == "--macro" {
                     let f = if value == "-" {
                         From::Stdin
@@ -97,21 +98,17 @@ pub fn parse(rest: &[String]) -> Result<Option<Asked>, String> {
                     debug.replace(PathBuf::from(value)).is_some()
                 };
                 if taken {
-                    return Err(format!("{arg} is given twice"));
+                    return Err(words::given_twice(arg));
                 }
             }
             "--live" => live = true,
-            other => {
-                return Err(format!(
-                    "tui takes --macro FILE, --macro -, --live and --macro-debug DIR, not {other}"
-                ));
-            }
+            other => return Err(words::tui_takes(other)),
         }
     }
     match from {
         Some(from) => Ok(Some(Asked { from, live, debug })),
-        None if live => Err("--live plays a macro, so it needs --macro".to_owned()),
-        None if debug.is_some() => Err("--macro-debug needs --macro".to_owned()),
+        None if live => Err(words::LIVE_NEEDS_MACRO.to_owned()),
+        None if debug.is_some() => Err(words::DEBUG_NEEDS_MACRO.to_owned()),
         None => Ok(None),
     }
 }
@@ -126,21 +123,15 @@ pub fn lock(conf: &Path, trust: &Trust) -> Result<(), String> {
     match vtium_settings::read(conf, trust) {
         Ok(None) => Ok(()),
         Ok(Some(text)) => match vtium_settings::switch(&text, LOCK_KEY) {
-            Some(false) => Err(format!(
-                "vtium-config: live macro runs are off on this machine: {LOCK_KEY} is off in {}.",
-                conf.display()
-            )),
+            Some(false) => Err(words::says(&words::live_runs_off(LOCK_KEY, conf))),
             Some(true) | None => Ok(()),
         },
         Err(rejected) => {
             let why = rejected
                 .errors
                 .first()
-                .map_or_else(|| "it cannot be read".to_owned(), ToString::to_string);
-            Err(format!(
-                "vtium-config: live macro runs are off: {} does not pass its check ({why}), so whether {LOCK_KEY} allows them is unknown.",
-                conf.display()
-            ))
+                .map_or_else(|| words::CANNOT_BE_READ.to_owned(), ToString::to_string);
+            Err(words::says(&words::live_runs_unknown(conf, &why, LOCK_KEY)))
         }
     }
 }
@@ -183,7 +174,7 @@ pub fn run(
     if let Some(dir) = &asked.debug {
         match Debug::create(dir) {
             Ok(d) => options.debug = Some(d),
-            Err(why) => return refuse(err, &format!("vtium-config: {why}"), 1),
+            Err(why) => return refuse(err, &words::says(&why), 1),
         }
     }
     if !visible {
@@ -226,11 +217,7 @@ pub fn run(
             }
             status
         }
-        Err(e) => refuse(
-            err,
-            &format!("vtium-config: cannot use this terminal: {e}"),
-            1,
-        ),
+        Err(e) => refuse(err, &words::says(&words::cannot_use_terminal(&e)), 1),
     }
 }
 
@@ -265,12 +252,7 @@ fn read(path: &Path, name: &str) -> Result<vtium_config_macro::Macro, String> {
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .and_then(|f| f.take(limit).read_to_end(&mut bytes))
-        .map_err(|e| {
-            format!(
-                "vtium-config: cannot read the macro {}: {e}",
-                path.display()
-            )
-        })?;
+        .map_err(|e| words::says(&words::cannot_read_macro(path, &e)))?;
     vtium_config_macro::parse_bytes(&bytes).map_err(|e| e.in_file(name).to_string())
 }
 
@@ -285,7 +267,7 @@ fn refuse(err: &mut dyn Write, why: &str, status: u8) -> u8 {
 mod tests {
     use super::*;
 
-    fn words(w: &[&str]) -> Vec<String> {
+    fn args(w: &[&str]) -> Vec<String> {
         w.iter().map(|s| (*s).to_owned()).collect()
     }
 
@@ -294,7 +276,7 @@ mod tests {
     fn the_options_are_read_and_wrong_ones_are_refused() {
         assert_eq!(parse(&[]).unwrap(), None);
         assert_eq!(
-            parse(&words(&[
+            parse(&args(&[
                 "--macro",
                 "a.vtmacro",
                 "--live",
@@ -309,7 +291,7 @@ mod tests {
             })
         );
         assert_eq!(
-            parse(&words(&["--macro", "-"])).unwrap().map(|a| a.from),
+            parse(&args(&["--macro", "-"])).unwrap().map(|a| a.from),
             Some(From::Stdin)
         );
         for wrong in [
@@ -320,7 +302,7 @@ mod tests {
             &["--macro", "a", "--fast"],
             &["extra"],
         ] {
-            assert!(parse(&words(wrong)).is_err(), "{wrong:?}");
+            assert!(parse(&args(wrong)).is_err(), "{wrong:?}");
         }
     }
 
@@ -355,8 +337,8 @@ mod tests {
         let d = conf_dir("off");
         let off = write(&d, "font-name=unifont\nno-allow-macro-live\n", 0o644);
         let why = lock(&off, &trust(&d)).unwrap_err();
-        assert!(why.contains("allow-macro-live is off in"), "{why}");
-        assert!(why.contains("vtium.conf"), "{why}");
+        assert_eq!(why, words::says(&words::live_runs_off(LOCK_KEY, &off)));
+        assert!(why.contains("allow-macro-live"), "{why}");
         write(&d, "allow-macro-live\n", 0o644);
         assert_eq!(lock(&off, &trust(&d)), Ok(()));
         write(&d, "font-name=unifont\n", 0o644);

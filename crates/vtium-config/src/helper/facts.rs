@@ -11,6 +11,7 @@ use std::path::Path;
 
 use vtium_config_core::preview;
 
+use super::words;
 use crate::display::Display;
 use crate::frit::{Frit, RESERVED};
 
@@ -74,7 +75,7 @@ pub fn frit_text(frits: &Path, font: &str) -> Result<crate::serve::FritText, Str
     // a font file the Fonts tab previews, drawn alone
     if preview::is_file(font) {
         let source = crate::discover::source_of(Path::new(font))
-            .ok_or_else(|| unpreviewable(&crate::onscreen::text(font)))?;
+            .ok_or_else(|| words::unpreviewable(&crate::onscreen::text(font)))?;
         return Ok(crate::serve::FritText {
             name: SPECIMEN_FRIT.to_owned(),
             text: format!("source={source}\n"),
@@ -86,8 +87,7 @@ pub fn frit_text(frits: &Path, font: &str) -> Result<crate::serve::FritText, Str
             text: format!("source=builtin:{font}\n"),
         });
     }
-    let path = crate::switch::frit_file(frits, font)
-        .ok_or_else(|| format!("there is no font set {font}"))?;
+    let path = crate::switch::frit_file(frits, font).ok_or_else(|| words::no_font_set(font))?;
     let text = Frit::load_in(&path, &frits.join(vtium_font::set::layer::DIR))
         .map_err(|e| e.to_string())?
         .text;
@@ -95,14 +95,6 @@ pub fn frit_text(frits: &Path, font: &str) -> Result<crate::serve::FritText, Str
         name: font.to_owned(),
         text,
     })
-}
-
-/// Why the font file at `path` cannot be previewed: the font set that
-/// draws the file alone cannot name it.
-pub fn unpreviewable(path: &str) -> String {
-    format!(
-        "{path}: vtium-config cannot preview this font file, because a font set cannot name a file whose name holds a control character or a #, or starts or ends with a space."
-    )
 }
 
 /// What the previews read of this machine for the vtium.conf `conf`, on
@@ -217,7 +209,11 @@ mod tests {
             "/f/b.ttf\u{a0}",
         ] {
             let why = frit_text(frits, file).expect_err(file);
-            assert_eq!(why, unpreviewable(&crate::onscreen::text(file)), "{file:?}");
+            assert_eq!(
+                why,
+                words::unpreviewable(&crate::onscreen::text(file)),
+                "{file:?}"
+            );
         }
         let frit = frit_text(frits, "/f/My Font.ttf").expect("a frit");
         assert_eq!(frit.text, "source=outline:/f/My Font.ttf\n");
@@ -233,7 +229,7 @@ mod tests {
         assert_eq!(frit.name, SPECIMEN_FRIT);
         assert_eq!(
             frit_text(frits, "proof").map(|f| f.text),
-            Err("there is no font set proof".to_owned())
+            Err(words::no_font_set("proof"))
         );
     }
 
