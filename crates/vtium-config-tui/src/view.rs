@@ -47,6 +47,7 @@ use vtium_config_widgets::search;
 use crate::app::{self, App, MIN_SIZE, Size};
 use crate::menus::{self, Choice, Line, Then};
 use crate::nav::menus::Which;
+use crate::words;
 
 /// The screen as the view draws it and update reads it.
 pub struct Layout {
@@ -333,10 +334,7 @@ fn message(app: &App) -> Option<Message> {
 /// The screen below the minimum size: one line that says how large the
 /// screen must be.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
-    let line = format!(
-        "vtium-config needs {}×{}; this screen is {}×{}. [q] Quit",
-        MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows
-    );
+    let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
     let style = Role::Row.style(app.color()).cell();
     let area = frame.area();
     frame

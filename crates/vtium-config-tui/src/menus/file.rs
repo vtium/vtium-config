@@ -19,7 +19,7 @@
 use vtium_config_core::ui::Action;
 use vtium_config_widgets::menu::Item;
 
-use super::{Choice, Context, Line, NOT_BUILT, Submenu, Then};
+use super::{Choice, Context, Line, Submenu, Then, words};
 
 /// The action of File › New….
 pub const NEW: &str = "file.new";
@@ -27,12 +27,6 @@ pub const NEW: &str = "file.new";
 /// The action of File › Problems, the row of Alt+P, which opens the
 /// Problems screen from any tab.
 pub const PROBLEMS: &str = "alt-p.view";
-
-/// Undo with nothing to undo.
-pub const NOTHING_TO_UNDO: &str = "nothing to undo";
-
-/// Redo with nothing to redo.
-pub const NOTHING_TO_REDO: &str = "nothing to redo";
 
 /// Show changes with nothing changed since the last save.
 pub const NO_CHANGES: &str = "none";
@@ -50,13 +44,13 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         .letter('u')
         .shortcut("Ctrl+Z");
     if undo.is_none() {
-        undo_item = undo_item.greyed(NOTHING_TO_UNDO);
+        undo_item = undo_item.greyed(words::NOTHING_TO_UNDO);
     }
     let mut redo_item = Item::new(step("Redo", &redo))
         .letter('d')
         .shortcut("Ctrl+Y");
     if redo.is_none() {
-        redo_item = redo_item.greyed(NOTHING_TO_REDO);
+        redo_item = redo_item.greyed(words::NOTHING_TO_REDO);
     }
     // with nothing changed, there is nothing to show or to drop
     let unchanged = !cx.shared.document().changed();
@@ -75,7 +69,7 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
         Line::Separator,
         save_item(cx),
         acting(
-            unless(Item::new("Show changes").letter('c'), NO_CHANGES),
+            unless(Item::new(words::SHOW_CHANGES).letter('c'), NO_CHANGES),
             crate::changes::OPEN,
         ),
         acting(
@@ -83,13 +77,13 @@ pub fn lines(cx: &Context<'_>) -> Vec<Line> {
             PROBLEMS,
         ),
         Line::Choice(Choice::acting(
-            Item::new("Edit as text…").letter('e'),
+            Item::new(words::EDIT_AS_TEXT).letter('e'),
             "e.layer.changes",
         )),
         Line::Separator,
         acting(
             unless(
-                Item::new("Revert to saved…").letter('r'),
+                Item::new(words::REVERT_TO_SAVED).letter('r'),
                 crate::revert::words::NOTHING_TO_DROP,
             ),
             crate::revert::OPEN,
@@ -118,13 +112,10 @@ fn save_item(cx: &Context<'_>) -> Line {
         "ctrl-s.view",
     );
     if cx.shared.document().count() == 0 {
-        choice.item = choice.item.greyed(NOTHING_TO_SAVE);
+        choice.item = choice.item.greyed(words::NOTHING_TO_SAVE);
     }
     Line::Choice(choice)
 }
-
-/// Save… with nothing changed since the last save.
-pub const NOTHING_TO_SAVE: &str = "nothing to save";
 
 /// File › Open's lines: each configuration, the open one marked, and
 /// Manage configurations… last.
@@ -153,7 +144,7 @@ pub fn open(cx: &Context<'_>) -> Vec<Line> {
         .collect();
     lines.push(Line::Separator);
     lines.push(Line::Choice(Choice::acting(
-        Item::new("Manage configurations…").letter('m'),
+        Item::new(words::MANAGE_CONFIGURATIONS).letter('m'),
         "enter.layer.menu.open",
     )));
     lines
@@ -193,7 +184,7 @@ fn acting(item: Item, row: &'static str) -> Line {
 /// item is not built while the shell does not handle its row.
 fn stepping(item: Item, row: &'static str) -> Line {
     let mut choice = Choice::acting(item.clone(), row);
-    if item.greyed.is_some() && choice.item.greyed.as_deref() == Some(NOT_BUILT) {
+    if item.greyed.is_some() && choice.item.greyed.as_deref() == Some(words::NOT_BUILT) {
         choice.item = item;
     }
     Line::Choice(choice)
@@ -227,7 +218,7 @@ mod tests {
             .iter()
             .filter_map(|l| l.choice().cloned())
             .collect();
-        for label in ["New…", "Show changes", "Revert to saved…"] {
+        for label in ["New…", words::SHOW_CHANGES, words::REVERT_TO_SAVED] {
             let choice = items
                 .iter()
                 .find(|c| c.item.label == label)

@@ -11,6 +11,7 @@ mod answers;
 pub mod fix;
 mod install;
 pub mod update;
+pub mod words;
 
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::frame::Mode;
@@ -273,14 +274,7 @@ impl App {
         }
         let document = self.shared.document();
         let n = document.count();
-        (n > 0).then(|| {
-            let changes = if n == 1 { "change" } else { "changes" };
-            format!(
-                "vtium-config: {} has {n} {changes}, not saved. vtium config tui opens {} again.",
-                document.name(),
-                if n == 1 { "it" } else { "them" },
-            )
-        })
+        (n > 0).then(|| words::farewell(document.name(), n))
     }
 }
 

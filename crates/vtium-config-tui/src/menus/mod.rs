@@ -19,14 +19,12 @@
 
 pub mod actions;
 pub mod file;
+pub mod words;
 
 use vtium_config_core::ui::{Action, Shared};
 use vtium_config_widgets::menu::{Entry, Item};
 
 use crate::app::update;
-
-/// The reason beside an item whose action no card has built yet.
-pub const NOT_BUILT: &str = "not built yet";
 
 /// What choosing an item does.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,7 +70,7 @@ impl Choice {
         let item = if update::handled(row) {
             item
         } else {
-            item.greyed(NOT_BUILT)
+            item.greyed(words::NOT_BUILT)
         };
         Choice {
             item,
