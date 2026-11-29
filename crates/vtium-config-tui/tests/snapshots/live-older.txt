@@ -28,7 +28,7 @@
                                                                                                     
  The console on this VT runs an older vtium. [F1] says how to restart it.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-older on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
  The console on this VT runs an older vtium. [F1] says how to restart it.                           
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-older on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────

@@ -92,6 +92,9 @@ pub fn entries(known: &Known, shared: &Shared, item: Item) -> (String, Vec<Entry
                             kind.push_str(&words::belongs_to(&groups.join(", ")));
                         }
                         out.push(entry(words::D_KIND, kind));
+                        if vtium_config_core::fontset::proportional(face) {
+                            out.push(entry("", vtium_config_core::words::PROPORTIONAL));
+                        }
                         let covers = words::detail_covers(face.codepoints, &face.scripts);
                         out.push(entry(words::D_COVERS, covers));
                         let strikes: Vec<String> = face

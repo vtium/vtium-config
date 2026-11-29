@@ -28,6 +28,9 @@ pub enum Carries {
     /// The item the action picks, by the tab's own index: a list row that
     /// was clicked, or the match of Find that the person goes to.
     Item(usize),
+    /// A font to put into a font set, which the Fonts tab's Add to a font
+    /// set hands the Looks tab.
+    FontSet(Box<crate::fontset::ToFontSet>),
 }
 
 impl Action {

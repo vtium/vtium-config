@@ -15,7 +15,6 @@ other any.about	Esc	other fonts(=Show:)
 other any.about	Esc	other looks(Looks)	
 other any.about	Esc	other settings(Settings)	
 other any.about	Shrink	other any.too-small	
-other any.about	q	other left	exit 0
 other any.about +unsaved	Click button	other any.filter +unsaved	
 other any.about +unsaved	Click button	other effects(=Show:) +unsaved	
 other any.about +unsaved	Click button	other flow(DISPLAYS) +unsaved	
@@ -31,7 +30,6 @@ other any.about +unsaved	Esc	other fonts.font +unsaved
 other any.about +unsaved	Esc	other looks.look(big) +unsaved	
 other any.about +unsaved	Esc	other settings.section.list(Text) +unsaved	
 other any.about +unsaved	Shrink	other any.too-small +unsaved	
-other any.about +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other any.about(undo)	Click button	other any.filter(undo)	
 other any.about(undo)	Click button	other effects(=Show:; undo)	
 other any.about(undo)	Click button	other flow(DISPLAYS; undo)	
@@ -48,7 +46,6 @@ other any.about(undo)	Esc	other fonts(=Show:; undo)
 other any.about(undo)	Esc	other looks(Looks; undo)	
 other any.about(undo)	Esc	other settings(Settings; undo)	
 other any.about(undo)	Shrink	other any.too-small(undo)	
-other any.about(undo)	q	other left	exit 0
 other any.about(undo) +unsaved	Click button	other any.filter(undo) +unsaved	
 other any.about(undo) +unsaved	Click button	other effects(=Show:; undo) +unsaved	
 other any.about(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
@@ -65,7 +62,6 @@ other any.about(undo) +unsaved	Esc	other fonts.font(undo) +unsaved
 other any.about(undo) +unsaved	Esc	other looks.look(big; undo) +unsaved	
 other any.about(undo) +unsaved	Esc	other settings(Settings; undo) +unsaved	
 other any.about(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.about(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other any.changes +unsaved	Ctrl-C	other left	exit 0
 other any.changes +unsaved	Ctrl-F	other any.find +unsaved	
 other any.changes +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -95,31 +91,23 @@ other any.filter	Alt-F	other any.menu.file(item 0)
 other any.filter	Alt-P	other any.problems	
 other any.filter	Click button	other any.search	
 other any.filter	Click outside	other effects(=Show:)	
-other any.filter	Click outside	other looks(Looks)	
 other any.filter	Click row	other effects(=Show:)	
-other any.filter	Click row	other looks(Looks)	
 other any.filter	Ctrl-C	other left	exit 0
 other any.filter	Ctrl-F	other any.find	
 other any.filter	Down	other effects(=Show:)	
-other any.filter	Down	other looks(^Font)	
 other any.filter	End	other effects(=Show:)	
-other any.filter	End	other looks(^Font)	
 other any.filter	Enter	other effects.filter(=Show:)	
-other any.filter	Enter	other looks.look(big)	
 other any.filter	Esc	other effects(=Show:)	
 other any.filter	Esc	other fonts(=Show:)	
 other any.filter	Esc	other help(Help)	
-other any.filter	Esc	other looks(^Font)	
+other any.filter	Esc	other looks(Font)	
 other any.filter	Esc	other settings.section(Font)	
 other any.filter	F1	other any.about	
 other any.filter	F10	other any.menu.file(item 0)	
 other any.filter	F5	other any.filter	fonts
 other any.filter	Home	other effects(=Show:)	
-other any.filter	Home	other looks(^Font)	
 other any.filter	PgDn	other effects(=Show:)	
-other any.filter	PgDn	other looks(^Font)	
 other any.filter	PgUp	other effects(=Show:)	
-other any.filter	PgUp	other looks(^Font)	
 other any.filter	Shift-Tab	other effects(=Show:)	
 other any.filter	Shift-Tab	other fonts(=Show:)	
 other any.filter	Shift-Tab	other help(Help)	
@@ -131,14 +119,9 @@ other any.filter	Tab	other flow(DISPLAYS)
 other any.filter	Tab	other fonts(=Show:)	
 other any.filter	Tab	other looks(Looks)	
 other any.filter	Up	other effects(=Show:)	
-other any.filter	Up	other looks(^Font)	
-other any.filter	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter	o	other effects(=Show:)	
-other any.filter	o	other looks(^Font)	
-other any.filter	p	other looks(^Font)	
 other any.filter	q	other left	exit 0
-other any.filter	r	other any.question.confirm(yes r.view.looks)	
-other any.filter	u	other looks(^Font)	
+other any.filter	r	other any.filter(undo) +unsaved	change
 other any.filter	w	other any.question.confirm(yes window-ops.view.looks)	
 other any.filter +unsaved	1	other fonts(=Show:) +unsaved	
 other any.filter +unsaved	2	other effects(=Show:) +unsaved	
@@ -161,9 +144,9 @@ other any.filter +unsaved	Down	other effects(=Show:) +unsaved
 other any.filter +unsaved	End	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Enter	other effects.filter(=Show:) +unsaved	
 other any.filter +unsaved	Esc	other effects(=Show:) +unsaved	
-other any.filter +unsaved	Esc	other fonts(=Show:) +unsaved	
+other any.filter +unsaved	Esc	other fonts(Monospace) +unsaved	
 other any.filter +unsaved	Esc	other help(Help) +unsaved	
-other any.filter +unsaved	Esc	other looks-resources(Color) +unsaved	
+other any.filter +unsaved	Esc	other looks(Font) +unsaved	
 other any.filter +unsaved	Esc	other settings.section(Font) +unsaved	
 other any.filter +unsaved	F1	other any.about +unsaved	
 other any.filter +unsaved	F10	other any.menu.file(item 0) +unsaved	
@@ -176,6 +159,7 @@ other any.filter +unsaved	Shift-Tab	other fonts(=Show:) +unsaved
 other any.filter +unsaved	Shift-Tab	other help(Help) +unsaved	
 other any.filter +unsaved	Shift-Tab	other settings(Settings) +unsaved	
 other any.filter +unsaved	Shrink	other any.too-small +unsaved	
+other any.filter +unsaved	Space	other any.filter(undo) +unsaved	change
 other any.filter +unsaved	Space	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Tab	other effects(=Show:) +unsaved	
 other any.filter +unsaved	Tab	other flow(DISPLAYS) +unsaved	
@@ -184,6 +168,8 @@ other any.filter +unsaved	Tab	other looks(Looks) +unsaved
 other any.filter +unsaved	Up	other effects(=Show:) +unsaved	
 other any.filter +unsaved	o	other effects(=Show:) +unsaved	
 other any.filter +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other any.filter +unsaved	r	other any.filter(undo) +unsaved	change
+other any.filter +unsaved	w	other any.question.confirm(yes window-ops.view.looks) +unsaved	
 other any.filter(undo)	1	other fonts(=Show:; undo)	
 other any.filter(undo)	2	other effects(=Show:; undo)	
 other any.filter(undo)	3	other looks(Looks; undo)	
@@ -196,32 +182,24 @@ other any.filter(undo)	Alt-F	other any.menu.file(item 0; undo)
 other any.filter(undo)	Alt-P	other any.problems(undo)	
 other any.filter(undo)	Click button	other any.search(undo)	
 other any.filter(undo)	Click outside	other effects(=Show:; undo)	
-other any.filter(undo)	Click outside	other looks(Looks; undo)	
 other any.filter(undo)	Click row	other effects(=Show:; undo)	
-other any.filter(undo)	Click row	other looks(Looks; undo)	
 other any.filter(undo)	Ctrl-C	other left	exit 0
 other any.filter(undo)	Ctrl-F	other any.find(undo)	
 other any.filter(undo)	Ctrl-Z	other any.filter +unsaved	change
 other any.filter(undo)	Down	other effects(=Show:; undo)	
-other any.filter(undo)	Down	other looks(^Font; undo)	
 other any.filter(undo)	End	other effects(=Show:; undo)	
-other any.filter(undo)	End	other looks(^Font; undo)	
 other any.filter(undo)	Enter	other effects.filter(=Show:; undo)	
-other any.filter(undo)	Enter	other looks.look(big; undo)	
 other any.filter(undo)	Esc	other effects(=Show:; undo)	
 other any.filter(undo)	Esc	other fonts(=Show:; undo)	
 other any.filter(undo)	Esc	other help(Help; undo)	
-other any.filter(undo)	Esc	other looks(^Font; undo)	
+other any.filter(undo)	Esc	other looks(Font; undo)	
 other any.filter(undo)	Esc	other settings.section(Font; undo)	
 other any.filter(undo)	F1	other any.about(undo)	
 other any.filter(undo)	F10	other any.menu.file(item 0; undo)	
 other any.filter(undo)	F5	other any.filter(undo)	fonts
 other any.filter(undo)	Home	other effects(=Show:; undo)	
-other any.filter(undo)	Home	other looks(^Font; undo)	
 other any.filter(undo)	PgDn	other effects(=Show:; undo)	
-other any.filter(undo)	PgDn	other looks(^Font; undo)	
 other any.filter(undo)	PgUp	other effects(=Show:; undo)	
-other any.filter(undo)	PgUp	other looks(^Font; undo)	
 other any.filter(undo)	Shift-Tab	other effects(=Show:; undo)	
 other any.filter(undo)	Shift-Tab	other fonts(=Show:; undo)	
 other any.filter(undo)	Shift-Tab	other help(Help; undo)	
@@ -233,18 +211,14 @@ other any.filter(undo)	Tab	other flow(DISPLAYS; undo)
 other any.filter(undo)	Tab	other fonts(=Show:; undo)	
 other any.filter(undo)	Tab	other looks(Looks; undo)	
 other any.filter(undo)	Up	other effects(=Show:; undo)	
-other any.filter(undo)	Up	other looks(^Font; undo)	
-other any.filter(undo)	n	other looks.look.typing(new-look; undo) +unsaved	change
 other any.filter(undo)	o	other effects(=Show:; undo)	
-other any.filter(undo)	o	other looks(^Font; undo)	
-other any.filter(undo)	p	other looks(^Font; undo)	
 other any.filter(undo)	q	other left	exit 0
-other any.filter(undo)	r	other any.question.confirm(yes r.view.looks; undo)	
-other any.filter(undo)	u	other looks(^Font; undo)	
+other any.filter(undo)	r	other any.filter(undo) +unsaved	change
 other any.filter(undo)	w	other any.question.confirm(yes window-ops.view.looks; undo)	
 other any.filter(undo) +unsaved	1	other fonts(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other any.filter(undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
 other any.filter(undo) +unsaved	4	other flow(NEW; undo) +unsaved	
 other any.filter(undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other any.filter(undo) +unsaved	6	other help(Help; undo) +unsaved	
@@ -263,8 +237,9 @@ other any.filter(undo) +unsaved	Down	other effects(=Show:; undo) +unsaved
 other any.filter(undo) +unsaved	End	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Enter	other effects.filter(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
-other any.filter(undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
+other any.filter(undo) +unsaved	Esc	other fonts(Monospace; undo) +unsaved	
 other any.filter(undo) +unsaved	Esc	other help(Help; undo) +unsaved	
+other any.filter(undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
 other any.filter(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.filter(undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
@@ -272,17 +247,22 @@ other any.filter(undo) +unsaved	F5	other any.filter(undo) +unsaved	fonts
 other any.filter(undo) +unsaved	Home	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgDn	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	PgUp	other effects(=Show:; undo) +unsaved	
+other any.filter(undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Shift-Tab	other fonts(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other any.filter(undo) +unsaved	Shift-Tab	other settings(Settings; undo) +unsaved	
 other any.filter(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other any.filter(undo) +unsaved	Space	other any.filter(undo) +unsaved	change
 other any.filter(undo) +unsaved	Space	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other any.filter(undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
 other any.filter(undo) +unsaved	Tab	other fonts(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	Tab	other looks(Looks; undo) +unsaved	
 other any.filter(undo) +unsaved	Up	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	o	other effects(=Show:; undo) +unsaved	
 other any.filter(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
+other any.filter(undo) +unsaved	r	other any.filter(undo) +unsaved	change
+other any.filter(undo) +unsaved	w	other any.question.confirm(yes window-ops.view.looks; undo) +unsaved	
 other any.find	Backspace	other flow(DISPLAYS)	
 other any.find	Ctrl-C	other left	exit 0
 other any.find	Esc	other flow(DISPLAYS)	
@@ -306,7 +286,6 @@ other any.history.version	Esc	other flow(DISPLAYS)
 other any.history.version	F1	other any.about	
 other any.history.version	Shrink	other any.too-small	
 other any.history.version	a	other flow(DISPLAYS; undo) +unsaved	change
-other any.history.version	q	other left	exit 0
 other any.history.version	v	other any.history.view	
 other any.history.version +unsaved	Click button	other any.history.view +unsaved	
 other any.history.version +unsaved	Ctrl-C	other left	exit 0
@@ -315,7 +294,6 @@ other any.history.version +unsaved	Esc	other flow(DISPLAYS) +unsaved
 other any.history.version +unsaved	F1	other any.about +unsaved	
 other any.history.version +unsaved	Shrink	other any.too-small +unsaved	
 other any.history.version +unsaved	a	other flow(DISPLAYS; undo) +unsaved	change
-other any.history.version +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other any.history.version +unsaved	v	other any.history.view +unsaved	
 other any.history.version(undo)	Click button	other any.history.view(undo)	
 other any.history.version(undo)	Ctrl-C	other left	exit 0
@@ -325,7 +303,6 @@ other any.history.version(undo)	Esc	other flow(DISPLAYS; undo)
 other any.history.version(undo)	F1	other any.about(undo)	
 other any.history.version(undo)	Shrink	other any.too-small(undo)	
 other any.history.version(undo)	a	other flow(DISPLAYS; undo) +unsaved	change
-other any.history.version(undo)	q	other left	exit 0
 other any.history.version(undo)	v	other any.history.view(undo)	
 other any.history.version(undo) +unsaved	Click button	other any.history.view(undo) +unsaved	
 other any.history.version(undo) +unsaved	Ctrl-C	other left	exit 0
@@ -335,34 +312,29 @@ other any.history.version(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved
 other any.history.version(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.history.version(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other any.history.version(undo) +unsaved	a	other flow(NEW; undo) +unsaved	change
-other any.history.version(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other any.history.version(undo) +unsaved	v	other any.history.view(undo) +unsaved	
 other any.history.view	Ctrl-C	other left	exit 0
 other any.history.view	Ctrl-F	other any.find	
 other any.history.view	Esc	other any.history.version	
 other any.history.view	F1	other any.about	
 other any.history.view	Shrink	other any.too-small	
-other any.history.view	q	other left	exit 0
 other any.history.view +unsaved	Ctrl-C	other left	exit 0
 other any.history.view +unsaved	Ctrl-F	other any.find +unsaved	
 other any.history.view +unsaved	Esc	other any.history.version +unsaved	
 other any.history.view +unsaved	F1	other any.about +unsaved	
 other any.history.view +unsaved	Shrink	other any.too-small +unsaved	
-other any.history.view +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other any.history.view(undo)	Ctrl-C	other left	exit 0
 other any.history.view(undo)	Ctrl-F	other any.find(undo)	
 other any.history.view(undo)	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo)	Esc	other any.history.version(undo)	
 other any.history.view(undo)	F1	other any.about(undo)	
 other any.history.view(undo)	Shrink	other any.too-small(undo)	
-other any.history.view(undo)	q	other left	exit 0
 other any.history.view(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.history.view(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other any.history.view(undo) +unsaved	Ctrl-Z	other any.history.view +unsaved	change
 other any.history.view(undo) +unsaved	Esc	other any.history.version(undo) +unsaved	
 other any.history.view(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other any.history.view(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.history.view(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other any.menu.actions(item 0)	Click File	other any.menu.file(item 0)	
 other any.menu.actions(item 0)	Click button	other effects(=Show:)	
 other any.menu.actions(item 0)	Click button	other flow(DISPLAYS)	
@@ -447,11 +419,11 @@ other any.menu.actions(item 0) +unsaved	Click tab	other settings(Settings) +unsa
 other any.menu.actions(item 0) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.actions(item 0) +unsaved	Ctrl-F	other any.find +unsaved	
 other any.menu.actions(item 0) +unsaved	Down	other any.menu.actions(item 1) +unsaved	
+other any.menu.actions(item 0) +unsaved	Enter	other any.filter +unsaved	
 other any.menu.actions(item 0) +unsaved	Enter	other effects(=Show:) +unsaved	devices
 other any.menu.actions(item 0) +unsaved	Enter	other flow(DISPLAYS) +unsaved	devices
 other any.menu.actions(item 0) +unsaved	Enter	other fonts(=Show:) +unsaved	devices
 other any.menu.actions(item 0) +unsaved	Enter	other help(Help) +unsaved	devices
-other any.menu.actions(item 0) +unsaved	Enter	other looks(Font) +unsaved	
 other any.menu.actions(item 0) +unsaved	Enter	other settings(Settings) +unsaved	devices
 other any.menu.actions(item 0) +unsaved	Esc	other effects(=Show:) +unsaved	
 other any.menu.actions(item 0) +unsaved	Esc	other flow(DISPLAYS) +unsaved	
@@ -2003,16 +1975,16 @@ other any.menu.file.manage	Ctrl-F	other any.find
 other any.menu.file.manage	Enter	other flow(DISPLAYS)	
 other any.menu.file.manage	Esc	other flow(DISPLAYS)	
 other any.menu.file.manage	F1	other any.about	
-other any.menu.file.manage	F2	other any.menu.file.manage.typing	
 other any.menu.file.manage	Shrink	other any.too-small	
+other any.menu.file.manage	r	other any.menu.file.manage.typing	
 other any.menu.file.manage +unsaved	Click button	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage +unsaved	Ctrl-F	other any.find +unsaved	
 other any.menu.file.manage +unsaved	Enter	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.menu.file.manage +unsaved	F1	other any.about +unsaved	
-other any.menu.file.manage +unsaved	F2	other any.menu.file.manage.typing +unsaved	
 other any.menu.file.manage +unsaved	Shrink	other any.too-small +unsaved	
+other any.menu.file.manage +unsaved	r	other any.menu.file.manage.typing +unsaved	
 other any.menu.file.manage(undo)	Click button	other flow(DISPLAYS; undo)	
 other any.menu.file.manage(undo)	Ctrl-C	other left	exit 0
 other any.menu.file.manage(undo)	Ctrl-F	other any.find(undo)	
@@ -2020,8 +1992,8 @@ other any.menu.file.manage(undo)	Ctrl-Z	other any.menu.file.manage +unsaved	chan
 other any.menu.file.manage(undo)	Enter	other flow(DISPLAYS; undo)	
 other any.menu.file.manage(undo)	Esc	other flow(DISPLAYS; undo)	
 other any.menu.file.manage(undo)	F1	other any.about(undo)	
-other any.menu.file.manage(undo)	F2	other any.menu.file.manage.typing(undo)	
 other any.menu.file.manage(undo)	Shrink	other any.too-small(undo)	
+other any.menu.file.manage(undo)	r	other any.menu.file.manage.typing(undo)	
 other any.menu.file.manage(undo) +unsaved	Click button	other flow(NEW; undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -2029,24 +2001,20 @@ other any.menu.file.manage(undo) +unsaved	Ctrl-Z	other any.menu.file.manage +uns
 other any.menu.file.manage(undo) +unsaved	Enter	other flow(NEW; undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	Esc	other flow(NEW; undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	F1	other any.about(undo) +unsaved	
-other any.menu.file.manage(undo) +unsaved	F2	other any.menu.file.manage.typing(undo) +unsaved	
 other any.menu.file.manage(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other any.menu.file.manage.typing	Click button	other any.menu.file.manage	
+other any.menu.file.manage(undo) +unsaved	r	other any.menu.file.manage.typing(undo) +unsaved	
 other any.menu.file.manage.typing	Ctrl-C	other left	exit 0
 other any.menu.file.manage.typing	Enter	other any.menu.file.manage	
 other any.menu.file.manage.typing	Esc	other any.menu.file.manage	
 other any.menu.file.manage.typing	Shrink	other any.too-small	
-other any.menu.file.manage.typing +unsaved	Click button	other any.menu.file.manage +unsaved	
 other any.menu.file.manage.typing +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage.typing +unsaved	Enter	other any.menu.file.manage +unsaved	
 other any.menu.file.manage.typing +unsaved	Esc	other any.menu.file.manage +unsaved	
 other any.menu.file.manage.typing +unsaved	Shrink	other any.too-small +unsaved	
-other any.menu.file.manage.typing(undo)	Click button	other any.menu.file.manage(undo)	
 other any.menu.file.manage.typing(undo)	Ctrl-C	other left	exit 0
 other any.menu.file.manage.typing(undo)	Enter	other any.menu.file.manage(undo)	
 other any.menu.file.manage.typing(undo)	Esc	other any.menu.file.manage(undo)	
 other any.menu.file.manage.typing(undo)	Shrink	other any.too-small(undo)	
-other any.menu.file.manage.typing(undo) +unsaved	Click button	other any.menu.file.manage(undo) +unsaved	
 other any.menu.file.manage.typing(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.menu.file.manage.typing(undo) +unsaved	Enter	other any.menu.file.manage(undo) +unsaved	
 other any.menu.file.manage.typing(undo) +unsaved	Esc	other any.menu.file.manage(undo) +unsaved	
@@ -2245,14 +2213,15 @@ other any.problems	Esc	other flow(DISPLAYS)
 other any.problems	F1	other any.about	
 other any.problems	Shrink	other any.too-small	
 other any.problems	q	other left	exit 0
-other any.problems +unsaved	Click button	other looks(Font) +unsaved	
+other any.problems +unsaved	Click button	other any.filter +unsaved	
+other any.problems +unsaved	Click outside	other any.filter +unsaved	
 other any.problems +unsaved	Ctrl-C	other left	exit 0
 other any.problems +unsaved	Ctrl-F	other any.find +unsaved	
-other any.problems +unsaved	Enter	other looks(Font) +unsaved	
+other any.problems +unsaved	Enter	other any.filter +unsaved	
 other any.problems +unsaved	Esc	other flow(DISPLAYS) +unsaved	
 other any.problems +unsaved	F1	other any.about +unsaved	
 other any.problems +unsaved	Shrink	other any.too-small +unsaved	
-other any.problems +unsaved	f	other looks(Font) +unsaved	
+other any.problems +unsaved	f	other any.filter +unsaved	
 other any.problems +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other any.problems(undo)	Ctrl-C	other left	exit 0
 other any.problems(undo)	Ctrl-F	other any.find(undo)	
@@ -2481,17 +2450,19 @@ other any.search	Esc	other looks(^Font)
 other any.search	Esc	other settings.section(Font)	
 other any.search	Shrink	other any.too-small	
 other any.search +unsaved	Backspace	other effects(=Show:) +unsaved	
-other any.search +unsaved	Backspace	other fonts(=Show:) +unsaved	
+other any.search +unsaved	Backspace	other fonts.add-to-set(Monospace) +unsaved	
 other any.search +unsaved	Backspace	other help(Help) +unsaved	
 other any.search +unsaved	Backspace	other looks-resources(Color) +unsaved	
 other any.search +unsaved	Backspace	other settings.section.list(Text) +unsaved	
 other any.search +unsaved	Click button	other any.filter +unsaved	
+other any.search +unsaved	Click button	other fonts.add-to-set(Monospace) +unsaved	
 other any.search +unsaved	Click button	other settings.section.list(Text) +unsaved	
 other any.search +unsaved	Ctrl-C	other left	exit 0
 other any.search +unsaved	Enter	other any.filter +unsaved	
+other any.search +unsaved	Enter	other fonts.add-to-set(Monospace) +unsaved	
 other any.search +unsaved	Enter	other settings.section.list(Text) +unsaved	
 other any.search +unsaved	Esc	other effects(=Show:) +unsaved	
-other any.search +unsaved	Esc	other fonts(=Show:) +unsaved	
+other any.search +unsaved	Esc	other fonts.add-to-set(Monospace) +unsaved	
 other any.search +unsaved	Esc	other help(Help) +unsaved	
 other any.search +unsaved	Esc	other looks-resources(Color) +unsaved	
 other any.search +unsaved	Esc	other settings.section.list(Text) +unsaved	
@@ -2511,7 +2482,7 @@ other any.search(undo)	Esc	other looks(^Font; undo)
 other any.search(undo)	Esc	other settings.section(Font; undo)	
 other any.search(undo)	Shrink	other any.too-small(undo)	
 other any.search(undo) +unsaved	Backspace	other effects(=Show:; undo) +unsaved	
-other any.search(undo) +unsaved	Backspace	other fonts(=Show:; undo) +unsaved	
+other any.search(undo) +unsaved	Backspace	other fonts(Monospace; undo) +unsaved	
 other any.search(undo) +unsaved	Backspace	other help(Help; undo) +unsaved	
 other any.search(undo) +unsaved	Backspace	other looks.look.list(=minspec-16; undo) +unsaved	
 other any.search(undo) +unsaved	Backspace	other settings.section(Font; undo) +unsaved	
@@ -2521,7 +2492,7 @@ other any.search(undo) +unsaved	Ctrl-C	other left	exit 0
 other any.search(undo) +unsaved	Enter	other any.filter(undo) +unsaved	
 other any.search(undo) +unsaved	Enter	other looks.look.list(=minspec-16; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other effects(=Show:; undo) +unsaved	
-other any.search(undo) +unsaved	Esc	other fonts(=Show:; undo) +unsaved	
+other any.search(undo) +unsaved	Esc	other fonts(Monospace; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other help(Help; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other looks.look.list(=minspec-16; undo) +unsaved	
 other any.search(undo) +unsaved	Esc	other settings.section(Font; undo) +unsaved	
@@ -3118,7 +3089,6 @@ other flow	Alt-P	other any.problems
 other flow	Alt-S	other settings(Settings)	
 other flow	Click File	other any.menu.file(item 0)	
 other flow	Click row	other flow(TERMINALS)	
-other flow	Click tab	other looks(Looks)	
 other flow	Ctrl-C	other left	exit 0
 other flow	Ctrl-F	other any.find	
 other flow	F1	other any.about	
@@ -3145,7 +3115,6 @@ other flow +unsaved	Alt-P	other any.problems +unsaved
 other flow +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow +unsaved	Click row	other flow(NEW) +unsaved	
-other flow +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow +unsaved	Ctrl-C	other left	exit 0
 other flow +unsaved	Ctrl-F	other any.find +unsaved	
 other flow +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3184,7 +3153,6 @@ other flow(DISPLAYS)	Alt-P	other any.problems
 other flow(DISPLAYS)	Alt-S	other settings(Settings)	
 other flow(DISPLAYS)	Click File	other any.menu.file(item 0)	
 other flow(DISPLAYS)	Click row	other flow.info	
-other flow(DISPLAYS)	Click tab	other looks(Looks)	
 other flow(DISPLAYS)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS)	Ctrl-F	other any.find	
 other flow(DISPLAYS)	Down	other flow(TERMINALS)	
@@ -3215,7 +3183,6 @@ other flow(DISPLAYS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(DISPLAYS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(DISPLAYS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(DISPLAYS) +unsaved	Click row	other flow.info +unsaved	
-other flow(DISPLAYS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(DISPLAYS) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(DISPLAYS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3247,7 +3214,6 @@ other flow(DISPLAYS; undo)	Alt-P	other any.problems(undo)
 other flow(DISPLAYS; undo)	Alt-S	other settings(Settings; undo)	
 other flow(DISPLAYS; undo)	Click File	other any.menu.file(item 0; undo)	
 other flow(DISPLAYS; undo)	Click row	other flow.info(undo)	
-other flow(DISPLAYS; undo)	Click tab	other looks(Looks; undo)	
 other flow(DISPLAYS; undo)	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo)	Ctrl-F	other any.find(undo)	
 other flow(DISPLAYS; undo)	Ctrl-Z	other flow(DISPLAYS) +unsaved	change
@@ -3280,7 +3246,6 @@ other flow(DISPLAYS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsave
 other flow(DISPLAYS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Click row	other flow.info(undo) +unsaved	
-other flow(DISPLAYS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(DISPLAYS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(DISPLAYS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -3313,7 +3278,6 @@ other flow(INPUTS)	Alt-P	other any.problems
 other flow(INPUTS)	Alt-S	other settings(Settings)	
 other flow(INPUTS)	Click File	other any.menu.file(item 0)	
 other flow(INPUTS)	Click row	other flow(DISPLAYS)	
-other flow(INPUTS)	Click tab	other looks(Looks)	
 other flow(INPUTS)	Ctrl-C	other left	exit 0
 other flow(INPUTS)	Ctrl-F	other any.find	
 other flow(INPUTS)	Down	other flow	
@@ -3348,7 +3312,6 @@ other flow(INPUTS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(INPUTS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(INPUTS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(INPUTS) +unsaved	Click row	other flow +unsaved	
-other flow(INPUTS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(INPUTS) +unsaved	Ctrl-C	other left	exit 0
 other flow(INPUTS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(INPUTS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3383,7 +3346,6 @@ other flow(INPUTS; undo)	Alt-P	other any.problems(undo)
 other flow(INPUTS; undo)	Alt-S	other settings(Settings; undo)	
 other flow(INPUTS; undo)	Click File	other any.menu.file(item 0; undo)	
 other flow(INPUTS; undo)	Click row	other flow(DISPLAYS; undo)	
-other flow(INPUTS; undo)	Click tab	other looks(Looks; undo)	
 other flow(INPUTS; undo)	Ctrl-C	other left	exit 0
 other flow(INPUTS; undo)	Ctrl-F	other any.find(undo)	
 other flow(INPUTS; undo)	Ctrl-Z	other flow(INPUTS) +unsaved	change
@@ -3420,7 +3382,6 @@ other flow(INPUTS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other flow(INPUTS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Click row	other flow(DISPLAYS; undo) +unsaved	
-other flow(INPUTS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(INPUTS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(INPUTS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -3457,7 +3418,6 @@ other flow(LOOKS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(LOOKS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(LOOKS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(LOOKS) +unsaved	Click row	other flow(TERMINALS) +unsaved	
-other flow(LOOKS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(LOOKS) +unsaved	Ctrl-C	other left	exit 0
 other flow(LOOKS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(LOOKS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3490,7 +3450,6 @@ other flow(NEW Input)	Alt-N	other fonts(=Show:)
 other flow(NEW Input)	Alt-P	other any.problems	
 other flow(NEW Input)	Alt-S	other settings(Settings)	
 other flow(NEW Input)	Click File	other any.menu.file(item 0)	
-other flow(NEW Input)	Click tab	other looks(Looks)	
 other flow(NEW Input)	Ctrl-C	other left	exit 0
 other flow(NEW Input)	Ctrl-F	other any.find	
 other flow(NEW Input)	Down	other flow(PARTS)	
@@ -3524,7 +3483,6 @@ other flow(NEW Input) +unsaved	Alt-P	other any.problems +unsaved
 other flow(NEW Input) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(NEW Input) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(NEW Input) +unsaved	Click row	other flow(NEW) +unsaved	
-other flow(NEW Input) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(NEW Input) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW Input) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(NEW Input) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3560,7 +3518,6 @@ other flow(NEW Input; undo)	Alt-N	other fonts(=Show:; undo)
 other flow(NEW Input; undo)	Alt-P	other any.problems(undo)	
 other flow(NEW Input; undo)	Alt-S	other settings(Settings; undo)	
 other flow(NEW Input; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(NEW Input; undo)	Click tab	other looks(Looks; undo)	
 other flow(NEW Input; undo)	Ctrl-C	other left	exit 0
 other flow(NEW Input; undo)	Ctrl-F	other any.find(undo)	
 other flow(NEW Input; undo)	Ctrl-Z	other flow(NEW Input) +unsaved	change
@@ -3596,7 +3553,6 @@ other flow(NEW Input; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsav
 other flow(NEW Input; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
-other flow(NEW Input; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW Input; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(NEW Input; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -3631,7 +3587,6 @@ other flow(NEW Terminal)	Alt-N	other fonts(=Show:)
 other flow(NEW Terminal)	Alt-P	other any.problems	
 other flow(NEW Terminal)	Alt-S	other settings(Settings)	
 other flow(NEW Terminal)	Click File	other any.menu.file(item 0)	
-other flow(NEW Terminal)	Click tab	other looks(Looks)	
 other flow(NEW Terminal)	Ctrl-C	other left	exit 0
 other flow(NEW Terminal)	Ctrl-F	other any.find	
 other flow(NEW Terminal)	Down	other flow(PARTS)	
@@ -3665,7 +3620,6 @@ other flow(NEW Terminal) +unsaved	Alt-P	other any.problems +unsaved
 other flow(NEW Terminal) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(NEW Terminal) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(NEW Terminal) +unsaved	Click row	other flow(NEW) +unsaved	
-other flow(NEW Terminal) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(NEW Terminal) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW Terminal) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(NEW Terminal) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3700,7 +3654,6 @@ other flow(NEW Terminal; undo)	Alt-N	other fonts(=Show:; undo)
 other flow(NEW Terminal; undo)	Alt-P	other any.problems(undo)	
 other flow(NEW Terminal; undo)	Alt-S	other settings(Settings; undo)	
 other flow(NEW Terminal; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(NEW Terminal; undo)	Click tab	other looks(Looks; undo)	
 other flow(NEW Terminal; undo)	Ctrl-C	other left	exit 0
 other flow(NEW Terminal; undo)	Ctrl-F	other any.find(undo)	
 other flow(NEW Terminal; undo)	Ctrl-Z	other flow(NEW Terminal) +unsaved	change
@@ -3736,7 +3689,6 @@ other flow(NEW Terminal; undo) +unsaved	Alt-S	other settings(Settings; undo) +un
 other flow(NEW Terminal; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(NEW Terminal; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(NEW Terminal; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
-other flow(NEW Terminal; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(NEW Terminal; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW Terminal; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(NEW Terminal; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -3771,7 +3723,6 @@ other flow(NEW)	Alt-N	other fonts(=Show:)
 other flow(NEW)	Alt-P	other any.problems	
 other flow(NEW)	Alt-S	other settings(Settings)	
 other flow(NEW)	Click File	other any.menu.file(item 0)	
-other flow(NEW)	Click tab	other looks(Looks)	
 other flow(NEW)	Ctrl-C	other left	exit 0
 other flow(NEW)	Ctrl-F	other any.find	
 other flow(NEW)	Down	other flow(DISPLAYS)	
@@ -3805,7 +3756,6 @@ other flow(NEW) +unsaved	Alt-P	other any.problems +unsaved
 other flow(NEW) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(NEW) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(NEW) +unsaved	Click row	other flow.detail.choices(CHOOSE) +unsaved	
-other flow(NEW) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(NEW) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(NEW) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3841,7 +3791,6 @@ other flow(NEW; undo)	Alt-N	other fonts(=Show:; undo)
 other flow(NEW; undo)	Alt-P	other any.problems(undo)	
 other flow(NEW; undo)	Alt-S	other settings(Settings; undo)	
 other flow(NEW; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(NEW; undo)	Click tab	other looks(Looks; undo)	
 other flow(NEW; undo)	Ctrl-C	other left	exit 0
 other flow(NEW; undo)	Ctrl-F	other any.find(undo)	
 other flow(NEW; undo)	Ctrl-Z	other flow(NEW) +unsaved	change
@@ -3877,7 +3826,6 @@ other flow(NEW; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other flow(NEW; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(NEW; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(NEW; undo) +unsaved	Click row	other flow.maker(ADD; undo) +unsaved	
-other flow(NEW; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(NEW; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(NEW; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(NEW; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -3912,7 +3860,6 @@ other flow(PARTS)	Alt-N	other fonts(=Show:)
 other flow(PARTS)	Alt-P	other any.problems	
 other flow(PARTS)	Alt-S	other settings(Settings)	
 other flow(PARTS)	Click File	other any.menu.file(item 0)	
-other flow(PARTS)	Click tab	other looks(Looks)	
 other flow(PARTS)	Ctrl-C	other left	exit 0
 other flow(PARTS)	Ctrl-F	other any.find	
 other flow(PARTS)	Down	other flow(DISPLAYS)	
@@ -3946,7 +3893,6 @@ other flow(PARTS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(PARTS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(PARTS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(PARTS) +unsaved	Click row	other flow(NEW) +unsaved	
-other flow(PARTS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(PARTS) +unsaved	Ctrl-C	other left	exit 0
 other flow(PARTS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(PARTS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -3982,7 +3928,6 @@ other flow(PARTS; undo)	Alt-N	other fonts(=Show:; undo)
 other flow(PARTS; undo)	Alt-P	other any.problems(undo)	
 other flow(PARTS; undo)	Alt-S	other settings(Settings; undo)	
 other flow(PARTS; undo)	Click File	other any.menu.file(item 0; undo)	
-other flow(PARTS; undo)	Click tab	other looks(Looks; undo)	
 other flow(PARTS; undo)	Ctrl-C	other left	exit 0
 other flow(PARTS; undo)	Ctrl-F	other any.find(undo)	
 other flow(PARTS; undo)	Ctrl-Z	other flow(PARTS) +unsaved	change
@@ -4018,7 +3963,6 @@ other flow(PARTS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other flow(PARTS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Click row	other flow(NEW; undo) +unsaved	
-other flow(PARTS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(PARTS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(PARTS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -4054,7 +3998,6 @@ other flow(TERMINALS)	Alt-P	other any.problems
 other flow(TERMINALS)	Alt-S	other settings(Settings)	
 other flow(TERMINALS)	Click File	other any.menu.file(item 0)	
 other flow(TERMINALS)	Click row	other flow(DISPLAYS)	
-other flow(TERMINALS)	Click tab	other looks(Looks)	
 other flow(TERMINALS)	Ctrl-C	other left	exit 0
 other flow(TERMINALS)	Ctrl-F	other any.find	
 other flow(TERMINALS)	Down	other flow	
@@ -4087,7 +4030,6 @@ other flow(TERMINALS) +unsaved	Alt-P	other any.problems +unsaved
 other flow(TERMINALS) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other flow(TERMINALS) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other flow(TERMINALS) +unsaved	Click row	other flow(DISPLAYS) +unsaved	
-other flow(TERMINALS) +unsaved	Click tab	other looks(Looks) +unsaved	
 other flow(TERMINALS) +unsaved	Ctrl-C	other left	exit 0
 other flow(TERMINALS) +unsaved	Ctrl-F	other any.find +unsaved	
 other flow(TERMINALS) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -4121,7 +4063,6 @@ other flow(TERMINALS; undo)	Alt-P	other any.problems(undo)
 other flow(TERMINALS; undo)	Alt-S	other settings(Settings; undo)	
 other flow(TERMINALS; undo)	Click File	other any.menu.file(item 0; undo)	
 other flow(TERMINALS; undo)	Click row	other flow(DISPLAYS; undo)	
-other flow(TERMINALS; undo)	Click tab	other looks(Looks; undo)	
 other flow(TERMINALS; undo)	Ctrl-C	other left	exit 0
 other flow(TERMINALS; undo)	Ctrl-F	other any.find(undo)	
 other flow(TERMINALS; undo)	Ctrl-Z	other flow(TERMINALS) +unsaved	change
@@ -4156,7 +4097,6 @@ other flow(TERMINALS; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsav
 other flow(TERMINALS; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Click row	other flow(DISPLAYS; undo) +unsaved	
-other flow(TERMINALS; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(TERMINALS; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(TERMINALS; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -4191,7 +4131,6 @@ other flow(undo)	Alt-P	other any.problems(undo)
 other flow(undo)	Alt-S	other settings(Settings; undo)	
 other flow(undo)	Click File	other any.menu.file(item 0; undo)	
 other flow(undo)	Click row	other flow(TERMINALS; undo)	
-other flow(undo)	Click tab	other looks(Looks; undo)	
 other flow(undo)	Ctrl-C	other left	exit 0
 other flow(undo)	Ctrl-F	other any.find(undo)	
 other flow(undo)	Ctrl-Z	other flow +unsaved	change
@@ -4219,7 +4158,6 @@ other flow(undo) +unsaved	Alt-P	other any.problems(undo) +unsaved
 other flow(undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other flow(undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other flow(undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other flow(undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other flow(undo) +unsaved	Ctrl-C	other left	exit 0
 other flow(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other flow(undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -4595,7 +4533,7 @@ other fonts(=Active; undo)	q	other left	exit 0
 other fonts(=Active; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other fonts(=Active; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	6	other help(Help; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	?	other any.search(undo) +unsaved	
@@ -4604,13 +4542,13 @@ other fonts(=Active; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved
 other fonts(=Active; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other fonts(=Active; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Click button	other any.search(undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(=Active; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(=Active; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(=Active; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Active; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -5034,24 +4972,25 @@ other fonts(=Outline; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsav
 other fonts(=Outline; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Click button	other any.search(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(=Outline; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(=Outline; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(=Outline; undo) +unsaved	Ctrl-Z	other fonts(=Outline) +unsaved	change
-other fonts(=Outline; undo) +unsaved	Down	other fonts(=Not; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	Down	other fonts(Outline; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	F5	other fonts(=Outline; undo) +unsaved	fonts
 other fonts(=Outline; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
-other fonts(=Outline; undo) +unsaved	PgDn	other fonts(=Not; undo) +unsaved	
-other fonts(=Outline; undo) +unsaved	PgUp	other fonts(Bitmap; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	PgDn	other fonts(Outline; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	PgUp	other fonts(not; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	Right	other fonts(Outline; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
-other fonts(=Outline; undo) +unsaved	Up	other fonts(Bitmap; undo) +unsaved	
+other fonts(=Outline; undo) +unsaved	Up	other fonts(not; undo) +unsaved	
 other fonts(=Outline; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(=Show:)	.	other any.menu.actions(item 0)	
 other fonts(=Show:)	2	other effects(=Show:)	
@@ -5552,6 +5491,81 @@ other fonts(Mine; undo) +unsaved	Space	other fonts(Mine; undo) +unsaved	change
 other fonts(Mine; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	Up	other fonts(Sans; undo) +unsaved	
 other fonts(Mine; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
+other fonts(Monospace) +unsaved	.	other any.menu.actions(item 0) +unsaved	
+other fonts(Monospace) +unsaved	2	other effects(=Show:) +unsaved	
+other fonts(Monospace) +unsaved	3	other looks(Looks) +unsaved	
+other fonts(Monospace) +unsaved	4	other flow(DISPLAYS) +unsaved	
+other fonts(Monospace) +unsaved	5	other settings(Settings) +unsaved	
+other fonts(Monospace) +unsaved	6	other help(Help) +unsaved	
+other fonts(Monospace) +unsaved	?	other any.search +unsaved	
+other fonts(Monospace) +unsaved	Alt-A	other any.menu.actions(item 0) +unsaved	
+other fonts(Monospace) +unsaved	Alt-E	other effects(=Show:) +unsaved	
+other fonts(Monospace) +unsaved	Alt-F	other any.menu.file(item 0) +unsaved	
+other fonts(Monospace) +unsaved	Alt-H	other help(Help) +unsaved	
+other fonts(Monospace) +unsaved	Alt-L	other looks(Looks) +unsaved	
+other fonts(Monospace) +unsaved	Alt-O	other flow(DISPLAYS) +unsaved	
+other fonts(Monospace) +unsaved	Alt-P	other any.problems +unsaved	
+other fonts(Monospace) +unsaved	Alt-S	other settings(Settings) +unsaved	
+other fonts(Monospace) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
+other fonts(Monospace) +unsaved	Click button	other fonts(Monospace; undo) +unsaved	change
+other fonts(Monospace) +unsaved	Click row	other fonts(not) +unsaved	
+other fonts(Monospace) +unsaved	Click tab	other looks(Looks) +unsaved	
+other fonts(Monospace) +unsaved	Ctrl-C	other left	exit 0
+other fonts(Monospace) +unsaved	Ctrl-F	other any.find +unsaved	
+other fonts(Monospace) +unsaved	Ctrl-S	other any.save +unsaved	prepare
+other fonts(Monospace) +unsaved	End	other fonts(=Active) +unsaved	
+other fonts(Monospace) +unsaved	Esc	other fonts(Outline) +unsaved	
+other fonts(Monospace) +unsaved	F1	other any.about +unsaved	
+other fonts(Monospace) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other fonts(Monospace) +unsaved	F5	other fonts(Monospace) +unsaved	fonts
+other fonts(Monospace) +unsaved	Home	other fonts(=Show:) +unsaved	
+other fonts(Monospace) +unsaved	Left	other fonts(Outline) +unsaved	
+other fonts(Monospace) +unsaved	PgUp	other fonts(Outline) +unsaved	
+other fonts(Monospace) +unsaved	Shift-Tab	other help(Help) +unsaved	
+other fonts(Monospace) +unsaved	Shrink	other any.too-small +unsaved	
+other fonts(Monospace) +unsaved	Space	other fonts(Monospace; undo) +unsaved	change
+other fonts(Monospace) +unsaved	Tab	other effects(=Show:) +unsaved	
+other fonts(Monospace) +unsaved	Up	other fonts(Outline) +unsaved	
+other fonts(Monospace) +unsaved	a	other fonts.add-to-set(Monospace) +unsaved	
+other fonts(Monospace) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other fonts(Monospace; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	6	other help(Help; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	?	other any.search(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-A	other any.menu.actions(item 0; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Click button	other fonts(Monospace; undo) +unsaved	change
+other fonts(Monospace; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Ctrl-C	other left	exit 0
+other fonts(Monospace; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
+other fonts(Monospace; undo) +unsaved	Ctrl-Z	other fonts(Monospace) +unsaved	change
+other fonts(Monospace; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Esc	other fonts(Outline; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	F5	other fonts(Monospace; undo) +unsaved	fonts
+other fonts(Monospace; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Left	other fonts(Outline; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	PgUp	other fonts(Outline; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Space	other fonts(Monospace; undo) +unsaved	change
+other fonts(Monospace; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	Up	other fonts(Outline; undo) +unsaved	
+other fonts(Monospace; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(Not)	.	other any.menu.actions(item 0)	
 other fonts(Not)	2	other effects(=Show:)	
 other fonts(Not)	3	other looks(Looks)	
@@ -5665,7 +5679,7 @@ other fonts(Not; undo)	q	other left	exit 0
 other fonts(Not; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other fonts(Not; undo) +unsaved	2	other effects(=Show:; undo) +unsaved	
 other fonts(Not; undo) +unsaved	3	other looks(Looks; undo) +unsaved	
-other fonts(Not; undo) +unsaved	4	other flow(NEW; undo) +unsaved	
+other fonts(Not; undo) +unsaved	4	other flow(DISPLAYS; undo) +unsaved	
 other fonts(Not; undo) +unsaved	5	other settings(Settings; undo) +unsaved	
 other fonts(Not; undo) +unsaved	6	other help(Help; undo) +unsaved	
 other fonts(Not; undo) +unsaved	?	other any.search(undo) +unsaved	
@@ -5674,12 +5688,12 @@ other fonts(Not; undo) +unsaved	Alt-E	other effects(=Show:; undo) +unsaved
 other fonts(Not; undo) +unsaved	Alt-F	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Alt-H	other help(Help; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Alt-L	other looks(Looks; undo) +unsaved	
-other fonts(Not; undo) +unsaved	Alt-O	other flow(NEW; undo) +unsaved	
+other fonts(Not; undo) +unsaved	Alt-O	other flow(DISPLAYS; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Alt-P	other any.problems(undo) +unsaved	
 other fonts(Not; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other fonts(Not; undo) +unsaved	Click row	other fonts(=Bitmap; undo) +unsaved	
+other fonts(Not; undo) +unsaved	Click row	other fonts(not; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other fonts(Not; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Not; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -5831,20 +5845,19 @@ other fonts(Outline; undo) +unsaved	Ctrl-C	other left	exit 0
 other fonts(Outline; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
 other fonts(Outline; undo) +unsaved	Ctrl-Z	other fonts(Outline) +unsaved	change
-other fonts(Outline; undo) +unsaved	Down	other fonts(=Not; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	Down	other fonts(Monospace; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	End	other fonts(=Active; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	Esc	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	F5	other fonts(Outline; undo) +unsaved	fonts
 other fonts(Outline; undo) +unsaved	Home	other fonts(=Show:; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	Left	other fonts(=Outline; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	PgDn	other fonts(=Not; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	PgUp	other fonts(Mine; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	PgDn	other fonts(Monospace; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	PgUp	other fonts(=Outline; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	Right	other fonts(Monospace; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other fonts(Outline; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
-other fonts(Outline; undo) +unsaved	Up	other fonts(Mine; undo) +unsaved	
+other fonts(Outline; undo) +unsaved	Up	other fonts(=Outline; undo) +unsaved	
 other fonts(Outline; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other fonts(Sans) +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other fonts(Sans) +unsaved	2	other effects(=Show:) +unsaved	
@@ -5994,6 +6007,15 @@ other fonts(not; undo) +unsaved	Shift-Tab	other help(Help; undo) +unsaved
 other fonts(not; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other fonts(not; undo) +unsaved	Tab	other effects(=Show:; undo) +unsaved	
 other fonts(not; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	?	other any.search +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	Click outside	other fonts(Monospace) +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	Click row	other fonts(Monospace) +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	Ctrl-C	other left	exit 0
+other fonts.add-to-set(Monospace) +unsaved	Ctrl-F	other any.find +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	Esc	other fonts(Monospace) +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	F1	other any.about +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	Shrink	other any.too-small +unsaved	
+other fonts.add-to-set(Monospace) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other fonts.filter(=Show:)	Click button	other fonts(=Show:)	
 other fonts.filter(=Show:)	Ctrl-C	other left	exit 0
 other fonts.filter(=Show:)	Ctrl-F	other any.find	
@@ -6186,6 +6208,7 @@ other looks(Font)	End	other looks-resources(Pointer)
 other looks(Font)	Enter	other looks.font-set	
 other looks(Font)	F1	other any.about	
 other looks(Font)	F10	other any.menu.file(item 0)	
+other looks(Font)	F2	other looks.font-set-name(Font)	
 other looks(Font)	Home	other looks(^Font)	
 other looks(Font)	PgDn	other looks-resources(Pointer)	
 other looks(Font)	PgUp	other looks(^Font)	
@@ -6193,6 +6216,8 @@ other looks(Font)	Shift-Tab	other effects(=Show:)
 other looks(Font)	Shrink	other any.too-small	
 other looks(Font)	Tab	other flow(DISPLAYS)	
 other looks(Font)	Up	other looks(^Font)	
+other looks(Font)	c	other looks.font-set-name(Font)	
+other looks(Font)	e	other looks.new-frit(Edit)	
 other looks(Font)	n	other looks.new-frit(New)	
 other looks(Font)	q	other left	exit 0
 other looks(Font)	r	other looks(Font; undo) +unsaved	change
@@ -6214,6 +6239,7 @@ other looks(Font) +unsaved	Alt-P	other any.problems +unsaved
 other looks(Font) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other looks(Font) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other looks(Font) +unsaved	Click button	other looks.font-set +unsaved	
+other looks(Font) +unsaved	Click row	other looks.font-set +unsaved	
 other looks(Font) +unsaved	Ctrl-C	other left	exit 0
 other looks(Font) +unsaved	Ctrl-F	other any.find +unsaved	
 other looks(Font) +unsaved	Ctrl-S	other any.save +unsaved	prepare
@@ -6221,12 +6247,16 @@ other looks(Font) +unsaved	End	other looks-resources(Pointer) +unsaved
 other looks(Font) +unsaved	Enter	other looks.font-set +unsaved	
 other looks(Font) +unsaved	F1	other any.about +unsaved	
 other looks(Font) +unsaved	F10	other any.menu.file(item 0) +unsaved	
-other looks(Font) +unsaved	Home	other looks(Looks) +unsaved	
+other looks(Font) +unsaved	F2	other looks.font-set-name(Font) +unsaved	
+other looks(Font) +unsaved	Home	other looks(^Font) +unsaved	
 other looks(Font) +unsaved	PgDn	other looks-resources(Pointer) +unsaved	
-other looks(Font) +unsaved	PgUp	other looks(Looks) +unsaved	
+other looks(Font) +unsaved	PgUp	other looks(^Font) +unsaved	
 other looks(Font) +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
 other looks(Font) +unsaved	Shrink	other any.too-small +unsaved	
 other looks(Font) +unsaved	Tab	other flow(DISPLAYS) +unsaved	
+other looks(Font) +unsaved	Up	other looks(^Font) +unsaved	
+other looks(Font) +unsaved	c	other looks.font-set-name(Font) +unsaved	
+other looks(Font) +unsaved	e	other looks.new-frit(Edit) +unsaved	
 other looks(Font) +unsaved	n	other looks.new-frit(New) +unsaved	
 other looks(Font) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks(Font) +unsaved	r	other looks(Font; undo) +unsaved	change
@@ -6256,6 +6286,7 @@ other looks(Font; undo)	End	other looks-resources(Pointer; undo)
 other looks(Font; undo)	Enter	other looks.font-set(undo)	
 other looks(Font; undo)	F1	other any.about(undo)	
 other looks(Font; undo)	F10	other any.menu.file(item 0; undo)	
+other looks(Font; undo)	F2	other looks.font-set-name(Font; undo)	
 other looks(Font; undo)	Home	other looks(^Font; undo)	
 other looks(Font; undo)	PgDn	other looks-resources(Pointer; undo)	
 other looks(Font; undo)	PgUp	other looks(^Font; undo)	
@@ -6263,6 +6294,8 @@ other looks(Font; undo)	Shift-Tab	other effects(=Show:; undo)
 other looks(Font; undo)	Shrink	other any.too-small(undo)	
 other looks(Font; undo)	Tab	other flow(DISPLAYS; undo)	
 other looks(Font; undo)	Up	other looks(^Font; undo)	
+other looks(Font; undo)	c	other looks.font-set-name(Font; undo)	
+other looks(Font; undo)	e	other looks.new-frit(Edit; undo)	
 other looks(Font; undo)	n	other looks.new-frit(New; undo)	
 other looks(Font; undo)	q	other left	exit 0
 other looks(Font; undo)	r	other looks(Font; undo) +unsaved	change
@@ -6285,6 +6318,7 @@ other looks(Font; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsaved
 other looks(Font; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other looks(Font; undo) +unsaved	Click button	other looks.font-set(undo) +unsaved	
 other looks(Font; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
+other looks(Font; undo) +unsaved	Click row	other looks.font-set(undo) +unsaved	
 other looks(Font; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks(Font; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks(Font; undo) +unsaved	Ctrl-S	other any.save(undo) +unsaved	prepare
@@ -6293,12 +6327,16 @@ other looks(Font; undo) +unsaved	End	other looks-resources(Pointer; undo) +unsav
 other looks(Font; undo) +unsaved	Enter	other looks.font-set(undo) +unsaved	
 other looks(Font; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks(Font; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
-other looks(Font; undo) +unsaved	Home	other looks(Looks; undo) +unsaved	
+other looks(Font; undo) +unsaved	F2	other looks.font-set-name(Font; undo) +unsaved	
+other looks(Font; undo) +unsaved	Home	other looks(^Font; undo) +unsaved	
 other looks(Font; undo) +unsaved	PgDn	other looks-resources(Pointer; undo) +unsaved	
-other looks(Font; undo) +unsaved	PgUp	other looks(Looks; undo) +unsaved	
+other looks(Font; undo) +unsaved	PgUp	other looks(^Font; undo) +unsaved	
 other looks(Font; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved	
 other looks(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks(Font; undo) +unsaved	Tab	other flow(DISPLAYS; undo) +unsaved	
+other looks(Font; undo) +unsaved	Up	other looks(^Font; undo) +unsaved	
+other looks(Font; undo) +unsaved	c	other looks.font-set-name(Font; undo) +unsaved	
+other looks(Font; undo) +unsaved	e	other looks.new-frit(Edit; undo) +unsaved	
 other looks(Font; undo) +unsaved	n	other looks.new-frit(New; undo) +unsaved	
 other looks(Font; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks(Font; undo) +unsaved	r	other looks(Font; undo) +unsaved	change
@@ -6328,6 +6366,7 @@ other looks(Looks)	Enter	other looks.look(big)
 other looks(Looks)	Esc	other looks(^Font)	
 other looks(Looks)	F1	other any.about	
 other looks(Looks)	F10	other any.menu.file(item 0)	
+other looks(Looks)	F2	other looks(^Font)	
 other looks(Looks)	Home	other looks(^Font)	
 other looks(Looks)	PgDn	other looks(^Color)	
 other looks(Looks)	PgUp	other looks(^Font)	
@@ -6335,6 +6374,8 @@ other looks(Looks)	Shift-Tab	other effects(=Show:)
 other looks(Looks)	Shrink	other any.too-small	
 other looks(Looks)	Tab	other flow(DISPLAYS)	
 other looks(Looks)	Up	other looks(^Font)	
+other looks(Looks)	c	other looks(^Font)	
+other looks(Looks)	e	other looks(^Font)	
 other looks(Looks)	n	other looks.look.typing(new-look; undo) +unsaved	change
 other looks(Looks)	o	other looks(^Font)	
 other looks(Looks)	p	other looks(^Font)	
@@ -6368,6 +6409,7 @@ other looks(Looks) +unsaved	Enter	other looks.look(big) +unsaved
 other looks(Looks) +unsaved	Esc	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	F1	other any.about +unsaved	
 other looks(Looks) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other looks(Looks) +unsaved	F2	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	Home	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	PgDn	other looks(^Color) +unsaved	
 other looks(Looks) +unsaved	PgUp	other looks(^Font) +unsaved	
@@ -6375,6 +6417,8 @@ other looks(Looks) +unsaved	Shift-Tab	other effects(=Show:) +unsaved
 other looks(Looks) +unsaved	Shrink	other any.too-small +unsaved	
 other looks(Looks) +unsaved	Tab	other flow(DISPLAYS) +unsaved	
 other looks(Looks) +unsaved	Up	other looks(^Font) +unsaved	
+other looks(Looks) +unsaved	c	other looks(^Font) +unsaved	
+other looks(Looks) +unsaved	e	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	n	other looks.look.typing(new-look; undo) +unsaved	change
 other looks(Looks) +unsaved	o	other looks(^Font) +unsaved	
 other looks(Looks) +unsaved	p	other looks(^Font) +unsaved	
@@ -6408,6 +6452,7 @@ other looks(Looks; undo)	Enter	other looks.look(big; undo)
 other looks(Looks; undo)	Esc	other looks(^Font; undo)	
 other looks(Looks; undo)	F1	other any.about(undo)	
 other looks(Looks; undo)	F10	other any.menu.file(item 0; undo)	
+other looks(Looks; undo)	F2	other looks(^Font; undo)	
 other looks(Looks; undo)	Home	other looks(^Font; undo)	
 other looks(Looks; undo)	PgDn	other looks(^Color; undo)	
 other looks(Looks; undo)	PgUp	other looks(^Font; undo)	
@@ -6415,6 +6460,8 @@ other looks(Looks; undo)	Shift-Tab	other effects(=Show:; undo)
 other looks(Looks; undo)	Shrink	other any.too-small(undo)	
 other looks(Looks; undo)	Tab	other flow(DISPLAYS; undo)	
 other looks(Looks; undo)	Up	other looks(^Font; undo)	
+other looks(Looks; undo)	c	other looks(^Font; undo)	
+other looks(Looks; undo)	e	other looks(^Font; undo)	
 other looks(Looks; undo)	n	other looks.look.typing(new-look; undo) +unsaved	change
 other looks(Looks; undo)	o	other looks(^Font; undo)	
 other looks(Looks; undo)	p	other looks(^Font; undo)	
@@ -6450,6 +6497,7 @@ other looks(Looks; undo) +unsaved	Enter	other looks.look(big; undo) +unsaved
 other looks(Looks; undo) +unsaved	Esc	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks(Looks; undo) +unsaved	F10	other any.menu.file(item 0; undo) +unsaved	
+other looks(Looks; undo) +unsaved	F2	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	Home	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	PgDn	other looks(^Color; undo) +unsaved	
 other looks(Looks; undo) +unsaved	PgUp	other looks(^Font; undo) +unsaved	
@@ -6457,6 +6505,8 @@ other looks(Looks; undo) +unsaved	Shift-Tab	other effects(=Show:; undo) +unsaved
 other looks(Looks; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks(Looks; undo) +unsaved	Tab	other flow(NEW; undo) +unsaved	
 other looks(Looks; undo) +unsaved	Up	other looks(^Font; undo) +unsaved	
+other looks(Looks; undo) +unsaved	c	other looks(^Font; undo) +unsaved	
+other looks(Looks; undo) +unsaved	e	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	n	other looks.look.typing(new-look; undo) +unsaved	change
 other looks(Looks; undo) +unsaved	o	other looks(^Font; undo) +unsaved	
 other looks(Looks; undo) +unsaved	p	other looks(^Font; undo) +unsaved	
@@ -6487,12 +6537,15 @@ other looks(^Color)	End	other looks-resources(Pointer)
 other looks(^Color)	Enter	other looks.font-set	
 other looks(^Color)	F1	other any.about	
 other looks(^Color)	F10	other any.menu.file(item 0)	
+other looks(^Color)	F2	other looks.font-set-name(^Color)	
 other looks(^Color)	Home	other looks(Looks)	
 other looks(^Color)	PgUp	other looks(Looks)	
 other looks(^Color)	Shift-Tab	other effects(=Show:)	
 other looks(^Color)	Shrink	other any.too-small	
 other looks(^Color)	Tab	other flow(DISPLAYS)	
 other looks(^Color)	Up	other looks(Looks)	
+other looks(^Color)	c	other looks.font-set-name(^Color)	
+other looks(^Color)	e	other looks.new-frit(Edit)	
 other looks(^Color)	n	other looks.new-frit(New)	
 other looks(^Color)	q	other left	exit 0
 other looks(^Color)	r	other looks(^Color; undo) +unsaved	change
@@ -6523,11 +6576,14 @@ other looks(^Color) +unsaved	End	other looks-resources(Pointer) +unsaved
 other looks(^Color) +unsaved	Enter	other looks.font-set +unsaved	
 other looks(^Color) +unsaved	F1	other any.about +unsaved	
 other looks(^Color) +unsaved	F10	other any.menu.file(item 0) +unsaved	
+other looks(^Color) +unsaved	F2	other looks.font-set-name(^Color) +unsaved	
 other looks(^Color) +unsaved	Home	other looks(Looks) +unsaved	
 other looks(^Color) +unsaved	PgDn	other looks-resources(Color) +unsaved	
 other looks(^Color) +unsaved	Shift-Tab	other effects(=Show:) +unsaved	
 other looks(^Color) +unsaved	Shrink	other any.too-small +unsaved	
 other looks(^Color) +unsaved	Tab	other flow(DISPLAYS) +unsaved	
+other looks(^Color) +unsaved	c	other looks.font-set-name(^Color) +unsaved	
+other looks(^Color) +unsaved	e	other looks.new-frit(Edit) +unsaved	
 other looks(^Color) +unsaved	n	other looks.new-frit(New) +unsaved	
 other looks(^Color) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks(^Color) +unsaved	r	other looks(^Color; undo) +unsaved	change
@@ -6556,12 +6612,15 @@ other looks(^Color; undo)	End	other looks-resources(Pointer; undo)
 other looks(^Color; undo)	Enter	other looks.font-set(undo)	
 other looks(^Color; undo)	F1	other any.about(undo)	
 other looks(^Color; undo)	F10	other any.menu.file(item 0; undo)	
+other looks(^Color; undo)	F2	other looks.font-set-name(^Color; undo)	
 other looks(^Color; undo)	Home	other looks(Looks; undo)	
 other looks(^Color; undo)	PgUp	other looks(Looks; undo)	
 other looks(^Color; undo)	Shift-Tab	other effects(=Show:; undo)	
 other looks(^Color; undo)	Shrink	other any.too-small(undo)	
 other looks(^Color; undo)	Tab	other flow(DISPLAYS; undo)	
 other looks(^Color; undo)	Up	other looks(Looks; undo)	
+other looks(^Color; undo)	c	other looks.font-set-name(^Color; undo)	
+other looks(^Color; undo)	e	other looks.new-frit(Edit; undo)	
 other looks(^Color; undo)	n	other looks.new-frit(New; undo)	
 other looks(^Color; undo)	q	other left	exit 0
 other looks(^Color; undo)	r	other looks(^Color; undo) +unsaved	change
@@ -6932,13 +6991,12 @@ other looks.font-set	Esc	other looks(^Color)
 other looks.font-set	F1	other any.about	
 other looks.font-set	Shrink	other any.too-small	
 other looks.font-set	q	other left	exit 0
-other looks.font-set +unsaved	Click button	other looks(Font) +unsaved	
+other looks.font-set +unsaved	Click button	other looks(^Color) +unsaved	
 other looks.font-set +unsaved	Ctrl-C	other left	exit 0
 other looks.font-set +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.font-set +unsaved	Esc	other looks(Font) +unsaved	
+other looks.font-set +unsaved	Esc	other looks(^Color) +unsaved	
 other looks.font-set +unsaved	F1	other any.about +unsaved	
 other looks.font-set +unsaved	Shrink	other any.too-small +unsaved	
-other looks.font-set +unsaved	f	other looks(Font) +unsaved	
 other looks.font-set +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.font-set(undo)	Click button	other looks(^Color; undo)	
 other looks.font-set(undo)	Ctrl-C	other left	exit 0
@@ -6948,15 +7006,49 @@ other looks.font-set(undo)	Esc	other looks(^Color; undo)
 other looks.font-set(undo)	F1	other any.about(undo)	
 other looks.font-set(undo)	Shrink	other any.too-small(undo)	
 other looks.font-set(undo)	q	other left	exit 0
-other looks.font-set(undo) +unsaved	Click button	other looks(Font; undo) +unsaved	
+other looks.font-set(undo) +unsaved	Click button	other looks(^Color; undo) +unsaved	
 other looks.font-set(undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.font-set(undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.font-set(undo) +unsaved	Ctrl-Z	other looks.font-set +unsaved	change
-other looks.font-set(undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
+other looks.font-set(undo) +unsaved	Esc	other looks(^Color; undo) +unsaved	
 other looks.font-set(undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.font-set(undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
-other looks.font-set(undo) +unsaved	f	other looks(Font; undo) +unsaved	
 other looks.font-set(undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
+other looks.font-set-name(Font)	Click button	other looks(Font)	
+other looks.font-set-name(Font)	Ctrl-C	other left	exit 0
+other looks.font-set-name(Font)	Enter	other looks(Font; undo) +unsaved	change
+other looks.font-set-name(Font)	Esc	other looks(Font)	
+other looks.font-set-name(Font)	Shrink	other any.too-small	
+other looks.font-set-name(Font) +unsaved	Click button	other looks(Font) +unsaved	
+other looks.font-set-name(Font) +unsaved	Ctrl-C	other left	exit 0
+other looks.font-set-name(Font) +unsaved	Enter	other looks(Font; undo) +unsaved	change
+other looks.font-set-name(Font) +unsaved	Esc	other looks(Font) +unsaved	
+other looks.font-set-name(Font) +unsaved	Shrink	other any.too-small +unsaved	
+other looks.font-set-name(Font; undo)	Click button	other looks(Font; undo)	
+other looks.font-set-name(Font; undo)	Ctrl-C	other left	exit 0
+other looks.font-set-name(Font; undo)	Enter	other looks(Font; undo) +unsaved	change
+other looks.font-set-name(Font; undo)	Esc	other looks(Font; undo)	
+other looks.font-set-name(Font; undo)	Shrink	other any.too-small(undo)	
+other looks.font-set-name(Font; undo) +unsaved	Click button	other looks(Font; undo) +unsaved	
+other looks.font-set-name(Font; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.font-set-name(Font; undo) +unsaved	Enter	other looks(Font; undo) +unsaved	change
+other looks.font-set-name(Font; undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
+other looks.font-set-name(Font; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.font-set-name(^Color)	Click button	other looks(^Color)	
+other looks.font-set-name(^Color)	Ctrl-C	other left	exit 0
+other looks.font-set-name(^Color)	Enter	other looks(^Color; undo) +unsaved	change
+other looks.font-set-name(^Color)	Esc	other looks(^Color)	
+other looks.font-set-name(^Color)	Shrink	other any.too-small	
+other looks.font-set-name(^Color) +unsaved	Click button	other looks(^Color) +unsaved	
+other looks.font-set-name(^Color) +unsaved	Ctrl-C	other left	exit 0
+other looks.font-set-name(^Color) +unsaved	Enter	other looks(^Color; undo) +unsaved	change
+other looks.font-set-name(^Color) +unsaved	Esc	other looks(^Color) +unsaved	
+other looks.font-set-name(^Color) +unsaved	Shrink	other any.too-small +unsaved	
+other looks.font-set-name(^Color; undo)	Click button	other looks(^Color; undo)	
+other looks.font-set-name(^Color; undo)	Ctrl-C	other left	exit 0
+other looks.font-set-name(^Color; undo)	Enter	other looks(^Color; undo) +unsaved	change
+other looks.font-set-name(^Color; undo)	Esc	other looks(^Color; undo)	
+other looks.font-set-name(^Color; undo)	Shrink	other any.too-small(undo)	
 other looks.look +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other looks.look +unsaved	A	other looks(^Font) +unsaved	
 other looks.look +unsaved	Click button	other looks(^Font) +unsaved	
@@ -6981,7 +7073,7 @@ other looks.look(big)	Enter	other looks.look.typing(big)
 other looks.look(big)	Esc	other looks(^Font)	
 other looks.look(big)	F1	other any.about	
 other looks.look(big)	Shrink	other any.too-small	
-other looks.look(big)	f	other looks(Font)	
+other looks.look(big)	f	other any.filter	
 other looks.look(big)	q	other left	exit 0
 other looks.look(big) +unsaved	.	other any.menu.actions(item 0) +unsaved	
 other looks.look(big) +unsaved	Click button	other looks.look.list(=proof) +unsaved	
@@ -6993,7 +7085,7 @@ other looks.look(big) +unsaved	F1	other any.about +unsaved
 other looks.look(big) +unsaved	Left	other looks.look(big; undo) +unsaved	change
 other looks.look(big) +unsaved	Right	other looks.look(big; undo) +unsaved	change
 other looks.look(big) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.look(big) +unsaved	f	other looks(Font) +unsaved	
+other looks.look(big) +unsaved	f	other any.filter +unsaved	
 other looks.look(big) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.look(big; undo)	.	other any.menu.actions(item 0; undo)	
 other looks.look(big; undo)	Click button	other looks.look.typing(big; undo)	
@@ -7004,7 +7096,7 @@ other looks.look(big; undo)	Enter	other looks.look.typing(big; undo)
 other looks.look(big; undo)	Esc	other looks(^Font; undo)	
 other looks.look(big; undo)	F1	other any.about(undo)	
 other looks.look(big; undo)	Shrink	other any.too-small(undo)	
-other looks.look(big; undo)	f	other looks(Font; undo)	
+other looks.look(big; undo)	f	other any.filter(undo)	
 other looks.look(big; undo)	q	other left	exit 0
 other looks.look(big; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
 other looks.look(big; undo) +unsaved	Click button	other looks.look.list(=minspec-16; undo) +unsaved	
@@ -7217,6 +7309,42 @@ other looks.look.typing(new-look; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.look.typing(new-look; undo) +unsaved	Enter	other looks.look(new-look; undo) +unsaved	
 other looks.look.typing(new-look; undo) +unsaved	Esc	other looks.look(new-look; undo) +unsaved	
 other looks.look.typing(new-look; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.new-frit(Edit)	Click button	other looks(^Color)	
+other looks.new-frit(Edit)	Ctrl-C	other left	exit 0
+other looks.new-frit(Edit)	Ctrl-F	other any.find	
+other looks.new-frit(Edit)	Enter	other looks.new-frit.list(=unifont)	
+other looks.new-frit(Edit)	Esc	other looks(^Color)	
+other looks.new-frit(Edit)	F1	other any.about	
+other looks.new-frit(Edit)	Shrink	other any.too-small	
+other looks.new-frit(Edit)	q	other left	exit 0
+other looks.new-frit(Edit) +unsaved	Click button	other looks(^Color) +unsaved	
+other looks.new-frit(Edit) +unsaved	Ctrl-C	other left	exit 0
+other looks.new-frit(Edit) +unsaved	Ctrl-F	other any.find +unsaved	
+other looks.new-frit(Edit) +unsaved	Enter	other looks.new-frit.list(=DejaVu) +unsaved	
+other looks.new-frit(Edit) +unsaved	Esc	other looks(^Color) +unsaved	
+other looks.new-frit(Edit) +unsaved	F1	other any.about +unsaved	
+other looks.new-frit(Edit) +unsaved	Shrink	other any.too-small +unsaved	
+other looks.new-frit(Edit) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
+other looks.new-frit(Edit; undo)	.	other any.menu.actions(item 0; undo)	
+other looks.new-frit(Edit; undo)	Click button	other looks(^Color; undo)	
+other looks.new-frit(Edit; undo)	Ctrl-C	other left	exit 0
+other looks.new-frit(Edit; undo)	Ctrl-F	other any.find(undo)	
+other looks.new-frit(Edit; undo)	Ctrl-Z	other looks.new-frit(Edit) +unsaved	change
+other looks.new-frit(Edit; undo)	Enter	other looks.new-frit.list(=unifont; undo)	
+other looks.new-frit(Edit; undo)	Esc	other looks(^Color; undo)	
+other looks.new-frit(Edit; undo)	F1	other any.about(undo)	
+other looks.new-frit(Edit; undo)	Shrink	other any.too-small(undo)	
+other looks.new-frit(Edit; undo)	q	other left	exit 0
+other looks.new-frit(Edit; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	Click button	other looks(Font; undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	Ctrl-C	other left	exit 0
+other looks.new-frit(Edit; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	Ctrl-Z	other looks.new-frit(Edit) +unsaved	change
+other looks.new-frit(Edit; undo) +unsaved	Enter	other looks.new-frit.list(=unifont; undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	F1	other any.about(undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
+other looks.new-frit(Edit; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit(New)	Click button	other looks(^Color)	
 other looks.new-frit(New)	Ctrl-C	other left	exit 0
 other looks.new-frit(New)	Ctrl-F	other any.find	
@@ -7244,23 +7372,23 @@ other looks.new-frit(New; undo)	F1	other any.about(undo)
 other looks.new-frit(New; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit(New; undo)	q	other left	exit 0
 other looks.new-frit(New; undo) +unsaved	.	other any.menu.actions(item 0; undo) +unsaved	
-other looks.new-frit(New; undo) +unsaved	Click button	other looks(Font; undo) +unsaved	
+other looks.new-frit(New; undo) +unsaved	Click button	other looks(^Color; undo) +unsaved	
 other looks.new-frit(New; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit(New; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.new-frit(New; undo) +unsaved	Ctrl-Z	other looks.new-frit(New) +unsaved	change
 other looks.new-frit(New; undo) +unsaved	Enter	other looks.new-frit.list(=DejaVu; undo) +unsaved	
-other looks.new-frit(New; undo) +unsaved	Esc	other looks(Font; undo) +unsaved	
+other looks.new-frit(New; undo) +unsaved	Esc	other looks(^Color; undo) +unsaved	
 other looks.new-frit(New; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit(New; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit(New; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit.list(=Cullet)	?	other any.search	
-other looks.new-frit.list(=Cullet)	Click button	other looks.new-frit(New)	
+other looks.new-frit.list(=Cullet)	Click button	other looks.new-frit(Edit)	
 other looks.new-frit.list(=Cullet)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Cullet)	Ctrl-F	other any.find	
 other looks.new-frit.list(=Cullet)	Down	other looks.new-frit.list(=unifont)	
 other looks.new-frit.list(=Cullet)	End	other looks.new-frit.list(=Other…)	
-other looks.new-frit.list(=Cullet)	Enter	other looks.new-frit(New)	
-other looks.new-frit.list(=Cullet)	Esc	other looks.new-frit(New)	
+other looks.new-frit.list(=Cullet)	Enter	other looks.new-frit(Edit)	
+other looks.new-frit.list(=Cullet)	Esc	other looks.new-frit(Edit)	
 other looks.new-frit.list(=Cullet)	F1	other any.about	
 other looks.new-frit.list(=Cullet)	Home	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Cullet)	PgDn	other looks.new-frit.list(=unifont)	
@@ -7268,30 +7396,30 @@ other looks.new-frit.list(=Cullet)	PgUp	other looks.new-frit.list(=DejaVu)
 other looks.new-frit.list(=Cullet)	Shrink	other any.too-small	
 other looks.new-frit.list(=Cullet)	Up	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Cullet)	q	other left	exit 0
-other looks.new-frit.list(=Cullet) +unsaved	Click button	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	?	other any.search +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	Click button	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Cullet) +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.new-frit.list(=Cullet) +unsaved	Ctrl-Y	other looks.new-frit.list(=Cullet; undo) +unsaved	change
 other looks.new-frit.list(=Cullet) +unsaved	Down	other looks.new-frit.list(=unifont) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	End	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=Cullet) +unsaved	Enter	other looks.new-frit(New) +unsaved	
-other looks.new-frit.list(=Cullet) +unsaved	Esc	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	Enter	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Home	other looks.new-frit.list(=DejaVu) +unsaved	
-other looks.new-frit.list(=Cullet) +unsaved	PgDn	other looks.new-frit.list(=Other…) +unsaved	
+other looks.new-frit.list(=Cullet) +unsaved	PgDn	other looks.new-frit.list(=unifont) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	PgUp	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	Up	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=Cullet) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=Cullet; undo)	?	other any.search(undo)	
-other looks.new-frit.list(=Cullet; undo)	Click button	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=Cullet; undo)	Click button	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=Cullet; undo)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Cullet; undo)	Ctrl-F	other any.find(undo)	
 other looks.new-frit.list(=Cullet; undo)	Ctrl-Z	other looks.new-frit.list(=Cullet) +unsaved	change
 other looks.new-frit.list(=Cullet; undo)	Down	other looks.new-frit.list(=unifont; undo)	
 other looks.new-frit.list(=Cullet; undo)	End	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit.list(=Cullet; undo)	Enter	other looks.new-frit(New; undo)	
-other looks.new-frit.list(=Cullet; undo)	Esc	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=Cullet; undo)	Enter	other looks.new-frit(Edit; undo)	
+other looks.new-frit.list(=Cullet; undo)	Esc	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=Cullet; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=Cullet; undo)	Home	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Cullet; undo)	PgDn	other looks.new-frit.list(=unifont; undo)	
@@ -7299,6 +7427,7 @@ other looks.new-frit.list(=Cullet; undo)	PgUp	other looks.new-frit.list(=DejaVu;
 other looks.new-frit.list(=Cullet; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=Cullet; undo)	Up	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Cullet; undo)	q	other left	exit 0
+other looks.new-frit.list(=Cullet; undo) +unsaved	?	other any.search(undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Click button	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Cullet; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -7309,7 +7438,7 @@ other looks.new-frit.list(=Cullet; undo) +unsaved	Enter	other looks.new-frit(New
 other looks.new-frit.list(=Cullet; undo) +unsaved	Esc	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Home	other looks.new-frit.list(=DejaVu; undo) +unsaved	
-other looks.new-frit.list(=Cullet; undo) +unsaved	PgDn	other looks.new-frit.list(=Other…; undo) +unsaved	
+other looks.new-frit.list(=Cullet; undo) +unsaved	PgDn	other looks.new-frit.list(=unifont; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	PgUp	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=Cullet; undo) +unsaved	Up	other looks.new-frit.list(=DejaVu; undo) +unsaved	
@@ -7326,16 +7455,16 @@ other looks.new-frit.list(=DejaVu)	F1	other any.about
 other looks.new-frit.list(=DejaVu)	PgDn	other looks.new-frit.list(=Cullet)	
 other looks.new-frit.list(=DejaVu)	Shrink	other any.too-small	
 other looks.new-frit.list(=DejaVu)	q	other left	exit 0
-other looks.new-frit.list(=DejaVu) +unsaved	Click button	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	?	other any.search +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	Click button	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=DejaVu) +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.new-frit.list(=DejaVu) +unsaved	Ctrl-Y	other looks.new-frit.list(=DejaVu; undo) +unsaved	change
 other looks.new-frit.list(=DejaVu) +unsaved	Down	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	End	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=DejaVu) +unsaved	Enter	other looks.new-frit(New) +unsaved	
-other looks.new-frit.list(=DejaVu) +unsaved	Esc	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	Enter	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	F1	other any.about +unsaved	
-other looks.new-frit.list(=DejaVu) +unsaved	PgDn	other looks.new-frit.list(=Other…) +unsaved	
+other looks.new-frit.list(=DejaVu) +unsaved	PgDn	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=DejaVu) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=DejaVu; undo)	?	other any.search(undo)	
@@ -7351,6 +7480,7 @@ other looks.new-frit.list(=DejaVu; undo)	F1	other any.about(undo)
 other looks.new-frit.list(=DejaVu; undo)	PgDn	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=DejaVu; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=DejaVu; undo)	q	other left	exit 0
+other looks.new-frit.list(=DejaVu; undo) +unsaved	?	other any.search(undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Click button	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -7360,46 +7490,47 @@ other looks.new-frit.list(=DejaVu; undo) +unsaved	End	other looks.new-frit.list(
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Enter	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Esc	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	F1	other any.about(undo) +unsaved	
-other looks.new-frit.list(=DejaVu; undo) +unsaved	PgDn	other looks.new-frit.list(=Other…; undo) +unsaved	
+other looks.new-frit.list(=DejaVu; undo) +unsaved	PgDn	other looks.new-frit.list(=Cullet; undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=DejaVu; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit.list(=Other…)	?	other any.search	
-other looks.new-frit.list(=Other…)	Click button	other looks.new-frit.typing(New)	
+other looks.new-frit.list(=Other…)	Click button	other looks.new-frit.typing(Edit)	
 other looks.new-frit.list(=Other…)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Other…)	Ctrl-F	other any.find	
-other looks.new-frit.list(=Other…)	Enter	other looks.new-frit.typing(New)	
-other looks.new-frit.list(=Other…)	Esc	other looks.new-frit(New)	
+other looks.new-frit.list(=Other…)	Enter	other looks.new-frit.typing(Edit)	
+other looks.new-frit.list(=Other…)	Esc	other looks.new-frit(Edit)	
 other looks.new-frit.list(=Other…)	F1	other any.about	
 other looks.new-frit.list(=Other…)	Home	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=Other…)	PgUp	other looks.new-frit.list(=unscii-8)	
 other looks.new-frit.list(=Other…)	Shrink	other any.too-small	
 other looks.new-frit.list(=Other…)	Up	other looks.new-frit.list(=unscii-8)	
 other looks.new-frit.list(=Other…)	q	other left	exit 0
-other looks.new-frit.list(=Other…) +unsaved	Click button	other looks.new-frit.typing(New) +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	?	other any.search +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	Click button	other looks.new-frit.typing(Edit) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Other…) +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.new-frit.list(=Other…) +unsaved	Ctrl-Y	other looks.new-frit.list(=Other…; undo) +unsaved	change
-other looks.new-frit.list(=Other…) +unsaved	Enter	other looks.new-frit.typing(New) +unsaved	
-other looks.new-frit.list(=Other…) +unsaved	Esc	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	Enter	other looks.new-frit.typing(Edit) +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Home	other looks.new-frit.list(=DejaVu) +unsaved	
-other looks.new-frit.list(=Other…) +unsaved	PgUp	other looks.new-frit.list(=DejaVu) +unsaved	
+other looks.new-frit.list(=Other…) +unsaved	PgUp	other looks.new-frit.list(=unscii-8) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	Up	other looks.new-frit.list(=unscii-8) +unsaved	
 other looks.new-frit.list(=Other…) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=Other…; undo)	?	other any.search(undo)	
-other looks.new-frit.list(=Other…; undo)	Click button	other looks.new-frit.typing(New; undo)	
+other looks.new-frit.list(=Other…; undo)	Click button	other looks.new-frit.typing(Edit; undo)	
 other looks.new-frit.list(=Other…; undo)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Other…; undo)	Ctrl-F	other any.find(undo)	
 other looks.new-frit.list(=Other…; undo)	Ctrl-Z	other looks.new-frit.list(=Other…) +unsaved	change
-other looks.new-frit.list(=Other…; undo)	Enter	other looks.new-frit.typing(New; undo)	
-other looks.new-frit.list(=Other…; undo)	Esc	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=Other…; undo)	Enter	other looks.new-frit.typing(Edit; undo)	
+other looks.new-frit.list(=Other…; undo)	Esc	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=Other…; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=Other…; undo)	Home	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=Other…; undo)	PgUp	other looks.new-frit.list(=unscii-8; undo)	
 other looks.new-frit.list(=Other…; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=Other…; undo)	Up	other looks.new-frit.list(=unscii-8; undo)	
 other looks.new-frit.list(=Other…; undo)	q	other left	exit 0
+other looks.new-frit.list(=Other…; undo) +unsaved	?	other any.search(undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Click button	other looks.new-frit.typing(New; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=Other…; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
@@ -7408,18 +7539,18 @@ other looks.new-frit.list(=Other…; undo) +unsaved	Enter	other looks.new-frit.t
 other looks.new-frit.list(=Other…; undo) +unsaved	Esc	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Home	other looks.new-frit.list(=DejaVu; undo) +unsaved	
-other looks.new-frit.list(=Other…; undo) +unsaved	PgUp	other looks.new-frit.list(=DejaVu; undo) +unsaved	
+other looks.new-frit.list(=Other…; undo) +unsaved	PgUp	other looks.new-frit.list(=unscii-8; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	Up	other looks.new-frit.list(=unscii-8; undo) +unsaved	
 other looks.new-frit.list(=Other…; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit.list(=unifont)	?	other any.search	
-other looks.new-frit.list(=unifont)	Click button	other looks.new-frit(New)	
+other looks.new-frit.list(=unifont)	Click button	other looks.new-frit(Edit)	
 other looks.new-frit.list(=unifont)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unifont)	Ctrl-F	other any.find	
 other looks.new-frit.list(=unifont)	Down	other looks.new-frit.list(=unscii-8)	
 other looks.new-frit.list(=unifont)	End	other looks.new-frit.list(=Other…)	
-other looks.new-frit.list(=unifont)	Enter	other looks.new-frit(New)	
-other looks.new-frit.list(=unifont)	Esc	other looks.new-frit(New)	
+other looks.new-frit.list(=unifont)	Enter	other looks.new-frit(Edit)	
+other looks.new-frit.list(=unifont)	Esc	other looks.new-frit(Edit)	
 other looks.new-frit.list(=unifont)	F1	other any.about	
 other looks.new-frit.list(=unifont)	Home	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=unifont)	PgDn	other looks.new-frit.list(=unscii-8)	
@@ -7427,30 +7558,30 @@ other looks.new-frit.list(=unifont)	PgUp	other looks.new-frit.list(=Cullet)
 other looks.new-frit.list(=unifont)	Shrink	other any.too-small	
 other looks.new-frit.list(=unifont)	Up	other looks.new-frit.list(=Cullet)	
 other looks.new-frit.list(=unifont)	q	other left	exit 0
-other looks.new-frit.list(=unifont) +unsaved	Click button	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	?	other any.search +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	Click button	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unifont) +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.new-frit.list(=unifont) +unsaved	Ctrl-Y	other looks.new-frit.list(=unifont; undo) +unsaved	change
 other looks.new-frit.list(=unifont) +unsaved	Down	other looks.new-frit.list(=unscii-8) +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	End	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=unifont) +unsaved	Enter	other looks.new-frit(New) +unsaved	
-other looks.new-frit.list(=unifont) +unsaved	Esc	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	Enter	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	Home	other looks.new-frit.list(=DejaVu) +unsaved	
-other looks.new-frit.list(=unifont) +unsaved	PgDn	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=unifont) +unsaved	PgUp	other looks.new-frit.list(=DejaVu) +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	PgDn	other looks.new-frit.list(=unscii-8) +unsaved	
+other looks.new-frit.list(=unifont) +unsaved	PgUp	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	Up	other looks.new-frit.list(=Cullet) +unsaved	
 other looks.new-frit.list(=unifont) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=unifont; undo)	?	other any.search(undo)	
-other looks.new-frit.list(=unifont; undo)	Click button	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=unifont; undo)	Click button	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=unifont; undo)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unifont; undo)	Ctrl-F	other any.find(undo)	
 other looks.new-frit.list(=unifont; undo)	Ctrl-Z	other looks.new-frit.list(=unifont) +unsaved	change
 other looks.new-frit.list(=unifont; undo)	Down	other looks.new-frit.list(=unscii-8; undo)	
 other looks.new-frit.list(=unifont; undo)	End	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit.list(=unifont; undo)	Enter	other looks.new-frit(New; undo)	
-other looks.new-frit.list(=unifont; undo)	Esc	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=unifont; undo)	Enter	other looks.new-frit(Edit; undo)	
+other looks.new-frit.list(=unifont; undo)	Esc	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=unifont; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=unifont; undo)	Home	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=unifont; undo)	PgDn	other looks.new-frit.list(=unscii-8; undo)	
@@ -7458,14 +7589,14 @@ other looks.new-frit.list(=unifont; undo)	PgUp	other looks.new-frit.list(=Cullet
 other looks.new-frit.list(=unifont; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=unifont; undo)	Up	other looks.new-frit.list(=Cullet; undo)	
 other looks.new-frit.list(=unifont; undo)	q	other left	exit 0
-other looks.new-frit.list(=unifont; undo) +unsaved	Click button	other looks.new-frit(New; undo) +unsaved	
+other looks.new-frit.list(=unifont; undo) +unsaved	Click button	other looks.new-frit(Edit; undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-Z	other looks.new-frit.list(=unifont) +unsaved	change
 other looks.new-frit.list(=unifont; undo) +unsaved	Down	other looks.new-frit.list(=unscii-8; undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	End	other looks.new-frit.list(=Other…; undo) +unsaved	
-other looks.new-frit.list(=unifont; undo) +unsaved	Enter	other looks.new-frit(New; undo) +unsaved	
-other looks.new-frit.list(=unifont; undo) +unsaved	Esc	other looks.new-frit(New; undo) +unsaved	
+other looks.new-frit.list(=unifont; undo) +unsaved	Enter	other looks.new-frit(Edit; undo) +unsaved	
+other looks.new-frit.list(=unifont; undo) +unsaved	Esc	other looks.new-frit(Edit; undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	Home	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	PgDn	other looks.new-frit.list(=Other…; undo) +unsaved	
@@ -7474,13 +7605,13 @@ other looks.new-frit.list(=unifont; undo) +unsaved	Shrink	other any.too-small(un
 other looks.new-frit.list(=unifont; undo) +unsaved	Up	other looks.new-frit.list(=Cullet; undo) +unsaved	
 other looks.new-frit.list(=unifont; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
 other looks.new-frit.list(=unscii-8)	?	other any.search	
-other looks.new-frit.list(=unscii-8)	Click button	other looks.new-frit(New)	
+other looks.new-frit.list(=unscii-8)	Click button	other looks.new-frit(Edit)	
 other looks.new-frit.list(=unscii-8)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unscii-8)	Ctrl-F	other any.find	
 other looks.new-frit.list(=unscii-8)	Down	other looks.new-frit.list(=Other…)	
 other looks.new-frit.list(=unscii-8)	End	other looks.new-frit.list(=Other…)	
-other looks.new-frit.list(=unscii-8)	Enter	other looks.new-frit(New)	
-other looks.new-frit.list(=unscii-8)	Esc	other looks.new-frit(New)	
+other looks.new-frit.list(=unscii-8)	Enter	other looks.new-frit(Edit)	
+other looks.new-frit.list(=unscii-8)	Esc	other looks.new-frit(Edit)	
 other looks.new-frit.list(=unscii-8)	F1	other any.about	
 other looks.new-frit.list(=unscii-8)	Home	other looks.new-frit.list(=DejaVu)	
 other looks.new-frit.list(=unscii-8)	PgDn	other looks.new-frit.list(=Other…)	
@@ -7488,30 +7619,30 @@ other looks.new-frit.list(=unscii-8)	PgUp	other looks.new-frit.list(=unifont)
 other looks.new-frit.list(=unscii-8)	Shrink	other any.too-small	
 other looks.new-frit.list(=unscii-8)	Up	other looks.new-frit.list(=unifont)	
 other looks.new-frit.list(=unscii-8)	q	other left	exit 0
-other looks.new-frit.list(=unscii-8) +unsaved	Click button	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=unscii-8) +unsaved	?	other any.search +unsaved	
+other looks.new-frit.list(=unscii-8) +unsaved	Click button	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unscii-8) +unsaved	Ctrl-F	other any.find +unsaved	
-other looks.new-frit.list(=unscii-8) +unsaved	Ctrl-Y	other looks.new-frit.list(=unscii-8; undo) +unsaved	change
 other looks.new-frit.list(=unscii-8) +unsaved	Down	other looks.new-frit.list(=Other…) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	End	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=unscii-8) +unsaved	Enter	other looks.new-frit(New) +unsaved	
-other looks.new-frit.list(=unscii-8) +unsaved	Esc	other looks.new-frit(New) +unsaved	
+other looks.new-frit.list(=unscii-8) +unsaved	Enter	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.list(=unscii-8) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	F1	other any.about +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	Home	other looks.new-frit.list(=DejaVu) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	PgDn	other looks.new-frit.list(=Other…) +unsaved	
-other looks.new-frit.list(=unscii-8) +unsaved	PgUp	other looks.new-frit.list(=DejaVu) +unsaved	
+other looks.new-frit.list(=unscii-8) +unsaved	PgUp	other looks.new-frit.list(=unifont) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	Shrink	other any.too-small +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	Up	other looks.new-frit.list(=unifont) +unsaved	
 other looks.new-frit.list(=unscii-8) +unsaved	q	other any.question.quit(yes s.question.quit) +unsaved	
 other looks.new-frit.list(=unscii-8; undo)	?	other any.search(undo)	
-other looks.new-frit.list(=unscii-8; undo)	Click button	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=unscii-8; undo)	Click button	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=unscii-8; undo)	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unscii-8; undo)	Ctrl-F	other any.find(undo)	
 other looks.new-frit.list(=unscii-8; undo)	Ctrl-Z	other looks.new-frit.list(=unscii-8) +unsaved	change
 other looks.new-frit.list(=unscii-8; undo)	Down	other looks.new-frit.list(=Other…; undo)	
 other looks.new-frit.list(=unscii-8; undo)	End	other looks.new-frit.list(=Other…; undo)	
-other looks.new-frit.list(=unscii-8; undo)	Enter	other looks.new-frit(New; undo)	
-other looks.new-frit.list(=unscii-8; undo)	Esc	other looks.new-frit(New; undo)	
+other looks.new-frit.list(=unscii-8; undo)	Enter	other looks.new-frit(Edit; undo)	
+other looks.new-frit.list(=unscii-8; undo)	Esc	other looks.new-frit(Edit; undo)	
 other looks.new-frit.list(=unscii-8; undo)	F1	other any.about(undo)	
 other looks.new-frit.list(=unscii-8; undo)	Home	other looks.new-frit.list(=DejaVu; undo)	
 other looks.new-frit.list(=unscii-8; undo)	PgDn	other looks.new-frit.list(=Other…; undo)	
@@ -7519,14 +7650,14 @@ other looks.new-frit.list(=unscii-8; undo)	PgUp	other looks.new-frit.list(=unifo
 other looks.new-frit.list(=unscii-8; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.list(=unscii-8; undo)	Up	other looks.new-frit.list(=unifont; undo)	
 other looks.new-frit.list(=unscii-8; undo)	q	other left	exit 0
-other looks.new-frit.list(=unscii-8; undo) +unsaved	Click button	other looks.new-frit(New; undo) +unsaved	
+other looks.new-frit.list(=unscii-8; undo) +unsaved	Click button	other looks.new-frit(Edit; undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-Z	other looks.new-frit.list(=unscii-8) +unsaved	change
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Down	other looks.new-frit.list(=Other…; undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	End	other looks.new-frit.list(=Other…; undo) +unsaved	
-other looks.new-frit.list(=unscii-8; undo) +unsaved	Enter	other looks.new-frit(New; undo) +unsaved	
-other looks.new-frit.list(=unscii-8; undo) +unsaved	Esc	other looks.new-frit(New; undo) +unsaved	
+other looks.new-frit.list(=unscii-8; undo) +unsaved	Enter	other looks.new-frit(Edit; undo) +unsaved	
+other looks.new-frit.list(=unscii-8; undo) +unsaved	Esc	other looks.new-frit(Edit; undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	F1	other any.about(undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Home	other looks.new-frit.list(=DejaVu; undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	PgDn	other looks.new-frit.list(=Other…; undo) +unsaved	
@@ -7534,21 +7665,26 @@ other looks.new-frit.list(=unscii-8; undo) +unsaved	PgUp	other looks.new-frit.li
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Shrink	other any.too-small(undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	Up	other looks.new-frit.list(=unifont; undo) +unsaved	
 other looks.new-frit.list(=unscii-8; undo) +unsaved	q	other any.question.quit(yes s.question.quit; undo) +unsaved	
-other looks.new-frit.typing(New)	Click button	other looks.new-frit(New)	
-other looks.new-frit.typing(New)	Ctrl-C	other left	exit 0
-other looks.new-frit.typing(New)	Enter	other looks.new-frit(New)	
-other looks.new-frit.typing(New)	Esc	other looks.new-frit(New)	
-other looks.new-frit.typing(New)	Shrink	other any.too-small	
+other looks.new-frit.typing(Edit)	Click button	other looks.new-frit(Edit)	
+other looks.new-frit.typing(Edit)	Ctrl-C	other left	exit 0
+other looks.new-frit.typing(Edit)	Enter	other looks.new-frit(Edit)	
+other looks.new-frit.typing(Edit)	Esc	other looks.new-frit(Edit)	
+other looks.new-frit.typing(Edit)	Shrink	other any.too-small	
+other looks.new-frit.typing(Edit) +unsaved	Click button	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.typing(Edit) +unsaved	Ctrl-C	other left	exit 0
+other looks.new-frit.typing(Edit) +unsaved	Enter	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.typing(Edit) +unsaved	Esc	other looks.new-frit(Edit) +unsaved	
+other looks.new-frit.typing(Edit) +unsaved	Shrink	other any.too-small +unsaved	
+other looks.new-frit.typing(Edit; undo)	Click button	other looks.new-frit(Edit; undo)	
+other looks.new-frit.typing(Edit; undo)	Ctrl-C	other left	exit 0
+other looks.new-frit.typing(Edit; undo)	Enter	other looks.new-frit(Edit; undo)	
+other looks.new-frit.typing(Edit; undo)	Esc	other looks.new-frit(Edit; undo)	
+other looks.new-frit.typing(Edit; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.typing(New) +unsaved	Click button	other looks.new-frit(New) +unsaved	
 other looks.new-frit.typing(New) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.typing(New) +unsaved	Enter	other looks.new-frit(New) +unsaved	
 other looks.new-frit.typing(New) +unsaved	Esc	other looks.new-frit(New) +unsaved	
 other looks.new-frit.typing(New) +unsaved	Shrink	other any.too-small +unsaved	
-other looks.new-frit.typing(New; undo)	Click button	other looks.new-frit(New; undo)	
-other looks.new-frit.typing(New; undo)	Ctrl-C	other left	exit 0
-other looks.new-frit.typing(New; undo)	Enter	other looks.new-frit(New; undo)	
-other looks.new-frit.typing(New; undo)	Esc	other looks.new-frit(New; undo)	
-other looks.new-frit.typing(New; undo)	Shrink	other any.too-small(undo)	
 other looks.new-frit.typing(New; undo) +unsaved	Click button	other looks.new-frit(New; undo) +unsaved	
 other looks.new-frit.typing(New; undo) +unsaved	Ctrl-C	other left	exit 0
 other looks.new-frit.typing(New; undo) +unsaved	Enter	other looks.new-frit(New; undo) +unsaved	

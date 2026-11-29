@@ -28,7 +28,7 @@
                                                                                                     
  evening is not saved, so the console shows unifont again. The draft keeps it.                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-not-kept on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                                                                                                     
  evening is not saved, so the console shows unifont again. The draft keeps it.                      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
+ [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrr..................................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.........bbbbbrrrrrr.bbbrrrrrr
 == live-not-kept on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 3 not saved
 ────────────────────────────────────────────────────────────────────────────────
