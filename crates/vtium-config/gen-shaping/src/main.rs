@@ -827,9 +827,7 @@ fn syllable_rs(s: &Syllabic) -> String {
     );
     let _ = write!(
         out,
-        "/// The version of the Unicode Character Database the tables come from.\n\
-         pub const VERSION: &str = \"{VERSION}\";\n\n\
-         /// The characters that link a syllable's clusters and that follow a\n\
+        "/// The characters that link a syllable's clusters and that follow a\n\
          /// link (IndicSyllabicCategory.txt), as sorted ranges of one category\n\
          /// and one set of scripts each: the first and last character, the\n\
          /// category, 1 Virama, 2 Invisible_Stacker, 3 Consonant_With_Stacker,\n\
