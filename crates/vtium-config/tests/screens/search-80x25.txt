@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Show: All fonts ▾ · matching        7 of 7 fonts │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing│

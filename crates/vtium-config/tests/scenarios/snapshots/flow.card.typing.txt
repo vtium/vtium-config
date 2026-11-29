@@ -61,7 +61,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == map machine, 80×25: flow.card.typing (keys: Down Enter Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › panel                                                                   
                                                                                 
@@ -87,7 +87,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 ........bbbbb...................................................................
 ................................................................................
@@ -113,7 +113,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
 == large machine, 100×30: flow.card.typing (keys: Right Enter Enter)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › gpu0                                                                                        
                                                                                                     
@@ -175,7 +175,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == large machine, 80×25: flow.card.typing (keys: Right Enter Enter)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  Flow › gpu0                                                                    
                                                                                 

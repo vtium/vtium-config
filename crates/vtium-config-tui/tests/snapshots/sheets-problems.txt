@@ -2,13 +2,13 @@
                                                                                                     
                                                                                                     
  Problems                                                                                           
- 4 problems. 1 stops Save: fix it with [f], then save.                                              
+ 4 problems, and 1 stops Save. [f] goes to the highlighted one.                                     
                                                                                                     
  Fix these before you save                                                                          
    Looks › big                                                                              [f] Fix 
      the font set proof is not installed                                                            
                                                                                                     
- Warnings: Save still works                                                                         
+ Warnings                                                                                           
    Fonts                                                                                    [f] Fix 
      1 font the configuration uses is not active                                                    
      To resolve this, activate it: [f] runs Activate missing.                                       
@@ -39,7 +39,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................................................
+bbbbbbbbb...........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -64,13 +64,13 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
                                                                                 
                                                                                 
  Problems                                                                       
- 4 problems. 1 stops Save: fix it with [f], then save.                          
+ 4 problems, and 1 stops Save. [f] goes to the highlighted one.                 
                                                                                 
  Fix these before you save                                                      
    Looks › big                                                          [f] Fix 
      the font set proof is not installed                                        
                                                                                 
- Warnings: Save still works                                                     
+ Warnings                                                                       
    Fonts                                                                [f] Fix 
      1 font the configuration uses is not active                                
      To resolve this, activate it: [f] runs Activate missing.                   
@@ -96,7 +96,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
-bbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
+bbbbbbbbb.......................................................................
 ................................................................................
 ................................................................................
 ................................................................................

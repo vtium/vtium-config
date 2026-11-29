@@ -1,4 +1,4 @@
-== map machine, 100×30: any.menu.file.manage.typing (keys: Alt-F o Up Enter r)
+== map machine, 100×30: any.menu.file.manage.typing (keys: Alt-F o Up Enter F2)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐       
@@ -28,7 +28,7 @@
                                                                                                     
  ────────────────────────────────────────────────────────────────────────────────────────────────── 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Backspace] Delete  [Enter] Keep  [Esc] Cancel                                       [Ctrl+C] Quit 
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,9 +59,9 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== map machine, 80×25: any.menu.file.manage.typing (keys: Alt-F o Up Enter r)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+.bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
+== map machine, 80×25: any.menu.file.manage.typing (keys: Alt-F o Up Enter F2)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  C┌ Manage configurations ──────────────────────────────────────────────── × ┐… 
  D│ spare          saved                                                     │  
@@ -85,9 +85,9 @@
  ────────────────────────────────────────────────────────────────────────────── 
  NEW PATH     Pick an input and a display, then [a] adds the path.              
 ────────────────────────────────────────────────────────────────────────────────
- [Backspace] Delete  [Enter] Keep  [Esc] Cancel                   [Ctrl+C] Quit 
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .b.bbbbbbbbbbbbbbbbbbbbbbb......................................................
 .b..............................................................................
@@ -111,9 +111,9 @@
 ................................................................................
 .bbbbbbbb.......................................................................
 ................................................................................
-.bbbbbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbrrrrrrrr..................bbbbbbbbrrrrrr
-== large machine, 100×30: any.menu.file.manage.typing (keys: Alt-F o Up Enter r)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+.bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
+== large machine, 100×30: any.menu.file.manage.typing (keys: Alt-F o Up Enter F2)
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIG┌ Manage configurations ────────────────────────────────────────────────────────── × ┐       
  DISPLA│ lab_                                                                               │       
@@ -142,7 +142,7 @@
                                                                          │ USB 7.3                │ 
                                                                          └────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Backspace] Delete  [Enter] Keep  [Esc] Cancel                                       [Ctrl+C] Quit 
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,9 +173,9 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 80×25: any.menu.file.manage.typing (keys: Alt-F o Up Enter r)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+.bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
+== large machine, 80×25: any.menu.file.manage.typing (keys: Alt-F o Up Enter F2)
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  C┌ Manage configurations ──────────────────────────────────────────────── × ┐… 
  D│ lab_                                                                     │  
@@ -199,7 +199,7 @@
                                                           ├──────│ Mouse 40   │ 
                                                           ↓ Mou… │ USB 6.1    │ 
 ────────────────────────────────────────────────────────────────────────────────
- [Backspace] Delete  [Enter] Keep  [Esc] Cancel                   [Ctrl+C] Quit 
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ..........................................................bbbbbb................
 ................................................................................
-.bbbbbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbrrrrrrrr..................bbbbbbbbrrrrrr
+.bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr

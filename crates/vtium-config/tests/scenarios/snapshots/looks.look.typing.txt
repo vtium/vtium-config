@@ -1,5 +1,5 @@
 == map machine, 100×30: looks.look.typing (keys: 3 n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       used by no terminal 
                                                                                                     
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == map machine, 80×25: looks.look.typing (keys: 3 n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                   used by no terminal 
                                                                                 
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
 == large machine, 100×30: looks.look.typing (keys: 3 n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       used by no terminal 
                                                                                                     
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == large machine, 80×25: looks.look.typing (keys: 3 n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 3 not saved
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  new-look                                                   used by no terminal 
                                                                                 

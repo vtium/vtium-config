@@ -1,4 +1,4 @@
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  ╔══════════════════════╗  ┌──────────────────────┐  ┌──────────────────────┐
  ║ Display              ║  │ DP-8                 │  │ HDMI-A-2             │

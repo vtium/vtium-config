@@ -1,7 +1,7 @@
 == shell-actions-menu on map at 100×30
  File ▾  Actions ▾ │ Fonts  Looks                                          workstation ● 1 not saved
 ────────┌────────────────────────────────────────────────────────┐──────────────────────────────────
-  big   │ Read devices again                                 d   │                                  
+  big   │ Read devices again                                     │                                  
         │ Install as a system font… · on a font of your own      │                                  
         ├────────────────────────────────────────────────────────┤                                  
         │ Picture of the console                             p   │                                  
@@ -63,7 +63,7 @@
 == shell-actions-menu on map at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                      workstation ● 1 not saved
 ────────┌────────────────────────────────────────────────────────┐──────────────
-  big   │ Read devices again                                 d   │              
+  big   │ Read devices again                                     │              
         │ Install as a system font… · on a font of your own      │              
         ├────────────────────────────────────────────────────────┤              
         │ Picture of the console                             p   │              
@@ -115,7 +115,7 @@
 == shell-actions-menu on large at 100×30
  File ▾  Actions ▾ │ Fonts  Looks                                                  lab ● 1 not saved
 ────────┌────────────────────────────────────────────────────────┐──────────────────────────────────
-  big   │ Read devices again                                 d   │                                  
+  big   │ Read devices again                                     │                                  
         │ Install as a system font… · on a font of your own      │                                  
         ├────────────────────────────────────────────────────────┤                                  
         │ Picture of the console                             p   │                                  
@@ -177,7 +177,7 @@
 == shell-actions-menu on large at 80×25
  File ▾  Actions ▾ │ Fonts  Looks                              lab ● 1 not saved
 ────────┌────────────────────────────────────────────────────────┐──────────────
-  big   │ Read devices again                                 d   │              
+  big   │ Read devices again                                     │              
         │ Install as a system font… · on a font of your own      │              
         ├────────────────────────────────────────────────────────┤              
         │ Picture of the console                             p   │              

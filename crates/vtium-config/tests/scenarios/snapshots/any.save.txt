@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
 == map machine, 80×25: any.save (keys: Ctrl-S)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
@@ -87,7 +87,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 
 -- attributes without color --
-.B.......B.............B....B........B.....rrrXrr.B.........B...................
+.B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbb...................................................
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
 == large machine, 100×30: any.save (keys: Ctrl-S)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
@@ -124,22 +124,22 @@
 │      6 -font-size = 10                                                                           │
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
-│  10 warnings: you can save with them, or fix them first.                                         │
-│    vtium.conf line 5   Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 8   Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 11  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 14  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 17  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 20  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 23  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no font of that name i… │
-│    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no font of that name i… │
+│  1 warning: you can save with it, or fix it first.                                               │
+│    vtium.conf line 5 and 9 more  Font set proof needs the font JetBrains Mono, and no font of t… │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  vtium reads vtium.conf when it starts.                                                          │
 │  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
 │  sudo asks for your password once.                                                               │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
 == large machine, 80×25: any.save (keys: Ctrl-S)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
@@ -186,17 +186,17 @@
 │      6 -font-size = 10                                                       │
 │      6 +font-size = 11                                                       │
 │                                                                              │
-│  10 warnings: you can save with them, or fix them first.                     │
-│    vtium.conf line 5   Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 8   Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 11  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 14  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 17  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 20  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 23  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 26  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 29  Font set proof needs the font JetBrains Mono, and no… │
-│    vtium.conf line 32  Font set proof needs the font JetBrains Mono, and no… │
+│  1 warning: you can save with it, or fix it first.                           │
+│    vtium.conf line 5 and 9 more  Font set proof needs the font JetBrains Mo… │
+│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
+│                                                                              │
+│  vtium reads vtium.conf when it starts.                                      │
+│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  sudo asks for your password once.                                           │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 

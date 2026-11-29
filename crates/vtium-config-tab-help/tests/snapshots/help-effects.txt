@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 35  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 34  [PgUp] [PgDn]                 
                   │                                                             
   Fonts           │ The Effects tab: a line of filters, then one list in four   
   Effects         │ groups, with a preview of the console with the highlighted  
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Effects  lines 1 to 19 of 35  [PgUp] [PgDn]                 
+ Help             │ Effects  lines 1 to 19 of 34  [PgUp] [PgDn]                 
                   │                                                             
   Fonts           │ The Effects tab: a line of filters, then one list in four   
   Effects         │ groups, with a preview of the console with the highlighted  

@@ -1,5 +1,5 @@
 == map machine, 100×30: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == map machine, 80×25: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help ● 1 · 1 problem
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
@@ -113,7 +113,7 @@
 ................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
 == large machine, 100×30: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help     lab ● 1 not saved · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
@@ -175,7 +175,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
 == large machine, 80×25: any.save.done (keys: Ctrl-S Ctrl-S n)
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 1 · 10 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
@@ -201,7 +201,7 @@
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Done  [o] Output  [F1] Help  [Ctrl+F] Find                    [q] Quit 
 -- attributes without color --
-.B.......B.............B...B.......B....rrrXrrB........B........................
+.B.......B.............B....B........B.....rrrXrr.B.........B...................
 ................................................................................
 .bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb................................................
 ..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......................................

@@ -61,7 +61,7 @@
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help    ● 35 · 3 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 3 problems
 ────────────────────────────────────────────────────────────────────────────────
                                                                                 
                                                                                 
