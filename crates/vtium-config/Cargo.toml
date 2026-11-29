@@ -82,8 +82,9 @@ rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs"
 # tests/serve.rs; the version vtium-font-helper builds.
 libc = "=0.2.191"
 # The screen map's machine and the large machine that the walk in
-# tests/scenarios/ drives the TUI over.
-vtium-config-core = { workspace = true, features = ["fixture"] }
+# tests/scenarios/ drives the TUI over, and the font state of a file and
+# the origins of a specimen's characters, which the tests read.
+vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
 # The TrueType test font writer the tests build their outline fonts with,
 # which tier 2's ink test font shares (vtium/vtium#339).
 vtium-testfont = { path = "../../tools/testfont", features = ["test-hooks"] }

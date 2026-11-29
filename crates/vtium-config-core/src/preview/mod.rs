@@ -512,11 +512,6 @@ impl<'a> Preview<'a> {
         }
     }
 
-    /// The preview of a tab that previews nothing.
-    pub fn nothing(shared: &'a Shared, facts: &'a Facts) -> Preview<'a> {
-        Preview::of(shared, facts, Source::Nothing)
-    }
-
     /// This preview, standing for `name`, a font set only the document
     /// adds, where `name` is given.
     pub fn in_document(self, name: Option<&'a str>) -> Preview<'a> {

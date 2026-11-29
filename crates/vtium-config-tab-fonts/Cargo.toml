@@ -36,8 +36,9 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 [dev-dependencies]
 # The screen map's machine and a large machine, which the screen tests
 # draw the tab on, and the fresh machine that the test of Activate missing
-# after a fresh install runs on.
-vtium-config-core = { workspace = true, features = ["fixture"] }
+# after a fresh install runs on, with the console's font sets it walks and
+# the count of folder reads, which shows that a key reads no folder.
+vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
 # The character cell of the font helper's summary, which the caption tests
 # hand the preview.
 vtium-font.workspace = true

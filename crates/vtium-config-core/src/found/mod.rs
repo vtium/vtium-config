@@ -246,6 +246,7 @@ thread_local! {
 }
 
 /// How many times this thread has read each kind's folders so far.
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn scans() -> Scans {
     SCANS.with(Cell::get)
 }

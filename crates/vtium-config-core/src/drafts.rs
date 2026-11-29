@@ -662,27 +662,16 @@ impl Session<'_> {
     /// when the draft is the installed file already and changes nothing
     /// else, and the installed file then becomes its base.
     ///
-    /// References:
-    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
-    pub fn prepare(
-        &self,
-        name: &str,
-        text: &str,
-        out: &mut dyn Write,
-    ) -> Result<Option<Ready>, Fail> {
-        self.prepare_over(name, text, Over::Refuse, false, out)
-    }
-
-    /// [`Session::prepare`], which with [`Over::Overwrite`] readies a draft
-    /// made before the installed file changed, as `install --overwrite`
-    /// does, in place of refusing it. The plan still carries the installed
-    /// file as vtium-config read it now, so the privileged step refuses a
-    /// file that changes again before it runs. With `anyway`, the person's
-    /// yes to Save anyway, a draft the check refuses is readied too, with
-    /// the plan accepting [`Accepts::Problems`]; every other refusal
-    /// stands.
+    /// With [`Over::Overwrite`], it readies a draft made before the
+    /// installed file changed, as `install --overwrite` does, in place of
+    /// refusing it. The plan still carries the installed file as
+    /// vtium-config read it now, so the privileged step refuses a file that
+    /// changes again before it runs. With `anyway`, the person's yes to
+    /// Save anyway, a draft the check refuses is readied too, with the plan
+    /// accepting [`Accepts::Problems`]; every other refusal stands.
     ///
     /// References:
+    /// - ADR-1403 D8: Install asks before it installs a draft with no complete route, and `--force` skips that one question.
     /// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite` installs the draft over a file changed on disk.
     /// - ADR-1403 D8, its note of 2026-11-28: Save anyway accepts what the check refuses, and nothing else.
     pub fn prepare_over(
@@ -937,7 +926,7 @@ impl Session<'_> {
     }
 
     /// Installs the draft `name`, `text`, as `vtium config install` does:
-    /// [`Session::prepare`], then for a draft that wires no complete route
+    /// [`Session::prepare_over`], then for a draft that wires no complete route
     /// what `unrouted` says, then [`Session::put`] through `run`, then
     /// [`Session::finish`], then [`Session::after`], which asks through
     /// `ask` whether to start and restart vtium, and with no `ask` prints

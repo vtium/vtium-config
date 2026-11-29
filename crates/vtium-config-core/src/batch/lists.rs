@@ -25,8 +25,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::Trust;
 use vtium_settings::batch::{
-    BATCH_MAX, Batch, Entry, Folder, LISTS_FOLDER, ListFile, ListFinding, ListState, Origin,
-    Places, Read,
+    BATCH_MAX, Batch, Entry, Folder, LISTS_FOLDER, ListFile, ListState, Origin, Places, Read,
 };
 
 use crate::apply::Targets;
@@ -165,12 +164,6 @@ impl View {
     /// vtium reads them.
     pub fn list_files(&self) -> &[ListFile] {
         &self.read.list_files
-    }
-
-    /// What vtium found wrong reading the lists, which `vtium
-    /// check-config` shows.
-    pub fn list_findings(&self) -> &[ListFinding] {
-        &self.read.list_findings
     }
 
     /// How root turned `path` off, or `None` when root did not, or the

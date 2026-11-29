@@ -40,7 +40,8 @@ use crate::ui::shared::FontReads;
 pub const NAME: &str = "fresh";
 
 /// The font sets each console package installs, which a person on a
-/// fresh machine picks first.
+/// fresh machine picks first, which the tests of a fresh install walk.
+#[cfg(any(test, feature = "test-hooks"))]
 pub const CONSOLE_SETS: [&str; 5] = [
     "terminus",
     "cullet-mono",

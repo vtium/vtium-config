@@ -440,24 +440,12 @@ pub enum Sources {
     Unknown(String),
 }
 
-/// The sources each of `frits` lacks or refuses, asked of one helper at
-/// `helper` over one pipe, since the helper reads each frit once and
-/// answers each sources query at once. Each answer is waited for at most
-/// [`HELPER_WAIT`]; the answers that came are kept, and once one does not
-/// come, the helper fails, ends, or cannot be started, every frit still
-/// unanswered is [`Sources::Unknown`], with why. A failed frame is the
-/// helper's own failure, as when it fails as it starts, and never a frit's
-/// answer: a frit the helper draws nothing from has a frame of its own. A
-/// warning is skipped, and a frame of any other kind is the helper's
-/// failure too.
-pub fn sources_of(helper: &Helper, frits: Vec<FritText>) -> Vec<Sources> {
-    sources_through(helper, None, frits)
-}
-
-/// [`sources_of`], with the helper reading the font files through
-/// `active`, the active fonts that the console names to its own helpers,
-/// where it is given. A font file that `active` does not list is then left
-/// out as the console leaves it out: missing, with the path and why.
+/// The sources each of `frits` lacks or refuses, as [`found_of`] asks
+/// the helper at `helper` for them, with the helper reading the font files
+/// through `active`, the active fonts that the console names to its own
+/// helpers, where it is given. A font file that `active` does not list is
+/// then left out as the console leaves it out: missing, with the path and
+/// why.
 ///
 /// References:
 /// - ADR-1205 D4: vtium draws only from the active fonts, and the console
@@ -486,7 +474,7 @@ pub struct Found {
     pub differs: Vec<Differs>,
 }
 
-/// What the helper said of each of `frits`, as [`sources_of`] asks it, with
+/// What the helper said of each of `frits`, as [`sources_through`] asks it, with
 /// every source left out, also of a frit that draws nothing because no
 /// source of it is on this machine, and the fonts that differ from what
 /// their sources need: a font that lacks a character its `check=` names,
@@ -1277,6 +1265,7 @@ impl Sample {
 
     /// Where each character of the specimen is drawn from, each once, in
     /// order: the frit, the built-in font, or neither.
+    #[cfg(any(test, feature = "test-hooks"))]
     pub fn origins(&self) -> Vec<(char, Origin)> {
         let faces = self.faces();
         let own = self.frit_faces().len();
