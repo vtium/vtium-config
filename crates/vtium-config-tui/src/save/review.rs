@@ -3,14 +3,17 @@
 //! installed file as hunks with a few lines of context, or the whole file
 //! after `[w]`; then the font sets and color schemes the save changes, and
 //! the active resources it changes, each kind under its own heading, or
-//! "fonts unchanged"; then the problems the check reports, those that stop
-//! Save first; then when each part of the change takes effect. While a
-//! problem stops Save, the action bar has no Save and the review says why.
+//! "fonts unchanged"; then the problems the check reports, those it
+//! refuses the file for first; then when each part of the change takes
+//! effect. Where the check refuses the file, the review says what the
+//! person can do: fix the problems, come back later, since the draft
+//! already keeps every change, or save anyway, and what saving anyway
+//! means for the console. Save stays on the action bar.
 //!
 //! References:
 //! - ADR-1403 D8, "Save: the review, then sudo once": the review's parts
-//!   in their order, and Save greyed out while the check refuses the
-//!   document.
+//!   in their order, and its note of 2026-11-28: Save anyway, and the
+//!   words that say what the person can do.
 //! - ADR-1403 D11, "The frame": the problems that stop Save first, then
 //!   the warnings, as the Problems list orders them.
 //! - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and the
@@ -52,6 +55,9 @@ pub struct Review {
     whole: bool,
     /// When each part of the change takes effect, a line each.
     when: Vec<String>,
+    /// Whether the save writes the system's vtium.conf, which the vtium on
+    /// each VT reads.
+    system: bool,
 }
 
 impl Review {
@@ -84,7 +90,7 @@ impl Review {
             })
             .collect();
         let mut problems = gather(shared);
-        problems.sort_by_key(|p| !p.stops);
+        problems.sort_by_key(|p| !refuses(p));
         let installed = document.installed().text.clone().unwrap_or_default();
         let parts = words::Parts {
             conf: !diff::diff(&installed, document.text()).is_empty(),
@@ -107,31 +113,46 @@ impl Review {
             note,
             whole: false,
             when: words::takes_effect(parts),
+            system: parts.system,
         }
     }
 
     /// The review with `problems` in place of those the shared state
     /// holds, put in the order the review lists them.
     pub fn with_problems(mut self, mut problems: Vec<Problem>) -> Review {
-        problems.sort_by_key(|p| !p.stops);
+        problems.sort_by_key(|p| !refuses(p));
         self.problems = problems;
         self
     }
 
-    /// Whether a problem the check reports stops Save.
-    pub fn stops(&self) -> bool {
-        self.problems.iter().any(|p| p.stops)
+    /// Whether `vtium check-config` refuses the file, so that Save asks
+    /// before it saves anyway.
+    pub fn refused(&self) -> bool {
+        self.problems.iter().any(refuses)
     }
 
-    /// Whether every problem that stops Save is a missing complete route,
-    /// which Save asks about rather than refusing.
+    /// The problems the check refuses the file for, in the review's order.
+    pub fn refusing(&self) -> Vec<&Problem> {
+        self.problems.iter().filter(|p| refuses(p)).collect()
+    }
+
+    /// Whether the check refuses the file only because it wires no
+    /// complete route, which Save anyway's words name.
     ///
     /// References:
-    /// - ADR-1403 D8: "When the only problem is a missing complete route
-    ///   (D3), the second Ctrl+S asks the question of D7 before it saves".
+    /// - ADR-1403 D3: a valid configuration wires at least one complete
+    ///   route.
     pub fn no_route_only(&self) -> bool {
-        let mut stopping = self.problems.iter().filter(|p| p.stops).peekable();
-        stopping.peek().is_some() && stopping.all(|p| says_no_route(&p.line))
+        let refusing = self.refusing();
+        !refusing.is_empty() && refusing.iter().all(|p| says_no_route(&p.line))
+    }
+
+    /// The first and the last line of [`Review::lines`] that say what the
+    /// check refuses the file for and what the person can do about it,
+    /// where the check refuses it: Save scrolls them into view when it
+    /// asks whether to save anyway.
+    pub fn refused_lines(&self) -> Option<(usize, usize)> {
+        self.lines_marked().1
     }
 
     /// `[w]`: the whole file, or only its changes again.
@@ -146,6 +167,12 @@ impl Review {
 
     /// The review's lines, each with its role.
     pub fn lines(&self) -> Vec<(String, Role)> {
+        self.lines_marked().0
+    }
+
+    /// The review's lines, and the first and the last of what it says
+    /// about the problems the check refuses the file for.
+    fn lines_marked(&self) -> (Lines, Option<(usize, usize)>) {
         let mut parts = Vec::new();
         if !self.font_sets.is_empty() {
             parts.push(vtium_config_core::drafts::frit_count(self.font_sets.len()));
@@ -194,20 +221,22 @@ impl Review {
             out.extend(lines.iter().map(|l| (l.clone(), Role::Row)));
         }
         out.push((String::new(), Role::Row));
-        self.problem_lines(&mut out);
+        let refused = self.problem_lines(&mut out);
         out.push((String::new(), Role::Row));
         out.extend(self.when.iter().map(|l| (format!(" {l}"), Role::Row)));
-        out
+        (out, refused)
     }
 
-    /// The problems: those that stop Save, then the warnings, each with
-    /// its place.
-    fn problem_lines(&self, out: &mut Vec<(String, Role)>) {
-        let stop: Vec<&Problem> = self.problems.iter().filter(|p| p.stops).collect();
-        let warn: Vec<&Problem> = self.problems.iter().filter(|p| !p.stops).collect();
+    /// The problems: those the check refuses the file for, with what the
+    /// person can do about them, then the warnings, each with its place.
+    /// Returns the first and the last line of the part on the problems the
+    /// check refuses the file for, where there is one.
+    fn problem_lines(&self, out: &mut Lines) -> Option<(usize, usize)> {
+        let stop = self.refusing();
+        let warn: Vec<&Problem> = self.problems.iter().filter(|p| !refuses(p)).collect();
         if stop.is_empty() && warn.is_empty() {
             out.push((" The check reports no problems.".to_owned(), Role::Dim));
-            return;
+            return None;
         }
         let place_w = self
             .problems
@@ -220,34 +249,39 @@ impl Review {
             let place = crate::sheets::cut(&p.place, PLACE_COLUMNS);
             format!("   {place:<place_w$}  {}", p.line)
         };
+        let mut refused = None;
         if !stop.is_empty() {
-            let head = if self.no_route_only() {
-                "Save asks first: the configuration has no complete path.".to_owned()
-            } else {
-                match stop.len() {
-                    1 => "1 problem stops Save: vtium check-config refuses the file until it is fixed.".to_owned(),
-                    n => format!("{n} problems stop Save: vtium check-config refuses the file until they are fixed."),
-                }
-            };
-            out.push((format!(" {head}"), Role::Problems));
+            let first = out.len();
+            out.push((format!(" {}", words::refused(stop.len())), Role::Problems));
             out.extend(stop.iter().map(|p| (line(p), Role::Problems)));
+            let choices = words::choices(stop.len(), self.no_route_only(), self.system);
+            out.extend(choices.into_iter().map(|l| (format!(" {l}"), Role::Row)));
+            refused = Some((first, out.len().saturating_sub(1)));
         }
         if !warn.is_empty() {
-            let head = match warn.len() {
-                1 => "1 warning (saving still works):".to_owned(),
-                n => format!("{n} warnings (saving still works):"),
-            };
-            out.push((format!(" {head}"), Role::Warning));
+            out.push((format!(" {}", words::warnings(warn.len())), Role::Warning));
             out.extend(warn.iter().map(|p| (line(p), Role::Row)));
+            // Alt+P opens the Problems list from a tab, and the review is
+            // a sheet over the tab, so the way there starts with Esc;
+            // where the check refuses the file, the choices above say it
+            if stop.is_empty() {
+                out.push((format!(" {}", words::TO_FIX), Role::Dim));
+            }
         }
-        // Alt+P opens the Problems list from a tab, and the review is a
-        // sheet over the tab, so the way there starts with Esc
-        out.push((
-            " [Esc] goes back, and [Alt+P] there lists the problems to fix.".to_owned(),
-            Role::Dim,
-        ));
+        refused
     }
 }
+
+/// Whether the check refuses the file for `problem`. A missing complete
+/// route is a problem the check refuses the file for, though it stops
+/// nothing in the Problems list, since Save asks about it as about the
+/// rest.
+fn refuses(problem: &Problem) -> bool {
+    problem.stops || says_no_route(&problem.line)
+}
+
+/// The review's lines, each with its role.
+type Lines = Vec<(String, Role)>;
 
 /// The widest the place column grows before it is cut.
 const PLACE_COLUMNS: usize = 28;

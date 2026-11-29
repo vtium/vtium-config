@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_config_core::batch::Changes;
 use vtium_config_core::document::{Content, Desk, Document, Documents, Installed, OnDisk, Version};
-use vtium_config_core::draft::Plan;
+use vtium_config_core::draft::{Accepts, Plan};
 use vtium_config_core::drafts::Checked;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::store::Store;
@@ -210,8 +210,8 @@ impl Machine for Scratch<'_> {
     /// Checks the draft `name` as a real save does, then names what
     /// saving it would run and change, and counts the draft as installed,
     /// without running anything. A draft the check refuses is not saved,
-    /// unless its only problem is a missing complete route and `plan`
-    /// holds the person's yes to saving it anyway.
+    /// unless `plan` holds the person's yes to saving it anyway, or to a
+    /// missing complete route where that is its only problem.
     fn save(&mut self, name: &str, plan: &Plan) -> Result<Saved, String> {
         let content = self
             .drafts
@@ -219,8 +219,12 @@ impl Machine for Scratch<'_> {
             .ok_or_else(|| words::scratch_no_draft(name))?;
         let document = Document::new(name, content.clone(), self.installed.clone());
         let (checked, shown) = self.check(&document)?;
-        let no_route = plan.no_route && checked.no_route_only(&shown.to_string_lossy());
-        if !checked.clears() && !no_route {
+        let accepted = match plan.accepts {
+            Accepts::Nothing => false,
+            Accepts::NoRoute => checked.no_route_only(&shown.to_string_lossy()),
+            Accepts::Problems => true,
+        };
+        if !checked.clears() && !accepted {
             return Err(words::scratch_refused(name, &checked.problems));
         }
         let after = would_install(&self.installed, &content);

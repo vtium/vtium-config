@@ -8,7 +8,7 @@
 │      4  font-name = proof                                                                        │
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  1 warning (saving still works):                                                                 │
+│  1 warning: you can save with it, or fix it first.                                               │
 │    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no font of that name is… │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
