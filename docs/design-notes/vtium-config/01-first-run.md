@@ -82,10 +82,10 @@ Alt+P, or Problems in the File menu, opens the Problems screen over the whole vi
      change.
    vtium.conf                                                                               [f] Fix
      Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that name is
-     installed.
-     To install a font that a font set needs, see
-     https://vtium.github.io/vtium/fonts/#install-a-missing-font. To resolve this, make the font
-     files available on this machine. Install the package ttf-nerd-fonts-symbols-mono.
+     installed. To install a font that a font set needs, see
+     https://vtium.github.io/vtium/fonts/#install-a-missing-font.
+     To resolve this, make the font files available on this machine. Install the package
+     ttf-nerd-fonts-symbols-mono.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [f] Fix  [F1] Help  [Esc] Close  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find              [q] Quit
 ```
@@ -265,14 +265,14 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
 ├──────────────────────────────────────────────┤─────────────┘  ┆        └────────────────────────┘
 │ Save… · nothing to save             Ctrl+S   │                └┄┄┄┄┄┄┄┄roaming inputs
 │ Show changes · none                          │
-│ Edit as text…                                │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
-├──────────────────────────────────────────────┤             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
-│ Revert to saved… · nothing to drop           │screen       ┆           │ mice, touchpads, trac… │
-│ History                                    › │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
-├──────────────────────────────────────────────┤
-│ Quit                                     q   │───────────────────────────────────────────────────
-└──────────────────────────────────────────────┘[a] adds the path.
- ╔═════════════════╗          ╔══════════════════════════════╗           ╔═════════════════╗
+│ Problems                             Alt+P   │┄┄┄┄┄┄┄┄┄┄┄┄┄┐           ┌────────────────────────┐
+│ Edit as text…                                │             ┆◄┄┄┄┄┄┄┄┄┄┄│ All mice and touchpads │
+├──────────────────────────────────────────────┤screen       ┆           │ mice, touchpads, trac… │
+│ Revert to saved… · nothing to drop           │┄┄┄┄┄┄┄┄┄┄┄┄┄┘           └────────────────────────┘
+│ History                                    › │
+├──────────────────────────────────────────────┤───────────────────────────────────────────────────
+│ Quit                                     q   │[a] adds the path.
+└──────────────────────────────────────────────┘═════════════╗           ╔═════════════════╗
  ║ Display         ║          ║ Terminal                     ║           ║ Input           ║
  ║ Choose… [Enter] ║          ║ new: terminal-1              ║           ║ Choose… [Enter] ║
  ╚═════════════════╝          ╚══════════════════════════════╝           ╚═════════════════╝
@@ -287,7 +287,7 @@ F10 or Alt+F opens File, which holds what a person does with the configuration a
  [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, P of Problems, E of Edit as text…, H of History, Q of Quit. Highlighted: the File menu, row 3, `New…`.*
 
 Alt+A opens Actions, which act at once on the machine or on the console, outside the document. They never wait for Save, and they never count as a change. Try live is live, because padnoir's console is a vtium console. Install as a system font is greyed out here, because the highlighted row is no font of the person's own.
 
