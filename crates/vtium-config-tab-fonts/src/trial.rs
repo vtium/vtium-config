@@ -1,16 +1,23 @@
 //! Try live on a font: the font's path, which the console takes in place
-//! of a font set's name, or why the console would refuse it. The trial
+//! of a font set's name, or why the console cannot try it. The trial
 //! itself, its countdown and `k` that keeps it, is the shell's, so the
 //! tab only returns the path to try.
 //!
-//! The console takes only a font that root has installed, activated and
-//! trusts, at a path it spells one way, inside the folders it reads fonts
-//! from. So the tab sends no path the console would refuse, and says why
-//! instead, in one line with the rest behind F1.
+//! A trial is refused only by a problem of the configuration: a font that
+//! is not installed, that fails the trust rule, or that the document does
+//! not activate. A font the document activates can be tried before Save,
+//! because the console's font helper may open a trusted font the installed
+//! batch does not list yet while the trial runs. The tab also never sends
+//! a path that would not reach the console whole, one that holds a
+//! control character, so that no byte of it ends the request early. The
+//! console checks the rest, and its answer names the font it kept where
+//! it refuses one.
 //!
 //! References:
 //! - ADR-1200 D5, "Trying one font from vtium-config's Fonts tab": `t`,
 //!   the path in place of a font set's name, and the console's checks.
+//! - ADR-1201 D4, its note of 2026-11-28: a trial is refused only by a problem of the configuration or by the console's own limits.
+//! - ADR-1205 D4, its note of 2026-11-28: a trial may draw trusted fonts the batch does not list yet.
 //! - ADR-1206 D2: a tab returns commands, and the shell runs the trial.
 
 use vtium_config_core::fontuse::State;
@@ -34,15 +41,9 @@ fn refused(line: String, more: Option<&str>) -> Refused {
     }
 }
 
-/// The path of `f` to try on the console, whose state is `state` and
-/// which the installed batch holds where `installed` is set, with the
-/// document's vtium.conf text `conf`; or why the console would refuse it.
-pub fn path_to_try(
-    conf: &str,
-    f: &FontFile,
-    state: &State,
-    installed: bool,
-) -> Result<String, Refused> {
+/// The path of `f` to try on the console, whose state in the document is
+/// `state`, or why the console cannot try it.
+pub fn path_to_try(f: &FontFile, state: &State) -> Result<String, Refused> {
     let name = vtium_config_widgets::canvas::printable(&f.resource.name());
     if f.resource.own {
         return Err(refused(words::try_own(&name), None));
@@ -53,13 +54,6 @@ pub fn path_to_try(
             Some(words::TRY_UNPLAIN_MORE),
         ));
     };
-    let font_paths = vtium_settings::setting(conf, vtium_settings::keys::FONT_PATHS.name);
-    if !fontpath::inside(f.path(), &fontpath::folders(font_paths.as_deref())) {
-        return Err(refused(
-            words::try_outside(&name),
-            Some(words::TRY_OUTSIDE_MORE),
-        ));
-    }
     match state {
         State::FailsTrust { check, .. } => Err(Refused {
             line: words::try_untrusted(&name),
@@ -67,7 +61,6 @@ pub fn path_to_try(
         }),
         State::Missing => Err(refused(words::try_missing(&name), None)),
         State::NotActive | State::TurnedOff(_) => Err(refused(words::try_inactive(&name), None)),
-        State::Active if !installed => Err(refused(words::try_not_saved(&name), None)),
         State::Active => Ok(path.to_owned()),
     }
 }
@@ -101,47 +94,44 @@ mod tests {
     const DEJAVU: &str = "/usr/share/fonts/TTF/DejaVuSansMono.ttf";
 
     #[test]
-    fn an_installed_active_trusted_font_is_sent_by_its_path() {
-        let got = path_to_try("", &file(DEJAVU, false), &State::Active, true);
+    fn an_active_trusted_font_is_sent_by_its_path() {
+        let got = path_to_try(&file(DEJAVU, false), &State::Active);
         assert_eq!(got, Ok(DEJAVU.to_owned()));
     }
 
+    // A font the document activates is tried before Save: the console's
+    // font helper may open it while the trial runs. A font outside the
+    // console's font folders is the console's to refuse.
+    //
+    // References:
+    // - ADR-1205 D4, its note of 2026-11-28: a trial may draw trusted fonts the batch does not list yet.
     #[test]
-    fn a_font_the_console_would_refuse_says_why() {
-        let f = file(DEJAVU, false);
-        let line = |s: &State, installed| path_to_try("", &f, s, installed).map_err(|r| r.line);
+    fn a_font_only_the_document_activates_is_tried() {
+        let opt = file("/opt/fonts/a/Mono.ttf", false);
         assert_eq!(
-            line(&State::NotActive, false),
-            Err(words::try_inactive("DejaVuSansMono.ttf"))
-        );
-        assert_eq!(
-            line(&State::Active, false),
-            Err(words::try_not_saved("DejaVuSansMono.ttf"))
-        );
-        let own = file("/home/u/.local/share/fonts/Mine.ttf", true);
-        assert_eq!(
-            path_to_try("", &own, &State::Active, true).map_err(|r| r.line),
-            Err(words::try_own("Mine.ttf"))
-        );
-        let odd = file("/usr/share/fonts/C#Mono.ttf", false);
-        assert_eq!(
-            path_to_try("", &odd, &State::Active, true).map_err(|r| r.line),
-            Err(words::try_unplain("C#Mono.ttf"))
+            path_to_try(&opt, &State::Active),
+            Ok("/opt/fonts/a/Mono.ttf".to_owned())
         );
     }
 
     #[test]
-    fn font_paths_replaces_the_system_s_folders() {
-        let conf = "font-paths = /opt/fonts\n";
+    fn a_font_the_configuration_cannot_draw_says_why() {
         let f = file(DEJAVU, false);
+        let line = |s: &State| path_to_try(&f, s).map_err(|r| r.line);
         assert_eq!(
-            path_to_try(conf, &f, &State::Active, true).map_err(|r| r.line),
-            Err(words::try_outside("DejaVuSansMono.ttf"))
+            line(&State::NotActive),
+            Err(words::try_inactive("DejaVuSansMono.ttf"))
         );
-        let opt = file("/opt/fonts/a/Mono.ttf", false);
         assert_eq!(
-            path_to_try(conf, &opt, &State::Active, true),
-            Ok("/opt/fonts/a/Mono.ttf".to_owned())
+            line(&State::Missing),
+            Err(words::try_missing("DejaVuSansMono.ttf"))
         );
+        let own = file("/home/u/.local/share/fonts/Mine.ttf", true);
+        assert_eq!(
+            path_to_try(&own, &State::Active).map_err(|r| r.line),
+            Err(words::try_own("Mine.ttf"))
+        );
+        let odd = file("/usr/share/fonts/C\x1bMono.ttf", false);
+        assert!(path_to_try(&odd, &State::Active).is_err());
     }
 }

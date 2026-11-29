@@ -473,14 +473,15 @@ fn t_tries_the_highlighted_font_and_q_gives_the_start_font_back() {
     assert_eq!(c.switches(), Vec::<String>::new());
     c.key(b"t");
     c.until("switched to tiny5", |s| {
-        String::from_utf8_lossy(&s.written).contains("\x1b]50;tiny5\x1b\\\x1b]50;?\x1b\\\x1b[c")
+        String::from_utf8_lossy(&s.written)
+            .contains("\x1b]50;trial::tiny5\x1b\\\x1b]50;?\x1b\\\x1b[c")
     });
     c.until("drew tiny5", |s| s.font == "tiny5");
     c.key(b"k");
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "keep:tiny5", "unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
     assert!(cooked(&slave));
@@ -496,7 +497,7 @@ fn ctrl_c_gives_the_start_font_back() {
     c.key(b"\x03");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
 }
@@ -511,7 +512,7 @@ fn sigterm_from_another_terminal_gives_the_start_font_back() {
     rustix::process::kill_process(pid, rustix::process::Signal::TERM).expect("kill");
     assert_eq!(status(child), 143);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     assert_eq!(c.font(), "unifont");
     assert!(cooked(&slave));
@@ -800,7 +801,10 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["jetbrains-mono", "unifont"]);
+    assert_eq!(
+        c.switches(),
+        ["trial::jetbrains-mono", "keep:jetbrains-mono", "unifont"]
+    );
 }
 
 #[test]
@@ -1128,14 +1132,14 @@ fn two_keys_at_once_send_one_switch_and_the_next_after_its_reply() {
     c.until("drew jetbrains-mono and then unifont", |s| {
         s.font == "unifont"
             && String::from_utf8_lossy(&s.written)
-                .matches("\x1b]50;unifont\x1b\\")
+                .matches("\x1b]50;back:unifont\x1b\\")
                 .count()
                 == 1
     });
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["jetbrains-mono", "unifont"]);
+    assert_eq!(c.switches(), ["trial::jetbrains-mono", "back:unifont"]);
     each_batch_ends_with_da1(&c.written(), 3);
     let per_read = c.seen.0.lock().expect("the lock").switches_per_read.clone();
     assert!(
@@ -1157,7 +1161,7 @@ fn sighup_sigint_and_sigquit_give_the_start_font_back() {
         rustix::process::kill_process(pid, signal).expect("kill");
         assert_eq!(status(child), 128 + n, "signal {n}");
         c.drained(&slave);
-        assert_eq!(c.switches(), ["tiny5", "unifont"], "signal {n}");
+        assert_eq!(c.switches(), ["trial::tiny5", "back:unifont"], "signal {n}");
         each_batch_ends_with_da1(&c.written(), 3);
         assert_eq!(c.font(), "unifont", "signal {n}");
         assert!(cooked(&slave), "signal {n}");
@@ -1184,7 +1188,7 @@ fn a_terminal_that_closes_ends_the_tui() {
     master.write_all(LOOKS_TAB).expect("Alt-L");
     master.write_all(TO_TINY5).expect("the keys");
     master.write_all(b"t").expect("the trial key");
-    while !got.windows(9).any(|w| w == b"\x1b]50;tiny") {
+    while !got.windows(16).any(|w| w == b"\x1b]50;trial::tiny") {
         let n = master.read(&mut buf).expect("the switch");
         got.extend_from_slice(&buf[..n]);
     }
@@ -1310,7 +1314,7 @@ fn the_helper_holds_none_of_the_terminal_and_a_silent_one_holds_up_no_key() {
     c.key(b"q");
     assert_eq!(status(child), 0);
     c.drained(&slave);
-    assert_eq!(c.switches(), ["tiny5", "unifont"]);
+    assert_eq!(c.switches(), ["trial::tiny5", "keep:tiny5", "unifont"]);
 }
 
 /// Now, for a wait bounded only so the test fails instead of hanging.

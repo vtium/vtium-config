@@ -309,7 +309,13 @@ impl App {
             }
             Event::Save(came) => {
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
-                let mut out = save::came(came, &mut self.shared, &mut self.nav, scratch);
+                let mut out = save::came(
+                    came,
+                    &mut self.shared,
+                    &mut self.nav,
+                    &mut self.live,
+                    scratch,
+                );
                 // the fonts a save installed as system fonts are described
                 out.extend(self.describe_found());
                 out
@@ -378,7 +384,7 @@ impl App {
     /// quits, and any other key puts the font back and does nothing else.
     fn trial_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
         match trial::key(&mut self.shared, &mut self.live, key) {
-            trial::Keyed::Kept => Vec::new(),
+            trial::Keyed::Kept(effects) => effects,
             trial::Keyed::PutBack(effects) => effects,
             trial::Keyed::Quit => self.quit(0),
         }
