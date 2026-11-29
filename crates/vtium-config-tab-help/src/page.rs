@@ -28,6 +28,7 @@ use vtium_config_widgets::color::sgr_cells;
 use vtium_config_widgets::roles::Role;
 
 use crate::topics::{Entry, TOPICS};
+use crate::words;
 
 /// The width of the topics' column, the rule included, on a viewer at
 /// least [`WIDE`] cells wide.
@@ -392,7 +393,7 @@ fn put(buf: &mut Buffer, x: u16, y: u16, width: u16, runs: &[Run], color: bool) 
 /// match, or, where the page is longer than its window, which lines show.
 fn head(view: &View<'_>, window: usize) -> Line {
     let Some(topic) = view.topic else {
-        return vec![run("No topic matches", Role::Dim)];
+        return vec![run(words::NO_TOPIC_MATCHES, Role::Dim)];
     };
     let name = TOPICS.get(topic).map_or("", |t| t.name);
     let mut out = vec![run(name, Role::Heading)];
@@ -402,21 +403,15 @@ fn head(view: &View<'_>, window: usize) -> Line {
             .position(|t| *t == topic)
             .and_then(|i| c.get(i))
     }) {
-        let lines = if *n == 1 {
-            "line matches"
-        } else {
-            "lines match"
-        };
-        out.push(run(format!("  {n} {lines}"), Role::Dim));
+        let matching = words::lines_matching(*n);
+        out.push(run(format!("  {matching}"), Role::Dim));
     }
     let len = view.page.lines.len();
     if len > window {
         let first = view.top.saturating_add(1);
         let last = view.top.saturating_add(window).min(len);
-        out.push(run(
-            format!("  lines {first} to {last} of {len}  "),
-            Role::Dim,
-        ));
+        let shown = words::lines_shown(first, last, len);
+        out.push(run(format!("  {shown}  "), Role::Dim));
         out.push(run("[PgUp] [PgDn]", Role::BarKey));
     }
     out

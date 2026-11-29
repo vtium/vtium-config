@@ -9,7 +9,8 @@
 //! A topic is a list of entries that do not depend on the screen's width:
 //! a heading, a sentence, a key with what it does, a grid of keys, a
 //! command with what it does, or a row of the logo. [`crate::page`] lays
-//! them out for a width.
+//! them out for a width. What the topics say beyond the key table's rows
+//! is in [`crate::words`].
 //!
 //! References:
 //! - ADR-1403 D11, "The tabs' layouts", the Help bullet: the topics, and
@@ -21,22 +22,7 @@
 
 use vtium_config_widgets::contract::{self, Row};
 
-/// What the Mouse topic says of selecting text. vtium hands a click or a
-/// drag with Shift held to its own selection rather than to a program
-/// that reads the mouse, as xterm does, unless the program asks for Shift
-/// with XTSHIFTESCAPE, which vtium-config never sends.
-pub const SELECT: &str =
-    "To select text to copy while vtium-config has the mouse, hold [Shift] and drag.";
-
-/// What the Commands topic says first.
-pub const COMMANDS: &str =
-    "Each command works from a shell, in a terminal of any size, as vtium-config COMMAND.";
-
-/// What the Commands topic says last.
-pub const ONE_COMMAND: &str = "Help on one command: vtium-config --help COMMAND.";
-
-/// The heading over the grid of the keys that work on every tab.
-pub const EVERYWHERE: &str = "Everywhere";
+use crate::words;
 
 /// The rows of the key table the Mouse topic gives: what a click does on
 /// a tab, in a menu and in a list box.
@@ -92,43 +78,43 @@ pub struct Topic {
 /// are the tabs in the top row's order, so a tab's index is its topic's.
 pub const TOPICS: [Topic; 10] = [
     Topic {
-        name: "Fonts",
+        name: words::TOPIC_FONTS,
         kind: Kind::Tab(&["fonts"]),
     },
     Topic {
-        name: "Effects",
+        name: words::TOPIC_EFFECTS,
         kind: Kind::Tab(&["effects"]),
     },
     Topic {
-        name: "Looks",
+        name: words::TOPIC_LOOKS,
         kind: Kind::Tab(&["looks", "looks-resources"]),
     },
     Topic {
-        name: "Flow",
+        name: words::TOPIC_FLOW,
         kind: Kind::Tab(&["flow"]),
     },
     Topic {
-        name: "Settings",
+        name: words::TOPIC_SETTINGS,
         kind: Kind::Tab(&["settings"]),
     },
     Topic {
-        name: "Help",
+        name: words::TOPIC_HELP,
         kind: Kind::Tab(&["help"]),
     },
     Topic {
-        name: "Menus and Save",
+        name: words::TOPIC_MENUS_AND_SAVE,
         kind: Kind::Menus,
     },
     Topic {
-        name: "Mouse",
+        name: words::TOPIC_MOUSE,
         kind: Kind::Mouse,
     },
     Topic {
-        name: "Commands",
+        name: words::TOPIC_COMMANDS,
         kind: Kind::Commands,
     },
     Topic {
-        name: "About",
+        name: words::TOPIC_ABOUT,
         kind: Kind::About,
     },
 ];
@@ -305,7 +291,7 @@ fn tab(nodes: &[&str]) -> Vec<Entry> {
     out.extend(keys(&own));
     if !all.is_empty() {
         out.push(Entry::Blank);
-        out.push(Entry::Heading(EVERYWHERE));
+        out.push(Entry::Heading(words::EVERYWHERE));
         out.push(Entry::Grid(grid(&all)));
     }
     out
@@ -329,14 +315,17 @@ fn mouse() -> Vec<Entry> {
     let clicks: Vec<&'static Row> = CLICKS.iter().filter_map(|id| contract::row(id)).collect();
     let mut out = keys(&clicks);
     out.push(Entry::Blank);
-    out.push(Entry::Text(SELECT.to_owned()));
+    out.push(Entry::Text(words::SELECT_WITH_SHIFT.to_owned()));
     out
 }
 
 /// What Commands says: each form of each command the usage lists, with
 /// what it does, as `vtium-config --help` prints them.
 fn commands() -> Vec<Entry> {
-    let mut out = vec![Entry::Text(COMMANDS.to_owned()), Entry::Blank];
+    let mut out = vec![
+        Entry::Text(words::COMMANDS_FROM_A_SHELL.to_owned()),
+        Entry::Blank,
+    ];
     for topic in vtium_config_core::help::topics() {
         for form in topic.forms {
             out.push(Entry::Command {
@@ -346,7 +335,7 @@ fn commands() -> Vec<Entry> {
         }
     }
     out.push(Entry::Blank);
-    out.push(Entry::Text(ONE_COMMAND.to_owned()));
+    out.push(Entry::Text(words::HELP_ON_ONE_COMMAND.to_owned()));
     out
 }
 

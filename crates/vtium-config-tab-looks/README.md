@@ -24,7 +24,7 @@ The crate forbids unsafe code and denies the lints that find a panic: unchecked 
 | `src/missing.rs` | The fonts each look uses with their states, a card's fonts by role, what a look still misses, Activate for one look, and the fix a card or a font set's detail answers. |
 | `src/view.rs` | The screens, where each part went for clicks, F1's text and Find's items. |
 | `src/draw.rs` | Where the list, the rule, the card, the preview's box and the line under it go, and the helpers that write text. |
-| `src/words.rs` | What the tab says on screen. |
+| `src/words.rs` | What the tab says on screen outside its forms and the color scheme editor: the list's headings, the card's lines, the marks, the details and the previews' titles. `src/forms/words.rs` holds the forms' and questions' words, and `src/schemes/words.rs` the editor's. `make strings-check` holds each to the rules for strings on screen. |
 | `src/forms/` | The forms the second half of this tab adds: a new look, the new font set's form, removals and their questions, and a color scheme's New, Copy, Edit, Rename and Remove in `scheme.rs`, with their screens in `scheme_screens.rs`. |
 | `tests/screens.rs` | Each screen at 100×30 and 80×25, on the screen map's machine and on a large one, with and without color. The snapshots are under `tests/snapshots/`. |
 | `tests/drive.rs` | The tab driven through its `Tab` methods: every row of its nodes, each line's list box, a bitmap font's sizes, Activate, the keys, the search, F1, Find and the clicks. |

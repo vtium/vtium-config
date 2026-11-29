@@ -18,6 +18,7 @@ use vtium_config_core::specimen::Summary;
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::list::Item;
+use vtium_config_tab_looks::words;
 use vtium_config_widgets::tab::Tab;
 use vtium_font::Cell;
 use vtium_font_helper::made::Made;
@@ -55,7 +56,7 @@ fn the_line_beside_the_preview_stands_under_its_box_and_f1_opens_it_whole() {
                 go_to(&mut tab, &shared, pick);
                 let rows = rows_of(&screen(&tab, &shared, w, h, true));
                 if pick(&Item::Look(String::new())) {
-                    assert_eq!(under_box(&rows), "A size applies when vtium starts again.");
+                    assert_eq!(under_box(&rows), words::SIZE_APPLIES);
                 }
                 shared.pictures.line = Some(vtium_config_core::ui::Message {
                     line: LINE.to_owned(),
