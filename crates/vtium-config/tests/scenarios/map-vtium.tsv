@@ -1120,15 +1120,16 @@ vtium any.menu.file(item 0)	F10	vtium flow(DISPLAYS)
 vtium any.menu.file(item 0)	Left	vtium any.menu.actions(item 0)	
 vtium any.menu.file(item 0)	Right	vtium any.menu.actions(item 0)	
 vtium any.menu.file(item 0)	Shrink	vtium any.too-small	
-vtium any.menu.file(item 0)	Up	vtium any.menu.file(item 13)	
+vtium any.menu.file(item 0)	Up	vtium any.menu.file(item 14)	
 vtium any.menu.file(item 0)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 0)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 0)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 0)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 0)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 0)	n	vtium any.new	
 vtium any.menu.file(item 0)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 0)	p	vtium any.problems	
 vtium any.menu.file(item 0)	q	vtium left	exit 0
-vtium any.menu.file(item 0)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 0)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 0)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 0)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1144,13 +1145,14 @@ vtium any.menu.file(item 0) +unsaved	F10	vtium flow(DISPLAYS) +unsaved
 vtium any.menu.file(item 0) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
 vtium any.menu.file(item 0) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium any.menu.file(item 0) +unsaved	Up	vtium any.menu.file(item 13) +unsaved	
+vtium any.menu.file(item 0) +unsaved	Up	vtium any.menu.file(item 14) +unsaved	
 vtium any.menu.file(item 0) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 0) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 0) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 0) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 0) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 0) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 0) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 0) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 0) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 0) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 0) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1168,15 +1170,16 @@ vtium any.menu.file(item 0; undo)	F10	vtium flow(DISPLAYS; undo)
 vtium any.menu.file(item 0; undo)	Left	vtium any.menu.actions(item 0; undo)	
 vtium any.menu.file(item 0; undo)	Right	vtium any.menu.actions(item 0; undo)	
 vtium any.menu.file(item 0; undo)	Shrink	vtium any.too-small(undo)	
-vtium any.menu.file(item 0; undo)	Up	vtium any.menu.file(item 13; undo)	
+vtium any.menu.file(item 0; undo)	Up	vtium any.menu.file(item 14; undo)	
 vtium any.menu.file(item 0; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 0; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 0; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 0; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 0; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 0; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 0; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 0; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 0; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 0; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 0; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 0; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 0; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 0; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1193,13 +1196,14 @@ vtium any.menu.file(item 0; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved
 vtium any.menu.file(item 0; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium any.menu.file(item 0; undo) +unsaved	Up	vtium any.menu.file(item 13; undo) +unsaved	
+vtium any.menu.file(item 0; undo) +unsaved	Up	vtium any.menu.file(item 14; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 0; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 0; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 0; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 0; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 0; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1221,11 +1225,12 @@ vtium any.menu.file(item 1)	Up	vtium any.menu.file(item 0)
 vtium any.menu.file(item 1)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 1)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 1)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 1)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 1)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 1)	n	vtium any.new	
 vtium any.menu.file(item 1)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 1)	p	vtium any.problems	
 vtium any.menu.file(item 1)	q	vtium left	exit 0
-vtium any.menu.file(item 1)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 1)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 1)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 1)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 1) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1245,128 +1250,35 @@ vtium any.menu.file(item 1) +unsaved	Up	vtium any.menu.file(item 0) +unsaved
 vtium any.menu.file(item 1) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 1) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 1) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 1) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 1) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 1) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 1) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 1) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 1) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 1) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 1) +unsaved	s	vtium any.save +unsaved	prepare
 vtium any.menu.file(item 1) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
-vtium any.menu.file(item 10)	Click File	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	Click button	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	Click outside	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	Click tab	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 10)	Ctrl-F	vtium any.find	
-vtium any.menu.file(item 10)	Down	vtium any.menu.file(item 11)	
-vtium any.menu.file(item 10)	Esc	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	F10	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 10)	Left	vtium any.menu.actions(item 0)	
-vtium any.menu.file(item 10)	Right	vtium any.menu.actions(item 0)	
-vtium any.menu.file(item 10)	Shrink	vtium any.too-small	
-vtium any.menu.file(item 10)	Up	vtium any.menu.file(item 8)	
-vtium any.menu.file(item 10)	c	vtium any.menu.file(item 7)	
-vtium any.menu.file(item 10)	d	vtium any.menu.file(item 4)	
-vtium any.menu.file(item 10)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 10)	h	vtium any.menu.file.history(item 11 › 0)	
-vtium any.menu.file(item 10)	n	vtium any.new	
-vtium any.menu.file(item 10)	o	vtium any.menu.file.open(item 1 › 0)	
-vtium any.menu.file(item 10)	q	vtium left	exit 0
-vtium any.menu.file(item 10)	s	vtium any.menu.file(item 6)	
-vtium any.menu.file(item 10)	u	vtium any.menu.file(item 3)	
-vtium any.menu.file(item 10) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 10) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.menu.file(item 10) +unsaved	Down	vtium any.menu.file(item 11) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Enter	vtium any.question.confirm(yes y.question.revert) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
-vtium any.menu.file(item 10) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium any.menu.file(item 10) +unsaved	Up	vtium any.menu.file(item 8) +unsaved	
-vtium any.menu.file(item 10) +unsaved	c	vtium any.changes +unsaved	
-vtium any.menu.file(item 10) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
-vtium any.menu.file(item 10) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 10) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
-vtium any.menu.file(item 10) +unsaved	n	vtium any.new +unsaved	
-vtium any.menu.file(item 10) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
-vtium any.menu.file(item 10) +unsaved	q	vtium left	exit 0
-vtium any.menu.file(item 10) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
-vtium any.menu.file(item 10) +unsaved	s	vtium any.save +unsaved	prepare
-vtium any.menu.file(item 10) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
-vtium any.menu.file(item 10; undo)	Click File	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	Click button	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	Click outside	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	Click tab	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 10; undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.menu.file(item 10; undo)	Down	vtium any.menu.file(item 11; undo)	
-vtium any.menu.file(item 10; undo)	Esc	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	F10	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 10; undo)	Left	vtium any.menu.actions(item 0; undo)	
-vtium any.menu.file(item 10; undo)	Right	vtium any.menu.actions(item 0; undo)	
-vtium any.menu.file(item 10; undo)	Shrink	vtium any.too-small(undo)	
-vtium any.menu.file(item 10; undo)	Up	vtium any.menu.file(item 8; undo)	
-vtium any.menu.file(item 10; undo)	c	vtium any.menu.file(item 7; undo)	
-vtium any.menu.file(item 10; undo)	d	vtium any.menu.file(item 4; undo)	
-vtium any.menu.file(item 10; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 10; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
-vtium any.menu.file(item 10; undo)	n	vtium any.new(undo)	
-vtium any.menu.file(item 10; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
-vtium any.menu.file(item 10; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 10; undo)	s	vtium any.menu.file(item 6; undo)	
-vtium any.menu.file(item 10; undo)	u	vtium flow(DISPLAYS) +unsaved	change
-vtium any.menu.file(item 10; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 10; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Down	vtium any.menu.file(item 11; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Enter	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	Up	vtium any.menu.file(item 8; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 10; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	n	vtium any.new(undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	q	vtium left	exit 0
-vtium any.menu.file(item 10; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
-vtium any.menu.file(item 10; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
-vtium any.menu.file(item 10; undo) +unsaved	u	vtium flow +unsaved	change
 vtium any.menu.file(item 11)	Click File	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	Click button	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	Click outside	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	Click tab	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 11)	Ctrl-F	vtium any.find	
-vtium any.menu.file(item 11)	Down	vtium any.menu.file(item 13)	
-vtium any.menu.file(item 11)	Enter	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 11)	Down	vtium any.menu.file(item 12)	
 vtium any.menu.file(item 11)	Esc	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	F10	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 11)	Left	vtium any.menu.actions(item 0)	
-vtium any.menu.file(item 11)	Right	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 11)	Right	vtium any.menu.actions(item 0)	
 vtium any.menu.file(item 11)	Shrink	vtium any.too-small	
-vtium any.menu.file(item 11)	Up	vtium any.menu.file(item 8)	
+vtium any.menu.file(item 11)	Up	vtium any.menu.file(item 9)	
 vtium any.menu.file(item 11)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 11)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 11)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 11)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 11)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 11)	n	vtium any.new	
 vtium any.menu.file(item 11)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 11)	p	vtium any.problems	
 vtium any.menu.file(item 11)	q	vtium left	exit 0
-vtium any.menu.file(item 11)	r	vtium any.menu.file(item 10)	
 vtium any.menu.file(item 11)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 11)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 11) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1375,20 +1287,21 @@ vtium any.menu.file(item 11) +unsaved	Click outside	vtium flow(DISPLAYS) +unsave
 vtium any.menu.file(item 11) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 11) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.menu.file(item 11) +unsaved	Down	vtium any.menu.file(item 13) +unsaved	
-vtium any.menu.file(item 11) +unsaved	Enter	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 11) +unsaved	Down	vtium any.menu.file(item 12) +unsaved	
+vtium any.menu.file(item 11) +unsaved	Enter	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
-vtium any.menu.file(item 11) +unsaved	Right	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 11) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
 vtium any.menu.file(item 11) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium any.menu.file(item 11) +unsaved	Up	vtium any.menu.file(item 10) +unsaved	
+vtium any.menu.file(item 11) +unsaved	Up	vtium any.menu.file(item 9) +unsaved	
 vtium any.menu.file(item 11) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 11) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 11) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 11) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 11) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 11) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 11) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 11) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 11) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 11) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 11) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1399,22 +1312,21 @@ vtium any.menu.file(item 11; undo)	Click outside	vtium flow(DISPLAYS; undo)
 vtium any.menu.file(item 11; undo)	Click tab	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 11; undo)	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 11; undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.menu.file(item 11; undo)	Down	vtium any.menu.file(item 13; undo)	
-vtium any.menu.file(item 11; undo)	Enter	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 11; undo)	Down	vtium any.menu.file(item 12; undo)	
 vtium any.menu.file(item 11; undo)	Esc	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 11; undo)	F10	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 11; undo)	Left	vtium any.menu.actions(item 0; undo)	
-vtium any.menu.file(item 11; undo)	Right	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 11; undo)	Right	vtium any.menu.actions(item 0; undo)	
 vtium any.menu.file(item 11; undo)	Shrink	vtium any.too-small(undo)	
-vtium any.menu.file(item 11; undo)	Up	vtium any.menu.file(item 8; undo)	
+vtium any.menu.file(item 11; undo)	Up	vtium any.menu.file(item 9; undo)	
 vtium any.menu.file(item 11; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 11; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 11; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 11; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 11; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 11; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 11; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 11; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 11; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 11; undo)	r	vtium any.menu.file(item 10; undo)	
 vtium any.menu.file(item 11; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 11; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 11; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1424,121 +1336,227 @@ vtium any.menu.file(item 11; undo) +unsaved	Click outside	vtium flow(NEW; undo) 
 vtium any.menu.file(item 11; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 11; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.menu.file(item 11; undo) +unsaved	Down	vtium any.menu.file(item 13; undo) +unsaved	
-vtium any.menu.file(item 11; undo) +unsaved	Enter	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	Down	vtium any.menu.file(item 12; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	Enter	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium any.menu.file(item 11; undo) +unsaved	Right	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium any.menu.file(item 11; undo) +unsaved	Up	vtium any.menu.file(item 10; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	Up	vtium any.menu.file(item 9; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 11; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 11; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 11; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 11; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
 vtium any.menu.file(item 11; undo) +unsaved	u	vtium flow +unsaved	change
-vtium any.menu.file(item 13)	Click File	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	Click button	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	Click outside	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	Click tab	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 13)	Ctrl-F	vtium any.find	
-vtium any.menu.file(item 13)	Down	vtium any.menu.file(item 0)	
-vtium any.menu.file(item 13)	Enter	vtium left	exit 0
-vtium any.menu.file(item 13)	Esc	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	F10	vtium flow(DISPLAYS)	
-vtium any.menu.file(item 13)	Left	vtium any.menu.actions(item 0)	
-vtium any.menu.file(item 13)	Right	vtium any.menu.actions(item 0)	
-vtium any.menu.file(item 13)	Shrink	vtium any.too-small	
-vtium any.menu.file(item 13)	Up	vtium any.menu.file(item 11)	
-vtium any.menu.file(item 13)	c	vtium any.menu.file(item 7)	
-vtium any.menu.file(item 13)	d	vtium any.menu.file(item 4)	
-vtium any.menu.file(item 13)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 13)	h	vtium any.menu.file.history(item 11 › 0)	
-vtium any.menu.file(item 13)	n	vtium any.new	
-vtium any.menu.file(item 13)	o	vtium any.menu.file.open(item 1 › 0)	
-vtium any.menu.file(item 13)	q	vtium left	exit 0
-vtium any.menu.file(item 13)	r	vtium any.menu.file(item 10)	
-vtium any.menu.file(item 13)	s	vtium any.menu.file(item 6)	
-vtium any.menu.file(item 13)	u	vtium any.menu.file(item 3)	
-vtium any.menu.file(item 13) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 13) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.menu.file(item 13) +unsaved	Down	vtium any.menu.file(item 0) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Enter	vtium left	exit 0
-vtium any.menu.file(item 13) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
-vtium any.menu.file(item 13) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium any.menu.file(item 13) +unsaved	Up	vtium any.menu.file(item 11) +unsaved	
-vtium any.menu.file(item 13) +unsaved	c	vtium any.changes +unsaved	
-vtium any.menu.file(item 13) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
-vtium any.menu.file(item 13) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 13) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
-vtium any.menu.file(item 13) +unsaved	n	vtium any.new +unsaved	
-vtium any.menu.file(item 13) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
-vtium any.menu.file(item 13) +unsaved	q	vtium left	exit 0
-vtium any.menu.file(item 13) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
-vtium any.menu.file(item 13) +unsaved	s	vtium any.save +unsaved	prepare
-vtium any.menu.file(item 13) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
-vtium any.menu.file(item 13; undo)	Click File	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	Click button	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	Click outside	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	Click tab	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 13; undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.menu.file(item 13; undo)	Down	vtium any.menu.file(item 0; undo)	
-vtium any.menu.file(item 13; undo)	Enter	vtium left	exit 0
-vtium any.menu.file(item 13; undo)	Esc	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	F10	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file(item 13; undo)	Left	vtium any.menu.actions(item 0; undo)	
-vtium any.menu.file(item 13; undo)	Right	vtium any.menu.actions(item 0; undo)	
-vtium any.menu.file(item 13; undo)	Shrink	vtium any.too-small(undo)	
-vtium any.menu.file(item 13; undo)	Up	vtium any.menu.file(item 11; undo)	
-vtium any.menu.file(item 13; undo)	c	vtium any.menu.file(item 7; undo)	
-vtium any.menu.file(item 13; undo)	d	vtium any.menu.file(item 4; undo)	
-vtium any.menu.file(item 13; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 13; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
-vtium any.menu.file(item 13; undo)	n	vtium any.new(undo)	
-vtium any.menu.file(item 13; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
-vtium any.menu.file(item 13; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 13; undo)	r	vtium any.menu.file(item 10; undo)	
-vtium any.menu.file(item 13; undo)	s	vtium any.menu.file(item 6; undo)	
-vtium any.menu.file(item 13; undo)	u	vtium flow(DISPLAYS) +unsaved	change
-vtium any.menu.file(item 13; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file(item 13; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Down	vtium any.menu.file(item 0; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Enter	vtium left	exit 0
-vtium any.menu.file(item 13; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	Up	vtium any.menu.file(item 11; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 13; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	n	vtium any.new(undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	q	vtium left	exit 0
-vtium any.menu.file(item 13; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
-vtium any.menu.file(item 13; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
-vtium any.menu.file(item 13; undo) +unsaved	u	vtium flow +unsaved	change
+vtium any.menu.file(item 12)	Click File	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	Click button	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	Click outside	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	Click tab	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 12)	Ctrl-F	vtium any.find	
+vtium any.menu.file(item 12)	Down	vtium any.menu.file(item 14)	
+vtium any.menu.file(item 12)	Enter	vtium any.menu.file.history(item 12 › 0)	
+vtium any.menu.file(item 12)	Esc	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	F10	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 12)	Left	vtium any.menu.actions(item 0)	
+vtium any.menu.file(item 12)	Right	vtium any.menu.file.history(item 12 › 0)	
+vtium any.menu.file(item 12)	Shrink	vtium any.too-small	
+vtium any.menu.file(item 12)	Up	vtium any.menu.file(item 9)	
+vtium any.menu.file(item 12)	c	vtium any.menu.file(item 7)	
+vtium any.menu.file(item 12)	d	vtium any.menu.file(item 4)	
+vtium any.menu.file(item 12)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 12)	h	vtium any.menu.file.history(item 12 › 0)	
+vtium any.menu.file(item 12)	n	vtium any.new	
+vtium any.menu.file(item 12)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 12)	p	vtium any.problems	
+vtium any.menu.file(item 12)	q	vtium left	exit 0
+vtium any.menu.file(item 12)	r	vtium any.menu.file(item 11)	
+vtium any.menu.file(item 12)	s	vtium any.menu.file(item 6)	
+vtium any.menu.file(item 12)	u	vtium any.menu.file(item 3)	
+vtium any.menu.file(item 12) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 12) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.menu.file(item 12) +unsaved	Down	vtium any.menu.file(item 14) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Enter	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Right	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium any.menu.file(item 12) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.menu.file(item 12) +unsaved	Up	vtium any.menu.file(item 11) +unsaved	
+vtium any.menu.file(item 12) +unsaved	c	vtium any.changes +unsaved	
+vtium any.menu.file(item 12) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
+vtium any.menu.file(item 12) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 12) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium any.menu.file(item 12) +unsaved	n	vtium any.new +unsaved	
+vtium any.menu.file(item 12) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 12) +unsaved	p	vtium any.problems +unsaved	
+vtium any.menu.file(item 12) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 12) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
+vtium any.menu.file(item 12) +unsaved	s	vtium any.save +unsaved	prepare
+vtium any.menu.file(item 12) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
+vtium any.menu.file(item 12; undo)	Click File	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	Click button	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	Click outside	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	Click tab	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 12; undo)	Ctrl-F	vtium any.find(undo)	
+vtium any.menu.file(item 12; undo)	Down	vtium any.menu.file(item 14; undo)	
+vtium any.menu.file(item 12; undo)	Enter	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium any.menu.file(item 12; undo)	Esc	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	F10	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 12; undo)	Left	vtium any.menu.actions(item 0; undo)	
+vtium any.menu.file(item 12; undo)	Right	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium any.menu.file(item 12; undo)	Shrink	vtium any.too-small(undo)	
+vtium any.menu.file(item 12; undo)	Up	vtium any.menu.file(item 9; undo)	
+vtium any.menu.file(item 12; undo)	c	vtium any.menu.file(item 7; undo)	
+vtium any.menu.file(item 12; undo)	d	vtium any.menu.file(item 4; undo)	
+vtium any.menu.file(item 12; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 12; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium any.menu.file(item 12; undo)	n	vtium any.new(undo)	
+vtium any.menu.file(item 12; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 12; undo)	p	vtium any.problems(undo)	
+vtium any.menu.file(item 12; undo)	q	vtium left	exit 0
+vtium any.menu.file(item 12; undo)	r	vtium any.menu.file(item 11; undo)	
+vtium any.menu.file(item 12; undo)	s	vtium any.menu.file(item 6; undo)	
+vtium any.menu.file(item 12; undo)	u	vtium flow(DISPLAYS) +unsaved	change
+vtium any.menu.file(item 12; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 12; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Down	vtium any.menu.file(item 14; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Enter	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Right	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	Up	vtium any.menu.file(item 11; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
+vtium any.menu.file(item 12; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	n	vtium any.new(undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 12; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
+vtium any.menu.file(item 12; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
+vtium any.menu.file(item 12; undo) +unsaved	u	vtium flow +unsaved	change
+vtium any.menu.file(item 14)	Click File	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	Click button	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	Click outside	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	Click tab	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 14)	Ctrl-F	vtium any.find	
+vtium any.menu.file(item 14)	Down	vtium any.menu.file(item 0)	
+vtium any.menu.file(item 14)	Enter	vtium left	exit 0
+vtium any.menu.file(item 14)	Esc	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	F10	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 14)	Left	vtium any.menu.actions(item 0)	
+vtium any.menu.file(item 14)	Right	vtium any.menu.actions(item 0)	
+vtium any.menu.file(item 14)	Shrink	vtium any.too-small	
+vtium any.menu.file(item 14)	Up	vtium any.menu.file(item 12)	
+vtium any.menu.file(item 14)	c	vtium any.menu.file(item 7)	
+vtium any.menu.file(item 14)	d	vtium any.menu.file(item 4)	
+vtium any.menu.file(item 14)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 14)	h	vtium any.menu.file.history(item 12 › 0)	
+vtium any.menu.file(item 14)	n	vtium any.new	
+vtium any.menu.file(item 14)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 14)	p	vtium any.problems	
+vtium any.menu.file(item 14)	q	vtium left	exit 0
+vtium any.menu.file(item 14)	r	vtium any.menu.file(item 11)	
+vtium any.menu.file(item 14)	s	vtium any.menu.file(item 6)	
+vtium any.menu.file(item 14)	u	vtium any.menu.file(item 3)	
+vtium any.menu.file(item 14) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 14) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.menu.file(item 14) +unsaved	Down	vtium any.menu.file(item 0) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Enter	vtium left	exit 0
+vtium any.menu.file(item 14) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
+vtium any.menu.file(item 14) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.menu.file(item 14) +unsaved	Up	vtium any.menu.file(item 12) +unsaved	
+vtium any.menu.file(item 14) +unsaved	c	vtium any.changes +unsaved	
+vtium any.menu.file(item 14) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
+vtium any.menu.file(item 14) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 14) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium any.menu.file(item 14) +unsaved	n	vtium any.new +unsaved	
+vtium any.menu.file(item 14) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 14) +unsaved	p	vtium any.problems +unsaved	
+vtium any.menu.file(item 14) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 14) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
+vtium any.menu.file(item 14) +unsaved	s	vtium any.save +unsaved	prepare
+vtium any.menu.file(item 14) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
+vtium any.menu.file(item 14; undo)	Click File	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	Click button	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	Click outside	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	Click tab	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 14; undo)	Ctrl-F	vtium any.find(undo)	
+vtium any.menu.file(item 14; undo)	Down	vtium any.menu.file(item 0; undo)	
+vtium any.menu.file(item 14; undo)	Enter	vtium left	exit 0
+vtium any.menu.file(item 14; undo)	Esc	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	F10	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 14; undo)	Left	vtium any.menu.actions(item 0; undo)	
+vtium any.menu.file(item 14; undo)	Right	vtium any.menu.actions(item 0; undo)	
+vtium any.menu.file(item 14; undo)	Shrink	vtium any.too-small(undo)	
+vtium any.menu.file(item 14; undo)	Up	vtium any.menu.file(item 12; undo)	
+vtium any.menu.file(item 14; undo)	c	vtium any.menu.file(item 7; undo)	
+vtium any.menu.file(item 14; undo)	d	vtium any.menu.file(item 4; undo)	
+vtium any.menu.file(item 14; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 14; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium any.menu.file(item 14; undo)	n	vtium any.new(undo)	
+vtium any.menu.file(item 14; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 14; undo)	p	vtium any.problems(undo)	
+vtium any.menu.file(item 14; undo)	q	vtium left	exit 0
+vtium any.menu.file(item 14; undo)	r	vtium any.menu.file(item 11; undo)	
+vtium any.menu.file(item 14; undo)	s	vtium any.menu.file(item 6; undo)	
+vtium any.menu.file(item 14; undo)	u	vtium flow(DISPLAYS) +unsaved	change
+vtium any.menu.file(item 14; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 14; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Down	vtium any.menu.file(item 0; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Enter	vtium left	exit 0
+vtium any.menu.file(item 14; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	Up	vtium any.menu.file(item 12; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
+vtium any.menu.file(item 14; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	n	vtium any.new(undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 14; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
+vtium any.menu.file(item 14; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
+vtium any.menu.file(item 14; undo) +unsaved	u	vtium flow +unsaved	change
 vtium any.menu.file(item 1; undo)	Click File	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 1; undo)	Click button	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 1; undo)	Click outside	vtium flow(DISPLAYS; undo)	
@@ -1556,11 +1574,12 @@ vtium any.menu.file(item 1; undo)	Up	vtium any.menu.file(item 0; undo)
 vtium any.menu.file(item 1; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 1; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 1; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 1; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 1; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 1; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 1; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 1; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 1; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 1; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 1; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 1; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 1; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 1; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1581,9 +1600,10 @@ vtium any.menu.file(item 1; undo) +unsaved	Up	vtium any.menu.file(item 0; undo) 
 vtium any.menu.file(item 1; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 1; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 1; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 1; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 1; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 1; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1604,11 +1624,12 @@ vtium any.menu.file(item 3)	Up	vtium any.menu.file(item 1)
 vtium any.menu.file(item 3)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 3)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 3)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 3)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 3)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 3)	n	vtium any.new	
 vtium any.menu.file(item 3)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 3)	p	vtium any.problems	
 vtium any.menu.file(item 3)	q	vtium left	exit 0
-vtium any.menu.file(item 3)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 3)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 3)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 3) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 3) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
@@ -1626,9 +1647,10 @@ vtium any.menu.file(item 3) +unsaved	Up	vtium any.menu.file(item 1) +unsaved
 vtium any.menu.file(item 3) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 3) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 3) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 3) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 3) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 3) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 3) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 3) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 3) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 3) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 3) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1649,11 +1671,12 @@ vtium any.menu.file(item 3; undo)	Up	vtium any.menu.file(item 1; undo)
 vtium any.menu.file(item 3; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 3; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 3; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 3; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 3; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 3; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 3; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 3; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 3; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 3; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 3; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 3; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 3; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 3; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1674,9 +1697,10 @@ vtium any.menu.file(item 3; undo) +unsaved	Up	vtium any.menu.file(item 1; undo) 
 vtium any.menu.file(item 3; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 3; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 3; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 3; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 3; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 3; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1696,11 +1720,12 @@ vtium any.menu.file(item 4)	Shrink	vtium any.too-small
 vtium any.menu.file(item 4)	Up	vtium any.menu.file(item 1)	
 vtium any.menu.file(item 4)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 4)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 4)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 4)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 4)	n	vtium any.new	
 vtium any.menu.file(item 4)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 4)	p	vtium any.problems	
 vtium any.menu.file(item 4)	q	vtium left	exit 0
-vtium any.menu.file(item 4)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 4)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 4)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 4)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 4) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1718,9 +1743,10 @@ vtium any.menu.file(item 4) +unsaved	Shrink	vtium any.too-small +unsaved
 vtium any.menu.file(item 4) +unsaved	Up	vtium any.menu.file(item 1) +unsaved	
 vtium any.menu.file(item 4) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 4) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 4) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 4) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 4) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 4) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 4) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 4) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 4) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 4) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1740,11 +1766,12 @@ vtium any.menu.file(item 4; undo)	Shrink	vtium any.too-small(undo)
 vtium any.menu.file(item 4; undo)	Up	vtium any.menu.file(item 3; undo)	
 vtium any.menu.file(item 4; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 4; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 4; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 4; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 4; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 4; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 4; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 4; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 4; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 4; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 4; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 4; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 4; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1763,9 +1790,10 @@ vtium any.menu.file(item 4; undo) +unsaved	Shrink	vtium any.too-small(undo) +uns
 vtium any.menu.file(item 4; undo) +unsaved	Up	vtium any.menu.file(item 3; undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 4; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 4; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 4; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 4; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 4; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1786,11 +1814,12 @@ vtium any.menu.file(item 6)	Up	vtium any.menu.file(item 1)
 vtium any.menu.file(item 6)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 6)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 6)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 6)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 6)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 6)	n	vtium any.new	
 vtium any.menu.file(item 6)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 6)	p	vtium any.problems	
 vtium any.menu.file(item 6)	q	vtium left	exit 0
-vtium any.menu.file(item 6)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 6)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 6)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 6) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 6) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
@@ -1809,9 +1838,10 @@ vtium any.menu.file(item 6) +unsaved	Up	vtium any.menu.file(item 1) +unsaved
 vtium any.menu.file(item 6) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 6) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 6) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 6) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 6) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 6) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 6) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 6) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 6) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 6) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 6) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1832,11 +1862,12 @@ vtium any.menu.file(item 6; undo)	Up	vtium any.menu.file(item 3; undo)
 vtium any.menu.file(item 6; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 6; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 6; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 6; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 6; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 6; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 6; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 6; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 6; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 6; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 6; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 6; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 6; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
@@ -1856,9 +1887,10 @@ vtium any.menu.file(item 6; undo) +unsaved	Up	vtium any.menu.file(item 3; undo) 
 vtium any.menu.file(item 6; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 6; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 6; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 6; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 6; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 6; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1878,11 +1910,12 @@ vtium any.menu.file(item 7)	Shrink	vtium any.too-small
 vtium any.menu.file(item 7)	Up	vtium any.menu.file(item 1)	
 vtium any.menu.file(item 7)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 7)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 7)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 7)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 7)	n	vtium any.new	
 vtium any.menu.file(item 7)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 7)	p	vtium any.problems	
 vtium any.menu.file(item 7)	q	vtium left	exit 0
-vtium any.menu.file(item 7)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 7)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 7)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 7)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 7) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1902,9 +1935,10 @@ vtium any.menu.file(item 7) +unsaved	Up	vtium any.menu.file(item 6) +unsaved
 vtium any.menu.file(item 7) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 7) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 7) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 7) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 7) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 7) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 7) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 7) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 7) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 7) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 7) +unsaved	s	vtium any.save +unsaved	prepare
@@ -1924,11 +1958,12 @@ vtium any.menu.file(item 7; undo)	Shrink	vtium any.too-small(undo)
 vtium any.menu.file(item 7; undo)	Up	vtium any.menu.file(item 3; undo)	
 vtium any.menu.file(item 7; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 7; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 7; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 7; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 7; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 7; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 7; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 7; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 7; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 7; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 7; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 7; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 7; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -1949,9 +1984,10 @@ vtium any.menu.file(item 7; undo) +unsaved	Up	vtium any.menu.file(item 6; undo) 
 vtium any.menu.file(item 7; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 7; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 7; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 7; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 7; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 7; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
@@ -1962,8 +1998,8 @@ vtium any.menu.file(item 8)	Click outside	vtium flow(DISPLAYS)
 vtium any.menu.file(item 8)	Click tab	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 8)	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 8)	Ctrl-F	vtium any.find	
-vtium any.menu.file(item 8)	Down	vtium any.menu.file(item 11)	
-vtium any.menu.file(item 8)	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 8)	Down	vtium any.menu.file(item 9)	
+vtium any.menu.file(item 8)	Enter	vtium any.problems	
 vtium any.menu.file(item 8)	Esc	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 8)	F10	vtium flow(DISPLAYS)	
 vtium any.menu.file(item 8)	Left	vtium any.menu.actions(item 0)	
@@ -1973,11 +2009,12 @@ vtium any.menu.file(item 8)	Up	vtium any.menu.file(item 1)
 vtium any.menu.file(item 8)	c	vtium any.menu.file(item 7)	
 vtium any.menu.file(item 8)	d	vtium any.menu.file(item 4)	
 vtium any.menu.file(item 8)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 8)	h	vtium any.menu.file.history(item 11 › 0)	
+vtium any.menu.file(item 8)	h	vtium any.menu.file.history(item 12 › 0)	
 vtium any.menu.file(item 8)	n	vtium any.new	
 vtium any.menu.file(item 8)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 8)	p	vtium any.problems	
 vtium any.menu.file(item 8)	q	vtium left	exit 0
-vtium any.menu.file(item 8)	r	vtium any.menu.file(item 10)	
+vtium any.menu.file(item 8)	r	vtium any.menu.file(item 11)	
 vtium any.menu.file(item 8)	s	vtium any.menu.file(item 6)	
 vtium any.menu.file(item 8)	u	vtium any.menu.file(item 3)	
 vtium any.menu.file(item 8) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
@@ -1986,8 +2023,8 @@ vtium any.menu.file(item 8) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved
 vtium any.menu.file(item 8) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 8) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.menu.file(item 8) +unsaved	Down	vtium any.menu.file(item 10) +unsaved	
-vtium any.menu.file(item 8) +unsaved	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 8) +unsaved	Down	vtium any.menu.file(item 9) +unsaved	
+vtium any.menu.file(item 8) +unsaved	Enter	vtium any.problems +unsaved	
 vtium any.menu.file(item 8) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
 vtium any.menu.file(item 8) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
@@ -1997,9 +2034,10 @@ vtium any.menu.file(item 8) +unsaved	Up	vtium any.menu.file(item 7) +unsaved
 vtium any.menu.file(item 8) +unsaved	c	vtium any.changes +unsaved	
 vtium any.menu.file(item 8) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
 vtium any.menu.file(item 8) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 8) +unsaved	h	vtium any.menu.file.history(item 11 › 0) +unsaved	
+vtium any.menu.file(item 8) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
 vtium any.menu.file(item 8) +unsaved	n	vtium any.new +unsaved	
 vtium any.menu.file(item 8) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 8) +unsaved	p	vtium any.problems +unsaved	
 vtium any.menu.file(item 8) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 8) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
 vtium any.menu.file(item 8) +unsaved	s	vtium any.save +unsaved	prepare
@@ -2010,8 +2048,8 @@ vtium any.menu.file(item 8; undo)	Click outside	vtium flow(DISPLAYS; undo)
 vtium any.menu.file(item 8; undo)	Click tab	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 8; undo)	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 8; undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.menu.file(item 8; undo)	Down	vtium any.menu.file(item 11; undo)	
-vtium any.menu.file(item 8; undo)	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 8; undo)	Down	vtium any.menu.file(item 9; undo)	
+vtium any.menu.file(item 8; undo)	Enter	vtium any.problems(undo)	
 vtium any.menu.file(item 8; undo)	Esc	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 8; undo)	F10	vtium flow(DISPLAYS; undo)	
 vtium any.menu.file(item 8; undo)	Left	vtium any.menu.actions(item 0; undo)	
@@ -2021,11 +2059,12 @@ vtium any.menu.file(item 8; undo)	Up	vtium any.menu.file(item 3; undo)
 vtium any.menu.file(item 8; undo)	c	vtium any.menu.file(item 7; undo)	
 vtium any.menu.file(item 8; undo)	d	vtium any.menu.file(item 4; undo)	
 vtium any.menu.file(item 8; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
-vtium any.menu.file(item 8; undo)	h	vtium any.menu.file.history(item 11 › 0; undo)	
+vtium any.menu.file(item 8; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
 vtium any.menu.file(item 8; undo)	n	vtium any.new(undo)	
 vtium any.menu.file(item 8; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 8; undo)	p	vtium any.problems(undo)	
 vtium any.menu.file(item 8; undo)	q	vtium left	exit 0
-vtium any.menu.file(item 8; undo)	r	vtium any.menu.file(item 10; undo)	
+vtium any.menu.file(item 8; undo)	r	vtium any.menu.file(item 11; undo)	
 vtium any.menu.file(item 8; undo)	s	vtium any.menu.file(item 6; undo)	
 vtium any.menu.file(item 8; undo)	u	vtium flow(DISPLAYS) +unsaved	change
 vtium any.menu.file(item 8; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
@@ -2035,8 +2074,8 @@ vtium any.menu.file(item 8; undo) +unsaved	Click outside	vtium flow(NEW; undo) +
 vtium any.menu.file(item 8; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.menu.file(item 8; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.menu.file(item 8; undo) +unsaved	Down	vtium any.menu.file(item 10; undo) +unsaved	
-vtium any.menu.file(item 8; undo) +unsaved	Enter	vtium flow(NEW; undo) +unsaved	change, editor
+vtium any.menu.file(item 8; undo) +unsaved	Down	vtium any.menu.file(item 9; undo) +unsaved	
+vtium any.menu.file(item 8; undo) +unsaved	Enter	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
@@ -2046,58 +2085,160 @@ vtium any.menu.file(item 8; undo) +unsaved	Up	vtium any.menu.file(item 7; undo) 
 vtium any.menu.file(item 8; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
-vtium any.menu.file(item 8; undo) +unsaved	h	vtium any.menu.file.history(item 11 › 0; undo) +unsaved	
+vtium any.menu.file(item 8; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	n	vtium any.new(undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 8; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file(item 8; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
 vtium any.menu.file(item 8; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
 vtium any.menu.file(item 8; undo) +unsaved	u	vtium flow +unsaved	change
-vtium any.menu.file.history(item 11 › 0)	Click File	vtium flow(DISPLAYS)	
-vtium any.menu.file.history(item 11 › 0)	Click button	vtium flow(DISPLAYS)	
-vtium any.menu.file.history(item 11 › 0)	Click outside	vtium flow(DISPLAYS)	
-vtium any.menu.file.history(item 11 › 0)	Click tab	vtium flow(DISPLAYS)	
-vtium any.menu.file.history(item 11 › 0)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0)	Ctrl-F	vtium any.find	
-vtium any.menu.file.history(item 11 › 0)	Enter	vtium any.history.version	
-vtium any.menu.file.history(item 11 › 0)	Esc	vtium any.menu.file(item 11)	
-vtium any.menu.file.history(item 11 › 0)	Left	vtium any.menu.file(item 11)	
-vtium any.menu.file.history(item 11 › 0)	Shrink	vtium any.too-small	
-vtium any.menu.file.history(item 11 › 0)	q	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Enter	vtium any.history.version +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Esc	vtium any.menu.file(item 11) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Left	vtium any.menu.file(item 11) +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium any.menu.file.history(item 11 › 0) +unsaved	q	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0; undo)	Click File	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Click button	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Click outside	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Click tab	vtium flow(DISPLAYS; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Ctrl-C	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0; undo)	Ctrl-F	vtium any.find(undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Enter	vtium any.history.version(undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Esc	vtium any.menu.file(item 11; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Left	vtium any.menu.file(item 11; undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	Shrink	vtium any.too-small(undo)	
-vtium any.menu.file.history(item 11 › 0; undo)	q	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Enter	vtium any.history.version(undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Esc	vtium any.menu.file(item 11; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Left	vtium any.menu.file(item 11; undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium any.menu.file.history(item 11 › 0; undo) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 9)	Click File	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	Click button	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	Click outside	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	Click tab	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 9)	Ctrl-F	vtium any.find	
+vtium any.menu.file(item 9)	Down	vtium any.menu.file(item 12)	
+vtium any.menu.file(item 9)	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9)	Esc	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	F10	vtium flow(DISPLAYS)	
+vtium any.menu.file(item 9)	Left	vtium any.menu.actions(item 0)	
+vtium any.menu.file(item 9)	Right	vtium any.menu.actions(item 0)	
+vtium any.menu.file(item 9)	Shrink	vtium any.too-small	
+vtium any.menu.file(item 9)	Up	vtium any.menu.file(item 8)	
+vtium any.menu.file(item 9)	c	vtium any.menu.file(item 7)	
+vtium any.menu.file(item 9)	d	vtium any.menu.file(item 4)	
+vtium any.menu.file(item 9)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9)	h	vtium any.menu.file.history(item 12 › 0)	
+vtium any.menu.file(item 9)	n	vtium any.new	
+vtium any.menu.file(item 9)	o	vtium any.menu.file.open(item 1 › 0)	
+vtium any.menu.file(item 9)	p	vtium any.problems	
+vtium any.menu.file(item 9)	q	vtium left	exit 0
+vtium any.menu.file(item 9)	r	vtium any.menu.file(item 11)	
+vtium any.menu.file(item 9)	s	vtium any.menu.file(item 6)	
+vtium any.menu.file(item 9)	u	vtium any.menu.file(item 3)	
+vtium any.menu.file(item 9) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 9) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.menu.file(item 9) +unsaved	Down	vtium any.menu.file(item 11) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9) +unsaved	Esc	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	F10	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Left	vtium any.menu.actions(item 0) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Right	vtium any.menu.actions(item 0) +unsaved	
+vtium any.menu.file(item 9) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.menu.file(item 9) +unsaved	Up	vtium any.menu.file(item 8) +unsaved	
+vtium any.menu.file(item 9) +unsaved	c	vtium any.changes +unsaved	
+vtium any.menu.file(item 9) +unsaved	d	vtium any.menu.file(item 4) +unsaved	
+vtium any.menu.file(item 9) +unsaved	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9) +unsaved	h	vtium any.menu.file.history(item 12 › 0) +unsaved	
+vtium any.menu.file(item 9) +unsaved	n	vtium any.new +unsaved	
+vtium any.menu.file(item 9) +unsaved	o	vtium any.menu.file.open(item 1 › 0) +unsaved	
+vtium any.menu.file(item 9) +unsaved	p	vtium any.problems +unsaved	
+vtium any.menu.file(item 9) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 9) +unsaved	r	vtium any.question.confirm(yes y.question.revert) +unsaved	
+vtium any.menu.file(item 9) +unsaved	s	vtium any.save +unsaved	prepare
+vtium any.menu.file(item 9) +unsaved	u	vtium any.menu.file(item 3) +unsaved	
+vtium any.menu.file(item 9; undo)	Click File	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	Click button	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	Click outside	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	Click tab	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 9; undo)	Ctrl-F	vtium any.find(undo)	
+vtium any.menu.file(item 9; undo)	Down	vtium any.menu.file(item 12; undo)	
+vtium any.menu.file(item 9; undo)	Enter	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9; undo)	Esc	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	F10	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file(item 9; undo)	Left	vtium any.menu.actions(item 0; undo)	
+vtium any.menu.file(item 9; undo)	Right	vtium any.menu.actions(item 0; undo)	
+vtium any.menu.file(item 9; undo)	Shrink	vtium any.too-small(undo)	
+vtium any.menu.file(item 9; undo)	Up	vtium any.menu.file(item 8; undo)	
+vtium any.menu.file(item 9; undo)	c	vtium any.menu.file(item 7; undo)	
+vtium any.menu.file(item 9; undo)	d	vtium any.menu.file(item 4; undo)	
+vtium any.menu.file(item 9; undo)	e	vtium flow(DISPLAYS; undo) +unsaved	change, editor
+vtium any.menu.file(item 9; undo)	h	vtium any.menu.file.history(item 12 › 0; undo)	
+vtium any.menu.file(item 9; undo)	n	vtium any.new(undo)	
+vtium any.menu.file(item 9; undo)	o	vtium any.menu.file.open(item 1 › 0; undo)	
+vtium any.menu.file(item 9; undo)	p	vtium any.problems(undo)	
+vtium any.menu.file(item 9; undo)	q	vtium left	exit 0
+vtium any.menu.file(item 9; undo)	r	vtium any.menu.file(item 11; undo)	
+vtium any.menu.file(item 9; undo)	s	vtium any.menu.file(item 6; undo)	
+vtium any.menu.file(item 9; undo)	u	vtium flow(DISPLAYS) +unsaved	change
+vtium any.menu.file(item 9; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file(item 9; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Down	vtium any.menu.file(item 11; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Enter	vtium flow(NEW; undo) +unsaved	change, editor
+vtium any.menu.file(item 9; undo) +unsaved	Esc	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	F10	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Left	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Right	vtium any.menu.actions(item 0; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	Up	vtium any.menu.file(item 8; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	c	vtium any.changes(undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	d	vtium any.menu.file(item 4; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	e	vtium flow(NEW; undo) +unsaved	change, editor
+vtium any.menu.file(item 9; undo) +unsaved	h	vtium any.menu.file.history(item 12 › 0; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	n	vtium any.new(undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	o	vtium any.menu.file.open(item 1 › 0; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	p	vtium any.problems(undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	q	vtium left	exit 0
+vtium any.menu.file(item 9; undo) +unsaved	r	vtium any.question.confirm(yes y.question.revert; undo) +unsaved	
+vtium any.menu.file(item 9; undo) +unsaved	s	vtium any.save(undo) +unsaved	prepare
+vtium any.menu.file(item 9; undo) +unsaved	u	vtium flow +unsaved	change
+vtium any.menu.file.history(item 12 › 0)	Click File	vtium flow(DISPLAYS)	
+vtium any.menu.file.history(item 12 › 0)	Click button	vtium flow(DISPLAYS)	
+vtium any.menu.file.history(item 12 › 0)	Click outside	vtium flow(DISPLAYS)	
+vtium any.menu.file.history(item 12 › 0)	Click tab	vtium flow(DISPLAYS)	
+vtium any.menu.file.history(item 12 › 0)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0)	Ctrl-F	vtium any.find	
+vtium any.menu.file.history(item 12 › 0)	Enter	vtium any.history.version	
+vtium any.menu.file.history(item 12 › 0)	Esc	vtium any.menu.file(item 12)	
+vtium any.menu.file.history(item 12 › 0)	Left	vtium any.menu.file(item 12)	
+vtium any.menu.file.history(item 12 › 0)	Shrink	vtium any.too-small	
+vtium any.menu.file.history(item 12 › 0)	q	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0) +unsaved	Click File	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Click button	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Click outside	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Click tab	vtium flow(DISPLAYS) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Enter	vtium any.history.version +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Esc	vtium any.menu.file(item 12) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Left	vtium any.menu.file(item 12) +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium any.menu.file.history(item 12 › 0) +unsaved	q	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0; undo)	Click File	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Click button	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Click outside	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Click tab	vtium flow(DISPLAYS; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Ctrl-C	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0; undo)	Ctrl-F	vtium any.find(undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Enter	vtium any.history.version(undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Esc	vtium any.menu.file(item 12; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Left	vtium any.menu.file(item 12; undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	Shrink	vtium any.too-small(undo)	
+vtium any.menu.file.history(item 12 › 0; undo)	q	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click File	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click button	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click facts	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click outside	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Click tab	vtium flow(NEW; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Enter	vtium any.history.version(undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Esc	vtium any.menu.file(item 12; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Left	vtium any.menu.file(item 12; undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium any.menu.file.history(item 12 › 0; undo) +unsaved	q	vtium left	exit 0
 vtium any.menu.file.manage	Click button	vtium flow(DISPLAYS)	
 vtium any.menu.file.manage	Ctrl-C	vtium left	exit 0
 vtium any.menu.file.manage	Ctrl-F	vtium any.find	
@@ -2343,6 +2484,7 @@ vtium any.problems	F1	vtium any.about
 vtium any.problems	Shrink	vtium any.too-small	
 vtium any.problems	q	vtium left	exit 0
 vtium any.problems +unsaved	Click button	vtium any.filter +unsaved	
+vtium any.problems +unsaved	Click outside	vtium any.filter +unsaved	
 vtium any.problems +unsaved	Ctrl-C	vtium left	exit 0
 vtium any.problems +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium any.problems +unsaved	Enter	vtium any.filter +unsaved	

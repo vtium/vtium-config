@@ -1,23 +1,23 @@
 == sheets-problems on map at 100×30
                                                                                                     
                                                                                                     
-┌ Problems ───────────────────────────────────────────────────────────────────────────────────── × ┐
-│ 4 problems  1 stops Save                                                                         │
-│  Stop Save                                                                                       │
-│    Looks › big                 the font set proof is not installed                               │
-│  Warnings                                                                                        │
-│    Fonts                       1 font the configuration uses is not active                       │
-│    Fonts › NotoColorEmoji.ttf  it fails the trust rule                                           │
-│    Flow › PARTS                1 keyboard and 2 pointers are in no path                          │
-│ Problems that stop Save come first, then warnings, each group in tab order.                      │
-└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+ Problems                                                                                           
+ 4 problems. 1 stops Save: fix it with [f], then save.                                              
                                                                                                     
+ Fix these before you save                                                                          
+   Looks › big                                                                              [f] Fix 
+     the font set proof is not installed                                                            
                                                                                                     
+ Warnings: Save still works                                                                         
+   Fonts                                                                                    [f] Fix 
+     1 font the configuration uses is not active                                                    
+     To resolve this, activate it: [f] runs Activate missing.                                       
+   Fonts › NotoColorEmoji.ttf                                                               [f] Fix 
+     it fails the trust rule                                                                        
+   Flow › PARTS                                                                             [f] Fix 
+     1 keyboard and 2 pointers are in no path                                                       
                                                                                                     
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+ Problems that stop Save come first, then warnings, each group in the tabs' order.                  
                                                                                                     
                                                                                                     
                                                                                                     
@@ -32,14 +32,14 @@
 -- attributes without color --
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbbb.........................................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbb..........................................................................
-..bbbbbbbbbb........................................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
-..bbbbbbbbb.........................................................................................
+bbbbbbbbb...........................................................................................
 ....................................................................................................
 ....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbb..........................................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ....................................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.........................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,24 +63,24 @@
 == sheets-problems on map at 80×25
                                                                                 
                                                                                 
-┌ Problems ───────────────────────────────────────────────────────────────── × ┐
-│ 4 problems  1 stops Save                                                     │
-│  Stop Save                                                                   │
-│    Looks › big                 the font set proof is not installed           │
-│  Warnings                                                                    │
-│    Fonts                       1 font the configuration uses is not active   │
-│    Fonts › NotoColorEmoji.ttf  it fails the trust rule                       │
-│    Flow › PARTS                1 keyboard and 2 pointers are in no path      │
-│ Problems that stop Save come first, then warnings, each group in tab order.  │
-└──────────────────────────────────────────────────────────────────────────────┘
+ Problems                                                                       
+ 4 problems. 1 stops Save: fix it with [f], then save.                          
                                                                                 
+ Fix these before you save                                                      
+   Looks › big                                                          [f] Fix 
+     the font set proof is not installed                                        
                                                                                 
+ Warnings: Save still works                                                     
+   Fonts                                                                [f] Fix 
+     1 font the configuration uses is not active                                
+     To resolve this, activate it: [f] runs Activate missing.                   
+   Fonts › NotoColorEmoji.ttf                                           [f] Fix 
+     it fails the trust rule                                                    
+   Flow › PARTS                                                         [f] Fix 
+     1 keyboard and 2 pointers are in no path                                   
                                                                                 
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+ Problems that stop Save come first, then warnings, each group in the tabs'     
+ order.                                                                         
                                                                                 
                                                                                 
                                                                                 
@@ -89,14 +89,14 @@
 -- attributes without color --
 ................................................................................
 ................................................................................
-.bbbbbbbbbb.....................................................................
-..bbbbbbbbbbbbbbbbbbbbbbbb......................................................
-..bbbbbbbbbb....................................................................
-..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..
-..bbbbbbbbb.....................................................................
+bbbbbbbbb.......................................................................
 ................................................................................
 ................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbb......................................................
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
 ................................................................................
+bbbbbbbbbbbbbbbbbbbbbbbbbbb.....................................................
 ................................................................................
 ................................................................................
 ................................................................................

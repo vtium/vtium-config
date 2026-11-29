@@ -203,8 +203,8 @@ The Flow view: CONFIGURATION, NEW PATH and PARTS.
 | ? | - | Does nothing here. [Ctrl+F] finds a part by its name. |
 | Click on a menu's name | - | Opens that menu. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -616,8 +616,8 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -670,8 +670,8 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -691,7 +691,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 | Enter | choose | On the look's name, lets you type a new name. |
 | Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. |
-| f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems list: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
+| f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems screen: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
 | t | try live | Tries this look on this console for 10 seconds. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
@@ -777,7 +777,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 |---|---|---|
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
 | Esc | back | Goes back, with the same item highlighted. |
-| f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems list: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
+| f | Fix | Plays the fix of the problem the font set's detail shows, from the same fixes table as the Problems screen: for fonts that are not active, Activate missing on the Fonts tab, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the detail shows a problem. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1021,8 +1021,8 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -1124,8 +1124,8 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -1225,8 +1225,8 @@ The Settings view: the sections of vtium.conf's keys, as the shared list, then b
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -1242,7 +1242,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | Key | Shown as | What it does |
 |---|---|---|
 | Enter | change | Lets you type the highlighted key's value, or shows its allowed values as a list. |
-| f | Fix | Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems list: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take. |
+| f | Fix | Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems screen: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take. |
 | ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
 | Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them. |
@@ -1363,8 +1363,8 @@ The Help view: the Help and About pages.
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a row of a list | - | Highlights the row. A click on the highlighted row opens it, as [Enter] does. |
 | Click on a button of the action bar | - | Does what the button's key does. |
-| Alt-P | Problems | Opens the Problems list: each problem the check finds, in one line with where it is. |
-| Click on the top row's counts | - | A click on the problems count opens the Problems list, and a click on the count not saved opens Show changes. |
+| Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
+| Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | - | Does nothing here: the topics are in view. |
 | Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
@@ -1682,7 +1682,7 @@ The lines both you and the change on disk changed, one at a time, each with your
 
 ## `any.menu.file`
 
-The File menu: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert to saved, History and Quit, with each item's letter and shortcut.
+The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History and Quit, with each item's letter and shortcut.
 
 **Open it:** Alt-F or F10 on a tab with nothing open, or a click on File.
 
@@ -1697,7 +1697,7 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert t
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |
 | F10 | Menu | Closes the menu bar. |
-| n o u d s c e r h q | - | Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Edit as text, Revert to saved, History or Quit. |
+| n o u d s c p e r h q | - | Chooses the item whose letter is underlined: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text, Revert to saved, History or Quit. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, as [q] does, and puts back the console's font. The draft keeps every change. |
@@ -1789,9 +1789,9 @@ The Actions menu: Try live, Read devices again, and Install as a system font, ea
 
 ## `any.problems`
 
-The Problems list: each problem the check finds, in one line with where it is, as its tab and item or its line of vtium.conf.
+The Problems screen: every problem the check finds, with its place, as its tab and item or its line of vtium.conf, and its whole text wrapped to the screen; [f] Fix on each, and "No problems found." where there is none.
 
-**Open it:** Alt-P on a tab with nothing open, or a click on the top row's problems count.
+**Open it:** File › Problems, Alt-P on a tab with nothing open, or a click on the top row's problems count.
 
 **Leave it:** Esc goes back; [f], Enter or a click on a problem plays its fix.
 
@@ -1800,7 +1800,7 @@ The Problems list: each problem the check finds, in one line with where it is, a
 | f | Fix | Plays the problem's fix from the fixes table: a macro that goes to the problem's place and, where vtium-config can resolve the problem itself, makes the change as one change, which Undo takes back and Save makes real. A fix that only goes to the place says what to do there, and a fix that cannot run says why. |
 | Enter, Click on a problem | - | Plays the problem's fix, as [f] does. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Esc | Close | Closes the list. |
+| Esc | Close | Closes the screen. |
 | Up, Down, PgUp, PgDn, Home, End | move | Moves through the problems. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | quit | Quits vtium-config, and asks first if changes are not saved. |
