@@ -29,7 +29,7 @@ use common::{
     screen_searching, snapshot, snapshot_text,
 };
 use vtium_config_core::ui::Shared;
-use vtium_config_tab_effects::Effects;
+use vtium_config_tab_effects::{Effects, words};
 use vtium_config_widgets::tab::Tab;
 
 /// Highlights the first item whose name is `name`, with Down from the
@@ -105,18 +105,24 @@ fn the_list_opens_on_its_filter_line_with_its_groups() {
         &[
             (
                 "*",
-                &["Show: All ▾", "vtlooks", "No filter", "built in", "[Enter]"],
+                &[
+                    "Show: All ▾",
+                    words::VTLOOKS,
+                    words::NO_FILTER,
+                    "built in",
+                    "[Enter]",
+                ],
             ),
             (
                 "map",
                 &[
-                    "Color maps",
+                    words::COLOR_MAPS,
                     "sepia.cube",
-                    "● active",
-                    "○ not active",
+                    words::ACTIVE,
+                    words::NOT_ACTIVE,
                     "error",
                     "Shaders  none installed",
-                    "the sample screen, with no filter",
+                    words::SAMPLE_PLAIN,
                 ],
             ),
             ("large", &["of 263"]),
@@ -132,7 +138,7 @@ fn a_vtlook_s_chain_reads_left_to_right_beside_the_list() {
     check_screen(
         "effects-vtlook",
         &[
-            ("*", &["tint", "used by"]),
+            ("*", &["tint", words::USED_BY]),
             (
                 "map",
                 &[
@@ -167,7 +173,10 @@ fn a_color_map_s_facts_sit_beside_the_list() {
     check_screen(
         "effects-map",
         &[
-            ("*", &["Color map", "file", "state", "used by"]),
+            (
+                "*",
+                &[words::COLOR_MAP, words::FILE, words::STATE, words::USED_BY],
+            ),
             (
                 "map",
                 &[
@@ -193,16 +202,7 @@ fn a_color_map_s_facts_sit_beside_the_list() {
 fn the_filter_line_opens_the_groups_in_the_list_box() {
     check_screen(
         "effects-groups",
-        &[(
-            "*",
-            &[
-                "All effects",
-                "vtlooks (look files)",
-                "Color maps",
-                "Shaders",
-                "Filters, built and planned",
-            ],
-        )],
+        &[("*", &words::GROUP_CHOICES)],
         |tab, shared, _, w, h| {
             screen(tab, shared, w, h, true);
             act(tab, shared, "enter.view.effects");
@@ -221,8 +221,8 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                 &[
                     "vtlook",
                     "File",
-                    "Color layer, in order",
-                    "Requires",
+                    words::COLOR_LAYER,
+                    words::D_REQUIRES,
                     "planned, ADR-1304 slice 7",
                 ],
             ),
@@ -231,8 +231,8 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                 &[
                     "vtlook amber",
                     "/usr/share/vtium/looks/amber.vtlook",
-                    "without errors",
-                    "Spatial layer   none",
+                    words::READS,
+                    words::SPATIAL_LAYER_NONE,
                     "To change a preset",
                 ],
             ),
@@ -240,7 +240,7 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                 "large",
                 &[
                     "vtlook look-004",
-                    "Spatial layer, in order",
+                    words::SPATIAL_LAYER,
                     "scanlines",
                     "planned, ADR-1304 slice 4",
                 ],
@@ -266,17 +266,14 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
         &[
             (
                 "*",
-                &[
-                    "does not read: 1 error",
-                    "draws the built-in vtlook instead",
-                ],
+                &[words::DOES_NOT_READ, "draws the built-in vtlook instead"],
             ),
             (
                 "map",
                 &[
                     "vtlook green",
                     "administrator's",
-                    "hides the preset of this name",
+                    words::HIDES,
                     "needs gamma,",
                     "color-blind or cube",
                 ],
@@ -307,12 +304,12 @@ fn a_color_map_s_detail_gives_its_state_and_its_trust() {
     check_screen(
         "effects-detail-map",
         &[
-            ("*", &["Color map", "File", "State"]),
+            ("*", &[words::COLOR_MAP, words::D_FILE, words::D_STATE]),
             (
                 "map",
                 &[
                     "Color map loose.cube",
-                    "fails trust",
+                    words::FAILS_TRUST,
                     "belongs to user 1000",
                 ],
             ),
@@ -374,7 +371,7 @@ fn a_planned_filter_s_facts_say_it_does_nothing_yet() {
                     "Filters",
                     "scanlines  spatial filter · planned, slice 4",
                     "Darkens the last row of every period rows",
-                    "planned: vtium reads it and does nothing yet",
+                    words::DOES_PLANNED,
                     "period     3",
                 ],
             ),
@@ -397,9 +394,9 @@ fn a_filter_s_detail_gives_its_settings_and_the_vtlooks_that_name_it() {
                 &[
                     "Filter mask",
                     "spatial: runs on the GPU path only",
-                    "Settings, with their defaults",
+                    words::D_SETTINGS,
                     "grille",
-                    "vtlooks that name it",
+                    words::D_NAMED,
                 ],
             ),
             ("map", &["none"]),

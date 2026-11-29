@@ -3,6 +3,9 @@
 //! behind F1. Every key a line names is in brackets.
 //!
 //! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
 //! - ADR-1205 D2: the words effect, color map, shader, active, Activate
 //!   and Deactivate.
 //! - crates/AGENTS.md, strings on screen, rules 7 and 8: one line where
@@ -14,11 +17,17 @@ use vtium_render::filter::{Given, Kind, Layer};
 /// The tab's name on the top row.
 pub const EFFECTS: &str = "Effects";
 
-/// The groups of the list, each as its heading and its choice in the list
-/// of groups name it.
+/// The heading of the vtlooks' group in the list, as the list of groups
+/// names it too.
 pub const VTLOOKS: &str = "vtlooks";
+
+/// The heading of the color maps' group in the list.
 pub const COLOR_MAPS: &str = "Color maps";
+
+/// The heading of the shaders' group in the list.
 pub const SHADERS: &str = "Shaders";
+
+/// The heading of the filters' group in the list.
 pub const FILTERS: &str = "Filters";
 
 /// The choices of the list of groups, in the order of
@@ -81,27 +90,65 @@ pub const fn from_whole(from: From) -> &'static str {
     }
 }
 
-/// The marks a vtlook's row adds after where it comes from.
+/// The mark a vtlook's row adds after where it comes from while the
+/// vtlook is hidden, and a resource's row while it is hidden.
 pub const HIDDEN: &str = "hidden";
+
+/// The mark a vtlook's row adds after where it comes from while the
+/// vtlook does not read.
 pub const ERROR: &str = "error";
+
+/// The mark a vtlook's row adds after where it comes from while it names
+/// a planned filter, and a planned filter's mark in the list and in Find.
 pub const PLANNED: &str = "planned";
 
-/// A resource's marks in the list and beside it.
+/// An active color map's or shader's mark in its row and on the state
+/// line beside the list.
 pub const ACTIVE: &str = "● active";
+
+/// The mark in its row, and on the state line beside the list, of a
+/// color map or shader that is not active.
 pub const NOT_ACTIVE: &str = "○ not active";
+
+/// An active resource's mark in its row where more marks follow it, so
+/// the row keeps its words and drops the circle.
 pub const ACTIVE_WORD: &str = "active";
+
+/// The mark in its row of a resource that is not active where more marks
+/// follow it, so the row keeps its words and drops the circle.
 pub const NOT_ACTIVE_WORD: &str = "not active";
+
+/// A resource's mark in its row while it is in the person's own folder.
 pub const OWN: &str = "your own";
+
+/// The mark a resource's row adds while it fails the trust rule.
 pub const TRUST: &str = "trust";
+
+/// The state line beside the list of a resource that passes the trust
+/// rule, after its mark.
 pub const TRUSTED: &str = "trusted";
+
+/// The state line beside the list of a resource that fails the trust
+/// rule, after its mark.
 pub const FAILS_TRUST: &str = "fails trust";
 
-/// The chain's ends and the turn between the layers, in the order vtium
-/// runs a vtlook.
+/// The first step of a vtlook's chain beside the list: the frame the
+/// filters start from, in the order vtium runs a vtlook.
 pub const FRAME: &str = "frame";
+
+/// The step of a vtlook's chain beside the list between the spatial layer
+/// and the color layer.
 pub const TURN: &str = "turn";
+
+/// The last step of a vtlook's chain beside the list: the screen the
+/// filters end on.
 pub const SCREEN: &str = "screen";
+
+/// The step of a vtlook's chain beside the list where the vtlook names no
+/// spatial filter.
 pub const SPATIAL_NONE: &str = "spatial: none";
+
+/// What joins each step of a vtlook's chain beside the list to the next.
 pub const ARROW: &str = " → ";
 
 /// A planned filter's name in the chain.
@@ -132,9 +179,10 @@ pub fn does_not_read(error: &str) -> String {
     format!("does not read, draws No filter: {error}")
 }
 
-/// The color maps a vtlook names, in one line.
+/// The color maps a vtlook names, in one line beside the list.
 pub fn maps(names: &[String]) -> String {
-    format!("maps       {}", names.join(", "))
+    let names = names.join(", ");
+    format!("maps       {names}")
 }
 
 /// The looks that use an effect, after its name.
@@ -142,8 +190,21 @@ pub fn used_by(looks: &[String]) -> String {
     if looks.is_empty() {
         "used by no look".to_owned()
     } else {
-        format!("used by {}", looks.join(", "))
+        let looks = looks.join(", ");
+        format!("used by {looks}")
     }
+}
+
+/// A look that uses a color map or a shader through a vtlook, on the
+/// line of looks in the resource's facts beside the list.
+pub fn used_through(look: &str, vtlook: &str) -> String {
+    format!("{look}, through the vtlook {vtlook}")
+}
+
+/// A look that uses a color map or a shader through a vtlook, in the
+/// line of looks after the title of the resource's detail.
+pub fn detail_used_through(look: &str, vtlook: &str) -> String {
+    format!("{look} through vtlook {vtlook}")
 }
 
 /// What a resource's line of looks says when no look uses it.
@@ -162,26 +223,41 @@ pub fn on_sample(name: &str) -> String {
 /// The picture's frame title on the filter line.
 pub const SAMPLE_PLAIN: &str = "the sample screen, with no filter";
 
-/// The kinds a detail's title names.
+/// The kind a vtlook's detail names in its title.
 pub const VTLOOK: &str = "vtlook";
+
+/// The kind a color map's detail names in its title, and its heading
+/// beside the list.
 pub const COLOR_MAP: &str = "Color map";
+
+/// The kind a shader's detail names in its title, and its heading beside
+/// the list.
 pub const SHADER: &str = "Shader";
+
+/// The kind a filter's detail names in its title.
 pub const FILTER: &str = "Filter";
 
 /// A filter's marks in the list: its layer, and whether vtium draws it.
 pub fn filter_marks(layer: Layer, built: bool) -> String {
-    format!("{}, {}", layer.word(), if built { BUILT } else { PLANNED })
+    let layer = layer.word();
+    let state = if built { BUILT } else { PLANNED };
+    format!("{layer}, {state}")
 }
 
-/// The mark of a filter vtium draws.
-pub const BUILT: &str = "built";
+/// The mark of a filter vtium draws, in its row, beside the list and in
+/// Find.
+const BUILT: &str = "built";
 
 /// A filter's kind and state, after its name beside the list: as
 /// "spatial filter · planned, slice 4".
 pub fn filter_kind(layer: Layer, planned: Option<u8>) -> String {
+    let layer = layer.word();
     match planned {
-        Some(slice) => format!("{} filter · {}", layer.word(), planned_short(slice)),
-        None => format!("{} filter · {BUILT}", layer.word()),
+        Some(slice) => {
+            let planned = planned_short(slice);
+            format!("{layer} filter · {planned}")
+        }
+        None => format!("{layer} filter · {BUILT}"),
     }
 }
 
@@ -190,8 +266,10 @@ fn planned_short(slice: u8) -> String {
     format!("{PLANNED}, slice {slice}")
 }
 
-/// What vtium does with a filter, in one line beside the list.
+/// What vtium does with a planned filter, in one line beside the list.
 pub const DOES_PLANNED: &str = "planned: vtium reads it and does nothing yet";
+
+/// What vtium does with a filter it draws, in one line beside the list.
 pub const DOES_BUILT: &str = "built: vtium draws it on the CPU and the GPU";
 
 /// What vtium does with a filter, whole, in its detail.
@@ -217,7 +295,8 @@ pub fn in_vtlooks(names: &[String]) -> String {
     if names.is_empty() {
         "in no vtlook".to_owned()
     } else {
-        format!("in vtlooks {}", names.join(", "))
+        let names = names.join(", ");
+        format!("in vtlooks {names}")
     }
 }
 
@@ -229,7 +308,10 @@ pub fn param_kind(kind: Kind) -> String {
         Kind::Color => "color, r,g,b".to_owned(),
         Kind::Choice(words) => words.join(", "),
         Kind::Switch => "yes or no".to_owned(),
-        Kind::File(suffixes) => format!("a {} file", suffixes.join(" or ")),
+        Kind::File(suffixes) => {
+            let suffixes = suffixes.join(" or ");
+            format!("a {suffixes} file")
+        }
     }
 }
 
@@ -249,42 +331,80 @@ pub fn param_default(default: Option<Given>) -> String {
 /// A filter with no parameter.
 pub const NO_PARAMS: &str = "no settings";
 
-/// A filter's detail's headings and labels.
+/// The label in a filter's detail of the layer the filter runs in.
 pub const D_LAYER: &str = "Layer";
+
+/// The label in a filter's detail of what vtium does with the filter.
 pub const D_DOES: &str = "Does";
+
+/// The heading in a filter's detail over its parameters.
 pub const D_SETTINGS: &str = "Settings, with their defaults";
+
+/// The heading in a filter's detail over the vtlooks that name it.
 pub const D_NAMED: &str = "vtlooks that name it";
+
+/// What a filter's detail says under the heading of the vtlooks that name
+/// it while none does.
 pub const D_NONE: &str = "none";
 
 /// A shader's dialect, beside it and in its detail.
 pub fn dialect(dialect: Dialect) -> String {
     match dialect {
         Dialect::Vtium => "vtium's own format".to_owned(),
-        Dialect::Ghostty => format!("{}: Ghostty's", planned_slice(11)),
+        Dialect::Ghostty => {
+            let planned = planned_slice(11);
+            format!("{planned}: Ghostty's")
+        }
     }
 }
 
 /// What a shader's line says about when it runs: on the GPU path, once
 /// the spatial layer is built.
 pub fn shader_runs() -> String {
-    format!("{}, GPU only", planned_slice(SPATIAL_SLICE))
+    let planned = planned_slice(SPATIAL_SLICE);
+    format!("{planned}, GPU only")
 }
 
-/// The labels of the facts beside the list and in a detail.
+/// The label of a resource's file in its facts beside the list.
 pub const FILE: &str = "file";
+
+/// The label of a resource's state in its facts beside the list.
 pub const STATE: &str = "state";
+
+/// The label in a resource's facts beside the list of the looks that use
+/// it.
 pub const USED_BY: &str = "used by";
+
+/// The label of a shader's dialect in its facts beside the list.
 pub const DIALECT: &str = "dialect";
+
+/// The label in a shader's facts beside the list of when the shader runs.
 pub const RUNS: &str = "runs";
 
-/// A detail's labels, capitalized as the book's details write them.
+/// The label of the file in a vtlook's or a resource's detail, capitalized
+/// as a detail writes its labels.
 pub const D_FILE: &str = "File";
+
+/// The label in a vtlook's detail of whether the vtlook reads.
 pub const D_READS: &str = "Reads";
+
+/// The label of the state in a resource's or a filter's detail.
 pub const D_STATE: &str = "State";
+
+/// The label of the trust rule's result in a resource's detail.
 pub const D_TRUST: &str = "Trust";
+
+/// The label of the dialect in a shader's detail.
 pub const D_DIALECT: &str = "Dialect";
+
+/// The label in a shader's detail of when the shader runs.
 pub const D_RUNS: &str = "Runs";
+
+/// The label in a vtlook's detail of the requirements the vtlook applies
+/// to.
 pub const D_REQUIRES: &str = "Requires";
+
+/// The label in a vtlook's detail of the displays the vtlook applies to.
 pub const D_DISPLAYS: &str = "Displays";
 
 /// A built-in vtlook's file.
@@ -300,15 +420,24 @@ pub const DOES_NOT_READ: &str = "does not read: 1 error";
 pub const FALLS_BACK: &str =
     "A head that names this vtlook draws the built-in vtlook instead, and its log says where.";
 
-/// What a hidden preset's file line adds, and an administrator's vtlook
-/// that hides one.
+/// What a hidden preset's file line adds in its detail.
 pub const HIDDEN_BY: &str = "hidden by the administrator's vtlook of this name";
+
+/// What the file line adds in the detail of an administrator's vtlook
+/// that hides a preset.
 pub const HIDES: &str = "hides the preset of this name";
 
-/// The detail's headings of the two layers.
+/// The heading in a vtlook's detail over the filters of its color layer.
 pub const COLOR_LAYER: &str = "Color layer, in order";
+
+/// The heading in a vtlook's detail over the filters of its spatial
+/// layer.
 pub const SPATIAL_LAYER: &str = "Spatial layer, in order";
+
+/// The line in a vtlook's detail where the vtlook names no spatial filter.
 pub const SPATIAL_LAYER_NONE: &str = "Spatial layer   none";
+
+/// The line in a vtlook's detail where the vtlook names no color filter.
 pub const COLOR_LAYER_NONE: &str = "Color layer     none";
 
 /// The heading of the color maps a vtlook names.
@@ -329,10 +458,8 @@ pub const CHANGE_PRESET: &str =
 
 /// A resource in the person's own folder, in its detail.
 pub fn own_detail(kind: &str) -> String {
-    format!(
-        "in your own folder. vtium uses a {kind} from there once root copies it into {}",
-        system_folder(kind)
-    )
+    let folder = system_folder(kind);
+    format!("in your own folder. vtium uses a {kind} from there once root copies it into {folder}")
 }
 
 /// Where root installs a resource of `kind`.
@@ -359,11 +486,11 @@ pub const SPACE_ON_KNOWN: &str =
 /// Space on a resource in the person's own folder: the line, and what
 /// `[F1]` opens behind it, with the file's `path`.
 pub fn space_own(kind: &str, path: &str) -> (String, String) {
+    let folder = system_folder(kind);
     (
         format!("This {kind} is in your own folder. [F1] says how vtium can use it."),
         format!(
-            "{path} is in your own folder. vtium uses a {kind} from there once root copies it into {}. Activate the copy here.",
-            system_folder(kind)
+            "{path} is in your own folder. vtium uses a {kind} from there once root copies it into {folder}. Activate the copy here."
         ),
     )
 }
@@ -388,33 +515,39 @@ pub fn deactivate_question(kind: &str, name: &str, uses: &[(String, Option<Strin
             None => said.push(format!("{look} uses it")),
         }
     }
+    let said = said.join("; ");
     format!(
-        "Deactivate the {kind} {name}? {}; once saved, those looks draw with no filter from the next login.",
-        said.join("; ")
+        "Deactivate the {kind} {name}? {said}; once saved, those looks draw with no filter from the next login."
     )
 }
 
-/// The name of the change that activates or deactivates a resource, as
-/// Undo and the message line name it.
+/// The name of the change that activates a resource, as Undo and the
+/// message line name it.
 pub fn activate(name: &str) -> String {
     format!("activate {name}")
 }
+
+/// The name of the change that deactivates a resource, as Undo and the
+/// message line name it.
 pub fn deactivate(name: &str) -> String {
     format!("deactivate {name}")
 }
 
-/// What Find says an item is.
+/// What Find says a vtlook is: as "vtlook, preset".
 pub fn find_vtlook(from: From) -> String {
-    format!("vtlook, {}", from_whole(from))
+    let from = from_whole(from);
+    format!("vtlook, {from}")
 }
+
+/// What Find says a color map is.
 pub const FIND_MAP: &str = "color map";
+
+/// What Find says a shader is.
 pub const FIND_SHADER: &str = "shader";
 
 /// What Find says a filter is: as "spatial filter, planned".
 pub fn find_filter(layer: Layer, built: bool) -> String {
-    format!(
-        "{} filter, {}",
-        layer.word(),
-        if built { BUILT } else { PLANNED }
-    )
+    let layer = layer.word();
+    let state = if built { BUILT } else { PLANNED };
+    format!("{layer} filter, {state}")
 }
