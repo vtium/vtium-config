@@ -501,6 +501,66 @@ fn the_tui_starts_on_the_alternate_screen_with_the_requests_at_start() {
     assert!(cooked(&slave), "the terminal's mode is back");
 }
 
+/// On a terminal smaller than 80×25 the TUI does not start: it writes
+/// nothing to the console but the advice on standard error, which names
+/// the restore that puts back the file the last install replaced, with
+/// when the history took it, and the history that lists the others; it
+/// makes no draft, leaves the terminal's mode as it was, and exits 1.
+///
+/// References:
+/// - ADR-1403 D8: `history` and `restore N --apply`.
+#[test]
+fn a_start_below_80x25_changes_nothing_and_says_how_to_restore() {
+    let (master, slave) = pair(72, 22);
+    let (root, fonts) = looks_fixture("too-small");
+    let installed = root.join("config/vtium/installed");
+    std::fs::create_dir_all(&installed).expect("the history");
+    let file = installed.join("desk-1.conf");
+    std::fs::write(&file, "font-name=unifont\n").expect("an earlier file");
+    // 2026-11-29 18:04:05 UTC
+    let when = std::time::UNIX_EPOCH + Duration::from_secs(1_795_975_445);
+    File::options()
+        .write(true)
+        .open(&file)
+        .and_then(|f| f.set_modified(when))
+        .expect("the file's time");
+    let c = Console::start(master, 72, 22, Kind::Vtium { ops: true }, TAKES);
+    let child = tui(&slave, &root, &fonts);
+    // a TUI that started would wait for a key, so the wait is bounded and
+    // ends it, and the test fails rather than waiting with it
+    let pid = rustix::process::Pid::from_raw(child.id() as i32).expect("a pid");
+    let (done, ended) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = done.send(status(child));
+    });
+    let code = ended
+        .recv_timeout(Duration::from_secs(60))
+        .unwrap_or_else(|_| {
+            let _ = rustix::process::kill_process(pid, rustix::process::Signal::KILL);
+            panic!(
+                "the TUI started below 80×25: {:?}",
+                String::from_utf8_lossy(&c.written())
+            )
+        });
+    assert_eq!(code, 1);
+    c.drained(&slave);
+    let written = String::from_utf8_lossy(&c.written()).replace('\r', "");
+    assert_eq!(
+        written,
+        "vtium-config: this terminal is 72×22, and vtium-config needs at least 80×25, so it did not start and changed nothing.\n\
+         To put back the vtium.conf that the last install replaced (2026-11-29 18:04 UTC), run:\n  \
+         vtium-config restore 1 --apply\n\
+         vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.\n\
+         If none of them gives a usable console, install vtium's default configuration, which asks you first:\n  \
+         vtium-config restore --default\n"
+    );
+    assert!(
+        !root.join("config/vtium/drafts").exists(),
+        "the start makes no draft"
+    );
+    assert!(cooked(&slave), "the terminal's mode is as it was");
+}
+
 #[test]
 fn u_uses_the_highlighted_look_and_a_kept_look_that_is_not_saved_goes_back() {
     let (mut c, child, slave) = started("browse", Kind::Vtium { ops: true }, 80, 25);
@@ -1163,6 +1223,162 @@ fn the_command_line_install_at_a_terminal_asks_as_the_tui_does() {
             format!("enable --direct 12\n{restarted}"),
             "{answer}"
         );
+    }
+}
+
+/// `restore 1 --apply` installs the system's vtium.conf through the
+/// root step `install` takes, `sudo vtium-config apply DIR`, with the
+/// earlier file in the bundle; before it, it says when each part takes
+/// effect, and with no terminal it prints the commands that would start
+/// and restart vtium, as `install` does.
+///
+/// References:
+/// - ADR-1403 D8: `restore N --apply`, and install's root step.
+/// - ADR-1201 D5: the step after the install.
+#[test]
+fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
+    let (root, options) = system_install("restore-apply");
+    // the stand-in for sudo also records its argv and the bundle's
+    // vtium.conf, and installs nothing
+    script::executable(
+        &root.join("sudo"),
+        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+    );
+    let draft =
+        std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
+    let earlier = format!("# the earlier file\n{draft}");
+    let installed = root.join("config/vtium/installed");
+    std::fs::create_dir_all(&installed).expect("the history");
+    std::fs::write(installed.join("pty-1.conf"), &earlier).expect("an earlier file");
+    let ran = home::command(env!("CARGO_BIN_EXE_vtium-config"))
+        .arg("--no-banner")
+        .args(&options)
+        .args(["restore", "1", "--apply"])
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
+        .stdin(Stdio::null())
+        .output()
+        .expect("vtium-config runs");
+    let out = String::from_utf8_lossy(&ran.stdout);
+    assert_eq!(
+        ran.status.code(),
+        Some(0),
+        "{out}{}",
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("sudo ran");
+    // sudo's first command is the install, `vtium-config apply DIR`; the
+    // enable of VT 12 follows it
+    let argv: Vec<&str> = argv.lines().filter(|a| *a != "-n").collect();
+    assert_eq!(
+        argv.get(..2),
+        Some(&[env!("CARGO_BIN_EXE_vtium-config"), "apply"][..]),
+        "{argv:?}"
+    );
+    assert!(
+        argv.get(2)
+            .is_some_and(|dir| dir.starts_with(root.join("state/vtium").to_str().expect("a path"))),
+        "{argv:?}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("bundled.conf")).expect("the bundle's vtium.conf"),
+        earlier
+    );
+    assert!(
+        out.contains(
+            "vtium reads vtium.conf when it starts.\nAfter installing, vtium-config prints the commands that restart vtium.\nsudo asks for your password once.\n"
+        ),
+        "{out}"
+    );
+}
+
+/// `restore --default` at a terminal is gated: it says what it replaces
+/// and asks, and a no installs nothing and makes no draft, exit 1. A yes
+/// makes the draft `default` from vtium's default configuration and
+/// installs it through the root step `install` takes, `sudo vtium-config
+/// apply DIR`.
+///
+/// References:
+/// - ADR-1403 D8: `restore --default` and its gate, and install's root
+///   step.
+#[test]
+fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
+    use vtium_config_core::flowcli::words;
+    for (answer, code) in [("n", 1), ("yes", 0)] {
+        let (master, slave) = pair(100, 30);
+        let (root, options) = system_install(&format!("restore-default-{answer}"));
+        // the stand-in for sudo also records its argv and the bundle's
+        // vtium.conf, and installs nothing
+        script::executable(
+            &root.join("sudo"),
+            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        );
+        let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+        let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
+        let child = home::command("setsid")
+            .arg("--ctty")
+            .arg(env!("CARGO_BIN_EXE_vtium-config"))
+            .arg("--no-banner")
+            .args(&options)
+            .args(["restore", "--default"])
+            .env("XDG_STATE_HOME", root.join("state"))
+            .env("XDG_CONFIG_HOME", root.join("config"))
+            .stdin(io())
+            .stdout(io())
+            .stderr(io())
+            .spawn()
+            .expect("setsid runs");
+        let asked = c
+            .until("asked", |s| s.screen.contains("[y/N]"))
+            .replace('\n', "");
+        assert!(
+            asked.contains(&format!("{} [y/N]", words::DEFAULT_QUESTION)),
+            "{asked}"
+        );
+        assert!(
+            asked.contains("with vtium's default configuration"),
+            "says what it replaces: {asked}"
+        );
+        assert!(
+            !root.join("sudo.argv").exists(),
+            "nothing runs as root before the answer"
+        );
+        let mut c = c;
+        // a no to the restart question that follows the install
+        c.key(format!("{answer}\rn\r").as_bytes());
+        assert_eq!(status(child), code, "{answer}");
+        c.drained(&slave);
+        let draft = root.join("config/vtium/drafts/default.conf");
+        if answer == "n" {
+            assert!(
+                !root.join("sudo.argv").exists(),
+                "a no runs nothing as root"
+            );
+            assert!(!draft.exists(), "a no makes no draft");
+            assert!(
+                String::from_utf8_lossy(&c.written()).contains(words::DEFAULT_NOT_INSTALLED),
+                "{:?}",
+                String::from_utf8_lossy(&c.written())
+            );
+        } else {
+            let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("sudo ran");
+            let argv: Vec<&str> = argv.lines().filter(|a| *a != "-n").collect();
+            assert_eq!(
+                argv.get(..2),
+                Some(&[env!("CARGO_BIN_EXE_vtium-config"), "apply"][..]),
+                "{argv:?}"
+            );
+            let default = vtium_config_core::drafts::default_text();
+            assert_eq!(
+                std::fs::read_to_string(root.join("bundled.conf"))
+                    .expect("the bundle's vtium.conf"),
+                default
+            );
+            assert_eq!(
+                std::fs::read_to_string(&draft).expect("the draft default"),
+                default
+            );
+        }
     }
 }
 

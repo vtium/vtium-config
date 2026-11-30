@@ -1,6 +1,7 @@
 //! What the vtium-config binary says on its standard error and output:
 //! the usage errors of its command line, its refusals as root, the errors
-//! of `tui` and of `tui --macro FILE`, the lines of `preview FONT...`, and
+//! of `tui` and of `tui --macro FILE`, the advice of `tui` on a terminal
+//! too small for it, the lines of `preview FONT...`, and
 //! the line a live macro run writes where there is no journal. The words
 //! of the commands it hands on, `check`, `install`, the flow's commands
 //! and the rest, live in vtium-config-core, and the TUI's in its tabs and
@@ -142,6 +143,50 @@ pub fn live_runs_unknown(conf: &Path, why: &str, key: &str) -> String {
         "live macro runs are off: {conf} does not pass its check ({why}), so whether {key} allows them is unknown."
     )
 }
+
+/// `tui` on a terminal of `cols` by `rows`, smaller than the `need_cols`
+/// by `need_rows` the TUI draws on: the TUI does not start, and the lines
+/// below say the way back.
+pub fn start_too_small(cols: u16, rows: u16, need_cols: u16, need_rows: u16) -> String {
+    format!(
+        "this terminal is {cols}×{rows}, and vtium-config needs at least {need_cols}×{need_rows}, so it did not start and changed nothing."
+    )
+}
+
+/// Below [`start_too_small`]: the line before the command that puts back
+/// the vtium.conf the last install replaced, which the installed history
+/// holds from `when`, in UTC to the minute, where the history says when.
+pub fn start_restore_last(when: Option<&str>) -> String {
+    match when {
+        Some(when) => {
+            format!("To put back the vtium.conf that the last install replaced ({when} UTC), run:")
+        }
+        None => "To put back the vtium.conf that the last install replaced, run:".to_owned(),
+    }
+}
+
+/// Below [`start_restore_last`], indented on a line of its own: the
+/// command that puts back the vtium.conf the last install replaced.
+pub const START_RESTORE_COMMAND: &str = "vtium-config restore 1 --apply";
+
+/// Below [`START_RESTORE_COMMAND`]: how to choose another earlier vtium.conf.
+pub const START_RESTORE_OTHERS: &str = "vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.";
+
+/// Below [`START_RESTORE_OTHERS`]: the line before the command that
+/// installs vtium's default configuration, the way back when no earlier
+/// vtium.conf gives a usable console.
+pub const START_RESTORE_DEFAULT: &str = "If none of them gives a usable console, install vtium's default configuration, which asks you first:";
+
+/// Below the line that says no install has replaced a vtium.conf yet:
+/// the line before the command that installs vtium's default
+/// configuration.
+pub const START_DEFAULT_ONLY: &str =
+    "To install vtium's default configuration instead, which asks you first, run:";
+
+/// Below [`START_RESTORE_DEFAULT`] or [`START_DEFAULT_ONLY`], indented
+/// on a line of its own: the command that installs vtium's default
+/// configuration.
+pub const START_DEFAULT_COMMAND: &str = "vtium-config restore --default";
 
 /// The TUI cannot take the terminal, for the error `e`.
 pub fn cannot_use_terminal(e: &dyn Display) -> String {

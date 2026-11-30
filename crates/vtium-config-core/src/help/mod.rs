@@ -281,7 +281,10 @@ const TOPICS: &[Topic] = &[
     },
     Topic {
         command: Command::Restore,
-        forms: &[form(words::RESTORE_FORM, words::RESTORE_DOES)],
+        forms: &[
+            form(words::RESTORE_FORM, words::RESTORE_DOES),
+            form(words::RESTORE_DEFAULT_FORM, words::RESTORE_DEFAULT_DOES),
+        ],
         detail: words::RESTORE_DETAIL,
         example: words::RESTORE_EXAMPLE,
     },

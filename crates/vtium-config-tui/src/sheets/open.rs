@@ -13,8 +13,8 @@
 //!   starting point holds.
 
 use vtium_config_core::document::{Base, Content, Document};
+use vtium_config_core::drafts;
 use vtium_config_core::ui::Shared;
-use vtium_config_core::{drafts, ops};
 
 use super::new::Start;
 use super::words;
@@ -46,7 +46,7 @@ pub fn make(shared: &mut Shared, name: &str, start: Start) -> Result<String, Str
     let installed = shared.document().installed().clone();
     let text = match start {
         Start::Saved => installed.text.clone().unwrap_or_default(),
-        Start::Defaults => ops::new_text(drafts::HEADER),
+        Start::Defaults => drafts::default_text(),
     };
     let content = Content {
         text,
