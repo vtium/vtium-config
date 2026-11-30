@@ -434,7 +434,7 @@ When a font is missing, or fails its `check=`, the helper sends the console a wa
 
 `vtium check-config` prints the same sentences for each font set that vtium.conf names. There, a missing font, or one that fails its `check=`, is a warning. When those are its only warnings, the check exits with a status of its own, 6 (`vtium_settings::CHECK_MISSING_FONTS`), so a script still sees a failure. vtium-config's install, edit, apply and the TUI's save go by that status, never by the warnings' words. They show the warnings and go ahead on 6, and any other status that is not 0 still stops them. A font of a lower version and a file with another hash are notes, because vtium still uses the font. A font that this machine has and the helper cannot read is a note too, which says why. When the font helper gives no answer, the check prints a note that says it could not check the font set, and why.
 
-The Looks tab marks a font set that misses a font, as ADR-1204 D7 asks. A look's card and a font set's detail in the Looks tab name each missing font by the role it fills, as ADR-1205 D8 asks. They read the roles from the font set's file with the frit parser (`vtium-font-helper/src/frit.rs`).
+The Looks tab marks a font set that misses a font, as ADR-1204 D7 asks. A look's card and a font set's detail in the Looks tab name each missing font by the role it fills, as ADR-1205 D8 asks. They read the roles from the font set's file with the frit parser (`vtium-font-helper/src/frit/parse.rs`).
 
 ### The cell, line spacing, cover sets and families
 
