@@ -131,6 +131,15 @@ impl Machine for Helper {
         self.system.save_logged(name, plan, before)
     }
 
+    fn grant(
+        &mut self,
+        font: &str,
+        paths: &[PathBuf],
+        before: vtium_config_tui::save::privileged::Before<'_>,
+    ) -> Result<vtium_config_tui::live::grant::Granted, String> {
+        self.system.grant(font, paths, before)
+    }
+
     fn edit(&mut self, name: &str, text: &str) -> Result<vtium_config_tui::editor::Edited, String> {
         self.system.edit(name, text)
     }

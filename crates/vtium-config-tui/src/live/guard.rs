@@ -9,16 +9,20 @@
 //! font, as it does once the configuration is saved.
 //!
 //! The console tries only fonts that are active on it, the ones the
-//! installed batch lists. So a font that only the draft activates, and a
-//! font set that only the draft holds, wait for Save, and Use says to save
-//! first instead of sending a trial the console would refuse. What the
-//! console draws now refuses nothing: Use of the font set it draws, at the
-//! same size or another, runs as any other.
+//! installed batch lists, unless root grants the trial. So a font that only
+//! the draft activates needs root's grant, which Use asks for ([`Guard`]),
+//! and a font set that only the draft holds waits for Save, since the
+//! console reads font sets only from the installed folder. What the console
+//! draws now refuses nothing: Use of the font set it draws, at the same
+//! size or another, runs as any other.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or by the console's own limits.
 //! - ADR-1205 D4: a look uses only active fonts, and the console tries only fonts the batch makes active.
+//! - ADR-1205 D4, its note of 2026-11-30: root grants a trial of a font that only the draft activates.
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
+
+use std::path::PathBuf;
 
 use vtium_config_core::fontuse::checked::answered;
 use vtium_config_core::fontuse::{Font, State};
@@ -26,14 +30,37 @@ use vtium_config_core::ui::{Message, Shared};
 
 use super::words;
 
-/// Why Use cannot draw the look `look`, drawn with the font set `set`, as
-/// the open document configures it, `None` where it can.
-pub fn refusal(shared: &Shared, look: &str, set: &str) -> Option<Message> {
+/// What the guard says of Use of a look.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Guard {
+    /// The console can draw the look as it stands.
+    Go,
+    /// The console draws the look once root grants the trial of these font
+    /// files, which only the draft activates; a font of the person's own
+    /// by the system copy that stands for it.
+    Grant { paths: Vec<PathBuf> },
+    /// Use cannot draw the look, for this reason.
+    Refused(Message),
+}
+
+/// What the guard says of Use of the look `look`, drawn with the font set
+/// `set`, as the open document configures it.
+pub fn judge(shared: &Shared, look: &str, set: &str) -> Guard {
+    match refused(shared, look, set) {
+        Err(why) => Guard::Refused(why),
+        Ok(paths) if paths.is_empty() => Guard::Go,
+        Ok(paths) => Guard::Grant { paths },
+    }
+}
+
+/// Why Use cannot draw the look, or the font files the console tries
+/// only under root's grant, which only the draft activates.
+fn refused(shared: &Shared, look: &str, set: &str) -> Result<Vec<PathBuf>, Message> {
     let document = shared.document();
     if document.content().font_sets.kept.contains_key(set)
         && !document.installed().frits.contains_key(set)
     {
-        return Some(words::use_after_save(set));
+        return Err(words::use_after_save(set));
     }
     let used = shared.fonts.used();
     let text = document.text();
@@ -48,7 +75,7 @@ pub fn refusal(shared: &Shared, look: &str, set: &str) -> Option<Message> {
         f.stops && ours && !answered(used, &f.text)
     });
     if let Some(found) = found {
-        return Some(words::check_problem(&found.text, found.more.as_deref()));
+        return Err(words::check_problem(&found.text, found.more.as_deref()));
     }
     let fonts: Vec<&Font> = used
         .fonts
@@ -61,30 +88,29 @@ pub fn refusal(shared: &Shared, look: &str, set: &str) -> Option<Message> {
         .filter(|f| matches!(f.state, State::NotActive))
         .count();
     if inactive > 0 {
-        return Some(words::fonts_not_active(look, inactive));
+        return Err(words::fonts_not_active(look, inactive));
     }
-    // active only through the draft: the installed batch does not list
-    // the file the activation acts on, a font of the person's own by the
-    // system copy that stands for it
-    let drafted = fonts
-        .iter()
-        .filter(|f| f.state == State::Active)
-        .filter(|f| {
-            f.copy
-                .as_deref()
-                .or(f.path.as_deref())
-                .is_some_and(|p| !shared.fonts.held(p))
-        })
-        .count();
-    if drafted > 0 {
-        return Some(words::save_activation_first(look, drafted));
-    }
-    fonts.iter().find_map(|f| match &f.state {
+    if let Some(why) = fonts.iter().find_map(|f| match &f.state {
         State::FailsTrust { check, own } => {
             Some(words::font_untrusted(look, &f.name(), check, *own))
         }
         _ => None,
-    })
+    }) {
+        return Err(why);
+    }
+    // active only through the draft: the installed batch does not list
+    // the file the activation acts on, a font of the person's own by the
+    // system copy that stands for it
+    let mut drafted: Vec<PathBuf> = fonts
+        .iter()
+        .filter(|f| f.state == State::Active)
+        .filter_map(|f| f.copy.as_deref().or(f.path.as_deref()))
+        .filter(|p| !shared.fonts.held(p))
+        .map(std::path::Path::to_path_buf)
+        .collect();
+    drafted.sort();
+    drafted.dedup();
+    Ok(drafted)
 }
 
 /// The lines of the look `look`'s section in the vtium.conf `text`, from

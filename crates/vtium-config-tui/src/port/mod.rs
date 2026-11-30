@@ -20,7 +20,8 @@
 //! document once the document changed and the person paused for
 //! [`CHECK_QUIET`], so a run of keys runs no check. It runs the install of a system font while it steps aside, so
 //! sudo can ask for the password on the terminal, and runs the person's
-//! editor for Edit as text the same way. It runs Save's privileged step
+//! editor for Edit as text the same way. It runs Save's privileged step,
+//! and the one that asks root to let the console try a font for Use,
 //! with the TUI on screen, and steps aside only where sudo needs the
 //! password. It hands the App what the previews
 //! read of the machine at start, on Read devices again and after each
@@ -337,6 +338,33 @@ pub fn drive_with(
                         }
                         port.write(&painter.forget()?)?;
                         queue.extend(app.event(Event::Save(Came::Saved(done))));
+                    }
+                    // Use's grant runs through the root step as Save's
+                    // does: with the TUI on screen, and while the TUI
+                    // steps aside where sudo needs the password. A command
+                    // the source refuses does not run.
+                    Effect::Grant { font, paths } => {
+                        port.write(&painter.frame(&app)?)?;
+                        let mut before = |command: &str| match source.as_deref_mut() {
+                            Some(s) => s.before_real(command),
+                            None => Ok(()),
+                        };
+                        let mut done = machine.grant(&font, &paths, &mut before);
+                        if done == Ok(crate::live::grant::Granted::Password) {
+                            port.step_aside(&mut || {
+                                done = machine.grant(&font, &paths, &mut before);
+                                Ok(())
+                            })?;
+                            port.write(&painter.forget()?)?;
+                        }
+                        let done = match done {
+                            Ok(crate::live::grant::Granted::Done) => Ok(()),
+                            Ok(crate::live::grant::Granted::Password) => {
+                                Err(crate::live::words::NO_PASSWORD.to_owned())
+                            }
+                            Err(why) => Err(why),
+                        };
+                        queue.extend(app.event(Event::Granted { font, done }));
                     }
                     // the person's editor takes the terminal, so it runs
                     // while the TUI steps aside, as the install does

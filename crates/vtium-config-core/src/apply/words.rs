@@ -363,3 +363,41 @@ pub fn no_free_check_directory(base: impl Display) -> String {
 pub fn not_made_here(path: impl Display) -> String {
     format!("{path} is not a directory this process made")
 }
+
+/// Why `apply` refuses a draft that asks for a live trial's grant and
+/// holds anything else, or asks for more than one trial or more font
+/// files than a grant names.
+pub const GRANT_ALONE: &str = "a draft that asks for the grant of a live trial holds that grant alone: one trial, and at most 64 font files.";
+
+/// Why `apply` refuses a grant for `tty`, which names no VT.
+pub fn grant_no_vt(tty: &str) -> String {
+    format!(
+        "{tty} is not the name of a VT, such as tty3, so vtium-config cannot grant a live trial there."
+    )
+}
+
+/// Why `apply` refuses a grant for the font `font`: it is not the name of
+/// a font set or a plain font file's path, or a font file it names is not
+/// among the files it grants.
+pub fn grant_bad_font(font: &str) -> String {
+    format!(
+        "{font} is not a font set's name or a font file the grant names, so vtium-config cannot grant a live trial of it."
+    )
+}
+
+/// Why `apply` refuses a grant of the font file `path`, which the line
+/// `-{off}` of the batch file turns off.
+pub fn grant_turned_off(path: &str, off: &str) -> String {
+    format!(
+        "{path} is turned off by the line -{off} of batch.conf, so root grants no live trial of it."
+    )
+}
+
+/// Why `apply` wrote no grant at `path`, with the error `e`.
+pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
+    format!("{path}: the grant of the live trial was not written: {e}")
+}
+
+/// Why `apply` writes no grant into a VT's run directory that another
+/// user owns or that others can write.
+pub const GRANT_FOLDER_UNSAFE: &str = "the folder is not one that only root can write.";

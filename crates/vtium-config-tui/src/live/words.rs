@@ -259,21 +259,33 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
     }
 }
 
-/// The line when `n` fonts that the look `look` draws with are active
-/// only in the draft, so the console does not draw them until Save
-/// installs their activation.
-pub fn save_activation_first(look: &str, n: usize) -> Message {
+/// The line while vtium-config asks root to let the console try the look
+/// `look`, `n` of whose font files only the draft activates.
+pub fn asks_root(look: &str, n: usize) -> Message {
     let line = match n {
-        1 => format!("1 font of the look {look} is active only in the draft: [Ctrl+S] Save first."),
+        1 => format!(
+            "1 font of the look {look} is active only in the draft, so vtium-config asks root to let the console try it."
+        ),
         n => format!(
-            "{n} fonts of the look {look} are active only in the draft: [Ctrl+S] Save first."
+            "{n} fonts of the look {look} are active only in the draft, so vtium-config asks root to let the console try them."
         ),
     };
     Message {
         line,
         more: Some(format!(
-            "The console draws only fonts that the saved configuration activates. Once Save has activated them, [u] uses the look {look}."
+            "The console draws only active fonts, unless root lets it try others. vtium-config runs sudo vtium-config apply, which may ask for your password, and root lets the console try the look {look} until Use ends. Nothing under /etc changes until [Ctrl+S] Save."
         )),
+    }
+}
+
+/// The line when root did not let the console try the look `look`, for
+/// the reason `why`, as when sudo refused or the person cancelled it.
+pub fn not_granted(look: &str, why: &str) -> Message {
+    Message {
+        line: format!(
+            "Root did not let the console try the look {look}, so nothing changed. [F1] says why."
+        ),
+        more: Some(why.to_owned()),
     }
 }
 
@@ -445,3 +457,26 @@ pub const NO_CHECK: &str = "vtium-config cannot run vtium check-config here.";
 
 /// Why a machine with nothing to read or install cannot ready a font.
 pub const NO_INSTALL: &str = "vtium-config cannot install fonts here.";
+
+/// Why Use cannot ask root to let the console try a font here: the loop
+/// has no root step.
+pub const NO_GRANT: &str = "vtium-config cannot ask root to let the console try a font here.";
+
+/// Why Use cannot ask root to let the console try a font: the session
+/// does not say which VT the console runs on, as vtium says it in
+/// `XDG_VTNR`.
+pub const NO_VT: &str = "vtium-config cannot tell which VT the console runs on, because XDG_VTNR does not name one. [Ctrl+S] Save activates the fonts, and then [u] uses the look.";
+
+/// The line a macro's live run logs where vtium-config, run as root, lets
+/// the console try the font `font` itself.
+pub fn granting_as_root(font: &str) -> String {
+    format!("vtium-config, run as root, lets the console try {font}")
+}
+
+/// Why root wrote no grant when sudo still asked for the password on the
+/// terminal handed back to it, as when the person gave none.
+pub const NO_PASSWORD: &str = "sudo did not get the password, so root wrote no grant.";
+
+/// Why root wrote no grant when the root step failed and printed nothing.
+pub const ROOT_SAID_NOTHING: &str =
+    "the root step failed and said nothing, so root wrote no grant.";

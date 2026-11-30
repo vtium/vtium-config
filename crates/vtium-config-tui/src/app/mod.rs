@@ -79,6 +79,12 @@ pub enum Event {
     /// The font files the loop readied as system fonts, or why one of
     /// them cannot be one.
     FontReady(Result<crate::live::machine::Readied, String>),
+    /// What root's step answered when Use asked it to let the console try
+    /// the font `font`: `Ok` where root wrote the grant, else why not.
+    Granted {
+        font: String,
+        done: Result<(), String>,
+    },
     /// What the loop read or did for Save.
     Save(crate::save::Came),
     /// The person's editor exited: the copy's text and what the check

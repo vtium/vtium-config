@@ -39,6 +39,7 @@
 //! - ADR-1201 D4, "Sizes, live on a vtium console": the text area that
 //!   sizes the grid a size gives on the console.
 
+pub mod grant;
 pub mod guard;
 pub mod helper;
 pub mod leave;
@@ -105,6 +106,12 @@ pub struct State {
     pub kept: bool,
     /// The switch that starts Use, while its answers are due.
     pub confirming: Option<Confirming>,
+    /// The look Use draws once root grants the trial of its font, while
+    /// root's step runs.
+    pub granting: Option<String>,
+    /// The font root just granted a trial of, which the next Use of it
+    /// goes ahead with once.
+    pub granted: Option<String>,
 }
 
 /// The switch that starts Use, while the console's answers to it are due:

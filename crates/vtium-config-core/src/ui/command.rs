@@ -44,6 +44,14 @@ pub enum Effect {
     /// Starts a wait, which ends in a timeout unless another wait replaces
     /// it.
     Wait(Duration),
+    /// Runs the privileged step that asks root to let the console try the
+    /// font `font`, as OSC 50 names it, with the font files `paths` that
+    /// the batch does not make active: Use of a look whose fonts only the
+    /// draft activates.
+    ///
+    /// References:
+    /// - ADR-1205 D4, its note of 2026-11-30: Use asks root for a grant through the root step Save uses.
+    Grant { font: String, paths: Vec<PathBuf> },
     /// Runs the privileged step that installs the plan: Save.
     Install(crate::draft::Plan),
     /// Draws the detailed specimen of the font set `font` at `height`
