@@ -11,7 +11,8 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use vtium_config::apply::{
-    Route, Targets, invoking_user, owner_trusted, route, save_argv, trusted_owners, write_draft,
+    Route, Targets, invoking_tool, invoking_user, owner_trusted, route, save_argv, trusted_owners,
+    write_draft,
 };
 
 #[path = "common/console.rs"]
@@ -611,6 +612,32 @@ fn the_owners_a_draft_may_have_are_root_and_the_user_sudo_ran_for() {
     // run as a user, the user's own files, whatever SUDO_UID says
     assert_eq!(trusted_owners(1000, Some(5)), [0, 1000]);
     assert_eq!(trusted_owners(1000, None), [0, 1000]);
+}
+
+/// The commands root's step prints for later go through the tool that
+/// ran `apply`, which its own variable names, and through none when root
+/// ran it or when the variables disagree.
+#[test]
+fn the_route_printed_for_later_is_the_tool_that_ran_apply() {
+    let env = |pairs: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            pairs
+                .iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| (*v).to_owned())
+        }
+    };
+    assert_eq!(invoking_tool(env(&[("SUDO_UID", "1000")])), Some("sudo"));
+    assert_eq!(
+        invoking_tool(env(&[("PKEXEC_UID", "1000")])),
+        Some("pkexec")
+    );
+    assert_eq!(invoking_tool(env(&[("DOAS_USER", "alice")])), Some("doas"));
+    assert_eq!(invoking_tool(env(&[])), None);
+    assert_eq!(
+        invoking_tool(env(&[("SUDO_UID", "1000"), ("DOAS_USER", "alice")])),
+        None
+    );
 }
 
 #[test]

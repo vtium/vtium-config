@@ -252,6 +252,16 @@ fn read_bounded(path: &Path) -> Result<String, String> {
     String::from_utf8(bytes).map_err(|_| crate::words::FONT_SET_NOT_UTF8.to_owned())
 }
 
+/// The extension of the file beside each file of the installed history
+/// that names the vtium.conf it replaced.
+const TARGET: &str = "target";
+
+/// `path` made absolute against the current directory, so one directory
+/// named two ways has one history; `path` itself when that fails.
+fn absolute(path: &Path) -> PathBuf {
+    std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf())
+}
+
 /// Removes `path`; a file already gone is no failure.
 fn remove(path: &Path) -> Result<(), Fail> {
     match std::fs::remove_file(path) {
@@ -707,8 +717,31 @@ impl Store {
         Ok(read(&self.base_text_path(name)?)?.filter(|t| hash(t.as_bytes()) == base))
     }
 
-    /// The installed history, newest first: each file `DRAFT-N.conf` with
-    /// the time it was replaced, its file's modification time.
+    /// The installed history of the vtium.conf `target`, newest first: the
+    /// files that installs into `target` replaced, each `DRAFT-N.conf` with
+    /// the time it was replaced. Beside each file, `DRAFT-N.target` names
+    /// the vtium.conf it replaced, so a trial's installs under another
+    /// configuration directory never mix with the system's. A file with no
+    /// `DRAFT-N.target`, kept before vtium-config named them, counts as the
+    /// system's.
+    pub fn history_of(&self, target: &Path) -> Result<Vec<Installed>, Fail> {
+        let target = absolute(target);
+        let system = absolute(&crate::places::default_configdir().join("vtium.conf"));
+        Ok(self
+            .history()?
+            .into_iter()
+            .filter(|h| {
+                let named = std::fs::read_to_string(h.path.with_extension(TARGET))
+                    .ok()
+                    .map(|t| PathBuf::from(t.trim_end_matches('\n')));
+                named.as_deref().unwrap_or(&system) == target
+            })
+            .collect())
+    }
+
+    /// The whole installed history, every vtium.conf's, newest first: each
+    /// file `DRAFT-N.conf` with the time it was replaced, its file's
+    /// modification time. [`Store::history_of`] is one vtium.conf's.
     pub fn history(&self) -> Result<Vec<Installed>, Fail> {
         let dir = self.installed_dir();
         let entries = match std::fs::read_dir(&dir) {
@@ -747,10 +780,17 @@ impl Store {
         Ok(out)
     }
 
-    /// Saves `replaced`, the installed file an install of the draft `draft`
-    /// replaced, as the draft's next `DRAFT-N.conf`, then removes the
-    /// oldest files past `keep`. Returns the saved file's path.
-    pub fn save_history(&self, draft: &str, replaced: &str, keep: usize) -> Result<PathBuf, Fail> {
+    /// Saves `replaced`, the file at `target` that an install of the draft
+    /// `draft` replaced, as the draft's next `DRAFT-N.conf`, with
+    /// `DRAFT-N.target` naming `target`, then removes the oldest files of
+    /// `target`'s history past `keep`. Returns the saved file's path.
+    pub fn save_history(
+        &self,
+        draft: &str,
+        replaced: &str,
+        keep: usize,
+        target: &Path,
+    ) -> Result<PathBuf, Fail> {
         let history = self.history()?;
         let number = history
             .iter()
@@ -762,9 +802,15 @@ impl Store {
         let path = self
             .installed_dir()
             .join(format!("{}-{number}.conf", named(draft)?));
+        let named = absolute(target);
+        write(
+            &path.with_extension(TARGET),
+            &format!("{}\n", named.display()),
+        )?;
         write(&path, replaced)?;
-        for old in self.history()?.iter().skip(keep) {
+        for old in self.history_of(target)?.iter().skip(keep) {
             remove(&old.path)?;
+            remove(&old.path.with_extension(TARGET))?;
         }
         Ok(path)
     }
@@ -901,7 +947,9 @@ mod tests {
                 "{bad:?}"
             );
             assert_eq!(
-                store.save_history(bad, "x", 10).map_err(|f| f.code()),
+                store
+                    .save_history(bad, "x", 10, Path::new("/etc/vtium/vtium.conf"))
+                    .map_err(|f| f.code()),
                 Err(2),
                 "{bad:?}"
             );

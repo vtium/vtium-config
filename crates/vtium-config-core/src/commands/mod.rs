@@ -1105,7 +1105,7 @@ fn install_system(words: &[String], paths: &Paths, out: &mut dyn Write, err: &mu
         }
         Placement::New => {}
     }
-    let program = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vtium-config"));
+    let program = crate::places::this_program().unwrap_or_else(|| PathBuf::from("vtium-config"));
     let route = crate::apply::route(&targets, &paths.sudo);
     let argv = crate::apply::save_argv(&route, &program, &targets, &draft);
     let shown = text(&crate::vts::shown(&argv));
