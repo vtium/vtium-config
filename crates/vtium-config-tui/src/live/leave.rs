@@ -32,10 +32,15 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
     if state.leaving.is_some() {
         return Vec::new();
     }
-    let running = state.using.take().is_some();
+    let pending = state.pending.take();
+    // a trial may run on the console: a countdown, a switch that starts
+    // one and has no answer yet, or the switch back that waits for it
+    let running = state.using.take().is_some()
+        || state.confirming.is_some()
+        || pending == Some(Pending::Back);
     // a kept look whose plain switch back waits behind the switch in
     // flight is one to give back still
-    let kept = state.kept || state.pending.take() == Some(Pending::Plain);
+    let kept = state.kept || pending == Some(Pending::Plain);
     state.leaving = Some(status);
     let console = &shared.console;
     // the font the console ends on once the switch in flight, if any, is

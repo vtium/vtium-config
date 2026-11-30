@@ -436,6 +436,10 @@ pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
             points,
             named: None,
         });
+        // the answers to this switch are now the Use's own
+        if let Some(u) = state.using.as_mut() {
+            u.sent = true;
+        }
     }
     let bytes = queue::send(&mut shared.askers, batch);
     let effect = match pending {

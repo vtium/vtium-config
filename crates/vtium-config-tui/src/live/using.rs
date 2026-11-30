@@ -12,7 +12,8 @@
 //! what happened instead: the console kept its font, which it names; the
 //! console cannot draw the font at the look's size; the console runs a
 //! vtium older than the forms Use sends, which leaves the trial's query
-//! unanswered; or the console gave no answer within the first second.
+//! unanswered; or the console gave no answer within the first second,
+//! where the switch back follows the answers once they come.
 //!
 //! The Looks tab answers `u` with the look its highlight is on, or the
 //! look whose card is open ([`Change::Use`](vtium_config_core::ui::Change::Use)),
@@ -78,6 +79,10 @@ pub struct Using {
     /// Whether the console's answer showed that the look's font runs,
     /// which starts the countdown.
     pub answered: bool,
+    /// Whether this Use's own switch went to the console. Until it has,
+    /// the answers that come belong to an earlier switch, and say nothing
+    /// of this look.
+    pub sent: bool,
 }
 
 /// What the console's answers to the switch that starts Use showed.
@@ -201,6 +206,7 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
         before,
         left: TICKS,
         answered: false,
+        sent: false,
     });
     // the wait is the console's time to answer, and the countdown starts
     // once it does
@@ -219,7 +225,7 @@ pub fn heard(shared: &mut Shared, state: &mut State, asked: &str, heard: Heard) 
     if let Heard::Kept(_) = heard {
         console.refused.insert(asked.to_owned());
     }
-    let Some(u) = state.using.as_mut().filter(|u| u.font == asked) else {
+    let Some(u) = state.using.as_mut().filter(|u| u.sent && u.font == asked) else {
         return Vec::new();
     };
     if heard == Heard::Taken {
@@ -293,19 +299,19 @@ pub fn key(shared: &mut Shared, state: &mut State, key: &Key) -> Keyed {
 }
 
 /// Ends the countdown and gives the console the font and the size it
-/// showed before. While Use's own switch is in flight, the switch back
-/// goes once the console answers it, and a switch that has not gone yet
-/// sends nothing.
+/// showed before. While a switch that starts a trial is in flight, the
+/// switch back goes once the console answers it, and a switch of Use's
+/// that has not gone yet sends nothing.
 pub fn put_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(u) = state.using.take() else {
         return Vec::new();
     };
     shared.message = Some(words::put_back(&u.before));
     shared.console.want = Some(u.before);
-    state.pending = match state.pending {
-        Some(Pending::Trial(_)) => None,
-        _ => Some(Pending::Back),
-    };
+    // a trial may run on the console unless Use's own switch still waits
+    // to go and no switch that starts a trial is in flight
+    let unsent = matches!(state.pending, Some(Pending::Trial(_)));
+    state.pending = (state.confirming.is_some() || !unsent).then_some(Pending::Back);
     follow(shared, state)
 }
 
@@ -344,23 +350,19 @@ pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
 
 /// One second of the countdown: the next wait, or at its end, the console
 /// put back. Before the console's answer showed the look runs, it is the
-/// end of the wait for that answer: Use ends, and the queries sent with
-/// its switch are forgotten, since no reply to them is awaited now.
+/// end of the wait for that answer: Use ends, and the console is put back
+/// as at the countdown's end, and the message line says no answer came.
+/// The switch's queries stay awaited, because their bytes went: the
+/// answers settle that switch when they come, and the switch back follows
+/// them, which ends a trial the console started late.
 pub fn tick(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(u) = state.using.as_mut() else {
         return Vec::new();
     };
     if !u.answered {
-        let console = &mut shared.console;
-        if let Some(u) = state.using.take() {
-            console.want = Some(u.before);
-        }
-        state.pending = None;
-        state.confirming = None;
-        console.in_flight = None;
-        shared.askers.forget(Asker::Switch);
+        let out = put_back(shared, state);
         shared.message = Some(words::no_answer());
-        return Vec::new();
+        return out;
     }
     u.left = u.left.saturating_sub(1);
     if u.left == 0 {

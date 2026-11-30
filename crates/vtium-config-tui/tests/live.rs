@@ -476,17 +476,20 @@ fn a_reply_that_answers_nothing_due_is_dropped() {
 }
 
 /// Decodes `bytes` and hands each input to `app` as the loop does, asking
-/// before each whether a reply is due.
-fn feed(app: &mut App, decoder: &mut Decoder, bytes: &[u8]) {
+/// before each whether a reply is due; returns the effects the inputs
+/// brought out.
+fn feed(app: &mut App, decoder: &mut Decoder, bytes: &[u8]) -> Vec<Effect> {
     decoder.push(bytes);
+    let mut out = Vec::new();
     while let Some(input) = decoder.next(app.awaiting()) {
         let event = match input {
             Input::Key(key) => Event::Key(key),
             Input::Mouse(mouse) => Event::Mouse(mouse),
             Input::Reply(reply) => Event::Reply(reply),
         };
-        app.event(event);
+        out.extend(app.event(event));
     }
+    out
 }
 
 #[test]
@@ -989,22 +992,81 @@ fn a_console_that_keeps_its_size_puts_the_font_back_and_says_so() {
 }
 
 // A console that gives no answer within the first second has not shown
-// the look: Use stops, nothing more is awaited, and `u` asks again.
+// the look: Use stops, and the switch's answers are still awaited. Once
+// they come, `back:` follows them, so a trial the console started late
+// ends too.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: the countdown's end puts the console back.
 #[test]
-fn a_console_that_gives_no_answer_in_time_stops_use() {
+fn a_console_that_answers_use_late_is_put_back_once_it_answers() {
     let mut app = live(Machine::Map, MAP);
-    used(&mut app);
-    assert!(app.awaiting());
+    let out = used(&mut app);
     assert_eq!(app.event(Event::Timeout), []);
     assert!(app.live().using.is_none());
     assert_eq!(app.node(), "looks");
     assert_eq!(app.shared().message, Some(live_words::no_answer()));
-    assert!(!app.awaiting(), "the late answers are not awaited");
-    assert_eq!(app.shared().console.in_flight, None);
+    assert!(app.awaiting(), "the switch's answers are still due");
+    let mut console = Stand::new(Kind::Takes, START);
+    assert_eq!(answered(&mut app, &mut console, out), []);
+    assert_eq!(console.trial, None, "back: ended the trial");
+    assert_eq!(console.font, START);
+    assert!(!app.awaiting());
+    assert_eq!(app.shared().console.shown_font.as_deref(), Some(START));
+}
+
+// Quitting after a Use of the console's own font set that the console did
+// not answer in time still ends the trial it may run: leaving sends
+// `back:`, which gives back the size from before.
+#[test]
+fn leaving_after_a_use_with_no_answer_in_time_puts_the_console_back() {
+    let mut app = live_on("proof");
+    used(&mut app);
+    assert_eq!(app.event(Event::Timeout), []);
+    assert_eq!(
+        press(&mut app, Key::ctrl('c')),
+        [Effect::Write(back("proof")), Effect::Wait(WAIT)]
+    );
+}
+
+// `u` again after a Use the console did not answer in time: the new
+// switch waits for the first one's answers, which settle the first switch
+// alone, and a read that ends inside a reply still decodes as the reply,
+// never as keys that would end the second Use.
+#[test]
+fn a_console_that_gives_no_answer_in_time_stops_use() {
+    let mut app = live(Machine::Map, MAP);
+    let mut decoder = Decoder::new();
+    used(&mut app);
+    assert_eq!(app.event(Event::Timeout), []);
+    assert_eq!(app.shared().message, Some(live_words::no_answer()));
     assert_eq!(
         press(&mut app, Key::char('u')),
-        [use_switch("11", "proof"), Effect::Wait(using::TICK)]
+        [Effect::Wait(using::TICK)],
+        "the second switch waits for the first one's answers"
     );
+    assert!(feed(&mut app, &mut decoder, b"\x1b]50;proof\x1b\\\x1b]50;tri").is_empty());
+    assert_eq!(
+        feed(&mut app, &mut decoder, b"al:11:proof\x1b\\\x1b[?62;22c"),
+        [use_switch("11", "proof")]
+    );
+    let using = |app: &App| app.live().using.as_ref().map(|u| u.answered);
+    assert_eq!(
+        using(&app),
+        Some(false),
+        "the first switch's answers do not answer the second"
+    );
+    assert!(feed(&mut app, &mut decoder, b"\x1b]5").is_empty());
+    assert_eq!(
+        feed(
+            &mut app,
+            &mut decoder,
+            b"0;proof\x1b\\\x1b]50;trial:11:proof\x1b\\\x1b[?62;22c"
+        ),
+        [Effect::Wait(using::TICK)]
+    );
+    assert_eq!(using(&app), Some(true), "the second Use counts down");
+    assert!(!app.awaiting());
 }
 
 // A console that runs a vtium from before the trial's forms, as after an
