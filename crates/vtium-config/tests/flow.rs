@@ -1104,7 +1104,12 @@ fn the_history_keeps_the_newest_files_its_setting_allows() {
     // each file beside the one that names the vtium.conf it replaced
     assert_eq!(
         kept,
-        ["desk-2.conf", "desk-2.target", "desk-3.conf", "desk-3.target"]
+        [
+            "desk-2.conf",
+            "desk-2.target",
+            "desk-3.conf",
+            "desk-3.target"
+        ]
     );
     assert!(
         std::fs::read_to_string(f.path("home/config/vtium/installed/desk-3.conf"))
