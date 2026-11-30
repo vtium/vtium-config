@@ -533,8 +533,9 @@ impl Documents {
     /// writes the copy as the draft, and only then puts the copy in place
     /// and records the change as one step. So a change the desk cannot
     /// write leaves the document as it was, and the draft on disk always
-    /// holds what the screen shows. A change that changes nothing writes
-    /// nothing and is no step.
+    /// holds what the screen shows: a desk whose write fails puts the
+    /// draft back as it was, or its error says it could not. A change
+    /// that changes nothing writes nothing and is no step.
     pub fn change(&mut self, change: Change) -> Result<Done, String> {
         let before = self.open.content.clone();
         let after = before.edited(&change.edit, &self.open.installed)?;

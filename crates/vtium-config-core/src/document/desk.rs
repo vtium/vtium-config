@@ -22,7 +22,8 @@ pub mod words;
 pub trait Desk: std::fmt::Debug {
     /// Writes `content` as the draft `name`: its vtium.conf, its font set
     /// changes, its color scheme changes, its changes to the active
-    /// resources and its base.
+    /// resources and its base. A write that fails leaves the draft as it
+    /// was, or says in its error that it could not.
     fn write(&mut self, name: &str, content: &Content) -> Result<(), String>;
 
     /// What the draft `name` holds, `None` when there is no such draft:
@@ -268,11 +269,13 @@ fn installed_frits(dir: &Path) -> BTreeMap<String, Vec<u8>> {
     out
 }
 
-impl Desk for OnDisk {
-    /// Writes the draft's files that differ from `content`: vtium.conf,
-    /// `NAME.batch`, each font set change in `NAME.frits/`, each color
-    /// scheme change in `NAME.palettes/`, and the base.
-    fn write(&mut self, name: &str, content: &Content) -> Result<(), String> {
+impl OnDisk {
+    /// Writes the draft's files that differ from `content`, one after
+    /// another: vtium.conf, `NAME.batch`, each font set change in
+    /// `NAME.frits/`, each color scheme change in `NAME.palettes/`, and
+    /// the base. Each file is written whole, but a failure part way leaves
+    /// the files before it written, which [`Desk::write`] puts back.
+    fn write_files(&self, name: &str, content: &Content) -> Result<(), String> {
         let store = &self.store;
         let fail = |f: Fail| f.text().to_owned();
         store.write_draft(name, &content.text).map_err(fail)?;
@@ -314,6 +317,38 @@ impl Desk for OnDisk {
             }
         }
         Ok(())
+    }
+}
+
+impl Desk for OnDisk {
+    /// Writes the draft's files that differ from `content`, so the draft
+    /// holds `content` or, when a write fails, what it held before. The
+    /// draft is several files, and a failure part way, such as a full
+    /// disk, would leave some of them new and the rest old. So the desk
+    /// reads what the draft holds first, and after a failure writes that
+    /// back, or deletes a draft that did not exist before. The error says
+    /// why the write failed; where putting the draft back fails too, it
+    /// also says that the draft on disk may differ from the screen.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "One flow for every change": the draft on disk holds what the screen shows.
+    fn write(&mut self, name: &str, content: &Content) -> Result<(), String> {
+        let before = self.read(name);
+        let Err(why) = self.write_files(name, content) else {
+            return Ok(());
+        };
+        let back = match before {
+            Ok(Some(before)) => self.write_files(name, &before),
+            Ok(None) => self
+                .store
+                .remove_draft(name)
+                .map_err(|f| f.text().to_owned()),
+            Err(unread) => Err(unread),
+        };
+        Err(match back {
+            Ok(()) => why,
+            Err(_) => words::cut_short(name, &why),
+        })
     }
 
     /// The draft's files as the store holds them, the base's text with
@@ -451,6 +486,7 @@ mod tests {
     use super::*;
     use crate::document::{Change, Documents, Edit, FontSetEdit};
     use crate::scratch::Scratch;
+    use crate::store::FritChanges;
 
     const INSTALLED: &str = "version = 1\n[look My-Look]\nfont-size = 10\n";
 
@@ -556,6 +592,55 @@ mod tests {
             .unwrap_err();
         assert_eq!(refused, words::BASE_WITHOUT_TEXT);
         assert_eq!(docs.document().content(), &before);
+    }
+
+    #[test]
+    fn a_write_cut_short_leaves_the_draft_on_disk_as_the_screen_shows_it() {
+        let dir = Scratch::new("document-desk-cut-short");
+        let (paths, store) = machine(&dir);
+        let session = crate::drafts::Session {
+            store: store.clone(),
+            paths: &paths,
+        };
+        let document = OnDisk::open(&session).unwrap();
+        let name = document.name().to_owned();
+        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+        // a folder where the font set's file goes, so its write fails
+        // after vtium.conf's went through
+        let blocked = store.frits_path(&name).unwrap().join("mine.vtfrit");
+        std::fs::create_dir_all(blocked.join("in-the-way")).unwrap();
+        let before = docs.document().content().clone();
+        let edit = Edit::All(vec![
+            Edit::Text(format!("{INSTALLED}[look Other]\nfont-name = mine\n")),
+            Edit::FontSet {
+                frit: "mine".to_owned(),
+                edit: FontSetEdit::Keep("source=builtin:unifont\n".to_owned()),
+            },
+        ]);
+        let refused = docs.change(Change::new("a look's font set", edit));
+        assert!(refused.is_err(), "{refused:?}");
+        assert_eq!(docs.document().content(), &before, "the screen keeps it");
+        let on_disk = docs.desk().read(&name).unwrap().unwrap();
+        assert_eq!(on_disk.text, before.text, "the draft on disk keeps it");
+        assert_eq!(on_disk.font_sets.kept, before.font_sets.kept);
+        assert_eq!(on_disk.active, before.active);
+        assert_eq!(on_disk.base, before.base);
+
+        // a new draft that cannot be written whole is not left behind
+        let fresh = store.frits_path("fresh").unwrap().join("mine.vtfrit");
+        std::fs::create_dir_all(fresh.join("in-the-way")).unwrap();
+        let mut sets = FritChanges::default();
+        sets.kept
+            .insert("mine".to_owned(), "source=builtin:unifont\n".to_owned());
+        let content = Content {
+            text: "# fresh\n".to_owned(),
+            font_sets: sets,
+            ..Content::default()
+        };
+        let mut desk = OnDisk::new(store.clone());
+        assert!(desk.write("fresh", &content).is_err());
+        assert_eq!(desk.read("fresh").unwrap(), None);
+        assert_eq!(desk.configurations().unwrap(), [name]);
     }
 
     /// The documents over a desk in memory: north open with one change,
