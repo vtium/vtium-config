@@ -87,7 +87,7 @@ pub fn default_drafts() -> PathBuf {
 pub const SYSTEM_CONFIGDIR: &str = "VTIUM_CONFIG_SYSTEM_CONFIGDIR"; // not on screen: a variable only test builds read
 
 /// The directory a test build takes as the system's configuration
-/// directory: the one [`SYSTEM_CONFIGDIR`] names, `None` where it is unset
+/// directory: the one `VTIUM_CONFIG_SYSTEM_CONFIGDIR` names, `None` where it is unset
 /// or empty.
 #[cfg(any(test, feature = "test-hooks"))]
 fn test_system() -> Option<PathBuf> {
@@ -97,7 +97,7 @@ fn test_system() -> Option<PathBuf> {
 }
 
 /// The directory of vtium.conf, as the console's: `/etc/vtium`. A test
-/// build takes the directory [`SYSTEM_CONFIGDIR`] names instead, where
+/// build takes the directory `VTIUM_CONFIG_SYSTEM_CONFIGDIR` names instead, where
 /// the variable is set.
 pub fn default_configdir() -> PathBuf {
     #[cfg(any(test, feature = "test-hooks"))]
@@ -110,7 +110,7 @@ pub fn default_configdir() -> PathBuf {
 /// The font sets' directory the build names, which the console reads
 /// where its vtium.conf names none: [`vtium_settings::keys::FRITS`]. A
 /// test build that names a system configuration directory of its own
-/// ([`SYSTEM_CONFIGDIR`]) takes `fonts` in that directory instead.
+/// (`VTIUM_CONFIG_SYSTEM_CONFIGDIR`) takes `fonts` in that directory instead.
 pub fn system_frits() -> PathBuf {
     #[cfg(any(test, feature = "test-hooks"))]
     if let Some(dir) = test_system() {
@@ -121,7 +121,7 @@ pub fn system_frits() -> PathBuf {
 
 /// The batch file the console reads, the system's:
 /// [`vtium_settings::batch::BATCH_FILE`]. A test build that names a
-/// system configuration directory of its own ([`SYSTEM_CONFIGDIR`]) takes
+/// system configuration directory of its own (`VTIUM_CONFIG_SYSTEM_CONFIGDIR`) takes
 /// `batch.conf` in that directory instead.
 pub fn system_batch_file() -> PathBuf {
     #[cfg(any(test, feature = "test-hooks"))]
