@@ -1115,7 +1115,13 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
     };
     let document = OnDisk::open(&session).expect("opened");
     let name = document.name().to_owned();
-    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     documents
         .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
         .expect("changed");
@@ -1185,7 +1191,13 @@ fn save_anyway_installs_through_apply_a_file_the_check_refuses() {
     let broken = format!("{BASE}BROKEN=1\n");
     let document = OnDisk::open(&session).expect("opened");
     let name = document.name().to_owned();
-    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     documents
         .change(Change::new("a broken key", Edit::Text(broken.clone())))
         .expect("changed");
@@ -1242,7 +1254,13 @@ fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
     };
     let document = OnDisk::open(&session).expect("opened");
     let name = document.name().to_owned();
-    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     documents
         .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
         .expect("changed");
@@ -1274,7 +1292,13 @@ fn changed(test: &str) -> (Paths, Store, App) {
         paths: &paths,
     };
     let document = OnDisk::open(&session).expect("opened");
-    let mut documents = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     documents
         .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
         .expect("changed");
@@ -1450,7 +1474,13 @@ fn a_save_after_new_and_a_delete_keeps_the_new_configuration_current_and_makes_n
     };
     let document = OnDisk::open(&session).expect("opened");
     let first = document.name().to_owned();
-    let documents = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     let mut shared = Shared::new(documents, Present::default());
     open::make(&mut shared, "spare", Start::Saved).expect("File › New… makes spare");
     assert_eq!(

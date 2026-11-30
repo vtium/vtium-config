@@ -80,7 +80,8 @@ fn update(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Result
         text: store.base_text(&name)?,
     };
     if base.text.is_none() && base.hash.is_some() {
-        let versions = crate::document::OnDisk::new(store.clone(), session.installed_path()).versions();
+        let versions =
+            crate::document::OnDisk::new(store.clone(), session.installed_path()).versions();
         base = recover(base, &versions.map_err(Fail::File)?);
     }
     let content = Content {

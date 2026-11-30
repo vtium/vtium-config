@@ -493,7 +493,13 @@ fn a_draft_whose_installed_file_changed_on_disk_opens_with_the_bases_text() {
     };
     let document = OnDisk::open(&session).expect("opened");
     let name = document.name().to_owned();
-    let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+    let mut docs = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     docs.change(Change::new("font-size = 11", Edit::Text(MINE.to_owned())))
         .expect("changed");
     std::fs::write(session.installed_path(), ON_DISK).unwrap_or_else(|e| panic!("{e}"));

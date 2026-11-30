@@ -536,7 +536,13 @@ mod tests {
         assert_eq!(document.text(), INSTALLED);
         assert_eq!(document.content().base, Base::of(Some(INSTALLED)));
         assert!(document.installed().frits.contains_key("mono"));
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+        let mut docs = Documents::new(
+            document,
+            Box::new(OnDisk::new(
+                store.clone(),
+                paths.configdir.join("vtium.conf"),
+            )),
+        );
         let terminus = std::path::PathBuf::from("/usr/share/fonts/Terminus.otb");
         for (n, edit) in [
             Edit::Text(format!("{INSTALLED}mouse\n")),
@@ -590,7 +596,10 @@ mod tests {
         };
         let document = OnDisk::open(&session).unwrap();
         let before = document.content().clone();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store, paths.configdir.join("vtium.conf"))));
+        let mut docs = Documents::new(
+            document,
+            Box::new(OnDisk::new(store, paths.configdir.join("vtium.conf"))),
+        );
         let hash_only = Base {
             hash: Some(crate::store::hash(b"another file\n")),
             text: None,
@@ -612,7 +621,13 @@ mod tests {
         };
         let document = OnDisk::open(&session).unwrap();
         let name = document.name().to_owned();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+        let mut docs = Documents::new(
+            document,
+            Box::new(OnDisk::new(
+                store.clone(),
+                paths.configdir.join("vtium.conf"),
+            )),
+        );
         // a folder where the font set's file goes, so its write fails
         // after vtium.conf's went through
         let blocked = store.frits_path(&name).unwrap().join("mine.vtfrit");
@@ -762,7 +777,13 @@ mod tests {
         let document = OnDisk::open(&session).unwrap();
         let name = document.name().to_owned();
         store.set_current(Some(&name)).unwrap();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
+        let mut docs = Documents::new(
+            document,
+            Box::new(OnDisk::new(
+                store.clone(),
+                paths.configdir.join("vtium.conf"),
+            )),
+        );
         docs.change(Change::new(
             "a font set",
             Edit::FontSet {
