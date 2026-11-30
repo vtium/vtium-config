@@ -22,7 +22,7 @@ use vtium_platform::listing::Roots;
 use vtium_settings::Of;
 
 use crate::apply::Ask;
-use crate::drafts::{Checked, From, Session, State, Unrouted, Verdict, diff, run_child};
+use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff, run_child};
 use crate::flowmodel::{self, Present};
 use crate::ops::{self, RuleChange, To};
 use crate::outcome::Fail;
@@ -325,7 +325,7 @@ impl Command<'_, '_> {
         }
         let (name, text) = self.session.current()?;
         self.unused_looks(&text);
-        self.install_draft(&name, &text, args.has("--force"))
+        self.install_draft(&name, &text, args.has("--force"), Over::Refuse)
     }
 
     /// Installs the draft `name`, `text`, as `install` does: with `force`,
@@ -333,7 +333,16 @@ impl Command<'_, '_> {
     /// terminal, install asks before it installs that draft, and away from
     /// one refuses it. At a terminal it then asks whether to start and
     /// restart vtium, and away from one prints the commands that would.
-    fn install_draft(&mut self, name: &str, text: &str, force: bool) -> Result<(), Fail> {
+    /// `over` says what it does with a draft made before the installed
+    /// file changed on disk: `install` refuses it, and `restore N --apply`
+    /// installs over that change, which the history then keeps.
+    fn install_draft(
+        &mut self,
+        name: &str,
+        text: &str,
+        force: bool,
+        over: Over,
+    ) -> Result<(), Fail> {
         let terminal = at_terminal();
         let mut no_route = crate::vts::ask_line;
         let mut restart = crate::vts::ask_line;
@@ -346,7 +355,7 @@ impl Command<'_, '_> {
         };
         let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
         self.session
-            .install(name, text, unrouted, &mut run_child, ask, self.out)
+            .install_over(name, text, over, unrouted, &mut run_child, ask, self.out)
     }
 
     /// Prints a note for each look in the draft `text` that no head vtium

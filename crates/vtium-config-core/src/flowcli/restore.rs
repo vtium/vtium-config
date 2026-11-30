@@ -2,7 +2,10 @@
 //! and putting one back. `restore N` copies file N into the current draft;
 //! `restore N --apply` then installs the draft as `install` does, through
 //! the same check and the same root step, and says first when each part
-//! takes effect, in the words Save's review uses. `restore --default`
+//! takes effect, in the words Save's review uses. It is the way back from
+//! a hand edit of the installed file, so it installs over a change made
+//! on disk, as `install --overwrite` does, and the history keeps the file
+//! it replaces. `restore --default`
 //! installs vtium's default configuration the same way, after a yes, from
 //! a new draft of its own, so the install is one more file in the history
 //! and `restore N --apply` brings back the file it replaced.
@@ -14,7 +17,7 @@
 //!   step after an install of the system's file.
 
 use super::{Args, Command, at_terminal, number, words};
-use crate::drafts::{From, Verdict};
+use crate::drafts::{From, Over, Verdict};
 use crate::effect::{Offer, Parts};
 use crate::outcome::Fail;
 
@@ -84,10 +87,12 @@ impl Command<'_, '_> {
             (true, false) => {
                 // the draft is written whatever the check says, as every
                 // change is; the install then checks it, and refuses what
-                // `install` refuses
+                // `install` refuses, but a change made on disk to the
+                // installed file: restore is the way back from a hand edit,
+                // so it installs over it, and the history keeps it
                 self.write(&name, &text, &restored, false, false)?;
                 self.takes_effect(&name, &restored)?;
-                self.install_draft(&name, &restored, false)
+                self.install_draft(&name, &restored, false, Over::Overwrite)
             }
         }
     }
@@ -134,7 +139,7 @@ impl Command<'_, '_> {
             self.session.store.draft_path(&name)?.display(),
         ));
         self.say(&words::now_current(&name));
-        self.install_draft(&name, &made, false)
+        self.install_draft(&name, &made, false, Over::Refuse)
     }
 
     /// Shows what installing `text` would change in the installed

@@ -406,6 +406,29 @@ fn each_configuration_directory_has_its_own_installed_history() {
     );
 }
 
+/// `restore N --apply` is the way back after a hand edit of the installed
+/// vtium.conf, so it installs over that change, as `install --overwrite`
+/// does, where `install` would refuse with exit 3; the history keeps the
+/// hand-edited file it replaced, so nothing is lost.
+///
+/// References:
+/// - ADR-1403 D8: `restore N --apply`, and the installed history.
+#[test]
+fn restore_apply_installs_over_a_hand_edit_and_keeps_it_in_the_history() {
+    let f = fixture("restore-apply-by-hand");
+    installed_14(&f);
+    let by_hand = format!("{}# by hand\n", f.installed());
+    std::fs::write(f.path("etc/vtium.conf"), &by_hand).expect("the hand edit");
+    let ran = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(
+        std::fs::read_to_string(f.path("home/config/vtium/installed/desk-2.conf"))
+            .expect("the hand-edited file the restore replaced"),
+        by_hand
+    );
+}
+
 /// `restore 1 --apply --dry-run` shows what the install would change in
 /// the installed vtium.conf, the check's verdict and when each part
 /// would take effect, and writes and installs nothing.
