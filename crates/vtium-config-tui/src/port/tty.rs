@@ -156,28 +156,30 @@ impl Tty {
     }
 }
 
+/// The size the terminal `output` reports, or `None` where it reports
+/// none: no terminal, or a grid of zero, as a serial line often has.
+pub fn reported(output: impl AsFd) -> Option<Size> {
+    let w = rustix::termios::tcgetwinsize(output).ok()?;
+    if w.ws_col == 0 || w.ws_row == 0 {
+        return None;
+    }
+    let cell = (
+        u32::from(w.ws_xpixel).checked_div(u32::from(w.ws_col)),
+        u32::from(w.ws_ypixel).checked_div(u32::from(w.ws_row)),
+    );
+    Some(Size {
+        cols: w.ws_col,
+        rows: w.ws_row,
+        cell_px: match cell {
+            (Some(x), Some(y)) if x > 0 && y > 0 => Some((x, y)),
+            _ => None,
+        },
+    })
+}
+
 impl Port for Tty {
     fn size(&mut self) -> Size {
-        let Ok(w) = rustix::termios::tcgetwinsize(&self.output) else {
-            return Size::grid(80, 24);
-        };
-        let (cols, rows) = if w.ws_col > 0 && w.ws_row > 0 {
-            (w.ws_col, w.ws_row)
-        } else {
-            (80, 24)
-        };
-        let cell = (
-            u32::from(w.ws_xpixel).checked_div(u32::from(w.ws_col)),
-            u32::from(w.ws_ypixel).checked_div(u32::from(w.ws_row)),
-        );
-        Size {
-            cols,
-            rows,
-            cell_px: match cell {
-                (Some(x), Some(y)) if x > 0 && y > 0 => Some((x, y)),
-                _ => None,
-            },
-        }
+        reported(&self.output).unwrap_or(Size::grid(80, 24))
     }
 
     fn write(&mut self, bytes: &[u8]) -> io::Result<()> {
