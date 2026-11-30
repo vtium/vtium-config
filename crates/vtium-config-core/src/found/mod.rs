@@ -214,7 +214,7 @@ impl Places {
     /// install writes and the document counts as installed.
     ///
     /// A test build reads the machine's folders where the test lays them
-    /// out ([`crate::places::test_machine_path`]), so a test that runs
+    /// out (`places::test_machine_path`), so a test that runs
     /// the binary never finds this machine's fonts, effects, pointers or
     /// batch.
     pub fn system(conf: Option<&str>, euid: u32, targets: &crate::apply::Targets) -> Places {
@@ -238,7 +238,7 @@ impl Places {
 
     /// These places with each of the machine's folders read at `at` of
     /// it, as a test build reads them
-    /// ([`crate::places::test_machine_path`]). The folders that
+    /// (`places::test_machine_path`). The folders that
     /// `font-paths` names, the person's own folders and the color schemes'
     /// folder an install to `targets` writes stay as they are.
     #[cfg(any(test, feature = "test-hooks"))]
