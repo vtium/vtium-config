@@ -352,6 +352,60 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     );
 }
 
+/// Each configuration directory has its own installed history: an install
+/// under another `--configdir` keeps the file it replaced apart from the
+/// system's, so `history` and `restore 1 --apply` for a directory list and
+/// put back only the files its own installs replaced.
+///
+/// References:
+/// - ADR-1403 D8: `history` and `restore N --apply`.
+#[test]
+fn each_configuration_directory_has_its_own_installed_history() {
+    let f = fixture("history-per-dir");
+    installed_14(&f);
+    // a trial directory with a vtium.conf of its own, installed into
+    // later, through the same store
+    std::fs::create_dir_all(f.path("try")).expect("the trial directory");
+    let trial = "font-size=20\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+    std::fs::write(f.path("try/vtium.conf"), trial).expect("the trial's vtium.conf");
+    let try_dir = f.path("try");
+    let at_try = |words: &[&str]| {
+        let mut args = vec!["--configdir", try_dir.to_str().expect("a path")];
+        args.extend(words);
+        f.run(&args)
+    };
+    let made = at_try(&["draft", "new", "trial"]);
+    assert_eq!(made.status, 0, "{}{}", made.out, made.err);
+    assert_eq!(at_try(&["set", "font-size", "22"]).status, 0);
+    let ran = at_try(&["install"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    // the trial's history holds only the file its install replaced
+    let history = at_try(&["history"]);
+    let listed: Vec<&str> = history
+        .out
+        .lines()
+        .map(|l| l.split('\t').nth(1).unwrap_or(l))
+        .collect();
+    assert_eq!(listed, ["trial-1.conf"], "{}", history.out);
+    // the system's, under the fixture's own --configdir, only the file
+    // desk's install replaced, which restore 1 --apply puts back
+    let history = f.run(&["history"]);
+    let listed: Vec<&str> = history
+        .out
+        .lines()
+        .map(|l| l.split('\t').nth(1).unwrap_or(l))
+        .collect();
+    assert_eq!(listed, ["desk-1.conf"], "{}", history.out);
+    assert_eq!(f.run(&["draft", "switch", "desk"]).status, 0);
+    let back = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(back.status, 0, "{}{}", back.out, back.err);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(
+        std::fs::read_to_string(f.path("try/vtium.conf")).expect("the trial's vtium.conf"),
+        format!("font-size=22{}", &trial["font-size=20".len()..])
+    );
+}
+
 /// `restore 1 --apply --dry-run` shows what the install would change in
 /// the installed vtium.conf, the check's verdict and when each part
 /// would take effect, and writes and installs nothing.
@@ -1047,7 +1101,11 @@ fn the_history_keeps_the_newest_files_its_setting_allows() {
         })
         .collect();
     kept.sort();
-    assert_eq!(kept, ["desk-2.conf", "desk-3.conf"]);
+    // each file beside the one that names the vtium.conf it replaced
+    assert_eq!(
+        kept,
+        ["desk-2.conf", "desk-2.target", "desk-3.conf", "desk-3.target"]
+    );
     assert!(
         std::fs::read_to_string(f.path("home/config/vtium/installed/desk-3.conf"))
             .expect("the newest")

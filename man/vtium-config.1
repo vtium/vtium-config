@@ -179,7 +179,7 @@ vtium\-config draft new laptop \-\-from empty
 .SS history
 \fBvtium\-config\fR \fBhistory\fR
 .PP
-Lists the vtium.conf files that installs replaced, newest first: the number to give restore, the file's name (which names the draft whose install replaced it), and when it was replaced, in UTC. vtium-config keeps the 10 newest; set history = N in ~/.config/vtium/vtium-config.conf to keep another number.
+Lists the vtium.conf files that installs replaced, newest first: the number to give restore, the file's name (which names the draft whose install replaced it), and when it was replaced, in UTC. vtium-config keeps the 10 newest; set history = N in ~/.config/vtium/vtium-config.conf to keep another number. Each vtium.conf has a history of its own: with \-\-configdir DIR, history and restore list and put back only the files that installs into DIR replaced.
 .PP
 For example:
 .PP

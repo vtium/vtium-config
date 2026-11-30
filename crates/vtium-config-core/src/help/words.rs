@@ -388,7 +388,7 @@ pub const HISTORY_DOES: &str = "list the earlier vtium.conf files that installs 
 
 /// What `history` does, its arguments and its options, in whole sentences:
 /// the body of `--help history` and of its part of vtium-config(1).
-pub const HISTORY_DETAIL: &str = "Lists the vtium.conf files that installs replaced, newest first: the number to give restore, the file's name (which names the draft whose install replaced it), and when it was replaced, in UTC. vtium-config keeps the 10 newest; set history = N in ~/.config/vtium/vtium-config.conf to keep another number.";
+pub const HISTORY_DETAIL: &str = "Lists the vtium.conf files that installs replaced, newest first: the number to give restore, the file's name (which names the draft whose install replaced it), and when it was replaced, in UTC. vtium-config keeps the 10 newest; set history = N in ~/.config/vtium/vtium-config.conf to keep another number. Each vtium.conf has a history of its own: with --configdir DIR, history and restore list and put back only the files that installs into DIR replaced.";
 
 /// The example `--help history` and vtium-config(1) give of `history`.
 pub const HISTORY_EXAMPLE: &str = "vtium-config history";

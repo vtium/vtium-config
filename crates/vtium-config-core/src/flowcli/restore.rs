@@ -25,7 +25,10 @@ impl Command<'_, '_> {
         if !words.is_empty() {
             return Err(Fail::Usage(words::HISTORY_TAKES.to_owned()));
         }
-        let history = self.session.store.history()?;
+        let history = self
+            .session
+            .store
+            .history_of(&self.session.installed_path())?;
         if history.is_empty() {
             self.say(crate::words::NO_HISTORY);
         }
@@ -63,7 +66,10 @@ impl Command<'_, '_> {
             [n] => number(n)?,
             _ => return Err(Fail::Usage(words::RESTORE_TAKES.to_owned())),
         };
-        let history = self.session.store.history()?;
+        let history = self
+            .session
+            .store
+            .history_of(&self.session.installed_path())?;
         let file = n
             .checked_sub(1)
             .and_then(|i| history.get(i))

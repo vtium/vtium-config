@@ -886,7 +886,9 @@ impl Session<'_> {
     ) -> Result<(), Fail> {
         if let Some(replaced) = replaced {
             let keep = self.store.settings()?.history;
-            let saved = self.store.save_history(name, replaced, keep)?;
+            let saved = self
+                .store
+                .save_history(name, replaced, keep, &self.installed_path())?;
             let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
         }
         self.store.set_base(name, Some(text.as_bytes()))?;

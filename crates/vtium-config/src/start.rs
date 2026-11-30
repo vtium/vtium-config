@@ -203,7 +203,11 @@ fn too_small(size: Size, err: &mut dyn Write) {
     let (cols, rows) = MIN_SIZE;
     let line = words::start_too_small(size.cols, size.rows, cols, rows);
     let _ = writeln!(err, "{}", words::says(&line));
-    let history = vtium_config_core::store::Store::system().and_then(|store| store.history());
+    // the advice's commands name no configuration directory, so they
+    // restore the system's vtium.conf from its own history
+    let system = vtium_config_core::places::default_configdir().join("vtium.conf");
+    let history =
+        vtium_config_core::store::Store::system().and_then(|store| store.history_of(&system));
     match history.as_deref().map(<[_]>::first) {
         Ok(None) => {
             let _ = writeln!(err, "{}", vtium_config_core::words::NO_HISTORY);
