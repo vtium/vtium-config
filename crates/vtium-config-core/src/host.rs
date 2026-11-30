@@ -14,7 +14,7 @@
 //! or as a path anywhere in the command. When its word is a bare name,
 //! which the host's PATH would find, or a path into one of the system's
 //! program folders, such as `/usr/bin/systemctl`, the test build takes
-//! the stand-in of that name from the folder [`STAND_INS`] names, and
+//! the stand-in of that name from the folder `VTIUM_CONFIG_STAND_INS` names, and
 //! fails closed with an error when there is none. A path elsewhere, such
 //! as a test's own stand-in or the console this workspace builds, runs as
 //! it is. So a test that forgets a stand-in gets an error, never a polkit
