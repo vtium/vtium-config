@@ -8,16 +8,16 @@
 //! leaves Use: the console draws its characters from the font set's next
 //! font, as it does once the configuration is saved.
 //!
-//! A font the document activates counts as active, because the console's
-//! font helper may open a font that passes the trust rule while Use's
-//! countdown runs, even before the installed batch lists it. A font set
-//! the document holds and Save has not installed is one the console
-//! cannot read yet. What the console draws now refuses nothing: Use of the
-//! font set it draws, at the same size or another, runs as any other.
+//! The console tries only fonts that are active on it, the ones the
+//! installed batch lists. So a font that only the draft activates, and a
+//! font set that only the draft holds, wait for Save, and Use says to save
+//! first instead of sending a trial the console would refuse. What the
+//! console draws now refuses nothing: Use of the font set it draws, at the
+//! same size or another, runs as any other.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or by the console's own limits.
-//! - ADR-1205 D4, its note of 2026-11-28: the console may draw trusted fonts the batch does not list yet while the countdown runs.
+//! - ADR-1205 D4: a look uses only active fonts, and the console tries only fonts the batch makes active.
 //! - ADR-1403 D11, "Problems and their fixes": the look's card offers `[f] Fix`.
 
 use vtium_config_core::fontuse::checked::answered;
@@ -62,6 +62,22 @@ pub fn refusal(shared: &Shared, look: &str, set: &str) -> Option<Message> {
         .count();
     if inactive > 0 {
         return Some(words::fonts_not_active(look, inactive));
+    }
+    // active only through the draft: the installed batch does not list
+    // the file the activation acts on, a font of the person's own by the
+    // system copy that stands for it
+    let drafted = fonts
+        .iter()
+        .filter(|f| f.state == State::Active)
+        .filter(|f| {
+            f.copy
+                .as_deref()
+                .or(f.path.as_deref())
+                .is_some_and(|p| !shared.fonts.held(p))
+        })
+        .count();
+    if drafted > 0 {
+        return Some(words::save_activation_first(look, drafted));
     }
     fonts.iter().find_map(|f| match &f.state {
         State::FailsTrust { check, own } => {

@@ -120,8 +120,9 @@ pub struct Confirming {
     pub named: Option<Option<String>>,
 }
 
-/// A switch of Use's that waits to go, in the console's trial form of OSC
-/// 50 that it goes in.
+/// A switch that waits to go whatever the console draws, in the form of
+/// OSC 50 that it goes in: one of the console's trial forms that Use
+/// sends, or the plain switch that gives back a kept look's size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pending {
     /// `trial:SIZE:NAME`: draws the font wanted for Use's countdown, at
@@ -130,6 +131,10 @@ pub enum Pending {
     /// `back:NAME`: ends the countdown and puts back the font wanted at
     /// the size the console drew before Use.
     Back,
+    /// `NAME`, a plain switch: the console gives back the size it drew
+    /// before the first look Enter kept, even where it draws the font
+    /// wanted already, so the switch goes then too.
+    Plain,
 }
 
 /// The answers to the questions at start, until DA1's reply settles what
@@ -146,9 +151,18 @@ struct Answers {
 /// name or one of the console's trial forms, then the query that asks which font
 /// the console draws.
 fn switch(asker: Asker, pt: &str) -> Batch {
+    let pt = carried(pt);
     Batch::new(asker)
         .write(format!("\x1b]50;{pt}\x1b\\").as_bytes())
         .ask(Query::Font)
+}
+
+/// `text` as OSC 50 can carry it: without its C0 and C1 controls. BEL or
+/// ESC would end the sequence early, and the console would run the rest
+/// as sequences of its own. No name the console takes holds a control,
+/// so dropping them loses no font.
+fn carried(text: &str) -> String {
+    text.chars().filter(|c| !c.is_control()).collect()
 }
 
 /// What OSC 50 carries for a switch to `name`: the name, or the trial
@@ -158,7 +172,7 @@ fn switch(asker: Asker, pt: &str) -> Batch {
 /// - ADR-1201 D4, its note of 2026-11-28: the console's trial forms, which Use sends.
 fn osc_50(name: &str, pending: Option<Pending>) -> String {
     match pending {
-        None => name.to_owned(),
+        None | Some(Pending::Plain) => name.to_owned(),
         Some(Pending::Trial(points)) => {
             let size = points.map(|p| p.to_string()).unwrap_or_default();
             format!("trial:{size}:{name}")
@@ -171,6 +185,7 @@ fn osc_50(name: &str, pending: Option<Pending>) -> String {
 /// `OSC 50 ; keep:NAME ST`. The console answers nothing, and the font it
 /// draws stays.
 fn keep(name: &str) -> Vec<u8> {
+    let name = carried(name);
     format!("\x1b]50;keep:{name}\x1b\\").into_bytes()
 }
 
@@ -403,9 +418,10 @@ pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 /// Sends the font the console is to draw, where no switch is outstanding:
 /// one switch at a time, naming whatever is wanted when the last reply
 /// came. A plain switch goes only where the console draws another font
-/// and has not refused this one. A switch of Use's goes whatever the
+/// and has not refused this one. A [`Pending`] switch goes whatever the
 /// console draws, so Use of the font it draws, at its size or another,
-/// runs as any other; the switch that starts Use goes
+/// runs as any other, and a kept look's size goes back even where its
+/// font was the console's already; the switch that starts Use goes
 /// as [`Effect::Trial`], with the line a macro's live run logs before the
 /// bytes go, and asks after the font query whether the trial runs.
 pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
@@ -430,6 +446,10 @@ pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
             points,
             named: None,
         });
+        // the answers to this switch are now the Use's own
+        if let Some(u) = state.using.as_mut() {
+            u.sent = true;
+        }
     }
     let bytes = queue::send(&mut shared.askers, batch);
     let effect = match pending {
@@ -464,6 +484,24 @@ mod tests {
         reply(&mut shared, &mut state, Reply::Font(font.into()));
         reply(&mut shared, &mut state, Reply::Attributes);
         (shared, state)
+    }
+
+    // Every switch's bytes are built here, so a font name that holds a C0
+    // or C1 control, BEL and ESC among them, never reaches OSC 50 with it:
+    // the control would end the sequence early, and the console would run
+    // the rest as sequences of its own.
+    #[test]
+    fn a_switch_never_carries_a_control_character() {
+        let name = "x\x07\x1b]2;owned\u{9c}\x1b\\";
+        let bytes = queue::send(
+            &mut Default::default(),
+            switch(Asker::Switch, &osc_50(name, Some(Pending::Trial(Some(12))))),
+        );
+        assert_eq!(
+            bytes,
+            b"\x1b]50;trial:12:x]2;owned\\\x1b\\\x1b]50;?\x1b\\\x1b[c"
+        );
+        assert_eq!(keep(name), b"\x1b]50;keep:x]2;owned\\\x1b\\");
     }
 
     #[test]

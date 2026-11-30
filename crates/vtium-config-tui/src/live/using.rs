@@ -12,7 +12,8 @@
 //! what happened instead: the console kept its font, which it names; the
 //! console cannot draw the font at the look's size; the console runs a
 //! vtium older than the forms Use sends, which leaves the trial's query
-//! unanswered; or the console gave no answer within the first second.
+//! unanswered; or the console gave no answer within the first second,
+//! where the switch back follows the answers once they come.
 //!
 //! The Looks tab answers `u` with the look its highlight is on, or the
 //! look whose card is open ([`Change::Use`](vtium_config_core::ui::Change::Use)),
@@ -30,10 +31,10 @@
 //! was.
 //!
 //! The switch names the font in the console's trial form of OSC 50,
-//! `trial:SIZE:NAME`, so the console remembers the size it drew before and
-//! lets the font set's helper open the trusted fonts the document
-//! activates, and then asks `trial:?`, which the console answers with the
-//! trial that runs. Enter sends `keep:NAME`, and the switch back
+//! `trial:SIZE:NAME`, so the console remembers the size it drew before,
+//! and then asks `trial:?`, which the console answers with the trial that
+//! runs. The console tries only fonts that are active on it, so a look
+//! whose fonts only the draft activates waits for Save ([`guard`]). Enter sends `keep:NAME`, and the switch back
 //! `back:NAME`. A kept look whose Save does not go through goes back with
 //! a plain switch ([`go_back`]), which gives back the size from before.
 //!
@@ -78,6 +79,10 @@ pub struct Using {
     /// Whether the console's answer showed that the look's font runs,
     /// which starts the countdown.
     pub answered: bool,
+    /// Whether this Use's own switch went to the console. Until it has,
+    /// the answers that come belong to an earlier switch, and say nothing
+    /// of this look.
+    pub sent: bool,
 }
 
 /// What the console's answers to the switch that starts Use showed.
@@ -163,6 +168,13 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
     let Some(font) = font else {
         return Vec::new();
     };
+    // vtium.conf's top-level font-name is read from the text as it
+    // stands, where a line that holds a control character, which vtium
+    // ignores, still reads
+    if font.chars().any(char::is_control) {
+        shared.message = Some(words::font_name_control());
+        return Vec::new();
+    }
     let points = found
         .map(|l| l.points)
         .filter(|&p| p != 0)
@@ -201,6 +213,7 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
         before,
         left: TICKS,
         answered: false,
+        sent: false,
     });
     // the wait is the console's time to answer, and the countdown starts
     // once it does
@@ -219,7 +232,7 @@ pub fn heard(shared: &mut Shared, state: &mut State, asked: &str, heard: Heard) 
     if let Heard::Kept(_) = heard {
         console.refused.insert(asked.to_owned());
     }
-    let Some(u) = state.using.as_mut().filter(|u| u.font == asked) else {
+    let Some(u) = state.using.as_mut().filter(|u| u.sent && u.font == asked) else {
         return Vec::new();
     };
     if heard == Heard::Taken {
@@ -293,31 +306,32 @@ pub fn key(shared: &mut Shared, state: &mut State, key: &Key) -> Keyed {
 }
 
 /// Ends the countdown and gives the console the font and the size it
-/// showed before. While Use's own switch is in flight, the switch back
-/// goes once the console answers it, and a switch that has not gone yet
-/// sends nothing.
+/// showed before. While a switch that starts a trial is in flight, the
+/// switch back goes once the console answers it, and a switch of Use's
+/// that has not gone yet sends nothing.
 pub fn put_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(u) = state.using.take() else {
         return Vec::new();
     };
     shared.message = Some(words::put_back(&u.before));
     shared.console.want = Some(u.before);
-    state.pending = match state.pending {
-        Some(Pending::Trial(_)) => None,
-        _ => Some(Pending::Back),
-    };
+    // a trial may run on the console unless Use's own switch still waits
+    // to go and no switch that starts a trial is in flight
+    let unsent = matches!(state.pending, Some(Pending::Trial(_)));
+    state.pending = (state.confirming.is_some() || !unsent).then_some(Pending::Back);
     follow(shared, state)
 }
 
 /// A look that Enter kept was not saved: the console goes back to
 /// `before`, the font it showed before Use, with a plain switch, which
-/// gives back the size from before too. Then no kept look is left for
-/// leaving to give back. The look's change stays in the draft, and the
-/// message line says so.
+/// gives back the size from before too. The switch goes even where the
+/// look's font is `before`, since the size is what it gives back then.
+/// Then no kept look is left for leaving to give back. The look's change
+/// stays in the draft, and the message line says so.
 pub fn go_back(shared: &mut Shared, state: &mut State, kept: &Kept) -> Vec<Effect> {
     shared.message = Some(words::not_kept(&kept.look, &kept.before));
     shared.console.want = Some(kept.before.clone());
-    state.pending = None;
+    state.pending = Some(Pending::Plain);
     state.kept = false;
     follow(shared, state)
 }
@@ -343,23 +357,19 @@ pub fn unlogged(shared: &mut Shared, state: &mut State, why: String) {
 
 /// One second of the countdown: the next wait, or at its end, the console
 /// put back. Before the console's answer showed the look runs, it is the
-/// end of the wait for that answer: Use ends, and the queries sent with
-/// its switch are forgotten, since no reply to them is awaited now.
+/// end of the wait for that answer: Use ends, and the console is put back
+/// as at the countdown's end, and the message line says no answer came.
+/// The switch's queries stay awaited, because their bytes went: the
+/// answers settle that switch when they come, and the switch back follows
+/// them, which ends a trial the console started late.
 pub fn tick(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
     let Some(u) = state.using.as_mut() else {
         return Vec::new();
     };
     if !u.answered {
-        let console = &mut shared.console;
-        if let Some(u) = state.using.take() {
-            console.want = Some(u.before);
-        }
-        state.pending = None;
-        state.confirming = None;
-        console.in_flight = None;
-        shared.askers.forget(Asker::Switch);
+        let out = put_back(shared, state);
         shared.message = Some(words::no_answer());
-        return Vec::new();
+        return out;
     }
     u.left = u.left.saturating_sub(1);
     if u.left == 0 {
@@ -448,15 +458,16 @@ mod tests {
     }
 
     // A look whose font the document does not activate is refused, worded
-    // as that problem. Once the document activates the trusted font, Use
-    // goes before the document is saved, since the console's font helper
-    // may open it while the countdown runs.
+    // as that problem. A font the draft activates is not active on the
+    // console until Save installs the activation, so Use says to save
+    // first, and once the installed batch lists the font, Use goes.
     //
     // References:
     // - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration.
-    // - ADR-1205 D4, its note of 2026-11-28: the console may draw trusted fonts the batch does not list yet.
+    // - ADR-1205 D4: a look uses only active fonts, and the console tries only those.
     #[test]
-    fn a_look_whose_fonts_the_document_does_not_activate_says_so_until_it_does() {
+    fn a_look_whose_fonts_are_not_active_on_the_console_says_so_until_they_are() {
+        use vtium_config_core::batch::{Folders, Start, View};
         use vtium_config_core::document::{Change, Edit};
         let (mut shared, mut state) = showing("unifont");
         let terminus = "/usr/share/fonts/misc/ter-u16n.otb";
@@ -479,6 +490,25 @@ mod tests {
                 },
             ))
             .expect("the activation");
+        assert_eq!(use_look(&mut shared, &mut state, "strike"), []);
+        assert_eq!(
+            shared.message,
+            Some(words::save_activation_first("strike", 1))
+        );
+        assert_eq!(state.using, None);
+        // Save installed the activation: the batch the system holds lists
+        // the font
+        let mut reads = shared.fonts.reads().cloned().expect("the fixture's reads");
+        let start = Start {
+            fresh: vtium_settings::batch::Batch::default(),
+            folders: Folders {
+                package: "/nonexistent/vtium-test/package-lists".into(),
+                admin: "/nonexistent/vtium-test/batch.d".into(),
+            },
+            trust: vtium_settings::Trust::running_as(0),
+        };
+        reads.view = View::new(Some(format!("{terminus}\n").as_bytes()), &start);
+        shared.read_fonts(reads);
         assert_eq!(
             use_look(&mut shared, &mut state, "strike"),
             [
@@ -488,6 +518,26 @@ mod tests {
             "{:?}",
             shared.message
         );
+    }
+
+    // A look that names no font of its own takes vtium.conf's top-level
+    // font-name, read from the text as it stands. A value that holds BEL or
+    // ESC would end OSC 50 early and send the rest to the console as
+    // sequences of its own, so Use refuses it and sends nothing.
+    #[test]
+    fn a_top_level_font_name_with_a_control_character_is_refused() {
+        use vtium_config_core::document::{Change, Edit};
+        let (mut shared, mut state) = showing("unifont");
+        let text = format!(
+            "font-name = x\x07\x1b]2;owned\x07\n{}[look bare]\nfont-size = 12\n",
+            shared.document().text()
+        );
+        shared
+            .change(Change::new("a look".to_owned(), Edit::Text(text)))
+            .expect("the look");
+        assert_eq!(use_look(&mut shared, &mut state, "bare"), []);
+        assert_eq!(state.using, None);
+        assert_eq!(shared.message, Some(words::font_name_control()));
     }
 
     /// While a macro plays on a scratch copy, `u` says what it would apply
