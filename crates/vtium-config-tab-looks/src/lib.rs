@@ -400,10 +400,18 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
+    /// Find's Enter goes to its item before anything open sees it; then a
+    /// form or a question acts where it owns the action, and the list's
+    /// own keys act on the rest.
     fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
-        let out = match forms::update(self, shared, &action) {
-            Some(out) => out,
-            None => act::update(self, shared, action),
+        let out = if let Some(at) = act::found(&action) {
+            act::go_to(self, shared, at);
+            Vec::new()
+        } else {
+            match forms::update(self, shared, &action) {
+                Some(out) => out,
+                None => act::update(self, shared, action),
+            }
         };
         self.follow(shared);
         if let Some(resource) = self.placed.take() {

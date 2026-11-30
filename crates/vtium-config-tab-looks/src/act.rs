@@ -37,10 +37,6 @@ const ANSWERED_YES: usize = 1;
 
 /// Acts on `action` and returns the commands it makes.
 pub fn update(tab: &mut Looks, shared: &Shared, action: Action) -> Vec<Command> {
-    if let (true, Carries::Item(at)) = (action.is("enter.typing.find"), &action.carries) {
-        go_to(tab, shared, *at);
-        return Vec::new();
-    }
     if action.is(WINDOW_OPS) && action.carries == Carries::Item(ANSWERED_YES) {
         return window_ops_on();
     }
@@ -214,10 +210,23 @@ fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> 
     Vec::new()
 }
 
+/// The item Find's Enter goes to, where `action` is Find's Enter.
+pub(crate) fn found(action: &Action) -> Option<usize> {
+    match (action.is("enter.typing.find"), &action.carries) {
+        (true, Carries::Item(at)) => Some(*at),
+        _ => None,
+    }
+}
+
 /// Find's Enter on an item: the item is highlighted in the list, with
-/// nothing open over it and the filter cleared so the item shows.
-fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
+/// nothing open over it and the filter cleared so the item shows. A form,
+/// a color scheme's screens or a name being typed close as Esc closes
+/// them, so none of them reads Find's Enter as its own.
+pub(crate) fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
     if at < list::items(shared).len() {
+        tab.form = None;
+        tab.scheme = None;
+        tab.naming = None;
         tab.highlight = at;
         tab.open = Open::Nothing;
         tab.filter = None;
