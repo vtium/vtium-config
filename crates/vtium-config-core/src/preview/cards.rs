@@ -10,12 +10,13 @@
 //! text, as many whole sentences as its rows hold ([`running`],
 //! [`crate::specimen::lay_out_card`]). A sentence that does not fit whole
 //! in the rows left is left out rather than cut, and a later, shorter one
-//! that fits still shows.
+//! that fits still shows. The Braille card fills the rows its sentence
+//! leaves with patterns drawn in braille cells ([`card_lines`]).
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, and their sentences.
 
-use vtium_script_samples::{Sample, Sentence};
+use vtium_script_samples::{After, Sample, Sentence};
 
 use super::Place;
 
@@ -23,12 +24,14 @@ use super::Place;
 /// card of their own.
 pub const EVERYDAY: [&str; 3] = ["Latin", "Greek", "Cyrillic"];
 
-/// A script card a tab shows: its script, the sentences it draws, and the
-/// place inside the card's border where its picture goes.
+/// A script card a tab shows: its script, the sentences it draws, what
+/// fills its rows after them, and the place inside the card's border where
+/// its picture goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Card {
     pub script: &'static str,
     pub sentences: &'static [Sentence],
+    pub after: After,
     pub place: Place,
 }
 
@@ -63,6 +66,23 @@ pub fn running(sentences: &[Sentence], fits: impl Fn(&str) -> bool) -> String {
     text
 }
 
+/// The lines of a card of `cols` columns and `rows` rows: the running
+/// text of `sentences` ([`running`]) in the lines `wrap` breaks it into,
+/// then `after`'s lines in every row the sentences leave.
+pub fn card_lines(
+    sentences: &[Sentence],
+    after: After,
+    (cols, rows): (usize, usize),
+    wrap: impl Fn(&str) -> Vec<String>,
+) -> Vec<String> {
+    let text = running(sentences, |t| wrap(t).len() <= rows);
+    let mut lines = wrap(&text);
+    lines.truncate(rows);
+    let left = rows.saturating_sub(lines.len());
+    lines.extend(after.lines(cols, left));
+    lines
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -93,7 +113,7 @@ mod tests {
         Sentence {
             text,
             english: "",
-            source: vtium_script_samples::Source::Provisional,
+            source: vtium_script_samples::Source::Vtium,
         }
     }
 
@@ -119,5 +139,31 @@ mod tests {
         assert_eq!(running(&sentences, at_most(8)), "One two.");
         assert_eq!(running(&sentences, at_most(7)), "Eleven.");
         assert_eq!(running(&sentences, at_most(3)), "");
+    }
+
+    /// `text` in lines of one word each.
+    fn by_word(text: &str) -> Vec<String> {
+        text.split(' ')
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
+            .collect()
+    }
+
+    // the Braille card's patterns fill exactly the rows its sentence
+    // leaves, at the card's width, and a card of any other script shows
+    // its sentences alone
+    #[test]
+    fn the_patterns_fill_the_rows_the_sentence_leaves() {
+        let sentences = [sentence("One two."), sentence("Three.")];
+        let lines = card_lines(&sentences, After::BraillePatterns, (6, 5), by_word);
+        let mut want = by_word("One two. Three.");
+        want.extend(vtium_script_samples::patterns::patterns(6, 2));
+        assert_eq!(lines, want);
+        assert_eq!(lines.len(), 5);
+        let lines = card_lines(&sentences, After::Nothing, (6, 5), by_word);
+        assert_eq!(lines, ["One", "two.", "Three."]);
+        // a sentence that fills the card leaves no row to the patterns
+        let lines = card_lines(&sentences, After::BraillePatterns, (6, 3), by_word);
+        assert_eq!(lines, ["One", "two.", "Three."]);
     }
 }

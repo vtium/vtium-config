@@ -18,6 +18,11 @@
 //! clusters. Any other word that does not fit the rest of a line starts
 //! the next one.
 //!
+//! The Braille card shows its sentence, then fills the rows left with
+//! patterns drawn in braille cells, a curve, bars and a gradient, which
+//! the card draws as it draws the sentence, each cell in the font's own
+//! glyph.
+//!
 //! A syllable that the grapheme rules cut into several clusters, as a
 //! Kannada or Sinhala conjunct is cut, draws here as its clusters, each
 //! from the helper: the card does not run the console's syllable finder.
@@ -30,17 +35,18 @@
 use vtium_font::set::SetFace;
 use vtium_font::{CLUSTER_SCALARS_MAX, Cell, Face, Style};
 use vtium_render::joined::{self, Span};
-use vtium_script_samples::Sentence;
+use vtium_script_samples::{After, Sentence};
 use vtium_term::{Age, ClusterWidth, Glyph, Palette, Terminal, Width};
 
 use super::draw::{INK, MARK, PAPER, origin, outline, over};
 use super::{Origin, PICTURE_MAX, Picture};
 
-/// What a card asks for: its sentences, and the most pixels its picture
-/// takes, across and down.
+/// What a card asks for: its sentences, what fills its rows after them,
+/// and the most pixels its picture takes, across and down.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardAsk {
     pub sentences: &'static [Sentence],
+    pub after: After,
     pub max: (u32, u32),
 }
 
@@ -129,25 +135,22 @@ fn grid(cell: Cell, max: (u32, u32)) -> Option<(usize, usize)> {
 
 /// `sentences` laid out in `cell` as a card shows them: as many whole
 /// sentences, one after another, as the columns and rows that `max` pixels
-/// hold take ([`crate::preview::cards::running`]), through vtium's
-/// terminal; an empty layout where not one sentence fits.
-pub fn lay_out_card(sentences: &[Sentence], cell: Cell, max: (u32, u32)) -> Laid {
+/// hold take ([`crate::preview::cards::running`]), then `after`'s lines in
+/// the rows the sentences leave, through vtium's terminal; an empty layout
+/// where not one cell fits.
+pub fn lay_out_card(sentences: &[Sentence], after: After, cell: Cell, max: (u32, u32)) -> Laid {
     let Some((cols, rows)) = grid(cell, max) else {
         return Laid::default();
     };
-    let text =
-        crate::preview::cards::running(sentences, |t| wrap(t, cols, usize::MAX).len() <= rows);
-    lay_out_text(&text, cell, max)
+    let lines = crate::preview::cards::card_lines(sentences, after, (cols, rows), |t| {
+        wrap(t, cols, usize::MAX)
+    });
+    lay_out_lines(&lines, cols)
 }
 
-/// `text` laid out in `cell`, in as many whole columns and rows as `max`
-/// pixels hold, and at most [`PICTURE_MAX`], through vtium's terminal; an
-/// empty layout where not one cell fits.
-pub fn lay_out_text(text: &str, cell: Cell, max: (u32, u32)) -> Laid {
-    let Some((cols, rows)) = grid(cell, max) else {
-        return Laid::default();
-    };
-    let lines = wrap(text, cols, rows);
+/// `lines`, each at most `cols` columns, laid out through vtium's
+/// terminal, one line to a row; an empty layout where there is no line.
+fn lay_out_lines(lines: &[String], cols: usize) -> Laid {
     if lines.is_empty() {
         return Laid::default();
     }
@@ -322,7 +325,7 @@ mod tests {
 
     #[test]
     fn a_line_takes_the_cells_the_console_gives_it() {
-        let laid = lay_out_text("Hi 我", CELL, (80, 32));
+        let laid = lay_out_card(&[sentence("Hi 我")], After::Nothing, CELL, (80, 32));
         let keys: Vec<(u32, u32, String)> = laid
             .cells
             .iter()
@@ -344,7 +347,7 @@ mod tests {
     #[test]
     fn an_arabic_word_reads_from_the_right_with_its_letters_joined() {
         // seen, lam, alef, meem: سلام
-        let laid = lay_out_text("سلام", CELL, (80, 16));
+        let laid = lay_out_card(&[sentence("سلام")], After::Nothing, CELL, (80, 16));
         let keys: Vec<String> = laid.cells.iter().map(|c| c.key.iter().collect()).collect();
         assert_eq!(laid.cols, 10, "{keys:?}");
         // drawn left to right: meem on its own, since alef joins only the
@@ -360,7 +363,7 @@ mod tests {
     #[test]
     fn a_mark_stays_in_its_letter_s_cluster() {
         // Devanagari ho: ha and the vowel sign o, one cluster of two cells
-        let laid = lay_out_text("हो", CELL, (80, 16));
+        let laid = lay_out_card(&[sentence("हो")], After::Nothing, CELL, (80, 16));
         assert_eq!(laid.cells.len(), 1);
         assert_eq!(laid.cells[0].key, ['ह', 'ो']);
         assert_eq!(laid.cells[0].span, 2);
@@ -371,7 +374,10 @@ mod tests {
 
     #[test]
     fn no_cell_fits_no_layout() {
-        assert_eq!(lay_out_text("abc", CELL, (7, 16)), Laid::default());
+        assert_eq!(
+            lay_out_card(&[sentence("abc")], After::Nothing, CELL, (7, 16)),
+            Laid::default()
+        );
     }
 
     // a word of wide characters, which Chinese and Japanese write without
@@ -390,7 +396,7 @@ mod tests {
         Sentence {
             text,
             english: "",
-            source: vtium_script_samples::Source::Provisional,
+            source: vtium_script_samples::Source::Vtium,
         }
     }
 
@@ -416,7 +422,7 @@ mod tests {
         ];
         // ten columns and three rows; a cell's text has no space, which
         // draws nothing
-        let laid = lay_out_card(&sentences, CELL, (80, 48));
+        let laid = lay_out_card(&sentences, After::Nothing, CELL, (80, 48));
         assert_eq!(rows(&laid), ["Bekind.", "Hithere.", "Yes."]);
         assert_eq!((laid.cols, laid.rows), (9, 3));
     }
@@ -432,10 +438,31 @@ mod tests {
         ];
         // ten columns and two rows: the second sentence would take three
         // more, so the third follows the first
-        let laid = lay_out_card(&sentences, CELL, (80, 32));
+        let laid = lay_out_card(&sentences, After::Nothing, CELL, (80, 32));
         assert_eq!(rows(&laid), ["Bekind.", "Hi."]);
         // where not one sentence fits whole, nothing is drawn
-        let laid = lay_out_card(&sentences[1..2], CELL, (80, 16));
+        let laid = lay_out_card(&sentences[1..2], After::Nothing, CELL, (80, 16));
         assert_eq!(laid, Laid::default());
+    }
+
+    // the Braille card's picture shows its sentence, then the patterns
+    // drawn in braille cells, each cell asked of the font, in exactly the
+    // rows the sentence leaves and across the card's whole width
+    #[test]
+    fn the_braille_card_shows_its_sentence_then_the_patterns() {
+        let braille = vtium_script_samples::of("Braille");
+        assert!(braille.is_some(), "no Braille sentence");
+        let Some(braille) = braille else { return };
+        // 22 columns and 8 rows, as at 100×30
+        let laid = lay_out_card(braille.sentences, braille.after, CELL, (176, 128));
+        let mut want = vec!["⠠⠃⠑⠅⠊⠝⠙⠞⠕⠕⠝⠑".to_owned(), "⠁⠝⠕⠞⠓⠑⠗⠲".to_owned()];
+        want.extend(vtium_script_samples::patterns::patterns(22, 6));
+        assert_eq!(rows(&laid), want);
+        assert_eq!((laid.cols, laid.rows), (22, 8));
+        // every pattern cell is a character of the Braille Patterns block
+        // that the font helper is asked for
+        let (codepoints, _) = asks(&[laid]);
+        assert!(codepoints.contains(&0x2800));
+        assert!(codepoints.contains(&0x28ff));
     }
 }

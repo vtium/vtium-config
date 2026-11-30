@@ -339,11 +339,12 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
     const AMHARIC: [vtium_script_samples::Sentence; 1] = [vtium_script_samples::Sentence {
         text: "እህቶቼ",
         english: "My sisters",
-        source: vtium_script_samples::Source::Provisional,
+        source: vtium_script_samples::Source::Vtium,
     }];
     let cards = [Card {
         script: "Ethiopic",
         sentences: &AMHARIC,
+        after: vtium_script_samples::After::Nothing,
         place: Place::new(38, 19, 22, 8),
     }];
     let preview = Preview::of(
@@ -366,6 +367,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
             display: DISPLAY,
             cards: vec![vtium_config_core::specimen::CardAsk {
                 sentences: &AMHARIC,
+                after: vtium_script_samples::After::Nothing,
                 max: (220, 160),
             }],
         }
