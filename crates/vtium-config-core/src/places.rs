@@ -162,7 +162,7 @@ pub const SYSTEM_ROOT: &str = "VTIUM_CONFIG_SYSTEM_ROOT"; // not on screen: a va
 /// The path a test build reads for `path`, an absolute path of this
 /// machine's folders, with the directory `VTIUM_CONFIG_SYSTEM_CONFIGDIR`
 /// names and the folder `VTIUM_CONFIG_SYSTEM_ROOT` names
-/// ([`machine_path`]).
+/// (`machine_path`).
 #[cfg(any(test, feature = "test-hooks"))]
 pub fn test_machine_path(path: &Path) -> PathBuf {
     let root = std::env::var_os(SYSTEM_ROOT)
