@@ -359,3 +359,30 @@ pub fn apply(shared: &mut Shared, commands: &[Command]) {
         }
     }
 }
+
+/// Makes every later change of `shared`'s document fail with `why`, as
+/// when the draft cannot be written: the same document, on a desk that
+/// refuses each write.
+pub fn refusing(shared: &mut Shared, why: &str) {
+    let mut desk = vtium_config_core::document::InMemory::new();
+    desk.refuse(Some(why.to_owned()));
+    let document = shared.document().clone();
+    shared.documents = vtium_config_core::document::Documents::new(document, Box::new(desk));
+    shared.refresh_fonts();
+}
+
+/// Applies the changes `commands` hold in their order, as the shell's one
+/// change function does: a change to the document through `shared`,
+/// which puts a refusal's reason on the message line, and a message on
+/// the message line.
+pub fn as_shell(shared: &mut Shared, commands: &[Command]) {
+    for c in commands {
+        match c {
+            Command::Change(Change::Document(d)) => {
+                let _ = shared.change(d.clone());
+            }
+            Command::Change(Change::Say(m)) => shared.message = Some(m.clone()),
+            _ => {}
+        }
+    }
+}

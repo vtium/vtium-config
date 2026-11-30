@@ -409,3 +409,42 @@ fn the_search_shows_a_match_once_unless_the_person_opened_active_fonts() {
     search_type(&mut tab, &shared, &mut search, "dejavu");
     assert_eq!(times(&tab), 2);
 }
+
+#[test]
+fn a_font_of_your_own_the_draft_activates_through_its_system_copy_says_not_saved() {
+    let (mut shared, own, copy) = common::with_system_copy("active-own-copy");
+    let mut tab = Fonts::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let file = |path: &PathBuf| {
+        let i = shared.found.fonts.position(path);
+        i.map(Item::File)
+            .unwrap_or_else(|| panic!("no font file {}", path.display()))
+    };
+    let (own_item, copy_item) = (file(&own), file(&copy));
+    let Some(at) = tab.known(&shared).position(own_item) else {
+        panic!("the font of your own is not listed");
+    };
+    let made = tab.update(
+        &shared,
+        vtium_config_core::ui::Action::item("enter.typing.find", at),
+    );
+    assert!(made.is_empty(), "{made:?}");
+    // Space activates the copy that stands for the font
+    let made = act(&mut tab, &shared, "space.view.fonts");
+    assert_eq!(
+        edits(&made),
+        [Edit::Active {
+            path: copy.clone(),
+            change: Some(Batch::Activate),
+        }]
+    );
+    apply(&mut shared, made);
+    let known = tab.known(&shared);
+    for item in [own_item, copy_item] {
+        let Some(at) = known.position(item) else {
+            panic!("{item:?} is not listed");
+        };
+        assert!(known.active(at), "{item:?} is not active");
+        assert_eq!(known.source(at), Some(&Source::NotSaved), "{item:?}");
+    }
+}

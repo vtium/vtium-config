@@ -118,8 +118,9 @@ pub fn frits_dir(shared: &Shared) -> Option<&Path> {
 /// Whether the font set `name` ships with vtium: a set in a category
 /// folder of the font sets' directory, which vtium-config never edits,
 /// renames or removes, and of whose name it installs no set of its own.
-/// The question looks at a few files of one folder, so a tab asks it only
-/// when the person acts on one font set.
+/// The question looks at a few files of one folder, so a tab asks it when
+/// the person acts on a font set or opens a list of font sets, and keeps
+/// the answer for as long as that is open, never asking it on each frame.
 ///
 /// References:
 /// - ADR-1204 D9: the category folders, and a name unique across them.

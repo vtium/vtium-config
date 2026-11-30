@@ -37,7 +37,8 @@ fn said(commands: &[Command]) -> Option<String> {
 
 /// The tab drawn at 100×30, with the font file at `path` highlighted, as
 /// Find highlights it.
-fn on_file(shared: &Shared, path: &str) -> Fonts {
+fn on_file(shared: &Shared, path: impl AsRef<std::path::Path>) -> Fonts {
+    let path = path.as_ref();
     let mut tab = Fonts::new(true);
     screen(&tab, shared, 100, 30, true);
     let i = shared
@@ -45,12 +46,12 @@ fn on_file(shared: &Shared, path: &str) -> Fonts {
         .fonts
         .files()
         .iter()
-        .position(|f| f.path() == std::path::Path::new(path))
-        .unwrap_or_else(|| panic!("no font file {path}"));
+        .position(|f| f.path() == path)
+        .unwrap_or_else(|| panic!("no font file {}", path.display()));
     let at = tab
         .known(shared)
         .position(Item::File(i))
-        .unwrap_or_else(|| panic!("{path} is not listed"));
+        .unwrap_or_else(|| panic!("{} is not listed", path.display()));
     let made = tab.update(shared, Action::item("enter.typing.find", at));
     assert!(made.is_empty(), "{made:?}");
     screen(&tab, shared, 100, 30, true);
@@ -200,4 +201,105 @@ fn the_bar_offers_add_to_set_on_the_list() {
 /// The ids of the rows the tab's bar offers.
 fn contract_rows(tab: &Fonts, shared: &Shared) -> Vec<&'static str> {
     tab.bar(shared).iter().map(|r| r.id).collect()
+}
+
+/// The font of your own, active through its system copy, goes over as
+/// the copy, the file vtium draws: an active system font the scan found,
+/// which is what the Looks tab's form offers for a role. While the copy is
+/// only one the changes not saved make, `[a]` is not offered and says why.
+#[test]
+fn a_font_of_your_own_active_through_its_copy_goes_over_as_the_copy() {
+    use vtium_config_core::batch::Change as Batch;
+    use vtium_config_core::document::{Change as DocChange, Edit};
+    let (mut shared, own, copy) = common::with_system_copy("add-own-copy");
+    let made = shared.change(DocChange::new(
+        "activate the copy",
+        Edit::Active {
+            path: copy.clone(),
+            change: Some(Batch::Activate),
+        },
+    ));
+    assert!(made.is_ok(), "{made:?}");
+    let mut tab = on_file(&shared, &own);
+    assert!(contract_rows(&tab, &shared).contains(&add::ROW));
+    assert!(act(&mut tab, &shared, add::ROW).is_empty());
+    act(&mut tab, &shared, "enter.layer.list");
+    let to = handed(&act(&mut tab, &shared, "enter.layer.list"));
+    assert_eq!(to.path, copy, "the font goes over as {}", to.path.display());
+    // the rule of the Looks tab's form: a font file the scan found, not in
+    // your own folder, trusted and active
+    let Some(f) = shared.found.fonts.file(&to.path) else {
+        panic!("the scan found no {}", to.path.display());
+    };
+    assert!(!f.resource.own && f.resource.trust.is_ok(), "{f:?}");
+    let at = tab.known(&shared).position(Item::File(
+        shared.found.fonts.position(&to.path).unwrap_or_default(),
+    ));
+    assert_eq!(
+        at.and_then(|at| tab.known(&shared).state(at).cloned()),
+        Some(vtium_config_core::fontuse::State::Active)
+    );
+    // the draft installs the font of your own, and the copy is not made yet
+    let mut shared = fixture::padnoir::shared();
+    let own = fixture::found::OWN_FONT;
+    let target = PathBuf::from("/usr/local/share/fonts/Mine-Regular.ttf");
+    let made = shared.change(DocChange::new(
+        "install and activate",
+        Edit::All(vec![
+            Edit::Install {
+                source: PathBuf::from(own),
+                target: Some(target.clone()),
+            },
+            Edit::Active {
+                path: target,
+                change: Some(Batch::Activate),
+            },
+        ]),
+    ));
+    assert!(made.is_ok(), "{made:?}");
+    let mut tab = on_file(&shared, own);
+    assert!(!contract_rows(&tab, &shared).contains(&add::ROW));
+    let made = act(&mut tab, &shared, add::ROW);
+    assert_eq!(
+        said(&made),
+        Some(words::add_after_save("Mine Regular")),
+        "{made:?}"
+    );
+    assert_eq!(tab.node(), "fonts");
+}
+
+/// The first list box marks each font set that ships with vtium, which
+/// takes a look at the font sets' category folders. The question looks
+/// once, when it opens, and not on each frame it draws: a set that a
+/// category folder stops holding keeps its mark while the question is
+/// open, and the next question sees the change.
+#[test]
+fn the_question_looks_at_the_category_folders_once_when_it_opens() {
+    let mut shared = fixture::padnoir::shared();
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("add-ships-once");
+    let shipped = dir.join("console").join("proof.vtfrit");
+    let made = std::fs::create_dir_all(dir.join("console"));
+    assert!(made.is_ok(), "{made:?}");
+    let written = std::fs::write(&shipped, "name=proof\nsource=font:JetBrains Mono\n");
+    assert!(written.is_ok(), "{written:?}");
+    let Some(mut reads) = shared.fonts.reads().cloned() else {
+        panic!("the screen map's machine has no reads");
+    };
+    reads.frits = Some(dir.clone());
+    shared.read_fonts(reads);
+    let marked = words::set_copied_first("proof");
+    let mut tab = on_file(&shared, DEJAVU);
+    assert!(act(&mut tab, &shared, add::ROW).is_empty());
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(rows.contains(&marked), "{rows}");
+    let removed = std::fs::remove_file(&shipped);
+    assert!(removed.is_ok(), "{removed:?}");
+    for (w, h) in SIZES {
+        let rows = rows_of(&screen(&tab, &shared, w, h, true)).join("\n");
+        assert!(rows.contains(&marked), "{w}×{h}: the mark went:\n{rows}");
+    }
+    act(&mut tab, &shared, "esc.layer.list");
+    assert!(act(&mut tab, &shared, add::ROW).is_empty());
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(!rows.contains(&marked), "{rows}");
 }

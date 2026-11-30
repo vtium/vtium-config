@@ -42,6 +42,8 @@ fn vtlook(shared: &Shared) -> Option<String> {
 
 /// `n` among the looks: the change that makes the look, and the card
 /// open on its name being typed; or why the document refuses the look.
+/// The message goes before the change, so a change the document refuses
+/// replaces it with the reason.
 pub fn make(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let name = free_name(shared);
     let edit = Edit::Conf(vec![ConfEdit::LookAdd {
@@ -60,13 +62,13 @@ pub fn make(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         open: CardOpen::Typing(name.clone()),
     });
     vec![
-        Command::Change(UiChange::Document(Change::new(
-            words::look_made(&name),
-            edit,
-        ))),
         Command::Change(UiChange::Say(Message {
             line: words::type_look_name(&name),
             more: None,
         })),
+        Command::Change(UiChange::Document(Change::new(
+            words::look_made(&name),
+            edit,
+        ))),
     ]
 }

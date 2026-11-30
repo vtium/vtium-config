@@ -111,12 +111,24 @@ pub enum Step {
     Role { set: Option<String> },
 }
 
-/// The question, open over the list: the font, what it asks, and the list
-/// box of its choices.
+/// A font set the first list box offers, and whether it ships with vtium,
+/// so its form makes a copy of the person's own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Offered {
+    pub name: String,
+    pub ships: bool,
+}
+
+/// The question, open over the list: the font, what it asks, the font
+/// sets it offers, and the list box of its choices. Whether each font set
+/// ships with vtium takes a look at the font sets' category folders, so
+/// the question looks once, when it opens, and every frame and key reads
+/// what it found.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Adding {
     pub font: Font,
     pub step: Step,
+    pub sets: Vec<Offered>,
     pub list: Box<ListBox>,
 }
 
@@ -134,22 +146,22 @@ struct Asked {
 }
 
 impl Asked {
-    fn of(adding: &Adding, shared: &Shared) -> Asked {
-        Asked::on(&adding.font, &adding.step, shared)
+    fn of(adding: &Adding) -> Asked {
+        Asked::on(&adding.font, &adding.step, &adding.sets)
     }
 
-    fn on(font: &Font, step: &Step, shared: &Shared) -> Asked {
+    fn on(font: &Font, step: &Step, sets: &[Offered]) -> Asked {
         let (texts, picks) = match step {
             Step::Set => {
                 let mut texts = vec![words::NEW_FONT_SET.to_owned()];
                 let mut picks = vec![Pick::Set(None)];
-                for name in font_sets(shared) {
-                    texts.push(if fontset::ships(shared, &name) {
-                        words::set_copied_first(&name)
+                for set in sets {
+                    texts.push(if set.ships {
+                        words::set_copied_first(&set.name)
                     } else {
-                        name.clone()
+                        set.name.clone()
                     });
-                    picks.push(Pick::Set(Some(name)));
+                    picks.push(Pick::Set(Some(set.name.clone())));
                 }
                 (texts, picks)
             }
@@ -184,15 +196,22 @@ impl Choices<Pick> for Asked {
 }
 
 /// The font sets a font can go into, by name: the installed ones and
-/// those the document adds, less those it removes at the next save.
-fn font_sets(shared: &Shared) -> Vec<String> {
+/// those the document adds, less those it removes at the next save; each
+/// with whether it ships with vtium.
+fn font_sets(shared: &Shared) -> Vec<Offered> {
     let document = shared.document();
     let sets = &document.content().font_sets;
     let mut names: std::collections::BTreeSet<String> =
         document.installed().frits.keys().cloned().collect();
     names.extend(sets.kept.keys().cloned());
     names.retain(|n| !sets.removed.contains(n));
-    names.into_iter().collect()
+    names
+        .into_iter()
+        .map(|name| Offered {
+            ships: fontset::ships(shared, &name),
+            name,
+        })
+        .collect()
 }
 
 /// A message with nothing behind it.
@@ -203,18 +222,40 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
+/// What a style's file gives Add to a font set.
+enum Usable {
+    /// The file a font set draws, with the faces the font helper described.
+    File(PathBuf, Vec<Face>),
+    /// The style is not active.
+    NotActive,
+    /// A font of your own whose system copy only the changes not saved
+    /// make, so no font set can name the copy before the save.
+    AfterSave,
+}
+
 /// The font the highlighted row stands for, or what the message line says
 /// instead: a family's active files, or a style's file where it is
-/// active.
+/// active. A font of your own that is a system font too is active through
+/// its system copy, which is the file vtium draws, so the copy goes over,
+/// as Space activates it, and the Looks tab's form offers it as it offers
+/// every active system font.
 fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> {
-    let files = shared.found.fonts.files();
-    let one = |at: usize| -> Option<(PathBuf, Vec<Face>)> {
-        let Some(Item::File(i)) = known.items.get(at) else {
-            return None;
+    let fonts = &shared.found.fonts;
+    let table = shared.fonts.table();
+    let one = |at: usize| -> Usable {
+        let Some(f) = known.items.get(at).and_then(|item| match item {
+            Item::File(i) => fonts.files().get(*i),
+            _ => None,
+        }) else {
+            return Usable::NotActive;
         };
-        let f = files.get(*i)?;
-        (known.state(at) == Some(&State::Active))
-            .then(|| (f.path().to_path_buf(), f.faces().to_vec()))
+        if known.state(at) != Some(&State::Active) {
+            return Usable::NotActive;
+        }
+        match fonts.file(table.acting(f.path())) {
+            Some(drawn) => Usable::File(drawn.path().to_path_buf(), drawn.faces().to_vec()),
+            None => Usable::AfterSave,
+        }
     };
     // a style by its family and style, as its facts head it
     let name_of = |at: usize| {
@@ -224,7 +265,8 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
             .map(|f| f[0].clone())
             .unwrap_or_default();
         match known.items.get(at) {
-            Some(Item::File(i)) => files
+            Some(Item::File(i)) => fonts
+                .files()
                 .get(*i)
                 .and_then(|f| f.faces().first())
                 .map_or(family, |face| words::face_name(&face.family, &face.style)),
@@ -241,27 +283,34 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
     match known.entry(e) {
         Some(Entry::Node(n)) if n.level == Level::Family => {
             let name = vtium_config_widgets::canvas::printable(&n.name);
-            let files: Vec<_> = known
-                .tree
-                .under(&known.layout, e)
-                .into_iter()
-                .filter_map(one)
-                .collect();
-            if files.is_empty() {
-                return Err(words::add_not_active(&name));
+            let mut after_save = false;
+            let mut files = Vec::new();
+            for at in known.tree.under(&known.layout, e) {
+                match one(at) {
+                    Usable::File(path, faces) => files.push((path, faces)),
+                    Usable::AfterSave => after_save = true,
+                    Usable::NotActive => {}
+                }
             }
-            Ok(Font { name, files })
+            match (files.is_empty(), after_save) {
+                (false, _) => Ok(Font { name, files }),
+                (true, true) => Err(words::add_after_save(&name)),
+                (true, false) => Err(words::add_not_active(&name)),
+            }
         }
         Some(Entry::Node(_)) | None => Err(words::ADD_ON_GROUP.to_owned()),
         Some(Entry::Leaf { at, .. }) => match known.items.get(*at) {
             Some(Item::BuiltIn(_)) => Err(words::ADD_BUILT_IN.to_owned()),
             _ => {
                 let name = vtium_config_widgets::canvas::printable(&name_of(*at));
-                let file = one(*at).ok_or_else(|| words::add_not_active(&name))?;
-                Ok(Font {
-                    name,
-                    files: vec![file],
-                })
+                match one(*at) {
+                    Usable::File(path, faces) => Ok(Font {
+                        name,
+                        files: vec![(path, faces)],
+                    }),
+                    Usable::AfterSave => Err(words::add_after_save(&name)),
+                    Usable::NotActive => Err(words::add_not_active(&name)),
+                }
             }
         },
     }
@@ -279,10 +328,12 @@ pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {
     let known = tab.known(shared);
     match font_at(tab, shared, &known) {
         Ok(font) => {
-            let list = Box::new(ListBox::open(NODE, &Asked::on(&font, &Step::Set, shared)));
+            let sets = font_sets(shared);
+            let list = Box::new(ListBox::open(NODE, &Asked::on(&font, &Step::Set, &sets)));
             tab.open = crate::Open::Adding(Box::new(Adding {
                 font,
                 step: Step::Set,
+                sets,
                 list,
             }));
             Vec::new()
@@ -308,12 +359,9 @@ pub fn rect(tab: &Fonts, shared: &Shared, adding: &Adding) -> Rect {
         .iter()
         .find(|(_, s)| *s == tab.sel)
         .map_or(panes.list.y, |(r, _)| r.y);
-    adding.list.place(
-        &Asked::of(adding, shared),
-        area,
-        y,
-        panes.list.x.saturating_add(1),
-    )
+    adding
+        .list
+        .place(&Asked::of(adding), area, y, panes.list.x.saturating_add(1))
 }
 
 /// The keys and clicks of the question: a kept font set moves on to the
@@ -324,7 +372,7 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command>
         return Vec::new();
     };
     let rect = rect(tab, shared, adding);
-    let asked = Asked::of(adding, shared);
+    let asked = Asked::of(adding);
     let at = crate::act::click(action);
     let key = crate::act::pressed(action);
     let crate::Open::Adding(adding) = &mut tab.open else {
@@ -338,7 +386,7 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command>
     match outcome {
         Outcome::Kept(Pick::Set(set)) => {
             let step = Step::Role { set };
-            *adding.list = ListBox::open(NODE, &Asked::on(&adding.font, &step, shared));
+            *adding.list = ListBox::open(NODE, &Asked::on(&adding.font, &step, &adding.sets));
             adding.step = step;
             Vec::new()
         }
@@ -371,15 +419,15 @@ pub fn update(tab: &mut Fonts, shared: &Shared, action: &Action) -> Vec<Command>
 /// The facts beside the list while the question is open, `width` cells
 /// wide: the font, what the question asks, and what the highlighted
 /// choice means, each wrapped to the pane.
-pub fn lines(adding: &Adding, shared: &Shared, width: usize) -> Vec<FactLine> {
-    let asked = Asked::of(adding, shared);
+pub fn lines(adding: &Adding, width: usize) -> Vec<FactLine> {
+    let asked = Asked::of(adding);
     let highlighted = asked.picks.get(adding.list.highlight());
     let mut parts: Vec<(String, Role)> = vec![(words::add_title(&adding.font.name), Role::Heading)];
     match &adding.step {
         Step::Set => {
             parts.push((words::ASK_SET.to_owned(), Role::Row));
             if let Some(Pick::Set(Some(name))) = highlighted
-                && fontset::ships(shared, name)
+                && adding.sets.iter().any(|s| s.ships && s.name == *name)
             {
                 parts.push((words::SHIPS_COPIED.to_owned(), Role::Dim));
             }
@@ -412,17 +460,14 @@ pub fn lines(adding: &Adding, shared: &Shared, width: usize) -> Vec<FactLine> {
 pub fn offers_search(tab: &Fonts, shared: &Shared, adding: &Adding) -> bool {
     adding
         .list
-        .offers_search(&Asked::of(adding, shared), rect(tab, shared, adding))
+        .offers_search(&Asked::of(adding), rect(tab, shared, adding))
 }
 
 /// Draws the question's list box over the list.
 pub fn draw(tab: &Fonts, adding: &Adding, shared: &Shared, buf: &mut Buffer, color: bool) {
-    adding.list.draw(
-        &Asked::of(adding, shared),
-        buf,
-        rect(tab, shared, adding),
-        color,
-    );
+    adding
+        .list
+        .draw(&Asked::of(adding), buf, rect(tab, shared, adding), color);
 }
 
 /// The search of the question's list box, where it has one.
@@ -438,5 +483,5 @@ pub fn places(
 ) -> vtium_config_widgets::list_box::Places {
     adding
         .list
-        .places(&Asked::of(adding, shared), rect(tab, shared, adding))
+        .places(&Asked::of(adding), rect(tab, shared, adding))
 }

@@ -564,3 +564,49 @@ pub fn snapshot(name: &str, text: &str) {
         path.display()
     );
 }
+
+/// The screen map's machine, where the font of your own sits in a real
+/// folder `own`, and the system fonts folder holds a copy of it with the
+/// same bytes, trusted, which nothing activates: so the font is a system
+/// font already, and stands as its copy does. Each folder is made under
+/// the test's temporary folder `name`. Returns the machine, the own
+/// font's path and its copy's.
+pub fn with_system_copy(name: &str) -> (Shared, PathBuf, PathBuf) {
+    use vtium_config_core::discover::Place;
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let (own_dir, system_dir) = (root.join("own"), root.join("system"));
+    for dir in [&own_dir, &system_dir] {
+        let made = std::fs::create_dir_all(dir);
+        assert!(made.is_ok(), "cannot make {}: {made:?}", dir.display());
+    }
+    let (own, copy) = (
+        own_dir.join("Mine-Regular.ttf"),
+        system_dir.join("Mine-Regular.ttf"),
+    );
+    for path in [&own, &copy] {
+        let written = std::fs::write(path, b"the font Mine, Regular");
+        assert!(written.is_ok(), "cannot write {}", path.display());
+    }
+    let mut shared = fixture::padnoir::shared();
+    let mut files = shared.found.fonts.files().to_vec();
+    let Some(at) = files
+        .iter()
+        .position(|f| f.path() == std::path::Path::new(fixture::found::OWN_FONT))
+    else {
+        panic!("the screen map has no font of your own");
+    };
+    let mut system = files[at].clone();
+    files[at].resource.path = own.clone();
+    system.resource.path = copy.clone();
+    system.resource.own = false;
+    system.resource.trust = Ok(());
+    system.place = Place::System;
+    files.push(system);
+    shared.found.fonts = vtium_config_core::found::fonts::Fonts::new(files);
+    let Some(mut reads) = shared.fonts.reads().cloned() else {
+        panic!("the screen map's machine has no reads");
+    };
+    reads.system_fonts = Some(system_dir);
+    shared.read_fonts(reads);
+    (shared, own, copy)
+}

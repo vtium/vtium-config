@@ -432,6 +432,12 @@ pub const KEEP_EDIT: &str = "Keep the changes";
 /// which stays as it is.
 pub const NAME_ON_EDIT: &str = "The form keeps the font set's name. [F2] in the list renames it.";
 
+/// What the message line says when the form on a font set of your own
+/// closes on its last row with nothing changed, which writes nothing.
+pub fn set_unchanged(name: &str) -> String {
+    format!("Nothing changed in font set {name}, so nothing is written.")
+}
+
 /// The name of the change that writes an edited font set.
 pub fn edited(name: &str) -> String {
     format!("edit the font set {name}")
@@ -467,6 +473,12 @@ pub fn edit_copies_set(name: &str) -> String {
 /// What the message line says when the Fonts tab hands the form a font
 /// that the role's list does not offer.
 pub const NOT_OFFERED: &str = "The form does not offer that font for this role: it is not active, or the font helper has not described it yet.";
+
+/// What the message line says when the Fonts tab hands over a font for
+/// another font set while the open font set form holds changes, which the
+/// form keeps.
+pub const FORM_HOLDS_CHANGES: &str =
+    "The font set form holds changes. [Esc] drops them, then add the font again.";
 
 /// Why a typed name cannot name a font set the configuration adds.
 pub fn set_taken(name: &str) -> String {

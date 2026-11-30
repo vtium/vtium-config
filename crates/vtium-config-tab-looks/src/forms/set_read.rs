@@ -22,7 +22,7 @@ use vtium_config_core::fontset::{self, Block, SetRole, ToFontSet};
 use vtium_config_core::ui::{Command, Shared};
 use vtium_font_helper::describe::Face;
 
-use super::new_frit::{self, Field, Form, NewFrit, Pick};
+use super::new_frit::{self, Field, Form, FormOpen, NewFrit, Pick};
 use super::{say, set_name, words};
 use crate::{Looks, Open, sizes};
 
@@ -209,6 +209,7 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
         Some(name.to_owned())
     };
     Some(Form {
+        opened: frit.clone(),
         frit,
         editing,
         ..Form::default()
@@ -217,24 +218,36 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
 
 /// The font another tab hands the tab, `to`: the form for its font set,
 /// a new one or an existing one as [`form_on`] opens it, at the role, with
-/// the font in it. Whatever was open over the list closes.
+/// the font in it. Whatever else was open over the list closes. An open
+/// form never loses its changes: where it edits `to`'s font set in place,
+/// the font goes into it beside them; where it holds changes for another
+/// set, it stays as it is, and the message line says why.
 pub fn take(tab: &mut Looks, shared: &Shared, to: &ToFontSet) -> Vec<Command> {
-    let mut form = match &to.set {
-        None => Form::default(),
-        Some(name) => match form_on(shared, name) {
-            Some(form) => form,
-            None => return say(words::no_such_set(name)),
+    let edits_it = |form: &Form| to.set.is_some() && form.editing == to.set;
+    let (mut form, mut out) = match tab.form.take() {
+        Some(open) if edits_it(&open) => (open, Vec::new()),
+        Some(open) if open.changed() => {
+            tab.form = Some(open);
+            return say(words::FORM_HOLDS_CHANGES);
+        }
+        open => match &to.set {
+            None => (Form::default(), Vec::new()),
+            Some(name) => match form_on(shared, name) {
+                Some(form) if form.editing.is_none() => (form, say(words::edit_copies_set(name))),
+                Some(form) => (form, Vec::new()),
+                None => {
+                    tab.form = open;
+                    return say(words::no_such_set(name));
+                }
+            },
         },
     };
     let field = Field::of(to.role);
     form.row = field.row();
+    form.open = FormOpen::Nothing;
     tab.open = Open::Nothing;
     tab.scheme = None;
     tab.naming = None;
-    let mut out = match &to.set {
-        Some(name) if form.editing.is_none() => say(words::edit_copies_set(name)),
-        _ => Vec::new(),
-    };
     match pick_for(shared, field, &to.path) {
         Some(pick) => {
             let there =
