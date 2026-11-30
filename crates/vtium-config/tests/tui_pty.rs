@@ -1065,6 +1065,9 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
 /// sudo, `vtium` and `systemctl` that refuse what the real ones refuse,
 /// `vtium console enable` and `systemctl` a user who is not root, and that
 /// write each command root ran to `ran`; sudo's stand-in installs nothing.
+/// sudo's stand-in runs a program it is given by its full path, such as
+/// the `/usr/bin/systemctl` the build names, from the stand-ins' folder,
+/// so the host's own systemctl never runs.
 /// vtium runs on VT 2, and the current draft, `pty`, gives a head VT 12.
 /// Returns the fixture's root and the options that name the stand-ins.
 fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
@@ -1073,7 +1076,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
@@ -1314,7 +1317,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     // vtium.conf, and installs nothing
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     let draft =
         std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
@@ -1383,7 +1386,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
         // vtium.conf, and installs nothing
         script::executable(
             &root.join("sudo"),
-            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
         );
         let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
         let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
