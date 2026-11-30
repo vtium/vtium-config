@@ -419,7 +419,7 @@ vtium\-config update
 .fi
 .RE
 .SH OPTIONS
-The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with.
+The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with. It runs each by its full path, and the commands that enable, start and restart vtium with a PATH of the system's own folders.
 .TP
 \fB\-\-configdir\fR \fIDIR\fR
 the directory of vtium.conf, instead of /etc/vtium

@@ -184,7 +184,7 @@ impl Machine {
                     ),
                 ))
             }
-            ["systemctl", verb @ ("start" | "restart"), units @ ..] => {
+            [vts::SYSTEMCTL, verb @ ("start" | "restart"), units @ ..] => {
                 if !root {
                     return Ok((
                         false,
@@ -291,8 +291,8 @@ fn a_vt_a_head_names_where_vtium_is_not_enabled_is_enabled_and_started_after_a_y
         m.changes(),
         [
             "root /usr/bin/vtium console enable --direct 12",
-            "root systemctl start vtium@tty12",
-            "root systemctl restart vtium@tty2 vtium@tty3",
+            "root /usr/bin/systemctl start vtium@tty12",
+            "root /usr/bin/systemctl restart vtium@tty2 vtium@tty3",
         ],
         "{out}"
     );
@@ -384,7 +384,7 @@ fn nothing_starts_or_restarts_without_a_yes() {
         );
         assert_eq!(asked.len(), usize::from(answer.is_some()), "{answer:?}");
         assert!(
-            out.ends_with("To apply the new vtium.conf now, run:\n  sudo systemctl start vtium@tty12\n  sudo systemctl restart vtium@tty2 vtium@tty3\n"),
+            out.ends_with("To apply the new vtium.conf now, run:\n  sudo /usr/bin/systemctl start vtium@tty12\n  sudo /usr/bin/systemctl restart vtium@tty2 vtium@tty3\n"),
             "{answer:?}: {out}"
         );
         let applied = if answer.is_some() {
@@ -406,8 +406,8 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
         seat.changes(),
         [
             "root /usr/bin/vtium console enable --seat 12",
-            "root systemctl start vtium-seat@tty12",
-            "root systemctl restart vtium-seat@tty2",
+            "root /usr/bin/systemctl start vtium-seat@tty12",
+            "root /usr/bin/systemctl restart vtium-seat@tty2",
         ],
         "{out}"
     );
@@ -641,8 +641,8 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
         cli,
         &[
             "root /usr/bin/vtium console enable --direct 12",
-            "root systemctl start vtium@tty12",
-            "root systemctl restart vtium@tty2 vtium@tty3",
+            "root /usr/bin/systemctl start vtium@tty12",
+            "root /usr/bin/systemctl restart vtium@tty2 vtium@tty3",
         ]
     );
     assert_eq!(cli_asked.len(), 1, "{cli_after}");
@@ -855,4 +855,35 @@ fn an_install_into_other_directories_leaves_the_vts_alone() {
         paths: &paths,
     };
     assert_eq!(session.via(), Some(vec![OsString::from("sudo")]));
+}
+
+/// As root, `apply` runs `vtium console` and `systemctl` with a PATH of
+/// its own, whatever PATH the person who ran sudo carried over, so that a
+/// program of the person's own named `systemctl`, or one that `vtium
+/// console` looks up, never runs as root.
+#[test]
+fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
+    let b = bench("root-path");
+    let console = b.root.join("console");
+    let status = Machine::default().status();
+    script::executable(
+        &console,
+        &format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$PATH\" >> \"$0.path\"\nif [ \"$2\" = status ]; then\ncat <<'EOF'\n{status}EOF\nfi\nexit 0\n"
+        ),
+    );
+    let mut out = Vec::new();
+    let outcome = vts::after_apply(
+        After::Enable,
+        CONF,
+        &console.clone().into(),
+        &mut vts::run_as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    // the status and the enable on VT 12 ran, and nothing started
+    assert_eq!(outcome.applied, Applied::Declined, "{out}");
+    let paths = std::fs::read_to_string(b.root.join("console.path")).expect("the console ran");
+    let paths: Vec<&str> = paths.lines().collect();
+    assert_eq!(paths, [vts::ROOT_PATH; 2], "{out}");
 }

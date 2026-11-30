@@ -405,7 +405,7 @@ pub(super) fn apply(
             after,
             &conf,
             &targets.vtium,
-            &mut crate::drafts::run_child,
+            &mut crate::vts::run_as_root,
             out,
         );
     }

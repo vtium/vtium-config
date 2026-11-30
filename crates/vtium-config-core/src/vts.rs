@@ -17,7 +17,11 @@
 //! shows what `vtium console` prints, refusals included. Each command that
 //! changes the system runs through `via`, the route that ran `apply DIR`:
 //! sudo for a user, nothing for root. `systemctl` starts and restarts
-//! vtium only after the person's yes.
+//! vtium only after the person's yes, and runs by the path the build names,
+//! [`SYSTEMCTL`]. As root, `apply` runs each command of the step with a
+//! PATH of its own, [`ROOT_PATH`] ([`run_as_root`]), so neither a program
+//! the caller put on PATH nor one that `vtium console` looks up on PATH
+//! runs as root.
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -25,6 +29,42 @@ use std::io::Write;
 
 use crate::apply::{Ask, Runner};
 use crate::draft::After;
+
+/// The `systemctl` that starts and restarts vtium, set at build time with
+/// `SYSTEMCTL_PROGRAM`.
+pub const SYSTEMCTL: &str = match option_env!("SYSTEMCTL_PROGRAM") {
+    Some(p) => p,
+    None => "/usr/bin/systemctl",
+};
+
+/// The PATH each command of the step after an install runs with as root,
+/// whatever PATH sudo carried over from the person who ran it.
+pub const ROOT_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
+
+/// Runs `argv` as `apply` runs each command of the step after an install
+/// as root: a plain child with the terminal's standard input and
+/// [`ROOT_PATH`] as its PATH, so the program and every program it looks up
+/// come from the system's own folders. Says whether it succeeded, and what
+/// it printed.
+pub fn run_as_root(argv: &[OsString]) -> std::io::Result<(bool, String)> {
+    let Some((program, args)) = argv.split_first() else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            crate::words::NO_INSTALL_COMMAND,
+        ));
+    };
+    let ran = std::process::Command::new(program)
+        .args(args)
+        .env("PATH", ROOT_PATH)
+        .stdin(std::process::Stdio::inherit())
+        .output()?;
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&ran.stdout),
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    Ok((ran.status.success(), said))
+}
 
 /// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -362,7 +402,8 @@ impl Offer {
     }
 
     /// The commands that apply the file: `systemctl start` on the VTs to
-    /// start and `systemctl restart` on those to restart.
+    /// start and `systemctl restart` on those to restart, with the
+    /// `systemctl` the build names.
     pub fn commands(&self) -> Vec<Vec<OsString>> {
         let mut out = Vec::new();
         for (verb, vts) in [("start", &self.start), ("restart", &self.restart)] {
@@ -370,7 +411,7 @@ impl Offer {
                 continue;
             }
             let mut argv = self.via.clone();
-            argv.extend(["systemctl".into(), verb.into()]);
+            argv.extend([SYSTEMCTL.into(), verb.into()]);
             argv.extend(vts.iter().map(|(vt, mode)| mode.unit(*vt).into()));
             out.push(argv);
         }
