@@ -76,6 +76,17 @@ pub trait Tab<S: Previews + Fixes, A, C> {
     /// a selection the view needs to scroll comes from the tab's state.
     fn draw(&self, shared: &S, frame: &mut Frame<'_>, area: Rect);
 
+    /// How many rows from the top of `area` the tab's lines take, as it
+    /// stands, where they end above the area's foot, such as a font's
+    /// detail shorter than the viewer. A sheet the shell opens over the
+    /// tab then starts under those rows, so it covers none of them. Where
+    /// the area has no room for both, the shell draws the tab in the rows
+    /// above the sheet, and the tab cuts its last line there with `…`. A
+    /// tab that fills its area answers `None`, and a sheet opens over it.
+    fn rows_taken(&self, _shared: &S, _area: Rect) -> Option<u16> {
+        None
+    }
+
     /// Acts on `action`, which the navigation module read from the key
     /// table's row for the key, and returns what follows: effects for the
     /// loop, changes to `shared`, and requests to the navigation module.

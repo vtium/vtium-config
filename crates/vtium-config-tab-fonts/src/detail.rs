@@ -2,10 +2,12 @@
 //! as a labelled line, the whole path, each face the font helper found
 //! with its format, kind, coverage and sizes, the state and the trust
 //! check it fails, where its activation comes from, a duplicate mark and
-//! the looks that use it. A long fact wraps under its label, so nothing
-//! is cut here, and Up and Down scroll the detail where it is taller than
-//! the viewer. The detail changes nothing; only Enter on a font of your
-//! own acts, by asking to install it as a system font.
+//! the looks that use it. A long fact wraps under its label, and Up and
+//! Down scroll the detail where it is taller than the viewer. Where rows
+//! are left below the last one shown, as under the question before a font
+//! of your own is installed, that row ends with `…`. The detail changes
+//! nothing; only Enter on a font of your own acts, by asking to install
+//! it as a system font.
 //!
 //! References:
 //! - ADR-1205 D8: a font's view shows what it covers and the sizes it
@@ -215,9 +217,12 @@ pub fn last_top(rows: usize, height: usize) -> usize {
 }
 
 /// Draws the detail's `rows` in `rect`, from `top`, its title kept at the
-/// top.
+/// top. Where rows are left below the last one `rect` holds, that one
+/// ends with `…`.
 pub fn draw(rows: &[(String, Role)], top: usize, buf: &mut Buffer, rect: Rect, color: bool) {
     let height = usize::from(rect.height);
+    let width = usize::from(rect.width);
+    let below = rows.len().saturating_sub(top) > height;
     let shown = rows
         .iter()
         .take(1)
@@ -226,7 +231,11 @@ pub fn draw(rows: &[(String, Role)], top: usize, buf: &mut Buffer, rect: Rect, c
     for (i, (text, role)) in shown.enumerate() {
         let Ok(dy) = u16::try_from(i) else { break };
         let y = rect.y.saturating_add(dy);
-        let text = canvas::fit(text, usize::from(rect.width));
+        let text = if below && i.saturating_add(1) == height {
+            cut(text, width)
+        } else {
+            canvas::fit(text, width)
+        };
         put(
             buf,
             rect.x,
@@ -235,5 +244,62 @@ pub fn draw(rows: &[(String, Role)], top: usize, buf: &mut Buffer, rect: Rect, c
             role.style(color).cell(),
             rect.right(),
         );
+    }
+}
+
+/// `text` in `width` cells, ending with `…` to say that rows are left
+/// below it.
+fn cut(text: &str, width: usize) -> String {
+    let mut line = canvas::fit(&format!("{text} …"), width);
+    if !line.ends_with('…') {
+        line.pop();
+        line.push('…');
+    }
+    line
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The rows of `buf` as text, their trailing spaces cut.
+    fn text(buf: &Buffer) -> Vec<String> {
+        let a = buf.area;
+        (a.y..a.bottom())
+            .map(|y| {
+                let row: String = (a.x..a.right())
+                    .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
+                    .collect();
+                row.trim_end().to_owned()
+            })
+            .collect()
+    }
+
+    fn five() -> Vec<(String, Role)> {
+        ["Title", "", "one", "two", "three"]
+            .iter()
+            .map(|t| ((*t).to_owned(), Role::Row))
+            .collect()
+    }
+
+    #[test]
+    fn the_last_row_shown_ends_with_an_ellipsis_where_rows_are_left_below() {
+        let rect = Rect::new(0, 0, 20, 4);
+        let mut buf = Buffer::empty(rect);
+        draw(&five(), 0, &mut buf, rect, false);
+        assert_eq!(text(&buf), ["Title", "", "one", "two …"]);
+    }
+
+    #[test]
+    fn a_detail_that_fits_ends_with_no_ellipsis() {
+        let rect = Rect::new(0, 0, 20, 5);
+        let mut buf = Buffer::empty(rect);
+        draw(&five(), 0, &mut buf, rect, false);
+        assert_eq!(text(&buf), ["Title", "", "one", "two", "three"]);
+        // scrolled to its foot, the title stays and the rest fits
+        let rect = Rect::new(0, 0, 20, 4);
+        let mut buf = Buffer::empty(rect);
+        draw(&five(), 1, &mut buf, rect, false);
+        assert_eq!(text(&buf), ["Title", "one", "two", "three"]);
     }
 }

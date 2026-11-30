@@ -373,6 +373,31 @@ impl Layout {
         }
     }
 
+    /// What CONFIGURATION holds from the document's row `from` down to
+    /// NEW PATH, where a dock of NEW PATH covers it: `None` where those
+    /// rows hold no box and no note, else how many paths lie there whole,
+    /// each counted by its terminal's box.
+    pub fn under_dock(&self, from: usize) -> Option<usize> {
+        let to = self.new_path.start;
+        let boxes = self.boxes.iter().filter(|b| b.bottom() > from && b.y < to);
+        let notes = self.notes.iter().any(|n| n.y >= from && n.y < to);
+        let mut any = notes;
+        let mut whole = 0usize;
+        for b in boxes {
+            any = true;
+            let terminal = matches!(
+                b.obj,
+                Obj::Doc(_, Slot::Terminal)
+                    | Obj::Roam(Slot::Terminal)
+                    | Obj::Nothing(Slot::Terminal)
+            );
+            if terminal && b.y >= from {
+                whole = whole.saturating_add(1);
+            }
+        }
+        any.then_some(whole)
+    }
+
     /// The boxes in reading order, across and then down.
     pub fn reading(&self) -> Vec<&Boxed> {
         let mut out: Vec<&Boxed> = self.boxes.iter().collect();

@@ -297,14 +297,23 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     let shown = layout_at(app, size);
     let regions = *shown.frame.regions();
     let nav = app.nav();
-    if let Some(tab) = app.tabs().get(nav.tab()) {
-        tab.draw(app.shared(), frame, regions.viewer);
+    let tab = app.tabs().get(nav.tab());
+    let sheet = crate::live::sheet::open(app, regions.viewer).map(|open| {
+        let taken = tab.and_then(|t| t.rows_taken(app.shared(), regions.viewer));
+        let (viewer, area) = open.place(regions.viewer, taken);
+        (open, viewer, area)
+    });
+    if let Some(tab) = tab {
+        let viewer = sheet.as_ref().map_or(regions.viewer, |s| s.1);
+        tab.draw(app.shared(), frame, viewer);
     }
     let message = message(app);
     let color = app.color();
     let buf = frame.buffer_mut();
     shown.frame.draw(buf, message.as_ref(), color);
-    crate::live::sheet::draw(app, buf, regions.viewer, color);
+    if let Some((open, _, area)) = &sheet {
+        open.draw(buf, *area, color);
+    }
     let find = nav.sheets().last().is_some_and(|s| s.search().is_some());
     if let (Some(search), Some(area), false) = (search_shown(app), regions.search, find) {
         search::row::draw(search, buf, area, color);
