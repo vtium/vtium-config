@@ -21,15 +21,40 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
+/// The fonts the fixture's machine holds in its `/usr/share/fonts`, from
+/// the tests' fixtures: the Fonts tab finds these two and no other.
+const MACHINE_FONTS: [&str; 2] = ["DejaVuSansMono-ascii.ttf", "NotoNaskhArabic-beh-fatha.ttf"];
+
 /// A folder of the test's own, with a vtium.conf and an empty font set
-/// directory, and the devices of none.
+/// directory, and the devices of none. The machine the binary reads is
+/// the fixture's too: its system configuration directory `etc`, empty,
+/// in place of `/etc/vtium`; its folders under `machine`, where
+/// `usr/share/fonts` holds [`MACHINE_FONTS`], in place of this machine's
+/// `/usr/share/fonts`, kbd's folders and the others; and its person's
+/// home, cache and data under `home`. So the screen a macro checks is the
+/// same on every machine that runs the test.
 fn fixture(test: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("macro-cli-{test}"));
     let _ = std::fs::remove_dir_all(&root);
-    std::fs::create_dir_all(root.join("conf/fonts")).expect("the fixture");
-    std::fs::create_dir_all(root.join("state")).expect("the fixture");
-    std::fs::create_dir_all(root.join("config")).expect("the fixture");
+    for dir in [
+        "conf/fonts",
+        "state",
+        "config",
+        "etc",
+        "home",
+        "machine/usr/share/fonts",
+    ] {
+        std::fs::create_dir_all(root.join(dir)).expect("the fixture");
+    }
     std::fs::write(root.join("conf/vtium.conf"), "font-name=unifont\n").expect("vtium.conf");
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    for font in MACHINE_FONTS {
+        std::fs::copy(
+            fixtures.join(font),
+            root.join("machine/usr/share/fonts").join(font),
+        )
+        .expect("a font of the fixture's machine");
+    }
     root
 }
 
@@ -49,8 +74,16 @@ fn binary(root: &Path, args: &[&str]) -> Command {
         .arg(root.join("udev/data"))
         .arg("tui")
         .args(args)
+        .env("HOME", root.join("home"))
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
+        .env("XDG_CACHE_HOME", root.join("home/.cache"))
+        .env("XDG_DATA_HOME", root.join("home/.local/share"))
+        .env(
+            vtium_config_core::places::SYSTEM_CONFIGDIR,
+            root.join("etc"),
+        )
+        .env(vtium_config_core::places::SYSTEM_ROOT, root.join("machine"))
         .env("TMPDIR", root)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -87,12 +120,14 @@ fn said(out: &Output) -> String {
 }
 
 /// A macro that passes prints each step's line and exits 0, and leaves no
-/// scratch folder behind.
+/// scratch folder behind. The Fonts tab finds the fixture machine's two
+/// fonts and no other, beside vtium's two built-in fonts, which the
+/// fixture's fresh batch keeps active.
 #[test]
 fn a_macro_plays_headless_and_every_step_passes() {
     let out = play(
         "passes",
-        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"fonts found\"\n",
+        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"│ 2 fonts found\"\nExpect \"▾ 4 fonts · 2 active\"\n",
         &[],
     );
     let stdout = text(&out.stdout);
@@ -102,7 +137,8 @@ fn a_macro_plays_headless_and_every_step_passes() {
         [
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
-            "passes.vtmacro:4: Expect \"fonts found\": ok",
+            "passes.vtmacro:4: Expect \"│ 2 fonts found\": ok",
+            "passes.vtmacro:5: Expect \"▾ 4 fonts · 2 active\": ok",
         ],
         "{}",
         said(&out)
@@ -119,7 +155,18 @@ fn a_macro_plays_headless_and_every_step_passes() {
         })
         .collect();
     left.sort();
-    assert_eq!(left, ["conf", "config", "passes.vtmacro", "state"]);
+    assert_eq!(
+        left,
+        [
+            "conf",
+            "config",
+            "etc",
+            "home",
+            "machine",
+            "passes.vtmacro",
+            "state"
+        ]
+    );
 }
 
 /// The TUI opens on Flow, as `vtium config tui` does.
