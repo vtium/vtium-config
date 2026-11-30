@@ -112,7 +112,7 @@ pub(crate) use check::walk_problem;
 pub use held::Copy;
 pub use install::naming;
 pub use manifest::{MANIFEST, write_draft};
-pub use owners::{invoking_user, owner_trusted, trusted_owners};
+pub use owners::{invoking_tool, invoking_user, owner_trusted, trusted_owners};
 pub use system_font::{
     Installer, Placement, SystemFont, font_name_refusal, local_fonts, owned_font_folders,
     package_fonts, valid_font_name,

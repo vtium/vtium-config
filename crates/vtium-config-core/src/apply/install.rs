@@ -401,11 +401,18 @@ pub(super) fn apply(
     {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
+        // the person runs the commands it prints for later as a user,
+        // through the tool that ran apply
+        let shown: Vec<std::ffi::OsString> = super::invoking_tool(|k| std::env::var(k).ok())
+            .into_iter()
+            .map(Into::into)
+            .collect();
         crate::vts::after_apply(
             after,
             &conf,
             &targets.vtium,
-            &mut crate::drafts::run_child,
+            &shown,
+            &mut crate::vts::run_as_root,
             out,
         );
     }

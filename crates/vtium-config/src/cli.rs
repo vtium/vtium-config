@@ -107,7 +107,7 @@ impl Options {
     /// the options name them.
     fn helper(&self) -> crate::specimen::Helper {
         let program = self.helper.clone().unwrap_or_else(|| {
-            std::env::current_exe().unwrap_or_else(|_| PathBuf::from("/usr/bin/vtium-config"))
+            crate::places::this_program().unwrap_or_else(|| PathBuf::from("/usr/bin/vtium-config"))
         });
         let mut options: Vec<OsString> = Vec::new();
         for dir in &self.kbd_dirs {

@@ -1854,12 +1854,14 @@ fn install_overwrite_keeps_the_file_it_replaces_in_the_history() {
 }
 
 impl Fixture {
-    /// The one file of the installed history.
+    /// The one file of the installed history, beside the file that names
+    /// the vtium.conf it replaced.
     fn kept_history(&self) -> PathBuf {
         let dir = self.root.join("config/vtium/installed");
         let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
             .expect("the installed history")
             .map(|e| e.expect("an entry").path())
+            .filter(|p| p.extension().is_some_and(|e| e == "conf"))
             .collect();
         assert_eq!(files.len(), 1, "{files:?}");
         files.pop().expect("one file")
