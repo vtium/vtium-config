@@ -53,6 +53,11 @@ pub(super) enum Entry {
     Accept(Accepts),
     /// What the person chose for the VTs once the files are written.
     After(After),
+    /// Root's grant of a live trial on the console of the VT `tty` of the
+    /// font `font`, as OSC 50 names it ([`super::grant`]).
+    GrantTrial { tty: String, font: String },
+    /// A font file that the trial of a grant may draw beyond the batch.
+    GrantPath(PathBuf),
 }
 
 /// The draft's name for the batch file.
@@ -244,6 +249,18 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
                 name: (*name).to_owned(),
                 was: (*was != "new").then(|| (*was).to_owned()),
             },
+            ["grant", "trial", tty, font]
+                if vtium_settings::grant::valid_tty(tty)
+                    && vtium_settings::grant::valid_font(font) =>
+            {
+                Entry::GrantTrial {
+                    tty: (*tty).to_owned(),
+                    font: (*font).to_owned(),
+                }
+            }
+            ["grant", "path", path] if vtium_settings::fontpath::plain(path) => {
+                Entry::GrantPath(PathBuf::from(path))
+            }
             ["remove", name, was] if known(name) && removable(name) => Entry::Remove {
                 name: (*name).to_owned(),
                 was: (*was).to_owned(),

@@ -343,6 +343,9 @@ impl App {
                 self.font_ready(ready);
                 Vec::new()
             }
+            Event::Granted { font, done } => {
+                using::granted(&mut self.shared, &mut self.live, &font, done)
+            }
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);

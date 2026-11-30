@@ -33,14 +33,23 @@
 //! The switch names the font in the console's trial form of OSC 50,
 //! `trial:SIZE:NAME`, so the console remembers the size it drew before,
 //! and then asks `trial:?`, which the console answers with the trial that
-//! runs. The console tries only fonts that are active on it, so a look
-//! whose fonts only the draft activates waits for Save ([`guard`]). Enter sends `keep:NAME`, and the switch back
-//! `back:NAME`. A kept look whose Save does not go through goes back with
-//! a plain switch ([`go_back`]), which gives back the size from before.
+//! runs. The console tries only fonts that are active on it, unless root
+//! grants the trial: for a look whose fonts only the draft activates
+//! ([`guard`]), Use first asks root through the step Save uses, `sudo
+//! vtium-config apply`, to let the console try the font, and goes on once
+//! root has ([`granted`]). Where root refuses or the person cancels sudo,
+//! the message line says so and nothing changes. The console drops the
+//! grant at the end of a trial that Enter does not keep, and keeps it for
+//! a kept look until it switches to another font or its session ends.
+//! Nothing under /etc changes until Save. Enter sends `keep:NAME`, and the
+//! switch back `back:NAME`. A kept look whose Save does not go through
+//! goes back with a plain switch ([`go_back`]), which gives back the size
+//! from before.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: Use, the question and its countdown of ten one-second waits, Enter that keeps the look and opens Save, and Esc or the countdown's end that puts the console back and writes nothing.
 //! - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration or the console's own limits, and sends the font and the size.
+//! - ADR-1205 D4, its note of 2026-11-30: Use asks root for the grant of a trial of a font that only the draft activates.
 //! - ADR-1206 D2, "Every batch of queries ends with DA1": DA1's reply settles the trial's query as unanswered, which tells an older console.
 //! - ADR-1208 D5, "A macro plays on a scratch copy by default": Use says the look it would apply, and does not act.
 //! - ADR-1208 D5, "A live run says what it does": Use's switch is logged before it goes, and one that cannot be logged does not go.
@@ -188,9 +197,19 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
         shared.message = Some(words::no_head());
         return Vec::new();
     };
-    if let Some(refusal) = guard::refusal(shared, look, &font) {
-        shared.message = Some(refusal);
-        return Vec::new();
+    // a font root granted already is one Use goes ahead with, once
+    let granted = state.granted.take().is_some_and(|g| g == font);
+    match guard::judge(shared, look, &font) {
+        guard::Guard::Refused(why) => {
+            shared.message = Some(why);
+            return Vec::new();
+        }
+        guard::Guard::Grant { paths } if !granted => {
+            shared.message = Some(words::asks_root(look, paths.len()));
+            state.granting = Some(look.to_owned());
+            return vec![Effect::Grant { font, paths }];
+        }
+        guard::Guard::Grant { .. } | guard::Guard::Go => {}
     }
     let console = &mut shared.console;
     let before = console
@@ -220,6 +239,34 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
     let mut out = follow(shared, state);
     out.push(Effect::Wait(TICK));
     out
+}
+
+/// What root's step answered when Use asked it to let the console try the
+/// font `font`: `Ok` where root wrote the grant, and Use then goes on with
+/// the look it was asked for; `Err` with why root did not, which the
+/// message line says, and nothing changes.
+///
+/// References:
+/// - ADR-1205 D4, its note of 2026-11-30: Use asks root for the grant, and a refusal or a cancel changes nothing.
+pub fn granted(
+    shared: &mut Shared,
+    state: &mut State,
+    font: &str,
+    done: Result<(), String>,
+) -> Vec<Effect> {
+    let Some(look) = state.granting.take() else {
+        return Vec::new();
+    };
+    match done {
+        Ok(()) => {
+            state.granted = Some(font.to_owned());
+            use_look(shared, state, &look)
+        }
+        Err(why) => {
+            shared.message = Some(words::not_granted(&look, &why));
+            Vec::new()
+        }
+    }
 }
 
 /// What the console's answers to the switch that starts Use of `asked`
@@ -459,12 +506,15 @@ mod tests {
 
     // A look whose font the document does not activate is refused, worded
     // as that problem. A font the draft activates is not active on the
-    // console until Save installs the activation, so Use says to save
-    // first, and once the installed batch lists the font, Use goes.
+    // console until Save installs the activation, so Use first asks root
+    // to let the console try it: a refusal changes nothing, and root's
+    // grant lets Use go on. Once the installed batch lists the font, Use
+    // goes with no grant.
     //
     // References:
     // - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration.
     // - ADR-1205 D4: a look uses only active fonts, and the console tries only those.
+    // - ADR-1205 D4, its note of 2026-11-30: Use asks root for the grant of a font only the draft activates.
     #[test]
     fn a_look_whose_fonts_are_not_active_on_the_console_says_so_until_they_are() {
         use vtium_config_core::batch::{Folders, Start, View};
@@ -490,12 +540,24 @@ mod tests {
                 },
             ))
             .expect("the activation");
-        assert_eq!(use_look(&mut shared, &mut state, "strike"), []);
+        let ask = Effect::Grant {
+            font: terminus.to_owned(),
+            paths: vec![terminus.into()],
+        };
         assert_eq!(
-            shared.message,
-            Some(words::save_activation_first("strike", 1))
+            use_look(&mut shared, &mut state, "strike"),
+            std::slice::from_ref(&ask)
         );
-        assert_eq!(state.using, None);
+        assert_eq!(shared.message, Some(words::asks_root("strike", 1)));
+        assert_eq!(state.using, None, "nothing goes to the console yet");
+        // root refused, or the person cancelled sudo: nothing changes
+        assert_eq!(
+            granted(&mut shared, &mut state, terminus, Err("no".to_owned())),
+            []
+        );
+        assert_eq!(shared.message, Some(words::not_granted("strike", "no")));
+        assert_eq!((&state.using, &shared.console.want), (&None, &None));
+
         // Save installed the activation: the batch the system holds lists
         // the font
         let mut reads = shared.fonts.reads().cloned().expect("the fixture's reads");
@@ -518,6 +580,59 @@ mod tests {
             "{:?}",
             shared.message
         );
+    }
+
+    // Root's grant lets Use go on with the look it was asked for, once:
+    // the next Use of the look asks root again, since the console may have
+    // dropped the grant since.
+    //
+    // References:
+    // - ADR-1205 D4, its note of 2026-11-30: the grant lasts as long as the trial, or for the session after keep:.
+    #[test]
+    fn root_s_grant_lets_use_go_on_once() {
+        use vtium_config_core::document::{Change, Edit};
+        let (mut shared, mut state) = showing("unifont");
+        let terminus = "/usr/share/fonts/misc/ter-u16n.otb";
+        let text = format!(
+            "{}[look strike]\nfont-name = {terminus}\nfont-size = 12\n",
+            shared.document().text()
+        );
+        shared
+            .change(Change::new("a look".to_owned(), Edit::Text(text)))
+            .expect("the look");
+        shared
+            .change(Change::new(
+                "activate".to_owned(),
+                Edit::Active {
+                    path: terminus.into(),
+                    change: Some(vtium_config_core::batch::Change::Activate),
+                },
+            ))
+            .expect("the activation");
+        let ask = Effect::Grant {
+            font: terminus.to_owned(),
+            paths: vec![terminus.into()],
+        };
+        assert_eq!(
+            use_look(&mut shared, &mut state, "strike"),
+            std::slice::from_ref(&ask)
+        );
+        assert_eq!(
+            granted(&mut shared, &mut state, terminus, Ok(())),
+            [
+                use_switch(&format!("trial:12:{terminus}"), terminus),
+                Effect::Wait(TICK)
+            ]
+        );
+        assert_eq!(state.granted, None, "the grant is used once");
+        assert_eq!(
+            state.using.as_ref().map(|u| u.look.as_str()),
+            Some("strike")
+        );
+        // an answer from root that nobody waits for does nothing
+        assert_eq!(granted(&mut shared, &mut state, terminus, Ok(())), []);
+        state = State::default();
+        assert_eq!(use_look(&mut shared, &mut state, "strike"), [ask]);
     }
 
     // A look that names no font of its own takes vtium.conf's top-level

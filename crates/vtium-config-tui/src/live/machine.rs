@@ -7,7 +7,8 @@
 //!
 //! [`Machine`] is the seam. [`System`] is this machine: sysfs and udev's
 //! database for the devices, and `vtium-config apply` through sudo for the
-//! font and for Save ([`crate::save::privileged`]). It also runs the
+//! font, for Save ([`crate::save::privileged`]) and for Use's grant
+//! ([`super::grant`]). It also runs the
 //! person's editor for Edit as text ([`crate::editor`]). [`Nowhere`]
 //! reads, installs and edits nothing, for a loop that has no machine
 //! to act on.
@@ -112,6 +113,23 @@ pub trait Machine {
     ) -> Result<crate::save::Saved, String> {
         before(&crate::player::words::save_command(name))?;
         self.save(name, plan)
+    }
+
+    /// Asks root to let the console try the font `font`, as OSC 50 names
+    /// it, with the font files `paths` that only the draft activates,
+    /// through the step Save uses ([`super::grant`]), handing `before`
+    /// each command exactly as it runs it. On the TUI's raw terminal sudo
+    /// may not ask for the password, and the step hands back
+    /// [`super::grant::Granted::Password`]; on the terminal the loop handed
+    /// back, sudo asks there. `Err` says why root wrote no grant. A machine
+    /// with no root step says so.
+    fn grant(
+        &mut self,
+        _font: &str,
+        _paths: &[PathBuf],
+        _before: crate::save::privileged::Before<'_>,
+    ) -> Result<super::grant::Granted, String> {
+        Err(super::words::NO_GRANT.to_owned())
     }
 
     /// Runs the person's editor on a copy of `text`, the configuration
@@ -297,6 +315,36 @@ impl Machine for System {
         before: crate::save::privileged::Before<'_>,
     ) -> Result<crate::save::Saved, String> {
         crate::save::privileged::save(&self.paths, name, plan, before)
+    }
+
+    fn grant(
+        &mut self,
+        font: &str,
+        paths: &[PathBuf],
+        before: crate::save::privileged::Before<'_>,
+    ) -> Result<super::grant::Granted, String> {
+        let vtnr = std::env::var("XDG_VTNR").ok();
+        let tty = super::grant::tty_of(vtnr.as_deref()).ok_or(super::words::NO_VT)?;
+        let store = vtium_config_core::store::Store::system().map_err(|f| f.text().to_owned())?;
+        let session = vtium_config_core::drafts::Session {
+            store,
+            paths: &self.paths,
+        };
+        let grant = vtium_config_core::apply::TrialGrant {
+            tty,
+            font: font.to_owned(),
+            paths: paths.to_vec(),
+        };
+        let asks = crate::save::privileged::line_mode();
+        let mut run = |argv: &[std::ffi::OsString]| {
+            crate::save::privileged::run_child(&crate::port::signals::released(argv), asks)
+        };
+        let sudo = if asks {
+            crate::save::privileged::Sudo::Asks
+        } else {
+            crate::save::privileged::Sudo::Quiet
+        };
+        super::grant::ask_root(&session, &grant, sudo, &mut run, before)
     }
 
     fn edit(&mut self, name: &str, text: &str) -> Result<crate::editor::Edited, String> {

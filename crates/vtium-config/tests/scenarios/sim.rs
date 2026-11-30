@@ -409,6 +409,15 @@ impl Sim {
                         fonts: paths.iter().map(|p| ready(p)).collect(),
                     }))
                 }
+                // the simulated machine has no root step, so root grants
+                // no trial
+                Effect::Grant { font, .. } => {
+                    did.effects.push("grant".into());
+                    Event::Granted {
+                        font,
+                        done: Err("no root here".to_owned()),
+                    }
+                }
                 Effect::Desk(Op::Prepare) => {
                     did.effects.push("prepare".into());
                     Event::Save(Came::Read(Ok(self.bench.installed.clone())))
