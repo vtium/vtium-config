@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 25 to 48 of 110  [PgUp] [PgDn]                               
+ Help                │ Commands  lines 25 to 48 of 108  [PgUp] [PgDn]                               
                      │                                                                              
   Fonts              │   head add NAME [--look L]  add a head                                       
   Effects            │   head set NAME [--name NEW] [--look L] [--consoles N] [--login CMD]         
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 25 to 43 of 140  [PgUp] [PgDn]              
+ Help             │ Commands  lines 25 to 43 of 138  [PgUp] [PgDn]              
                   │                                                             
   Fonts           │                             where it sends                  
   Effects         │   rule move N --before M | --last                           
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Commands  lines 25 to 48 of 110  [PgUp] [PgDn]                               
+ Help                │ Commands  lines 25 to 48 of 108  [PgUp] [PgDn]                               
                      │                                                                              
   Fonts              │   head add NAME [--look L]  add a head                                       
   Effects            │   head set NAME [--name NEW] [--look L] [--consoles N] [--login CMD]         
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 25 to 43 of 140  [PgUp] [PgDn]              
+ Help             │ Commands  lines 25 to 43 of 138  [PgUp] [PgDn]              
                   │                                                             
   Fonts           │                             where it sends                  
   Effects         │   rule move N --before M | --last                           
