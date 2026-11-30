@@ -336,9 +336,14 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
     let shared = showing(padnoir::shared());
     let facts = facts((100, 30));
     let place = Place::new(1, 19, 35, 8);
+    const AMHARIC: [vtium_script_samples::Sentence; 1] = [vtium_script_samples::Sentence {
+        text: "እህቶቼ",
+        english: "My sisters",
+        source: vtium_script_samples::Source::Provisional,
+    }];
     let cards = [Card {
         script: "Ethiopic",
-        text: "እህቶቼ",
+        sentences: &AMHARIC,
         place: Place::new(38, 19, 22, 8),
     }];
     let preview = Preview::of(
@@ -360,7 +365,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
             max: place.max(Some(CELL_PX)),
             display: DISPLAY,
             cards: vec![vtium_config_core::specimen::CardAsk {
-                text: "እህቶቼ",
+                sentences: &AMHARIC,
                 max: (220, 160),
             }],
         }
