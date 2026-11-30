@@ -96,6 +96,7 @@ fn a_font_that_covers_ethiopic_shows_the_ethiopic_card() {
         [Card {
             script: "Ethiopic",
             sentences: amharic.sentences,
+            after: amharic.after,
             place: Place::new(38, 19, 22, 8),
         }]
     );
@@ -224,4 +225,41 @@ fn where_no_picture_shows_a_card_fills_with_whole_sentences() {
     assert_eq!(text, shown.join(" "), "{rows:#?}");
     // and not all of them, at 100×30
     assert!(shown.len() < hebrew.sentences.len(), "{text:?}");
+}
+
+// where no picture shows, the Braille card shows its sentence, then the
+// patterns drawn in braille cells in exactly the rows the sentence leaves
+#[test]
+fn where_no_picture_shows_the_braille_card_shows_its_sentence_and_patterns() {
+    let mut shared = covering(&["Braille"]);
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let (_, rows) = on_dejavu(&shared, 100, 30);
+    assert_eq!(titles(&rows), [words::SAMPLE, "Braille"], "{rows:#?}");
+    let top = rows
+        .iter()
+        .position(|r| r.contains(" Braille "))
+        .unwrap_or_default();
+    let x = rows
+        .get(top)
+        .and_then(|r| r.split(" Braille ").next())
+        .map_or(0, |left| left.chars().count().saturating_sub(1));
+    // the card's rows inside its border, down to its bottom border
+    let inside: Vec<String> = rows
+        .iter()
+        .skip(top.saturating_add(1))
+        .map(|r| {
+            r.chars()
+                .skip(x.saturating_add(1))
+                .take_while(|&c| c != '│')
+                .collect::<String>()
+        })
+        .take_while(|r| !r.starts_with('─'))
+        .collect();
+    // 22 columns and 8 rows inside the border at 100×30: the sentence in
+    // two lines, and six rows of patterns
+    let mut want = vec!["⠠⠃⠑ ⠅⠊⠝⠙ ⠞⠕ ⠕⠝⠑".to_owned(), "⠁⠝⠕⠞⠓⠑⠗⠲".to_owned()];
+    want.extend(vtium_script_samples::patterns::patterns(22, 6));
+    let got: Vec<&str> = inside.iter().map(|r| r.trim_end()).collect();
+    assert_eq!(got, want, "{rows:#?}");
 }

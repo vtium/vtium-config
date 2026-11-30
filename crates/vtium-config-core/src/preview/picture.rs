@@ -286,6 +286,7 @@ impl Pictures {
                 .iter()
                 .map(|c| crate::specimen::CardAsk {
                     sentences: c.sentences,
+                    after: c.after,
                     max: c.place.max(preview.facts.cell_px),
                 })
                 .collect();
