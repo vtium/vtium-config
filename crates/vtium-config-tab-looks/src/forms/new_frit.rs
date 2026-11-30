@@ -567,6 +567,8 @@ pub struct Form {
     /// The font set of the person's own that the form edits in place,
     /// whose name the form keeps; `None` for a new font set.
     pub editing: Option<String>,
+    /// What the form held when it opened, before the person changed it.
+    pub opened: NewFrit,
 }
 
 impl Default for Form {
@@ -576,11 +578,18 @@ impl Default for Form {
             row: 0,
             open: FormOpen::Nothing,
             editing: None,
+            opened: NewFrit::default(),
         }
     }
 }
 
 impl Form {
+    /// Whether the form holds changes: what it holds differs from what it
+    /// held when it opened.
+    pub fn changed(&self) -> bool {
+        self.frit != self.opened
+    }
+
     /// The highlighted field, `None` on the add row.
     pub fn field(&self) -> Option<Field> {
         Field::ALL.get(self.row).copied()

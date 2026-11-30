@@ -468,6 +468,12 @@ pub fn edit_copies_set(name: &str) -> String {
 /// that the role's list does not offer.
 pub const NOT_OFFERED: &str = "The form does not offer that font for this role: it is not active, or the font helper has not described it yet.";
 
+/// What the message line says when the Fonts tab hands over a font for
+/// another font set while the open font set form holds changes, which the
+/// form keeps.
+pub const FORM_HOLDS_CHANGES: &str =
+    "The font set form holds changes. [Esc] drops them, then add the font again.";
+
 /// Why a typed name cannot name a font set the configuration adds.
 pub fn set_taken(name: &str) -> String {
     format!("A font set named {name} exists already. Type another name.")
