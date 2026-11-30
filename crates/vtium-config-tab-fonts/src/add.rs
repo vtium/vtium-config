@@ -267,6 +267,12 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
     }
 }
 
+/// Whether `a` on the highlighted row adds a font to a set, rather than
+/// saying why it does not, so the bar offers it only there.
+pub fn adds(tab: &Fonts, shared: &Shared, known: &Known) -> bool {
+    font_at(tab, shared, known).is_ok()
+}
+
 /// `a` on the highlighted row: the question opens on the font sets, or
 /// the message line says why it does not.
 pub fn start(tab: &mut Fonts, shared: &Shared) -> Vec<Command> {

@@ -445,7 +445,9 @@ fn edge_labels(
 /// Draws the window on the document into `area`: the rows of the document
 /// from `top`, with `at` highlighted and a label where a line leaves the
 /// window, and NEW PATH's rows at the foot where the viewer docks them
-/// ([`Layout::dock`]).
+/// ([`Layout::dock`]). The rule above a docked NEW PATH marks what it
+/// covers of CONFIGURATION, as `↓ 1 more path`, so the dock hides nothing
+/// without a mark.
 pub fn draw_page(
     flow: &Flow,
     layout: &Layout,
@@ -466,7 +468,16 @@ pub fn draw_page(
     blit(&doc, top, rows, buf, area, 0);
     if docked > 0 {
         let start = layout.new_path.start;
-        let dock = window(layout, cols, at, start, docked, color);
+        let mut dock = window(layout, cols, at, start, docked, color);
+        if let Some(whole) = layout.under_dock(top.saturating_add(rows)) {
+            let mark = match whole {
+                0 => words::MORE_BELOW.to_owned(),
+                n => words::more_paths(n),
+            };
+            let mark = fit(&format!("{mark} "), cols.saturating_sub(2));
+            // over the start of the rule above NEW PATH
+            dock.put(1, start, &mark, Role::Heading.style(color));
+        }
         blit(&dock, start, docked, buf, area, rows);
     }
 }

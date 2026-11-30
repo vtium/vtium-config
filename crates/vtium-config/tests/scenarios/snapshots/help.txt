@@ -1,7 +1,7 @@
 == map machine, 100×30: help (keys: 6)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 58  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 59  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -63,7 +63,7 @@
 == map machine, 80×25: help (keys: 6)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 75  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 76  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  
@@ -115,7 +115,7 @@
 == large machine, 100×30: help (keys: 6)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 58  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 59  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -177,7 +177,7 @@
 == large machine, 80×25: help (keys: 6)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 75  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 76  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  

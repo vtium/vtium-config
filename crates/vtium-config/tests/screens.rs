@@ -947,6 +947,126 @@ fn f1_on_the_fonts_filter_line_lists_the_keys_of_fonts() {
     }
 }
 
+/// The question before a font of your own is installed as a system font
+/// covers no line of the font's detail: at both sizes its sheet starts a
+/// blank row under the detail's last line, Used by, and nothing shows
+/// beside it. The sheet's own tests check the viewer too short for both.
+#[test]
+fn the_system_font_question_covers_no_line_of_the_font_s_detail() {
+    use vtium_config_tab_fonts::words as fonts;
+    for (cols, rows) in SIZES {
+        let mut bench = Bench::start(Start::Map, cols, rows);
+        bench.keys("Down*7 Right Down Right Right Enter");
+        assert_eq!(bench.app.node(), "fonts.font");
+        let detail = bench.screen();
+        bench.press("Enter");
+        assert_eq!(bench.app.node(), "any.question.system-font");
+        let screen = bench.screen();
+        let lines: Vec<&str> = screen.lines().collect();
+        let title = vtium_config_tui::live::words::SYSTEM_FONT_TITLE;
+        let top = lines
+            .iter()
+            .position(|l| l.contains(title))
+            .unwrap_or_else(|| panic!("{cols}×{rows}: no sheet:\n{screen}"));
+        // the sheet's rows hold nothing to the right of its border
+        for line in lines.iter().skip(top).take_while(|l| !l.contains('┘')) {
+            assert!(
+                line.ends_with('┐') || line.ends_with('│'),
+                "{cols}×{rows}: a line shows beside the sheet: {line:?}\n{screen}"
+            );
+        }
+        assert_eq!(lines.get(top - 1), Some(&""), "{cols}×{rows}:\n{screen}");
+        // above the sheet, the detail's own lines, down to its last
+        let above: Vec<&str> = lines[2..top - 1].to_vec();
+        let whole: Vec<&str> = detail.lines().skip(2).take(above.len()).collect();
+        assert_eq!(above, whole, "{cols}×{rows}:\n{screen}");
+        let last = above.last().expect("a line above the sheet");
+        assert!(
+            last.trim_start().starts_with(fonts::D_USED_BY),
+            "{cols}×{rows}:\n{screen}"
+        );
+    }
+}
+
+/// `[a] Add to set` shows on the Fonts tab's bar, or behind `[.] More`,
+/// only where `a` adds a font to a set: on an active style, and not on
+/// the filter line, where `a` could only say what it acts on.
+#[test]
+fn add_to_set_is_offered_only_where_it_adds_a_font() {
+    let label = vtium_config_widgets::contract::row(vtium_config_tab_fonts::add::ROW)
+        .expect("the row of a")
+        .label;
+    for start in [Start::Map, Start::Large] {
+        for (cols, rows) in SIZES {
+            let mut bench = Bench::start(start, cols, rows);
+            let bar = bench.screen();
+            bench.press(".");
+            let more = bench.screen();
+            assert!(
+                !bar.contains(label) && !more.contains(label),
+                "{start:?} {cols}×{rows}: on the filter line:\n{bar}\n{more}"
+            );
+        }
+    }
+    let mut bench = Bench::start(Start::Map, 100, 30);
+    bench.keys(FONTS_DEJAVU);
+    let bar = bench.screen();
+    bench.press(".");
+    let more = bench.screen();
+    assert!(
+        bar.contains(label) || more.contains(label),
+        "on DejaVu Sans Mono's Regular:\n{bar}\n{more}"
+    );
+}
+
+/// Where NEW PATH stays at the viewer's foot at 80×25, the rule above it
+/// marks what CONFIGURATION holds under it: how many paths lie there
+/// whole, or that more lies below, where only part of a path and a note
+/// do. At 120×32, where nothing is under NEW PATH, the rule is plain.
+#[test]
+fn the_rule_above_a_docked_new_path_marks_what_lies_under_it() {
+    use vtium_config_tab_flow::words as flow;
+    let rule = |bench: &Bench| -> String {
+        let screen = bench.screen();
+        let lines: Vec<&str> = screen.lines().collect();
+        let at = lines
+            .iter()
+            .position(|l| l.trim_start().starts_with(flow::NEW_PATH))
+            .unwrap_or_else(|| panic!("no NEW PATH:\n{screen}"));
+        lines[at - 1].trim().to_owned()
+    };
+    let cases = [
+        (SHIPPED, flow::more_paths(1)),
+        (STATIONS, flow::MORE_BELOW.to_owned()),
+    ];
+    for (start, mark) in cases {
+        let mut bench = Bench::start(start, 80, 25);
+        bench.keys("4");
+        let row = rule(&bench);
+        assert!(row.starts_with(&format!("{mark} ─")), "{start:?}: {row:?}");
+        let mut bench = Bench::start(start, 120, 32);
+        bench.keys("4");
+        let row = rule(&bench);
+        assert!(
+            row.chars().all(|c| c == '─'),
+            "{start:?} at 120×32: {row:?}"
+        );
+    }
+    // the large machine's forty displays leave many paths under NEW PATH
+    let mut bench = Bench::start(Start::Large, 80, 25);
+    bench.keys("4");
+    let row = rule(&bench);
+    let n: usize = row
+        .strip_prefix("↓ ")
+        .and_then(|r| r.split(' ').next())
+        .and_then(|n| n.parse().ok())
+        .unwrap_or_else(|| panic!("the large machine: {row:?}"));
+    assert!(
+        row.starts_with(&format!("{} ─", flow::more_paths(n))) && n > 1,
+        "{row:?}"
+    );
+}
+
 /// The trial an OSC 50 switch's `pt` starts, as the console's
 /// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
 /// where the trial names no size. A plain switch, `keep:` and `back:` end
