@@ -244,6 +244,7 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
     }
     use vtium_config::specimen::{CardAsk, detail};
     use vtium_script_samples::{After, Sentence, Source};
+    use vtium_term::ClusterWidth;
     const fn sentence(text: &'static str) -> Sentence {
         Sentence {
             text,
@@ -262,11 +263,13 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
             sentences: &LATIN,
             after: After::Nothing,
             max: (80, 64),
+            cluster_width: ClusterWidth::Double,
         },
         CardAsk {
             sentences: &ETHIOPIC,
             after: After::Nothing,
             max: (80, 64),
+            cluster_width: ClusterWidth::Double,
         },
     ];
     let sample = detail(
@@ -293,6 +296,31 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
     // unscii-8 has no Ethiopic, so nothing of the card is in the ink
     let ethiopic = pictures[1].as_ref().expect("the Ethiopic card");
     assert!(!ink(ethiopic));
+
+    // a cluster with a spacing mark takes the cells the console's
+    // cluster-width rule gives it: one cell under single, two under double
+    const HINDI: [Sentence; 1] = [sentence("हो")];
+    let width = |rule: ClusterWidth| {
+        let card = CardAsk {
+            sentences: &HINDI,
+            after: After::Nothing,
+            max: (80, 64),
+            cluster_width: rule,
+        };
+        let sample = detail(
+            &helper(),
+            &frit("source=builtin:unscii-8\n"),
+            16,
+            "C",
+            vec![card],
+        )
+        .expect("a specimen");
+        let picture = sample.cards().remove(0).expect("the Devanagari card");
+        picture.width
+    };
+    let (single, double) = (width(ClusterWidth::Single), width(ClusterWidth::Double));
+    assert!(single > 0, "the card draws");
+    assert_eq!(double, single * 2, "single {single}, double {double}");
 }
 
 #[test]

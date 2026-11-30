@@ -533,8 +533,9 @@ impl Documents {
     /// writes the copy as the draft, and only then puts the copy in place
     /// and records the change as one step. So a change the desk cannot
     /// write leaves the document as it was, and the draft on disk always
-    /// holds what the screen shows. A change that changes nothing writes
-    /// nothing and is no step.
+    /// holds what the screen shows: a desk whose write fails puts the
+    /// draft back as it was, or its error says it could not. A change
+    /// that changes nothing writes nothing and is no step.
     pub fn change(&mut self, change: Change) -> Result<Done, String> {
         let before = self.open.content.clone();
         let after = before.edited(&change.edit, &self.open.installed)?;
@@ -639,14 +640,20 @@ impl Documents {
     ///   stays under File › Open.
     pub fn make(&mut self, document: Document) -> Result<(), String> {
         self.desk.write(document.name(), document.content())?;
-        self.switch(document);
-        Ok(())
+        self.switch(document)
     }
 
     /// Opens `document` in place of the open one, keeping the open one's
     /// history under its name and taking up the history `document` had,
-    /// if it was open before. Switching is no step of either history.
-    pub fn switch(&mut self, document: Document) {
+    /// if it was open before. Switching is no step of either history. The
+    /// desk records `document` as the current draft first, so the command
+    /// line and the next start act on the configuration open here; `Err`
+    /// says why it cannot, and the open document stays open.
+    ///
+    /// References:
+    /// - ADR-1403 D8, "One draft is current": every edit from the TUI changes the current draft.
+    pub fn switch(&mut self, document: Document) -> Result<(), String> {
+        self.desk.set_current(document.name())?;
         let old = std::mem::replace(&mut self.open, document);
         let history = self
             .kept
@@ -656,5 +663,6 @@ impl Documents {
         let old_history = std::mem::replace(&mut self.history, history);
         self.kept.insert(old.name, old_history);
         self.stamp = crate::stamp::next();
+        Ok(())
     }
 }

@@ -302,10 +302,10 @@ fn switching_documents_keeps_each_ones_history() {
         Installed::default(),
     );
     let padnoir = docs.document().clone();
-    docs.switch(other);
+    docs.switch(other).expect("spare opens");
     assert_eq!(docs.document().name(), "spare");
     assert_eq!(docs.history().made(), 0, "spare's history starts empty");
-    docs.switch(padnoir);
+    docs.switch(padnoir).expect("padnoir opens again");
     assert_eq!(docs.history().made(), 1, "padnoir's history comes back");
 }
 

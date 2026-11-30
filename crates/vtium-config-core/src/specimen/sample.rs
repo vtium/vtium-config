@@ -171,11 +171,14 @@ fn sample_of(
             }
             let laid: Vec<Laid> = cards
                 .iter()
-                .map(|c| lay_out_card(c.sentences, c.after, drawn, c.max))
+                .map(|c| lay_out_card(c.sentences, c.after, drawn, c.max, c.cluster_width))
                 .collect();
             let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
-                let (codepoints, clusters) = asks(&laid);
-                ask_card_glyphs(stdin, stdout, &frit, cell, (codepoints, clusters))?
+                // the cards of one ask are laid out under one console's
+                // rule, so the helper places every cluster by it
+                let rule = cards.first().map(|c| c.cluster_width).unwrap_or_default();
+                let wanted = (asks(&laid), rule);
+                ask_card_glyphs(stdin, stdout, &frit, cell, wanted)?
             } else {
                 Vec::new()
             };
