@@ -254,7 +254,25 @@ pub fn fonts_not_active(look: &str, n: usize) -> Message {
     Message {
         line,
         more: Some(format!(
-            "Use draws the look {look} only with the fonts the configuration activates. Once they are active, Use applies it before you save."
+            "Use draws the look {look} only with fonts that the saved configuration activates. [f] Fix activates them in the draft, and [Ctrl+S] Save makes them active on the console."
+        )),
+    }
+}
+
+/// The line when `n` fonts that the look `look` draws with are active
+/// only in the draft, so the console does not draw them until Save
+/// installs their activation.
+pub fn save_activation_first(look: &str, n: usize) -> Message {
+    let line = match n {
+        1 => format!("1 font of the look {look} is active only in the draft: [Ctrl+S] Save first."),
+        n => format!(
+            "{n} fonts of the look {look} are active only in the draft: [Ctrl+S] Save first."
+        ),
+    };
+    Message {
+        line,
+        more: Some(format!(
+            "The console draws only fonts that the saved configuration activates. Once Save has activated them, [u] uses the look {look}."
         )),
     }
 }

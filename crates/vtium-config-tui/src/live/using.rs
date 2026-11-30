@@ -31,10 +31,10 @@
 //! was.
 //!
 //! The switch names the font in the console's trial form of OSC 50,
-//! `trial:SIZE:NAME`, so the console remembers the size it drew before and
-//! lets the font set's helper open the trusted fonts the document
-//! activates, and then asks `trial:?`, which the console answers with the
-//! trial that runs. Enter sends `keep:NAME`, and the switch back
+//! `trial:SIZE:NAME`, so the console remembers the size it drew before,
+//! and then asks `trial:?`, which the console answers with the trial that
+//! runs. The console tries only fonts that are active on it, so a look
+//! whose fonts only the draft activates waits for Save ([`guard`]). Enter sends `keep:NAME`, and the switch back
 //! `back:NAME`. A kept look whose Save does not go through goes back with
 //! a plain switch ([`go_back`]), which gives back the size from before.
 //!
@@ -458,15 +458,16 @@ mod tests {
     }
 
     // A look whose font the document does not activate is refused, worded
-    // as that problem. Once the document activates the trusted font, Use
-    // goes before the document is saved, since the console's font helper
-    // may open it while the countdown runs.
+    // as that problem. A font the draft activates is not active on the
+    // console until Save installs the activation, so Use says to save
+    // first, and once the installed batch lists the font, Use goes.
     //
     // References:
     // - ADR-1201 D4, its note of 2026-11-28: Use is refused only by a problem of the configuration.
-    // - ADR-1205 D4, its note of 2026-11-28: the console may draw trusted fonts the batch does not list yet.
+    // - ADR-1205 D4: a look uses only active fonts, and the console tries only those.
     #[test]
-    fn a_look_whose_fonts_the_document_does_not_activate_says_so_until_it_does() {
+    fn a_look_whose_fonts_are_not_active_on_the_console_says_so_until_they_are() {
+        use vtium_config_core::batch::{Folders, Start, View};
         use vtium_config_core::document::{Change, Edit};
         let (mut shared, mut state) = showing("unifont");
         let terminus = "/usr/share/fonts/misc/ter-u16n.otb";
@@ -489,6 +490,25 @@ mod tests {
                 },
             ))
             .expect("the activation");
+        assert_eq!(use_look(&mut shared, &mut state, "strike"), []);
+        assert_eq!(
+            shared.message,
+            Some(words::save_activation_first("strike", 1))
+        );
+        assert_eq!(state.using, None);
+        // Save installed the activation: the batch the system holds lists
+        // the font
+        let mut reads = shared.fonts.reads().cloned().expect("the fixture's reads");
+        let start = Start {
+            fresh: vtium_settings::batch::Batch::default(),
+            folders: Folders {
+                package: "/nonexistent/vtium-test/package-lists".into(),
+                admin: "/nonexistent/vtium-test/batch.d".into(),
+            },
+            trust: vtium_settings::Trust::running_as(0),
+        };
+        reads.view = View::new(Some(format!("{terminus}\n").as_bytes()), &start);
+        shared.read_fonts(reads);
         assert_eq!(
             use_look(&mut shared, &mut state, "strike"),
             [
