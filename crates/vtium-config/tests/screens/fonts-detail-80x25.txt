@@ -4,6 +4,8 @@
 
    File        /usr/local/share/fonts/NotoColorEmoji.ttf   system folder
    Kind        OpenType, outline, proportional · belongs to color emoji
+               Proportional: the console draws each character in its grid cell,
+               so text in this font looks uneven.
    Covers      3000 characters, and no script in full
    Sizes       any size, since it has outlines
    State       ○ not active · fails trust
@@ -15,8 +17,6 @@
 
  The trust rule: root owns the file and each folder above it, and nobody else
  can write them.
-
-
 
 
 

@@ -4,12 +4,12 @@
 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
+               Proportional: the console draws each character in its grid cell, so text in this font
+               looks uneven.
    Covers      3000 characters: Latin
    Sizes       any size, since it has outlines
    State       not usable yet
-               This font is in your own folder. vtium uses a font from there once you install it as
-               a system font.
-   ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐
+   ┌ Install as a system font ──────────────────────────────────────────────────────────────────┐as
    │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.                          │
    │                                                                                            │
    │ Nothing is copied yet. [Ctrl+S] Save copies the font with sudo, and [Ctrl+Z] takes this    │

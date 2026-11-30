@@ -15,8 +15,8 @@
  ▸ Active fonts           4 fonts                 │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
-│                                               │ │
 │                                         ┌──────────────────────┐
+│                                         │ Add to set       a   │
 │                                         │ Preview          p   │
 │                                         │ Read fonts      F5   │
 │                                         │ Help            F1   │

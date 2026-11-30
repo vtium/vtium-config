@@ -1,6 +1,6 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 50  [PgUp] [PgDn]
+ Help                │ Fonts  lines 1 to 24 of 58  [PgUp] [PgDn]
                      │
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font

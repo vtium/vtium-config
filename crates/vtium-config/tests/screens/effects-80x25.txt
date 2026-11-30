@@ -22,4 +22,4 @@
   cube        color, built      │
   scanlines   spatial, planned  │
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
