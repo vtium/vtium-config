@@ -1,12 +1,16 @@
 //! The TUI's start: the binary builds the six tabs, the shared state from
 //! the person's draft and this machine, and the machine the loop reads
-//! and acts on, and hands them to vtium-config-tui's shell.
+//! and acts on, and hands them to vtium-config-tui's shell. On a terminal
+//! smaller than the TUI's minimum it starts nothing, and says instead how
+//! to put back an earlier vtium.conf.
 //!
 //! References:
 //! - ADR-1206 D9: the binary depends on the shell and the six tab crates,
 //!   builds the tabs and hands them to the shell as trait objects.
 //! - ADR-1513 D4: vtium-config stays the binary and the command line.
 //! - ADR-1201 D5: the TUI runs as the user from start to end.
+//! - ADR-1403, its interface tree: the TUI runs at a terminal of at least
+//!   80×25, so `tui` does not start on a smaller one.
 
 use std::io::Write;
 
@@ -16,6 +20,7 @@ use vtium_config_core::found::{Found, Places};
 use vtium_config_core::places::Paths;
 use vtium_config_core::ui::Shared;
 use vtium_config_tui::BoxTab;
+use vtium_config_tui::app::{MIN_SIZE, Size};
 
 use crate::helper::Helper;
 use crate::words;
@@ -155,6 +160,15 @@ pub fn run(
     start: Start,
     err: &mut dyn Write,
 ) -> u8 {
+    // below the minimum the TUI cannot show its screens, so it changes
+    // nothing and says the way back instead; a terminal that reports no
+    // size starts as before, at the size the port then takes
+    if let Some(size) = vtium_config_tui::port::tty::reported(std::io::stdout())
+        && size.too_small()
+    {
+        too_small(size, err);
+        return 1;
+    }
     let mut ready = match ready(paths, &devices, start, err) {
         Ok(ready) => ready,
         Err(code) => return code,
@@ -171,6 +185,41 @@ pub fn run(
             let msg = words::says(&words::cannot_use_terminal(&e));
             let _ = writeln!(err, "{msg}");
             1
+        }
+    }
+}
+
+/// Says on `err` that the terminal, of `size`, is smaller than the TUI's
+/// minimum, and the way back: the restore that installs the vtium.conf
+/// the last install replaced, named by when the installed history took
+/// it, and the history that lists the others; or that no install has
+/// replaced a vtium.conf yet. Last, either way, `restore --default`,
+/// which installs vtium's default configuration when no earlier file
+/// gives a usable console.
+///
+/// References:
+/// - ADR-1403 D8: `history`, `restore N --apply` and `restore --default`.
+fn too_small(size: Size, err: &mut dyn Write) {
+    let (cols, rows) = MIN_SIZE;
+    let line = words::start_too_small(size.cols, size.rows, cols, rows);
+    let _ = writeln!(err, "{}", words::says(&line));
+    let history = vtium_config_core::store::Store::system().and_then(|store| store.history());
+    match history.as_deref().map(<[_]>::first) {
+        Ok(None) => {
+            let _ = writeln!(err, "{}", vtium_config_core::words::NO_HISTORY);
+            let _ = writeln!(err, "{}", words::START_DEFAULT_ONLY);
+            let _ = writeln!(err, "  {}", words::START_DEFAULT_COMMAND);
+        }
+        last => {
+            let when = last
+                .ok()
+                .flatten()
+                .map(|file| vtium_config_core::report::utc_minute(file.when));
+            let _ = writeln!(err, "{}", words::start_restore_last(when.as_deref()));
+            let _ = writeln!(err, "  {}", words::START_RESTORE_COMMAND);
+            let _ = writeln!(err, "{}", words::START_RESTORE_OTHERS);
+            let _ = writeln!(err, "{}", words::START_RESTORE_DEFAULT);
+            let _ = writeln!(err, "  {}", words::START_DEFAULT_COMMAND);
         }
     }
 }

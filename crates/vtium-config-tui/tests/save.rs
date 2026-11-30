@@ -257,22 +257,31 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
 }
 
 /// Each line on when the change takes effect fits the sheet at 80
-/// columns, inside its frame and its margins: 76 characters.
+/// columns, inside its frame and its margins: 76 characters, whichever
+/// way vtium-config offers the restart.
 #[test]
 fn every_line_on_when_a_save_applies_fits_at_80_columns() {
-    use vtium_config_tui::save::words::{Parts, takes_effect};
-    for bits in 0u8..64 {
-        let parts = Parts {
-            conf: bits & 1 != 0,
-            font_sets: bits & 2 != 0,
-            schemes: bits & 4 != 0,
-            batch: bits & 8 != 0,
-            system: bits & 16 != 0,
-            sudo: bits & 32 != 0,
-        };
-        for line in takes_effect(parts) {
-            let shown = format!(" {line}");
-            assert!(shown.chars().count() <= 76, "{parts:?}: {shown}");
+    use vtium_config_core::effect::words::takes_effect;
+    use vtium_config_core::effect::{Offer, Parts};
+    for offer in [
+        Offer::BeforeSaving,
+        Offer::AfterInstalling,
+        Offer::PrintsCommands,
+    ] {
+        for bits in 0u8..64 {
+            let parts = Parts {
+                conf: bits & 1 != 0,
+                font_sets: bits & 2 != 0,
+                schemes: bits & 4 != 0,
+                batch: bits & 8 != 0,
+                system: bits & 16 != 0,
+                sudo: bits & 32 != 0,
+                offer,
+            };
+            for line in takes_effect(parts) {
+                let shown = format!(" {line}");
+                assert!(shown.chars().count() <= 76, "{parts:?}: {shown}");
+            }
         }
     }
 }

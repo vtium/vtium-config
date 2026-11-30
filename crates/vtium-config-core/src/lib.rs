@@ -46,6 +46,7 @@ pub mod discover;
 pub mod document;
 pub mod draft;
 pub mod drafts;
+pub mod effect;
 pub mod fixes;
 #[cfg(feature = "fixture")]
 pub mod fixture;

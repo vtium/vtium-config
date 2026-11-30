@@ -34,6 +34,21 @@ pub const HEADER: &str = "\
 
 "; // not on screen: the comment at the top of vtium.conf, which a draft's text is compared with
 
+/// vtium's default configuration, as vtium-config writes it: [`HEADER`],
+/// `version = 1` and one look, `[look default]`, with no keys, so it sets
+/// no key and vtium runs its built-in terminal at every default. The
+/// package installs no vtium.conf, so this text is the one source of the
+/// default: `new`, `draft new --from empty`, the TUI's configuration made
+/// from the defaults and `restore --default` all start from it.
+///
+/// References:
+/// - ADR-1401 D3: vtium runs the built-in default terminal when the file
+///   defines no head and no rule.
+/// - ADR-1500 D3: the package ships no `/etc/vtium/vtium.conf`.
+pub fn default_text() -> String {
+    crate::ops::new_text(HEADER)
+}
+
 /// How a draft stands against the installed file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
@@ -310,10 +325,7 @@ impl Session<'_> {
                 installed.clone().unwrap_or_else(|| HEADER.to_owned()),
                 crate::batch::Changes::default(),
             ),
-            From::Empty => (
-                crate::ops::new_text(HEADER),
-                crate::batch::Changes::default(),
-            ),
+            From::Empty => (default_text(), crate::batch::Changes::default()),
             From::Draft(other) => (
                 self.store
                     .read_draft(&other)?
