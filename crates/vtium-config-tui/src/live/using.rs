@@ -38,10 +38,13 @@
 //! ([`guard`]), Use first asks root through the step Save uses, `sudo
 //! vtium-config apply`, to let the console try the font, and goes on once
 //! root has ([`granted`]). Where root refuses or the person cancels sudo,
-//! the message line says so and nothing changes. The grant ends with the
-//! trial, and nothing under /etc changes until Save. Enter sends `keep:NAME`, and the switch back
-//! `back:NAME`. A kept look whose Save does not go through goes back with
-//! a plain switch ([`go_back`]), which gives back the size from before.
+//! the message line says so and nothing changes. The console drops the
+//! grant at the end of a trial that Enter does not keep, and keeps it for
+//! a kept look until it switches to another font or its session ends.
+//! Nothing under /etc changes until Save. Enter sends `keep:NAME`, and the
+//! switch back `back:NAME`. A kept look whose Save does not go through
+//! goes back with a plain switch ([`go_back`]), which gives back the size
+//! from before.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: Use, the question and its countdown of ten one-second waits, Enter that keeps the look and opens Save, and Esc or the countdown's end that puts the console back and writes nothing.
@@ -580,11 +583,11 @@ mod tests {
     }
 
     // Root's grant lets Use go on with the look it was asked for, once:
-    // the next Use of the look asks root again, since the grant ends with
-    // the trial.
+    // the next Use of the look asks root again, since the console may have
+    // dropped the grant since.
     //
     // References:
-    // - ADR-1205 D4, its note of 2026-11-30: the grant lasts as long as the trial.
+    // - ADR-1205 D4, its note of 2026-11-30: the grant lasts as long as the trial, or for the session after keep:.
     #[test]
     fn root_s_grant_lets_use_go_on_once() {
         use vtium_config_core::document::{Change, Edit};

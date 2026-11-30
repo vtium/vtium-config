@@ -19,7 +19,9 @@
 //! missing, and refuses where another user owns it or the group or others
 //! can write it. The grant goes in through a file of its own made in that
 //! directory, mode 0644, renamed over the grant in one step. Nothing under
-//! `/etc` changes, and the console drops the grant when the trial ends.
+//! `/etc` changes. The console drops the grant when the trial ends without
+//! `keep:`, and after `keep:` when it switches to another font or the
+//! session ends.
 //!
 //! References:
 //! - ADR-1205 D4, its note of 2026-11-30: root grants a trial of a font that is not active, through the root step Save uses, for one console and one font, and refuses a font turned off or untrusted.
