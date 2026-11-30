@@ -90,6 +90,12 @@ pub(super) fn apply(
     let manifest = read_at(&draft, MANIFEST, MANIFEST_MAX, &owners)?;
     let manifest = String::from_utf8(manifest).map_err(|_| words::manifest_not_utf8(MANIFEST))?;
     let entries = entries(&manifest)?;
+    // a draft that asks for a trial's grant writes the grant alone, and
+    // nothing under /etc
+    if let Some(grant) = super::grant::asked(&entries)? {
+        super::grant::apply(&grant, targets, out)?;
+        return Ok(true);
+    }
     let mut frits = Vec::new();
     let mut batch = None;
     let mut conf = None;
@@ -126,7 +132,9 @@ pub(super) fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_) | Entry::After(_) => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
+            false
+        }
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -141,7 +149,9 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_) | Entry::After(_) => false,
+        Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
+            false
+        }
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -159,7 +169,9 @@ pub(super) fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_) | Entry::After(_) => continue,
+            Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
+                continue;
+            }
         };
         let path = target(targets, name)?;
         // step 2: a file changed since the draft was made is never lost
