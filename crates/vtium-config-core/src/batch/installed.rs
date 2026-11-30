@@ -10,12 +10,12 @@ use crate::apply::Targets;
 use super::{Change, Changes, Start, View, words};
 
 /// The batch file that an install to `targets` writes: the one vtium
-/// reads, [`active::BATCH_FILE`], for the system's directories, and
-/// `batch.conf` in the configuration directory for any other, such as a
-/// test's.
+/// reads, [`crate::places::system_batch_file`], for the system's
+/// directories, and `batch.conf` in the configuration directory for any
+/// other, such as a test's.
 pub fn batch_file(targets: &Targets) -> PathBuf {
     if targets.is_system() {
-        PathBuf::from(active::BATCH_FILE)
+        crate::places::system_batch_file()
     } else {
         targets.configdir.join("batch.conf")
     }

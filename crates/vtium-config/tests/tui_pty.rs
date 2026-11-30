@@ -351,6 +351,41 @@ fn looks_fixture(name: &str) -> (PathBuf, PathBuf) {
     (root, fonts)
 }
 
+/// The variable a test build of vtium-config reads as the system's
+/// configuration directory, in place of this machine's `/etc/vtium`, and
+/// its value for the fixture at `root`: the fixture's `etc`. Every
+/// vtium-config these tests start gets it, so none reads the vtium.conf,
+/// the font sets or the batch file installed on the machine that runs the
+/// tests, which a clean machine such as CI's runner does not have.
+fn system(root: &Path) -> (&'static str, PathBuf) {
+    (
+        vtium_config_core::places::SYSTEM_CONFIGDIR,
+        root.join("etc"),
+    )
+}
+
+/// What Save's last screen says once it saved the system's vtium.conf,
+/// the one in the fixture's `etc` at `root` ([`system`]), up to the
+/// count of changes.
+fn saved_system(root: &Path) -> String {
+    let target = system(root).1.join("vtium.conf");
+    format!("Saved {}: ", vtium_config_tui::save::shown(&target))
+}
+
+/// [`fixture`], laid out as the system's own: its vtium.conf and its
+/// font sets in the fixture's `etc` ([`system`]), where the test build
+/// reads the system's `vtium.conf` and its `fonts`, as the console reads
+/// `/etc/vtium`. Returns the fixture's root.
+fn system_fixture(name: &str) -> PathBuf {
+    let (root, fonts) = fixture(name);
+    let etc = system(&root).1;
+    std::fs::create_dir_all(&etc).expect("the system's directory");
+    std::fs::rename(&fonts, etc.join("fonts")).expect("the system's font sets");
+    std::fs::rename(root.join("vtium.conf"), etc.join("vtium.conf"))
+        .expect("the system's vtium.conf");
+    root
+}
+
 /// The TUI on `slave`, with the slave as its controlling terminal.
 fn tui(slave: &File, root: &Path, fonts: &Path) -> Child {
     let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
@@ -368,6 +403,7 @@ fn tui(slave: &File, root: &Path, fonts: &Path) -> Child {
         .arg("--udev-data")
         .arg(root.join("udev/data"))
         .arg("tui")
+        .envs([system(root)])
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
         .stdin(io())
@@ -691,7 +727,7 @@ fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
         Kind::Vtium { ops: false } => "ops-off",
         Kind::Da1Only => "da1",
     };
-    let (_root, fonts) = fixture(&format!("set-{name}-{label}"));
+    let (root, fonts) = fixture(&format!("set-{name}-{label}"));
     let c = Console::start(master, 80, 25, kind, TAKES);
     let out = home::command("setsid")
         .arg("--ctty")
@@ -699,6 +735,7 @@ fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
         .arg("--frits")
         .arg(&fonts)
         .args(["use-frit", name])
+        .envs([system(&root)])
         .stdin(Stdio::from(
             slave.as_fd().try_clone_to_owned().expect("dup"),
         ))
@@ -757,6 +794,7 @@ fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsSt
     let (var, bin) = stand_ins(root);
     home::command("setsid")
         .env(var, bin)
+        .envs([system(root)])
         .arg("--ctty")
         .arg(binary)
         .arg("--no-banner")
@@ -930,7 +968,7 @@ fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
 #[test]
 fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     let (master, slave) = pair(80, 25);
-    let (root, _fonts) = fixture("save-system");
+    let root = system_fixture("save-system");
     // the stand-in for sudo records its argv and its blocked signals and
     // installs nothing
     let sudo = root.join("sudo");
@@ -1016,7 +1054,7 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
 #[test]
 fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     let (master, slave) = pair(80, 25);
-    let (root, _fonts) = fixture("save-upgraded");
+    let root = system_fixture("save-upgraded");
     let sudo = root.join("sudo");
     script::executable(
         &sudo,
@@ -1079,9 +1117,11 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
 /// stand-ins' folder ([`stand_ins`]), so the test build runs it in place
 /// of the `/usr/bin/systemctl` the build names.
 /// vtium runs on VT 2, and the current draft, `pty`, gives a head VT 12.
-/// Returns the fixture's root and the options that name the stand-ins.
+/// The system's vtium.conf and font sets are the fixture's own
+/// ([`system_fixture`]). Returns the fixture's root and the options that
+/// name the stand-ins.
 fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
-    let (root, _fonts) = fixture(name);
+    let root = system_fixture(name);
     let bin = root.join("bin");
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
@@ -1161,9 +1201,8 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
         "sudo runs after the answer"
     );
     c.key(b"y");
-    c.until("saved", |s| {
-        s.screen.contains("Saved /etc/vtium/vtium.conf: ")
-    });
+    let saved = saved_system(&root);
+    c.until("saved", |s| s.screen.contains(&saved));
     let manifest = std::fs::read_to_string(root.join("manifest")).expect("the bundle");
     assert!(
         manifest.lines().any(|l| l == "after\trestart"),
@@ -1193,7 +1232,7 @@ fn installing_the_system_s_file_asks_on_a_screen_before_sudo_and_the_bundle_keep
 #[test]
 fn the_tui_steps_aside_only_for_sudo_s_password() {
     let (master, slave) = pair(100, 30);
-    let (root, _fonts) = fixture("save-password");
+    let root = system_fixture("save-password");
     // the stand-in for sudo needs a password: with -n it says so, and
     // without it reads one from the terminal, then "installs"
     let sudo = root.join("sudo");
@@ -1226,9 +1265,8 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
         s.screen.contains("[sudo] password for test:")
     });
     c.key(b"secret\r");
-    c.until("saved", |s| {
-        s.screen.contains("Saved /etc/vtium/vtium.conf: ")
-    });
+    let saved = saved_system(&root);
+    c.until("saved", |s| s.screen.contains(&saved));
     c.key(b"\r");
     // Ctrl-C quits without asking, whatever the stand-in left unsaved
     c.key(b"\x03");
@@ -1284,7 +1322,7 @@ fn the_command_line_install_at_a_terminal_asks_as_the_tui_does() {
             .arg(env!("CARGO_BIN_EXE_vtium-config"))
             .arg("--no-banner")
             .args(&options)
-            .envs([stand_ins(&root)])
+            .envs([stand_ins(&root), system(&root)])
             .arg("install")
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_CONFIG_HOME", root.join("config"))
@@ -1329,6 +1367,7 @@ fn an_install_whose_test_names_no_stand_in_never_runs_the_host_s_systemctl() {
         .arg("--no-banner")
         .args(&options)
         .arg("install")
+        .envs([system(&root)])
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
         .stdin(io())
@@ -1382,7 +1421,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     let ran = home::command(env!("CARGO_BIN_EXE_vtium-config"))
         .arg("--no-banner")
         .args(&options)
-        .envs([stand_ins(&root)])
+        .envs([stand_ins(&root), system(&root)])
         .args(["restore", "1", "--apply"])
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
@@ -1450,7 +1489,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
             .arg(env!("CARGO_BIN_EXE_vtium-config"))
             .arg("--no-banner")
             .args(&options)
-            .envs([stand_ins(&root)])
+            .envs([stand_ins(&root), system(&root)])
             .args(["restore", "--default"])
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_CONFIG_HOME", root.join("config"))
