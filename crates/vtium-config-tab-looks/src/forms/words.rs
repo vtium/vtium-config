@@ -432,6 +432,12 @@ pub const KEEP_EDIT: &str = "Keep the changes";
 /// which stays as it is.
 pub const NAME_ON_EDIT: &str = "The form keeps the font set's name. [F2] in the list renames it.";
 
+/// What the message line says when the form on a font set of your own
+/// closes on its last row with nothing changed, which writes nothing.
+pub fn set_unchanged(name: &str) -> String {
+    format!("Nothing changed in font set {name}, so nothing is written.")
+}
+
 /// The name of the change that writes an edited font set.
 pub fn edited(name: &str) -> String {
     format!("edit the font set {name}")

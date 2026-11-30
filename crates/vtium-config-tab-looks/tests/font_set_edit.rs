@@ -412,3 +412,24 @@ fn a_font_handed_over_never_drops_the_changes_the_open_form_holds() {
     let text = form.frit.text.expect("the text font chosen");
     assert!(text.shown.contains("DejaVu Sans Mono"), "{text:?}");
 }
+
+/// Enter on the last row of the form on a set of your own, with nothing
+/// changed, closes the form and writes nothing, so the set keeps its
+/// comments and the order of its sources.
+#[test]
+fn keeping_an_unchanged_set_writes_nothing() {
+    let shared = fixture::padnoir::shared();
+    let mut tab = on_set(&shared, "tiny5");
+    act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(tab.form().and_then(|f| f.editing.as_deref()), Some("tiny5"));
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    assert_eq!(said(&made), [words::set_unchanged("tiny5")], "{made:?}");
+    assert!(
+        !made
+            .iter()
+            .any(|c| matches!(c, Command::Change(UiChange::Document(_)))),
+        "{made:?}"
+    );
+    assert!(tab.form().is_none(), "the form stays open");
+}

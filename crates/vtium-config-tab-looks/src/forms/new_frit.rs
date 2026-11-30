@@ -825,11 +825,19 @@ fn refusal(shared: &Shared, form: &Form, name: &str, text: &str) -> Option<Strin
 
 /// The add row: the font set put into the document as one change, the
 /// form closed and the font set highlighted in the list; or why not, on
-/// the message line. An edited set replaces the old one under its name.
+/// the message line. An edited set replaces the old one under its name,
+/// unless the form holds no change: then the form closes and writes
+/// nothing, because the form's text of the set drops the set's comments
+/// and puts its sources in the order of the roles.
 fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
     let Some(form) = tab.form.as_ref() else {
         return Vec::new();
     };
+    if let (Some(name), false) = (&form.editing, form.changed()) {
+        let line = words::set_unchanged(name);
+        tab.form = None;
+        return say(line);
+    }
     let name = form.editing.clone().unwrap_or_else(|| form.frit.name());
     let text = form.frit.text();
     if let Some(why) = refusal(shared, form, &name, &text) {
