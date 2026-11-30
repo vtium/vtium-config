@@ -268,3 +268,39 @@ fn a_font_of_your_own_active_through_its_copy_goes_over_as_the_copy() {
     );
     assert_eq!(tab.node(), "fonts");
 }
+
+/// The first list box marks each font set that ships with vtium, which
+/// takes a look at the font sets' category folders. The question looks
+/// once, when it opens, and not on each frame it draws: a set that a
+/// category folder stops holding keeps its mark while the question is
+/// open, and the next question sees the change.
+#[test]
+fn the_question_looks_at_the_category_folders_once_when_it_opens() {
+    let mut shared = fixture::padnoir::shared();
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("add-ships-once");
+    let shipped = dir.join("console").join("proof.vtfrit");
+    let made = std::fs::create_dir_all(dir.join("console"));
+    assert!(made.is_ok(), "{made:?}");
+    let written = std::fs::write(&shipped, "name=proof\nsource=font:JetBrains Mono\n");
+    assert!(written.is_ok(), "{written:?}");
+    let Some(mut reads) = shared.fonts.reads().cloned() else {
+        panic!("the screen map's machine has no reads");
+    };
+    reads.frits = Some(dir.clone());
+    shared.read_fonts(reads);
+    let marked = words::set_copied_first("proof");
+    let mut tab = on_file(&shared, DEJAVU);
+    assert!(act(&mut tab, &shared, add::ROW).is_empty());
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(rows.contains(&marked), "{rows}");
+    let removed = std::fs::remove_file(&shipped);
+    assert!(removed.is_ok(), "{removed:?}");
+    for (w, h) in SIZES {
+        let rows = rows_of(&screen(&tab, &shared, w, h, true)).join("\n");
+        assert!(rows.contains(&marked), "{w}×{h}: the mark went:\n{rows}");
+    }
+    act(&mut tab, &shared, "esc.layer.list");
+    assert!(act(&mut tab, &shared, add::ROW).is_empty());
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
+    assert!(!rows.contains(&marked), "{rows}");
+}
