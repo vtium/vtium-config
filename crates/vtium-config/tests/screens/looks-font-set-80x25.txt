@@ -8,9 +8,9 @@
      Text          JetBrains Mono                    ✗ missing
 
    What it still misses
-     Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this, m
-
-
+     Text: JetBrains Mono is ✗ missing: it is not installed. To resolve this,
+     make the font files available on this machine. Install the package
+     ttf-jetbrains-mono.
 
 
 

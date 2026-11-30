@@ -3,7 +3,7 @@
    minspec-16             │ Pointer theme Adwaita
    proof                  │
    tiny5                  │ Folder    /usr/share/icons/Adwaita
- Color schemes            │           every file in it is active while the fold
+ Color schemes            │           every file in it is active while the fol…
    legacy                 │ State     ○ not active · trusted
    vga                    │ Used by   no look
    nord                   │

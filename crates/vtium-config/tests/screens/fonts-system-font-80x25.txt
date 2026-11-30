@@ -4,8 +4,8 @@
 
    File        /home/user/.local/share/fonts/Mine-Regular.ttf   your folder
    Kind        OpenType, outline, proportional
-   Covers      3000 characters: Latin
-   Sizes       any size, since it has outlines
+               Proportional: the console draws each character in its grid cell,
+               so text in this font looks uneven.
   ┌ Install as a system font ────────────────────────────────────────────────┐
   │ Copy Mine-Regular.ttf to /usr/local/share/fonts/Mine-Regular.ttf.        │
   │                                                                          │

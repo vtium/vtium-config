@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [.] More      [q] Quit
+ [Enter] Choose  [Esc] Back, keep changes  [f] Fix  [u] Use  [.] More  [q] Quit

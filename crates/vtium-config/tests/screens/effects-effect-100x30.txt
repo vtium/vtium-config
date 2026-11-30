@@ -9,8 +9,8 @@
  Color layer, in order
    1  tint       color 255,176,0 · amount 1 · floor 0
 
- Requires   planned, ADR-1304 slice 7
- Displays   planned, ADR-1304 slice 7
+ Requires   in the file's [requires] section, not shown here yet
+ Displays   not shown here yet
 
  To change a preset, copy it to /etc/vtium/looks under the same name: vtium reads the copy.
 

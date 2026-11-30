@@ -8,7 +8,7 @@
  CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Enter] picks one
    ○ All keyboards        every keyboard, connected now or later
    ○ keyboards on USB 0   every input on that port
-   ○ keyboard (by id)     id 046d:c31c
+   ● keyboard (by id)     id 046d:c31c
 
 
 

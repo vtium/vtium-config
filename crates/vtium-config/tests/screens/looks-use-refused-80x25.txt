@@ -6,7 +6,7 @@
    latin1                 │ Size           11 pt
    minspec-16             │ Color scheme   legacy, from vtium.conf
    proof                  │ vtlook         No filter
-   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.con
+   tiny5                  │ Pointer theme  vtium's own pictures, from vtium.co…
  Color schemes            │ Fonts          ○ 1 font not active
    legacy                 │                [Enter] says which and why
    vga                    │

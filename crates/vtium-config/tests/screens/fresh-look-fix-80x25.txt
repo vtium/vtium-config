@@ -12,9 +12,9 @@
  A size applies when vtium starts again.
 
  Fonts by role                                3 fonts not active · [A] Activate
-   Text           JetBrains Mono                   ○ not active  [A] activates
+   Text           JetBrains Mono                   ○ not active  [A] activates…
    Nerd-symbols   Symbols Nerd Font Mono           ✗ missing  [Enter] says why
-   Noto-emoji     Noto Color Emoji                 ○ not active  [A] activates
+   Noto-emoji     Noto Color Emoji                 ○ not active  [A] activates…
    Unifont        /usr/share/vtium/fonts/unifont_… ● active
 
 
