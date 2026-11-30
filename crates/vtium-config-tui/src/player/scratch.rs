@@ -116,8 +116,11 @@ pub fn copy(shared: &mut Shared, parent: &Path) -> Result<Folder, String> {
         std::fs::create_dir_all(sub).map_err(|e| words::cannot_copy(sub, &e))?;
     }
     let real = shared.documents.desk();
+    // the scratch copy installs nothing, so its desk's history names a
+    // vtium.conf in its own folder, which no save replaces; History reads
+    // the real desk's versions, copied below
     let mut desk = ScratchDesk {
-        drafts: OnDisk::new(store),
+        drafts: OnDisk::new(store, folder.dir.join("vtium.conf")),
         versions: real.versions().unwrap_or_default(),
     };
     for name in real.configurations()? {
@@ -177,7 +180,7 @@ impl<'a> Scratch<'a> {
         Scratch {
             real,
             store: folder.store.clone(),
-            drafts: OnDisk::new(folder.store.clone()),
+            drafts: OnDisk::new(folder.store.clone(), folder.dir.join("vtium.conf")),
             saved: Changes::default(),
             installed,
             shown: Vec::new(),

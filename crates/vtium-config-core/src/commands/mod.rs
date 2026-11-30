@@ -386,13 +386,16 @@ fn console_check(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> u8 {
-    let mut command = std::process::Command::new(&paths.vtium);
-    command
-        .arg("check-config")
-        .arg("--configdir")
-        .arg(&paths.configdir)
-        .arg(candidate);
-    let ran = match command.stdin(std::process::Stdio::null()).output() {
+    let ran = crate::host::program(&paths.vtium).and_then(|vtium| {
+        std::process::Command::new(vtium)
+            .arg("check-config")
+            .arg("--configdir")
+            .arg(&paths.configdir)
+            .arg(candidate)
+            .stdin(std::process::Stdio::null())
+            .output()
+    });
+    let ran = match ran {
         Ok(ran) => ran,
         Err(e) => {
             return failed(err, &format!("{}: {e}", paths.vtium.to_string_lossy()));

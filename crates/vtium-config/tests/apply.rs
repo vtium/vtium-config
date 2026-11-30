@@ -219,6 +219,21 @@ fn a_draft_whose_target_changed_since_is_refused_with_nothing_written() {
     assert!(!f.targets.configdir.join("vtium.conf.bak").exists());
 }
 
+/// `apply` never checks a draft with a host program named vtium in a
+/// test: the test build refuses it, and nothing is written. The vtium
+/// here is a link to the host's `true`, which would pass any draft.
+#[test]
+fn apply_never_checks_with_a_host_program_named_vtium() {
+    let mut f = fixture("host-vtium", Some("font-size=10\n"));
+    let host = f.root.join("vtium");
+    std::os::unix::fs::symlink("/bin/true", &host).expect("the link");
+    f.targets.vtium = host.into();
+    let draft = f.draft(&f.conf_plan("font-size=12\n"));
+    let (status, out, err) = f.apply(&draft);
+    assert_ne!(status, 0, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=10\n");
+}
+
 #[test]
 fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
     let f = fixture("check", Some("font-size=10\n"));

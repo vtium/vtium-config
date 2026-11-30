@@ -97,6 +97,7 @@ fn edit(copy: &Path, var: &dyn Fn(&str) -> Option<String>) -> Result<String, Str
         copy.into(),
     ];
     let argv = crate::port::signals::released(&argv);
+    let argv = vtium_config_core::host::argv(&argv).map_err(|e| format!("{editor}: {e}"))?;
     let Some((program, args)) = argv.split_first() else {
         return Err(words::failed(&editor));
     };

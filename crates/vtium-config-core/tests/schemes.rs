@@ -276,7 +276,10 @@ fn the_draft_keeps_the_scheme_changes_across_a_reopen() {
         Some(DUSK.as_bytes()),
         "the document counts against the installed schemes"
     );
-    let mut docs = Documents::new(document, Box::new(OnDisk::new(store(&dir))));
+    let mut docs = Documents::new(
+        document,
+        Box::new(OnDisk::new(store(&dir), session.installed_path())),
+    );
     docs.change(scheme("mine", SchemeEdit::Keep(MINE.to_owned())))
         .expect("made");
     docs.change(scheme("dusk", SchemeEdit::Remove))

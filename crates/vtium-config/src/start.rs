@@ -83,7 +83,10 @@ fn shared(
     let conf = document.text().to_owned();
     let present = vtium_config_core::flowmodel::present(&devices.roots, &devices.control);
     let mut shared = Shared::new(
-        Documents::new(document, Box::new(OnDisk::new(store))),
+        Documents::new(
+            document,
+            Box::new(OnDisk::new(store, session.installed_path())),
+        ),
         present,
     );
     // under --configdir, Save writes that directory's vtium.conf and says so

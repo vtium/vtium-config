@@ -493,7 +493,13 @@ fn a_draft_whose_installed_file_changed_on_disk_opens_with_the_bases_text() {
     };
     let document = OnDisk::open(&session).expect("opened");
     let name = document.name().to_owned();
-    let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+    let mut docs = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
     docs.change(Change::new("font-size = 11", Edit::Text(MINE.to_owned())))
         .expect("changed");
     std::fs::write(session.installed_path(), ON_DISK).unwrap_or_else(|e| panic!("{e}"));
@@ -502,7 +508,7 @@ fn a_draft_whose_installed_file_changed_on_disk_opens_with_the_bases_text() {
     let document = OnDisk::open(&session).expect("opened again");
     assert_eq!(document.name(), name);
     assert_eq!(document.content().base, Base::of(Some(BASE)));
-    let read = OnDisk::new(store)
+    let read = OnDisk::new(store, paths.configdir.join("vtium.conf"))
         .read(&name)
         .expect("read")
         .expect("there");
@@ -513,4 +519,32 @@ fn a_draft_whose_installed_file_changed_on_disk_opens_with_the_bases_text() {
     let merged = changed.merge().expect("the base's text to merge from");
     let both = "version = 1\nosd=minimal\n[look My-Look]\npalette = vga\nfont-size = 11\n";
     assert_eq!(merged.text().as_deref(), Some(both));
+}
+
+/// The History view lists the versions of the vtium.conf this run saves
+/// to, and none that a save to another configuration directory replaced:
+/// a trial directory's history stays out of the system's, as `vtium config
+/// history` keeps them apart.
+#[test]
+fn history_lists_only_the_versions_of_the_open_vtium_conf() {
+    let (paths, store) = machine("history-of", BASE);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let trial = paths.configdir.with_file_name("trial").join("vtium.conf");
+    store
+        .save_history("desk", BASE, 10, &session.installed_path())
+        .expect("kept");
+    store
+        .save_history("trial", ON_DISK, 10, &trial)
+        .expect("kept");
+    let desk = OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
+    let listed: Vec<(String, String)> = desk
+        .versions()
+        .expect("listed")
+        .into_iter()
+        .map(|v| (v.draft, v.text))
+        .collect();
+    assert_eq!(listed, [("desk".to_owned(), BASE.to_owned())]);
 }

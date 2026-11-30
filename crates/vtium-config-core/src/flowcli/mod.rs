@@ -925,7 +925,9 @@ impl Command<'_, '_> {
         let editor = editor(|k| std::env::var(k).ok());
         let mut draft = text.to_owned();
         loop {
-            let status = std::process::Command::new("sh")
+            let sh = crate::host::program("sh".as_ref())
+                .map_err(|e| Fail::File(format!("{editor}: {e}")))?;
+            let status = std::process::Command::new(sh)
                 .arg("-c")
                 .arg(format!("{editor} \"$1\""))
                 .arg("sh")

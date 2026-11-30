@@ -126,6 +126,7 @@ fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
     if asks {
         return vtium_config_core::drafts::run_child(argv);
     }
+    let argv = vtium_config_core::host::argv(argv)?;
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
@@ -349,5 +350,25 @@ impl Write for Buffered<'_> {
 
     fn flush(&mut self) -> std::io::Result<()> {
         self.out.flush()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What Save runs without the terminal never reaches the host's
+    /// systemctl in a test: the test build refuses it before it starts.
+    #[test]
+    fn a_test_build_s_save_runs_no_host_systemctl() {
+        let argv = [OsString::from("/usr/bin/systemctl"), "--version".into()];
+        for asks in [false, true] {
+            let ran = run_child(&argv, asks);
+            assert_eq!(
+                ran.err().map(|e| e.kind()),
+                Some(std::io::ErrorKind::PermissionDenied),
+                "{asks}"
+            );
+        }
     }
 }
