@@ -369,6 +369,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
                 sentences: &AMHARIC,
                 after: vtium_script_samples::After::Nothing,
                 max: (220, 160),
+                cluster_width: vtium_term::ClusterWidth::Double,
             }],
         }
     );
@@ -658,4 +659,56 @@ fn the_facts_join_the_terminal_to_what_the_machine_says() {
         }
     );
     assert_eq!(Machine::default().dpi, 96, "where no display says");
+}
+
+/// A script card is asked for under the console's `cluster-width` rule,
+/// the one the installed vtium.conf sets, so the card measures and draws
+/// a cluster with a spacing mark in the cells the console gives it.
+///
+/// References:
+/// - ADR-1006 D8: the `cluster-width` rule.
+#[test]
+fn a_script_card_is_asked_for_under_the_console_s_cluster_width_rule() {
+    use vtium_config_core::document::{Document, Documents, InMemory, Installed};
+    use vtium_config_core::preview::Card;
+    let fixture = padnoir::shared();
+    let open = fixture.document();
+    let installed = Installed {
+        text: Some(format!("cluster-width = single\n{}", padnoir::INSTALLED)),
+        ..open.installed().clone()
+    };
+    let document = Document::new(open.name(), open.content().clone(), installed);
+    let mut shared = Shared::new(
+        Documents::new(document, Box::new(InMemory::new())),
+        fixture.present.clone(),
+    );
+    shared.found = fixture.found.clone();
+    let shared = showing(shared);
+    const HINDI: [vtium_script_samples::Sentence; 1] = [vtium_script_samples::Sentence {
+        text: "हो",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let cards = [Card {
+        script: "Devanagari",
+        sentences: &HINDI,
+        after: vtium_script_samples::After::Nothing,
+        place: Place::new(38, 19, 22, 8),
+    }];
+    let facts = facts((100, 30));
+    let preview = Preview::of(
+        &shared,
+        &facts,
+        Source::Font {
+            font: Some("proof"),
+            detail: true,
+        },
+    )
+    .with_cards(&cards);
+    let asked = Pictures::default().ask(&preview, Place::new(1, 19, 35, 8));
+    let Effect::Specimen { cards, .. } = only(asked.effects) else {
+        panic!("the detailed specimen is asked for");
+    };
+    let rules: Vec<_> = cards.iter().map(|c| c.cluster_width).collect();
+    assert_eq!(rules, [vtium_term::ClusterWidth::Single]);
 }

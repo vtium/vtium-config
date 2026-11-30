@@ -112,6 +112,12 @@ impl Shared {
         vtium_config_widgets::canvas::measure_by(self.cluster_width)
     }
 
+    /// The console's `cluster-width` rule, as [`Shared::measure`] measures
+    /// by it, which a script card lays its sentences out under.
+    pub fn cluster_width(&self) -> vtium_term::ClusterWidth {
+        self.cluster_width
+    }
+
     /// The open document.
     pub fn document(&self) -> &document::Document {
         self.documents.document()

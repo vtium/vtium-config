@@ -7,8 +7,9 @@
 //! at as many columns and rows as the card holds in the font's character
 //! cell, so
 //! each letter takes the cells, the order and the joined form that the
-//! console gives it: a grapheme cluster with a spacing mark takes two
-//! cells, a right-to-left line reads from the right, and an Arabic letter
+//! console gives it: a grapheme cluster with a spacing mark takes the one
+//! or two cells that the console's `cluster-width` rule gives it, a
+//! right-to-left line reads from the right, and an Arabic letter
 //! is keyed with the joins its neighbours give it. The text of each cell is
 //! then the key the console asks the font helper for, which the helper
 //! shapes once and draws across the cell's columns. The text wraps between
@@ -31,6 +32,7 @@
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards.
 //! - ADR-1004 D6, D7: the joined forms and mirrored characters of right-to-left text, and the keys the console asks for them.
 //! - ADR-1006 D1: the cells a cluster with a spacing mark takes.
+//! - ADR-1006 D8: the `cluster-width` rule, which the card follows as the console does.
 
 use vtium_font::set::SetFace;
 use vtium_font::{CLUSTER_SCALARS_MAX, Cell, Face, Style};
@@ -42,12 +44,15 @@ use super::draw::{INK, MARK, PAPER, origin, outline, over};
 use super::{Origin, PICTURE_MAX, Picture};
 
 /// What a card asks for: its sentences, what fills its rows after them,
-/// and the most pixels its picture takes, across and down.
+/// the most pixels its picture takes, across and down, and the console's
+/// `cluster-width` rule, which sets the cells a cluster with a spacing
+/// mark takes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardAsk {
     pub sentences: &'static [Sentence],
     pub after: After,
     pub max: (u32, u32),
+    pub cluster_width: ClusterWidth,
 }
 
 /// A sentence laid out in a font's cell: the columns and rows it takes,
@@ -70,12 +75,13 @@ pub struct LaidCell {
     pub key: Vec<char>,
 }
 
-/// `text`'s lines of at most `cols` columns, broken between words; a word
-/// of wide characters broken between any two of them, and a word wider
-/// than `cols` cut between its clusters; as many lines as `rows` holds.
-fn wrap(text: &str, cols: usize, rows: usize) -> Vec<String> {
+/// `text`'s lines of at most `cols` columns, each cluster measured by the
+/// console's rule `rule`, broken between words; a word of wide characters
+/// broken between any two of them, and a word wider than `cols` cut
+/// between its clusters; as many lines as `rows` holds.
+fn wrap(text: &str, cols: usize, rows: usize, rule: ClusterWidth) -> Vec<String> {
     let width = |s: &str| -> usize {
-        vtium_term::clusters(s, ClusterWidth::Double)
+        vtium_term::clusters(s, rule)
             .map(|(_, w)| usize::from(w))
             .sum()
     };
@@ -93,8 +99,8 @@ fn wrap(text: &str, cols: usize, rows: usize) -> Vec<String> {
             used = used.saturating_add(gap).saturating_add(w);
             continue;
         }
-        let mut clusters = vtium_term::clusters(word, ClusterWidth::Double).peekable();
-        let wide = vtium_term::clusters(word, ClusterWidth::Double).all(|(_, w)| w == 2);
+        let mut clusters = vtium_term::clusters(word, rule).peekable();
+        let wide = vtium_term::clusters(word, rule).all(|(_, w)| w == 2);
         if used > 0 {
             // a word that breaks goes on after a space where its first
             // cluster still fits the line; any other starts the next line
@@ -136,25 +142,34 @@ fn grid(cell: Cell, max: (u32, u32)) -> Option<(usize, usize)> {
 /// `sentences` laid out in `cell` as a card shows them: as many whole
 /// sentences, one after another, as the columns and rows that `max` pixels
 /// hold take ([`crate::preview::cards::running`]), then `after`'s lines in
-/// the rows the sentences leave, through vtium's terminal; an empty layout
-/// where not one cell fits.
-pub fn lay_out_card(sentences: &[Sentence], after: After, cell: Cell, max: (u32, u32)) -> Laid {
+/// the rows the sentences leave, through vtium's terminal under the
+/// console's `cluster-width` rule `rule`; an empty layout where not one
+/// cell fits.
+pub fn lay_out_card(
+    sentences: &[Sentence],
+    after: After,
+    cell: Cell,
+    max: (u32, u32),
+    rule: ClusterWidth,
+) -> Laid {
     let Some((cols, rows)) = grid(cell, max) else {
         return Laid::default();
     };
     let lines = crate::preview::cards::card_lines(sentences, after, (cols, rows), |t| {
-        wrap(t, cols, usize::MAX)
+        wrap(t, cols, usize::MAX, rule)
     });
-    lay_out_lines(&lines, cols)
+    lay_out_lines(&lines, cols, rule)
 }
 
 /// `lines`, each at most `cols` columns, laid out through vtium's
-/// terminal, one line to a row; an empty layout where there is no line.
-fn lay_out_lines(lines: &[String], cols: usize) -> Laid {
+/// terminal under the `cluster-width` rule `rule`, one line to a row; an
+/// empty layout where there is no line.
+fn lay_out_lines(lines: &[String], cols: usize, rule: ClusterWidth) -> Laid {
     if lines.is_empty() {
         return Laid::default();
     }
     let mut terminal = Terminal::new(cols, lines.len().max(1), 0);
+    terminal.set_cluster_width(rule);
     // mode 2501 gives each line the direction of its first strong letter,
     // so a right-to-left sentence stands at the card's right edge
     let mut bytes = String::from("\x1b[?2501h");
@@ -314,18 +329,27 @@ mod tests {
     #[test]
     fn a_sentence_wraps_between_words_in_the_card_s_columns() {
         assert_eq!(
-            wrap("Be kind to old people.", 10, 5),
+            wrap("Be kind to old people.", 10, 5, ClusterWidth::Double),
             ["Be kind to", "old", "people."]
         );
         // a word wider than the card is cut between its clusters
-        assert_eq!(wrap("abcdefghij", 4, 5), ["abcd", "efgh", "ij"]);
+        assert_eq!(
+            wrap("abcdefghij", 4, 5, ClusterWidth::Double),
+            ["abcd", "efgh", "ij"]
+        );
         // and the lines stop at the card's rows
-        assert_eq!(wrap("a b c d", 1, 2), ["a", "b"]);
+        assert_eq!(wrap("a b c d", 1, 2, ClusterWidth::Double), ["a", "b"]);
     }
 
     #[test]
     fn a_line_takes_the_cells_the_console_gives_it() {
-        let laid = lay_out_card(&[sentence("Hi 我")], After::Nothing, CELL, (80, 32));
+        let laid = lay_out_card(
+            &[sentence("Hi 我")],
+            After::Nothing,
+            CELL,
+            (80, 32),
+            ClusterWidth::Double,
+        );
         let keys: Vec<(u32, u32, String)> = laid
             .cells
             .iter()
@@ -347,7 +371,13 @@ mod tests {
     #[test]
     fn an_arabic_word_reads_from_the_right_with_its_letters_joined() {
         // seen, lam, alef, meem: سلام
-        let laid = lay_out_card(&[sentence("سلام")], After::Nothing, CELL, (80, 16));
+        let laid = lay_out_card(
+            &[sentence("سلام")],
+            After::Nothing,
+            CELL,
+            (80, 16),
+            ClusterWidth::Double,
+        );
         let keys: Vec<String> = laid.cells.iter().map(|c| c.key.iter().collect()).collect();
         assert_eq!(laid.cols, 10, "{keys:?}");
         // drawn left to right: meem on its own, since alef joins only the
@@ -363,7 +393,13 @@ mod tests {
     #[test]
     fn a_mark_stays_in_its_letter_s_cluster() {
         // Devanagari ho: ha and the vowel sign o, one cluster of two cells
-        let laid = lay_out_card(&[sentence("हो")], After::Nothing, CELL, (80, 16));
+        let laid = lay_out_card(
+            &[sentence("हो")],
+            After::Nothing,
+            CELL,
+            (80, 16),
+            ClusterWidth::Double,
+        );
         assert_eq!(laid.cells.len(), 1);
         assert_eq!(laid.cells[0].key, ['ह', 'ो']);
         assert_eq!(laid.cells[0].span, 2);
@@ -372,10 +408,36 @@ mod tests {
         assert_eq!(clusters, [vec![0x939, 0x94b]]);
     }
 
+    // under the console's rule `single`, a cluster with a spacing mark
+    // takes the one cell of its first character, so the card wraps and
+    // draws it there, as that console does
+    #[test]
+    fn a_mark_s_cluster_takes_one_cell_under_the_single_rule() {
+        let single = ClusterWidth::Single;
+        let laid = lay_out_card(&[sentence("हो")], After::Nothing, CELL, (80, 16), single);
+        assert_eq!(laid.cells.len(), 1);
+        assert_eq!(laid.cells[0].key, ['ह', 'ो']);
+        assert_eq!(laid.cells[0].span, 1);
+        assert_eq!((laid.cols, laid.rows), (1, 1));
+        // three of them and two spaces fill five columns under single, and
+        // take two lines under double
+        assert_eq!(wrap("हो हो हो", 5, 5, single), ["हो हो हो"]);
+        assert_eq!(
+            wrap("हो हो हो", 5, 5, ClusterWidth::Double),
+            ["हो हो", "हो"]
+        );
+    }
+
     #[test]
     fn no_cell_fits_no_layout() {
         assert_eq!(
-            lay_out_card(&[sentence("abc")], After::Nothing, CELL, (7, 16)),
+            lay_out_card(
+                &[sentence("abc")],
+                After::Nothing,
+                CELL,
+                (7, 16),
+                ClusterWidth::Double
+            ),
             Laid::default()
         );
     }
@@ -386,10 +448,16 @@ mod tests {
     // next line
     #[test]
     fn a_word_of_wide_characters_breaks_between_them() {
-        assert_eq!(wrap("ab 我们应该", 7, 5), ["ab 我们", "应该"]);
-        assert_eq!(wrap("ab cdef", 5, 5), ["ab", "cdef"]);
+        assert_eq!(
+            wrap("ab 我们应该", 7, 5, ClusterWidth::Double),
+            ["ab 我们", "应该"]
+        );
+        assert_eq!(wrap("ab cdef", 5, 5, ClusterWidth::Double), ["ab", "cdef"]);
         // a narrow word wider than the card goes on after a space too
-        assert_eq!(wrap("ab cdefgh", 5, 5), ["ab cd", "efgh"]);
+        assert_eq!(
+            wrap("ab cdefgh", 5, 5, ClusterWidth::Double),
+            ["ab cd", "efgh"]
+        );
     }
 
     const fn sentence(text: &'static str) -> Sentence {
@@ -422,7 +490,13 @@ mod tests {
         ];
         // ten columns and three rows; a cell's text has no space, which
         // draws nothing
-        let laid = lay_out_card(&sentences, After::Nothing, CELL, (80, 48));
+        let laid = lay_out_card(
+            &sentences,
+            After::Nothing,
+            CELL,
+            (80, 48),
+            ClusterWidth::Double,
+        );
         assert_eq!(rows(&laid), ["Bekind.", "Hithere.", "Yes."]);
         assert_eq!((laid.cols, laid.rows), (9, 3));
     }
@@ -438,10 +512,22 @@ mod tests {
         ];
         // ten columns and two rows: the second sentence would take three
         // more, so the third follows the first
-        let laid = lay_out_card(&sentences, After::Nothing, CELL, (80, 32));
+        let laid = lay_out_card(
+            &sentences,
+            After::Nothing,
+            CELL,
+            (80, 32),
+            ClusterWidth::Double,
+        );
         assert_eq!(rows(&laid), ["Bekind.", "Hi."]);
         // where not one sentence fits whole, nothing is drawn
-        let laid = lay_out_card(&sentences[1..2], After::Nothing, CELL, (80, 16));
+        let laid = lay_out_card(
+            &sentences[1..2],
+            After::Nothing,
+            CELL,
+            (80, 16),
+            ClusterWidth::Double,
+        );
         assert_eq!(laid, Laid::default());
     }
 
@@ -454,7 +540,13 @@ mod tests {
         assert!(braille.is_some(), "no Braille sentence");
         let Some(braille) = braille else { return };
         // 22 columns and 8 rows, as at 100×30
-        let laid = lay_out_card(braille.sentences, braille.after, CELL, (176, 128));
+        let laid = lay_out_card(
+            braille.sentences,
+            braille.after,
+            CELL,
+            (176, 128),
+            ClusterWidth::Double,
+        );
         let mut want = vec!["⠠⠃⠑⠅⠊⠝⠙⠞⠕⠕⠝⠑".to_owned(), "⠁⠝⠕⠞⠓⠑⠗⠲".to_owned()];
         want.extend(vtium_script_samples::patterns::patterns(22, 6));
         assert_eq!(rows(&laid), want);
