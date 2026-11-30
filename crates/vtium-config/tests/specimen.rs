@@ -243,12 +243,12 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
         return;
     }
     use vtium_config::specimen::{CardAsk, detail};
-    use vtium_script_samples::{Sentence, Source};
+    use vtium_script_samples::{After, Sentence, Source};
     const fn sentence(text: &'static str) -> Sentence {
         Sentence {
             text,
             english: "",
-            source: Source::Provisional,
+            source: Source::Vtium,
         }
     }
     const LATIN: [Sentence; 3] = [
@@ -260,10 +260,12 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
     let cards = vec![
         CardAsk {
             sentences: &LATIN,
+            after: After::Nothing,
             max: (80, 64),
         },
         CardAsk {
             sentences: &ETHIOPIC,
+            after: After::Nothing,
             max: (80, 64),
         },
     ];

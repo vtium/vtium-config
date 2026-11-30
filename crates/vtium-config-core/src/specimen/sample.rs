@@ -171,7 +171,7 @@ fn sample_of(
             }
             let laid: Vec<Laid> = cards
                 .iter()
-                .map(|c| lay_out_card(c.sentences, drawn, c.max))
+                .map(|c| lay_out_card(c.sentences, c.after, drawn, c.max))
                 .collect();
             let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
                 let (codepoints, clusters) = asks(&laid);

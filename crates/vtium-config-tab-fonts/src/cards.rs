@@ -114,6 +114,7 @@ pub fn placed(laid: &Cards) -> Vec<Card> {
             Card {
                 script: sample.script,
                 sentences: sample.sentences,
+                after: sample.after,
                 place: Place::new(inner.x, inner.y, inner.width, inner.height),
             }
         })
@@ -123,7 +124,8 @@ pub fn placed(laid: &Cards) -> Vec<Card> {
 /// Draws `laid`'s boxes into `buf`: the sample characters card titled
 /// `title`, then each script card titled with its script's name, with its
 /// sentences as text where `text`, since no picture will show: one after
-/// another, as many whole sentences as the card's rows hold. The last
+/// another, as many whole sentences as the card's rows hold, and on the
+/// Braille card the patterns in the rows its sentence leaves. The last
 /// card's bottom border counts the scripts left out.
 pub fn draw(laid: &Cards, title: &str, text: bool, buf: &mut Buffer, color: bool) {
     let border = Role::Row.style(color).cell();
@@ -140,10 +142,9 @@ pub fn draw(laid: &Cards, title: &str, text: bool, buf: &mut Buffer, color: bool
         if text {
             let inside = inner(*rect);
             let (cols, rows) = (usize::from(inside.width), usize::from(inside.height));
-            let text = cards::running(sample.sentences, |t| {
-                canvas::wrap(t, cols, usize::MAX).len() <= rows
+            let lines = cards::card_lines(sample.sentences, sample.after, (cols, rows), |t| {
+                canvas::wrap(t, cols, usize::MAX)
             });
-            let lines = canvas::wrap(&text, cols, rows);
             for (line, y) in lines.iter().zip(inside.y..inside.bottom()) {
                 buf.set_stringn(
                     inside.x,
