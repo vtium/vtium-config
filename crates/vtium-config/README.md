@@ -10,13 +10,13 @@ vtium-config is vtium's configuration tool, which ADR-1201 and ADR-1403 decide. 
 - It writes every change into the user's draft of vtium.conf at once, and Save installs the draft.
 - It lists the problems the check finds, and `[f] Fix` takes the person to each one and, where it can, makes the change.
 
-The `serve` command is the glyph helper that the console starts. The helper takes a frit's text from the console, and it finds and reads the frit's sources. It parses each bitmap font and rasterises each outline font. It sends the glyphs at the cell asked for, in the glyph chunk format, written with vtium-font's writer.
+The font helper that the console starts, and that vtium-config starts for its previews, is a program of its own, `vtium-font-helper`, built from vtium-font-helper. The helper takes a frit's text from the console, and it finds and reads the frit's sources. It parses each bitmap font and rasterises each outline font. It sends the glyphs at the cell asked for, in the glyph chunk format, written with vtium-font's writer.
 
 The `use-frit` command switches the running console's frit. The flow commands, `flow`, `rule`, `head`, `look`, `set`, `install` and the rest, edit the user's draft of vtium.conf and install it. See [The draft](#the-draft) for details.
 
 The code of these commands lives in vtium-config-core, which the TUI calls too. This crate re-exports the modules its command line names at its root, so `vtium_config::drafts` and the rest keep their paths.
 
-Every decoder lives in vtium-font-helper, the crate that holds the font helper's code. This crate re-exports its modules at its root, so `vtium_config::serve` and the rest keep their paths, and its binary runs the helper as `vtium-config serve`. The console reads only the helper's glyphs and its own built-in fonts. The crate forbids unsafe code. The console font ioctls that it needs live in vtium-platform's `src/vt/font.rs`.
+Every decoder lives in vtium-font-helper, the crate that holds the font helper's code. This crate re-exports its modules at its root, so `vtium_config::serve` and the rest keep their paths. vtium-config starts the helper's own program, `vtium-font-helper`, from beside its own binary, so its TUI never runs in the process that reads fonts. The console reads only the helper's glyphs and its own built-in fonts. The crate forbids unsafe code. The console font ioctls that it needs live in vtium-platform's `src/vt/font.rs`.
 
 | Path | What it is |
 |---|---|
@@ -38,7 +38,6 @@ Every decoder lives in vtium-font-helper, the crate that holds the font helper's
 | `vtium-font-helper` | The font helper's modules, in crates/vtium-font-helper: the frits, the sources, the decoders, the rasteriser, the shaper and `serve`, which `lib.rs` re-exports. [Its README](../vtium-font-helper/README.md) lists them and gives the helper's bounds. |
 | `tests/cli.rs` | The command line's usage errors, the check that the store's commands are gone, and the parser's child under its limits. |
 | `tests/common/parser.rs` | The parent's side of the parser's child, which `tests/outline.rs` and `tests/shaping.rs` start. vtium-font-helper keeps a copy, which its `tests/parser.rs` tests. |
-| `tests/serve.rs` | `serve` run as the console runs it, under its own sandbox. |
 | `tests/switch.rs` | `use-frit` on a real pty in raw mode, answered by vtium-term's terminal. Also the frits that it checks a name against, and its refusals before the terminal is touched. |
 | `tests/tui_pty.rs` | The real binary's TUI on a pty, with vtium-term answering. It covers the start bytes, live switching with one switch in flight, the font given back on q, and Ctrl-C, SIGTERM, SIGHUP, SIGINT and SIGQUIT. It also covers an end when the terminal closes, no OSC 50 to another terminal, `use-frit`'s check of the terminal, and a whole install through a stand-in for sudo. |
 | `tests/draft_schemes.rs` | A draft's color schemes: both checks of an install count the schemes it adds and removes, a look that names a scheme only the draft adds installs, and `flow`, `diff` and `flow --json` count them. |
@@ -89,7 +88,6 @@ cargo test -p vtium-config-tab-flow -p vtium-config-tab-settings -p vtium-config
 | `remove-frit NAME` | the user | Keeps the removal of the installed frit `NAME.vtfrit` in the draft's font set folder, and `install` then keeps the file as `NAME.vtfrit.bak`. For a frit that only the draft adds, it takes that frit back out of the folder. It refuses a built-in font, a name with no frit, and a set of vtium's catalog, which only a category folder holds (`removal_refusal`). A removal of a frit that a `font-name` names, at the top level or in a `[look NAME]` section, still waits in the draft. The check then lists each line that names the frit, and `install` refuses the draft until those lines name another font. |
 | `use-frit NAME` | the session's user | Switches the running console to a frit or a built-in font (ADR-1200 D5). NAME is checked first, as the console checks it. NAME must be `unifont`, `unscii-8`, or the name of a frit whose `NAME.vtfrit` is a regular file in the frits' directory. When it is neither, the command fails, naming that file. The command then asks the terminal what it is, with XTVERSION and DA1. It sends nothing more to a terminal that does not name vtium. To vtium, it writes `OSC 50 ; NAME ST` and the query `OSC 50 ; ? ST` to `/dev/tty`. It reads the reply in raw mode for at most a second. It drops input left unread, and then puts the terminal's mode back. SIGTERM, SIGHUP, SIGINT and SIGQUIT are held while the terminal is raw, and act once its mode is back. The command prints `set NAME` when the reply names NAME. Otherwise it prints `failed`, the name, and why. The reason is the font that the console kept, no reply because the console's `allow-font-ops` is off, or a terminal that is not vtium. |
 | `apply DIR` | root, through `sudo` | Checks the install bundle in DIR and installs it ([The privileged step](#the-privileged-step)). |
-| `serve` | the account ADR-1200 D15 names | The helper ([The helper](#the-helper)). The console starts it, and it takes no argument. |
 | `report [--save[=PATH]] [--lines N] [--previous-boot]` | any user; root for the parts only root reads | Prints one plain-text document of what a bug report needs, and changes nothing on the machine. Run as a user with `--save`, it writes the document to a new file instead, and prints the file's path. Run as root, it writes no file and refuses `--save`. ADR-1200 D24 lists its parts, the programs it runs, and its privacy rules. `--root DIR` reads the machine under DIR, for the tests. |
 
 `fonts`, `check`, `preview` and `use-frit` print one line a result, tab-separated. Each exits 0 on success, 1 on a failure and 2 on a usage error. `new-frit` and `remove-frit` change the draft as the flow's commands do. Each prints `wrote PATH` or `removed PATH` for the file it changes in the draft's font set folder, then what the check of the draft finds and the state line.
@@ -110,10 +108,10 @@ These options change the paths and programs that vtium-config uses:
 - `--configdir DIR` names another directory than `/etc/vtium` for vtium.conf.
 - `--sudo PROGRAM` replaces `sudo` in an install's privileged step.
 - `--vtium PROGRAM` names the console binary that `apply` checks files with. It is `/usr/bin/vtium`, unless `VTIUM_PROGRAM` set another at build time.
-- `--kbd-dir DIR` (repeatable), `--font-dir DIR` (repeatable), `--vconsole-conf FILE` and `--kernel-cmdline FILE` replace the paths that `serve` finds sources in.
+- `--kbd-dir DIR` (repeatable), `--font-dir DIR` (repeatable), `--vconsole-conf FILE` and `--kernel-cmdline FILE` replace the paths that the font helper finds sources in.
 - `--sys DIR` replaces `/sys`, where the TUI and `preview` measure the displays, and where the flow's commands read the devices present.
 - `--udev-data DIR` replaces `/run/udev/data`, udev's database. Its directory's `control` names the daemon's socket.
-- `--helper PROGRAM` replaces the glyph helper that the tool starts, this binary's `serve`, as a test's stand-in does.
+- `--helper PROGRAM` replaces the font helper that the tool starts, `vtium-font-helper` beside this binary, as a test's stand-in does. The tests that start the real helper need it built there, which a run of the workspace, or one with `-p vtium-font-helper`, does.
 
 vtium-config takes none of `--frits`, `--configdir`, `--sudo` and `--vtium` as root ([The privileged step](#the-privileged-step)).
 
@@ -127,7 +125,7 @@ vtium-config takes none of `--frits`, `--configdir`, `--sudo` and `--vtium` as r
 
 The TUI is designed for a terminal of 100×30, and every screen still works at 80×25, its smallest size (ADR-1206 D10). [The shell's README](../vtium-config-tui/README.md) says what it draws on a smaller terminal. The TUI draws in the terminal's sixteen colors. With a non-empty `NO_COLOR`, or a `TERM` that is unset or `dumb`, it draws no color at all (`color::enabled` in vtium-config-widgets). Bold, underline and reverse video then tell each state apart.
 
-`src/helper/` is the machine that the shell's loop reads and acts on. It reads the connected displays at start, and again on the Actions menu's Read devices again. It adds the font helper's steps: a font's cell, a picture of the console, the detailed specimen and a summary. It also asks for the sources each font set lacks and the descriptions of the font files found. The font helper is this binary run as `serve`, under its own sandbox, so the TUI's process parses no font ([The helper](#the-helper)). Each step runs on a thread of its own, so the TUI goes on reading keys while a picture is drawn.
+`src/helper/` is the machine that the shell's loop reads and acts on. It reads the connected displays at start, and again on the Actions menu's Read devices again. It adds the font helper's steps: a font's cell, a picture of the console, the detailed specimen and a summary. It also asks for the sources each font set lacks and the descriptions of the font files found. The font helper is its own program, `vtium-font-helper`, under its own sandbox, so the TUI's process parses no font ([The helper](#the-helper)). Each step runs on a thread of its own, so the TUI goes on reading keys while a picture is drawn.
 
 A size in points is drawn at the density that ADR-1200 D17 orders:
 
@@ -640,11 +638,11 @@ The parent kills the parser through a pidfd past 60 s by the wall clock. It read
 
 The parser sets no-new-privileges, an address space of 512 MiB, 30 s of CPU, no file writes, no processes and no core. It refuses to run as root. It reads its request, parses, and answers with the glyph form. The parent checks that answer field by field against the PSF bounds before it trusts it. A parser that fails, faults, passes a limit or answers malformed fails that source.
 
-No command runs the parser since `create` went, and only the tests start it. `preview`, `fonts`, `new` and the TUI hand fonts to the helper, `serve`. The helper sets the same limits on itself and refuses root. So no command needs the parser's child (ADR-1201 D3, D9). The helper takes its `PARSER_MEMORY`.
+No command runs the parser since `create` went, and only the tests start it. `preview`, `fonts`, `new` and the TUI hand fonts to the font helper, `vtium-font-helper`. The helper sets the same limits on itself and refuses root. So no command needs the parser's child (ADR-1201 D3, D9). The helper takes its `PARSER_MEMORY`.
 
 ## The helper
 
-`vtium-config serve` is the helper that the console starts on its first need for a frit's glyphs (ADR-1301 D2).
+`vtium-font-helper` is the helper that the console starts on its first need for a frit's glyphs (ADR-1301 D2). It takes `--kbd-dir`, `--font-dir`, `--vconsole-conf`, `--kernel-cmdline`, `--locale` and `--sandbox on|off`, and refuses any other argument (vtium-font-helper's `src/serve/args.rs`).
 
 **Start.** The helper first sheds every descriptor above standard error that its starter left open. Such a descriptor may be a copy of a terminal that a font could write to. It marks those descriptors close-on-exec, and starts itself again once through `/proc/self/exe`. It sets `VTIUM_FONT_HELPER_SHED` so that it does this only once. After that it holds only its three pipes. It then takes these steps, in order:
 
