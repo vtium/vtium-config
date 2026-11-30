@@ -58,6 +58,7 @@ pub mod fontset;
 pub mod fontuse;
 pub mod found;
 pub mod help;
+pub mod host;
 pub mod library;
 pub mod ops;
 pub mod options;

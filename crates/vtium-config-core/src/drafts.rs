@@ -612,7 +612,14 @@ impl Session<'_> {
         let dir = self.store.frits_path(name)?;
         let schemes = self.scheme_changes(name)?;
         let schemes_dir = self.store.schemes_path(name)?;
-        let mut command = std::process::Command::new(&self.paths.vtium);
+        let could_not_run = |e| {
+            Fail::File(crate::words::check_could_not_run(
+                self.paths.vtium.to_string_lossy(),
+                e,
+            ))
+        };
+        let vtium = crate::host::program(&self.paths.vtium).map_err(could_not_run)?;
+        let mut command = std::process::Command::new(vtium);
         command
             .arg("check-config")
             .arg("--configdir")
@@ -639,12 +646,7 @@ impl Session<'_> {
             .arg(&copy.path)
             .stdin(std::process::Stdio::null())
             .output()
-            .map_err(|e| {
-                Fail::File(crate::words::check_could_not_run(
-                    self.paths.vtium.to_string_lossy(),
-                    e,
-                ))
-            })?;
+            .map_err(could_not_run)?;
         let copied = copy.path.to_string_lossy().into_owned();
         let shown = shown.to_string_lossy();
         let lines = |bytes: &[u8]| -> Vec<String> {
@@ -1234,6 +1236,7 @@ impl Ready {
 /// sudo can ask for the password: whether it succeeded, and what it
 /// printed.
 pub fn run_child(argv: &[OsString]) -> std::io::Result<(bool, String)> {
+    let argv = crate::host::argv(argv)?;
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,

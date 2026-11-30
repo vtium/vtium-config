@@ -126,7 +126,8 @@ fn check_config(
     schemes: &CheckFiles,
     file: Option<&Path>,
 ) -> Result<(Verdict, String), String> {
-    let mut command = std::process::Command::new(vtium);
+    let cannot = |e: std::io::Error| format!("{}: {e}", vtium.to_string_lossy());
+    let mut command = std::process::Command::new(crate::host::program(vtium).map_err(cannot)?);
     command
         .arg("check-config")
         .arg("--configdir")
@@ -149,7 +150,7 @@ fn check_config(
     let out = command
         .stdin(std::process::Stdio::null())
         .output()
-        .map_err(|e| format!("{}: {e}", vtium.to_string_lossy()))?;
+        .map_err(cannot)?;
     Ok((
         Verdict::of(out.status),
         String::from_utf8_lossy(&out.stderr).into_owned(),

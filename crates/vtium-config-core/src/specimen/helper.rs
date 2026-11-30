@@ -151,7 +151,9 @@ pub(crate) fn start_as(
     account: Option<(u32, u32)>,
 ) -> Result<(Child, ChildStdin, ChildStdout), String> {
     use std::os::unix::process::CommandExt;
-    let mut command = Command::new(&helper.program);
+    let cannot = |e| crate::words::cannot_start_helper(helper.program.display(), e);
+    let mut command =
+        Command::new(crate::host::program(helper.program.as_os_str()).map_err(cannot)?);
     if let Some((uid, gid)) = account {
         command.uid(uid).gid(gid);
     }
@@ -164,7 +166,7 @@ pub(crate) fn start_as(
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|e| crate::words::cannot_start_helper(helper.program.display(), e))?;
+        .map_err(cannot)?;
     if let Some(account) = account {
         let held = std::fs::read_to_string(format!("/proc/{}/status", child.id()))
             .map_err(crate::words::helper_ids_unreadable)
@@ -368,5 +370,19 @@ fn ask_sets(
             FRAME_FAILED => return Err(text(&payload)),
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A test never starts the host's vtium-config as the font helper:
+    /// the test build refuses it before it starts.
+    #[test]
+    fn a_test_build_starts_no_host_helper() {
+        let started = start(&Helper::at("/usr/bin/vtium-config"));
+        let why = started.err().unwrap_or_default();
+        assert!(why.contains("never runs the host's"), "{why}");
     }
 }

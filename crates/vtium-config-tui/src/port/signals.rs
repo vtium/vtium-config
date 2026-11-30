@@ -64,6 +64,17 @@ pub fn run_with_signals(argv: &[OsString]) -> u8 {
     use std::os::unix::process::CommandExt;
     // dropping a signal source releases the signals it holds
     drop(vtium_platform::calloop::signals::Signals::new(&HELD));
+    let argv = match vtium_config_core::host::argv(argv) {
+        Ok(argv) => argv,
+        Err(why) => {
+            let program = argv
+                .first()
+                .map(|p| p.to_string_lossy())
+                .unwrap_or_default();
+            eprintln!("{}", super::words::cannot_run(&program, &why));
+            return 127;
+        }
+    };
     let Some((program, args)) = argv.split_first() else {
         return 2;
     };

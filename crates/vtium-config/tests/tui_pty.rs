@@ -743,10 +743,20 @@ fn tui_with(slave: &File, root: &Path, options: &[&std::ffi::OsStr]) -> Child {
     )
 }
 
+/// The folder of the stand-ins a test build of vtium-config runs in place
+/// of the host's sudo, systemctl and vtium, as the variable and its value
+/// to give the binary: the fixture's `bin`. Where a test names no stand-in
+/// there, a command that would run one of those host programs fails.
+fn stand_ins(root: &Path) -> (&'static str, PathBuf) {
+    (vtium_config_core::host::STAND_INS, root.join("bin"))
+}
+
 /// [`tui_with`], with the TUI run from `binary`.
 fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsStr]) -> Child {
     let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
+    let (var, bin) = stand_ins(root);
     home::command("setsid")
+        .env(var, bin)
         .arg("--ctty")
         .arg(binary)
         .arg("--no-banner")
@@ -1065,9 +1075,9 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
 /// sudo, `vtium` and `systemctl` that refuse what the real ones refuse,
 /// `vtium console enable` and `systemctl` a user who is not root, and that
 /// write each command root ran to `ran`; sudo's stand-in installs nothing.
-/// sudo's stand-in runs a program it is given by its full path, such as
-/// the `/usr/bin/systemctl` the build names, from the stand-ins' folder,
-/// so the host's own systemctl never runs.
+/// `systemctl` is in the fixture's `bin`, which the tests name as the
+/// stand-ins' folder ([`stand_ins`]), so the test build runs it in place
+/// of the `/usr/bin/systemctl` the build names.
 /// vtium runs on VT 2, and the current draft, `pty`, gives a head VT 12.
 /// Returns the fixture's root and the options that name the stand-ins.
 fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
@@ -1076,7 +1086,7 @@ fn system_install(name: &str) -> (PathBuf, Vec<std::ffi::OsString>) {
     std::fs::create_dir_all(&bin).expect("the stand-ins");
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cat \"$3/MANIFEST\" > \"$d/manifest\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     script::executable(
         &root.join("vtium"),
@@ -1274,6 +1284,7 @@ fn the_command_line_install_at_a_terminal_asks_as_the_tui_does() {
             .arg(env!("CARGO_BIN_EXE_vtium-config"))
             .arg("--no-banner")
             .args(&options)
+            .envs([stand_ins(&root)])
             .arg("install")
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_CONFIG_HOME", root.join("config"))
@@ -1301,6 +1312,49 @@ fn the_command_line_install_at_a_terminal_asks_as_the_tui_does() {
     }
 }
 
+/// A test that names no stand-in for systemctl gets an error where the
+/// install would start and restart vtium, and the host's own
+/// `/usr/bin/systemctl`, which the build names, never runs. Once this
+/// test's install did run it, which opened a polkit prompt on the desktop
+/// of the person who ran the tests.
+#[test]
+fn an_install_whose_test_names_no_stand_in_never_runs_the_host_s_systemctl() {
+    let (master, slave) = pair(100, 30);
+    let (root, options) = system_install("install-no-stand-ins");
+    let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+    let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
+    let child = home::command("setsid")
+        .arg("--ctty")
+        .arg(env!("CARGO_BIN_EXE_vtium-config"))
+        .arg("--no-banner")
+        .args(&options)
+        .arg("install")
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
+        .stdin(io())
+        .stdout(io())
+        .stderr(io())
+        .spawn()
+        .expect("setsid runs");
+    c.until("asked to restart", |s| s.screen.contains("[y/N]"));
+    let mut c = c;
+    c.key(b"y\r");
+    let shown = c.until("refused systemctl", |s| {
+        s.screen
+            .contains(vtium_config_core::words::SYSTEMCTL_FAILED)
+    });
+    status(child);
+    c.drained(&slave);
+    // the refusal, which the screen may wrap at any blank
+    let joined: String = shown.split_whitespace().collect();
+    assert!(
+        joined.contains("neverrunsthehost's/usr/bin/systemctl"),
+        "{shown}"
+    );
+    // the stand-in vtium enabled VT 12, and no systemctl ran
+    assert_eq!(ran(&root), "enable --direct 12\n");
+}
+
 /// `restore 1 --apply` installs the system's vtium.conf through the
 /// root step `install` takes, `sudo vtium-config apply DIR`, with the
 /// earlier file in the bundle; before it, it says when each part takes
@@ -1317,7 +1371,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     // vtium.conf, and installs nothing
     script::executable(
         &root.join("sudo"),
-        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
     );
     let draft =
         std::fs::read_to_string(root.join("config/vtium/drafts/pty.conf")).expect("the draft");
@@ -1328,6 +1382,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     let ran = home::command(env!("CARGO_BIN_EXE_vtium-config"))
         .arg("--no-banner")
         .args(&options)
+        .envs([stand_ins(&root)])
         .args(["restore", "1", "--apply"])
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
@@ -1386,7 +1441,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
         // vtium.conf, and installs nothing
         script::executable(
             &root.join("sudo"),
-            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\np=$(basename \"$1\")\nif [ -x \"$d/bin/$p\" ]; then shift; set -- \"$d/bin/$p\" \"$@\"; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
+            "#!/bin/sh\nd=$(dirname \"$0\")\nprintf '%s\\n' \"$@\" >> \"$d/sudo.argv\"\n[ \"$1\" = -n ] && shift\nif [ \"$2\" = apply ]; then cp \"$3/vtium.conf\" \"$d/bundled.conf\"; echo \"wrote /etc/vtium/vtium.conf\"; exit 0; fi\nVTIUM_ROOT=1 PATH=\"$d/bin:$PATH\" exec \"$@\"\n",
         );
         let c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
         let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
@@ -1395,6 +1450,7 @@ fn restore_default_at_a_terminal_asks_and_installs_only_after_a_yes() {
             .arg(env!("CARGO_BIN_EXE_vtium-config"))
             .arg("--no-banner")
             .args(&options)
+            .envs([stand_ins(&root)])
             .args(["restore", "--default"])
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_CONFIG_HOME", root.join("config"))

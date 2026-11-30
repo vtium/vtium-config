@@ -79,7 +79,7 @@ impl Machine {
     /// Runs `program` with `args`, with no input and an environment of its
     /// own, and returns what it printed.
     pub fn run(&self, program: &Path, args: &[&str]) -> io::Result<Ran> {
-        let output = Command::new(program)
+        let output = Command::new(crate::host::program(program.as_os_str())?)
             .args(args)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
@@ -179,6 +179,24 @@ mod tests {
         assert_eq!(
             m(0).cannot("/x", &gone),
             words::cannot_read("/x", &gone, None)
+        );
+    }
+
+    /// A report run on this machine's root by a test never runs the
+    /// host's systemctl: the test build refuses it before it starts.
+    #[test]
+    fn a_test_build_s_report_runs_no_host_systemctl() {
+        let m = Machine {
+            root: "/".into(),
+            euid: 1000,
+            lines: 1,
+            previous_boot: false,
+            now: std::time::SystemTime::UNIX_EPOCH,
+        };
+        let refused = m.run(Path::new("/usr/bin/systemctl"), &["--version"]);
+        assert_eq!(
+            refused.err().map(|e| e.kind()),
+            Some(io::ErrorKind::PermissionDenied)
         );
     }
 }

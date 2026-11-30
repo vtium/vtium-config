@@ -50,6 +50,7 @@ pub const ROOT_PATH: &str = "/usr/bin:/bin:/usr/sbin:/sbin";
 /// come from the system's own folders. Says whether it succeeded, and what
 /// it printed.
 pub fn run_as_root(argv: &[OsString]) -> std::io::Result<(bool, String)> {
+    let argv = crate::host::argv(argv)?;
     let Some((program, args)) = argv.split_first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidInput,
