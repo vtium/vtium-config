@@ -850,7 +850,8 @@ impl Session<'_> {
         }
         let bundle = crate::apply::write_draft(&self.store.bundles(), plan, &targets)
             .map_err(|e| Fail::File(format!("{}: {e}", self.store.bundles().display())))?;
-        let program = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("vtium-config"));
+        let program =
+            crate::places::this_program().unwrap_or_else(|| PathBuf::from("vtium-config"));
         let route = crate::apply::route(&targets, &self.paths.sudo);
         let sudo = matches!(route, crate::apply::Route::Sudo(_));
         let argv = crate::apply::save_argv(&route, &program, &targets, &bundle);

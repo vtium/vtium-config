@@ -6,6 +6,32 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+/// This binary, by the path it was installed at: what sudo runs for
+/// `apply`, what the TUI starts its programs through, and the glyph
+/// helper. `None` when the kernel cannot say.
+pub fn this_program() -> Option<PathBuf> {
+    std::env::current_exe()
+        .ok()
+        .map(|exe| installed_at(exe, |p| p.is_file()))
+}
+
+/// What the kernel names a running binary that was deleted, after its
+/// path.
+const DELETED: &str = " (deleted)";
+
+/// The path of the binary the kernel names `exe`. Once a package upgrade
+/// replaces the binary under a running process, the kernel names the
+/// process's program `PATH (deleted)`, which no file has; the new binary
+/// at `PATH` is then the one to run, where `is_file` says one is there.
+/// Otherwise `exe` as it is.
+pub fn installed_at(exe: PathBuf, is_file: impl Fn(&Path) -> bool) -> PathBuf {
+    let Some(path) = exe.to_str().and_then(|e| e.strip_suffix(DELETED)) else {
+        return exe;
+    };
+    let path = PathBuf::from(path);
+    if is_file(&path) { path } else { exe }
+}
+
 /// The most bytes the TUI reads of vtium.conf.
 pub const CONF_MAX: u64 = 1 << 20;
 
@@ -76,4 +102,25 @@ pub fn read_conf(path: &Path) -> Result<Option<String>, String> {
     String::from_utf8(bytes)
         .map(Some)
         .map_err(|_| crate::words::not_utf8(&path.display().to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A binary an upgrade replaced runs from its path when a new binary
+    /// is there; with none there, and for a binary still in place, the
+    /// kernel's name stays as it is.
+    #[test]
+    fn a_replaced_binary_runs_from_the_path_it_was_installed_at() {
+        let there = |p: &Path| p == Path::new("/usr/bin/vtium-config");
+        let deleted = PathBuf::from("/usr/bin/vtium-config (deleted)");
+        assert_eq!(
+            installed_at(deleted.clone(), there),
+            PathBuf::from("/usr/bin/vtium-config")
+        );
+        assert_eq!(installed_at(deleted.clone(), |_| false), deleted);
+        let running = PathBuf::from("/usr/bin/vtium-config");
+        assert_eq!(installed_at(running.clone(), there), running);
+    }
 }

@@ -735,10 +735,20 @@ fn set_sends_nothing_to_a_terminal_that_is_not_vtium() {
 
 /// Spawns the TUI on `slave` with `options` before its own.
 fn tui_with(slave: &File, root: &Path, options: &[&std::ffi::OsStr]) -> Child {
+    tui_from(
+        slave,
+        root,
+        Path::new(env!("CARGO_BIN_EXE_vtium-config")),
+        options,
+    )
+}
+
+/// [`tui_with`], with the TUI run from `binary`.
+fn tui_from(slave: &File, root: &Path, binary: &Path, options: &[&std::ffi::OsStr]) -> Child {
     let io = || Stdio::from(slave.as_fd().try_clone_to_owned().expect("dup"));
     home::command("setsid")
         .arg("--ctty")
-        .arg(env!("CARGO_BIN_EXE_vtium-config"))
+        .arg(binary)
         .arg("--no-banner")
         .args(options)
         .arg("tui")
@@ -985,6 +995,68 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
     // the command runs with no signal held, so Ctrl-C at sudo's password
     // prompt, and SIGTERM to what it runs, reach it: the TUI starts it
     // through `--run-with-signals`
+    let blocked = std::fs::read_to_string(root.join("sudo.sigblk")).expect("the stand-in ran");
+    assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
+}
+
+/// A package upgrade while the TUI runs replaces its binary, and the
+/// kernel then names the running program `PATH (deleted)`. Save still runs
+/// `sudo PATH apply DIR`, the binary at its own path, which a sudo rule
+/// names, and starts it through the launcher, which releases the signals.
+#[test]
+fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
+    let (master, slave) = pair(80, 25);
+    let (root, _fonts) = fixture("save-upgraded");
+    let sudo = root.join("sudo");
+    script::executable(
+        &sudo,
+        "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
+    );
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
+    let drafts = root.join("config/vtium/drafts");
+    std::fs::create_dir_all(&drafts).expect("the store");
+    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
+        .expect("the settings");
+    // the installed binary, a second name of the one cargo built, which
+    // the upgrade replaces as a package manager does: the old file goes
+    // and a new one takes its name
+    let built = Path::new(env!("CARGO_BIN_EXE_vtium-config"));
+    let installed = root.join("usr-bin/vtium-config");
+    std::fs::create_dir_all(installed.parent().expect("a folder")).expect("the folder");
+    let link = |to: &Path| {
+        if std::fs::hard_link(built, to).is_err() {
+            std::fs::copy(built, to).expect("a copy of the binary");
+        }
+    };
+    link(&installed);
+    let mut c = Console::start(master, 80, 25, Kind::Vtium { ops: true }, TAKES);
+    let vtium = no_status(&root);
+    let child = tui_from(
+        &slave,
+        &root,
+        &installed,
+        &[
+            "--sudo".as_ref(),
+            sudo.as_os_str(),
+            "--vtium".as_ref(),
+            vtium.as_os_str(),
+        ],
+    );
+    to_looks(&mut c);
+    new_look(&mut c);
+    std::fs::remove_file(&installed).expect("the old binary goes");
+    link(&installed);
+    save(&mut c);
+    c.until("failed", |s| s.screen.contains(" Nothing saved: "));
+    c.key(b"\x03");
+    assert_eq!(status(child), 0);
+    c.drained(&slave);
+    let argv = std::fs::read_to_string(root.join("sudo.argv")).expect("the stand-in ran");
+    let argv: Vec<&str> = argv.lines().collect();
+    assert_eq!(argv.len(), 4, "{argv:?}");
+    assert_eq!(argv[1], installed.to_str().expect("a path"), "{argv:?}");
+    assert_eq!(argv[2], "apply");
     let blocked = std::fs::read_to_string(root.join("sudo.sigblk")).expect("the stand-in ran");
     assert_eq!(blocked.trim(), "SigBlk:\t0000000000000000", "{blocked}");
 }
