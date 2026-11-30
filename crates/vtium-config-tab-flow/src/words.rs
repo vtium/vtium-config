@@ -40,6 +40,20 @@ pub const INPUTS: &str = "INPUTS";
 /// The heading of PARTS' looks.
 pub const LOOKS: &str = "LOOKS";
 
+/// The mark on the rule above NEW PATH, while NEW PATH stays at the
+/// viewer's foot and `n` paths of CONFIGURATION lie whole under it.
+pub fn more_paths(n: usize) -> String {
+    match n {
+        1 => "↓ 1 more path".to_owned(),
+        n => format!("↓ {n} more paths"),
+    }
+}
+
+/// The mark on the rule above NEW PATH, while NEW PATH stays at the
+/// viewer's foot over part of a path or a note of CONFIGURATION, and no
+/// path lies whole under it.
+pub const MORE_BELOW: &str = "↓ more below";
+
 /// The policy, beside CONFIGURATION's heading.
 pub fn policy(policy: &str) -> &'static str {
     match policy {

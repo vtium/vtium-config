@@ -437,6 +437,7 @@ impl Fonts {
 
     /// The node's buttons: without Activate needed fonts while no font waits,
     /// without Space where it acts on nothing, as on a group of the tree,
+    /// without Add to set where `a` adds no font, as on the filter line,
     /// without the install as a system font in the detail of a font that
     /// is not your own, and without the search of Add to a font set's
     /// list box where its choices all show at once.
@@ -444,6 +445,7 @@ impl Fonts {
         let known = self.known(shared);
         let missing = known.counts().not_active;
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
+        let adds = add::adds(self, shared, &known);
         let own = matches!(self.open, Open::Detail { own: true, .. });
         let search = match &self.open {
             Open::Adding(adding) => add::offers_search(self, shared, adding),
@@ -454,8 +456,23 @@ impl Fonts {
             .filter(|r| r.id != "question.layer.list" || search)
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
             .filter(|r| r.id != ROW_SPACE || space)
+            .filter(|r| r.id != add::ROW || adds)
             .filter(|r| r.id != ROW_INSTALL || own)
             .collect()
+    }
+
+    /// The rows of the open detail in `area` and the first of them it
+    /// shows under its title, as it is scrolled; `None` where no detail
+    /// is open.
+    fn detail_rows(&self, shared: &Shared, area: Rect) -> Option<(Vec<(String, Role)>, usize)> {
+        let Open::Detail { item, top, .. } = &self.open else {
+            return None;
+        };
+        let known = self.known(shared);
+        let (title, entries) = detail::entries(&known, shared, *item);
+        let rows = detail::rows(&title, &entries, usize::from(area.width));
+        let top = (*top).min(detail::last_top(rows.len(), usize::from(area.height)));
+        Some((rows, top))
     }
 
     /// The list box of the filters' place, under the filter line.
@@ -552,10 +569,7 @@ impl Tab<Shared, Action, Command> for Fonts {
         let known = self.known(shared);
         let color = self.color;
         let buf = frame.buffer_mut();
-        if let Open::Detail { item, top, .. } = &self.open {
-            let (title, entries) = detail::entries(&known, shared, *item);
-            let rows = detail::rows(&title, &entries, usize::from(area.width));
-            let top = (*top).min(detail::last_top(rows.len(), usize::from(area.height)));
+        if let Some((rows, top)) = self.detail_rows(shared, area) {
             detail::draw(&rows, top, buf, area, color);
             return;
         }
@@ -611,6 +625,13 @@ impl Tab<Shared, Action, Command> for Fonts {
 
     /// The action bar's buttons: the node's, without Activate needed fonts
     /// while no font on `shared` waits to be activated.
+    /// A font's detail takes its rows from the viewer's top. The list,
+    /// with its facts and its picture, fills the viewer.
+    fn rows_taken(&self, shared: &Shared, area: Rect) -> Option<u16> {
+        let (rows, top) = self.detail_rows(shared, area)?;
+        Some(u16::try_from(rows.len().saturating_sub(top)).unwrap_or(u16::MAX))
+    }
+
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         self.rows_for(shared)
     }
@@ -703,8 +724,9 @@ impl Tab<Shared, Action, Command> for Fonts {
 
     /// F1's text: the highlighted row's facts uncut, then the full text
     /// of the line beside the preview, where the pane cut a fact or the
-    /// line has more than it shows. Nothing in a detail, which cuts
-    /// nothing, or in the list box.
+    /// line has more than it shows. Nothing in a detail, which scrolls,
+    /// and cuts its lines only under the question before a font of your
+    /// own is installed, where F1 does nothing; nor in the list box.
     fn full_text(&self, shared: &Shared) -> Option<String> {
         if self.open != Open::Nothing {
             return None;

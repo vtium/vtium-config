@@ -321,7 +321,8 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 /// Activate needed fonts, while the configuration uses a font that is
 /// installed and trusted but not active; Space in the Fonts tab, on a
 /// family or a font but not on bitmap, outline, a class or the filter
-/// line; Space on a color map, a shader, a color scheme file or a pointer
+/// line; Add to set in the Fonts tab, on an active family or style but
+/// not on the filter line, a group or a font that is not active; Space on a color map, a shader, a color scheme file or a pointer
 /// theme, but not on a vtlook, a filter, the Effects tab's filter line or
 /// a built-in color scheme; Install as a system font, on a font from the person's own
 /// folders; a color scheme's New, Copy, Edit, Rename and Remove, on a
@@ -335,6 +336,8 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   such a font.
 /// - ADR-1205 D2: Space acts on a family or a single style, and the
 ///   action bar does not offer it on bitmap, outline or a class.
+/// - ADR-1403's key table, `a.view.fonts`: `a` adds an active family or
+///   style to a font set, and shows on the bar only where it does.
 /// - ADR-1403's interface tree, `fonts.font`: Enter on a font from your own
 ///   folders asks before it installs it as a system font.
 /// - ADR-1403's key table, the rows of `view:resources`: a color scheme's
@@ -344,9 +347,10 @@ fn bar(t: &Tables, sim: &Sim, rows: &[String]) -> Result<(), String> {
 ///   Rename act on a font set, so the bar leaves them out on a look.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
-const CONDITIONAL: [&str; 16] = [
+const CONDITIONAL: [&str; 17] = [
     "shift-a.view.fonts",
     "space.view.fonts",
+    "a.view.fonts",
     "space.view.resources",
     "shift-a.layer.look",
     "enter.layer.font",
