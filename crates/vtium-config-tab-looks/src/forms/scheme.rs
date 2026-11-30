@@ -407,6 +407,8 @@ fn place_after(shared: &Shared, name: &str, old: Option<&str>) -> usize {
 /// `r` on `s`, at `at` in the list: the question before a scheme of the
 /// person's own is removed, the mark taken back where the document
 /// removes it already, or why a built-in or shipped scheme cannot be.
+/// The message of the mark taken back goes before its change, so a change
+/// the document refuses replaces the message with the reason.
 fn remove(shared: &Shared, s: &Scheme, at: usize) -> Vec<Command> {
     let name = schemes::name(shared, s);
     match schemes::kind(shared, s) {
@@ -420,11 +422,11 @@ fn remove(shared: &Shared, s: &Scheme, at: usize) -> Vec<Command> {
             if drafted == Some(Batch::Deactivate) {
                 edits.push(Edit::Active { path, change: None });
             }
-            let mut out = vec![Command::Change(UiChange::Document(Change::new(
+            let mut out = say(words::scheme_removal_taken_back(&name));
+            out.push(Command::Change(UiChange::Document(Change::new(
                 words::scheme_kept(&name),
                 Edit::All(edits),
-            )))];
-            out.extend(say(words::scheme_removal_taken_back(&name)));
+            ))));
             out
         }
         Kind::Own => vec![Command::Request(Request::Ask {

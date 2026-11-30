@@ -218,17 +218,18 @@ fn fix_of(rows: &[RoleRow], activate: Fix, set: Option<&str>) -> Option<Fix> {
     })
 }
 
-/// What Activate on `look`'s card does: the change that activates its
-/// fonts that are installed and trusted but not active, as one step, and
-/// the message that says what it did and what it could not do. With
-/// nothing to activate, only the message.
+/// What Activate on `look`'s card does: the message that says what it did
+/// and what it could not do, and the change that activates its fonts that
+/// are installed and trusted but not active, as one step. The message
+/// goes first, so a change the document refuses replaces it with the
+/// reason, as the Fonts tab's Activate needed fonts does. With nothing to
+/// activate, only the message.
 pub fn activate(used: &Used, look: &str) -> Vec<Command> {
     let done = Activated::of(&used.of_look(Some(look)));
-    let mut out = Vec::new();
+    let mut out = vec![Command::Change(UiChange::Say(done.message()))];
     if let Some(change) = done.change() {
         out.push(Command::Change(UiChange::Document(change)));
     }
-    out.push(Command::Change(UiChange::Say(done.message())));
     out
 }
 
