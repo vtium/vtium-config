@@ -904,7 +904,7 @@ mod tests {
     fn a_rename_keeps_the_head_s_other_keys_its_comments_and_its_rules_order() {
         let text = "version = 1\n[head desk]\nlook = big\nsmooth-scroll = on\n# desk by the window\n[look big]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
         let (flow, mut doc) = read(text);
-        doc.paths[0].name = Some("work".into());
+        doc.paths.get_mut(0).expect("desk").name = Some("work".into());
         assert_eq!(
             apply_all(text, &plan_with_rename(&flow, &doc, "desk", "work")).expect("renamed"),
             text.replace("[head desk]", "[head work]")
