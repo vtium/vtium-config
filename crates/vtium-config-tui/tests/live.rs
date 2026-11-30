@@ -768,6 +768,38 @@ fn a_kept_look_that_is_not_saved_goes_back_and_stays_in_the_draft() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
+// A kept look in the font set the console drew at start, at another size,
+// whose Save does not go through, still goes back: the plain switch to that
+// font set is what makes the console give back the size from before Use.
+//
+// References:
+// - ADR-1201 D4, its note of 2026-11-29: a Save that does not go through puts the console back.
+#[test]
+fn a_kept_look_in_the_start_font_set_that_is_not_saved_gives_its_size_back() {
+    use vtium_config_tui::save::Came;
+    let mut app = live_on("proof");
+    with_evening(&mut app);
+    assert_eq!(
+        used(&mut app),
+        [use_switch("14", "proof"), Effect::Wait(using::TICK)]
+    );
+    took(&mut app, "proof");
+    assert_eq!(
+        keys(&mut app, &["Enter"]),
+        [Effect::Write(kept("proof")), Effect::Desk(Op::Prepare)]
+    );
+    let installed = app.shared().document().installed().clone();
+    app.event(Event::Save(Came::Read(Ok(installed))));
+    assert_eq!(app.node(), "any.save");
+    assert_eq!(keys(&mut app, &["Esc"]), [Effect::Write(switch("proof"))]);
+    assert_eq!(
+        app.shared().message,
+        Some(live_words::not_kept("evening", "proof"))
+    );
+    // the switch gave the size back, so leaving only waits for its answer
+    assert_eq!(press(&mut app, Key::ctrl('c')), [Effect::Wait(WAIT)]);
+}
+
 /// Saves `app`'s document through Save's review, and the step answers
 /// that the save went through.
 fn save(app: &mut App) {

@@ -311,13 +311,14 @@ pub fn put_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 
 /// A look that Enter kept was not saved: the console goes back to
 /// `before`, the font it showed before Use, with a plain switch, which
-/// gives back the size from before too. Then no kept look is left for
-/// leaving to give back. The look's change stays in the draft, and the
-/// message line says so.
+/// gives back the size from before too. The switch goes even where the
+/// look's font is `before`, since the size is what it gives back then.
+/// Then no kept look is left for leaving to give back. The look's change
+/// stays in the draft, and the message line says so.
 pub fn go_back(shared: &mut Shared, state: &mut State, kept: &Kept) -> Vec<Effect> {
     shared.message = Some(words::not_kept(&kept.look, &kept.before));
     shared.console.want = Some(kept.before.clone());
-    state.pending = None;
+    state.pending = Some(Pending::Plain);
     state.kept = false;
     follow(shared, state)
 }

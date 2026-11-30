@@ -24,7 +24,7 @@
 
 use vtium_config_core::ui::{Asker, Console, Effect, Live, Shared};
 
-use super::{Pending, State, WAIT, osc_50, queue, switch, words};
+use super::{Pending, State, WAIT, follow, osc_50, queue, switch, words};
 
 /// Leaves with `status`: at once where nothing is due, and otherwise once
 /// the console has answered the switch back, or once the wait ends.
@@ -33,7 +33,9 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
         return Vec::new();
     }
     let running = state.using.take().is_some();
-    state.pending = None;
+    // a kept look whose plain switch back waits behind the switch in
+    // flight is one to give back still
+    let kept = state.kept || state.pending.take() == Some(Pending::Plain);
     state.leaving = Some(status);
     let console = &shared.console;
     // the font the console ends on once the switch in flight, if any, is
@@ -44,8 +46,8 @@ pub fn leave(shared: &mut Shared, state: &mut State, status: u8) -> Vec<Effect> 
     // configuration's; a kept look needs the plain switch, which also
     // gives back the size from before the first kept look
     let last = console.in_flight.as_ref().or(console.shown_font.as_ref());
-    let back = last != console.start_font.as_ref() || running || state.kept;
-    let form = (running && !state.kept).then_some(Pending::Back);
+    let back = last != console.start_font.as_ref() || running || kept;
+    let form = (running && !kept).then_some(Pending::Back);
     match (console.live, console.start_font.clone()) {
         (Live::On, Some(start)) if back => {
             let pt = osc_50(&start, form);
@@ -91,19 +93,13 @@ pub fn give_back(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
         return Vec::new();
     };
     shared.message = Some(words::put_back(&start));
-    state.pending = None;
     state.kept = false;
-    shared.console.want = Some(start.clone());
-    // a switch in flight is answered first, and the font wanted then
-    // follows it; otherwise the switch goes now, even to the font the
-    // console draws, since a kept look's size goes back with it
-    if shared.console.in_flight.is_some() {
-        return Vec::new();
-    }
-    let pt = osc_50(&start, None);
-    let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, &pt));
-    shared.console.in_flight = Some(start);
-    vec![Effect::Write(bytes)]
+    shared.console.want = Some(start);
+    // the plain switch goes even to the font the console draws, since a
+    // kept look's size goes back with it; a switch in flight is answered
+    // first, and this one follows it
+    state.pending = Some(Pending::Plain);
+    follow(shared, state)
 }
 
 /// A save went through: the font the console ends on is the saved
@@ -118,5 +114,41 @@ pub fn saved(console: &mut Console, state: &mut State) {
         .or_else(|| console.shown_font.clone());
     if last.is_some() {
         console.start_font = last;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::live::{reply, start};
+    use vtium_config_widgets::keys::Reply;
+
+    /// `u` below the minimum size after Enter kept a look in the font set
+    /// the console drew at start, while a switch back to that font set is
+    /// in flight: once the console answers it, the plain switch still
+    /// goes, since only it gives back the kept look's size.
+    #[test]
+    fn a_kept_look_s_size_goes_back_after_the_switch_in_flight() {
+        let mut shared = vtium_config_core::fixture::padnoir::shared();
+        let mut state = State::default();
+        start(&mut shared, &mut state, (80, 25));
+        for answer in [
+            Reply::Version("vtium(0.1.0)".into()),
+            Reply::Font("proof".into()),
+            Reply::Attributes,
+        ] {
+            reply(&mut shared, &mut state, answer);
+        }
+        state.kept = true;
+        let bytes = queue::send(&mut shared.askers, switch(Asker::Switch, "proof"));
+        assert!(!bytes.is_empty());
+        shared.console.in_flight = Some("proof".to_owned());
+        assert_eq!(give_back(&mut shared, &mut state), []);
+        assert_eq!(
+            reply(&mut shared, &mut state, Reply::Font("proof".into())),
+            [Effect::Write(
+                b"\x1b]50;proof\x1b\\\x1b]50;?\x1b\\\x1b[c".to_vec()
+            )]
+        );
     }
 }

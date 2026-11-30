@@ -120,8 +120,9 @@ pub struct Confirming {
     pub named: Option<Option<String>>,
 }
 
-/// A switch of Use's that waits to go, in the console's trial form of OSC
-/// 50 that it goes in.
+/// A switch that waits to go whatever the console draws, in the form of
+/// OSC 50 that it goes in: one of the console's trial forms that Use
+/// sends, or the plain switch that gives back a kept look's size.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pending {
     /// `trial:SIZE:NAME`: draws the font wanted for Use's countdown, at
@@ -130,6 +131,10 @@ pub enum Pending {
     /// `back:NAME`: ends the countdown and puts back the font wanted at
     /// the size the console drew before Use.
     Back,
+    /// `NAME`, a plain switch: the console gives back the size it drew
+    /// before the first look Enter kept, even where it draws the font
+    /// wanted already, so the switch goes then too.
+    Plain,
 }
 
 /// The answers to the questions at start, until DA1's reply settles what
@@ -158,7 +163,7 @@ fn switch(asker: Asker, pt: &str) -> Batch {
 /// - ADR-1201 D4, its note of 2026-11-28: the console's trial forms, which Use sends.
 fn osc_50(name: &str, pending: Option<Pending>) -> String {
     match pending {
-        None => name.to_owned(),
+        None | Some(Pending::Plain) => name.to_owned(),
         Some(Pending::Trial(points)) => {
             let size = points.map(|p| p.to_string()).unwrap_or_default();
             format!("trial:{size}:{name}")
@@ -403,9 +408,10 @@ pub fn timeout(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
 /// Sends the font the console is to draw, where no switch is outstanding:
 /// one switch at a time, naming whatever is wanted when the last reply
 /// came. A plain switch goes only where the console draws another font
-/// and has not refused this one. A switch of Use's goes whatever the
+/// and has not refused this one. A [`Pending`] switch goes whatever the
 /// console draws, so Use of the font it draws, at its size or another,
-/// runs as any other; the switch that starts Use goes
+/// runs as any other, and a kept look's size goes back even where its
+/// font was the console's already; the switch that starts Use goes
 /// as [`Effect::Trial`], with the line a macro's live run logs before the
 /// bytes go, and asks after the font query whether the trial runs.
 pub fn follow(shared: &mut Shared, state: &mut State) -> Vec<Effect> {
