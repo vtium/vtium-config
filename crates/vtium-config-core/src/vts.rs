@@ -10,7 +10,10 @@
 //! In the TUI, Save asks before sudo instead ([`ahead`] reads what to
 //! ask from the status and the new file), and `apply` takes the step the
 //! answer chose as root ([`after_apply`]), printing what became of it in
-//! lines that [`Outcome::read`] reads back for Save's last screen.
+//! lines that [`Outcome::read`] reads back for Save's last screen. Root
+//! runs the step's commands with no route, but the commands it prints for
+//! the person to run later carry the route the person ran `apply`
+//! through, such as sudo, since the person runs them as a user.
 //!
 //! `vtium console` decides whether vtium can have a VT, with its own
 //! checks of what holds the VT; vtium-config checks nothing itself and
@@ -344,11 +347,14 @@ fn missing(conf: &str, status: &Status) -> Vec<(u16, Vec<String>)> {
 /// the system's vtium.conf `conf`, as `after` recorded the person's answer
 /// to Save's question: [`reach`] with the console `vtium` and no route,
 /// answering its question with `after`, and then the lines of
-/// [`Outcome::write`]. Everything goes to `out`.
+/// [`Outcome::write`]. The commands it prints for the person to run later
+/// carry `shown`, the route the person ran `apply` through, such as
+/// `sudo`. Everything goes to `out`.
 pub fn after_apply(
     after: After,
     conf: &str,
     vtium: &OsString,
+    shown: &[OsString],
     run: Runner<'_>,
     out: &mut dyn Write,
 ) -> Outcome {
@@ -366,7 +372,11 @@ pub fn after_apply(
         say(out, chose);
         yes
     };
-    let outcome = reach(conf, vtium, &[], run, Some(&mut answer), out);
+    let route = Route {
+        run: Vec::new(),
+        shown: shown.to_vec(),
+    };
+    let outcome = reach(conf, vtium, &route, run, Some(&mut answer), out);
     outcome.write(out);
     outcome
 }
@@ -385,11 +395,32 @@ pub enum Applied {
     Failed,
 }
 
+/// The route the step's commands run through, and the one the commands it
+/// prints for the person to run later carry.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Route {
+    /// The route each command runs through: `sudo`, or nothing for root.
+    pub run: Vec<OsString>,
+    /// The route of the commands printed for the person to run: the one
+    /// they run as, `sudo` for a user, though root ran the step itself.
+    pub shown: Vec<OsString>,
+}
+
+impl Route {
+    /// The route `via` for both: the step runs its commands as the person
+    /// would type them.
+    pub fn same(via: &[OsString]) -> Route {
+        Route {
+            run: via.to_vec(),
+            shown: via.to_vec(),
+        }
+    }
+}
+
 /// The start and restart that apply a new vtium.conf.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Offer {
-    /// The route each command runs through: `sudo`, or nothing for root.
-    pub via: Vec<OsString>,
+    pub route: Route,
     /// The VTs vtium was just enabled on, where it does not run yet.
     pub start: Vec<(u16, Mode)>,
     /// The VTs vtium runs on now.
@@ -401,16 +432,26 @@ impl Offer {
         self.start.is_empty() && self.restart.is_empty()
     }
 
-    /// The commands that apply the file: `systemctl start` on the VTs to
-    /// start and `systemctl restart` on those to restart, with the
-    /// `systemctl` the build names.
+    /// The commands that apply the file, through the route they run
+    /// through: `systemctl start` on the VTs to start and `systemctl
+    /// restart` on those to restart, with the `systemctl` the build names.
     pub fn commands(&self) -> Vec<Vec<OsString>> {
+        self.commands_via(&self.route.run)
+    }
+
+    /// [`Offer::commands`] as the person would run them later, through
+    /// the route shown.
+    pub fn shown_commands(&self) -> Vec<Vec<OsString>> {
+        self.commands_via(&self.route.shown)
+    }
+
+    fn commands_via(&self, via: &[OsString]) -> Vec<Vec<OsString>> {
         let mut out = Vec::new();
         for (verb, vts) in [("start", &self.start), ("restart", &self.restart)] {
             if vts.is_empty() {
                 continue;
             }
-            let mut argv = self.via.clone();
+            let mut argv = via.to_vec();
             argv.extend([SYSTEMCTL.into(), verb.into()]);
             argv.extend(vts.iter().map(|(vt, mode)| mode.unit(*vt).into()));
             out.push(argv);
@@ -466,12 +507,14 @@ fn said(out: &mut dyn Write, printed: &str) {
 /// console status` with the console `vtium`, enables vtium on each VT a
 /// head names where it is not enabled, and offers to start vtium on those
 /// VTs and restart it where it runs, asking through `ask`; with no `ask`,
-/// it prints the commands that would. Everything it does and everything
-/// the commands print goes to `out`.
+/// it prints the commands that would. Each command runs through `route`'s
+/// `run`, and each it prints for the person to run later carries its
+/// `shown`. Everything it does and everything the commands print goes to
+/// `out`.
 pub fn reach(
     conf: &str,
     vtium: &OsString,
-    via: &[OsString],
+    route: &Route,
     run: Runner<'_>,
     ask: Option<Ask<'_>>,
     out: &mut dyn Write,
@@ -495,7 +538,7 @@ pub fn reach(
     };
     let missing = missing(conf, &status);
     let mut offer = Offer {
-        via: via.to_vec(),
+        route: route.clone(),
         start: Vec::new(),
         restart: status.running.iter().map(|(vt, m)| (*vt, *m)).collect(),
     };
@@ -507,14 +550,15 @@ pub fn reach(
         }
         say(out, &crate::words::mode_chosen(mode, chosen));
         for (vt, heads) in missing {
-            let mut argv = via.to_vec();
-            argv.extend([
+            let enable: [OsString; 5] = [
                 vtium.clone(),
                 "console".into(),
                 "enable".into(),
                 mode.flag().into(),
                 vt.to_string().into(),
-            ]);
+            ];
+            let argv: Vec<OsString> = route.run.iter().chain(&enable).cloned().collect();
+            let later: Vec<OsString> = route.shown.iter().chain(&enable).cloned().collect();
             say(out, &shown(&argv));
             let enabled = match run(&argv) {
                 Ok((ok, printed)) => {
@@ -529,7 +573,7 @@ pub fn reach(
             if !enabled {
                 say(
                     out,
-                    &crate::words::not_enabled_refused(vt, &heads, &shown(&argv)),
+                    &crate::words::not_enabled_refused(vt, &heads, &shown(&later)),
                 );
                 outcome.refused.push((vt, heads));
             } else if !status.running.contains_key(&vt) {
@@ -617,10 +661,11 @@ fn question(offer: &Offer, status: &Status) -> String {
     text
 }
 
-/// The commands that apply the new file later, one a line.
+/// The commands that apply the new file later, one a line, as the person
+/// runs them.
 fn later(offer: &Offer) -> String {
     let mut text = crate::words::LATER.to_owned();
-    for argv in offer.commands() {
+    for argv in offer.shown_commands() {
         text.push_str("\n  ");
         text.push_str(&shown(&argv));
     }

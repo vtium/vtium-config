@@ -57,6 +57,25 @@ pub fn invoking_user(
     }
 }
 
+/// The privileged tool that ran `apply` for a user, by the variable it
+/// sets ([`invoking_user`]): `sudo`, `pkexec` or `doas`, which the
+/// commands `apply` prints for the user to run later go through. `None`
+/// when none is set, as when root ran `apply` itself, or when more than
+/// one is.
+pub fn invoking_tool(var: impl Fn(&str) -> Option<String>) -> Option<&'static str> {
+    let set: Vec<&str> = INVOKING_VARS
+        .iter()
+        .copied()
+        .filter(|name| var(name).is_some())
+        .collect();
+    match set.as_slice() {
+        ["SUDO_UID"] => Some("sudo"),
+        ["PKEXEC_UID"] => Some("pkexec"),
+        ["DOAS_USER"] => Some("doas"),
+        _ => None,
+    }
+}
+
 /// The uid of the user named `name`, as the system's user database gives
 /// it.
 fn uid_of(name: &str) -> Option<u32> {

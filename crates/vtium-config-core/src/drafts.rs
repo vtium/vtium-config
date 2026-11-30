@@ -930,7 +930,7 @@ impl Session<'_> {
         Some(crate::vts::reach(
             text,
             &self.paths.vtium,
-            &via,
+            &crate::vts::Route::same(&via),
             run,
             ask,
             out,

@@ -137,7 +137,14 @@ impl Machine {
                     argv.insert(0, "sudo".into());
                     self.run(&argv)
                 };
-                vts::after_apply(after, &conf, &VTIUM.into(), &mut as_root, &mut out);
+                vts::after_apply(
+                    after,
+                    &conf,
+                    &VTIUM.into(),
+                    &["sudo".into()],
+                    &mut as_root,
+                    &mut out,
+                );
                 Ok((true, String::from_utf8(out).expect("UTF-8")))
             }
             [VTIUM, "console", "status"] => Ok((true, self.status())),
@@ -275,7 +282,7 @@ fn reach(
     let outcome = vts::reach(
         conf,
         &VTIUM.into(),
-        &["sudo".into()],
+        &vts::Route::same(&["sudo".into()]),
         &mut run,
         ask,
         &mut out,
@@ -451,7 +458,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
     let outcome = vts::reach(
         CONF,
         &VTIUM.into(),
-        &["sudo".into()],
+        &vts::Route::same(&["sudo".into()]),
         &mut run,
         None,
         &mut out,
@@ -877,6 +884,7 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
         After::Enable,
         CONF,
         &console.clone().into(),
+        &[],
         &mut vts::run_as_root,
         &mut out,
     );
@@ -886,4 +894,47 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
     let paths = std::fs::read_to_string(b.root.join("console.path")).expect("the console ran");
     let paths: Vec<&str> = paths.lines().collect();
     assert_eq!(paths, [vts::ROOT_PATH; 2], "{out}");
+}
+
+/// What root's step prints for the person to run later, after a no to
+/// Save's question or a VT that `vtium console` refused, carries the route
+/// the person ran `apply` through, since the person runs it as a user:
+/// root itself ran the step's own commands with no route.
+#[test]
+fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
+    let mut m = laptop();
+    let conf = CONF.replace("vt = 12\n", "vt = 12\n[head terminal-2]\nvt = 7\n");
+    let mut out = Vec::new();
+    let mut as_root = |argv: &[OsString]| {
+        let mut argv = argv.to_vec();
+        argv.insert(0, "sudo".into());
+        m.run(&argv)
+    };
+    let outcome = vts::after_apply(
+        After::Enable,
+        &conf,
+        &VTIUM.into(),
+        &["sudo".into()],
+        &mut as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert_eq!(
+        outcome.refused,
+        [(7, vec!["terminal-2".to_owned()])],
+        "{out}"
+    );
+    // root ran the enable on VT 12 itself, with no route
+    assert!(
+        out.contains("\n/usr/bin/vtium console enable --direct 12\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("Once VT 7 is free, run: sudo /usr/bin/vtium console enable --direct 7\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("To apply the new vtium.conf now, run:\n  sudo /usr/bin/systemctl start vtium@tty12\n  sudo /usr/bin/systemctl restart vtium@tty2 vtium@tty3\n"),
+        "{out}"
+    );
 }
