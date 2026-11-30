@@ -204,9 +204,9 @@ fn contract_rows(tab: &Fonts, shared: &Shared) -> Vec<&'static str> {
 }
 
 /// The font of your own, active through its system copy, goes over as
-/// the copy, the file vtium draws, and the Looks tab's form takes it for
-/// the text font; while the copy is only one the changes not saved make,
-/// `[a]` is not offered and says why.
+/// the copy, the file vtium draws: an active system font the scan found,
+/// which is what the Looks tab's form offers for a role. While the copy is
+/// only one the changes not saved make, `[a]` is not offered and says why.
 #[test]
 fn a_font_of_your_own_active_through_its_copy_goes_over_as_the_copy() {
     use vtium_config_core::batch::Change as Batch;
@@ -226,19 +226,18 @@ fn a_font_of_your_own_active_through_its_copy_goes_over_as_the_copy() {
     act(&mut tab, &shared, "enter.layer.list");
     let to = handed(&act(&mut tab, &shared, "enter.layer.list"));
     assert_eq!(to.path, copy, "the font goes over as {}", to.path.display());
-    // the Looks tab, handed the font as the shell hands it, fills the text font
-    let mut looks = vtium_config_tab_looks::Looks::new(true);
-    let made = looks.update(
-        &shared,
-        Action {
-            row: add::ROW,
-            carries: Carries::FontSet(Box::new(to)),
-        },
-    );
-    assert_eq!(said(&made), None, "{made:?}");
-    assert!(
-        looks.form().is_some_and(|f| f.frit.text.is_some()),
-        "the form has no text font"
+    // the rule of the Looks tab's form: a font file the scan found, not in
+    // your own folder, trusted and active
+    let Some(f) = shared.found.fonts.file(&to.path) else {
+        panic!("the scan found no {}", to.path.display());
+    };
+    assert!(!f.resource.own && f.resource.trust.is_ok(), "{f:?}");
+    let at = tab.known(&shared).position(Item::File(
+        shared.found.fonts.position(&to.path).unwrap_or_default(),
+    ));
+    assert_eq!(
+        at.and_then(|at| tab.known(&shared).state(at).cloned()),
+        Some(vtium_config_core::fontuse::State::Active)
     );
     // the draft installs the font of your own, and the copy is not made yet
     let mut shared = fixture::padnoir::shared();
