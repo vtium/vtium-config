@@ -396,18 +396,18 @@ pub const HISTORY_EXAMPLE: &str = "vtium-config history";
 // restore
 /// How `restore` is written, in the usage `--help` prints, `--help restore`,
 /// the Help tab's Commands and vtium-config(1).
-pub const RESTORE_FORM: &str = "restore [N] [--dry-run]";
+pub const RESTORE_FORM: &str = "restore [N] [--apply] [--dry-run]";
 
 /// What `restore` does, beside its form in the usage, the Help tab's
 /// Commands and vtium-config(1).
-pub const RESTORE_DOES: &str = "copy an earlier vtium.conf into the draft";
+pub const RESTORE_DOES: &str = "copy an earlier vtium.conf into the draft; --apply installs it";
 
 /// What `restore` does, its arguments and its options, in whole sentences:
 /// the body of `--help restore` and of its part of vtium-config(1).
-pub const RESTORE_DETAIL: &str = "Copies earlier file N (from history; the newest when no number is given) into the current draft. The check runs on it there, and you install it as usual.";
+pub const RESTORE_DETAIL: &str = "Copies earlier file N (from history; the newest when no number is given) into the current draft, in place of the draft's vtium.conf. The font set, color scheme and activation changes that wait beside the draft stay. The check runs on the file there, and you install it as usual. --apply then installs the draft as install does: the same check and refusals, and sudo vtium-config apply DIR, which asks for your password. The changes that wait beside the draft are installed with it. Before it installs, --apply says when each part takes effect, as Save does. --dry-run writes nothing. Alone, it shows the change to the draft and the check's verdict; with --apply, it shows what the install would change in the installed vtium.conf, and installs nothing. When the TUI does not start because the terminal is smaller than 80x25, restore 1 --apply puts back the file the last install replaced.";
 
 /// The example `--help restore` and vtium-config(1) give of `restore`.
-pub const RESTORE_EXAMPLE: &str = "vtium-config restore 2";
+pub const RESTORE_EXAMPLE: &str = "vtium-config restore 1 --apply";
 
 // library
 /// How `library list` is written, in the usage `--help` prints, `--help library`,

@@ -23,6 +23,7 @@
 
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};
+use vtium_config_core::effect::{Offer, Parts};
 use vtium_config_core::found::Kind;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::versions::diff;
@@ -92,7 +93,7 @@ impl Review {
         let mut problems = gather(shared);
         problems.sort_by_key(|p| !refuses(p));
         let installed = document.installed().text.clone().unwrap_or_default();
-        let parts = words::Parts {
+        let parts = Parts {
             conf: !diff::diff(&installed, document.text()).is_empty(),
             font_sets: !font_sets.is_empty(),
             schemes: !schemes.is_empty(),
@@ -100,6 +101,7 @@ impl Review {
             system: system(shared),
             // root writes the files itself, with no sudo
             sudo: shared.installs.euid != 0,
+            offer: Offer::BeforeSaving,
         };
         Review {
             installed,
@@ -111,7 +113,7 @@ impl Review {
             problems,
             note,
             whole: false,
-            when: words::takes_effect(parts),
+            when: vtium_config_core::effect::words::takes_effect(parts),
             system: parts.system,
         }
     }

@@ -11,6 +11,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+mod restore;
 pub mod words;
 
 use std::collections::BTreeMap;
@@ -156,6 +157,12 @@ fn report(fail: &Fail, err: &mut dyn Write) -> u8 {
         let _ = writeln!(err, "{}", crate::words::TRY_HELP);
     }
     fail.code()
+}
+
+/// Whether standard input is a terminal, where `install` asks its
+/// questions.
+fn at_terminal() -> bool {
+    std::io::IsTerminal::is_terminal(&std::io::stdin())
 }
 
 struct Command<'a, 'b> {
@@ -317,10 +324,20 @@ impl Command<'_, '_> {
             return Err(Fail::Usage(words::INSTALL_TAKES.to_owned()));
         }
         let (name, text) = self.session.current()?;
-        let terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
+        self.unused_looks(&text);
+        self.install_draft(&name, &text, args.has("--force"))
+    }
+
+    /// Installs the draft `name`, `text`, as `install` does: with `force`,
+    /// a draft that wires no complete route installs; without it, at a
+    /// terminal, install asks before it installs that draft, and away from
+    /// one refuses it. At a terminal it then asks whether to start and
+    /// restart vtium, and away from one prints the commands that would.
+    fn install_draft(&mut self, name: &str, text: &str, force: bool) -> Result<(), Fail> {
+        let terminal = at_terminal();
         let mut no_route = crate::vts::ask_line;
         let mut restart = crate::vts::ask_line;
-        let unrouted = if args.has("--force") {
+        let unrouted = if force {
             Unrouted::Install
         } else if terminal {
             Unrouted::Ask(&mut no_route)
@@ -328,9 +345,8 @@ impl Command<'_, '_> {
             Unrouted::Refuse
         };
         let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
-        self.unused_looks(&text);
         self.session
-            .install(&name, &text, unrouted, &mut run_child, ask, self.out)
+            .install(name, text, unrouted, &mut run_child, ask, self.out)
     }
 
     /// Prints a note for each look in the draft `text` that no head vtium
@@ -809,48 +825,6 @@ impl Command<'_, '_> {
             }
             _ => Err(Fail::Usage(words::DRAFT_FORMS.to_owned())),
         }
-    }
-
-    /// `history`: the installed history, newest first, or the line that
-    /// says no install has replaced a vtium.conf yet.
-    fn history(&mut self, words: &[String]) -> Result<(), Fail> {
-        if !words.is_empty() {
-            return Err(Fail::Usage(words::HISTORY_TAKES.to_owned()));
-        }
-        let history = self.session.store.history()?;
-        if history.is_empty() {
-            self.say(crate::words::NO_HISTORY);
-        }
-        for (i, h) in history.iter().enumerate() {
-            let when = crate::report::utc_text(h.when);
-            self.say(&format!(
-                "{}\t{}\t{when}",
-                i.saturating_add(1),
-                h.file_name()
-            ));
-        }
-        Ok(())
-    }
-
-    /// `restore [N]`: history file N, the newest when none is given, into
-    /// the current draft.
-    fn restore(&mut self, words: &[String]) -> Result<(), Fail> {
-        let args = Args::parse(words, &["--dry-run"], &[])?;
-        let n = match args.words.as_slice() {
-            [] => 1,
-            [n] => number(n)?,
-            _ => return Err(Fail::Usage(words::RESTORE_TAKES.to_owned())),
-        };
-        let history = self.session.store.history()?;
-        let file = n
-            .checked_sub(1)
-            .and_then(|i| history.get(i))
-            .ok_or_else(|| Fail::Usage(words::no_earlier_file(n)))?;
-        let restored = crate::places::read_conf(&file.path)
-            .map_err(Fail::File)?
-            .unwrap_or_default();
-        let (name, text) = self.session.current()?;
-        self.write(&name, &text, &restored, args.has("--dry-run"), false)
     }
 
     /// `library list`, `library add`, `library take` and `library rm`.

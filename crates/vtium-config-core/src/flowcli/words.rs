@@ -97,6 +97,15 @@ pub const HISTORY_TAKES: &str = "history takes no argument";
 /// `restore`'s usage error.
 pub const RESTORE_TAKES: &str = "restore takes at most one number";
 
+/// What `restore N --apply --dry-run` says last when the check passes.
+pub const APPLY_DRY_RUN_PASSES: &str =
+    "the check passes; nothing was copied into the draft or installed (--dry-run)";
+
+/// What `restore N --apply --dry-run` says last when the check finds
+/// problems.
+pub const APPLY_DRY_RUN_PROBLEMS: &str =
+    "the check finds problems; nothing was copied into the draft or installed (--dry-run)";
+
 /// `library`'s usage error with no subcommand.
 pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
 
