@@ -682,6 +682,32 @@ pub fn plan(flow: &Flow, doc: &Doc) -> Vec<ConfEdit> {
     out
 }
 
+/// The edits that make the draft say `doc`, where the path of the head
+/// `old` is named `new` now. The head is renamed in place, with every rule
+/// that sends to it, so its other keys, the ones a path does not write
+/// such as `smooth-scroll`, its comments and the order of its rules stay
+/// as they were; [`plan`] then makes the rest of the change against the
+/// flow with the head renamed. Where `old` is `new`, or the draft has no
+/// head `old`, it is [`plan`].
+pub fn plan_with_rename(flow: &Flow, doc: &Doc, old: &str, new: &str) -> Vec<ConfEdit> {
+    if old == new || !flow.heads.iter().any(|h| h.name == old) {
+        return plan(flow, doc);
+    }
+    let mut renamed = flow.clone();
+    for h in renamed.heads.iter_mut().filter(|h| h.name == old) {
+        new.clone_into(&mut h.name);
+    }
+    for r in renamed.rules.iter_mut().filter(|r| r.target == old) {
+        new.clone_into(&mut r.target);
+    }
+    let mut out = vec![ConfEdit::HeadRename {
+        name: old.to_owned(),
+        new: new.to_owned(),
+    }];
+    out.extend(plan(&renamed, doc));
+    out
+}
+
 #[cfg(test)]
 #[allow(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
@@ -806,6 +832,22 @@ mod tests {
             ..Path::default()
         };
         assert!(check_add(&flow, &doc, &new).is_err());
+    }
+
+    #[test]
+    fn a_rename_keeps_the_head_s_other_keys_its_comments_and_its_rules_order() {
+        let text = "version = 1\n[head desk]\nlook = big\nsmooth-scroll = on\n# desk by the window\n[look big]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+        let (flow, mut doc) = read(text);
+        doc.paths[0].name = Some("work".into());
+        assert_eq!(
+            apply_all(text, &plan_with_rename(&flow, &doc, "desk", "work")).expect("renamed"),
+            text.replace("[head desk]", "[head work]")
+                .replace("-> desk", "-> work")
+        );
+        assert_eq!(
+            plan_with_rename(&flow, &doc, "work", "work"),
+            plan(&flow, &doc)
+        );
     }
 
     #[test]
