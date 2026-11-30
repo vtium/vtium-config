@@ -1364,6 +1364,11 @@ fn one_save_installs_a_font_of_yours_and_carries_the_restart_answer() {
     use std::ffi::OsString;
     use vtium_config::draft::{After, Plan};
     let f = fixture("system-font-restart", Some("font-size=12\n"));
+    // an installed batch file, so the save, which this test runs in its
+    // own process on this machine, and the apply, which the binary runs on
+    // the tests' machine, start from the same batch, where each would
+    // otherwise start from the list of a fresh install of its own machine
+    std::fs::write(f.etc().join("batch.conf"), "# the fixture's batch\n").expect("a batch file");
     let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
     test_font(&mine, "Version 1.0");
     let target = f.etc().join("local-fonts/MyMono.ttf");
