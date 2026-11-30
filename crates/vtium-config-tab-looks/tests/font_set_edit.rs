@@ -333,7 +333,9 @@ fn a_font_handed_over_opens_the_form_at_its_role_with_the_font_chosen() {
         text.lines.first().is_some_and(|l| l.starts_with("source=")),
         "{text:?}"
     );
-    // into an existing set of your own, at the fallback
+    // into an existing set of your own, at the fallback, once Esc has
+    // closed the form that holds the first font
+    act(&mut tab, &shared, "esc.layer");
     let made = tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback));
     assert!(made.is_empty(), "{made:?}");
     let form = tab.form().cloned().expect("the form");
@@ -345,4 +347,89 @@ fn a_font_handed_over_opens_the_form_at_its_role_with_the_font_chosen() {
         "{}",
         form.frit.text()
     );
+}
+
+/// The DejaVu Sans Mono file of the screen map's machine.
+fn dejavu(shared: &Shared) -> std::path::PathBuf {
+    shared
+        .found
+        .fonts
+        .files()
+        .iter()
+        .find(|f| f.path().ends_with("DejaVuSansMono.ttf"))
+        .map(|f| f.path().to_path_buf())
+        .expect("DejaVu Sans Mono")
+}
+
+/// A font handed over while the form holds changes never drops them: a
+/// font for the set the form edits in place goes into the form beside
+/// them, and a font for another set leaves the form as it is, and the
+/// message line says why. Once Esc has dropped the changes, the font goes
+/// over.
+#[test]
+fn a_font_handed_over_never_drops_the_changes_the_open_form_holds() {
+    let shared = fixture::padnoir::shared();
+    let path = dejavu(&shared);
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    let hand = |set: Option<&str>, role| Action {
+        row: "a.view.fonts",
+        carries: Carries::FontSet(Box::new(ToFontSet {
+            set: set.map(str::to_owned),
+            role,
+            path: path.clone(),
+        })),
+    };
+    // a new font set's form, its text font chosen
+    assert!(tab.update(&shared, hand(None, SetRole::Text)).is_empty());
+    // a font for another new set leaves the form as it is
+    let made = tab.update(&shared, hand(None, SetRole::Fallback));
+    assert_eq!(said(&made), [words::FORM_HOLDS_CHANGES]);
+    let form = tab.form().cloned().expect("the form");
+    assert!(form.frit.text.is_some(), "the text font is dropped");
+    assert!(form.frit.fallback.is_none(), "the font went into the form");
+    // so does a font for a set of your own
+    let made = tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback));
+    assert_eq!(said(&made), [words::FORM_HOLDS_CHANGES]);
+    assert_eq!(tab.form().map(|f| f.editing.clone()), Some(None));
+    // Esc drops the changes, and the font then goes over
+    act(&mut tab, &shared, "esc.layer");
+    assert!(tab.form().is_none());
+    assert!(
+        tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback))
+            .is_empty()
+    );
+    let form = tab.form().cloned().expect("the form");
+    assert_eq!(form.editing.as_deref(), Some("tiny5"));
+    assert!(form.frit.fallback.is_some());
+    // a font for the set the form edits goes in beside its changes
+    let made = tab.update(&shared, hand(Some("tiny5"), SetRole::Text));
+    assert!(made.is_empty(), "{made:?}");
+    let form = tab.form().cloned().expect("the form");
+    assert_eq!(form.editing.as_deref(), Some("tiny5"));
+    assert_eq!(form.field(), Some(Field::Text));
+    assert!(form.frit.fallback.is_some(), "the fallback is dropped");
+    let text = form.frit.text.expect("the text font chosen");
+    assert!(text.shown.contains("DejaVu Sans Mono"), "{text:?}");
+}
+
+/// Enter on the last row of the form on a set of your own, with nothing
+/// changed, closes the form and writes nothing, so the set keeps its
+/// comments and the order of its sources.
+#[test]
+fn keeping_an_unchanged_set_writes_nothing() {
+    let shared = fixture::padnoir::shared();
+    let mut tab = on_set(&shared, "tiny5");
+    act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(tab.form().and_then(|f| f.editing.as_deref()), Some("tiny5"));
+    act(&mut tab, &shared, "end.layer.new-frit");
+    let made = act(&mut tab, &shared, "enter.layer.new-frit");
+    assert_eq!(said(&made), [words::set_unchanged("tiny5")], "{made:?}");
+    assert!(
+        !made
+            .iter()
+            .any(|c| matches!(c, Command::Change(UiChange::Document(_)))),
+        "{made:?}"
+    );
+    assert!(tab.form().is_none(), "the form stays open");
 }

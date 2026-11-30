@@ -582,7 +582,7 @@ impl Tab<Shared, Action, Command> for Fonts {
             .render(panes.rule, buf);
         let space = act::space_on(self, shared, &known);
         let lines = match &self.open {
-            Open::Adding(adding) => add::lines(adding, shared, usize::from(panes.facts.width)),
+            Open::Adding(adding) => add::lines(adding, usize::from(panes.facts.width)),
             _ => facts::lines(
                 &known,
                 shared,

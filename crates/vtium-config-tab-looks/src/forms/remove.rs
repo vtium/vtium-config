@@ -78,7 +78,8 @@ pub fn delete(shared: &Shared, at: usize) -> Vec<Command> {
 /// taken back; an installed set is marked for removal; a set only the
 /// document adds is taken back out. A font built into vtium, and a name
 /// neither installed nor added, cannot be removed, and the message line
-/// says why.
+/// says why. The message of a change goes before it, so a change the
+/// document refuses replaces the message with the reason.
 pub fn font_set(shared: &Shared, name: &str) -> Vec<Command> {
     let document = shared.document();
     let sets = &document.content().font_sets;
@@ -88,8 +89,8 @@ pub fn font_set(shared: &Shared, name: &str) -> Vec<Command> {
     };
     if sets.removed.contains(name) {
         return vec![
-            change(words::keep_name(name), edit(FontSetEdit::Forget)),
             say(words::removal_taken_back(name)),
+            change(words::keep_name(name), edit(FontSetEdit::Forget)),
         ];
     }
     if vtium_font_helper::frit::RESERVED.contains(&name) {
@@ -97,14 +98,14 @@ pub fn font_set(shared: &Shared, name: &str) -> Vec<Command> {
     }
     if document.installed().frits.contains_key(name) {
         return vec![
-            change(words::remove_name(name), edit(FontSetEdit::Remove)),
             say(words::removal_marked(name)),
+            change(words::remove_name(name), edit(FontSetEdit::Remove)),
         ];
     }
     if sets.kept.contains_key(name) {
         return vec![
-            change(words::remove_name(name), edit(FontSetEdit::Forget)),
             say(words::new_set_taken_back(name)),
+            change(words::remove_name(name), edit(FontSetEdit::Forget)),
         ];
     }
     vec![say(words::cannot_remove(name))]
