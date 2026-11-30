@@ -106,6 +106,59 @@ pub const APPLY_DRY_RUN_PASSES: &str =
 pub const APPLY_DRY_RUN_PROBLEMS: &str =
     "the check finds problems; nothing was copied into the draft or installed (--dry-run)";
 
+/// `restore --default`'s usage error, for a number or `--apply` beside it.
+pub const RESTORE_DEFAULT_TAKES: &str =
+    "restore --default takes only --yes and --dry-run; it installs, so it needs no --apply";
+
+/// `restore`'s usage error for `--yes` without `--default`.
+pub const YES_GOES_WITH_DEFAULT: &str = "--yes goes with restore --default";
+
+/// The name `restore --default` gives the draft it makes, or the start of
+/// it when a draft already has the name.
+pub const DEFAULT_DRAFT: &str = "default";
+
+/// Why `restore --default` installs nothing with no terminal to ask at
+/// and no `--yes`.
+pub const DEFAULT_NEEDS_YES: &str = "Nothing installed: restore --default asks before it replaces vtium.conf, and standard input is not a terminal, so it cannot ask. Run vtium-config restore --default --yes to install vtium's default configuration without asking.";
+
+/// What `restore --default` says when the installed vtium.conf at `path`
+/// is already vtium's default configuration.
+pub fn already_default(path: impl Display) -> String {
+    format!("Nothing to install: {path} is already vtium's default configuration.")
+}
+
+/// What `restore --default` says it replaces, below the difference it
+/// shows: the vtium.conf at `path`, which the history then keeps.
+pub fn default_replaces(path: impl Display) -> String {
+    format!(
+        "This replaces {path} with vtium's default configuration. vtium-config keeps the file it replaces, and vtium-config restore 1 --apply puts it back."
+    )
+}
+
+/// What `restore --default` says it replaces when no vtium.conf is
+/// installed at `path`.
+pub fn default_replaces_nothing(path: impl Display) -> String {
+    format!(
+        "This installs vtium's default configuration as {path}, where no vtium.conf is installed now."
+    )
+}
+
+/// `restore --default`'s question at a terminal, its gate; the answer is
+/// typed after it on the same line.
+pub const DEFAULT_QUESTION: &str = "Install vtium's default configuration?";
+
+/// Why `restore --default` installs nothing after a no to its question.
+pub const DEFAULT_NOT_INSTALLED: &str = "Nothing installed: you answered no. The installed vtium.conf and your drafts are as they were.";
+
+/// What `restore --default --dry-run` says last when the check passes.
+pub const DEFAULT_DRY_RUN_PASSES: &str =
+    "the check passes; no draft was made and nothing was installed (--dry-run)";
+
+/// What `restore --default --dry-run` says last when the check finds
+/// problems.
+pub const DEFAULT_DRY_RUN_PROBLEMS: &str =
+    "the check finds problems; no draft was made and nothing was installed (--dry-run)";
+
 /// `library`'s usage error with no subcommand.
 pub const LIBRARY_TAKES: &str = "library takes list, add, take or rm";
 

@@ -172,6 +172,22 @@ pub const START_RESTORE_COMMAND: &str = "vtium-config restore 1 --apply";
 /// Below [`START_RESTORE_COMMAND`]: how to choose another earlier vtium.conf.
 pub const START_RESTORE_OTHERS: &str = "vtium-config history lists the earlier files, and vtium-config restore N --apply puts back file N.";
 
+/// Below [`START_RESTORE_OTHERS`]: the line before the command that
+/// installs vtium's default configuration, the way back when no earlier
+/// vtium.conf gives a usable console.
+pub const START_RESTORE_DEFAULT: &str = "If none of them gives a usable console, install vtium's default configuration, which asks you first:";
+
+/// Below the line that says no install has replaced a vtium.conf yet:
+/// the line before the command that installs vtium's default
+/// configuration.
+pub const START_DEFAULT_ONLY: &str =
+    "To install vtium's default configuration instead, which asks you first, run:";
+
+/// Below [`START_RESTORE_DEFAULT`] or [`START_DEFAULT_ONLY`], indented
+/// on a line of its own: the command that installs vtium's default
+/// configuration.
+pub const START_DEFAULT_COMMAND: &str = "vtium-config restore --default";
+
 /// The TUI cannot take the terminal, for the error `e`.
 pub fn cannot_use_terminal(e: &dyn Display) -> String {
     format!("cannot use this terminal: {e}")

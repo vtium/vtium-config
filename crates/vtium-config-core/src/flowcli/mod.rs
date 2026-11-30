@@ -539,7 +539,7 @@ impl Command<'_, '_> {
             "revert" => installed
                 .clone()
                 .unwrap_or_else(|| crate::drafts::HEADER.to_owned()),
-            _ => ops::new_text(crate::drafts::HEADER),
+            _ => crate::drafts::default_text(),
         };
         if args.has("--dry-run") {
             let (added, removed) = crate::drafts::counts(&new, &text);

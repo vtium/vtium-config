@@ -193,10 +193,12 @@ pub fn run(
 /// minimum, and the way back: the restore that installs the vtium.conf
 /// the last install replaced, named by when the installed history took
 /// it, and the history that lists the others; or that no install has
-/// replaced a vtium.conf yet.
+/// replaced a vtium.conf yet. Last, either way, `restore --default`,
+/// which installs vtium's default configuration when no earlier file
+/// gives a usable console.
 ///
 /// References:
-/// - ADR-1403 D8: `history` and `restore N --apply`.
+/// - ADR-1403 D8: `history`, `restore N --apply` and `restore --default`.
 fn too_small(size: Size, err: &mut dyn Write) {
     let (cols, rows) = MIN_SIZE;
     let line = words::start_too_small(size.cols, size.rows, cols, rows);
@@ -205,6 +207,8 @@ fn too_small(size: Size, err: &mut dyn Write) {
     match history.as_deref().map(<[_]>::first) {
         Ok(None) => {
             let _ = writeln!(err, "{}", vtium_config_core::words::NO_HISTORY);
+            let _ = writeln!(err, "{}", words::START_DEFAULT_ONLY);
+            let _ = writeln!(err, "  {}", words::START_DEFAULT_COMMAND);
         }
         last => {
             let when = last
@@ -214,6 +218,8 @@ fn too_small(size: Size, err: &mut dyn Write) {
             let _ = writeln!(err, "{}", words::start_restore_last(when.as_deref()));
             let _ = writeln!(err, "  {}", words::START_RESTORE_COMMAND);
             let _ = writeln!(err, "{}", words::START_RESTORE_OTHERS);
+            let _ = writeln!(err, "{}", words::START_RESTORE_DEFAULT);
+            let _ = writeln!(err, "  {}", words::START_DEFAULT_COMMAND);
         }
     }
 }

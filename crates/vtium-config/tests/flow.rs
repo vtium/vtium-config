@@ -402,6 +402,120 @@ fn restore_apply_refuses_a_file_that_fails_the_check() {
     assert!(!f.path("home/config/vtium/installed/desk-2.conf").exists());
 }
 
+/// `restore --default` asks before it installs, and with no terminal to
+/// ask at and no `--yes` it refuses before anything else: exit 1, with
+/// the installed vtium.conf, the drafts and the history as they were.
+///
+/// References:
+/// - ADR-1403 D8: `restore --default` and its gate.
+#[test]
+fn restore_default_refuses_without_a_terminal_and_without_yes() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default-gate");
+    installed_14(&f);
+    let installed = f.installed();
+    let ran = f.run(&["restore", "--default"]);
+    assert_eq!(
+        (ran.status, ran.out.as_str(), ran.err.as_str()),
+        (
+            1,
+            "",
+            format!("vtium-config: {}\n", words::DEFAULT_NEEDS_YES).as_str()
+        )
+    );
+    assert_eq!(f.installed(), installed);
+    assert!(!f.path("home/config/vtium/drafts/default.conf").exists());
+    assert!(
+        !f.path("home/config/vtium/installed/default-1.conf")
+            .exists()
+    );
+}
+
+/// `restore --default --yes` installs vtium's default configuration, the
+/// text `new` starts from, from a new draft `default`, through install's
+/// own step; the draft that was current keeps its changes. The install
+/// is one more file in the history, so `restore 1 --apply` brings back
+/// the vtium.conf it replaced.
+///
+/// References:
+/// - ADR-1403 D8: `restore --default`, and `restore N --apply`.
+#[test]
+fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file_back() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default");
+    installed_14(&f);
+    let replaced = f.installed();
+    assert_eq!(f.run(&["set", "font-size", "16"]).status, 0);
+    let ran = f.run(&["restore", "--default", "--yes"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    let default = vtium_config_core::drafts::default_text();
+    assert_eq!(f.installed(), default);
+    assert!(
+        ran.out.contains(&format!(
+            "{}\nvtium reads vtium.conf when it starts.\n",
+            words::default_replaces("ROOT/etc/vtium.conf")
+        )),
+        "{}",
+        ran.out
+    );
+    assert!(
+        ran.out.contains("-font-size=14\n"),
+        "shows the change: {}",
+        ran.out
+    );
+    assert!(
+        ran.out.ends_with(
+            "kept ROOT/home/config/vtium/installed/default-1.conf\ninstalled draft default\n"
+        ),
+        "{}",
+        ran.out
+    );
+    assert!(
+        f.draft().starts_with("font-size=16\n"),
+        "the draft that was current keeps its change"
+    );
+    let history = f.run(&["history"]);
+    assert!(
+        history.out.starts_with("1\tdefault-1.conf\t"),
+        "{}",
+        history.out
+    );
+    let back = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(back.status, 0, "{}{}", back.out, back.err);
+    assert_eq!(f.installed(), replaced);
+}
+
+/// `restore --default --dry-run` shows what the install would change in
+/// the installed vtium.conf, and makes no draft and installs nothing.
+#[test]
+fn restore_default_dry_run_installs_nothing() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default-dry");
+    installed_14(&f);
+    let installed = f.installed();
+    let ran = f.run(&["restore", "--default", "--dry-run"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .starts_with("--- ROOT/etc/vtium.conf\n+++ ROOT/etc/vtium.conf (after)\n"),
+        "{}",
+        ran.out
+    );
+    assert!(ran.out.contains("-font-size=14\n"), "{}", ran.out);
+    assert!(
+        ran.out
+            .ends_with(&format!("{}\n", words::DEFAULT_DRY_RUN_PASSES)),
+        "{}",
+        ran.out
+    );
+    assert_eq!(f.installed(), installed);
+    assert!(!f.path("home/config/vtium/drafts/default.conf").exists());
+    assert!(
+        !f.path("home/config/vtium/installed/default-1.conf")
+            .exists()
+    );
+}
+
 /// An install over no vtium.conf replaces no file, so `history` lists
 /// nothing, and says so in the words the TUI's Restore uses.
 #[test]
