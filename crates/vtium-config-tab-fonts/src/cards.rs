@@ -10,7 +10,8 @@
 //! the font helper, so a font's cards are drawn once each time the
 //! highlight lands on it. Where the cards do not all fit, the last card's
 //! bottom border says how many more scripts the font covers. Where this
-//! terminal shows no pictures, a card shows its sentence as text.
+//! terminal shows no pictures, a card shows its sentences as text, as
+//! many whole sentences as its rows hold.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, the count of those left out, and the text where no picture shows.
@@ -112,7 +113,7 @@ pub fn placed(laid: &Cards) -> Vec<Card> {
             let inner = inner(*rect);
             Card {
                 script: sample.script,
-                text: sample.text,
+                sentences: sample.sentences,
                 place: Place::new(inner.x, inner.y, inner.width, inner.height),
             }
         })
@@ -121,7 +122,8 @@ pub fn placed(laid: &Cards) -> Vec<Card> {
 
 /// Draws `laid`'s boxes into `buf`: the sample characters card titled
 /// `title`, then each script card titled with its script's name, with its
-/// sentence as text where `text`, since no picture will show. The last
+/// sentences as text where `text`, since no picture will show: one after
+/// another, as many whole sentences as the card's rows hold. The last
 /// card's bottom border counts the scripts left out.
 pub fn draw(laid: &Cards, title: &str, text: bool, buf: &mut Buffer, color: bool) {
     let border = Role::Row.style(color).cell();
@@ -137,11 +139,11 @@ pub fn draw(laid: &Cards, title: &str, text: bool, buf: &mut Buffer, color: bool
         boxed(*rect, sample.script, buf);
         if text {
             let inside = inner(*rect);
-            let lines = canvas::wrap(
-                sample.text,
-                usize::from(inside.width),
-                usize::from(inside.height),
-            );
+            let (cols, rows) = (usize::from(inside.width), usize::from(inside.height));
+            let text = cards::running(sample.sentences, |t| {
+                canvas::wrap(t, cols, usize::MAX).len() <= rows
+            });
+            let lines = canvas::wrap(&text, cols, rows);
             for (line, y) in lines.iter().zip(inside.y..inside.bottom()) {
                 buf.set_stringn(
                     inside.x,

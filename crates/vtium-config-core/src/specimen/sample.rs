@@ -16,14 +16,17 @@ use vtium_font::{Cell, Face, Script, Style};
 use crate::made::Made;
 use crate::serve::FritText;
 
-use super::card::{CardAsk, Laid, asks, draw_laid, lay_out_text};
-use super::draw::{lay_out, origin, over};
+use super::card::{CardAsk, Laid, asks, draw_laid, lay_out_card};
+use super::draw::{lay_out, over};
 use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
 use super::shot::{Shot, shown, shown_text};
 #[cfg(doc)]
 use super::{DETAIL, SCRIPT_LINE};
-use super::{Helper, Origin, PICTURE_MAX, Picture};
+use super::{Helper, PICTURE_MAX, Picture};
+// only the tests ask where each character of the specimen is drawn from
+#[cfg(any(test, feature = "test-hooks"))]
+use super::{Origin, draw::origin};
 
 /// A frit's specimen as the helper drew it at one height: the glyphs it
 /// sent at the frit's cell there, and what they are drawn with.
@@ -103,7 +106,7 @@ pub fn sample(
 /// locale's line where it has one, then [`SCRIPT_LINE`], as the helper at
 /// `helper` draws it: what the TUI's Fonts view and `preview` show of what
 /// a font covers, and of its superscripts and subscripts. The same helper
-/// draws the glyphs of each script card of `cards`, its sentence laid out
+/// draws the glyphs of each script card of `cards`, its sentences laid out
 /// at the frit's cell, which [`Sample::cards`] draws.
 ///
 /// References:
@@ -168,7 +171,7 @@ fn sample_of(
             }
             let laid: Vec<Laid> = cards
                 .iter()
-                .map(|c| lay_out_text(c.text, drawn, c.max))
+                .map(|c| lay_out_card(c.sentences, drawn, c.max))
                 .collect();
             let card_sets = if laid.iter().any(|l| !l.cells.is_empty()) {
                 let (codepoints, clusters) = asks(&laid);
@@ -292,8 +295,9 @@ impl Sample {
     }
 
     /// The pictures of the script cards this specimen was asked for with,
-    /// in their order: each sentence in the frit, drawn as the console
-    /// draws it ([`super::lay_out_text`]), or why it has no picture.
+    /// in their order: each card's sentences in the frit, as many whole
+    /// sentences as the card holds, drawn as the console draws them
+    /// ([`super::lay_out_card`]), or why it has no picture.
     pub fn cards(&self) -> Vec<Result<Picture, String>> {
         let own: Vec<SetFace> = self
             .card_sets
