@@ -306,16 +306,18 @@ pub(super) fn ask_glyphs(
 
 /// Asks the helper on `stdin` and `stdout` for the glyphs of `codepoints`
 /// and of `clusters` in `frit` at `cell`, each cluster shaped once and
-/// drawn across the cells the console gives it: each set it sends.
+/// drawn across the cells the console gives it under its `cluster-width`
+/// rule `cluster_width`: each set it sends.
 pub(super) fn ask_card_glyphs(
     stdin: &mut dyn Write,
     stdout: &mut dyn Read,
     frit: &FritText,
     cell: Cell,
-    (codepoints, clusters): (Vec<u32>, Vec<Vec<u32>>),
+    ((codepoints, clusters), cluster_width): ((Vec<u32>, Vec<Vec<u32>>), vtium_term::ClusterWidth),
 ) -> Result<Vec<Arc<Set>>, String> {
     let ask = ServeRequest {
         clusters,
+        cluster_width,
         ..request(ASK, frit, cell, codepoints)
     };
     ask_sets(stdin, stdout, &ask).map(|(sets, _)| sets)

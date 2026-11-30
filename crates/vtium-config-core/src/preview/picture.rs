@@ -288,6 +288,7 @@ impl Pictures {
                     sentences: c.sentences,
                     after: c.after,
                     max: c.place.max(preview.facts.cell_px),
+                    cluster_width: shared.cluster_width(),
                 })
                 .collect();
             return Answer::effect(Effect::Specimen {

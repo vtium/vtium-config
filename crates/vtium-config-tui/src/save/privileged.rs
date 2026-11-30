@@ -66,11 +66,10 @@ pub fn installed(paths: &Paths) -> Result<Installed, String> {
     read(&Session { store, paths })
 }
 
-/// What is installed now under `session`'s paths.
+/// What is installed now under `session`'s paths. It only reads: it
+/// makes no draft and leaves the current one as it is.
 pub fn read(session: &Session<'_>) -> Result<Installed, String> {
-    OnDisk::open(session)
-        .map(|d| d.installed().clone())
-        .map_err(|f| f.text().to_owned())
+    OnDisk::installed(session).map_err(|f| f.text().to_owned())
 }
 
 /// Saves the configuration `name` on this machine. Where the terminal is

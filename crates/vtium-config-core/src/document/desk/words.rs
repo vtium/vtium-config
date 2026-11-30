@@ -31,3 +31,12 @@ pub fn open_now(name: &str) -> String {
 
 /// Why the real desk cannot write a base it knows only by its hash.
 pub const BASE_WITHOUT_TEXT: &str = "vtium-config cannot record this draft's base: it knows only the base's hash, and the store records a base from the installed file's text.";
+
+/// Why a change was not made, on the message line, when the desk could
+/// write only part of the draft `name` and could not put back what it
+/// held: `why` is the first failure.
+pub fn cut_short(name: &str, why: &str) -> String {
+    format!(
+        "{why} vtium-config wrote only part of the draft {name} and could not put the rest back, so the draft on disk may differ from the screen until the next change writes it again."
+    )
+}
