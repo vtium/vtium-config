@@ -808,6 +808,90 @@ fn a_card_s_change_and_a_label_write_what_today_s_flow_tab_writes() {
     assert_eq!(shared.document().text(), LABEL);
 }
 
+/// A head with a key the Flow tab does not write and a comment, which a
+/// rename keeps.
+const KEPT: &str = "version = 1\n[head desk]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+/// [`KEPT`] with `desk` renamed `work`: the section's heading and the
+/// rule that sends to it change, and nothing else.
+const KEPT_RENAMED: &str = "version = 1\n[head work]\nvt = 1\nsmooth-scroll = on\n# desk by the window\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> work\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+#[test]
+fn renaming_a_terminal_keeps_its_head_s_other_keys_and_comments() {
+    // on its card in CONFIGURATION
+    let mut shared = machine("workstation", KEPT, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "desk", "CONFIGURATION"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["enter.view.flow", "enter.layer.flow-card"],
+    );
+    assert_eq!(t.node(), "flow.card.typing");
+    for _ in 0..64 {
+        press(&shared, &mut t, "backspace.typing");
+    }
+    type_text(&shared, &mut t, "work");
+    let out = press(&shared, &mut t, "enter.typing");
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), KEPT_RENAMED);
+    shared.undo();
+    assert_eq!(shared.document().text(), KEPT);
+    // revised in NEW PATH, renamed on its card there, and added back
+    let mut shared = machine("workstation", KEPT, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "desk", "CONFIGURATION"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["e.view.flow", "enter.view.flow", "enter.layer.flow-card"],
+    );
+    assert_eq!(t.node(), "flow.card.typing");
+    for _ in 0..64 {
+        press(&shared, &mut t, "backspace.typing");
+    }
+    type_text(&shared, &mut t, "work");
+    keys(&mut shared, &mut t, &["enter.typing", "esc.layer"]);
+    assert_eq!(t.state().new.name.as_deref(), Some("work"));
+    let out = press(&shared, &mut t, "a.view.flow");
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), KEPT_RENAMED);
+}
+
+/// Two rules that send one keyboard to two terminals that share a VT:
+/// vtium sends it to `desk` by the first, and the second, which the first
+/// shadows, takes nothing.
+const SHADOWED: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 1\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n";
+
+#[test]
+fn an_edit_leaves_a_shadowed_rule_as_written() {
+    let mut shared = machine("workstation", SHADOWED, fixture::padnoir::present());
+    let mut t = tab_at(&shared, 100, 30);
+    assert!(go_to(&shared, &mut t, "DP-8", "PARTS"));
+    keys(
+        &mut shared,
+        &mut t,
+        &["enter.view.flow", "enter.layer.flow-detail"],
+    );
+    type_text(&shared, &mut t, "Big screen");
+    keys(&mut shared, &mut t, &["enter.typing"]);
+    let text = shared.document().text();
+    let rules = |text: &str| -> Vec<String> {
+        text.lines()
+            .skip_while(|l| *l != "[rules]")
+            .skip(1)
+            .take_while(|l| !l.is_empty() && !l.starts_with('['))
+            .map(str::to_owned)
+            .collect()
+    };
+    assert_eq!(rules(text), rules(SHADOWED), "{text}");
+    assert!(text.starts_with(SHADOWED), "{text}");
+    assert!(
+        text.contains("display edid:AAA:0x0001:LARGE00001 = Big screen\n"),
+        "{text}"
+    );
+}
+
 /// A tab on the node `node` of the editing, on the machine `shared`.
 fn on_node(shared: &mut Shared, node: &str) -> FlowTab {
     let mut t = match node {

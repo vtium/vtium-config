@@ -222,6 +222,44 @@ fn a_value_vtium_conf_cannot_hold_keeps_the_entry_open_and_says_why() {
     assert_eq!(top_edit(&made), Some(("font-size", None)));
 }
 
+#[test]
+fn a_value_that_would_not_read_back_as_itself_keeps_the_entry_and_its_text() {
+    // The key's own check passes `/bin/sh #2`, but vtium.conf reads ` #`
+    // as the start of a comment, so the line would read back as `/bin/sh`.
+    // The edit the document runs refuses it, and the tab asks that edit.
+    let shared = fixture::padnoir::shared();
+    let mut tab = Settings::new(true);
+    let at = tab
+        .table()
+        .entries
+        .iter()
+        .position(|e| e.key.name == "login")
+        .expect("the key is shown");
+    go_to(&mut tab, &shared, at);
+    act(&mut tab, &shared, "enter.layer.settings-section");
+    assert_eq!(tab.node(), "settings.section.typing");
+    repeat(&mut tab, &shared, "backspace.typing", 80);
+    type_in(&mut tab, &shared, "char.typing", "/bin/sh #2");
+    let made = act(&mut tab, &shared, "enter.typing.settings");
+    assert!(
+        matches!(made.as_slice(), [Command::Change(Change::Say(_))]),
+        "{made:?}"
+    );
+    assert_eq!(tab.node(), "settings.section.typing");
+    // the text stays, so one Backspace edits what was typed
+    act(&mut tab, &shared, "backspace.typing");
+    type_in(&mut tab, &shared, "char.typing", "3");
+    let made = act(&mut tab, &shared, "enter.typing.settings");
+    assert!(
+        matches!(made.as_slice(), [Command::Change(Change::Say(_))]),
+        "the entry holds `/bin/sh #3`: {made:?}"
+    );
+    // a value that reads back as itself is the one change
+    repeat(&mut tab, &shared, "backspace.typing", 3);
+    let made = act(&mut tab, &shared, "enter.typing.settings");
+    assert_eq!(top_edit(&made), Some(("login", Some("/bin/sh".to_owned()))));
+}
+
 /// A key of the search row with no modifier.
 fn plain(code: Code) -> widget_keys::Key {
     widget_keys::Key::plain(code)

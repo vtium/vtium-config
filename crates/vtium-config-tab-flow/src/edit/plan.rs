@@ -380,10 +380,24 @@ pub fn check_login(typed: &str) -> Result<String, String> {
 }
 
 /// Whether the rule `rule` belongs to the configuration as paths: it
-/// sends to a head, roams, turns a display off or sets an input aside.
-/// Only a rule whose target the draft does not define fits no path.
+/// sends devices, and sends them to a head, roams them, turns a display
+/// off or sets an input aside. A rule whose target the draft does not
+/// define fits no path, and neither does a rule that an earlier rule
+/// shadows on every VT it runs on ([`paths::sends`]).
 fn fits(flow: &Flow, rule: &Rule) -> bool {
-    matches!(flow.target(rule), Target::Head(_) | Target::Special(_))
+    paths::sends(flow, rule) && matches!(flow.target(rule), Target::Head(_) | Target::Special(_))
+}
+
+/// Whether the rule `rule` sends to a head that no path of `doc` has, so
+/// that the rule goes with the head.
+fn to_gone_head(flow: &Flow, doc: &Doc, rule: &Rule) -> bool {
+    match flow.target(rule) {
+        Target::Head(h) => flow
+            .heads
+            .get(h)
+            .is_some_and(|h| doc.path(&h.name).is_none()),
+        _ => false,
+    }
 }
 
 /// The match a label line writes for the part of `kind` matched by `sel`:
@@ -569,7 +583,7 @@ fn heads_plan(flow: &Flow, doc: &Doc) -> Vec<ConfEdit> {
 /// The draft's rules as `doc` says them, in order, each marked when it is
 /// new. The rules the draft has and `doc` still says stay where they are,
 /// with the rules that belong to no path, so a configuration that changed
-/// nothing writes nothing. Each new rule goes most specific first: before
+/// nothing writes nothing; a shadowed rule to a head that goes, goes too. Each new rule goes most specific first: before
 /// the first rule of its kind that is wider, else after the last rule of
 /// its kind. The first path of a configuration with no rules also brings
 /// the shipped default's last rule, which sets aside every input no rule
@@ -622,7 +636,7 @@ fn rules_plan(flow: &Flow, doc: &Doc) -> Vec<(Line, bool)> {
     let mut out: Vec<(Line, bool)> = flow
         .rules
         .iter()
-        .filter(|r| !fits(flow, r) || want.contains(&Line::of(r)))
+        .filter(|r| want.contains(&Line::of(r)) || !fits(flow, r) && !to_gone_head(flow, doc, r))
         .map(|r| (Line::of(r), false))
         .collect();
     for n in want {
@@ -679,6 +693,32 @@ pub fn plan(flow: &Flow, doc: &Doc) -> Vec<ConfEdit> {
     if labels != now {
         out.push(ConfEdit::Labels(labels));
     }
+    out
+}
+
+/// The edits that make the draft say `doc`, where the path of the head
+/// `old` is named `new` now. The head is renamed in place, with every rule
+/// that sends to it, so its other keys, the ones a path does not write
+/// such as `smooth-scroll`, its comments and the order of its rules stay
+/// as they were; [`plan`] then makes the rest of the change against the
+/// flow with the head renamed. Where `old` is `new`, or the draft has no
+/// head `old`, it is [`plan`].
+pub fn plan_with_rename(flow: &Flow, doc: &Doc, old: &str, new: &str) -> Vec<ConfEdit> {
+    if old == new || !flow.heads.iter().any(|h| h.name == old) {
+        return plan(flow, doc);
+    }
+    let mut renamed = flow.clone();
+    for h in renamed.heads.iter_mut().filter(|h| h.name == old) {
+        new.clone_into(&mut h.name);
+    }
+    for r in renamed.rules.iter_mut().filter(|r| r.target == old) {
+        new.clone_into(&mut r.target);
+    }
+    let mut out = vec![ConfEdit::HeadRename {
+        name: old.to_owned(),
+        new: new.to_owned(),
+    }];
+    out.extend(plan(&renamed, doc));
     out
 }
 
@@ -806,6 +846,74 @@ mod tests {
             ..Path::default()
         };
         assert!(check_add(&flow, &doc, &new).is_err());
+    }
+
+    /// One keyboard sent to two terminals: by the first rule, and by a
+    /// second that the first shadows wherever both terminals run.
+    fn twice(desk_vt: &str, side_vt: &str) -> String {
+        format!(
+            "version = 1\n[head desk]\n{desk_vt}[head side]\n{side_vt}[rules]\ndisplay connector:card0/DP-8 -> desk\ndisplay * -> side\ninput id:046d:c31c -> desk\ninput id:046d:c31c -> side\ninput class:keyboard -> roaming\n"
+        )
+    }
+
+    #[test]
+    fn a_rule_shadowed_on_every_vt_it_runs_on_belongs_to_no_path() {
+        for (desk, side) in [("", ""), ("vt = 2\n", "vt = 2\n"), ("", "vt = 2\n")] {
+            let text = twice(desk, side);
+            let (flow, doc) = read(&text);
+            assert_eq!(
+                doc.path("desk").map(|p| p.inputs.clone()),
+                Some(vec!["id:046d:c31c".to_owned()]),
+                "{text}"
+            );
+            assert_eq!(doc.path("side").map(|p| p.inputs.len()), Some(0), "{text}");
+            assert_eq!(plan(&flow, &doc), Vec::new(), "{text}");
+            // a label edit leaves both rules as written
+            let mut labelled = doc.clone();
+            set_label(
+                &mut labelled,
+                Kind::Display,
+                "connector:card0/DP-8",
+                "Big screen",
+            );
+            assert!(
+                matches!(plan(&flow, &labelled).as_slice(), [ConfEdit::Labels(_)]),
+                "{text}"
+            );
+            // the shadowed rule goes with its terminal
+            let (rest, _) = revise(&doc, &Revising::Path("side".into())).expect("side");
+            let after = apply(&text, &rest);
+            assert!(!after.contains("-> side"), "{after}");
+            assert!(after.contains("input id:046d:c31c -> desk\n"), "{after}");
+        }
+    }
+
+    #[test]
+    fn a_rule_shadowed_only_on_another_vt_still_sends_on_its_own() {
+        for (desk, side) in [("vt = 1\n", "vt = 2\n"), ("vt = 1 3\n", "vt = 2 4\n")] {
+            let text = twice(desk, side);
+            let (flow, doc) = read(&text);
+            let inputs = |n: &str| doc.path(n).map(|p| p.inputs.clone()).unwrap_or_default();
+            assert_eq!(inputs("desk"), ["id:046d:c31c"], "{text}");
+            assert_eq!(inputs("side"), ["id:046d:c31c"], "{text}");
+            assert_eq!(plan(&flow, &doc), Vec::new(), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_rename_keeps_the_head_s_other_keys_its_comments_and_its_rules_order() {
+        let text = "version = 1\n[head desk]\nlook = big\nsmooth-scroll = on\n# desk by the window\n[look big]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+        let (flow, mut doc) = read(text);
+        doc.paths.get_mut(0).expect("desk").name = Some("work".into());
+        assert_eq!(
+            apply_all(text, &plan_with_rename(&flow, &doc, "desk", "work")).expect("renamed"),
+            text.replace("[head desk]", "[head work]")
+                .replace("-> desk", "-> work")
+        );
+        assert_eq!(
+            plan_with_rename(&flow, &doc, "work", "work"),
+            plan(&flow, &doc)
+        );
     }
 
     #[test]
