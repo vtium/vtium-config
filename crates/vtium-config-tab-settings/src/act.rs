@@ -346,7 +346,7 @@ fn values(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> 
 /// The keys of a value being typed: a character or Backspace edits it,
 /// Enter keeps it as one change, and Esc drops it. A value vtium.conf
 /// cannot hold keeps the entry open and says why.
-fn typing(tab: &mut Settings, _shared: &Shared, action: &Action) -> Vec<Command> {
+fn typing(tab: &mut Settings, shared: &Shared, action: &Action) -> Vec<Command> {
     let Some(entry) = tab.table.entry(tab.key) else {
         tab.open = Open::Nothing;
         return Vec::new();
@@ -358,7 +358,7 @@ fn typing(tab: &mut Settings, _shared: &Shared, action: &Action) -> Vec<Command>
     match action.row {
         "enter.typing.settings" => {
             let v = value::typed_value(key, text);
-            if let Some(why) = value::refusal(key, v.as_deref()) {
+            if let Some(why) = value::refusal(key, v.as_deref(), shared.document().text()) {
                 return vec![value::say(why)];
             }
             tab.open = Open::Nothing;
