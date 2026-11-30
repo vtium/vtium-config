@@ -670,7 +670,7 @@ impl FlowTab {
         let shown_value = shown(model, &changed, line);
         let name = changed.name.clone().unwrap_or_else(|| own.clone());
         let line_label = label(model, line);
-        let edits = plan::plan(&model.flow, &doc);
+        let edits = plan::plan_with_rename(&model.flow, &doc, &own, &name);
         match super::changed(
             shared,
             words::setting(&line_label, &shown_value, &own),

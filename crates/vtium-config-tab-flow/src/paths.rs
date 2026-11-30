@@ -21,7 +21,7 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-use vtium_config_core::flow::{Device, Flow, Kind, Special, Target};
+use vtium_config_core::flow::{Device, Flow, Kind, Rule, RuleState, Special, Target};
 
 use crate::inputs::{Sort, port_words, sort};
 use crate::words;
@@ -373,12 +373,53 @@ fn tidy(mut list: Vec<String>) -> Vec<String> {
     list
 }
 
-/// The configuration of a draft's flow, as paths and roaming inputs.
+/// Whether `rule` can send a device anywhere. An earlier rule shadows it
+/// when that rule matches every device it matches; vtium then sends
+/// nothing by it on each VT where the earlier rule applies too. vtium
+/// walks the rules for each VT apart, past a rule to a terminal that does
+/// not run there, so a rule to a terminal on VT 2 still sends on VT 2 when
+/// the rule that shadows it sends to a terminal on VT 1 alone. The paths
+/// hold only the rules that can send, so a rule shadowed on every VT it
+/// runs on belongs to no path.
+pub fn sends(flow: &Flow, rule: &Rule) -> bool {
+    let RuleState::Shadowed(by) = rule.state else {
+        return true;
+    };
+    let Some(earlier) = flow.rules.get(by) else {
+        return true;
+    };
+    match (runs_on(flow, earlier), runs_on(flow, rule)) {
+        (None, _) => false,
+        (Some(_), None) => true,
+        (Some(first), Some(own)) => own.iter().any(|vt| !first.contains(vt)),
+    }
+}
+
+/// The VTs on which `rule` applies: those of the terminal it sends to, or
+/// `None` for every VT, where the terminal names no VT or the rule roams,
+/// turns a display off or sets an input aside.
+fn runs_on(flow: &Flow, rule: &Rule) -> Option<Vec<u16>> {
+    let Target::Head(h) = flow.target(rule) else {
+        return None;
+    };
+    let vts: Vec<u16> = flow
+        .heads
+        .get(h)?
+        .keys
+        .iter()
+        .filter(|(k, _)| k == "vt")
+        .flat_map(|(_, v)| v.split_whitespace().filter_map(|v| v.parse().ok()))
+        .collect();
+    (!vts.is_empty()).then_some(vts)
+}
+
+/// The configuration of a draft's flow, as paths and roaming inputs, read
+/// from the rules that send devices ([`sends`]).
 pub fn read(flow: &Flow) -> Doc {
     let to = |kind: Kind, special: Special| -> Vec<String> {
         tidy(
             flow.rules_of(kind)
-                .filter(|(_, r)| flow.target(r) == Target::Special(special))
+                .filter(|(_, r)| sends(flow, r) && flow.target(r) == Target::Special(special))
                 .map(|(_, r)| r.selector.clone())
                 .collect(),
         )
@@ -392,7 +433,7 @@ pub fn read(flow: &Flow) -> Doc {
     for (h, head) in flow.heads.iter().enumerate() {
         let of = |kind: Kind| -> Vec<String> {
             flow.rules_of(kind)
-                .filter(|(_, r)| flow.target(r) == Target::Head(h))
+                .filter(|(_, r)| sends(flow, r) && flow.target(r) == Target::Head(h))
                 .map(|(_, r)| r.selector.clone())
                 .collect()
         };
@@ -425,7 +466,9 @@ pub fn read(flow: &Flow) -> Doc {
     let unfit = flow
         .rules
         .iter()
-        .filter(|r| !matches!(flow.target(r), Target::Head(_) | Target::Special(_)))
+        .filter(|r| {
+            !sends(flow, r) || !matches!(flow.target(r), Target::Head(_) | Target::Special(_))
+        })
         .count();
     // a label's line writes the first rule's match of the part, so the
     // first class of the pointers, or of the keyboards, reads back as the

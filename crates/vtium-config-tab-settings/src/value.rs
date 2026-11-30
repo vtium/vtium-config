@@ -14,7 +14,7 @@
 
 use std::borrow::Cow;
 
-use vtium_config_core::commands::{set_edit, value_text};
+use vtium_config_core::commands::value_text;
 use vtium_config_core::document::{self, ConfEdit, Edit};
 use vtium_config_core::ui::{Change, Command, Message};
 use vtium_config_widgets::tab::Choices;
@@ -156,11 +156,25 @@ pub fn typed_value(key: &'static Key, typed: &str) -> Option<String> {
     }
 }
 
-/// Why vtium.conf cannot hold `value` for `key`, as `vtium config set`
-/// says it, or `None` where it can.
-pub fn refusal(key: &'static Key, value: Option<&str>) -> Option<String> {
-    let value = value?;
-    set_edit(key, value).err()
+/// The edit of vtium.conf that sets `key` to `value`, or leaves it at its
+/// default with `None`.
+fn top(key: &'static Key, value: Option<String>) -> ConfEdit {
+    ConfEdit::Top {
+        key: key.name,
+        value,
+    }
+}
+
+/// Why the open configuration `text` cannot hold `value` for `key`, as
+/// `vtium config set` says it, or `None` where it can. The tab runs the
+/// edit the document will run, so a value that the key's own check passes
+/// but that would not read back as itself, such as one with ` #` in it,
+/// which vtium.conf reads as the start of a comment, is refused here,
+/// while the entry still holds the text.
+pub fn refusal(key: &'static Key, value: Option<&str>, text: &str) -> Option<String> {
+    document::conf::apply_all(text, &[top(key, value.map(str::to_owned))])
+        .err()
+        .map(|f| f.text().to_owned())
 }
 
 /// The one change that sets `key` to `value` in the open configuration,
@@ -169,10 +183,7 @@ pub fn set(key: &'static Key, value: Option<String>) -> Command {
     let name = words::change_name(key.name, value.as_deref());
     Command::Change(Change::Document(document::Change::new(
         name,
-        Edit::Conf(vec![ConfEdit::Top {
-            key: key.name,
-            value,
-        }]),
+        Edit::Conf(vec![top(key, value)]),
     )))
 }
 

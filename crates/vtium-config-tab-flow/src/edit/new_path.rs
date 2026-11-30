@@ -51,7 +51,13 @@ impl FlowTab {
                         words::path_added(&name),
                     )
                 };
-                (plan::plan(flow, &plan::with(doc, new)), said, Some(want))
+                let doc = plan::with(doc, new);
+                // a path revised under a new name renames its head
+                let edits = match &self.state.revising {
+                    Some(Revising::Path(old)) => plan::plan_with_rename(flow, &doc, old, &name),
+                    _ => plan::plan(flow, &doc),
+                };
+                (edits, said, Some(want))
             }
         };
         let out = match super::changed(shared, words::adding(&name), edits, said) {
