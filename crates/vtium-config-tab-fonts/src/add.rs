@@ -203,18 +203,40 @@ fn say(line: impl Into<String>) -> Vec<Command> {
     }))]
 }
 
+/// What a style's file gives Add to a font set.
+enum Usable {
+    /// The file a font set draws, with the faces the font helper described.
+    File(PathBuf, Vec<Face>),
+    /// The style is not active.
+    NotActive,
+    /// A font of your own whose system copy only the changes not saved
+    /// make, so no font set can name the copy before the save.
+    AfterSave,
+}
+
 /// The font the highlighted row stands for, or what the message line says
 /// instead: a family's active files, or a style's file where it is
-/// active.
+/// active. A font of your own that is a system font too is active through
+/// its system copy, which is the file vtium draws, so the copy goes over,
+/// as Space activates it, and the Looks tab's form offers it as it offers
+/// every active system font.
 fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> {
-    let files = shared.found.fonts.files();
-    let one = |at: usize| -> Option<(PathBuf, Vec<Face>)> {
-        let Some(Item::File(i)) = known.items.get(at) else {
-            return None;
+    let fonts = &shared.found.fonts;
+    let table = shared.fonts.table();
+    let one = |at: usize| -> Usable {
+        let Some(f) = known.items.get(at).and_then(|item| match item {
+            Item::File(i) => fonts.files().get(*i),
+            _ => None,
+        }) else {
+            return Usable::NotActive;
         };
-        let f = files.get(*i)?;
-        (known.state(at) == Some(&State::Active))
-            .then(|| (f.path().to_path_buf(), f.faces().to_vec()))
+        if known.state(at) != Some(&State::Active) {
+            return Usable::NotActive;
+        }
+        match fonts.file(table.acting(f.path())) {
+            Some(drawn) => Usable::File(drawn.path().to_path_buf(), drawn.faces().to_vec()),
+            None => Usable::AfterSave,
+        }
     };
     // a style by its family and style, as its facts head it
     let name_of = |at: usize| {
@@ -224,7 +246,8 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
             .map(|f| f[0].clone())
             .unwrap_or_default();
         match known.items.get(at) {
-            Some(Item::File(i)) => files
+            Some(Item::File(i)) => fonts
+                .files()
                 .get(*i)
                 .and_then(|f| f.faces().first())
                 .map_or(family, |face| words::face_name(&face.family, &face.style)),
@@ -241,27 +264,34 @@ fn font_at(tab: &Fonts, shared: &Shared, known: &Known) -> Result<Font, String> 
     match known.entry(e) {
         Some(Entry::Node(n)) if n.level == Level::Family => {
             let name = vtium_config_widgets::canvas::printable(&n.name);
-            let files: Vec<_> = known
-                .tree
-                .under(&known.layout, e)
-                .into_iter()
-                .filter_map(one)
-                .collect();
-            if files.is_empty() {
-                return Err(words::add_not_active(&name));
+            let mut after_save = false;
+            let mut files = Vec::new();
+            for at in known.tree.under(&known.layout, e) {
+                match one(at) {
+                    Usable::File(path, faces) => files.push((path, faces)),
+                    Usable::AfterSave => after_save = true,
+                    Usable::NotActive => {}
+                }
             }
-            Ok(Font { name, files })
+            match (files.is_empty(), after_save) {
+                (false, _) => Ok(Font { name, files }),
+                (true, true) => Err(words::add_after_save(&name)),
+                (true, false) => Err(words::add_not_active(&name)),
+            }
         }
         Some(Entry::Node(_)) | None => Err(words::ADD_ON_GROUP.to_owned()),
         Some(Entry::Leaf { at, .. }) => match known.items.get(*at) {
             Some(Item::BuiltIn(_)) => Err(words::ADD_BUILT_IN.to_owned()),
             _ => {
                 let name = vtium_config_widgets::canvas::printable(&name_of(*at));
-                let file = one(*at).ok_or_else(|| words::add_not_active(&name))?;
-                Ok(Font {
-                    name,
-                    files: vec![file],
-                })
+                match one(*at) {
+                    Usable::File(path, faces) => Ok(Font {
+                        name,
+                        files: vec![(path, faces)],
+                    }),
+                    Usable::AfterSave => Err(words::add_after_save(&name)),
+                    Usable::NotActive => Err(words::add_not_active(&name)),
+                }
             }
         },
     }

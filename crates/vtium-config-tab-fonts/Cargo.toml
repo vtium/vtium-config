@@ -57,3 +57,7 @@ vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
 # The character cell of the font helper's summary, which the caption tests
 # hand the preview.
 vtium-font.workspace = true
+# The Looks tab, which the test of Add to a font set hands the font, as the
+# shell does, so the test sees the Looks form take what the Fonts tab
+# offers.
+vtium-config-tab-looks.workspace = true
