@@ -201,6 +201,20 @@ pub fn scratch_use(what: &str) -> Message {
     }
 }
 
+/// The line when `u` would use a look that names no font of its own, and
+/// vtium.conf's top-level font-name holds a control character, which OSC
+/// 50 cannot carry to the console.
+pub fn font_name_control() -> Message {
+    Message {
+        line: "The font-name line of vtium.conf holds a control character, so Use cannot send it."
+            .to_owned(),
+        more: Some(
+            "vtium ignores a line that holds a control character, such as BEL or ESC. Remove the character from the font-name line at the top of vtium.conf, and then [u] uses the look."
+                .to_owned(),
+        ),
+    }
+}
+
 /// The line when `u` uses a look whose font set `name` only the document
 /// holds, so the console cannot read it until Save installs it.
 pub fn use_after_save(name: &str) -> Message {

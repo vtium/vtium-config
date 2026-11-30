@@ -168,6 +168,13 @@ pub fn use_look(shared: &mut Shared, state: &mut State, look: &str) -> Vec<Effec
     let Some(font) = font else {
         return Vec::new();
     };
+    // vtium.conf's top-level font-name is read from the text as it
+    // stands, where a line that holds a control character, which vtium
+    // ignores, still reads
+    if font.chars().any(char::is_control) {
+        shared.message = Some(words::font_name_control());
+        return Vec::new();
+    }
     let points = found
         .map(|l| l.points)
         .filter(|&p| p != 0)
@@ -491,6 +498,26 @@ mod tests {
             "{:?}",
             shared.message
         );
+    }
+
+    // A look that names no font of its own takes vtium.conf's top-level
+    // font-name, read from the text as it stands. A value that holds BEL or
+    // ESC would end OSC 50 early and send the rest to the console as
+    // sequences of its own, so Use refuses it and sends nothing.
+    #[test]
+    fn a_top_level_font_name_with_a_control_character_is_refused() {
+        use vtium_config_core::document::{Change, Edit};
+        let (mut shared, mut state) = showing("unifont");
+        let text = format!(
+            "font-name = x\x07\x1b]2;owned\x07\n{}[look bare]\nfont-size = 12\n",
+            shared.document().text()
+        );
+        shared
+            .change(Change::new("a look".to_owned(), Edit::Text(text)))
+            .expect("the look");
+        assert_eq!(use_look(&mut shared, &mut state, "bare"), []);
+        assert_eq!(state.using, None);
+        assert_eq!(shared.message, Some(words::font_name_control()));
     }
 
     /// While a macro plays on a scratch copy, `u` says what it would apply

@@ -151,9 +151,18 @@ struct Answers {
 /// name or one of the console's trial forms, then the query that asks which font
 /// the console draws.
 fn switch(asker: Asker, pt: &str) -> Batch {
+    let pt = carried(pt);
     Batch::new(asker)
         .write(format!("\x1b]50;{pt}\x1b\\").as_bytes())
         .ask(Query::Font)
+}
+
+/// `text` as OSC 50 can carry it: without its C0 and C1 controls. BEL or
+/// ESC would end the sequence early, and the console would run the rest
+/// as sequences of its own. No name the console takes holds a control,
+/// so dropping them loses no font.
+fn carried(text: &str) -> String {
+    text.chars().filter(|c| !c.is_control()).collect()
 }
 
 /// What OSC 50 carries for a switch to `name`: the name, or the trial
@@ -176,6 +185,7 @@ fn osc_50(name: &str, pending: Option<Pending>) -> String {
 /// `OSC 50 ; keep:NAME ST`. The console answers nothing, and the font it
 /// draws stays.
 fn keep(name: &str) -> Vec<u8> {
+    let name = carried(name);
     format!("\x1b]50;keep:{name}\x1b\\").into_bytes()
 }
 
@@ -474,6 +484,24 @@ mod tests {
         reply(&mut shared, &mut state, Reply::Font(font.into()));
         reply(&mut shared, &mut state, Reply::Attributes);
         (shared, state)
+    }
+
+    // Every switch's bytes are built here, so a font name that holds a C0
+    // or C1 control, BEL and ESC among them, never reaches OSC 50 with it:
+    // the control would end the sequence early, and the console would run
+    // the rest as sequences of its own.
+    #[test]
+    fn a_switch_never_carries_a_control_character() {
+        let name = "x\x07\x1b]2;owned\u{9c}\x1b\\";
+        let bytes = queue::send(
+            &mut Default::default(),
+            switch(Asker::Switch, &osc_50(name, Some(Pending::Trial(Some(12))))),
+        );
+        assert_eq!(
+            bytes,
+            b"\x1b]50;trial:12:x]2;owned\\\x1b\\\x1b]50;?\x1b\\\x1b[c"
+        );
+        assert_eq!(keep(name), b"\x1b]50;keep:x]2;owned\\\x1b\\");
     }
 
     #[test]
