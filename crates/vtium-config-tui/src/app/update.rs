@@ -829,7 +829,7 @@ impl App {
             .configurations()
             .unwrap_or_default();
         let new = sheets::New::open(
-            &vtium_config_core::store::hostname(),
+            &self.shared.hostname,
             doc.name(),
             doc.count(),
             taken,

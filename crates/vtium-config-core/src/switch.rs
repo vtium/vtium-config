@@ -173,7 +173,7 @@ pub type Frits = Result<PathBuf, String>;
 /// The frits' directory the console reads with the vtium.conf in
 /// `configdir`, the one file it reads (ADR-1403 D2): the `font-frits` of
 /// the last line of its top level that sets it, else the key's default,
-/// the directory the build names.
+/// the directory the build names ([`crate::places::system_frits`]).
 ///
 /// vtium-config takes `font-frits` only as an absolute path, as the
 /// console does. The console ignores a relative or empty one and keeps the
@@ -186,7 +186,7 @@ pub fn frits_dir(configdir: &Path) -> Frits {
     let file = configdir.join("vtium.conf");
     let set = crate::places::read_conf(&file)?.and_then(|text| vtium_settings::setting(&text, key));
     let Some(value) = set else {
-        return Ok(PathBuf::from(vtium_settings::keys::FRITS));
+        return Ok(crate::places::system_frits());
     };
     if vtium_settings::keys::absolute(&value) {
         Ok(PathBuf::from(value))

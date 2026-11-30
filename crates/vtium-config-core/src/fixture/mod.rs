@@ -32,6 +32,10 @@ pub const DRAFTS: &str = "/home/user/.config/vtium/drafts";
 /// other than root, which Save's review and the walk's trust rule read.
 pub const USER: u32 = 1000;
 
+/// The hostname of every fixture's machine, which File › New… offers as
+/// a new configuration's name.
+pub const HOSTNAME: &str = "north"; // not on screen: the fixture's stand-in for a machine
+
 /// The path a fixture's check names the draft `name` by.
 pub fn shown(name: &str) -> PathBuf {
     PathBuf::from(format!("{DRAFTS}/{name}.conf"))
@@ -105,6 +109,7 @@ fn machine(
     );
     let mut shared = Shared::new(Documents::new(document, Box::new(desk)), present);
     shared.installs.euid = USER;
+    HOSTNAME.clone_into(&mut shared.hostname);
     shared
 }
 

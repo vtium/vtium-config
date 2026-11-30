@@ -76,9 +76,59 @@ pub fn default_drafts() -> PathBuf {
     state.join("vtium/drafts")
 }
 
-/// The directory of vtium.conf, as the console's.
+/// The variable that names the directory a test build takes as the
+/// system's configuration directory in place of `/etc/vtium`, so a test
+/// of what vtium-config does with the system's files reads and writes a
+/// fixture of its own, never this machine's `/etc/vtium`.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+#[cfg(any(test, feature = "test-hooks"))]
+pub const SYSTEM_CONFIGDIR: &str = "VTIUM_CONFIG_SYSTEM_CONFIGDIR"; // not on screen: a variable only test builds read
+
+/// The directory a test build takes as the system's configuration
+/// directory: the one [`SYSTEM_CONFIGDIR`] names, `None` where it is unset
+/// or empty.
+#[cfg(any(test, feature = "test-hooks"))]
+fn test_system() -> Option<PathBuf> {
+    std::env::var_os(SYSTEM_CONFIGDIR)
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from)
+}
+
+/// The directory of vtium.conf, as the console's: `/etc/vtium`. A test
+/// build takes the directory [`SYSTEM_CONFIGDIR`] names instead, where
+/// the variable is set.
 pub fn default_configdir() -> PathBuf {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = test_system() {
+        return dir;
+    }
     PathBuf::from("/etc/vtium")
+}
+
+/// The font sets' directory the build names, which the console reads
+/// where its vtium.conf names none: [`vtium_settings::keys::FRITS`]. A
+/// test build that names a system configuration directory of its own
+/// ([`SYSTEM_CONFIGDIR`]) takes `fonts` in that directory instead.
+pub fn system_frits() -> PathBuf {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = test_system() {
+        return dir.join("fonts");
+    }
+    PathBuf::from(vtium_settings::keys::FRITS)
+}
+
+/// The batch file the console reads, the system's:
+/// [`vtium_settings::batch::BATCH_FILE`]. A test build that names a
+/// system configuration directory of its own ([`SYSTEM_CONFIGDIR`]) takes
+/// `batch.conf` in that directory instead.
+pub fn system_batch_file() -> PathBuf {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = test_system() {
+        return dir.join("batch.conf");
+    }
+    PathBuf::from(vtium_settings::batch::BATCH_FILE)
 }
 
 /// A configuration file's text, `None` when it does not exist.

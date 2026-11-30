@@ -51,6 +51,11 @@ pub struct Shared {
     pub machine: crate::preview::Machine,
     /// The installs under way or waiting.
     pub installs: Installs,
+    /// The machine's hostname, made into a configuration's name, which
+    /// File › New… offers as the new configuration's name. A fixture names
+    /// a host of its own, so its screens are the same on whichever machine
+    /// the tests run.
+    pub hostname: String,
     /// The line for the person on the viewer's last row.
     pub message: Option<Message>,
     /// The devices present, which the Flow tab places on the document.
@@ -93,6 +98,7 @@ impl Shared {
             pictures: Pictures::default(),
             machine: crate::preview::Machine::default(),
             installs: Installs::default(),
+            hostname: crate::store::hostname(),
             message: None,
             present,
             found: crate::found::Found::default(),
