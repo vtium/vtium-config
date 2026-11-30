@@ -382,18 +382,6 @@ For example:
 sudo vtium\-config apply /home/me/.local/state/vtium/drafts/1
 .fi
 .RE
-.SS serve
-\fBvtium\-config\fR \fBserve\fR
-.PP
-Draws a font set's characters for the console: vtium starts it as its font helper. It takes no argument; running it by hand does nothing useful.
-.PP
-For example:
-.PP
-.RS 4
-.nf
-vtium\-config serve
-.fi
-.RE
 .SS report
 \fBvtium\-config\fR \fBreport\fR [\fB\-\-save\fR[\fI=PATH\fR]] [\fB\-\-lines\fR \fIN\fR] [\fB\-\-previous\-boot\fR]
 .PP
@@ -452,16 +440,10 @@ sysfs, where displays and input devices are read, instead of /sys
 udev's database, instead of /run/udev/data
 .TP
 \fB\-\-helper\fR \fIPROGRAM\fR
-the font helper to start, instead of this program's serve
+the font helper to start, instead of vtium-font-helper beside this program
 .TP
 \fB\-\-root\fR \fIDIR\fR
 the root directory report reads the machine under, instead of /
-.TP
-\fB\-\-locale\fR \fILOCALE\fR
-the console's locale, which serve picks the built-in font by, instead of C
-.TP
-\fB\-\-sandbox\fR \fBon\fR|\fBoff\fR
-whether serve installs its seccomp filters and enters its landlock domain, on unless off
 .TP
 \fB\-\-help\fR [\fITOPIC\fR]
 print the usage, or with TOPIC the help on one command, and exit

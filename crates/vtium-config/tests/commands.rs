@@ -3,6 +3,9 @@
 //! standing in for `/etc/vtium` through the tool's path options, never as
 //! root: each change a user makes is a draft, which `apply` installs.
 
+#[path = "common/font_helper.rs"]
+mod font_helper;
+
 #[path = "common/home.rs"]
 mod home;
 
@@ -741,11 +744,12 @@ fn check_passes_the_missing_fonts_status_through() {
         "source=font:Vtium Test Font That No Machine Has\nsource=builtin:unifont\n",
     )
     .expect("a frit");
-    // vtium check-config asks the font helper, this binary, which fonts a
-    // look's font set lacks
+    // vtium check-config asks the font helper, the program beside this
+    // binary, which fonts a look's font set lacks
     let conf = f.root.join("mine.conf");
     let text = format!(
-        "font-helper={BIN}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        font_helper::program().display(),
         f.etc().join("fonts").display()
     );
     std::fs::write(&conf, text).expect("a conf");

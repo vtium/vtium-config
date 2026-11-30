@@ -7,12 +7,28 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// This binary, by the path it was installed at: what sudo runs for
-/// `apply`, what the TUI starts its programs through, and the glyph
-/// helper. `None` when the kernel cannot say.
+/// `apply`, what the TUI starts its programs through, and where the font
+/// helper is found beside it ([`font_helper`]). `None` when the kernel
+/// cannot say.
 pub fn this_program() -> Option<PathBuf> {
     std::env::current_exe()
         .ok()
         .map(|exe| installed_at(exe, |p| p.is_file()))
+}
+
+/// The name of the font helper's program, which a package installs
+/// beside vtium-config.
+pub const FONT_HELPER: &str = "vtium-font-helper"; // not on screen: a file name
+
+/// The font helper that vtium-config starts for its previews, its font
+/// lists and the checks of `apply`: `vtium-font-helper` beside this
+/// binary, where a package installs both and cargo builds both. Where the
+/// kernel cannot say where this binary is, the program the console is
+/// built to start ([`vtium_settings::keys::HELPER_PROGRAM`]).
+pub fn font_helper() -> PathBuf {
+    this_program()
+        .and_then(|exe| exe.parent().map(|dir| dir.join(FONT_HELPER)))
+        .unwrap_or_else(|| PathBuf::from(vtium_settings::keys::HELPER_PROGRAM))
 }
 
 /// What the kernel names a running binary that was deleted, after its

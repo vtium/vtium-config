@@ -1026,18 +1026,11 @@ pub const SYS_DOES: &str = "sysfs, where displays and input devices are read, in
 pub const UDEV_DATA_DOES: &str = "udev's database, instead of /run/udev/data";
 
 /// What `--helper` names, beside it in the usage and vtium-config(1).
-pub const HELPER_DOES: &str = "the font helper to start, instead of this program's serve";
+pub const HELPER_DOES: &str =
+    "the font helper to start, instead of vtium-font-helper beside this program";
 
 /// What `--root` names, beside it in the usage and vtium-config(1).
 pub const ROOT_DOES: &str = "the root directory report reads the machine under, instead of /";
-
-/// What `--locale` names, beside it in the usage and vtium-config(1).
-pub const LOCALE_DOES: &str =
-    "the console's locale, which serve picks the built-in font by, instead of C";
-
-/// What `--sandbox` names, beside it in the usage and vtium-config(1).
-pub const SANDBOX_DOES: &str =
-    "whether serve installs its seccomp filters and enters its landlock domain, on unless off";
 
 /// Why the command cannot read the draft under `dir`.
 pub fn draft_under(dir: impl Display, e: impl Display) -> String {

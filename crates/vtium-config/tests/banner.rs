@@ -195,7 +195,6 @@ fn help_for_each_command_prints_its_own_text() {
         "preview",
         "use-frit",
         "apply",
-        "serve",
     ] {
         let (_, stdout, status) = run(&["--help", command], false);
         assert_eq!(status, Some(0), "{command}");

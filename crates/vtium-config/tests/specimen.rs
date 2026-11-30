@@ -1,7 +1,10 @@
 //! A size's specimen (ADR-1201 D4), drawn by the font helper the console
-//! starts, `vtium-config serve`, under its own sandbox, and laid out in
+//! starts, `vtium-font-helper`, under its own sandbox, and laid out in
 //! the TUI's process from the glyphs it answers with: no font is parsed in
 //! the TUI's process.
+
+#[path = "common/font_helper.rs"]
+mod font_helper;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
@@ -20,7 +23,7 @@ fn frit(text: &str) -> FritText {
 }
 
 fn helper() -> Helper {
-    Helper::at(env!("CARGO_BIN_EXE_vtium-config"))
+    Helper::at(font_helper::program())
 }
 
 /// The TUI's font helper steps: the font sets in `frits` drawn by the real

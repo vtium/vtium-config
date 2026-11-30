@@ -57,7 +57,6 @@ pub enum Command {
     Preview,
     UseFrit,
     Apply,
-    Serve,
     Report,
 }
 
@@ -67,7 +66,7 @@ impl Command {
     /// that is too small lists the commands in this order, as far as its
     /// rows reach, and its snapshots stay as they are until the rebuilt
     /// TUI replaces it.
-    pub const ALL: [Command; 29] = [
+    pub const ALL: [Command; 28] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -94,7 +93,6 @@ impl Command {
         Command::Preview,
         Command::UseFrit,
         Command::Apply,
-        Command::Serve,
         Command::Report,
         Command::Update,
     ];
@@ -129,7 +127,6 @@ impl Command {
             Command::Preview => "preview",
             Command::UseFrit => "use-frit",
             Command::Apply => "apply",
-            Command::Serve => crate::serve::SERVE_ARG,
             Command::Report => "report",
         }
     }
@@ -390,12 +387,6 @@ const TOPICS: &[Topic] = &[
         forms: &[form(words::APPLY_FORM, words::APPLY_DOES)],
         detail: words::APPLY_DETAIL,
         example: words::APPLY_EXAMPLE,
-    },
-    Topic {
-        command: Command::Serve,
-        forms: &[form(words::SERVE_FORM, words::SERVE_DOES)],
-        detail: words::SERVE_DETAIL,
-        example: words::SERVE_EXAMPLE,
     },
     Topic {
         command: Command::Report,
