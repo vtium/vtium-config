@@ -176,15 +176,22 @@ impl Desk for InMemory {
     }
 }
 
-/// The real desk: vtium-config's store.
+/// The real desk: vtium-config's store, and the vtium.conf whose
+/// installed history History lists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OnDisk {
     store: crate::store::Store,
+    target: std::path::PathBuf,
 }
 
 impl OnDisk {
-    pub fn new(store: crate::store::Store) -> OnDisk {
-        OnDisk { store }
+    /// The desk over `store`, whose History lists the versions that saves
+    /// to `target` replaced, the vtium.conf this run saves to
+    /// ([`crate::drafts::Session::installed_path`]). A save to another
+    /// configuration directory keeps a history of its own, which stays out
+    /// of this one.
+    pub fn new(store: crate::store::Store, target: std::path::PathBuf) -> OnDisk {
+        OnDisk { store, target }
     }
 
     /// Opens the current draft as a document, making one from the
@@ -377,7 +384,8 @@ impl Desk for OnDisk {
 
     fn versions(&self) -> Result<Vec<Version>, String> {
         let mut out = Vec::new();
-        for kept in self.store.history().map_err(|f| f.text().to_owned())? {
+        let kept = self.store.history_of(&self.target);
+        for kept in kept.map_err(|f| f.text().to_owned())? {
             let text = crate::places::read_conf(&kept.path)?.unwrap_or_default();
             out.push(Version {
                 draft: kept.draft,
@@ -528,7 +536,7 @@ mod tests {
         assert_eq!(document.text(), INSTALLED);
         assert_eq!(document.content().base, Base::of(Some(INSTALLED)));
         assert!(document.installed().frits.contains_key("mono"));
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
         let terminus = std::path::PathBuf::from("/usr/share/fonts/Terminus.otb");
         for (n, edit) in [
             Edit::Text(format!("{INSTALLED}mouse\n")),
@@ -582,7 +590,7 @@ mod tests {
         };
         let document = OnDisk::open(&session).unwrap();
         let before = document.content().clone();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store)));
+        let mut docs = Documents::new(document, Box::new(OnDisk::new(store, paths.configdir.join("vtium.conf"))));
         let hash_only = Base {
             hash: Some(crate::store::hash(b"another file\n")),
             text: None,
@@ -604,7 +612,7 @@ mod tests {
         };
         let document = OnDisk::open(&session).unwrap();
         let name = document.name().to_owned();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
         // a folder where the font set's file goes, so its write fails
         // after vtium.conf's went through
         let blocked = store.frits_path(&name).unwrap().join("mine.vtfrit");
@@ -637,7 +645,7 @@ mod tests {
             font_sets: sets,
             ..Content::default()
         };
-        let mut desk = OnDisk::new(store.clone());
+        let mut desk = OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
         assert!(desk.write("fresh", &content).is_err());
         assert_eq!(desk.read("fresh").unwrap(), None);
         assert_eq!(desk.configurations().unwrap(), [name]);
@@ -754,7 +762,7 @@ mod tests {
         let document = OnDisk::open(&session).unwrap();
         let name = document.name().to_owned();
         store.set_current(Some(&name)).unwrap();
-        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+        let mut docs = Documents::new(document, Box::new(OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"))));
         docs.change(Change::new(
             "a font set",
             Edit::FontSet {
@@ -767,7 +775,7 @@ mod tests {
             text: "# spare\n".to_owned(),
             ..Content::default()
         };
-        let mut desk = OnDisk::new(store.clone());
+        let mut desk = OnDisk::new(store.clone(), paths.configdir.join("vtium.conf"));
         desk.write("spare", &spare).unwrap();
 
         assert_eq!(docs.rename(&name, "spare"), Err(words::taken("spare")));
