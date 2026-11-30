@@ -1,0 +1,1014 @@
+//! The one update, [`App::event`]. A key goes to the navigation module,
+//! which moves where its row says and answers with what follows: an action
+//! for the open tab, or one for the shell's own handler. The open tab's
+//! update returns commands; update applies their changes to the shared
+//! state in one place, through the document's one change function, which
+//! records each change as one step of the undo history; then it hands
+//! their requests to the navigation module; then it returns their effects
+//! to the loop.
+//!
+//! [`route`] says who acts on each row of the key table: the open tab, the
+//! shell, or nobody yet. The shell's handlers of Show changes, Edit as
+//! text, History and Revert to saved route to their modules,
+//! [`crate::changes`], [`crate::editor`], [`crate::history`] and
+//! [`crate::revert`]. A later card builds a row of the shell's by
+//! giving it a [`Route`] here and its handler in `App::shell`; the File
+//! menu's item for that row then stops being greyed out.
+//!
+//! A reply, the end of a wait and the first resize go to the live
+//! console's module, [`crate::live`]. While Use's question counts down, it
+//! takes every key and click before the navigation module does. `q` asks
+//! first while changes are not saved (`app/keep.rs`). Quitting gives the
+//! console its start font back first, and from then on only the replies
+//! due, the end of the wait and a signal still count.
+//!
+//! References:
+//! - ADR-1206 D2: update hands a key to the navigation module, routes the
+//!   action, and applies changes, then requests, then returns effects.
+//! - ADR-1206 D3: the undo history lives in the shared state, and every
+//!   change passes the one place that records it.
+//! - ADR-1403 D11, "Undo and redo": Ctrl+Z and Ctrl+Y act on the document
+//!   and do nothing while a value is typed, in a menu or in Save's review.
+//! - ADR-1403 D11, "Quitting, Ctrl-C and the signals", and its note of
+//!   2026-11-29: `q` and File › Quit ask first while changes are not
+//!   saved, and Ctrl-C and the signals quit without asking.
+//! - ADR-1201 D4, "Giving the console back": the start font goes back as
+//!   the TUI leaves.
+
+use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Request};
+
+use super::{App, Event, menu_lines, words};
+use crate::live::{self, leave, using};
+use crate::menus::{self, Line, Submenu, actions};
+use crate::nav::menus::Which;
+use crate::nav::{Here, Step, pressed};
+use crate::save::{self, Press};
+use crate::sheets::{self, Act, Sheet};
+use crate::view;
+use vtium_config_core::versions::merge::Side;
+use vtium_config_widgets::frame::Mode;
+use vtium_config_widgets::keys::{Code, Key};
+
+/// Who acts on a row of the key table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Route {
+    /// The open tab's update.
+    Tab,
+    /// The shell undoes the last change to the document.
+    Undo,
+    /// The shell redoes the change the last undo took back.
+    Redo,
+    /// `q` or File › Quit: the shell quits, giving the console its start
+    /// font back first, and asks first while changes are not saved.
+    Quit,
+    /// Ctrl-C, or `[q]` on the quit question: the shell quits without
+    /// asking.
+    QuitNow,
+    /// `u` on the screen below the minimum size: the console gets back the
+    /// font and size it had when vtium-config started or last saved.
+    GiveBack,
+    /// `[s]` on the quit question: Save's review, then the quit once the
+    /// save went through.
+    SaveThenQuit,
+    /// Actions › Read devices again: the loop reads the devices and the
+    /// resources again.
+    Devices,
+    /// `[F5]` on the Fonts tab: the shell reads the font folders again,
+    /// and the font helper describes the new and changed font files.
+    ReadFonts,
+    /// Actions › Install as a system font…: the loop readies the font file
+    /// the open tab highlights, and the shell asks before it installs it.
+    SystemFont,
+    /// The answer to the question before a system font is installed: the
+    /// install becomes one change of the document, which activates the
+    /// fonts too where it is `true`, the yes.
+    InstallFont(bool),
+    /// F1: help for what is highlighted.
+    About,
+    /// Ctrl+F: Find, which closes a menu first.
+    Find,
+    /// Alt+P, or a click on the problems count: the Problems list.
+    Problems,
+    /// `[f] Fix` on a screen that shows a problem: the fix the open tab
+    /// answers for it plays.
+    Fix,
+    /// File › New….
+    New,
+    /// File › Open ›'s entry, or Manage configurations….
+    Open,
+    /// A yes to the Manage sheet's question: deletes the configuration it
+    /// named.
+    Delete,
+    /// Save's keys: the review, the screen for a file changed on disk, and
+    /// settling the lines both sides changed.
+    Save(crate::save::Press),
+    /// File › Show changes, or a click on the count not saved; carrying a
+    /// line of vtium.conf, the whole file at it.
+    Changes,
+    /// File › Edit as text…, `e` in Show changes, or a yes to edit again:
+    /// the loop runs the person's editor.
+    Edit,
+    /// File › Revert to saved…: asks first.
+    Revert,
+    /// The yes to Revert's question.
+    Reverted,
+    /// An entry of File › History ›: the version's sheet.
+    Version,
+    /// View changes on the version's sheet.
+    ViewVersion,
+    /// Use this version on the version's sheet.
+    UseVersion,
+    /// The row is the shell's, and does nothing where it acts, as Ctrl+Z
+    /// while a value is typed.
+    Nothing,
+    /// The row is the shell's, and the card that builds it has not landed
+    /// yet: the message line says so, naming what the row opens.
+    Unbuilt(&'static str),
+}
+
+/// The row of `[F5]` on the Fonts tab, which reads the font folders again.
+pub const READ_FONTS: &str = "f5.view.fonts";
+
+/// Who acts on the row `id`.
+pub fn route(id: &str) -> Route {
+    match id {
+        "ctrl-z.view" | "ctrl-z.layer" => Route::Undo,
+        "ctrl-y.view" | "ctrl-y.layer" => Route::Redo,
+        "q.view" | "q.layer" | "q.too-small" => Route::Quit,
+        "ctrl-c.any" | "ctrl-c.too-small" | super::keep::QUIT_NOW => Route::QuitNow,
+        "u.too-small" => Route::GiveBack,
+        super::keep::SAVE_THEN_QUIT => Route::SaveThenQuit,
+        actions::READ_DEVICES => Route::Devices,
+        READ_FONTS => Route::ReadFonts,
+        actions::SYSTEM_FONT => Route::SystemFont,
+        live::INSTALL_FONT => Route::InstallFont(true),
+        live::INSTALL_ONLY => Route::InstallFont(false),
+        menus::file::NEW => Route::New,
+        crate::revert::OPEN => Route::Revert,
+        crate::revert::YES => Route::Reverted,
+        // the count not saved opens Show changes too
+        crate::changes::OPEN | "click-facts.view" => Route::Changes,
+        crate::history::PICK => Route::Version,
+        crate::history::VIEW => Route::ViewVersion,
+        crate::history::USE => Route::UseVersion,
+        "e.layer.changes" | crate::editor::AGAIN => Route::Edit,
+        "enter.layer.menu.open" => Route::Open,
+        "alt-p.view" => Route::Problems,
+        _ if vtium_config_widgets::tab::FIX_ROWS.contains(&id) => Route::Fix,
+        crate::sheets::manage::DELETE => Route::Delete,
+        "q.typing" => Route::Tab,
+        "ctrl-s.layer.save" => Route::Save(Press::Save),
+        save::ANYWAY => Route::Save(Press::Anyway),
+        "u.layer.save-changed" => Route::Save(Press::Update),
+        "o.layer.save-changed" => Route::Save(Press::Overwrite),
+        "r.layer.save-changed" => Route::Save(Press::Revert),
+        save::REVERTED => Route::Save(Press::Reverted),
+        "m.layer.save-settle" => Route::Save(Press::Settle(Side::Mine)),
+        "i.layer.save-settle" => Route::Save(Press::Settle(Side::Installed)),
+        "y.layer.save-restart" => Route::Save(Press::Restart(true)),
+        "n.layer.save-restart" => Route::Save(Press::Restart(false)),
+        "enter.layer.save-done" => Route::Save(Press::Done),
+        _ if id.starts_with("ctrl-s.") => Route::Save(Press::Open),
+        // F1 does nothing while a value is typed, in a menu, over its own
+        // help, and on the Help tab, whose topics are in view
+        "f1.typing" | "f1.layer.menu" | "f1.layer.about" | "f1.view.help" => Route::Nothing,
+        _ if id.starts_with("f1.") => Route::About,
+        "ctrl-f.typing" => Route::Nothing,
+        _ if id.starts_with("ctrl-f.") => Route::Find,
+        _ if SHELL.iter().any(|p| id.starts_with(p)) || id.ends_with(".too-small") => {
+            Route::Nothing
+        }
+        _ => Route::Tab,
+    }
+}
+
+/// The rows that are the shell's, by the start of their ids: the keys
+/// that are the same everywhere, and the top row's, the menus' and the
+/// questions' keys and clicks.
+const SHELL: &[&str] = &[
+    "tab.",
+    "shift-tab.",
+    "ctrl-z.",
+    "ctrl-y.",
+    "ctrl-c.",
+    "q.",
+    "period.",
+    "alt-",
+    "f10.",
+    "click-menu.",
+    "click-tab.view",
+    "click-button.",
+    "click-item.",
+    "click-outside.",
+    "y.question",
+    "n.question",
+    "esc.question",
+    "other.question",
+    "question.",
+];
+
+/// Whether the shell acts on the row `id` today: the File menu greys out
+/// an item whose row it does not.
+pub fn handled(id: &str) -> bool {
+    !matches!(route(id), Route::Unbuilt(_))
+}
+
+impl App {
+    /// Acts on `event`, and returns what the loop is to do. The first
+    /// resize, which the loop hands over before anything else, asks the
+    /// terminal what it is. While the TUI leaves, only the replies due, the
+    /// end of the wait and a signal still count. After each event the font
+    /// states are worked out again where the event changed what they judge
+    /// from, such as a change of the document, Undo, a Save's end, F5's
+    /// read, the font helper's descriptions or another document opened, so
+    /// every tab, sheet and question reads them as the event left them.
+    /// Then the open tab gets the `?` search as it now stands, and its
+    /// preview is asked for. All of it measures text by the console's
+    /// `cluster-width` rule that the shared state read at start, so the
+    /// rows a list counts are the rows the view draws.
+    ///
+    /// References:
+    /// - ADR-1206 D2, its note of 2026-11-28: one step of update recomputes the font states, and nothing else does.
+    pub fn event(&mut self, event: Event) -> Vec<Effect> {
+        let _rule = self.shared.measure();
+        let mut effects = self.handle(event);
+        effects.extend(self.settle_save());
+        self.shared.refresh_fonts();
+        if self.leaving.is_none() {
+            self.hand_search();
+            effects.extend(self.preview());
+        }
+        effects
+    }
+
+    /// The loop has drawn a frame. A tab places its preview in the viewer
+    /// it was last drawn in, so a tab that a key opened previews nowhere
+    /// until this frame lays it out: its preview is asked for now, without
+    /// waiting for another key. `None` where the preview and the line
+    /// beside it stay as they were, so the frame on the screen is current;
+    /// otherwise the effects, after which the loop draws again.
+    pub fn drawn(&mut self) -> Option<Vec<Effect>> {
+        let _rule = self.shared.measure();
+        if self.leaving.is_some() {
+            return None;
+        }
+        let line = self.shared.pictures.line.clone();
+        let effects = self.preview();
+        (!effects.is_empty() || self.shared.pictures.line != line).then_some(effects)
+    }
+
+    fn handle(&mut self, event: Event) -> Vec<Effect> {
+        if let Some(status) = self.leaving {
+            return match event {
+                Event::Reply(reply) => live::reply(&mut self.shared, &mut self.live, reply),
+                Event::Timeout => live::timeout(&mut self.shared, &mut self.live),
+                Event::Signal(_) => vec![Effect::Exit(status)],
+                _ => Vec::new(),
+            };
+        }
+        match event {
+            Event::Key(key) => {
+                // the message says what the last key did, until the next,
+                // and F1 opens the rest of a message that has more
+                let more = self
+                    .shared
+                    .message
+                    .as_ref()
+                    .is_some_and(|m| m.more.is_some());
+                if !(more && key == Key::plain(Code::F(1))) {
+                    self.shared.message = None;
+                }
+                if self.live.using.is_some() {
+                    return self.use_key(&key);
+                }
+                let step = self.navigate(|nav, here, _| nav.key(&key, here));
+                self.follow(step)
+            }
+            Event::Mouse(mouse) => {
+                let Some(at) = pressed(&mouse) else {
+                    return Vec::new();
+                };
+                self.shared.message = None;
+                // a click while Use's question counts down puts the
+                // console back and does nothing else
+                if self.live.using.is_some() {
+                    return using::put_back(&mut self.shared, &mut self.live);
+                }
+                let step = self.navigate(|nav, here, shown| {
+                    nav.click(
+                        at,
+                        shown.frame.places(),
+                        &shown.bar,
+                        shown.menu.as_ref().map(|m| m.layout.places()),
+                        here,
+                    )
+                });
+                self.follow(step)
+            }
+            Event::Resize(size) => {
+                self.size = size;
+                let grid = (usize::from(size.cols), usize::from(size.rows));
+                // below the minimum size Use's question cannot show, so
+                // the console goes back, as Esc would put it
+                let mut out = if size.too_small() {
+                    using::put_back(&mut self.shared, &mut self.live)
+                } else {
+                    Vec::new()
+                };
+                out.extend(live::resized(&mut self.shared, &mut self.live, grid));
+                out
+            }
+            Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
+            Event::Reply(reply) => {
+                let asking = self.shared.console.live == Live::Asking;
+                let mut out = live::reply(&mut self.shared, &mut self.live, reply);
+                if asking && self.shared.console.live != Live::Asking {
+                    out.extend(self.started());
+                }
+                out
+            }
+            Event::Timeout => {
+                let asking = self.shared.console.live == Live::Asking;
+                let mut out = live::timeout(&mut self.shared, &mut self.live);
+                if asking {
+                    out.extend(self.started());
+                }
+                out
+            }
+            Event::Devices(present) => {
+                self.devices(present);
+                self.describe_found()
+            }
+            Event::FontReady(ready) => {
+                self.font_ready(ready);
+                Vec::new()
+            }
+            Event::Granted { font, done } => {
+                using::granted(&mut self.shared, &mut self.live, &font, done)
+            }
+            Event::Save(came) => {
+                self.save_came(&came);
+                let scratch = self.macro_mode == Some(Mode::ScratchCopy);
+                let mut out = save::came(
+                    came,
+                    &mut self.shared,
+                    &mut self.nav,
+                    &mut self.live,
+                    scratch,
+                );
+                // the fonts a save installed as system fonts are described
+                out.extend(self.describe_found());
+                out
+            }
+            Event::UseUnlogged(why) => {
+                using::unlogged(&mut self.shared, &mut self.live, why);
+                Vec::new()
+            }
+            Event::Said(said) => {
+                self.shared.message = Some(said);
+                Vec::new()
+            }
+            Event::Edited(done) => {
+                self.edited(done);
+                Vec::new()
+            }
+            Event::Checked { document, found } => {
+                if let Ok((checked, shown)) = found
+                    && &document == self.shared.document()
+                {
+                    self.shared.checked(checked, shown);
+                    save::checked(&self.shared, &mut self.nav);
+                }
+                self.checked = Some(document);
+                Vec::new()
+            }
+            Event::FontReads(reads) => {
+                self.shared.read_fonts(reads);
+                Vec::new()
+            }
+            Event::Facts(machine) => {
+                self.shared.machine = machine;
+                Vec::new()
+            }
+            Event::Helped(answer) => self.helped(answer),
+        }
+    }
+
+    /// Hands the open tab the `?` search after a key or a click changed it,
+    /// and `None` once it closes. The search filters the tab it opened
+    /// over, so going to another tab closes it and clears that tab's
+    /// filter.
+    ///
+    /// References:
+    /// - ADR-1206 D3, "One search component": the navigation state holds
+    ///   the search, and each tab keeps the indexes that match.
+    fn hand_search(&mut self) {
+        let tab = self.nav.tab();
+        if let Some((left, _)) = self.handed.take_if(|(t, _)| *t != tab) {
+            self.nav.close_search();
+            if let Some(t) = self.tabs.get_mut(left) {
+                t.filtered(&self.shared, None);
+            }
+        }
+        let now = self.nav.search();
+        if now == self.handed.as_ref().map(|(_, s)| s) {
+            return;
+        }
+        if let Some(t) = self.tabs.get_mut(tab) {
+            t.filtered(&self.shared, now);
+        }
+        self.handed = now.map(|s| (tab, s.clone()));
+    }
+
+    /// A key while Use's question counts down: Enter keeps the look and
+    /// opens Save, Ctrl+C quits, and any other key puts the console back
+    /// and does nothing else.
+    fn use_key(&mut self, key: &vtium_config_widgets::keys::Key) -> Vec<Effect> {
+        match using::key(&mut self.shared, &mut self.live, key) {
+            using::Keyed::Kept(mut effects, kept) => {
+                effects.extend(self.keep(kept));
+                effects
+            }
+            using::Keyed::Waits => Vec::new(),
+            using::Keyed::PutBack(effects) => effects,
+            using::Keyed::Quit => self.quit(0),
+        }
+    }
+
+    /// Lays the screen out as the view draws it, then hands the navigation
+    /// module its state and what it reads.
+    pub(super) fn navigate(
+        &mut self,
+        act: impl FnOnce(&mut crate::nav::Nav, &Here<'_>, &view::Layout) -> Step,
+    ) -> Step {
+        let shown = view::layout(self);
+        let App {
+            nav,
+            tabs,
+            shared,
+            size,
+            ..
+        } = self;
+        let open = tabs.get(nav.tab());
+        let menu = |which: Which| menu_lines(shared, open, which, &shown.more);
+        let submenu =
+            |which: Submenu| -> Vec<Line> { menus::submenu(which, &menus::Context { shared }) };
+        let here = Here {
+            tabs,
+            menu: &menu,
+            submenu: &submenu,
+            too_small: size.too_small(),
+        };
+        act(nav, &here, &shown)
+    }
+
+    /// Carries out what the navigation module answered.
+    pub(super) fn follow(&mut self, step: Step) -> Vec<Effect> {
+        match step {
+            Step::Nothing => Vec::new(),
+            // the question before a system font is the shell's own
+            Step::Tab(action) if matches!(route(action.row), Route::InstallFont(_)) => {
+                self.shell(action)
+            }
+            Step::Tab(action) => {
+                let Some(tab) = self.tabs.get_mut(self.nav.tab()) else {
+                    return Vec::new();
+                };
+                let commands = tab.update(&self.shared, action);
+                // a pick that shows another list, as another group in the
+                // Effects tab, leaves the search nothing to filter, so it
+                // closes, and the tab lists every item of the new list
+                let list = tab.searchable().map(|l| l.count());
+                if let (Some(search), Some(count)) = (self.nav.search(), list)
+                    && search.count() != count
+                {
+                    self.nav.close_search();
+                }
+                self.apply(commands)
+            }
+            Step::Shell(action) => self.shell(action),
+            Step::Sheet(act) => self.sheet(act),
+        }
+    }
+
+    /// The shell's own handler of an action.
+    fn shell(&mut self, action: Action) -> Vec<Effect> {
+        match route(action.row) {
+            Route::Undo => self.apply(vec![Command::Change(Change::Undo)]),
+            Route::Redo => self.apply(vec![Command::Change(Change::Redo)]),
+            Route::Quit => self.ask_quit(),
+            Route::QuitNow => self.quit(0),
+            Route::GiveBack => crate::live::leave::give_back(&mut self.shared, &mut self.live),
+            Route::SaveThenQuit => self.save_then_quit(),
+            Route::Devices => vec![Effect::Desk(Op::Devices)],
+            Route::ReadFonts => self.read_fonts(),
+            Route::SystemFont => {
+                let own = self
+                    .tabs
+                    .get(self.nav.tab())
+                    .and_then(|t| t.own_font(&self.shared));
+                match own {
+                    Some(path) => vec![Effect::Desk(Op::SystemFont {
+                        name: path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_default(),
+                        paths: vec![path],
+                    })],
+                    None => {
+                        self.shared.say(words::install_acts(live::words::NOT_OWN));
+                        Vec::new()
+                    }
+                }
+            }
+            Route::InstallFont(activate) => {
+                self.install_fonts(activate);
+                Vec::new()
+            }
+            Route::About => {
+                self.about();
+                Vec::new()
+            }
+            Route::Find => {
+                self.find();
+                Vec::new()
+            }
+            Route::Fix => self.fix_shown(),
+            Route::Problems => {
+                self.nav
+                    .open_sheet(Sheet::Problems(sheets::Problems::of(&self.shared)));
+                Vec::new()
+            }
+            Route::New => {
+                self.new_sheet();
+                Vec::new()
+            }
+            Route::Open => {
+                self.open(action);
+                Vec::new()
+            }
+            Route::Delete => {
+                self.delete();
+                Vec::new()
+            }
+            Route::Save(press) => save::press(press, &mut self.shared, &mut self.nav),
+            Route::Changes => {
+                self.show_changes(&action);
+                Vec::new()
+            }
+            Route::Edit => {
+                let document = self.shared.document();
+                vec![Effect::Editor {
+                    name: document.name().to_owned(),
+                    text: document.text().to_owned(),
+                }]
+            }
+            Route::Revert => {
+                match crate::revert::ask(self.shared.document()) {
+                    crate::revert::Ask::Question(q) => {
+                        self.nav.ask(q, Action::of(crate::revert::YES));
+                    }
+                    crate::revert::Ask::Nothing(said) => self.shared.say(said.to_owned()),
+                }
+                Vec::new()
+            }
+            Route::Reverted => {
+                let (change, said) = crate::revert::revert(self.shared.document());
+                self.document_change(change, said);
+                Vec::new()
+            }
+            Route::Version => {
+                self.version(&action);
+                Vec::new()
+            }
+            Route::ViewVersion => {
+                if let Some(view) = crate::history::view::of_top(self.nav.sheets(), &self.shared) {
+                    self.nav.open_sheet(Sheet::Changes(view));
+                }
+                Vec::new()
+            }
+            Route::UseVersion => {
+                if let Some(Sheet::Version(v)) = self.nav.sheets().last() {
+                    let (change, said) = crate::history::use_version(v.version());
+                    self.nav.close_sheet();
+                    self.document_change(change, said);
+                }
+                Vec::new()
+            }
+            Route::Nothing => Vec::new(),
+            Route::Unbuilt(what) => {
+                self.shared.say(words::not_built(what));
+                Vec::new()
+            }
+            Route::Tab => self.follow(Step::Tab(action)),
+        }
+    }
+
+    /// Applies `commands`: every change to the shared state first, in the
+    /// one place, then every request to the navigation module; and returns
+    /// the effects for the loop.
+    fn apply(&mut self, commands: Vec<Command>) -> Vec<Effect> {
+        let mut effects = Vec::new();
+        let mut requests = Vec::new();
+        for command in commands {
+            match command {
+                Command::Change(change) => effects.extend(self.change(change)),
+                Command::Request(request) => requests.push(request),
+                Command::Effect(effect) => effects.push(effect),
+            }
+        }
+        for request in requests {
+            effects.extend(self.request(request));
+        }
+        effects
+    }
+
+    /// The one place a change reaches the shared state. A change to the
+    /// document goes through its one change function, which writes the
+    /// draft and records one step of the undo history; a refusal goes on
+    /// the message line. Use changes the console's state, never the
+    /// document, and returns the switch for the loop to write.
+    fn change(&mut self, change: Change) -> Vec<Effect> {
+        match change {
+            Change::Document(change) => {
+                let _ = self.shared.change(change);
+                self.refresh();
+            }
+            Change::Undo => {
+                self.shared.undo();
+                self.refresh();
+            }
+            Change::Redo => {
+                self.shared.redo();
+                self.refresh();
+            }
+            Change::Say(message) => self.shared.message = Some(message),
+            Change::Quiet => self.shared.message = None,
+            Change::Use(look) => {
+                return using::use_look(&mut self.shared, &mut self.live, &look);
+            }
+        }
+        Vec::new()
+    }
+
+    /// A tab's request to the navigation module, and the effects of what
+    /// a tab handed an action returns.
+    fn request(&mut self, request: Request) -> Vec<Effect> {
+        match request {
+            Request::Open(node) => self.nav.open_level(node),
+            Request::Close => self.nav.close_level(),
+            Request::Ask { question, then } => self.nav.ask(question, then),
+            Request::Show { tab, name } => {
+                if let Some(i) = self.tab_at(tab) {
+                    self.nav.go_to(i, self.tabs.len());
+                    if let Some(t) = self.tabs.get_mut(i) {
+                        t.show(&self.shared, &name);
+                    }
+                }
+            }
+            Request::Hand { tab, action } => {
+                let Some(i) = self.tab_at(tab) else {
+                    return Vec::new();
+                };
+                self.nav.go_to(i, self.tabs.len());
+                let commands = match self.tabs.get_mut(i) {
+                    Some(t) => t.update(&self.shared, action),
+                    None => Vec::new(),
+                };
+                return self.apply(commands);
+            }
+        }
+        Vec::new()
+    }
+
+    /// The tab whose own node is `tab`, such as `looks`, whatever level is
+    /// open in it or whichever node it is on now, such as
+    /// `looks-resources`.
+    fn tab_at(&self, tab: &str) -> Option<usize> {
+        self.tabs.iter().position(|t| tab_of(t.node()) == tab)
+    }
+
+    /// Leaves with `status`. The draft already holds every change. Where
+    /// Use changed the console's font and no save made it the
+    /// configuration's, the console gets its start font back first, and
+    /// the TUI leaves once the console answers or the wait ends.
+    pub(super) fn quit(&mut self, status: u8) -> Vec<Effect> {
+        self.leaving = Some(status);
+        leave::leave(&mut self.shared, &mut self.live, status)
+    }
+
+    /// What Read devices again found: the devices connected now, which
+    /// replace those the Flow tab placed, and the resources read again.
+    /// The message line names what came and what went.
+    ///
+    /// References:
+    /// - ADR-1403 D7: Read devices again reads the connected displays and
+    ///   input devices again.
+    /// - ADR-1205 D3: the resources are read again on Read devices again,
+    ///   and on no key.
+    fn devices(&mut self, present: Option<vtium_config_core::flowmodel::Present>) {
+        let Some(present) = present else {
+            self.shared.message = Some(live::words::devices_unread());
+            return;
+        };
+        let name = |d: &vtium_settings::Identity| {
+            d.connector
+                .clone()
+                .or_else(|| d.name.clone())
+                .unwrap_or_else(|| words::A_DEVICE.to_owned())
+        };
+        let old = &self.shared.present.devices;
+        let came: Vec<String> = present
+            .devices
+            .iter()
+            .filter(|d| !old.contains(d))
+            .map(name)
+            .collect();
+        let went: Vec<String> = old
+            .iter()
+            .filter(|d| !present.devices.contains(d))
+            .map(name)
+            .collect();
+        self.shared.present = present;
+        self.shared.found.again();
+        self.shared.message = Some(live::words::devices(&came, &went));
+    }
+
+    /// `[F5]` on the Fonts tab: reads every folder again, says how many
+    /// font files came and went, and asks the font helper about every font
+    /// file again, while each keeps its description on screen. The
+    /// describing step's cache answers for the files that did not change,
+    /// so only new and changed files cost the font helper's time. The
+    /// batch is read again too, since a package that installs a font may
+    /// also activate it.
+    ///
+    /// References:
+    /// - ADR-1205 D3: the font helper describes the font files while the TUI goes on reading keys.
+    /// - ADR-1206 D10, "Responsive on a small board": the folders are read on this key, never on a keypress that filters or moves.
+    fn read_fonts(&mut self) -> Vec<Effect> {
+        let paths = |fonts: &vtium_config_core::found::Fonts| -> std::collections::BTreeSet<std::path::PathBuf> {
+            fonts.files().iter().map(|f| f.path().to_path_buf()).collect()
+        };
+        let before = paths(&self.shared.found.fonts);
+        self.shared.found.again();
+        self.shared.found.fonts.ask_again();
+        let after = paths(&self.shared.found.fonts);
+        let came = after.difference(&before).count();
+        let went = before.difference(&after).count();
+        self.shared.message = Some(live::words::fonts_read(came, went));
+        let mut out = vec![Effect::Desk(Op::Fonts)];
+        out.extend(self.describe_found());
+        out
+    }
+}
+
+/// The columns of the viewer that F1's sheet keeps for its box and its
+/// borders around the lines of a Help topic.
+const ABOUT_MARGIN: u16 = 6;
+
+/// The shell's handlers of the sheets' rows and of what the sheets ask
+/// for; the sheets themselves are in [`crate::sheets`].
+impl App {
+    /// F1: the rest of the message where it has more, else the full text
+    /// behind the highlighted line of the sheet on top or of the open tab,
+    /// else every key of the screen the person is on: the Help tab's topic
+    /// for the screen where a tab gives one, else the node's keys.
+    fn about(&mut self) {
+        let under = self.nav.under_menu(&self.tabs, self.size.too_small());
+        let top = self.nav.sheets().last();
+        let tab = self.tabs.get(self.nav.tab());
+        let more = self.shared.message.as_ref().and_then(|m| m.more.clone());
+        // the sheet's lines fit inside its box in the viewer
+        let width = view::layout(self)
+            .frame
+            .regions()
+            .viewer
+            .width
+            .saturating_sub(ABOUT_MARGIN);
+        let cols = usize::from(width);
+        let about = if let Some(more) = more {
+            sheets::About::text(sheets::words::MESSAGE, &more, cols)
+        } else if let Some(sheet) = top {
+            match sheet.full_text() {
+                Some((title, text)) => sheets::About::text(title, &text, cols),
+                None => sheets::About::keys(&sheet.title(), under, cols),
+            }
+        } else {
+            let name = tab.map_or("", |t| t.name());
+            let topic = || self.tabs.iter().find_map(|t| t.keys_help(under, width));
+            match tab.and_then(|t| t.full_text(&self.shared)) {
+                Some(text) => sheets::About::text(name, &text, cols),
+                None => match topic() {
+                    Some(lines) => sheets::About::topic(name, lines),
+                    None => sheets::About::keys(name, under, cols),
+                },
+            }
+        };
+        self.nav.open_sheet(Sheet::About(about));
+    }
+
+    /// Ctrl+F: opens Find over what is open, with every tab's items read
+    /// once. Opening a sheet closes a menu first.
+    fn find(&mut self) {
+        let found = self
+            .tabs
+            .iter()
+            .enumerate()
+            .map(|(i, t)| (i, t.name(), t.find_items(&self.shared)))
+            .collect();
+        self.nav.open_sheet(Sheet::Find(sheets::Find::new(found)));
+    }
+
+    /// File › New…, offering the machine's hostname as the name.
+    fn new_sheet(&mut self) {
+        let doc = self.shared.document();
+        let taken = self
+            .shared
+            .documents
+            .desk()
+            .configurations()
+            .unwrap_or_default();
+        let new = sheets::New::open(
+            &self.shared.hostname,
+            doc.name(),
+            doc.count(),
+            taken,
+            doc.installed().text.is_some(),
+        );
+        self.nav.open_sheet(Sheet::New(new));
+    }
+
+    /// File › Open ›'s entry `action` carries, by its place among the
+    /// configurations, or Manage configurations…, which carries none.
+    fn open(&mut self, action: Action) {
+        match action.carries {
+            vtium_config_core::ui::Carries::Item(i) => {
+                let names = self.shared.documents.desk().configurations();
+                match names.map(|n| n.get(i).cloned()) {
+                    Ok(Some(name)) => {
+                        self.sheet(Act::Open(name));
+                    }
+                    Ok(None) => {}
+                    Err(why) => self.shared.say(why),
+                }
+            }
+            _ => {
+                let states = sheets::open::states(&self.shared);
+                let manage = sheets::Manage::new(states, self.shared.document().name());
+                self.nav.open_sheet(Sheet::Manage(manage));
+            }
+        }
+    }
+
+    /// A yes to the Manage sheet's question: deletes the configuration it
+    /// named, never the open one.
+    fn delete(&mut self) {
+        if let Some(Sheet::Manage(m)) = self.nav.sheet_mut() {
+            m.delete(&mut self.shared);
+        }
+    }
+
+    /// Carries out what a sheet asked for.
+    fn sheet(&mut self, act: Act) -> Vec<Effect> {
+        match act {
+            Act::Pass | Act::Stay => Vec::new(),
+            Act::Close => {
+                self.nav.close_sheet();
+                Vec::new()
+            }
+            Act::Go { tab, action } => {
+                self.nav.go_clear(tab, self.tabs.len());
+                match action {
+                    Some(action) => self.follow(Step::Tab(action)),
+                    None => Vec::new(),
+                }
+            }
+            Act::GoNode { tab, action } => match self.tab_at(tab) {
+                Some(tab) => self.sheet(Act::Go { tab, action }),
+                None => Vec::new(),
+            },
+            Act::Ask { question, then } => {
+                self.nav.ask(question, then);
+                Vec::new()
+            }
+            Act::Shell(action) => self.shell(action),
+            Act::Fix(fix) => self.fix(fix),
+            Act::Open(name) => {
+                match sheets::open::open(&mut self.shared, &name) {
+                    Ok(said) => {
+                        let len = self.tabs.len();
+                        let tab = self.nav.tab();
+                        self.nav.go_clear(tab, len);
+                        if let Some(said) = said {
+                            self.shared.say(said);
+                        }
+                    }
+                    Err(why) => self.shared.say(why),
+                }
+                Vec::new()
+            }
+            Act::Rename { from, to } => {
+                if let Some(Sheet::Manage(m)) = self.nav.sheet_mut() {
+                    m.rename(&mut self.shared, &from, &to);
+                }
+                Vec::new()
+            }
+            Act::New { name, start } => {
+                match sheets::open::make(&mut self.shared, &name, start) {
+                    Ok(said) => {
+                        let (tab, len) = (self.nav.tab(), self.tabs.len());
+                        self.nav.go_clear(tab, len);
+                        self.shared.say(said);
+                    }
+                    Err(why) => self.shared.say(why),
+                }
+                Vec::new()
+            }
+        }
+    }
+}
+
+/// The shell's handlers of Show changes, Edit as text, History and Revert
+/// to saved; the screens and their words are in [`crate::changes`],
+/// [`crate::editor`], [`crate::history`] and [`crate::revert`].
+impl App {
+    /// Reads every open Show changes again after a change to the document,
+    /// so its diff follows each change, undo and redo.
+    pub(super) fn refresh(&mut self) {
+        crate::changes::refresh(self.nav.sheets_mut(), &self.shared);
+    }
+
+    /// Makes `change` on the document, as one step, and says `said` once
+    /// it is made; a refusal says why instead.
+    fn document_change(&mut self, change: vtium_config_core::document::Change, said: String) {
+        if self.shared.change(change).is_ok() {
+            self.shared.say(said);
+        }
+        self.refresh();
+    }
+
+    /// Opens Show changes over what is open, or, for `action` carrying a
+    /// line of vtium.conf, its whole file at that line.
+    fn show_changes(&mut self, action: &Action) {
+        let changes = crate::changes::Changes::of_document(&self.shared);
+        let changes = match action.carries {
+            vtium_config_core::ui::Carries::Item(line) => changes.at_line(line),
+            _ => changes,
+        };
+        self.nav.open_sheet(Sheet::Changes(changes));
+    }
+
+    /// The editor exited: the text goes into the document as one change,
+    /// and a failed check asks whether to edit again.
+    fn edited(&mut self, done: Result<crate::editor::Edited, String>) {
+        match crate::editor::back(self.shared.document(), done) {
+            crate::editor::Back::Say(said) => self.shared.say(said),
+            crate::editor::Back::Change {
+                change,
+                said,
+                again,
+            } => {
+                self.document_change(change, said);
+                if let Some(question) = again {
+                    self.nav.ask_on(
+                        crate::editor::QUESTION,
+                        question,
+                        Action::of(crate::editor::AGAIN),
+                    );
+                }
+            }
+        }
+    }
+
+    /// File › History ›'s entry that `action` carries, by its place among
+    /// the versions: the version's sheet.
+    fn version(&mut self, action: &Action) {
+        let vtium_config_core::ui::Carries::Item(item) = action.carries else {
+            return;
+        };
+        match crate::history::pick(&self.shared, item) {
+            Ok(Some(version)) => self
+                .nav
+                .open_sheet(Sheet::Version(crate::history::Sheet::new(version))),
+            Ok(None) => {}
+            Err(why) => self.shared.say(why),
+        }
+    }
+}
+
+/// The tab's own node that `node` belongs to: `node` itself where it is a
+/// tab's, else the first of its parents in the interface tree that is.
+pub(super) fn tab_of(node: &'static str) -> &'static str {
+    let mut at = node;
+    // the tree is a few levels deep, and the bound keeps a cycle finite
+    for _ in 0..TREE_DEPTH {
+        match vtium_config_widgets::contract::node(at) {
+            Some(n) if !matches!(n.parent, "tui" | "-" | "") => at = n.parent,
+            _ => break,
+        }
+    }
+    at
+}
+
+/// More levels than the interface tree has under a tab.
+pub(super) const TREE_DEPTH: usize = 8;

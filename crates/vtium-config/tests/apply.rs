@@ -11,13 +11,14 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use vtium_config::apply::{
-    Route, Targets, invoking_user, owner_trusted, route, save_argv, trusted_owners, write_draft,
+    Route, Targets, invoking_tool, invoking_user, owner_trusted, route, save_argv, trusted_owners,
+    write_draft,
 };
 
 #[path = "common/console.rs"]
 mod console;
 use console::vtium;
-use vtium_config::draft::{FileEdit, Plan, Removal};
+use vtium_config::draft::{Accepts, FileEdit, Plan, Removal};
 
 /// A fixture: a configuration directory with `conf` as vtium.conf, a
 /// frits directory, and a drafts directory, all of the test's own.
@@ -100,13 +101,15 @@ impl Fixture {
     /// The plan that replaces vtium.conf with `new`.
     fn conf_plan(&self, new: &str) -> Plan {
         Plan {
+            after: Default::default(),
             files: vec![FileEdit {
                 path: self.conf_path(),
                 old: std::fs::read_to_string(self.conf_path()).ok(),
                 new: new.to_owned(),
             }],
             removals: Vec::new(),
-            no_route: false,
+            system_fonts: Vec::new(),
+            accepts: Accepts::Nothing,
         }
     }
 }
@@ -201,7 +204,10 @@ fn a_draft_whose_target_changed_since_is_refused_with_nothing_written() {
     std::fs::write(f.conf_path(), "font-size=11\n").expect("an edit by hand meanwhile");
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");
-    assert!(err.contains("changed after the draft was made"), "{err}");
+    assert!(
+        err.contains(vtium_config_core::apply::words::CHANGED),
+        "{err}"
+    );
     assert!(err.contains(&f.conf_path().display().to_string()), "{err}");
     // install reads apply's words to choose its exit code: 3, file changed
     assert_eq!(
@@ -213,11 +219,27 @@ fn a_draft_whose_target_changed_since_is_refused_with_nothing_written() {
     assert!(!f.targets.configdir.join("vtium.conf.bak").exists());
 }
 
+/// `apply` never checks a draft with a host program named vtium in a
+/// test: the test build refuses it, and nothing is written. The vtium
+/// here is a link to the host's `true`, which would pass any draft.
+#[test]
+fn apply_never_checks_with_a_host_program_named_vtium() {
+    let mut f = fixture("host-vtium", Some("font-size=10\n"));
+    let host = f.root.join("vtium");
+    std::os::unix::fs::symlink("/bin/true", &host).expect("the link");
+    f.targets.vtium = host.into();
+    let draft = f.draft(&f.conf_plan("font-size=12\n"));
+    let (status, out, err) = f.apply(&draft);
+    assert_ne!(status, 0, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=10\n");
+}
+
 #[test]
 fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
     let f = fixture("check", Some("font-size=10\n"));
     let frit = f.fonts().join("made.vtfrit");
     let plan = Plan {
+        after: Default::default(),
         files: vec![
             FileEdit {
                 path: frit.clone(),
@@ -231,7 +253,8 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
             },
         ],
         removals: Vec::new(),
-        no_route: false,
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
     let (status, out, err) = f.apply(&draft);
@@ -253,6 +276,42 @@ fn a_file_that_fails_its_check_stops_the_apply_before_anything_is_written() {
     assert!(!frit.exists(), "nothing is written when any file fails");
 }
 
+// ADR-1403 D8, its note of 2026-11-28: after Save anyway, the bundle
+// records the yes, and apply installs the file the console's check
+// refuses; a bundle that accepts only a missing route still refuses it
+#[test]
+fn a_bundle_that_accepts_every_problem_installs_a_file_the_check_refuses() {
+    let f = fixture("anyway", Some("font-size=10\n"));
+    let plan = |accepts| Plan {
+        system_fonts: Vec::new(),
+        accepts,
+        ..f.conf_plan("font-size=lots\n")
+    };
+    let (status, out, err) = f.apply(&f.draft(&plan(Accepts::NoRoute)));
+    assert_eq!(status, 1, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=10\n");
+    let (status, out, err) = f.apply(&f.draft(&plan(Accepts::Problems)));
+    assert_eq!(status, 0, "{out}{err}");
+    assert_eq!(f.conf(), "font-size=lots\n");
+    assert!(
+        out.contains("vtium.conf line 1: vtium check-config refused the key font-size"),
+        "{out}"
+    );
+    assert!(
+        out.contains(vtium_config::apply::words::ACCEPTED_PROBLEMS),
+        "{out}"
+    );
+    let outside_the_paths = format!("{out}{err}").replace(&f.root.display().to_string(), "ROOT");
+    assert!(
+        !outside_the_paths.contains("lots"),
+        "root quotes nothing it read for the user: {out}{err}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(f.targets.configdir.join("vtium.conf.bak")).expect("the old file"),
+        "font-size=10\n"
+    );
+}
+
 // ADR-1403 D3: the check reads both parts of the draft's vtium.conf, so
 // an error in its sections refuses it as one in its keys does
 #[test]
@@ -263,7 +322,7 @@ fn a_vtium_conf_whose_sections_hold_errors_is_refused() {
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");
     assert!(
-        err.contains("vtium check-config refused the draft"),
+        err.contains(vtium_config_core::apply::words::REFUSED_DRAFT),
         "{err}"
     );
     assert_eq!(f.conf(), old);
@@ -315,13 +374,15 @@ fn a_draft_with_a_frit_and_no_frits_directory_is_refused() {
     let f = fixture("no-frits-dir", Some("font-frits=fonts\n"));
     let fonts = f.fonts();
     let plan = Plan {
+        after: Default::default(),
         files: vec![FileEdit {
             path: fonts.join("made.vtfrit"),
             old: None,
             new: "source=builtin:unifont\n".to_owned(),
         }],
         removals: Vec::new(),
-        no_route: false,
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
     };
     let draft = f.draft(&plan);
     let mut bare = f.targets.clone();
@@ -437,10 +498,10 @@ fn a_draft_file_past_its_bound_is_refused() {
 
 /// A frit that vtium.conf's font-name names, at its top level or in a
 /// look's section, is never removed, so a hand-made or stale draft cannot
-/// take the font a console draws; and nothing is removed. The console's
-/// check refuses the removal of a look's frit, with that look's line, and
-/// apply's own words refuse the top level's, which the console would read
-/// as a font family once no frit has that name.
+/// take the font a console draws; and nothing is removed. apply refuses
+/// the removal in its own words, which name the setting, and the look and
+/// its line, before the console's check, which would refuse it only as a
+/// font-name that names no font.
 #[test]
 fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
     // font-frits names the fixture's frits' directory, so the console's
@@ -454,23 +515,26 @@ fn a_frit_a_font_name_of_vtium_conf_names_is_not_removed() {
     std::fs::write(fonts.join("desk.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     std::fs::write(fonts.join("spare.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     let removal = |name: &str| Plan {
+        after: Default::default(),
         files: Vec::new(),
         removals: vec![Removal {
             path: fonts.join(format!("{name}.vtfrit")),
             old: std::fs::read(fonts.join(format!("{name}.vtfrit"))).expect("the frit"),
         }],
-        no_route: false,
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
     };
     for (name, says) in [
         ("tiny", "font-name in vtium.conf uses it"),
         (
             "desk",
-            "vtium check-config refused the draft:\nthe installed vtium.conf line 5: vtium check-config refused",
+            "desk.vtfrit is not removed: `font-name` in `[look big]`, vtium.conf line 5, uses it",
         ),
     ] {
         let (status, out, err) = f.apply(&f.draft(&removal(name)));
         assert_eq!(status, 1, "{name}: {out}{err}");
         assert!(err.contains(says), "{name}: {err}");
+        assert!(!err.contains("check-config"), "{name}: {err}");
         assert!(fonts.join(format!("{name}.vtfrit")).exists(), "{name} kept");
         assert!(!fonts.join(format!("{name}.vtfrit.bak")).exists(), "{name}");
     }
@@ -563,6 +627,32 @@ fn the_owners_a_draft_may_have_are_root_and_the_user_sudo_ran_for() {
     // run as a user, the user's own files, whatever SUDO_UID says
     assert_eq!(trusted_owners(1000, Some(5)), [0, 1000]);
     assert_eq!(trusted_owners(1000, None), [0, 1000]);
+}
+
+/// The commands root's step prints for later go through the tool that
+/// ran `apply`, which its own variable names, and through none when root
+/// ran it or when the variables disagree.
+#[test]
+fn the_route_printed_for_later_is_the_tool_that_ran_apply() {
+    let env = |pairs: &'static [(&'static str, &'static str)]| {
+        move |k: &str| {
+            pairs
+                .iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| (*v).to_owned())
+        }
+    };
+    assert_eq!(invoking_tool(env(&[("SUDO_UID", "1000")])), Some("sudo"));
+    assert_eq!(
+        invoking_tool(env(&[("PKEXEC_UID", "1000")])),
+        Some("pkexec")
+    );
+    assert_eq!(invoking_tool(env(&[("DOAS_USER", "alice")])), Some("doas"));
+    assert_eq!(invoking_tool(env(&[])), None);
+    assert_eq!(
+        invoking_tool(env(&[("SUDO_UID", "1000"), ("DOAS_USER", "alice")])),
+        None
+    );
 }
 
 #[test]
@@ -684,13 +774,15 @@ fn a_frit_the_reader_refuses_quotes_nothing_it_holds() {
     let f = fixture("frit-secret", Some("font-size=10\n"));
     let frit = f.fonts().join("leaky.vtfrit");
     let draft = f.draft(&Plan {
+        after: Default::default(),
         files: vec![FileEdit {
             path: frit.clone(),
             old: None,
             new: "source=builtin:unscii-8\ncover=SECRET-TOKEN-4242\n".into(),
         }],
         removals: Vec::new(),
-        no_route: false,
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
     });
     let (status, out, err) = f.apply(&draft);
     assert_eq!(status, 1, "{out}{err}");

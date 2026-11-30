@@ -1,0 +1,59 @@
+[package]
+name = "vtium-config-tab-fonts"
+description = "The Fonts tab of vtium-config's TUI: the fonts found on this system with their filters and search, the highlighted font's facts beside the list, a font's detail, Space and Activate needed fonts, and the marks every font carries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The Tab trait, the opt-in traits Searchable and Choices, the compiled
+# key table, the color roles, the list box, the search component and the
+# action bar.
+vtium-config-widgets.workspace = true
+# The shared state the tab reads, the action it is handed and the
+# commands it returns, with the fonts found, the batch, the fonts a
+# configuration uses with their five states, and what a tab previews.
+vtium-config-core.workspace = true
+# A font's format and groups as the font helper describes them, which the
+# tab's words name; the crate vtium-config-core already links.
+vtium-font-helper.workspace = true
+# The batch's folders and where an activation comes from, which Active
+# fonts names; the crate vtium-config-core already links.
+vtium-settings.workspace = true
+# The sentence of each script the sample region shows a card for, which
+# the cards name; the crate vtium-config-core already links.
+vtium-script-samples.workspace = true
+# The layout, buffer and frame the tab draws into; the version the
+# workspace builds.
+ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
+# The rule between the list and the facts, and the box of the picture,
+# drawn as blocks; the version vtium-config already builds.
+ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
+
+[features]
+# What only the tests read: the search the list was filtered by, the
+# fonts Activate needed fonts would activate, and how often the tree was laid
+# out and the states built, which shows that a key does neither. Only
+# [dev-dependencies] lines turn it on, so no shipped binary carries it.
+#
+# References:
+# - ADR-1515: code that only tests name stays out of the shipped build.
+test-hooks = []
+
+[dev-dependencies]
+# The crate's own test hooks, for its integration tests.
+vtium-config-tab-fonts = { path = ".", features = ["test-hooks"] }
+# The screen map's machine and a large machine, which the screen tests
+# draw the tab on, and the fresh machine that the test of Activate needed fonts
+# after a fresh install runs on, with the console's font sets it walks and
+# the count of folder reads, which shows that a key reads no folder.
+vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
+# The character cell of the font helper's summary, which the caption tests
+# hand the preview.
+vtium-font.workspace = true

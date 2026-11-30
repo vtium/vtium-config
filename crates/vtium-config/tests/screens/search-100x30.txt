@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾ · matching                    7 of 7 fonts │ 5 fonts found
+ ○ not all active · workstation's fonts: 1 missing            │
+ ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+   ▾ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
+     ▾ Terminus                   ○ not active · Regular · 1 …│ helper has not described.
+       Regular 8×16  ter-u16n.otb ○ not active                │
+   ▾ Built into vtium             2 fonts · 2 active          │ [Enter] lists the filters
+     unifont                      ● always active             │
+     unscii-8                     ● always active             │
+ ▾ Outline                        4 fonts · 2 active          │
+   ▾ Monospace                    2 fonts · 2 active          │
+     ▾ Cullet Mono                ● active · Regular · 1 file │
+       Regular  cullet-mono.otf   ● active                    │
+     ▾ DejaVu Sans Mono           ● active · Regular · 1 file │
+       Regular  DejaVuSansMono.t… ● active                    │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+ ? _                                          ^start  $end  *anywhere · case ignored · family, file
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit

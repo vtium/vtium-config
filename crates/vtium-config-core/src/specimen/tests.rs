@@ -1,0 +1,652 @@
+use std::io::Write;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use vtium_font::set::{Set, SetFace};
+use vtium_font::{Cell, Script, Style, Variant};
+
+use crate::made::Made;
+use crate::serve::{ASK, FRAME_FAILED, FritText, ServeRequest};
+
+use super::draw::*;
+use super::helper::*;
+use super::lines::*;
+use super::shot::*;
+use super::*;
+use crate::scratch::Scratch;
+
+/// A helper started as an account holds that account's uid and gid in
+/// all four places and no supplementary group, or vtium-config refuses
+/// it: a saved uid of 0 would let it take root back, and a group left
+/// over from root reads what that group may read.
+#[test]
+fn a_helper_started_as_an_account_holds_that_account_alone() {
+    let status = |uid: &str, gid: &str, groups: &str| {
+        format!("Name:\tvtium-config\nUid:\t{uid}\nGid:\t{gid}\nGroups:\t{groups}\n")
+    };
+    let nobody = "65534\t65534\t65534\t65534";
+    let account = (65534, 65534);
+    assert_eq!(holds_account(&status(nobody, nobody, ""), account), Ok(()));
+    for (uid, gid, groups, said) in [
+        ("65534\t65534\t0\t65534", nobody, "", "uids"),
+        (nobody, "65534\t0\t65534\t65534", "", "gids"),
+        (nobody, nobody, "0 10", "supplementary groups"),
+        ("65534\t65534", nobody, "", "uids"),
+    ] {
+        let why = holds_account(&status(uid, gid, groups), account).unwrap_err();
+        assert!(why.contains(said), "{why}");
+    }
+    assert!(holds_account("Name:\tx\n", account).is_err());
+}
+
+// A vtlook with color filters and spatial filters is drawn in its
+// colors and says it leaves the spatial filters out; one with spatial
+// filters alone leaves the pixels as they are and says the same. This
+// build reads no spatial filter, so the test moves a color filter into
+// the spatial list to stand for one.
+#[test]
+fn a_vtlook_with_spatial_filters_is_drawn_in_its_colors_alone() {
+    use vtium_settings::vtlook::read_text;
+    let tinted = read_text(
+        "amber",
+        std::path::Path::new("/x/amber.vtlook"),
+        b"version = 1\n[color tint]\ncolor = 255,176,0\n",
+    )
+    .expect("a vtlook that reads");
+    let gate = vtium_settings::cullet::Gate::new(
+        vtium_settings::cullet::Rule::running_as(0),
+        None,
+        vtium_settings::batch::Batch::new(Vec::new()),
+    );
+    let white = || Picture {
+        width: 1,
+        height: 1,
+        rgba: vec![255, 255, 255, 255],
+    };
+    let draw = |look: &vtium_settings::vtlook::Vtlook| {
+        let mut picture = white();
+        let outcome = drawn_through(&mut picture, look, std::path::Path::new("/x"), &gate);
+        (outcome, picture.rgba)
+    };
+    let (outcome, rgba) = draw(&tinted);
+    assert_eq!(outcome, Outcome::Applied);
+    assert_ne!(rgba, white().rgba);
+    let mut both = tinted.clone();
+    both.spatial = tinted.color.clone();
+    let (outcome, rgba) = draw(&both);
+    assert_eq!(outcome, Outcome::ColorOnly);
+    assert_ne!(rgba, white().rgba);
+    let mut spatial = tinted.clone();
+    spatial.spatial = std::mem::take(&mut spatial.color);
+    let (outcome, rgba) = draw(&spatial);
+    assert_eq!(outcome, Outcome::ColorOnly);
+    assert_eq!(rgba, white().rgba);
+}
+
+/// A pipe whose reader is gone.
+struct Closed;
+
+impl Write for Closed {
+    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+        Err(std::io::ErrorKind::BrokenPipe.into())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+fn failed_frame(why: &str) -> Vec<u8> {
+    let mut bytes = FRAME_FAILED.to_le_bytes().to_vec();
+    bytes.extend(u32::try_from(why.len()).unwrap_or(0).to_le_bytes());
+    bytes.extend(why.as_bytes());
+    bytes
+}
+
+fn any_request() -> ServeRequest {
+    request(
+        ASK,
+        &FritText {
+            name: "tiny".to_owned(),
+            text: String::new(),
+        },
+        Cell {
+            width: 8,
+            height: 16,
+        },
+        Vec::new(),
+    )
+}
+
+/// A sample of the built-in fonts alone, as a frit that sends no
+/// glyphs draws.
+fn builtin_only(cell: Cell) -> Sample {
+    Sample {
+        lines: Vec::new(),
+        cell,
+        face_height: cell.height,
+        sets: Vec::new(),
+        script_line: false,
+        scripts: Vec::new(),
+        made: Vec::new(),
+        locale: "C".to_owned(),
+        cards: Vec::new(),
+        card_sets: Vec::new(),
+    }
+}
+
+fn shot(
+    display: (u32, u32),
+    grid: (usize, usize),
+    screen: Vec<vtium_config_widgets::canvas::Row>,
+    max: (u32, u32),
+) -> Shot {
+    Shot {
+        font: "unifont".to_owned(),
+        height: 16,
+        cell: Cell {
+            width: 8,
+            height: 16,
+        },
+        face_height: 16,
+        display,
+        grid,
+        screen,
+        palette: "vga".to_owned(),
+        color: true,
+        max,
+        filter: None,
+    }
+}
+
+fn px(p: &Picture, x: u32, y: u32) -> [u8; 3] {
+    let at = ((y * p.width + x) * 4) as usize;
+    [p.rgba[at], p.rgba[at + 1], p.rgba[at + 2]]
+}
+
+/// Each cell is drawn in its colors from the palette the shot names,
+/// and the display past the grid in the palette's background.
+#[test]
+fn a_picture_of_the_console_draws_each_cell_in_the_palette_s_colors() {
+    use vtium_config_widgets::canvas::Span;
+    use vtium_config_widgets::color::{Color, Style};
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let row = vec![
+        Span {
+            text: " ".to_owned(),
+            style: Style {
+                fg: Some(Color::Black),
+                bg: Some(Color::Green),
+                ..Style::PLAIN
+            },
+            raw: false,
+        },
+        Span {
+            text: "\u{2588}".to_owned(),
+            style: Style::text(Color::Red),
+            raw: false,
+        },
+    ];
+    // a 24x40 display holds 3 by 2 cells of 8x16, and the second row's
+    // text takes all 3 columns
+    let p = builtin_only(cell)
+        .screen(&shot((24, 40), (3, 2), vec![row, plain("abc")], (24, 40)))
+        .expect("a picture");
+    assert_eq!((p.width, p.height), (24, 32));
+    // vga's green, its red, then the background past the short row
+    assert_eq!(px(&p, 4, 8), [0, 170, 0]);
+    assert_eq!(px(&p, 12, 8), [170, 0, 0]);
+    assert_eq!(px(&p, 20, 8), [0, 0, 0]);
+    // with no color, the block is the default colors
+    let mut plain = shot((24, 20), (3, 1), Vec::new(), (24, 20));
+    plain.color = false;
+    plain.screen = vec![vec![Span {
+        text: " ".to_owned(),
+        style: Style {
+            fg: Some(Color::Black),
+            bg: Some(Color::Green),
+            ..Style::PLAIN
+        },
+        raw: false,
+    }]];
+    let p = builtin_only(cell).screen(&plain).expect("a picture");
+    assert_eq!(px(&p, 4, 8), [0, 0, 0]);
+}
+
+/// The detailed specimen holds every printable ASCII character, Latin
+/// letters with accents, box drawing and blocks, symbols and arrows,
+/// and Greek, Cyrillic, CJK and emoji, each line at most 40 cells.
+#[test]
+fn the_detailed_specimen_holds_each_range() {
+    let all: String = DETAIL.concat();
+    for c in ' '..='~' {
+        assert!(all.contains(c), "{c:?}");
+    }
+    for c in [
+        'é', 'ß', 'Ł', '“', '─', '╬', '█', '▖', '€', '→', '✓', 'Ω', 'Я', '日', '한', '😀',
+    ] {
+        assert!(all.contains(c), "{c:?}");
+    }
+    for line in DETAIL {
+        assert!(vtium_config_widgets::canvas::width(line) <= 40, "{line}");
+    }
+}
+
+/// Each character shows where it comes from: one the built-in font
+/// draws is grey, and one nothing draws is an empty grey box.
+#[test]
+fn a_missing_character_is_an_empty_box_and_a_built_in_one_is_grey() {
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let mut sample = builtin_only(cell);
+    sample.lines = vec!["\u{2588}\u{10fffd}"];
+    assert_eq!(
+        sample.origins(),
+        [
+            ('\u{2588}', Origin::BuiltIn),
+            ('\u{10fffd}', Origin::Missing)
+        ]
+    );
+    let p = sample.detailed((64, 16)).expect("a picture");
+    assert_eq!((p.width, p.height), (16, 16));
+    // the full block in grey; the missing character's box: its edge one
+    // pixel in, and paper inside it
+    assert_eq!(px(&p, 4, 8), MARK);
+    assert_eq!(px(&p, 9, 8), MARK);
+    assert_eq!(px(&p, 12, 1), MARK);
+    assert_eq!(px(&p, 12, 8), PAPER);
+    assert_eq!(px(&p, 8, 8), PAPER);
+    // the plain specimen draws the built-in font's glyph in the ink and
+    // no box
+    let p = sample.picture((64, 16)).expect("a picture");
+    assert_eq!(px(&p, 4, 8), INK);
+    assert_eq!(px(&p, 9, 8), PAPER);
+}
+
+/// A row of the screen: `text` in the default colors.
+fn plain(text: &str) -> vtium_config_widgets::canvas::Row {
+    vec![vtium_config_widgets::canvas::Span {
+        text: text.to_owned(),
+        style: vtium_config_widgets::color::Style::PLAIN,
+        raw: false,
+    }]
+}
+
+/// A 1024x768 screen of 8x16 cells: a full block in column 3 of row 1,
+/// and letters around it, so that glyphs of several shapes are drawn.
+/// Its content is 19 columns by 4 rows.
+fn sample_shot(max: (u32, u32)) -> Shot {
+    let rows = vec![
+        plain("vtium ABC xyz 0123"),
+        plain("abc\u{2588}defghij"),
+        plain("{[(|)]} @#%&"),
+        plain("The quick brown fox"),
+    ];
+    shot((1024, 768), (128, 48), rows, max)
+}
+
+/// The picture is the screen at one pixel of the console to one pixel
+/// of the picture: where the preview area is smaller than the screen's
+/// content, each pixel of the picture is the screen's pixel at the same
+/// place, from the screen's top left, and a glyph's ink lands where the
+/// console draws it.
+#[test]
+fn a_picture_of_the_console_shows_its_pixels_one_to_one_from_the_top_left() {
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let sample = builtin_only(cell);
+    let whole = sample
+        .screen(&sample_shot((1024, 768)))
+        .expect("the whole screen");
+    let part = sample
+        .screen(&sample_shot((100, 40)))
+        .expect("the part that fits");
+    // the full block in column 3 of row 1 covers pixels 24 to 31
+    // across and 16 to 31 down, in the default ink, on the console and
+    // in the picture alike
+    let ink = [170, 170, 170];
+    assert_eq!(px(&whole, 28, 24), ink);
+    assert_eq!(px(&part, 28, 24), ink);
+    assert_eq!(px(&part, 24, 16), ink);
+    assert_eq!(px(&part, 31, 31), ink);
+    assert_eq!(px(&part, 32, 24), px(&whole, 32, 24));
+    // 100x40 holds 12 columns and 2 rows of the content
+    assert_eq!((part.width, part.height), (96, 32));
+    // every pixel of the part is the screen's pixel at the same place
+    for y in 0..part.height {
+        for x in 0..part.width {
+            assert_eq!(px(&part, x, y), px(&whole, x, y), "at {x},{y}");
+        }
+    }
+    // the letters have ink: the comparison above is not of paper alone
+    let lit = (0..part.height)
+        .flat_map(|y| (0..part.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| px(&part, x, y) == ink)
+        .count();
+    assert!(lit > 16 * 8 * 2, "{lit}");
+}
+
+/// The picture is sized as the detailed specimen is: whole character
+/// cells of the screen's content, as many columns and rows as the
+/// preview area holds, and at most [`PICTURE_MAX`]. A bigger cell gives
+/// a bigger picture of the same content.
+#[test]
+fn a_picture_of_the_console_is_whole_cells_of_its_content_and_grows_with_the_cell() {
+    let at = |cell: (u32, u32), rows: Vec<vtium_config_widgets::canvas::Row>, max: (u32, u32)| {
+        let mut s = shot((4000, 3000), (500, 200), rows, max);
+        s.cell = Cell {
+            width: cell.0,
+            height: cell.1,
+        };
+        shown(&s)
+    };
+    let line = || plain(&"x".repeat(60));
+    // one character is one cell, whatever room is left
+    assert_eq!(at((8, 16), vec![plain("A")], (440, 224)), Ok((8, 16)));
+    // the same content at twice the cell is twice the picture
+    let three = || vec![plain("abcde"), plain("fg"), plain("hij")];
+    assert_eq!(at((8, 16), three(), (440, 224)), Ok((40, 48)));
+    assert_eq!(at((16, 32), three(), (440, 224)), Ok((80, 96)));
+    // trailing blanks are not content
+    assert_eq!(
+        at((8, 16), vec![plain("ab   "), plain("")], (440, 224)),
+        Ok((16, 16))
+    );
+    // content larger than the area: the whole cells the area holds
+    assert_eq!(at((8, 16), vec![line(); 20], (440, 224)), Ok((440, 224)));
+    assert_eq!(at((8, 16), vec![line(); 20], (300, 100)), Ok((296, 96)));
+    assert_eq!(at((14, 32), vec![line(); 20], (440, 240)), Ok((434, 224)));
+    // never past the cap
+    let wide = || plain(&"x".repeat(300));
+    assert_eq!(
+        at((8, 16), vec![wide(); 100], (4000, 4000)),
+        Ok(PICTURE_MAX)
+    );
+    // the picture drawn has that size
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let p = builtin_only(cell)
+        .screen(&shot((1024, 768), (128, 48), three(), (440, 224)))
+        .expect("a picture");
+    assert_eq!((p.width, p.height), (40, 48));
+    assert_eq!(p.rgba.len(), 40 * 48 * 4);
+}
+
+/// Where the preview area is less than one line of text high, or less
+/// than one character wide, there is no picture, and the reason says
+/// so.
+#[test]
+fn a_preview_area_smaller_than_one_line_of_text_has_no_picture() {
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let sample = builtin_only(cell);
+    let screen = |max: (u32, u32)| sample.screen(&shot((1024, 768), (1, 1), vec![plain("A")], max));
+    for max in [(440, 15), (7, 224), (0, 0)] {
+        assert_eq!(
+            screen(max),
+            Err(crate::words::NO_LINE_FITS.to_owned()),
+            "{max:?}"
+        );
+    }
+    // one line high and one character wide is enough
+    let p = screen((8, 16)).expect("one character");
+    assert_eq!((p.width, p.height), (8, 16));
+}
+
+#[test]
+fn a_request_the_helper_closed_on_gives_the_helpers_failure() {
+    let mut stdout = std::io::Cursor::new(failed_frame("boom"));
+    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
+    assert_eq!(sent, Err("boom".to_owned()));
+}
+
+#[test]
+fn a_request_the_helper_closed_on_without_a_failure_gives_the_writes_error() {
+    let mut stdout = std::io::Cursor::new(Vec::new());
+    let sent = send_or_failure(&mut Closed, &mut stdout, &any_request());
+    assert!(
+        matches!(&sent, Err(why) if why.starts_with("the font helper: ")),
+        "{sent:?}"
+    );
+}
+
+/// A PSF2 font of 128 glyphs 8 wide and `height` high, glyph `g` mapping
+/// the codepoint `g`, its row `y` the byte `g * 7 + y * 3 + seed`, so
+/// each font draws its own glyphs.
+fn psf2(height: u32, seed: u32) -> Vec<u8> {
+    let mut f = Vec::new();
+    for v in [0x864a_b572u32, 0, 32, 1, 128, height, height, 8] {
+        f.extend_from_slice(&v.to_le_bytes());
+    }
+    for g in 0..128u32 {
+        for y in 0..height {
+            f.push(u8::try_from((g * 7 + y * 3 + seed) % 256).unwrap_or(0));
+        }
+    }
+    for g in 0..128u8 {
+        f.extend_from_slice(&[g, 0xff]);
+    }
+    f
+}
+
+// ADR-1202 D14: the detailed specimen's last line draws its
+// superscripts and subscripts as the glyph helper's engine made them,
+// here from the smaller font a script-source= line names, never as
+// another scaler would make them from the normal glyph; and its summary
+// names that font
+// covers: sgr.script
+#[test]
+fn the_script_line_draws_the_glyphs_the_engine_made() {
+    let dir = Scratch::new("script-line");
+    let (big, small) = (dir.join("big.psf"), dir.join("small.psf"));
+    std::fs::write(&big, psf2(16, 0)).expect("a font");
+    std::fs::write(&small, psf2(8, 101)).expect("a font");
+    let frit = FritText {
+        name: "t".to_owned(),
+        text: format!(
+            "source=file:{}\nscript-source=file:{}\n",
+            big.display(),
+            small.display()
+        ),
+    };
+    let engine = crate::serve::Engine::load(&frit, &crate::serve::Paths::default(), None)
+        .expect("the frit loads");
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let mut want: Vec<u32> = script_line().iter().map(|&(c, _)| u32::from(c)).collect();
+    want.sort_unstable();
+    want.dedup();
+    let normal = engine.draw(cell, &want).expect("draws").expect("a set");
+    let (mut scripts, mut made) = (Vec::new(), Vec::new());
+    for script in [Script::Super, Script::Sub] {
+        let variant = Variant {
+            style: Style::default(),
+            script,
+        };
+        let (set, how) = engine
+            .draw_made(cell, variant, &[0x32], (&[], false))
+            .expect("draws");
+        let set = Arc::new(Set::from_bytes(set.expect("a set")).expect("reads"));
+        scripts.push((script, set));
+        made.extend(how.into_iter().map(|(c, how)| (script, c, how)));
+    }
+    let sample = Sample {
+        lines: Vec::new(),
+        cell,
+        face_height: 16,
+        sets: vec![Arc::new(Set::from_bytes(normal).expect("reads"))],
+        script_line: true,
+        scripts: scripts.clone(),
+        made,
+        locale: "C".to_owned(),
+        cards: Vec::new(),
+        card_sets: Vec::new(),
+    };
+    let p = sample.detailed(PICTURE_MAX).expect("a picture");
+    assert_eq!(p.height, 16, "the script line alone");
+    // x2 + y2 = z2 and H2O and CO2: the 2s are cells 1, 6, 11, 16, 23
+    for (col, script) in [
+        (1u32, Script::Super),
+        (6, Script::Super),
+        (11, Script::Super),
+        (16, Script::Sub),
+        (23, Script::Sub),
+    ] {
+        let face = scripts
+            .iter()
+            .find(|(s, _)| *s == script)
+            .and_then(|(_, set)| SetFace::new(Arc::clone(set), 16))
+            .expect("a face");
+        let glyph = face
+            .draw_variant(
+                &['2'],
+                Variant {
+                    style: Style::default(),
+                    script,
+                },
+            )
+            .expect("the engine's glyph");
+        for y in 0..16u32 {
+            for x in 0..8u32 {
+                let at = usize::try_from((y * p.width + col * 8 + x) * 4).unwrap_or(0);
+                let lit = glyph.pixel(x, y).is_some_and(|px| px[0] >= 128);
+                let want = if lit { INK } else { PAPER };
+                assert_eq!(
+                    p.rgba[at..at + 3],
+                    want,
+                    "{script:?} 2 in cell {col} at {x},{y}"
+                );
+            }
+        }
+    }
+    assert_eq!(
+        sample.summary(None).script,
+        Some(Made::Named {
+            spelling: format!("file:{}", small.display()),
+            height: 8,
+            multiple: 1,
+        })
+    );
+}
+
+/// A folder under the build's `target/`, which nobody else can write,
+/// as the trust rule asks of every folder above a resource, holding
+/// the package's amber preset and two color maps.
+fn effects_folder(name: &str) -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target")
+        .join(format!(
+            "vtium-config-preview-{name}-{}",
+            std::process::id()
+        ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the folder");
+    // a resource's path is absolute, with no `..`
+    let dir = std::fs::canonicalize(&dir).expect("the folder's path");
+    let amber = std::fs::read(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/looks/amber.vtlook"),
+    )
+    .expect("the amber preset");
+    std::fs::write(dir.join("amber.vtlook"), amber).expect("amber");
+    // every color to pure red
+    let red = "LUT_3D_SIZE 2\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n1 0 0\n";
+    std::fs::write(dir.join("red.cube"), red).expect("red");
+    std::fs::write(dir.join("broken.cube"), "LUT_3D_SIZE 2\n1 0\n").expect("broken");
+    dir
+}
+
+/// A picture of a white, a grey and a blue pixel.
+fn three_pixels() -> Picture {
+    Picture {
+        width: 3,
+        height: 1,
+        rgba: vec![255, 255, 255, 255, 128, 128, 128, 255, 0, 0, 255, 255],
+    }
+}
+
+fn euid() -> u32 {
+    rustix::process::geteuid().as_raw()
+}
+
+fn draw(dir: &std::path::Path, filter: Filter, active: &[&str]) -> (Picture, Outcome) {
+    let mut picture = three_pixels();
+    let filtered = Filtered {
+        filter,
+        active: active.iter().map(|n| dir.join(n)).collect(),
+    };
+    let outcome = through(
+        &mut picture,
+        &filtered,
+        dir,
+        &vtium_settings::Trust::running_as(euid()),
+        vtium_settings::cullet::Rule::running_as(euid()),
+    );
+    (picture, outcome)
+}
+
+// The amber preset turns the picture amber: white and grey lose most
+// of their blue and keep more red than green, the order of amber's
+// 255,176,0, and each pixel keeps its alpha.
+#[test]
+fn the_amber_preset_turns_the_picture_amber() {
+    let dir = effects_folder("amber");
+    let (picture, outcome) = draw(
+        &dir,
+        Filter::Vtlook {
+            name: "amber".to_owned(),
+            file: dir.join("amber.vtlook"),
+        },
+        &[],
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    let px = |i: usize| <[u8; 4]>::try_from(&picture.rgba[i * 4..i * 4 + 4]).expect("a pixel");
+    for i in [0, 1] {
+        let [r, g, b, a] = px(i);
+        assert!(r > g && g > b, "pixel {i}: {:?}", px(i));
+        assert!(b < 40, "pixel {i}: {:?}", px(i));
+        assert_eq!(a, 255);
+    }
+    assert_ne!(picture, three_pixels());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// A color map the draft holds active draws the picture through its
+// table. One the draft does not hold active counts as missing, as the
+// console's gate treats it, so the picture stays as it is and the
+// outcome says why; so does one whose lines do not read as a table.
+#[test]
+fn a_color_map_draws_only_when_the_draft_holds_it_active() {
+    let dir = effects_folder("cube");
+    let (picture, outcome) = draw(&dir, Filter::Cube(dir.join("red.cube")), &["red.cube"]);
+    assert_eq!(outcome, Outcome::Applied);
+    for px in picture.rgba.as_chunks::<4>().0 {
+        assert_eq!(*px, [255, 0, 0, 255]);
+    }
+    let (picture, outcome) = draw(&dir, Filter::Cube(dir.join("red.cube")), &[]);
+    assert_eq!(picture, three_pixels());
+    assert!(
+        matches!(&outcome, Outcome::Failed(why) if why.contains("it is not active")),
+        "{outcome:?}"
+    );
+    let (picture, outcome) = draw(
+        &dir,
+        Filter::Cube(dir.join("broken.cube")),
+        &["broken.cube"],
+    );
+    assert_eq!(picture, three_pixels());
+    assert!(matches!(outcome, Outcome::Failed(_)), "{outcome:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

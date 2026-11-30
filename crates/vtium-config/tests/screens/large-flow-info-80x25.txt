@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Flow › DP-1
+
+ DISPLAY  DP-1   by its connector
+   Matched by      connector:card0/DP-1
+   Where it goes   in the terminal gpu0, every VT
+
+ What a path joins changes only when you revise it: [e].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [e] Revise  [F1] Help  [Ctrl+F] Find                      [q] Quit

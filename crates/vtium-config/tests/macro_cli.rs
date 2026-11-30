@@ -1,0 +1,287 @@
+//! The real binary plays a macro with no terminal: `vtium-config tui
+//! --macro FILE` under `setsid`, which starts it in a session of its own
+//! with no controlling terminal, as under ssh with no terminal on the far
+//! side. The macro then plays headless, on a scratch copy, and prints
+//! each step's line and its result. Each test checks the binary's output
+//! and its exit status. No test runs a live run: each one that names
+//! `--live` is refused before the first step.
+//!
+//! References:
+//! - ADR-1208 D8: one test plays a macro headless through the binary and
+//!   checks its output and exit status.
+//! - ADR-1208 D4: headless play with no terminal, and the exit statuses
+//!   0, 1 and 2.
+//! - ADR-1208 D5: `--live` and `Set Live` both, and the lock read from the
+//!   installed vtium.conf whatever `--configdir` names.
+
+#[path = "common/home.rs"]
+mod home;
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+/// A folder of the test's own, with a vtium.conf and an empty font set
+/// directory, and the devices of none.
+fn fixture(test: &str) -> PathBuf {
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("macro-cli-{test}"));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("conf/fonts")).expect("the fixture");
+    std::fs::create_dir_all(root.join("state")).expect("the fixture");
+    std::fs::create_dir_all(root.join("config")).expect("the fixture");
+    std::fs::write(root.join("conf/vtium.conf"), "font-name=unifont\n").expect("vtium.conf");
+    root
+}
+
+/// The binary with no controlling terminal, on the fixture at `root`,
+/// with `args` after `tui`.
+fn binary(root: &Path, args: &[&str]) -> Command {
+    let mut c = home::command("setsid");
+    c.arg("-w")
+        .arg(env!("CARGO_BIN_EXE_vtium-config"))
+        .arg("--configdir")
+        .arg(root.join("conf"))
+        .arg("--frits")
+        .arg(root.join("conf/fonts"))
+        .arg("--sys")
+        .arg(root.join("sys"))
+        .arg("--udev-data")
+        .arg(root.join("udev/data"))
+        .arg("tui")
+        .args(args)
+        .env("XDG_STATE_HOME", root.join("state"))
+        .env("XDG_CONFIG_HOME", root.join("config"))
+        .env("TMPDIR", root)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    c
+}
+
+/// Runs the macro `text` from a file through the binary, with `extra`
+/// options after `--macro FILE`.
+fn play(test: &str, text: &str, extra: &[&str]) -> Output {
+    let root = fixture(test);
+    let file = root.join(format!("{test}.vtmacro"));
+    std::fs::write(&file, text).expect("the macro");
+    let file = file.to_string_lossy().into_owned();
+    let mut args = vec!["--macro", file.as_str()];
+    args.extend_from_slice(extra);
+    binary(&root, &args)
+        .stdin(Stdio::null())
+        .output()
+        .expect("setsid runs")
+}
+
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+/// What a test says when the binary did not do as it expects.
+fn said(out: &Output) -> String {
+    format!(
+        "status {:?}\nstdout:\n{}\nstderr:\n{}",
+        out.status.code(),
+        text(&out.stdout),
+        text(&out.stderr)
+    )
+}
+
+/// A macro that passes prints each step's line and exits 0, and leaves no
+/// scratch folder behind.
+#[test]
+fn a_macro_plays_headless_and_every_step_passes() {
+    let out = play(
+        "passes",
+        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"fonts found\"\n",
+        &[],
+    );
+    let stdout = text(&out.stdout);
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+    assert_eq!(
+        stdout.lines().collect::<Vec<_>>(),
+        [
+            "passes.vtmacro:2: Alt+N: ok",
+            "passes.vtmacro:3: Expect At fonts: ok",
+            "passes.vtmacro:4: Expect \"fonts found\": ok",
+        ],
+        "{}",
+        said(&out)
+    );
+    // the scratch copy, made under TMPDIR, goes with the run
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("macro-cli-passes");
+    let mut left: Vec<String> = std::fs::read_dir(&root)
+        .expect("the fixture")
+        .map(|e| {
+            e.expect("an entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    left.sort();
+    assert_eq!(left, ["conf", "config", "passes.vtmacro", "state"]);
+}
+
+/// The TUI opens on Flow, as `vtium config tui` does.
+#[test]
+fn a_macro_starts_where_the_tui_opens_on_flow() {
+    let out = play("flow", "Expect At flow\n", &[]);
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+}
+
+/// A step that fails prints the failure report, with the keys from the
+/// start, and exits 1.
+#[test]
+fn a_failing_step_prints_its_report_and_exits_1() {
+    let out = play("fails", "Alt+N\nExpect \"no such words\"\n", &[]);
+    let stdout = text(&out.stdout);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    assert!(
+        stdout.contains("fails.vtmacro:2: Expect \"no such words\": the screen does not show it."),
+        "{}",
+        said(&out)
+    );
+    assert!(
+        stdout.contains(&vtium_config_macro::words::keys_from_start("Alt+N")),
+        "{}",
+        said(&out)
+    );
+}
+
+/// A macro that does not parse exits 2 before anything plays, naming the
+/// file and the line.
+#[test]
+fn a_macro_that_does_not_parse_exits_2() {
+    let out = play("typo", "Alt+N\nClik \"Save\"\n", &[]);
+    assert_eq!(out.status.code(), Some(2), "{}", said(&out));
+    assert!(
+        text(&out.stderr).contains("typo.vtmacro:2: "),
+        "{}",
+        said(&out)
+    );
+    assert_eq!(text(&out.stdout), "", "{}", said(&out));
+}
+
+/// Wrong options exit 2: `--live` or `--macro-debug` without `--macro`,
+/// and an option `tui` does not take.
+#[test]
+fn wrong_options_exit_2() {
+    let root = fixture("options");
+    for args in [
+        &["--live"][..],
+        &["--macro-debug", "d"],
+        &["--macro"],
+        &["--fast"],
+    ] {
+        let out = binary(&root, args)
+            .stdin(Stdio::null())
+            .output()
+            .expect("setsid runs");
+        assert_eq!(out.status.code(), Some(2), "{args:?}: {}", said(&out));
+        assert!(
+            text(&out.stderr).contains(vtium_config::words::TRY_HELP),
+            "{args:?}: {}",
+            said(&out)
+        );
+    }
+}
+
+/// `--live` without `Set Live`, and `Set Live` without `--live`, are each
+/// refused before the first step, with the line that names what is
+/// missing, and exit 1.
+#[test]
+fn a_live_run_needs_live_and_set_live_both() {
+    let out = play("flag-only", "Alt+N\n", &["--live"]);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    assert!(
+        text(&out.stderr).contains(
+            "--live asks for a live run, but flag-only.vtmacro does not start with Set Live."
+        ),
+        "{}",
+        said(&out)
+    );
+    let out = play("set-only", "Set Live\nAlt+N\n", &[]);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    assert!(
+        text(&out.stderr)
+            .contains("set-only.vtmacro asks for a live run with Set Live, but --live is missing."),
+        "{}",
+        said(&out)
+    );
+    assert!(!text(&out.stdout).contains(": ok"), "{}", said(&out));
+}
+
+/// The lock is read from the installed vtium.conf, never from the folder
+/// `--configdir` names: a vtium.conf there that turns live runs off is
+/// not what refuses this run, which is refused for its missing Set Live.
+#[test]
+fn configdir_s_vtium_conf_is_not_the_lock() {
+    let root = fixture("configdir");
+    std::fs::write(
+        root.join("conf/vtium.conf"),
+        "font-name=unifont\nno-allow-macro-live\n",
+    )
+    .expect("vtium.conf");
+    let file = root.join("lock.vtmacro");
+    std::fs::write(&file, "Alt+N\n").expect("the macro");
+    let file = file.to_string_lossy().into_owned();
+    let out = binary(&root, &["--macro", &file, "--live"])
+        .stdin(Stdio::null())
+        .output()
+        .expect("setsid runs");
+    let stderr = text(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    assert!(
+        !stderr.contains(&root.join("conf").to_string_lossy().into_owned()),
+        "the lock came from --configdir: {}",
+        said(&out)
+    );
+}
+
+/// `--macro -` plays the steps that arrive on standard input.
+#[test]
+fn a_macro_from_standard_input_plays_headless() {
+    let root = fixture("stdin");
+    let mut child = binary(&root, &["--macro", "-"])
+        .stdin(Stdio::piped())
+        .spawn()
+        .expect("setsid runs");
+    child
+        .stdin
+        .take()
+        .expect("standard input")
+        .write_all(b"Alt+N\nExpect At fonts\n")
+        .expect("the steps");
+    let out = child.wait_with_output().expect("the run");
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+    assert_eq!(
+        text(&out.stdout).lines().collect::<Vec<_>>(),
+        ["-:1: Alt+N: ok", "-:2: Expect At fonts: ok"],
+        "{}",
+        said(&out)
+    );
+}
+
+/// `--macro-debug DIR` writes each step's screen into DIR, and refuses a
+/// DIR that exists already.
+#[test]
+fn debug_mode_writes_each_step_and_refuses_a_folder_that_exists() {
+    let root = fixture("debug");
+    let dir = root.join("debug");
+    let file = root.join("d.vtmacro");
+    std::fs::write(&file, "Alt+N\nScreenshot fonts\n").expect("the macro");
+    let file = file.to_string_lossy().into_owned();
+    let dir_arg = dir.to_string_lossy().into_owned();
+    let run = || {
+        binary(&root, &["--macro", &file, "--macro-debug", &dir_arg])
+            .stdin(Stdio::null())
+            .output()
+            .expect("setsid runs")
+    };
+    let out = run();
+    assert_eq!(out.status.code(), Some(0), "{}", said(&out));
+    assert!(dir.join("step-0001.txt").is_file(), "{}", said(&out));
+    assert!(dir.join("fonts.txt").is_file(), "{}", said(&out));
+    let out = run();
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+}

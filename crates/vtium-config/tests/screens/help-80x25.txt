@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help
- draft workstation · 1 change · no problems  text preview · trial: Fonts, Looks
---------------------------------------------------------------------------------
- The Fonts tab: a line of filters, then the fonts found on this system, each
- with its active mark and trust mark, with a preview of the highlighted font
-   ↑          Moves to the item above.
-   ↓          Moves to the item below.
-   Home       Goes to the first item.
-   End        Goes to the last item.
-   PgUp       Moves up by a page.
-   PgDn       Moves down by a page.
-   Space      On a font, a color map, a shader, a color scheme file or a pointer
-              theme, activates it, or deactivates it when it is active. A
-              pointer theme is activated by its folder, with every file in it.
-              Deactivating asks first when a look uses it. On the built-in font
-              or a built-in color scheme, does nothing. On a vtlook or a filter
-              line, says why it does nothing there.
-   Enter      On the filter line, shows the filters as a list. On a font, opens
-              its detail: its files, what it covers, its sizes, its trust mark
-              and the looks that use it.
-   2          Goes straight to the Effects tab.
-   3          Goes straight to the Looks tab.
-
---------------------------------------------------------------------------------
- ↑↓ scroll  ←→ Help, About  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Help             │ Fonts  lines 1 to 19 of 76  [PgUp] [PgDn]
+                  │
+  Fonts           │ The Fonts tab: a line of filters, then the fonts found on
+  Effects         │ this system as a tree of bitmap or outline, the class, the
+  Looks           │ family and its styles, each font with its active mark and
+  Flow            │ trust mark, then below a divider Active fonts, every font
+  Settings        │ the configuration presents to vtium by family and style,
+  Help            │ each with where its activation comes from, with a preview
+  Menus and Save  │ of the highlighted font
+  Mouse           │
+  Commands        │   [Space]  On a family, activates every file of it that
+  About           │            passes the trust rule, or deactivates them where
+                  │            they are all active, as one change. On a style,
+                  │            activates its file, or deactivates it where it
+                  │            is active. Deactivating asks first when a look
+                  │            uses it. On a family or a style of your own,
+                  │            asks whether to install every file of it that is
+                  │            not installed yet as a system font and activate
+                  │            it, as one change. Under Active fonts,
+                  │            deactivates the style or the family in the same
+                  │            way, as one change, so it leaves the list. On
+────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                  [F10] Menu  [q] Quit

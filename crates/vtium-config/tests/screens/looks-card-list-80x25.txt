@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ big                                                  used by the terminal desk
+
+   Name           big
+   Font set       proof
+   Size          ┌─────────────────────────┐
+   Color scheme  │ ○ none, from vtium.conf │
+   vtlook        │ ○ minspec-16            │
+   Pointer theme │ ● proof                 │ vtium.conf
+                 │ ○ tiny5                 │
+ A size applies w│ ○ unifont, built in     │
+                 │ ○ unscii-8, built in    │
+ Fonts by role   └─────────────────────────┘                   ○ not all active
+   Text           JetBrains Mono                   ✗ missing  [Enter] says why
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit

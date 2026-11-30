@@ -6,6 +6,14 @@ use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 
 use crate::help::Command;
+use crate::words;
+
+// The table of options and the directory of vtium.conf, which the
+// configuration's modules use too, at the paths they had in this module.
+#[doc(inline)]
+pub use crate::options::{VALUE_OPTIONS, ValueOption};
+#[doc(inline)]
+pub use crate::places::default_configdir;
 
 /// What the command line asked for.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -51,15 +59,15 @@ impl Options {
     }
 
     /// Where the TUI and `apply` read and write, as the options name them.
-    fn paths(&self) -> crate::tui::Paths {
+    fn paths(&self) -> crate::places::Paths {
         let configdir = self.configdir.clone().unwrap_or_else(default_configdir);
-        crate::tui::Paths {
+        crate::places::Paths {
             frits: self
                 .frits
                 .clone()
                 .map_or_else(|| crate::switch::frits_dir(&configdir), Ok),
             configdir,
-            drafts: crate::tui::default_drafts(),
+            drafts: crate::places::default_drafts(),
             sudo: self
                 .sudo
                 .clone()
@@ -99,7 +107,7 @@ impl Options {
     /// the options name them.
     fn helper(&self) -> crate::specimen::Helper {
         let program = self.helper.clone().unwrap_or_else(|| {
-            std::env::current_exe().unwrap_or_else(|_| PathBuf::from("/usr/bin/vtium-config"))
+            crate::places::this_program().unwrap_or_else(|| PathBuf::from("/usr/bin/vtium-config"))
         });
         let mut options: Vec<OsString> = Vec::new();
         for dir in &self.kbd_dirs {
@@ -118,114 +126,10 @@ impl Options {
     }
 }
 
-/// An option that needs a value: its name, the value as the usage writes
-/// it, whether that value names a path or a program, and what the option
-/// does, as `--help` and vtium-config(1) show it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ValueOption {
-    pub name: &'static str,
-    pub value: &'static str,
-    pub path: bool,
-    pub does: &'static str,
-}
-
-/// Every option that needs a value: the one table the parser reads its
-/// options from, the usage and vtium-config(1) list them from, and root's
-/// refusal reads the path and program options from ([`root_refusal`]), so
-/// an option the parser takes cannot be missed by the refusal or the help. Run as root, vtium-config takes none of the flagged
-/// ones, so `sudo vtium-config` reads and writes only the system's
-/// directories and runs only the console it was built with.
-pub const VALUE_OPTIONS: [ValueOption; 14] = [
-    ValueOption {
-        name: "--configdir",
-        value: "DIR",
-        path: true,
-        does: "the directory of vtium.conf, instead of /etc/vtium",
-    },
-    ValueOption {
-        name: "--frits",
-        value: "DIR",
-        path: true,
-        does: "the font set directory, instead of the one font-frits names",
-    },
-    ValueOption {
-        name: "--sudo",
-        value: "PROGRAM",
-        path: true,
-        does: "the program that runs apply as root, instead of sudo",
-    },
-    ValueOption {
-        name: "--vtium",
-        value: "PROGRAM",
-        path: true,
-        does: "the vtium binary apply checks files with, instead of /usr/bin/vtium",
-    },
-    ValueOption {
-        name: "--kbd-dir",
-        value: "DIR",
-        path: true,
-        does: "a kbd data directory, instead of the built-in list (repeatable)",
-    },
-    ValueOption {
-        name: "--font-dir",
-        value: "DIR",
-        path: true,
-        does: "an outline font directory, instead of the built-in list (repeatable)",
-    },
-    ValueOption {
-        name: "--vconsole-conf",
-        value: "FILE",
-        path: true,
-        does: "vconsole.conf, instead of /etc/vconsole.conf",
-    },
-    ValueOption {
-        name: "--kernel-cmdline",
-        value: "FILE",
-        path: true,
-        does: "the kernel command line, instead of /proc/cmdline",
-    },
-    ValueOption {
-        name: "--sys",
-        value: "DIR",
-        path: true,
-        does: "sysfs, where displays and input devices are read, instead of /sys",
-    },
-    ValueOption {
-        name: "--udev-data",
-        value: "DIR",
-        path: true,
-        does: "udev's database, instead of /run/udev/data",
-    },
-    ValueOption {
-        name: "--helper",
-        value: "PROGRAM",
-        path: true,
-        does: "the font helper to start, instead of this program's serve",
-    },
-    ValueOption {
-        name: "--root",
-        value: "DIR",
-        path: true,
-        does: "the root directory report reads the machine under, instead of /",
-    },
-    ValueOption {
-        name: "--locale",
-        value: "LOCALE",
-        path: false,
-        does: "the console's locale, which serve picks the built-in font by, instead of C",
-    },
-    ValueOption {
-        name: "--sandbox",
-        value: "on|off",
-        path: false,
-        does: "whether serve installs its seccomp filters and enters its landlock domain, on unless off",
-    },
-];
-
 /// Why vtium-config, run with the effective uid `euid`, refuses
 /// `args`: a path or program option of [`VALUE_OPTIONS`], the step that releases the
-/// TUI's signals and runs another program, `tui` or `new-frit` with
-/// nothing after it, which open the TUI, or a command that runs as the
+/// TUI's signals and runs another program, `tui` with or without a macro
+/// to play and `new-frit` with nothing after it, which open the TUI, or a command that runs as the
 /// user: `check`, `fonts`, `preview` and `new-frit --from`, which read files the user names or
 /// start the glyph helper, which refuses root, or `report --save` in any
 /// form, since root's report writes no file; `None` when it takes them.
@@ -242,23 +146,22 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             .map(|o| o.name)
             .find(|o| a == *o || a.strip_prefix(*o).is_some_and(|r| r.starts_with('=')));
         match named {
-            Some(option) => Some(format!(
-                "{option} cannot be used as root: as root, vtium-config reads and writes only /etc/vtium and its font set directory, and checks files with the vtium it was built with"
-            )),
-            None if a == crate::tui::port::UNBLOCK_ARG => Some(format!(
-                "{a} cannot be used as root: it is an internal step of the full-screen tool, which runs as your user"
-            )),
+            Some(option) => Some(words::option_as_root(option)),
+            None if a == vtium_config_tui::port::signals::UNBLOCK_ARG => {
+                Some(words::internal_step_as_root(&a))
+            }
             None => None,
         }
     });
     // the TUI runs as the user from start to end (ADR-1201 D5); `tui` opens
-    // it, and `new-frit` alone opens it too
+    // it, with or without a macro to play, and `new-frit` alone opens it too
     let tui = parse_args(args)
         .is_ok_and(|o| match o.words.as_slice() {
             [w] => w == "tui" || w == "new-frit",
+            [w, ..] => w == "tui",
             _ => false,
         })
-        .then(|| "do not run this as root. Run vtium config as yourself; it asks for sudo when it installs.".to_owned());
+        .then(|| words::TUI_NOT_AS_ROOT.to_owned());
     // a command that reads a file the user names, or runs the glyph helper,
     // which refuses root, runs as the user: as root it would read any file
     // and could print what is in it
@@ -270,11 +173,7 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
             }
             _ => None,
         };
-        user_only.map(|c| {
-            format!(
-                "run vtium config {c} as yourself, not as root: it needs no root, and as root it could read files that only you should choose"
-            )
-        })
+        user_only.map(|c| words::command_as_root(&c))
     });
     // root's report writes no file: what it prints, the user's own shell
     // saves (ADR-1200 D24)
@@ -282,16 +181,11 @@ pub fn root_refusal(euid: u32, args: &[OsString]) -> Option<String> {
         .ok()
         .and_then(|o| match o.words.split_first() {
             Some((c, rest)) if c == "report" && crate::report::saves(rest) => {
-                Some(crate::report::ROOT_SAVES_NOTHING.to_owned())
+                Some(crate::report::words::ROOT_SAVES_NOTHING.to_owned())
             }
             _ => None,
         });
     named.or(tui).or(own).or(save)
-}
-
-/// The directory of vtium.conf, as the console's.
-pub fn default_configdir() -> PathBuf {
-    PathBuf::from("/etc/vtium")
 }
 
 /// A usage error's message.
@@ -304,13 +198,13 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
     let text = |a: &OsString| {
         a.to_str()
             .map(str::to_owned)
-            .ok_or_else(|| Usage(format!("{} is not UTF-8", a.to_string_lossy())))
+            .ok_or_else(|| Usage(words::not_utf8(&a.to_string_lossy())))
     };
     while let Some(arg) = it.next() {
         let arg = text(arg)?;
         let mut value = |name: &str| {
             it.next()
-                .ok_or_else(|| Usage(format!("{name} needs a value")))
+                .ok_or_else(|| Usage(words::needs_value(name)))
                 .and_then(text)
         };
         if let Some(option) = VALUE_OPTIONS.iter().find(|v| v.name == arg) {
@@ -333,7 +227,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
                 && o.words.is_empty()
                 && !matches!(a, "--help" | "--version") =>
             {
-                return Err(Usage(format!("unknown option {a}")));
+                return Err(Usage(words::unknown_option(a)));
             }
             _ => o.words.push(arg),
         }
@@ -346,10 +240,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let o = match parse_args(args) {
         Ok(o) => o,
-        Err(Usage(why)) => {
-            let _ = writeln!(err, "vtium-config: {why}\nTry vtium-config --help.");
-            return 2;
-        }
+        Err(Usage(why)) => return usage_error(err, &why),
     };
     let (command, rest) = match o.words.split_first() {
         Some((c, rest)) => (c.as_str(), rest.to_vec()),
@@ -362,7 +253,7 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             Some(topic) => match crate::help::topic(topic, cli.out) {
                 Ok(()) => 0,
                 Err(why) => {
-                    let _ = writeln!(cli.err, "vtium-config: {why}");
+                    let _ = writeln!(cli.err, "{}", words::says(&why));
                     2
                 }
             },
@@ -371,7 +262,7 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         "" => cli.say(crate::help::usage().trim_end()),
         other => match Command::from_name(other) {
             Some(c) => cli.command(c, &rest),
-            None => cli.usage(&format!("unknown command {other}")),
+            None => cli.usage(&words::unknown_command(other)),
         },
     }
 }
@@ -389,21 +280,23 @@ impl Cli<'_> {
             Command::Activate | Command::Deactivate | Command::Active => {
                 crate::batch::command(command, rest, &o.paths(), self.out, self.err)
             }
+            // update, install --overwrite and draft rename
+            c if vtium_config_core::versions::command::takes(c, rest) => {
+                vtium_config_core::versions::command::run(c, rest, &o.paths(), self.out, self.err)
+            }
             c if c.flow() => {
                 crate::flowcli::run(c.name(), rest, &o.paths(), &o.devices(), self.out, self.err)
             }
             Command::NewFrit if rest.is_empty() => {
                 if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() {
-                    crate::tui::run(
+                    crate::start::run(
                         &o.paths(),
                         o.devices(),
-                        crate::tui::model::View::New,
+                        crate::start::Start::NewFrit,
                         self.err,
                     )
                 } else {
-                    self.usage(
-                        "new-frit takes FONT..., --from FILE or --template away from a terminal",
-                    )
+                    self.usage(&words::fonts_away_from_terminal(command.name()))
                 }
             }
             Command::NewFrit => {
@@ -413,7 +306,7 @@ impl Cli<'_> {
             Command::UseFrit => match o.paths().frits {
                 Ok(frits) => crate::switch::command(rest, &frits, self.out, self.err),
                 Err(why) => {
-                    let _ = writeln!(self.err, "vtium-config: {why}");
+                    let _ = writeln!(self.err, "{}", words::says(&why));
                     1
                 }
             },
@@ -429,20 +322,31 @@ impl Cli<'_> {
                 self.out,
                 self.err,
             ),
-            Command::Tui if !rest.is_empty() => self.usage("tui takes no argument"),
+            // `tui --macro FILE` plays a macro, on the controlling terminal
+            // or with none at all
+            Command::Tui if !rest.is_empty() => match crate::macros::parse(rest) {
+                Ok(Some(asked)) => {
+                    crate::macros::run(&asked, &o.paths(), &o.devices(), self.out, self.err)
+                }
+                Ok(None) => self.usage(words::TUI_TAKES_NO_ARGUMENT),
+                Err(why) => self.usage(&why),
+            },
             Command::Tui if std::io::stdin().is_terminal() && std::io::stdout().is_terminal() => {
-                crate::tui::run(
-                    &o.paths(),
-                    o.devices(),
-                    crate::tui::model::View::Flow,
-                    self.err,
-                )
+                crate::start::run(&o.paths(), o.devices(), crate::start::Start::Tabs, self.err)
             }
-            Command::Tui => self.usage("tui needs a terminal"),
+            Command::Tui => self.usage(words::TUI_NEEDS_TERMINAL),
             // the flow's commands are dispatched above
-            _ => self.usage("this command works on the draft"),
+            _ => self.usage(words::WORKS_ON_DRAFT),
         }
     }
+}
+
+/// Writes the usage error `why` on `err`, with the line that points at
+/// the help, and returns the exit status of a usage error.
+pub(crate) fn usage_error(err: &mut dyn Write, why: &str) -> u8 {
+    let _ = writeln!(err, "{}", words::says(why));
+    let _ = writeln!(err, "{}", words::TRY_HELP);
+    2
 }
 
 struct Cli<'a> {
@@ -458,8 +362,7 @@ impl Cli<'_> {
     }
 
     fn usage(&mut self, why: &str) -> u8 {
-        let _ = writeln!(self.err, "vtium-config: {why}\nTry vtium-config --help.");
-        2
+        usage_error(self.err, why)
     }
 
     /// `serve`: the helper the console starts (ADR-1301 D2), its kbd and
@@ -472,13 +375,13 @@ impl Cli<'_> {
     ///   the setting it carries.
     fn serve(&mut self, rest: &[String]) -> u8 {
         if !rest.is_empty() {
-            return self.usage("serve takes no argument");
+            return self.usage(words::SERVE_TAKES_NO_ARGUMENT);
         }
         let sandboxed = match self.o.sandbox.as_deref() {
             None | Some("on") => true,
             Some("off") => false,
             Some(other) => {
-                return self.usage(&format!("--sandbox is on or off, and {other:?} is neither"));
+                return self.usage(&words::sandbox_on_or_off(other));
             }
         };
         let o = self.o;
@@ -540,6 +443,26 @@ mod tests {
         }
         assert_eq!(
             root_refusal(1000, &args(&["--root", "/tmp/x", "report"])),
+            None
+        );
+    }
+
+    /// Root never plays a macro: `tui` with a macro to play opens the TUI
+    /// as `tui` alone does, and the TUI runs as the user.
+    #[test]
+    fn root_plays_no_macro() {
+        let args = |w: &[&str]| w.iter().map(OsString::from).collect::<Vec<_>>();
+        for refused in [
+            &["tui", "--macro", "m.vtmacro"][..],
+            &["tui", "--macro", "-"],
+            &["tui", "--macro", "m.vtmacro", "--live"],
+        ] {
+            let why =
+                root_refusal(0, &args(refused)).unwrap_or_else(|| panic!("root takes {refused:?}"));
+            assert_eq!(why, words::TUI_NOT_AS_ROOT, "{refused:?}");
+        }
+        assert_eq!(
+            root_refusal(1000, &args(&["tui", "--macro", "m.vtmacro"])),
             None
         );
     }

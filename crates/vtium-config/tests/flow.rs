@@ -4,9 +4,10 @@
 //! stand-in `vtium` whose `check-config` refuses each line that holds
 //! `BAD`, so the check's verdict is the fixture's to choose.
 
+#[path = "common/checker.rs"]
+mod checker;
 #[path = "common/home.rs"]
 mod home;
-use vtium_config::tui::fixture;
 use vtium_testscript as script;
 
 use std::path::{Path, PathBuf};
@@ -14,7 +15,7 @@ use std::process::{Command, Stdio};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
-/// The stand-in console: the TUI's [`fixture::CHECKER`], which reads its
+/// The stand-in console: [`checker::CHECKER`], which reads its
 /// arguments as `vtium check-config` does and prints `FILE:N: BAD is not a
 /// key vtium reads` on standard error for each line N that holds `BAD`,
 /// with the line that says what the error drops beside each one, and
@@ -22,10 +23,10 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 fn stand_in() -> String {
     let says = "echo \"$file:$n: BAD is not a key vtium reads\" >&2\n";
     assert!(
-        fixture::CHECKER.contains(says),
+        checker::CHECKER.contains(says),
         "the stand-in names BAD lines"
     );
-    fixture::CHECKER.replace(
+    checker::CHECKER.replace(
         says,
         &format!(
             "{says}    echo \"$file:$n: Because of this error, vtium ignores this line.\" >&2\n"
@@ -249,10 +250,19 @@ fn install_refuses_a_draft_made_before_the_installed_file_changed() {
         (ran.status, ran.err.as_str()),
         (
             3,
-            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config diff to see the difference, or vtium config revert to start again from the installed file.\n"
+            "vtium-config: Nothing installed: ROOT/etc/vtium.conf changed after draft desk was made from it. Run vtium config update to bring that change into the draft, vtium config install --overwrite to install the draft over it, or vtium config revert to start again from the installed file.\n"
         )
     );
     assert_eq!(f.installed(), by_hand);
+    // the help's exit status 3 names the same three ways out
+    let (_, status_3) = vtium_config_core::help::EXIT_STATUS
+        .iter()
+        .find(|(n, _)| *n == 3)
+        .expect("exit status 3");
+    for way in ["update", "install --overwrite", "revert"] {
+        assert!(ran.err.contains(&format!("vtium config {way} ")), "{way}");
+        assert!(status_3.contains(&format!("{way} ")), "{way}: {status_3}");
+    }
 }
 
 #[test]
@@ -290,6 +300,297 @@ fn install_installs_the_draft_and_keeps_the_file_it_replaced() {
     let restore = f.run(&["restore"]);
     assert_eq!(restore.status, 0, "{}", restore.err);
     assert_eq!(f.draft(), INSTALLED);
+}
+
+/// The draft `desk` with font-size 14 installed over [`INSTALLED`], which
+/// the history then keeps as file 1.
+fn installed_14(f: &Fixture) {
+    f.desk();
+    assert_eq!(f.run(&["set", "font-size", "14"]).status, 0);
+    let ran = f.run(&["install"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(f.installed().starts_with("font-size=14\n"));
+}
+
+/// `restore 1 --apply` copies the file the last install replaced into the
+/// draft and installs it as `install` does, saying first when each part
+/// takes effect; the history then keeps the file it replaced.
+///
+/// References:
+/// - ADR-1403 D8: `restore N --apply`.
+#[test]
+fn restore_apply_installs_the_earlier_file_as_install_does() {
+    let f = fixture("restore-apply");
+    installed_14(&f);
+    let ran = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(f.draft(), INSTALLED);
+    assert_eq!(f.installed(), INSTALLED);
+    // the folder --configdir names is not the system's, so nothing
+    // restarts, and the install runs as the user
+    let effect = "vtium reads vtium.conf when it starts.\nThe vtium on each VT does not read this folder, so nothing restarts.\n";
+    let at = ran
+        .out
+        .find(effect)
+        .unwrap_or_else(|| panic!("{}", ran.out));
+    let kept = ran
+        .out
+        .find("kept ROOT/home/config/vtium/installed/desk-2.conf")
+        .unwrap_or_else(|| panic!("{}", ran.out));
+    assert!(at < kept, "said before the install: {}", ran.out);
+    assert!(ran.out.ends_with("installed draft desk\n"), "{}", ran.out);
+    let history = f.run(&["history"]);
+    assert!(
+        history.out.starts_with("1\tdesk-2.conf\t"),
+        "{}",
+        history.out
+    );
+    assert!(
+        std::fs::read_to_string(f.path("home/config/vtium/installed/desk-2.conf"))
+            .expect("the file the restore replaced")
+            .starts_with("font-size=14\n")
+    );
+}
+
+/// Each configuration directory has its own installed history: an install
+/// under another `--configdir` keeps the file it replaced apart from the
+/// system's, so `history` and `restore 1 --apply` for a directory list and
+/// put back only the files its own installs replaced.
+///
+/// References:
+/// - ADR-1403 D8: `history` and `restore N --apply`.
+#[test]
+fn each_configuration_directory_has_its_own_installed_history() {
+    let f = fixture("history-per-dir");
+    installed_14(&f);
+    // a trial directory with a vtium.conf of its own, installed into
+    // later, through the same store
+    std::fs::create_dir_all(f.path("try")).expect("the trial directory");
+    let trial = "font-size=20\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+    std::fs::write(f.path("try/vtium.conf"), trial).expect("the trial's vtium.conf");
+    let try_dir = f.path("try");
+    let at_try = |words: &[&str]| {
+        let mut args = vec!["--configdir", try_dir.to_str().expect("a path")];
+        args.extend(words);
+        f.run(&args)
+    };
+    let made = at_try(&["draft", "new", "trial"]);
+    assert_eq!(made.status, 0, "{}{}", made.out, made.err);
+    assert_eq!(at_try(&["set", "font-size", "22"]).status, 0);
+    let ran = at_try(&["install"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    // the trial's history holds only the file its install replaced
+    let history = at_try(&["history"]);
+    let listed: Vec<&str> = history
+        .out
+        .lines()
+        .map(|l| l.split('\t').nth(1).unwrap_or(l))
+        .collect();
+    assert_eq!(listed, ["trial-1.conf"], "{}", history.out);
+    // the system's, under the fixture's own --configdir, only the file
+    // desk's install replaced, which restore 1 --apply puts back
+    let history = f.run(&["history"]);
+    let listed: Vec<&str> = history
+        .out
+        .lines()
+        .map(|l| l.split('\t').nth(1).unwrap_or(l))
+        .collect();
+    assert_eq!(listed, ["desk-1.conf"], "{}", history.out);
+    assert_eq!(f.run(&["draft", "switch", "desk"]).status, 0);
+    let back = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(back.status, 0, "{}{}", back.out, back.err);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(
+        std::fs::read_to_string(f.path("try/vtium.conf")).expect("the trial's vtium.conf"),
+        format!("font-size=22{}", &trial["font-size=20".len()..])
+    );
+}
+
+/// `restore N --apply` is the way back after a hand edit of the installed
+/// vtium.conf, so it installs over that change, as `install --overwrite`
+/// does, where `install` would refuse with exit 3; the history keeps the
+/// hand-edited file it replaced, so nothing is lost.
+///
+/// References:
+/// - ADR-1403 D8: `restore N --apply`, and the installed history.
+#[test]
+fn restore_apply_installs_over_a_hand_edit_and_keeps_it_in_the_history() {
+    let f = fixture("restore-apply-by-hand");
+    installed_14(&f);
+    let by_hand = format!("{}# by hand\n", f.installed());
+    std::fs::write(f.path("etc/vtium.conf"), &by_hand).expect("the hand edit");
+    let ran = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(f.installed(), INSTALLED);
+    assert_eq!(
+        std::fs::read_to_string(f.path("home/config/vtium/installed/desk-2.conf"))
+            .expect("the hand-edited file the restore replaced"),
+        by_hand
+    );
+}
+
+/// `restore 1 --apply --dry-run` shows what the install would change in
+/// the installed vtium.conf, the check's verdict and when each part
+/// would take effect, and writes and installs nothing.
+#[test]
+fn restore_apply_dry_run_installs_nothing() {
+    let f = fixture("restore-apply-dry");
+    installed_14(&f);
+    let draft = f.draft();
+    let ran = f.run(&["restore", "1", "--apply", "--dry-run"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .starts_with("--- ROOT/etc/vtium.conf\n+++ ROOT/etc/vtium.conf (after)\n"),
+        "{}",
+        ran.out
+    );
+    assert!(
+        ran.out.contains("-font-size=14\n+font-size=12\n"),
+        "{}",
+        ran.out
+    );
+    assert!(
+        ran.out.ends_with(
+            "The vtium on each VT does not read this folder, so nothing restarts.\nthe check passes; nothing was copied into the draft or installed (--dry-run)\n"
+        ),
+        "{}",
+        ran.out
+    );
+    assert_eq!(f.draft(), draft);
+    assert!(f.installed().starts_with("font-size=14\n"));
+    assert!(!f.path("home/config/vtium/installed/desk-2.conf").exists());
+}
+
+/// `restore N --apply` refuses a file that fails the check, as `install`
+/// refuses a draft that fails it: the draft holds the file, as every
+/// change is written whatever the check says, and the installed file
+/// stays as it was.
+#[test]
+fn restore_apply_refuses_a_file_that_fails_the_check() {
+    let f = fixture("restore-apply-bad");
+    installed_14(&f);
+    let earlier = f.path("home/config/vtium/installed/desk-1.conf");
+    std::fs::write(&earlier, format!("{INSTALLED}BAD line\n")).expect("a bad earlier file");
+    let ran = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(f.draft().ends_with("BAD line\n"));
+    assert!(f.installed().starts_with("font-size=14\n"));
+    assert!(!f.path("home/config/vtium/installed/desk-2.conf").exists());
+}
+
+/// `restore --default` asks before it installs, and with no terminal to
+/// ask at and no `--yes` it refuses before anything else: exit 1, with
+/// the installed vtium.conf, the drafts and the history as they were.
+///
+/// References:
+/// - ADR-1403 D8: `restore --default` and its gate.
+#[test]
+fn restore_default_refuses_without_a_terminal_and_without_yes() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default-gate");
+    installed_14(&f);
+    let installed = f.installed();
+    let ran = f.run(&["restore", "--default"]);
+    assert_eq!(
+        (ran.status, ran.out.as_str(), ran.err.as_str()),
+        (
+            1,
+            "",
+            format!("vtium-config: {}\n", words::DEFAULT_NEEDS_YES).as_str()
+        )
+    );
+    assert_eq!(f.installed(), installed);
+    assert!(!f.path("home/config/vtium/drafts/default.conf").exists());
+    assert!(
+        !f.path("home/config/vtium/installed/default-1.conf")
+            .exists()
+    );
+}
+
+/// `restore --default --yes` installs vtium's default configuration, the
+/// text `new` starts from, from a new draft `default`, through install's
+/// own step; the draft that was current keeps its changes. The install
+/// is one more file in the history, so `restore 1 --apply` brings back
+/// the vtium.conf it replaced.
+///
+/// References:
+/// - ADR-1403 D8: `restore --default`, and `restore N --apply`.
+#[test]
+fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file_back() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default");
+    installed_14(&f);
+    let replaced = f.installed();
+    assert_eq!(f.run(&["set", "font-size", "16"]).status, 0);
+    let ran = f.run(&["restore", "--default", "--yes"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    let default = vtium_config_core::drafts::default_text();
+    assert_eq!(f.installed(), default);
+    assert!(
+        ran.out.contains(&format!(
+            "{}\nvtium reads vtium.conf when it starts.\n",
+            words::default_replaces("ROOT/etc/vtium.conf")
+        )),
+        "{}",
+        ran.out
+    );
+    assert!(
+        ran.out.contains("-font-size=14\n"),
+        "shows the change: {}",
+        ran.out
+    );
+    assert!(
+        ran.out.ends_with(
+            "kept ROOT/home/config/vtium/installed/default-1.conf\ninstalled draft default\n"
+        ),
+        "{}",
+        ran.out
+    );
+    assert!(
+        f.draft().starts_with("font-size=16\n"),
+        "the draft that was current keeps its change"
+    );
+    let history = f.run(&["history"]);
+    assert!(
+        history.out.starts_with("1\tdefault-1.conf\t"),
+        "{}",
+        history.out
+    );
+    let back = f.run(&["restore", "1", "--apply"]);
+    assert_eq!(back.status, 0, "{}{}", back.out, back.err);
+    assert_eq!(f.installed(), replaced);
+}
+
+/// `restore --default --dry-run` shows what the install would change in
+/// the installed vtium.conf, and makes no draft and installs nothing.
+#[test]
+fn restore_default_dry_run_installs_nothing() {
+    use vtium_config_core::flowcli::words;
+    let f = fixture("restore-default-dry");
+    installed_14(&f);
+    let installed = f.installed();
+    let ran = f.run(&["restore", "--default", "--dry-run"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .starts_with("--- ROOT/etc/vtium.conf\n+++ ROOT/etc/vtium.conf (after)\n"),
+        "{}",
+        ran.out
+    );
+    assert!(ran.out.contains("-font-size=14\n"), "{}", ran.out);
+    assert!(
+        ran.out
+            .ends_with(&format!("{}\n", words::DEFAULT_DRY_RUN_PASSES)),
+        "{}",
+        ran.out
+    );
+    assert_eq!(f.installed(), installed);
+    assert!(!f.path("home/config/vtium/drafts/default.conf").exists());
+    assert!(
+        !f.path("home/config/vtium/installed/default-1.conf")
+            .exists()
+    );
 }
 
 /// An install over no vtium.conf replaces no file, so `history` lists
@@ -356,7 +657,7 @@ fn flow_json_carries_its_version_and_the_draft_s_state() {
             r#""rules":[{"number":1,"line":5,"kind":"display","selector":"*","target":"desk","state":"matches-nothing","words":"matches no connected display"},"#,
             r#"{"number":2,"line":6,"kind":"input","selector":"serial:046d:c31c:X","target":"desk","state":"needs-udev","words":"needs udev"},"#,
             r#"{"number":3,"line":7,"kind":"input","selector":"class:keyboard","target":"roaming","state":"matches-nothing","words":"matches no connected device"}],"#,
-            r#""heads":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"#,
+            r#""heads":[{"name":"desk","consoles":1,"look":"default","keys":[]}],"looks":[],"frits":[],"schemes":[],"#,
             r#""inputs":[{"name":"046d:c31c:X","detail":"","keys":["serial:046d:c31c:X"],"found":false,"rule":2}],"problems":[],"missing":[]}"#,
             "\n"
         )
@@ -823,7 +1124,16 @@ fn the_history_keeps_the_newest_files_its_setting_allows() {
         })
         .collect();
     kept.sort();
-    assert_eq!(kept, ["desk-2.conf", "desk-3.conf"]);
+    // each file beside the one that names the vtium.conf it replaced
+    assert_eq!(
+        kept,
+        [
+            "desk-2.conf",
+            "desk-2.target",
+            "desk-3.conf",
+            "desk-3.target"
+        ]
+    );
     assert!(
         std::fs::read_to_string(f.path("home/config/vtium/installed/desk-3.conf"))
             .expect("the newest")
@@ -877,7 +1187,9 @@ fn install_force_installs_a_draft_with_no_complete_path_and_nothing_else() {
     let forced = f.run(&["install", "--force"]);
     assert_eq!(forced.status, 0, "{}{}", forced.out, forced.err);
     assert!(
-        forced.out.contains(vtium_config::apply::ACCEPTED_NO_ROUTE),
+        forced
+            .out
+            .contains(vtium_config::apply::words::ACCEPTED_NO_ROUTE),
         "{}",
         forced.out
     );

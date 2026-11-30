@@ -1,27 +1,48 @@
-//! The TUI's state machine with stand-ins around it, so a scenario drives
-//! it with no terminal, no pty and no files. [`Sim`] holds an [`App`], a
-//! stand-in for the terminal it runs in and a stand-in for its desk. Each
+//! The rebuilt TUI with stand-ins around it, so the walk drives it with no
+//! terminal, no pty and no files. [`Sim`] holds vtium-config-tui's [`App`]
+//! with the six tab crates' tabs, a stand-in for the terminal it runs in,
+//! and a stand-in for the machine the loop reads and saves through. Each
 //! key goes to [`App::event`], and every effect the key causes is answered
-//! at once, the way the loop in `port` answers it: a desk operation by the
-//! desk, a font switch by the terminal, a picture by the helper's refusal.
-//! So the state after [`Sim::key`] is the state the TUI rests in once the
-//! key's work is done.
+//! at once, the way the loop in vtium-config-tui's `port` module answers
+//! it. So the state after [`Sim::press`] is the state the TUI rests in
+//! once the key's work is done.
+//!
+//! The App holds its tabs as trait objects and its document over a desk
+//! kept in memory, so it cannot be cloned. A walk reaches a state again by
+//! starting a new TUI and pressing the keys that reach it.
 
-use vtium_config::draft::{FileEdit, Plan};
-use vtium_config::flowmodel::Present;
-use vtium_config::tui::desk::{Done, Kept, Op, Opened};
-use vtium_config::tui::input::{Button, Input, Key, Mouse, Reply};
-use vtium_config::tui::model::{App, Effect, Event, Size};
-use vtium_settings::{Class, Identity};
+use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+
+use ratatui_core::backend::TestBackend;
+use ratatui_core::buffer::Buffer;
+use ratatui_core::terminal::Terminal;
+use vtium_config_core::apply::Placement;
+use vtium_config_core::document::{Content, Installed};
+use vtium_config_core::draft::{After, Plan};
+use vtium_config_core::fixture;
+use vtium_config_core::flowmodel::Present;
+use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_core::vts::{Applied, Outcome, Question};
+use vtium_config_tui::BoxTab;
+use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::editor::Edited;
+use vtium_config_tui::live::machine::{Readied, Ready};
+use vtium_config_tui::player::Pace;
+use vtium_config_tui::player::fix::Playing;
+use vtium_config_tui::port::{Next, Source};
+use vtium_config_tui::save::{Came, Saved, Step};
+use vtium_config_widgets::keys::{Button, Key, Mouse, Reply};
 
 /// The kinds of terminal the TUI tells apart (ADR-1201 D4).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Term {
     /// A vtium console that switches fonts: OSC 50 works.
     Vtium,
-    /// A vtium console with `allow-font-ops` off.
+    /// A vtium console with `allow-font-ops` off, which leaves OSC 50's
+    /// query unanswered.
     OpsOff,
-    /// Any other terminal.
+    /// Any other terminal, which answers DA1 alone.
     Other,
 }
 
@@ -37,269 +58,203 @@ impl Term {
     }
 }
 
-/// The comment lines the stand-in desk's draft ends with.
-const LONG_FILE_COMMENTS: usize = 30;
+/// The machine the TUI runs on, from vtium-config-core's fixtures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Machine {
+    /// The screen map's machine: two displays, a keyboard and a power
+    /// button, and the configuration workstation with one change not
+    /// saved.
+    Map,
+    /// The large machine: ten cards of four displays, sixty inputs,
+    /// twelve configurations and thirty versions.
+    Large,
+}
+
+impl Machine {
+    pub const BOTH: [Machine; 2] = [Machine::Map, Machine::Large];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Machine::Map => "map",
+            Machine::Large => "large",
+        }
+    }
+
+    /// The shared state at start, with what `vtium check-config` finds in
+    /// the open configuration, as the loop records it after its first
+    /// check, in a session of the console's terminal, which `VTIUM_HEAD`
+    /// names: the terminal of the first display.
+    pub fn shared(self) -> Shared {
+        let mut shared = match self {
+            Machine::Map => fixture::padnoir::shared(),
+            Machine::Large => fixture::large::shared(),
+        };
+        shared.machine.head = Some(
+            match self {
+                Machine::Map => "desk",
+                Machine::Large => "gpu0",
+            }
+            .to_owned(),
+        );
+        match self {
+            Machine::Map => fixture::padnoir::checked(&mut shared),
+            Machine::Large => fixture::large::checked(&mut shared),
+        }
+        shared
+    }
+
+    fn present(self) -> Present {
+        match self {
+            Machine::Map => fixture::padnoir::present(),
+            Machine::Large => fixture::large::present(),
+        }
+    }
+}
+
+/// More steps than any fix of the table takes, so a fix that never ends
+/// fails the test.
+const FIX_STEPS: usize = 1000;
 
 /// The font the stand-in console draws when the TUI starts.
 pub const START_FONT: &str = "unifont";
 
-/// The stand-in desk: the installed vtium.conf, the draft, its folder of
-/// font sets, the installed font sets and the installed history, all in
-/// memory. Every check passes.
-#[derive(Clone, Debug)]
-pub struct Desk {
-    pub installed: String,
-    pub draft: String,
-    pub history: Vec<String>,
-    /// How many times the draft was written, by Save, by a signal or by
-    /// an install's save.
-    pub writes: usize,
-    /// The check finds that the draft wires no complete route, so a
-    /// prepared install needs the person's yes.
-    pub no_route: bool,
-    /// The resources that are active or that the draft changes.
-    pub resources: Vec<(std::path::PathBuf, vtium_config::batch::State)>,
-    /// The draft's folder: the font sets it adds, replaces and removes.
-    pub frits: vtium_config::store::FritChanges,
-    /// The installed font sets, by name.
-    pub installed_frits: std::collections::BTreeMap<String, Vec<u8>>,
+/// The six tabs, in the top row's order, each from its own crate, as the
+/// binary builds them for the shell (ADR-1206 D9).
+pub fn tabs(color: bool) -> Vec<BoxTab> {
+    vec![
+        Box::new(vtium_config_tab_fonts::Fonts::new(color)),
+        Box::new(vtium_config_tab_effects::Effects::new(color)),
+        Box::new(vtium_config_tab_looks::Looks::new(color)),
+        Box::new(vtium_config_tab_flow::FlowTab::new(color)),
+        Box::new(vtium_config_tab_settings::Settings::new(color)),
+        Box::new(vtium_config_tab_help::HelpTab::new(color)),
+    ]
 }
 
-impl Desk {
-    fn opened(&self, text: &str) -> Opened {
-        let (added, removed) = vtium_config::drafts::counts(&self.installed, text);
-        Opened {
-            name: "mine".into(),
-            text: text.to_owned(),
-            added,
-            removed,
-            resources: self.resources.clone(),
-            frits: self.frits.clone(),
-            frit_changes: vtium_config::tui::fixture::frit_edits(
-                &self.frits,
-                &self.installed_frits,
-                &vtium_config::tui::fixture::inputs().frits,
-            ),
-            ..Default::default()
-        }
-    }
-
-    /// The plan an install hands the privileged step, as the store's
-    /// prepare builds it: the font sets first, then vtium.conf where the
-    /// draft differs from it.
-    fn plan(&self) -> Plan {
-        let (mut files, removals) = vtium_config::tui::fixture::frit_plan(
-            &self.frits,
-            &self.installed_frits,
-            &vtium_config::tui::fixture::inputs().frits,
-        );
-        if self.draft != self.installed {
-            files.push(FileEdit {
-                path: "/etc/vtium/vtium.conf".into(),
-                old: Some(self.installed.clone()),
-                new: self.draft.clone(),
-            });
-        }
-        Plan {
-            files,
-            removals,
-            no_route: self.no_route,
-        }
-    }
-
-    /// Drops the draft's changes to the active resources, as the real
-    /// desk does when Revert, New or Delete starts the draft over.
-    fn drop_batch(&mut self) {
-        self.resources
-            .retain(|(_, s)| *s != vtium_config::batch::State::Activates);
-        for (_, s) in &mut self.resources {
-            if *s == vtium_config::batch::State::Deactivates {
-                *s = vtium_config::batch::State::Active;
-            }
-        }
-    }
-
-    fn draft(&self) -> Done {
-        Done::Draft(self.opened(&self.draft), None)
-    }
-
-    fn run(&mut self, op: &Op) -> Result<Done, String> {
-        Ok(match op {
-            Op::Open => Done::Draft(self.opened(&self.draft), Some(present())),
-            Op::Write(text) => {
-                self.draft.clone_from(text);
-                self.writes = self.writes.saturating_add(1);
-                self.draft()
-            }
-            Op::Check(text) => Done::Draft(self.opened(text), None),
-            Op::Prepare => Done::Plan(self.plan()),
-            Op::FontSet { frit, edit, text } => {
-                vtium_config::tui::fixture::font_set_op(&mut self.frits, frit, edit)?;
-                Done::Draft(self.opened(text), None)
-            }
-            Op::Revert | Op::Delete => {
-                self.draft.clone_from(&self.installed);
-                self.drop_batch();
-                self.frits = Default::default();
-                self.draft()
-            }
-            Op::New => {
-                self.draft = "version = 1\n[look default]\n".to_owned();
-                self.drop_batch();
-                self.frits = Default::default();
-                self.draft()
-            }
-            Op::History => Done::History(
-                self.history
-                    .iter()
-                    .enumerate()
-                    .map(|(i, text)| Kept {
-                        name: format!("DRAFT-{}.conf", i.saturating_add(1)),
-                        text: text.clone(),
-                    })
-                    .collect(),
-            ),
-            Op::Restore(n) => {
-                let text = self
-                    .history
-                    .get(n.saturating_sub(1))
-                    .cloned()
-                    .ok_or_else(|| format!("no installed file {n}"))?;
-                self.draft = text;
-                self.draft()
-            }
-            Op::Devices => Done::Present {
-                present: present(),
-                densities: vtium_config::tui::fixture::inputs().densities,
-            },
-            Op::Resource { path, change } => {
-                vtium_config::tui::fixture::resource_op(&mut self.resources, path, *change)?
-            }
-            Op::SystemFont(path) => vtium_config::tui::fixture::system_font_op(
-                path,
-                vtium_config::apply::Placement::New,
-            )?,
-        })
-    }
+/// Where a click lands, found on the screen at the moment of the click.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    /// The name of the tab at this place in the top row.
+    Tab(usize),
+    /// The File menu's name in the top row.
+    File,
+    /// The top row's count of changes not saved.
+    Facts,
+    /// The first button of the action bar.
+    Button,
+    /// A row of the viewer, the fourth.
+    Row,
+    /// The right edge of the screen's middle row, outside any menu.
+    Outside,
 }
 
-/// The devices the stand-in machine has: a monitor, a keyboard, a mouse,
-/// and a power button, which is neither a keyboard nor a pointer.
-pub fn present() -> Present {
-    let mut monitor = Identity::display();
-    monitor.edid = Some(vtium_settings::Edid {
-        maker: "AAA".into(),
-        product: 1,
-        serial: "LARGE00001".into(),
-    });
-    monitor.connector = Some("DP-8".into());
-    let input = |class: Class, name: &str, port: &str| {
-        let mut d = Identity::input().with_class(class);
-        d.name = Some(name.into());
-        d.path = Some(format!("pci-0000:15:00.0-usb-0:{port}"));
-        d
-    };
-    Present {
-        devices: vec![
-            monitor,
-            input(Class::Keyboard, "keyboard", "3.3:1.0"),
-            input(Class::Mouse, "mouse", "3.4:1.0"),
-            input(Class::Key, "Power Button", "3.5:1.0"),
-        ],
-        udev: true,
-    }
-}
-
-/// One thing the person does: a key, or the terminal resized.
+/// One thing the person does: a key, a click, the wheel, or the terminal
+/// resized.
 #[derive(Clone, Copy, Debug)]
 pub enum Press {
     Key(Key),
-    /// A mouse button or the wheel at a cell, counted from 0 at the top
-    /// left.
-    Mouse(Button, usize, usize),
-    Resize(usize, usize),
+    Click(Spot),
+    Wheel(bool),
+    Resize(u16, u16),
 }
 
 /// What one key did, beyond the state it left.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Did {
-    /// The effects the key caused, the answers' effects included, each as
-    /// a short word: `save`, `check`, `install`, `switch`, `exit 0`.
+    /// What the key caused, the answers' effects included, each as a short
+    /// word: `change` for a change to the configuration, `install` for
+    /// Save's privileged step, `check`, `prepare`, `switch`, `exit 0`.
     pub effects: Vec<String>,
-    /// The font switches written.
-    pub switches: usize,
     /// The TUI exited, with this status.
     pub exit: Option<u8>,
 }
 
+/// The stand-in machine: what is installed, and how often Save ran.
+#[derive(Debug)]
+pub struct Bench {
+    pub installed: Installed,
+    pub present: Present,
+    pub saves: usize,
+}
+
 /// The TUI with its stand-ins.
-#[derive(Clone, Debug)]
 pub struct Sim {
     pub app: App,
     pub term: Term,
-    pub desk: Desk,
+    pub bench: Bench,
     /// The font the stand-in console draws.
     pub console_font: String,
-    /// Mouse reporting as the terminal has it from the bytes written.
+    /// The trial the stand-in console runs for Use, as its `trial:?`
+    /// reports it.
+    pub console_trial: Option<String>,
+    /// Mouse reporting as the terminal has it: on from the start, as the
+    /// port turns it on, and off once the TUI leaves.
     pub mouse: bool,
     /// The TUI exited, with this status.
     pub exited: Option<u8>,
+    /// Save answers as on a macro's scratch copy, where it installs the
+    /// document as it stands, in place of the stand-in privileged step.
+    pub scratch_copy: bool,
 }
 
-/// The most effects one key may cause before the scenario calls it a
-/// loop.
+/// The most effects one key may cause before the walk calls it a loop.
 const CASCADE_MAX: usize = 256;
 
 impl Sim {
-    /// The TUI at its start in `term`, at `cols` by `rows`, on the
-    /// fixture, with a desk whose draft is the fixture's vtium.conf.
-    pub fn start(term: Term, cols: usize, rows: usize) -> Sim {
-        Sim::start_on(term, cols, rows, |_| {})
+    /// The TUI at its start in `term`, at `cols` by `rows`, on `machine`,
+    /// drawn in color.
+    pub fn start(term: Term, machine: Machine, cols: u16, rows: u16) -> Sim {
+        Sim::start_in(term, machine, cols, rows, true)
     }
 
-    /// [`Sim::start`] on the fixture's inputs as `edit` changes them.
+    /// [`Sim::start`], drawn in color where `color` holds and without it,
+    /// as under `NO_COLOR`, where it does not.
+    pub fn start_in(term: Term, machine: Machine, cols: u16, rows: u16, color: bool) -> Sim {
+        Sim::start_on(term, machine, machine.shared(), cols, rows, color)
+    }
+
+    /// [`Sim::start_in`] with `shared` in place of `machine`'s own, as a
+    /// macro's test starts from the fixture with its change saved.
     pub fn start_on(
         term: Term,
-        cols: usize,
-        rows: usize,
-        edit: impl Fn(&mut vtium_config::tui::model::Inputs),
+        machine: Machine,
+        shared: Shared,
+        cols: u16,
+        rows: u16,
+        color: bool,
     ) -> Sim {
-        let mut inputs = vtium_config::tui::fixture::inputs();
-        inputs.desk = true;
-        edit(&mut inputs);
-        // comments after the fixture's settings make the file longer than
-        // the file view's window, so its scrolling keys have lines to move
-        let mut conf = inputs.conf.clone().unwrap_or_default();
-        for n in 1..=LONG_FILE_COMMENTS {
-            conf.push_str(&format!("# comment {n} of the stand-in desk's draft\n"));
-        }
-        inputs.conf = Some(conf.clone());
-        let (app, first) = App::new(inputs, cols, rows);
+        let installed = shared.document().installed().clone();
+        let size = Size::grid(cols, rows);
+        let app = App::new(tabs(color), shared, size, color);
         let mut sim = Sim {
             app,
             term,
-            desk: Desk {
-                installed: conf.clone(),
-                draft: conf.clone(),
-                // two installed files, so Restore's list has an item to
-                // move to
-                history: vec![
-                    format!("{conf}# an older file\n"),
-                    format!("{conf}# the oldest file\n"),
-                ],
-                writes: 0,
-                no_route: false,
-                resources: vtium_config::tui::fixture::active(),
-                frits: Default::default(),
-                installed_frits: vtium_config::tui::fixture::inputs().installed,
+            bench: Bench {
+                installed,
+                present: machine.present(),
+                saves: 0,
             },
             console_font: START_FONT.to_owned(),
-            mouse: false,
+            console_trial: None,
+            mouse: true,
             exited: None,
+            scratch_copy: false,
         };
+        // the loop hands the App the screen's size before anything else,
+        // and the stand-in terminal answers the questions at start
         let mut did = Did::default();
-        // the stand-in terminal answers the four requests at start
-        sim.answer(first, &mut did);
+        sim.event(Event::Resize(size), &mut did);
+        sim
+    }
+
+    /// The TUI started as `start` says, after `keys`, by the alphabet's
+    /// names.
+    pub fn reach(start: (Term, Machine, u16, u16), keys: &[&str]) -> Sim {
+        let (term, machine, cols, rows) = start;
+        let mut sim = Sim::start(term, machine, cols, rows);
+        for k in keys {
+            sim.press(super::explore::press_of(k));
+        }
         sim
     }
 
@@ -309,23 +264,107 @@ impl Sim {
         if self.exited.is_some() {
             return did;
         }
+        let before = self.app.shared().document().content().clone();
         let event = match press {
-            Press::Key(key) => Event::Input(Input::Key(key)),
-            Press::Mouse(button, col, row) => {
-                Event::Input(Input::Key(Key::Mouse(Mouse { button, col, row })))
-            }
-            Press::Resize(cols, rows) => Event::Resize(Size {
-                cols,
-                rows,
-                cell_px: self.app.size.cell_px,
+            Press::Key(key) => Some(Event::Key(key)),
+            Press::Click(spot) => self.spot(spot).map(|(col, row)| {
+                Event::Mouse(Mouse {
+                    button: Button::Press(0),
+                    col,
+                    row,
+                })
             }),
+            Press::Wheel(up) => {
+                let size = self.app.size();
+                Some(Event::Mouse(Mouse {
+                    button: if up {
+                        Button::WheelUp
+                    } else {
+                        Button::WheelDown
+                    },
+                    col: usize::from(size.cols / 2),
+                    row: usize::from(size.rows / 2),
+                }))
+            }
+            Press::Resize(cols, rows) => Some(Event::Resize(Size::grid(cols, rows))),
         };
-        self.event(event, &mut did);
+        if let Some(event) = event {
+            self.event(event, &mut did);
+            self.play_fix(&mut did);
+        }
         // the wait for the console's reply ends once the TUI is leaving
-        if self.exited.is_none() && self.app.shared.leaving.is_some() {
+        if self.exited.is_none() && self.app.leaving().is_some() {
             self.event(Event::Timeout, &mut did);
         }
+        if *self.app.shared().document().content() != before {
+            did.effects.insert(0, "change".to_owned());
+        }
         did
+    }
+
+    /// The cell a click on `spot` lands on, read from the screen; `None`
+    /// where the screen shows no such place, so the click is not made.
+    fn spot(&self, spot: Spot) -> Option<(usize, usize)> {
+        let rows = rows(&self.draw());
+        let size = self.app.size();
+        let top = rows.first()?;
+        let find = |row: &str, needle: &str| row.find(needle).map(|at| row[..at].chars().count());
+        match spot {
+            Spot::Tab(i) => {
+                let name = self.app.tabs().get(i)?.name();
+                Some((find(top, name)?, 0))
+            }
+            Spot::File => Some((find(top, "File")?, 0)),
+            Spot::Facts => Some((find(top, "not saved")?, 0)),
+            Spot::Button => {
+                let bar = rows.last()?;
+                Some((
+                    find(bar, "[")?.saturating_add(1),
+                    rows.len().saturating_sub(1),
+                ))
+            }
+            Spot::Row => Some((4, 4)),
+            Spot::Outside => Some((
+                usize::from(size.cols.saturating_sub(1)),
+                usize::from(size.rows / 2),
+            )),
+        }
+    }
+
+    /// Hands the TUI `event`, as a macro's player hands it a step, and
+    /// answers everything it causes.
+    pub fn hand(&mut self, event: Event) -> Did {
+        let mut did = Did::default();
+        self.event(event, &mut did);
+        self.play_fix(&mut did);
+        did
+    }
+
+    /// Plays the fix `[f] Fix` asked for, as the port's loop plays it once
+    /// the TUI rests, and answers everything it causes. The screen is drawn
+    /// after each step, as the loop draws it after each turn, since a tab
+    /// reads what it lists when it is drawn.
+    fn play_fix(&mut self, did: &mut Did) {
+        let Some(fix) = self.app.take_fix() else {
+            return;
+        };
+        let Ok(mut playing) = Playing::new(fix, Pace::Off) else {
+            return;
+        };
+        for _ in 0..FIX_STEPS {
+            if self.exited.is_some() {
+                return;
+            }
+            match playing.rested(&self.app) {
+                Next::Event(event) => {
+                    self.event(event, did);
+                    let _ = self.draw();
+                }
+                Next::Pause(_) => {}
+                Next::Idle | Next::Leave(_) => return,
+            }
+        }
+        panic!("a fix does not end within {FIX_STEPS} steps");
     }
 
     fn event(&mut self, event: Event, did: &mut Did) {
@@ -333,9 +372,10 @@ impl Sim {
         self.answer(out, did);
     }
 
-    /// Answers `effects`, and the effects the answers cause, in order.
+    /// Answers `effects`, and the effects the answers cause, in order, as
+    /// the port's loop does.
     fn answer(&mut self, effects: Vec<Effect>, did: &mut Did) {
-        let mut queue: std::collections::VecDeque<Effect> = effects.into();
+        let mut queue: VecDeque<Effect> = effects.into();
         let mut n = 0usize;
         while let Some(effect) = queue.pop_front() {
             n = n.saturating_add(1);
@@ -344,66 +384,108 @@ impl Sim {
                 break;
             }
             let event = match effect {
-                Effect::Write(bytes) => {
+                Effect::Write(bytes) | Effect::Trial { bytes, .. } => {
                     for reply in self.terminal(&bytes, did) {
-                        queue.extend(self.app.event(Event::Input(Input::Reply(reply))));
+                        queue.extend(self.app.event(Event::Reply(reply)));
                     }
                     continue;
                 }
-                Effect::Wait(_) => continue,
                 Effect::Exit(status) => {
                     did.effects.push(format!("exit {status}"));
                     did.exit = Some(status);
                     self.exited = Some(status);
+                    // the port turns mouse reporting off as it leaves
+                    self.mouse = false;
                     continue;
+                }
+                Effect::Desk(Op::Devices) => {
+                    did.effects.push("devices".into());
+                    Event::Devices(Some(self.bench.present.clone()))
+                }
+                Effect::Desk(Op::SystemFont { name, paths }) => {
+                    did.effects.push("system font".into());
+                    Event::FontReady(Ok(Readied {
+                        name,
+                        fonts: paths.iter().map(|p| ready(p)).collect(),
+                    }))
+                }
+                // the simulated machine has no root step, so root grants
+                // no trial
+                Effect::Grant { font, .. } => {
+                    did.effects.push("grant".into());
+                    Event::Granted {
+                        font,
+                        done: Err("no root here".to_owned()),
+                    }
+                }
+                Effect::Desk(Op::Prepare) => {
+                    did.effects.push("prepare".into());
+                    Event::Save(Came::Read(Ok(self.bench.installed.clone())))
                 }
                 Effect::Install(plan) => {
                     did.effects.push("install".into());
-                    let _ = plan;
-                    self.desk.installed.clone_from(&self.desk.draft);
-                    vtium_config::tui::fixture::frits_install(
-                        &mut self.desk.frits,
-                        &mut self.desk.installed_frits,
-                    );
-                    Event::Installed(Ok(self.desk.draft()))
+                    // the system's file: the step reads where vtium runs
+                    // and asks first, and saves nothing yet
+                    if plan.after == After::Caller && !self.scratch_copy {
+                        Event::Save(Came::Saved(Ok(Saved {
+                            installed: self.bench.installed.clone(),
+                            said: String::new(),
+                            step: Step::Asks(question()),
+                        })))
+                    } else {
+                        self.bench.saves = self.bench.saves.saturating_add(1);
+                        let installed = if self.scratch_copy {
+                            let content = self.app.shared().document().content();
+                            vtium_config_tui::player::scratch::would_install(
+                                &self.bench.installed,
+                                content,
+                            )
+                        } else {
+                            installed_after(&self.bench.installed, &plan)
+                        };
+                        self.bench.installed = installed.clone();
+                        let mut saved =
+                            Saved::done(installed, "vtium-config apply: installed.".into());
+                        saved.step = Step::Done(outcome(plan.after));
+                        Event::Save(Came::Saved(Ok(saved)))
+                    }
                 }
-                Effect::InstallFont => {
-                    did.effects.push("install font".into());
-                    Event::Installed(Ok(vtium_config::tui::fixture::font_installed()))
+                // the stand-in editor saves the copy with one line more,
+                // which the check passes
+                Effect::Editor { text, .. } => {
+                    did.effects.push("editor".into());
+                    Event::Edited(Ok(Edited {
+                        text: format!("{text}# edited as text\n"),
+                        problems: Vec::new(),
+                        count: 0,
+                    }))
                 }
-                Effect::Describe(paths) => Event::Described(
-                    paths
-                        .into_iter()
-                        .map(|p| {
-                            let d = vtium_config::tui::fixture::described(&p);
-                            (p, d)
-                        })
-                        .collect(),
-                ),
-                Effect::Desk(op) => {
-                    did.effects.push(op_word(&op).into());
-                    let done = self.desk.run(&op);
-                    Event::Desked(op, done)
+                Effect::Desk(Op::Check) => {
+                    did.effects.push("check".into());
+                    continue;
                 }
-                Effect::Specimen { font, height, .. } => Event::Detailed {
-                    font,
-                    height,
-                    result: Err("no helper in the scenarios".into()),
-                },
-                Effect::Cell { font, height } => Event::Celled {
-                    font,
-                    height,
-                    cell: Err("no helper in the scenarios".into()),
-                },
-                Effect::Picture(_) | Effect::ScreenPicture(_) => {
-                    Event::Pictured(Err("no helper in the scenarios".into()))
+                Effect::Desk(Op::Versions) => {
+                    did.effects.push("history".into());
+                    continue;
                 }
-                Effect::Summary { font, height } => Event::Summarized {
-                    font,
-                    height,
-                    summary: Err("no helper in the scenarios".into()),
-                },
-                Effect::Sources(_) => Event::Sourced(Vec::new()),
+                // the stand-in machine keeps no batch, so the reads the
+                // fixture gave at start stand
+                Effect::Desk(Op::Fonts) => {
+                    did.effects.push("fonts".into());
+                    continue;
+                }
+                // the previews and the font helper's answers are effects
+                // the loop does not perform yet, as the port's loop does
+                // not; a wait ends only when the walk says so
+                Effect::Wait(_)
+                | Effect::Specimen { .. }
+                | Effect::Cell { .. }
+                | Effect::Picture(_)
+                | Effect::ScreenPicture(_)
+                | Effect::Summary { .. }
+                | Effect::Sources(_)
+                | Effect::Describe(_)
+                | Effect::Pointers { .. } => continue,
             };
             queue.extend(self.app.event(event));
         }
@@ -411,29 +493,29 @@ impl Sim {
 
     /// The stand-in terminal reads `bytes`: it follows mouse reporting,
     /// and answers the TUI's queries in the order they come, as every
-    /// terminal of the VT100 line does. XTVERSION gets the terminal's
-    /// name. In a vtium console that switches fonts, it takes each OSC 50
-    /// switch and answers each OSC 50 query with the font it draws. DA1
-    /// gets its reply in every terminal.
+    /// terminal of the VT100 line does. XTVERSION gets the terminal's name
+    /// from a vtium console. A vtium console that switches fonts takes
+    /// each OSC 50 switch and answers each OSC 50 query with the font it
+    /// draws, and the trial query with the trial it runs. DA1 gets
+    /// its reply in every terminal.
     fn terminal(&mut self, bytes: &[u8], did: &mut Did) -> Vec<Reply> {
         let text = String::from_utf8_lossy(bytes);
-        if text.contains("\x1b[?1000h") {
-            self.mouse = true;
-            did.effects.push("mouse on".into());
-        }
         if text.contains("\x1b[?1000l") {
             self.mouse = false;
             did.effects.push("mouse off".into());
+        }
+        if text.contains("\x1b[?1000h") {
+            self.mouse = true;
+            did.effects.push("mouse on".into());
         }
         let mut replies = Vec::new();
         let mut rest = text.as_ref();
         while let Some(at) = rest.find('\x1b') {
             rest = &rest[at..];
             if let Some(after) = rest.strip_prefix("\x1b[>q") {
-                replies.push(Reply::Version(match self.term {
-                    Term::Vtium | Term::OpsOff => "vtium(0.1.0)".into(),
-                    Term::Other => "XTerm(390)".into(),
-                }));
+                if self.term != Term::Other {
+                    replies.push(Reply::Version("vtium(0.1.0)".into()));
+                }
                 rest = after;
             } else if let Some(after) = rest.strip_prefix("\x1b[c") {
                 replies.push(Reply::Attributes);
@@ -449,11 +531,21 @@ impl Sim {
                     }
                     continue;
                 }
-                did.switches = did.switches.saturating_add(1);
-                did.effects.push("switch".into());
-                if self.term == Term::Vtium && name != "broken" {
-                    self.console_font = name.to_owned();
+                if name == "trial:?" {
+                    if self.term == Term::Vtium {
+                        let ran = self.console_trial.clone().unwrap_or_default();
+                        replies.push(Reply::Font(format!("trial:{ran}")));
+                    }
+                    continue;
                 }
+                did.effects.push("switch".into());
+                if self.term == Term::Vtium {
+                    self.console_font = named(name).to_owned();
+                    self.console_trial = trial_of(name);
+                }
+            } else if let Some(apc) = rest.strip_prefix("\x1b_") {
+                // a kitty graphics query, which no stand-in answers
+                rest = apc.split_once("\x1b\\").map_or("", |(_, after)| after);
             } else {
                 rest = &rest[1..];
             }
@@ -461,29 +553,302 @@ impl Sim {
         replies
     }
 
+    /// The screen as ratatui's buffer.
+    pub fn draw(&self) -> Buffer {
+        draw(&self.app)
+    }
+
     /// The screen as text, one line per row.
     pub fn screen(&self) -> Vec<String> {
-        vtium_config::tui::view::screen(&self.app)
-            .iter()
-            .map(vtium_config::tui::view::text)
-            .collect()
+        rows(&self.draw())
+    }
+
+    /// What the desk keeps as the open configuration's draft.
+    pub fn draft(&self) -> Option<Content> {
+        let shared = self.app.shared();
+        let name = shared.document().name();
+        shared.documents.desk().read(name).ok().flatten()
     }
 }
 
-fn op_word(op: &Op) -> &'static str {
-    match op {
-        Op::Open => "open",
-        Op::Write(_) => "save",
-        Op::Check(_) => "check",
-        Op::Prepare => "prepare",
-        Op::Revert => "revert",
-        Op::New => "new",
-        Op::Delete => "delete",
-        Op::History => "history",
-        Op::Restore(_) => "restore",
-        Op::Devices => "devices",
-        Op::Resource { .. } => "resource",
-        Op::SystemFont(_) => "system font",
-        Op::FontSet { .. } => "font set",
+/// The font file `source` readied as a system font, as the machine's
+/// check finds it: a new file in the system's fonts folder.
+fn ready(source: &Path) -> Ready {
+    let file = source.file_name().map(PathBuf::from).unwrap_or_default();
+    let target = PathBuf::from("/usr/local/share/fonts").join(file);
+    Ready {
+        source: source.to_owned(),
+        target,
+        placement: Placement::New,
     }
+}
+
+/// What is installed after the privileged step installs `plan` over
+/// `installed`: its vtium.conf, its font sets and its removals.
+fn installed_after(installed: &Installed, plan: &Plan) -> Installed {
+    let mut after = installed.clone();
+    let stem = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().into_owned());
+    for file in &plan.files {
+        if file.path.file_name().is_some_and(|n| n == "vtium.conf") {
+            after.text = Some(file.new.clone());
+        } else if file.path.extension().is_some_and(|e| e == "vtfrit")
+            && let Some(name) = stem(&file.path)
+        {
+            after.frits.insert(name, file.new.clone().into_bytes());
+        }
+    }
+    for removal in &plan.removals {
+        if let Some(name) = stem(&removal.path) {
+            after.frits.remove(&name);
+        }
+    }
+    after
+}
+
+/// The screen `app` draws, as ratatui's buffer.
+pub fn draw(app: &App) -> Buffer {
+    let size = app.size();
+    let mut terminal = match Terminal::new(TestBackend::new(size.cols, size.rows)) {
+        Ok(t) => t,
+        Err(e) => panic!("a test terminal: {e}"),
+    };
+    if let Err(e) = terminal.draw(|f| vtium_config_tui::view::draw(app, f)) {
+        panic!("a frame: {e}");
+    }
+    terminal.backend().buffer().clone()
+}
+
+/// Each row of `buf` as text, one symbol for each cell, so a wide
+/// character's second cell adds nothing.
+pub fn rows(buf: &Buffer) -> Vec<String> {
+    let a = buf.area;
+    (a.y..a.bottom())
+        .map(|y| {
+            let mut row = String::new();
+            // a symbol two cells wide, such as 中 or கொ, hides the cell
+            // after it, which the row leaves out
+            let mut hidden = 0;
+            for x in a.x..a.right() {
+                if hidden > 0 {
+                    hidden -= 1;
+                    continue;
+                }
+                let symbol = buf.cell((x, y)).map_or(" ", |c| c.symbol());
+                hidden = width(symbol).saturating_sub(1);
+                row.push_str(symbol);
+            }
+            row
+        })
+        .collect()
+}
+
+/// The cells `s` takes, as ratatui measures it.
+pub fn width(s: &str) -> usize {
+    ratatui_core::text::Span::raw(s).width()
+}
+
+/// The highlighted row of the viewer: the first row under the top row,
+/// above the action bar, that holds a letter in reverse video, with the
+/// first and last column of its reversed cells.
+fn highlight(buf: &Buffer) -> Option<(u16, u16, u16)> {
+    use ratatui_core::style::Modifier;
+    let a = buf.area;
+    let reversed = |x: u16, y: u16| {
+        buf.cell((x, y))
+            .is_some_and(|c| c.modifier.contains(Modifier::REVERSED))
+    };
+    (a.y.saturating_add(1)..a.bottom().saturating_sub(1)).find_map(|y| {
+        let lit = (a.x..a.right()).any(|x| {
+            reversed(x, y)
+                && buf
+                    .cell((x, y))
+                    .is_some_and(|c| c.symbol().chars().any(char::is_alphanumeric))
+        });
+        let first = (a.x..a.right()).find(|&x| reversed(x, y))?;
+        let last = (a.x..a.right()).rev().find(|&x| reversed(x, y))?;
+        lit.then_some((y, first, last))
+    })
+}
+
+/// The text of the cells of row `y` from column `from` to `to`.
+fn span(buf: &Buffer, y: u16, from: u16, to: u16) -> String {
+    (from..=to)
+        .map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol()))
+        .collect()
+}
+
+/// The group the highlighted item belongs to, as the screen heads it:
+/// the first word of the nearest row above the highlighted row, in its
+/// columns, that starts further left, such as `Font` of `Font sets` over
+/// a font set. Only the first word counts, so a count beside a heading,
+/// or the name of the terminal a card heads, does not tell two states
+/// apart. Where no row is highlighted, the column heading over the box
+/// drawn in heavy lines, which is how the Flow tab highlights, as
+/// `TERMINALS`. Where the list has scrolled its heading off the screen,
+/// the next heading below with a `^` before it, as `^Color` for the font
+/// sets over Color schemes. A row with no heading over or under it, as a
+/// filter line, is named by its own first word after a `=`, as `=Show:`.
+/// Empty where the screen highlights nothing.
+pub fn group(buf: &Buffer) -> String {
+    // a tree's row starts with its mark, ▸ or ▾, before its first word
+    let first_word = |text: &str| {
+        text.split_whitespace()
+            .find(|w| w.chars().any(char::is_alphanumeric))
+            .unwrap_or_default()
+            .to_owned()
+    };
+    let Some((y, from, to)) = highlight(buf) else {
+        return heavy_box_heading(buf).unwrap_or_default();
+    };
+    // the highlighted row's column starts after the nearest rule of
+    // panes to its left, so its indent and a heading's are measured alike
+    let left = (buf.area.x..from)
+        .rev()
+        .find(|&x| buf.cell((x, y)).is_some_and(|c| c.symbol() == "│"))
+        .map_or(buf.area.x, |x| x.saturating_add(1));
+    let indent = |text: &str| text.chars().take_while(|c| *c == ' ').count();
+    let own = indent(&span(buf, y, left, to));
+    // the nearest row in `rows` that starts further left, until a rule or
+    // a box's edge
+    let heading = |rows: &mut dyn Iterator<Item = u16>| -> Option<String> {
+        for r in rows {
+            let text = span(buf, r, left, to);
+            let trimmed = text.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if trimmed.starts_with(BOX) {
+                return None;
+            }
+            if indent(&text) < own {
+                return Some(first_word(trimmed));
+            }
+        }
+        None
+    };
+    let top = buf.area.y.saturating_add(1);
+    let bottom = buf.area.bottom().saturating_sub(1);
+    if let Some(h) = heading(&mut (top..y).rev()) {
+        return h;
+    }
+    // a list scrolled past its heading: the group before the next heading
+    if let Some(h) = heading(&mut (y.saturating_add(1)..bottom)) {
+        return format!("^{h}");
+    }
+    // a row with no heading over or under it, as a filter line, by its
+    // own first word
+    format!("={}", first_word(span(buf, y, left, to).trim()))
+}
+
+/// Whether `word` is a heading's word in capitals, as `DISPLAYS`.
+fn capitals(word: &str) -> bool {
+    word.chars().count() > 1 && word.chars().all(|c| c.is_ascii_uppercase() || c == '\'')
+}
+
+/// The characters that start a row of a box or a rule, where the search
+/// for a heading stops.
+const BOX: [char; 8] = ['─', '┌', '└', '│', '┏', '┗', '╔', '╚'];
+
+/// The heading over the box drawn in heavy lines: the nearest row above
+/// the box, in its first columns, whose first word is in capitals, such
+/// as `DISPLAYS`, skipping the rows of other boxes. Under a rule, the
+/// section's own heading at the left of the row under the rule, with the
+/// box's first word, as `NEW Terminal` for NEW PATH's terminal box. `None`
+/// where the screen draws no such box.
+fn heavy_box_heading(buf: &Buffer) -> Option<String> {
+    let a = buf.area;
+    let (x, y) = (a.y..a.bottom()).find_map(|y| {
+        (a.x..a.right())
+            .find(|&x| buf.cell((x, y)).is_some_and(|c| c.symbol() == "┏"))
+            .map(|x| (x, y))
+    })?;
+    let to = x.saturating_add(12).min(a.right().saturating_sub(1));
+    for above in (a.y.saturating_add(1)..y).rev() {
+        let text = span(buf, above, x, to);
+        let trimmed = text.trim_start();
+        if trimmed.starts_with('─') && trimmed.trim_end().chars().all(|c| c == '─') {
+            let under = span(
+                buf,
+                above.saturating_add(1),
+                a.x,
+                a.right().saturating_sub(1),
+            );
+            let section = under.split_whitespace().next().unwrap_or_default();
+            if !capitals(section) {
+                return None;
+            }
+            // a plain word that names the box's kind, as `Terminal`, and
+            // not a device's name
+            let below = y.checked_add(1)?;
+            let end = (x.saturating_add(1)..a.right())
+                .find(|&e| buf.cell((e, below)).is_some_and(|c| c.symbol() == "┃"))?;
+            let title = span(buf, below, x.saturating_add(1), end.saturating_sub(1));
+            let first = title.split_whitespace().next().unwrap_or_default();
+            let mut letters = first.chars();
+            let plain = letters.next().is_some_and(|c| c.is_ascii_uppercase())
+                && letters.clone().count() > 2
+                && letters.all(|c| c.is_ascii_lowercase());
+            return Some(if plain {
+                format!("{section} {first}")
+            } else {
+                section.to_owned()
+            });
+        }
+        let word = trimmed.split_whitespace().next().unwrap_or_default();
+        if capitals(word) {
+            return Some(word.to_owned());
+        }
+    }
+    None
+}
+
+/// The stand-in machine's answer to where vtium runs, before Save saves
+/// the system's file: vtium runs on VTs 2 to 6, and a head names VT 12,
+/// where a getty runs.
+pub fn question() -> Question {
+    Question {
+        enable: vec![(12, vec!["side".to_owned()])],
+        start: vec![12],
+        restart: vec![2, 3, 4, 5, 6],
+        ends: vec![(12, "getty@tty12".to_owned())],
+    }
+}
+
+/// What became of the VTs after the stand-in's save, as the answer
+/// `after` chose: started and restarted after a yes, nothing after a no.
+pub fn outcome(after: After) -> Option<Outcome> {
+    let applied = match after {
+        After::Caller => return None,
+        After::Restart => Applied::Done(vec![2, 3, 4, 5, 6, 12]),
+        After::Enable => Applied::Declined,
+    };
+    Some(Outcome {
+        refused: Vec::new(),
+        applied,
+        unread: false,
+    })
+}
+
+/// The trial an OSC 50 switch's `pt` starts, as the console's
+/// `trial:?` reports it once the console takes it: `SIZE:NAME`, at 16 pt
+/// where the trial names no size. A plain switch, `keep:` and `back:` end
+/// a trial and start none.
+fn trial_of(pt: &str) -> Option<String> {
+    let (size, name) = pt.strip_prefix("trial:")?.split_once(':')?;
+    let size = if size.is_empty() { "16" } else { size };
+    Some(format!("{size}:{name}"))
+}
+
+/// The font an OSC 50 switch's `pt` names, as the console reads it: the
+/// name itself, or the name after one of the trial's forms,
+/// `trial:SIZE:`, `keep:` or `back:`.
+fn named(pt: &str) -> &str {
+    pt.strip_prefix("keep:")
+        .or_else(|| pt.strip_prefix("back:"))
+        .or_else(|| {
+            pt.strip_prefix("trial:")
+                .and_then(|rest| rest.split_once(':'))
+                .map(|(_, name)| name)
+        })
+        .unwrap_or(pt)
 }

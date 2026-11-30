@@ -173,12 +173,14 @@ fn an_activation_waits_in_the_draft_and_installs_with_it() {
     assert!(
         active
             .out
-            .contains("font\tROOT/res/mine.ttf\tactivates on install\n"),
+            .contains("font\tROOT/res/mine.ttf\tactivates on install\tthe draft\n"),
         "{}",
         active.out
     );
     assert!(
-        active.out.starts_with("font\tbuilt-in\talways active\n"),
+        active
+            .out
+            .starts_with("font\tbuilt-in\talways active\tbuilt in\n"),
         "{}",
         active.out
     );
@@ -198,7 +200,9 @@ fn an_activation_waits_in_the_draft_and_installs_with_it() {
     assert_eq!(mode & 0o777, 0o644);
     let active = f.ok(&["active"]);
     assert!(
-        active.out.contains("font\tROOT/res/mine.ttf\tactive\n"),
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactive\tbatch.conf\n"),
         "{}",
         active.out
     );
@@ -258,7 +262,12 @@ fn a_missing_batch_file_starts_from_the_list_of_a_fresh_install() {
     let h = fixture("fresh-same");
     h.desk();
     let ran = h.ok(&["activate", &fresh_fonts()[1]]);
-    assert!(ran.out.contains("already active"), "{}", ran.out);
+    assert!(
+        ran.out
+            .contains(vtium_config_core::batch::words::ALREADY_ACTIVE),
+        "{}",
+        ran.out
+    );
     assert!(!h.changes("desk").exists());
 }
 
@@ -297,7 +306,7 @@ fn the_built_in_font_cannot_be_deactivated() {
         assert_eq!(ran.status, 1, "{word}: {}{}", ran.out, ran.err);
         assert!(
             ran.err
-                .contains("The built-in font is always active, so it cannot be deactivated."),
+                .contains(vtium_config_core::batch::words::BUILT_IN_CANNOT_DEACTIVATE),
             "{word}: {}",
             ran.err
         );
@@ -538,7 +547,9 @@ fn a_batch_file_that_vtium_refuses_counts_as_missing() {
     assert!(!active.out.contains("evil.ttf"), "{}", active.out);
     for font in fresh_fonts() {
         assert!(
-            active.out.contains(&format!("font\t{font}\tactive\n")),
+            active
+                .out
+                .contains(&format!("font\t{font}\tactive\tfresh install\n")),
             "{font} missing from {}",
             active.out
         );
@@ -601,7 +612,9 @@ fn a_batch_file_with_a_line_that_is_not_utf_8_is_read_as_vtium_reads_it() {
     f.desk();
     let active = f.ok(&["active"]);
     assert!(
-        active.out.contains("font\tROOT/res/mine.ttf\tactive\n"),
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactive\tbatch.conf\n"),
         "{}",
         active.out
     );
@@ -622,17 +635,36 @@ fn a_batch_file_with_a_line_that_is_not_utf_8_is_read_as_vtium_reads_it() {
 /// reader: the same batch, and for a file vtium refuses, the same words.
 #[test]
 fn vtium_config_reads_the_batch_file_as_vtium_reads_it() {
-    use vtium_config::batch::Installed;
+    use vtium_config::batch::{Folders, Installed, Start};
     use vtium_settings::batch::{Batch, Entry, Finding};
     let f = fixture("same-reader");
     let file = f.path("etc/batch.conf");
     let euid = rustix::process::geteuid().as_raw();
     let trust = vtium_settings::Trust::running_as(euid);
     let fresh = || Batch::new(vec![Entry::Path(PathBuf::from("/fresh/one.ttf"))]);
+    // a package's list beside the batch file, which both readers add
+    let (package, admin) = (f.path("etc/package-lists"), f.path("etc/batch.d"));
+    std::fs::create_dir_all(&package).expect("the packages' folder");
+    std::fs::write(
+        package.join("vtium-fonts.conf"),
+        format!("{}\n", f.arg("res/other.ttf")),
+    )
+    .expect("a package's list");
+    let start = Start {
+        fresh: fresh(),
+        folders: Folders {
+            package: package.clone(),
+            admin: admin.clone(),
+        },
+        trust: trust.clone(),
+    };
     let compare = |case: &str| {
         let ours = Installed::read(&file, euid);
-        let theirs = Batch::read(&file, &trust, fresh());
-        assert_eq!(ours.base(&fresh()), theirs.batch, "{case}");
+        let mut theirs = Batch::read(&file, &trust, fresh());
+        theirs.add_lists(&package, &admin, &trust);
+        assert!(theirs.batch.holds(&f.path("res/other.ttf")), "{case}");
+        assert_eq!(ours.base(&start), theirs.batch, "{case}");
+        assert_eq!(ours.view(&start).list_files(), theirs.list_files, "{case}");
         match (&ours, theirs.findings.first()) {
             (Installed::Refused(why), Some(finding @ Finding::Refused { .. })) => {
                 assert_eq!(*why, finding.to_string(), "{case}");
@@ -803,7 +835,7 @@ fn one_activation_past_the_bound_is_refused_and_the_draft_keeps_the_rest() {
         |_| None,
     )
     .expect("the store");
-    let paths = vtium_config::tui::Paths {
+    let paths = vtium_config::places::Paths {
         configdir: f.path("etc"),
         frits: Ok(f.path("etc/fonts")),
         drafts: f.path("home/drafts"),
@@ -846,4 +878,247 @@ fn one_activation_past_the_bound_is_refused_and_the_draft_keeps_the_rest() {
     resources.save().expect("the draft keeps its changes");
     let active = f.ok(&["active"]);
     assert!(!active.out.contains(&font), "{}", active.out);
+}
+
+/// `active` on the record's example machine: a package's list that
+/// activates a font, names one that is not installed and names one that a
+/// `-` line of batch.conf turns off; a second package's list that root
+/// turns off with a link to /dev/null; and a font the draft activates.
+/// Each line has four columns, the fourth saying where the state comes
+/// from, and one line follows for each entry in the folders of lists.
+///
+/// References:
+/// - ADR-1205 D4, as amended on 2026-11-27: what `vtium config active` prints, and its example.
+#[test]
+fn active_names_where_each_state_comes_from_and_lists_the_lists() {
+    let f = fixture("active-lists");
+    for dir in ["etc/package-lists", "etc/batch.d"] {
+        std::fs::create_dir_all(f.path(dir)).expect("a folder of lists");
+    }
+    std::fs::write(f.path("res/tiny5.bdf"), "a font\n").expect("a font");
+    std::fs::write(f.path("res/bold.ttf"), "a font\n").expect("a font");
+    std::fs::write(
+        f.path("etc/package-lists/vtium-fonts.conf"),
+        format!(
+            "# the fonts vtium-fonts activates\n{}\n{}\n{}\n",
+            f.arg("res/tiny5.bdf"),
+            f.arg("res/cjk.ttc"),
+            f.arg("res/bold.ttf")
+        ),
+    )
+    .expect("a package's list");
+    std::fs::write(
+        f.path("etc/package-lists/other-fonts.conf"),
+        format!("{}\n", f.arg("res/other.ttf")),
+    )
+    .expect("a package's list");
+    std::os::unix::fs::symlink("/dev/null", f.path("etc/batch.d/other-fonts.conf"))
+        .expect("root's link to /dev/null");
+    std::fs::write(
+        f.path("etc/batch.conf"),
+        format!("-{}\n", f.arg("res/bold.ttf")),
+    )
+    .expect("a batch file");
+    f.desk();
+    f.ok(&["activate", &f.arg("res/mine.ttf")]);
+    let active = f.ok(&["active"]);
+    assert_eq!(
+        active.out,
+        "\
+font\tbuilt-in\talways active\tbuilt in
+font\tROOT/res/tiny5.bdf\tactive\tvtium-fonts
+font\tROOT/res/cjk.ttc\tnot installed\tvtium-fonts
+font\tROOT/res/bold.ttf\tnot active\tbatch.conf
+font\tROOT/res/mine.ttf\tactivates on install\tthe draft
+list\tROOT/etc/package-lists/other-fonts.conf\tturned off\tROOT/etc/batch.d/other-fonts.conf
+list\tROOT/etc/batch.d/other-fonts.conf\tturned off\tROOT/etc/batch.d/other-fonts.conf
+list\tROOT/etc/package-lists/vtium-fonts.conf\tread\tROOT/etc/package-lists/vtium-fonts.conf
+",
+        "{}",
+        active.err
+    );
+    // a font a list activates can be deactivated, and the draft says so
+    f.ok(&["deactivate", &f.arg("res/tiny5.bdf")]);
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/tiny5.bdf\tdeactivates on install\tthe draft\n"),
+        "{}",
+        active.out
+    );
+}
+
+/// An install writes a `-` line to deactivate a font that a package's
+/// list activates, and takes the line out to activate it again, adding no
+/// line of its own; the first batch file, written from the list of a
+/// fresh install, copies none of the list's paths.
+///
+/// References:
+/// - ADR-1205 D4, as amended on 2026-11-27: how vtium-config deactivates a package's font, and never copies a package's list into batch.conf.
+#[test]
+fn an_install_turns_a_listed_font_off_with_a_dash_line_and_copies_no_list() {
+    let f = fixture("install-lists");
+    std::fs::create_dir_all(f.path("etc/package-lists")).expect("the packages' folder");
+    std::fs::write(
+        f.path("etc/package-lists/vtium-fonts.conf"),
+        format!("{}\n{}\n", f.arg("res/mine.ttf"), f.arg("res/other.ttf")),
+    )
+    .expect("a package's list");
+    f.desk();
+    let mine = f.arg("res/mine.ttf");
+    f.ok(&["deactivate", &mine]);
+    f.ok(&["install"]);
+    let listed = f.listed();
+    assert!(listed.contains(&format!("-{mine}")), "{listed:?}");
+    assert!(!listed.contains(&mine), "{listed:?}");
+    assert!(!listed.contains(&f.arg("res/other.ttf")), "{listed:?}");
+    for font in fresh_fonts() {
+        assert!(listed.contains(&font), "{font} missing from {listed:?}");
+    }
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tnot active\tbatch.conf\n"),
+        "{}",
+        active.out
+    );
+    f.ok(&["activate", &mine]);
+    f.ok(&["install"]);
+    let listed = f.listed();
+    assert!(
+        !listed.iter().any(|l| l.ends_with("res/mine.ttf")),
+        "{listed:?}"
+    );
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactive\tvtium-fonts\n"),
+        "{}",
+        active.out
+    );
+}
+
+/// The console this workspace builds, which judges a draft the way the
+/// install's own check judges it.
+#[path = "common/console.rs"]
+mod console;
+
+/// `activate --needed` activates, in the draft, each font that the
+/// draft's font sets use and that is installed and trusted but not active,
+/// as the TUI's Activate needed fonts does. A font turned off on purpose stays
+/// off, and a font that is not installed cannot be activated: each gets a
+/// line of its own. The check here is the console this workspace builds.
+/// Until the install it still says `PATH is not active` of a font the
+/// draft activates, as `activate PATH` shows, and `activate --needed`
+/// leaves that line out, because both read the console's own wording.
+///
+/// References:
+/// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts through the normal activation path, and fonts turned off on purpose staying off.
+#[test]
+fn activate_needed_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart() {
+    let f = fixture("missing");
+    script::executable(
+        &f.path("vtium"),
+        &format!("#!/bin/sh\nexec '{}' \"$@\"\n", console::vtium().display()),
+    );
+    let (mine, off, gone) = (
+        f.arg("res/mine.ttf"),
+        f.arg("res/off.ttf"),
+        f.arg("res/gone.ttf"),
+    );
+    std::fs::write(f.path("res/off.ttf"), "a font\n").expect("a font");
+    std::fs::write(f.path("etc/batch.conf"), format!("-{off}\n")).expect("a batch file");
+    std::fs::write(
+        f.path("etc/fonts/monoid.vtfrit"),
+        format!("source=file:{mine}\nsource=file:{off}\nsource=file:{gone}\n"),
+    )
+    .expect("a frit");
+    std::fs::write(
+        f.path("etc/vtium.conf"),
+        format!(
+            "font-frits = {}\nfont-name = monoid\n{INSTALLED}",
+            f.arg("etc/fonts")
+        ),
+    )
+    .expect("vtium.conf");
+    f.desk();
+    let listed = "activate\tfont\tROOT/res/mine.ttf\nstays off\tfont\tROOT/res/off.ttf\tturned off on purpose in batch.conf\ncannot activate\tfont\tROOT/res/gone.ttf\tnot installed\n";
+    let dry = f.ok(&["activate", "--needed", "--dry-run"]);
+    assert_eq!(dry.out, format!("{listed}nothing was saved (--dry-run)\n"));
+    assert!(!f.changes("desk").exists(), "a dry run saves nothing");
+    // the console's own words for a font that is not active
+    let not_active = "ROOT/res/mine.ttf is not active";
+    let one = f.ok(&["activate", &mine]);
+    assert!(one.out.contains(not_active), "{}", one.out);
+    f.ok(&["revert"]);
+    let ran = f.ok(&["activate", "--needed"]);
+    assert!(ran.out.starts_with(listed), "{}", ran.out);
+    assert!(!ran.out.contains(not_active), "{}", ran.out);
+    assert!(
+        ran.out.contains("ROOT/res/off.ttf is not active"),
+        "the check still warns of the font turned off on purpose: {}",
+        ran.out
+    );
+    assert!(
+        ran.out
+            .contains("draft desk: 1 change to the active resources · "),
+        "{}",
+        ran.out
+    );
+    let active = f.ok(&["active"]);
+    assert!(
+        active
+            .out
+            .contains("font\tROOT/res/mine.ttf\tactivates on install\tthe draft"),
+        "{}",
+        active.out
+    );
+    // nothing is left to activate, and nothing more is saved
+    let again = f.ok(&["activate", "--needed"]);
+    assert_eq!(
+        again.out,
+        "Nothing to activate.\nstays off\tfont\tROOT/res/off.ttf\tturned off on purpose in batch.conf\ncannot activate\tfont\tROOT/res/gone.ttf\tnot installed\n"
+    );
+}
+
+/// `activate --needed` with every font active says so, takes no path,
+/// and belongs to `activate` alone. The flag's old name, `--missing`, is
+/// an unknown option, with no alias.
+#[test]
+fn activate_needed_says_when_every_font_is_active_and_takes_no_path() {
+    let f = fixture("missing-none");
+    f.desk();
+    let ran = f.ok(&["activate", "--needed"]);
+    assert_eq!(ran.out, "Every font the configuration uses is active.\n");
+    let both = f.run(&["activate", "--needed", &f.arg("res/mine.ttf")]);
+    assert_eq!(both.status, 2, "{}{}", both.out, both.err);
+    assert!(
+        both.err
+            .contains("activate takes either --needed or the paths of resources, not both"),
+        "{}",
+        both.err
+    );
+    let deactivate = f.run(&["deactivate", "--needed"]);
+    assert_eq!(deactivate.status, 2, "{}{}", deactivate.out, deactivate.err);
+    assert!(
+        deactivate
+            .err
+            .contains("deactivate takes no option --needed"),
+        "{}",
+        deactivate.err
+    );
+    let old = f.run(&["activate", "--missing"]);
+    assert_eq!(old.status, 2, "{}{}", old.out, old.err);
+    assert!(
+        old.err.contains("activate takes no option --missing"),
+        "{}",
+        old.err
+    );
+    assert!(
+        !f.changes("desk").exists(),
+        "the refused flag saves nothing"
+    );
 }

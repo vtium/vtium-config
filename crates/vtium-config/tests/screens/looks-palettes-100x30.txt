@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft workstation · 1 change · no problems                  text preview · live trial on font sets
-----------------------------------------------------------------------------------------------------
-   minspec-16
-   proof
-   tiny5
-   unifont
-   unscii-8
-
- Color schemes
-   legacy
-   vga
-   nord
-   solarized
-   solarized-black
-   solarized-white
-   soft-black
-   base16-dark
-   base16-light
-   dusk
-   paper
-
- 0-7
- 8-15
- Text    ~/notes $ ls -l todo.txt error done
-
- paper: active, trusted.
-
-----------------------------------------------------------------------------------------------------
- ↑↓ move  Enter open  Space activate  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Looks                            │ Color scheme paper
+   big · 1 font not active        │
+ Font sets                        │ File      /usr/share/vtium/palettes/paper.palette
+   broken                         │ State     ● active · trusted
+   latin1                         │ Used by   no look
+   minspec-16                     │
+   proof                          │
+   tiny5                          │
+ Color schemes                    │
+   legacy                         │
+   vga                            │ ┌ paper's colors ─────────────────────────────────────────────┐
+   nord                           │ │  0 ██ #101820   1 ██ #b42828   2 ██ #2c343c   3 ██ #3a424a  │
+   solarized                      │ │  4 ██ #485058   5 ██ #565e66   6 ██ #646c74   7 ██ #727a82  │
+   solarized-black                │ │  8 ██ #808890   9 ██ #8e969e  10 ██ #9ca4ac  11 ██ #aab2ba  │
+   solarized-white                │ │ 12 ██ #b8c0c8  13 ██ #c6ced6  14 ██ #d4dce4  15 ██ #e2eaf2  │
+   soft-black                     │ │                                                             │
+   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │
+   base16-light                   │ │                                                             │
+   paper                          │ │                                                             │
+   dusk                           │ │                                                             │
+   loose                          │ │                                                             │
+   broken                         │ │                                                             │
+ Pointer themes                   │ │                                                             │
+   vtium's own pictures           │ │                                                             │
+   Adwaita                        │ └─────────────────────────────────────────────────────────────┘
+   stray                          │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit

@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+┌──────────────────────────────────┐────────────────────────────────────────────
+│ New…                             │oard no rule names types into the active t…
+│ Open                           › │                             INPUTS
+├──────────────────────────────────┤───────────────────┐
+│ Undo · nothing to undo  Ctrl+Z   │                   │◄┄┄┄┄┄┄┄┄roaming inputs
+│ Redo · nothing to redo  Ctrl+Y   │ every VT          │
+├──────────────────────────────────┤───────────────────┘
+│ Save…                   Ctrl+S   │
+│ Show changes                     │───────────────────┐         ┌────────────┐
+│ Problems                 Alt+P   │                   │◄─┬──────│ pci-0:3.3  │
+│ Edit as text…                    │ok · every VT      │  ┆      │ not conne… │
+├──────────────────────────────────┤───────────────────┘  ┆      └────────────┘
+│ Revert to saved…                 │┌──────────────────────┐┄┄┄┄┄roaming inputs
+│ History                        › ││ 2026-11-27 09:00     │
+├──────────────────────────────────┤└──────────────────────┘     ┌────────────┐
+│ Quit                         q   │minal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
+└──────────────────────────────────┘───────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
+ ║ Display ║            ║ Terminal                     ║         ║ Input   ║
+ ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
+ ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Enter] Pick                                             [q] Quit

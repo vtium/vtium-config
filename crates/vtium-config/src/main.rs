@@ -11,9 +11,8 @@ fn main() -> ExitCode {
     // child holding only what its spawn hands it. vtium-config hands no child
     // an inherited descriptor on purpose.
     if let Err(e) = vtium_platform::cloexec_above_stdio() {
-        eprintln!(
-            "vtium-config: cannot start safely: cannot mark inherited file descriptors close-on-exec: {e}"
-        );
+        let why = vtium_config::words::cannot_start_safely(&e);
+        eprintln!("{}", vtium_config::words::says(&why));
         return ExitCode::from(1);
     }
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
@@ -26,13 +25,13 @@ fn main() -> ExitCode {
     }
     let euid = rustix::process::geteuid().as_raw();
     if let Some(why) = vtium_config::cli::root_refusal(euid, &args) {
-        eprintln!("vtium-config: {why}");
+        eprintln!("{}", vtium_config::words::says(&why));
         return ExitCode::from(2);
     }
     if let Some((first, rest)) = args.split_first()
-        && first == vtium_config::tui::port::UNBLOCK_ARG
+        && first == vtium_config_tui::port::signals::UNBLOCK_ARG
     {
-        return ExitCode::from(vtium_config::tui::port::run_with_signals(rest));
+        return ExitCode::from(vtium_config_tui::port::signals::run_with_signals(rest));
     }
     let status = vtium_config::cli::run(&args, &mut std::io::stdout(), &mut std::io::stderr());
     ExitCode::from(status)

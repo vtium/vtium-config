@@ -1,0 +1,265 @@
+//! The sample region's cards: a font that covers Ethiopic shows the
+//! Ethiopic card after the sample characters, and a font of Latin, Greek
+//! and Cyrillic alone shows the sample characters card alone. At 80×25
+//! the region holds the sample characters card and the count of the
+//! scripts left out, and at 100×30 as many cards as fit. Each card's
+//! picture goes inside its card, and the sample characters' picture
+//! inside the first card. Where this terminal shows no pictures, a card
+//! shows its sentence as text.
+//!
+//! The screen map's DejaVu Sans Mono covers Latin, Greek and Cyrillic, as
+//! the font helper describes it; a test that needs Ethiopic describes the
+//! font again with Ethiopic and Han added, as Noto Serif Ethiopic and a
+//! CJK font would cover them.
+//!
+//! References:
+//! - ADR-1201 D4, its note of 2026-11-29: the script cards.
+
+mod common;
+
+use std::path::PathBuf;
+
+use common::screen;
+use vtium_config_core::discover::Described;
+use vtium_config_core::fixture;
+use vtium_config_core::preview::{Card, Place};
+use vtium_config_core::ui::{Action, Live, Shared};
+use vtium_config_tab_fonts::{Fonts, words};
+use vtium_config_widgets::tab::Tab;
+
+const DEJAVU: &str = "/usr/share/fonts/TTF/DejaVuSansMono.ttf";
+
+/// The screen map's shared state, with DejaVu Sans Mono described as
+/// covering `more` scripts after its own.
+fn covering(more: &[&'static str]) -> Shared {
+    let mut shared = fixture::padnoir::shared();
+    let Some(Described::Font(mut d)) = shared
+        .found
+        .fonts
+        .file(std::path::Path::new(DEJAVU))
+        .and_then(|f| f.described.clone())
+    else {
+        panic!("DejaVu Sans Mono is not described");
+    };
+    for face in &mut d.faces {
+        face.scripts.extend_from_slice(more);
+    }
+    shared
+        .found
+        .fonts
+        .describe(vec![(PathBuf::from(DEJAVU), Described::Font(d))]);
+    shared
+}
+
+/// A Fonts tab drawn at `w`×`h` on `shared`, with DejaVu Sans Mono
+/// highlighted, and the screen's rows.
+fn on_dejavu(shared: &Shared, w: u16, h: u16) -> (Fonts, Vec<String>) {
+    let mut tab = Fonts::new(true);
+    screen(&tab, shared, w, h, true);
+    let Some(at) = tab
+        .find_items(shared)
+        .into_iter()
+        .find(|i| i.name == "DejaVuSansMono.ttf")
+        .map(|i| i.index)
+    else {
+        panic!("no DejaVu Sans Mono");
+    };
+    assert!(
+        tab.update(shared, Action::item("enter.typing.find", at))
+            .is_empty()
+    );
+    let buf = screen(&tab, shared, w, h, true);
+    (tab, common::rows_of(&buf))
+}
+
+fn titles(rows: &[String]) -> Vec<String> {
+    rows.iter()
+        .flat_map(|r| r.split('┌').skip(1))
+        .filter_map(|r| r.split('─').next())
+        .map(|t| t.trim().to_owned())
+        .filter(|t| !t.is_empty())
+        .collect()
+}
+
+#[test]
+fn a_font_that_covers_ethiopic_shows_the_ethiopic_card() {
+    let shared = covering(&["Ethiopic"]);
+    let (tab, rows) = on_dejavu(&shared, 100, 30);
+    assert_eq!(titles(&rows), [words::SAMPLE, "Ethiopic"], "{rows:#?}");
+    let Some(amharic) = vtium_script_samples::of("Ethiopic") else {
+        panic!("no Ethiopic sentence");
+    };
+    // the card's picture goes inside its border, beside the sample
+    // characters' picture, which keeps the first card
+    assert_eq!(
+        tab.cards(&shared),
+        [Card {
+            script: "Ethiopic",
+            sentences: amharic.sentences,
+            after: amharic.after,
+            place: Place::new(38, 19, 22, 8),
+        }]
+    );
+    let place = tab.preview(&shared).and_then(|p| p.place);
+    assert_eq!(place, Some(Place::new(1, 19, 35, 8)));
+}
+
+#[test]
+fn a_font_of_latin_greek_and_cyrillic_shows_the_sample_characters_alone() {
+    let shared = fixture::padnoir::shared();
+    for (w, h) in common::SIZES {
+        let (tab, rows) = on_dejavu(&shared, w, h);
+        assert_eq!(titles(&rows), [words::SAMPLE], "{rows:#?}");
+        assert!(tab.cards(&shared).is_empty());
+        assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+    }
+}
+
+#[test]
+fn at_80x25_the_sample_characters_card_and_the_count() {
+    let shared = covering(&["Ethiopic", "Han"]);
+    let (tab, rows) = on_dejavu(&shared, 80, 25);
+    assert_eq!(titles(&rows), [words::SAMPLE], "{rows:#?}");
+    assert!(tab.cards(&shared).is_empty());
+    let more = words::more_scripts(2);
+    assert!(
+        rows.iter().any(|r| r.starts_with('└') && r.contains(&more)),
+        "{rows:#?}"
+    );
+}
+
+#[test]
+fn at_100x30_as_many_cards_as_fit_and_the_count_of_the_rest() {
+    let shared = covering(&["Ethiopic", "Han", "Hangul"]);
+    let (tab, rows) = on_dejavu(&shared, 100, 30);
+    assert_eq!(titles(&rows), [words::SAMPLE, "Ethiopic"], "{rows:#?}");
+    assert_eq!(tab.cards(&shared).len(), 1);
+    let more = words::more_scripts(2);
+    assert!(rows.iter().any(|r| r.contains(&more)), "{rows:#?}");
+    // a wider screen lines up more
+    let (tab, rows) = on_dejavu(&shared, 160, 40);
+    assert_eq!(
+        titles(&rows),
+        [words::SAMPLE, "Ethiopic", "Han", "Hangul"],
+        "{rows:#?}"
+    );
+    assert_eq!(tab.cards(&shared).len(), 3);
+    assert!(!rows.iter().any(|r| r.contains("more script")), "{rows:#?}");
+}
+
+#[test]
+fn the_picture_of_the_console_takes_the_whole_region() {
+    let shared = covering(&["Ethiopic"]);
+    let (mut tab, _) = on_dejavu(&shared, 100, 30);
+    assert!(common::act(&mut tab, &shared, "p.view.fonts").is_empty());
+    let rows = common::rows_of(&screen(&tab, &shared, 100, 30, true));
+    assert_eq!(titles(&rows), [words::PICTURE], "{rows:#?}");
+    assert!(tab.cards(&shared).is_empty());
+}
+
+#[test]
+fn where_no_picture_shows_a_card_shows_its_sentence_as_text() {
+    let mut shared = covering(&["Hebrew"]);
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let (_, rows) = on_dejavu(&shared, 100, 30);
+    assert_eq!(titles(&rows), [words::SAMPLE, "Hebrew"], "{rows:#?}");
+    let Some(hebrew) = vtium_script_samples::of("Hebrew") else {
+        panic!("no Hebrew sentence");
+    };
+    let first = hebrew
+        .sentences
+        .first()
+        .and_then(|s| s.text.split(' ').next())
+        .unwrap_or_default();
+    assert!(rows.iter().any(|r| r.contains(first)), "{rows:#?}");
+}
+
+/// The card's text, its rows inside the border joined by spaces, for the
+/// card that starts at column `x` of `rows` below the top row `top`.
+fn card_text(rows: &[String], top: usize, x: usize) -> String {
+    rows.iter()
+        .skip(top.saturating_add(1))
+        .map(|r| {
+            r.chars()
+                .skip(x.saturating_add(1))
+                .take_while(|&c| c != '│')
+                .collect::<String>()
+        })
+        .take_while(|r| !r.starts_with('─'))
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// where no picture shows, a card shows its sentences one after another,
+// more than one when its rows hold them, and each one whole
+#[test]
+fn where_no_picture_shows_a_card_fills_with_whole_sentences() {
+    let mut shared = covering(&["Hebrew"]);
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let (_, rows) = on_dejavu(&shared, 100, 30);
+    let Some(hebrew) = vtium_script_samples::of("Hebrew") else {
+        panic!("no Hebrew sentence");
+    };
+    let top = rows
+        .iter()
+        .position(|r| r.contains(" Hebrew "))
+        .unwrap_or_default();
+    let x = rows
+        .get(top)
+        .and_then(|r| r.split(" Hebrew ").next())
+        .map_or(0, |left| left.chars().count().saturating_sub(1));
+    let text = card_text(&rows, top, x);
+    // the sentences the card shows, in order, each whole
+    let shown = hebrew
+        .sentences
+        .iter()
+        .filter(|s| text.contains(s.text))
+        .map(|s| s.text)
+        .collect::<Vec<_>>();
+    assert!(shown.len() > 1, "{text:?} {rows:#?}");
+    assert_eq!(text, shown.join(" "), "{rows:#?}");
+    // and not all of them, at 100×30
+    assert!(shown.len() < hebrew.sentences.len(), "{text:?}");
+}
+
+// where no picture shows, the Braille card shows its sentence, then the
+// patterns drawn in braille cells in exactly the rows the sentence leaves
+#[test]
+fn where_no_picture_shows_the_braille_card_shows_its_sentence_and_patterns() {
+    let mut shared = covering(&["Braille"]);
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let (_, rows) = on_dejavu(&shared, 100, 30);
+    assert_eq!(titles(&rows), [words::SAMPLE, "Braille"], "{rows:#?}");
+    let top = rows
+        .iter()
+        .position(|r| r.contains(" Braille "))
+        .unwrap_or_default();
+    let x = rows
+        .get(top)
+        .and_then(|r| r.split(" Braille ").next())
+        .map_or(0, |left| left.chars().count().saturating_sub(1));
+    // the card's rows inside its border, down to its bottom border
+    let inside: Vec<String> = rows
+        .iter()
+        .skip(top.saturating_add(1))
+        .map(|r| {
+            r.chars()
+                .skip(x.saturating_add(1))
+                .take_while(|&c| c != '│')
+                .collect::<String>()
+        })
+        .take_while(|r| !r.starts_with('─'))
+        .collect();
+    // 22 columns and 8 rows inside the border at 100×30: the sentence in
+    // two lines, and six rows of patterns
+    let mut want = vec!["⠠⠃⠑ ⠅⠊⠝⠙ ⠞⠕ ⠕⠝⠑".to_owned(), "⠁⠝⠕⠞⠓⠑⠗⠲".to_owned()];
+    want.extend(vtium_script_samples::patterns::patterns(22, 6));
+    let got: Vec<&str> = inside.iter().map(|r| r.trim_end()).collect();
+    assert_eq!(got, want, "{rows:#?}");
+}

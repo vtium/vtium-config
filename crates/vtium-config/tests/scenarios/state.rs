@@ -1,303 +1,187 @@
-//! The abstraction: an [`App`] reduced to a short abstract state, which
-//! names the kind of terminal, the view, what is highlighted in it, what
-//! is open over it, and whether changes wait to be saved or installed. Two
-//! apps with the same abstract state answer the keys of the alphabet the
-//! same way, as far as the map is concerned, so the explorer keeps one of
-//! them and tries every key there.
+//! The abstraction: a TUI reduced to a short abstract state, which names
+//! the kind of terminal, the node of ADR-1403's interface tree the person
+//! is on, the tab under it, which question is open, and whether changes
+//! wait to be saved and a step waits to be undone. Two TUIs with the same
+//! abstract state answer the keys of the alphabet the same way, as far as
+//! the map is concerned, so the explorer keeps one of them and tries every
+//! key there.
 //!
-//! The kind of state is the one ADR-1403's key table uses: `view`,
-//! `layer`, `typing`, `question`, `trial` and `too-small`, each narrowed
-//! by a name after a colon.
+//! What a tab highlights is read from the screen, as the person sees it,
+//! because a tab's own state is reached only through the `Tab` trait,
+//! which says nothing of it. The abstract state keeps the group the
+//! highlighted item belongs to, such as `Font` of `Font sets` in the
+//! Looks tab, and
+//! not the item itself: the item's text tells every item of every list
+//! apart, which gives the walk tens of thousands of states. The checks
+//! after the walk move the highlight in each node, so a key that acts on
+//! one item of a group and not another is still pressed on both.
+//!
+//! References:
+//! - ADR-1206 D5: the walk visits every node of the interface tree and
+//!   presses every key in each.
+//! - Decision 130 of 2026-11-27, recorded in ADR-1403 D11: the abstract
+//!   state names the open question, so a path through one question cannot
+//!   borrow another's answer.
 
-use vtium_config::tui::layout::too_small;
-use vtium_config::tui::model::{App, Then, View};
-use vtium_config::tui::nav;
+use vtium_config_tui::nav::levels::{self, Kind};
 
-use super::sim::Sim;
-use super::tabs;
+use super::sim::{self, Sim};
 
 /// The kind of state, as the key table names it.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum StateKind {
     View,
     Layer,
     Typing,
+    Menu,
     Question,
-    Trial,
+    Use,
     TooSmall,
     /// The TUI has exited.
     Left,
-}
-
-impl StateKind {
-    pub fn name(&self) -> &'static str {
-        match self {
-            StateKind::View => "view",
-            StateKind::Layer => "layer",
-            StateKind::Typing => "typing",
-            StateKind::Question => "question",
-            StateKind::Trial => "trial",
-            StateKind::TooSmall => "too-small",
-            StateKind::Left => "left",
-        }
-    }
 }
 
 /// An abstract state.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Abs {
     pub term: &'static str,
-    /// The view in front, by the name the key table uses.
-    pub view: &'static str,
-    /// What the highlight is on, where it matters to the keys.
-    pub focus: String,
+    /// The node of the interface tree the person is on, as the App names
+    /// it; `left` once the TUI has left.
+    pub node: &'static str,
     pub kind: StateKind,
-    /// The name that narrows the kind: the layer, the field typed into,
-    /// the question.
-    pub narrow: String,
-    /// Changes wait for Save.
+    /// The group the highlighted item belongs to, as the screen heads it.
+    pub focus: String,
+    /// The open question, by the row whose action its yes hands back.
+    pub question: String,
+    /// The tab under everything, by its place in the top row; `None` over
+    /// a sheet or a menu that does not depend on the tab, such as File or
+    /// Find.
+    pub tab: Option<usize>,
+    /// The screen is below the minimum size.
+    pub small: bool,
+    /// The configuration holds changes that are not saved.
     pub unsaved: bool,
-    /// New or removed font sets wait for an install.
-    pub pending: bool,
-    /// The node of the interface tree the TUI is in, as the navigation
-    /// module names it; empty once the TUI has left.
-    pub at: &'static str,
-}
-
-impl Abs {
-    /// The node of ADR-1403's interface tree, `ADR-1403-tree.tsv`, that
-    /// this state is: `flow.card`, `any.question.quit`, `settings`. The
-    /// walk and the tree meet here: every state the explorer reaches names
-    /// a node, and the test fails on one that does not.
-    pub fn node(&self) -> String {
-        if self.kind == StateKind::Left {
-            "left".to_owned()
-        } else {
-            self.at.to_owned()
-        }
-    }
-}
-
-impl Abs {
-    /// The state as the key table writes it: `view`, `view:flow`,
-    /// `question:quit`.
-    pub fn table_state(&self) -> String {
-        if self.narrow.is_empty() {
-            self.kind.name().to_owned()
-        } else {
-            format!("{}:{}", self.kind.name(), self.narrow)
-        }
-    }
+    /// The undo history holds a step to undo.
+    pub undo: bool,
 }
 
 impl std::fmt::Display for Abs {
+    /// The state as the map writes it, in the form the map's page reads:
+    /// `vtium looks(Font; undo) +unsaved`.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if self.kind == StateKind::Left {
             return write!(f, "{} left", self.term);
         }
-        write!(f, "{} {}", self.term, self.node())?;
+        write!(f, "{} {}", self.term, self.node)?;
+        let mut inside: Vec<String> = Vec::new();
         if !self.focus.is_empty() {
-            write!(f, "({})", self.focus)?;
+            inside.push(self.focus.replace(['(', ')'], ""));
         }
-        // below the minimum size, a question asked there or the trial
-        if self.view.is_empty() && self.kind != StateKind::TooSmall {
+        if !self.question.is_empty() {
+            inside.push(format!("yes {}", self.question));
+        }
+        if self.undo {
+            inside.push("undo".to_owned());
+        }
+        if !inside.is_empty() {
+            write!(f, "({})", inside.join("; "))?;
+        }
+        if self.small && self.kind != StateKind::TooSmall {
             f.write_str(" below 80×25")?;
         }
         if self.unsaved {
             f.write_str(" +unsaved")?;
         }
-        if self.pending {
-            f.write_str(" +pending")?;
-        }
         Ok(())
     }
 }
 
-/// The name the abstract state gives `view`, as its tab's part of the walk
-/// names it.
-pub fn view_name(view: View) -> &'static str {
-    tabs::TABS
-        .iter()
-        .flat_map(|t| t.views)
-        .find(|(v, _)| *v == view)
-        .map_or("", |(_, name)| *name)
+/// The nodes that show the same over every tab: the File menu and its
+/// submenus, the sheets of the document, Find, the Problems list and the
+/// screen below the minimum size. A state there does not say which tab is
+/// under it, so the walk tries their keys over one tab.
+const ANY_TAB: [&str; 9] = [
+    "any.menu.file",
+    "any.new",
+    "any.find",
+    "any.problems",
+    "any.save",
+    "any.too-small",
+    "any.changes",
+    "any.history",
+    "any.editor",
+];
+
+/// The kind of state the node `node` is.
+pub fn kind_of(node: &str) -> StateKind {
+    if node == "any.use" {
+        return StateKind::Use;
+    }
+    match levels::kind(node) {
+        Kind::View => StateKind::View,
+        Kind::Layer => StateKind::Layer,
+        Kind::Typing => StateKind::Typing,
+        Kind::Menu => StateKind::Menu,
+        Kind::Question => StateKind::Question,
+        Kind::TooSmall => StateKind::TooSmall,
+    }
 }
 
 /// The abstract state of `sim`.
 pub fn of(sim: &Sim) -> Abs {
-    let app = &sim.app;
+    of_drawn(sim, &sim.draw())
+}
+
+/// The abstract state of `sim`, whose screen is `buf`.
+pub fn of_drawn(sim: &Sim, buf: &ratatui_core::buffer::Buffer) -> Abs {
     let term = sim.term.name();
-    let mut abs = Abs {
-        term,
-        view: view_name(app.nav.view),
-        focus: String::new(),
-        kind: StateKind::View,
-        narrow: String::new(),
-        unsaved: app.shared.unsaved > 0,
-        pending: !app.shared.frits().is_empty(),
-        at: nav::node(app),
-    };
     if sim.exited.is_some() {
-        abs.kind = StateKind::Left;
-        abs.view = "";
-        abs.unsaved = false;
-        abs.pending = false;
-        abs.at = "";
-        return abs;
+        return Abs {
+            term,
+            node: "left",
+            kind: StateKind::Left,
+            focus: String::new(),
+            question: String::new(),
+            tab: None,
+            small: false,
+            unsaved: false,
+            undo: false,
+        };
     }
-    // below the minimum size no view shows, and only a question asked
-    // there or the live trial's countdown changes what the keys do
-    if too_small(app.size) {
-        abs.view = "";
-    }
-    let (kind, narrow) = open(app, abs.at);
-    abs.kind = kind;
-    if abs.kind == StateKind::TooSmall {
-        return abs;
-    }
-    abs.narrow = narrow.to_owned();
-    // the highlight matters only to the keys of a view with nothing open
-    // over it, and a view's own name narrows it, as in `view:flow`
-    // in some layers, what the highlight is on decides what Enter opens,
-    // as the tab's part of the walk says
-    if let Some(focus) = tabs::TABS
-        .iter()
-        .find_map(|t| (t.layer_focus)(app, &abs.narrow))
-    {
-        abs.focus = focus;
-    }
-    if abs.kind == StateKind::View {
-        abs.focus = focus(app);
-        abs.narrow = abs.view.to_owned();
-    }
-    abs
-}
-
-/// The kind of state of the node `at`, which the navigation module gives,
-/// and the name that narrows it, as the key table writes it: `layer` and
-/// `file-view` for `flow.file`. A question's name says what its yes does,
-/// a finer split than the tree's three questions, so that the walk tries
-/// the keys at each of them.
-fn open(app: &App, at: &str) -> (StateKind, &'static str) {
-    let kind = match nav::kind(at) {
-        nav::Kind::View => StateKind::View,
-        nav::Kind::Layer => StateKind::Layer,
-        nav::Kind::Typing => StateKind::Typing,
-        nav::Kind::Question => StateKind::Question,
-        nav::Kind::Trial => StateKind::Trial,
-        nav::Kind::TooSmall => StateKind::TooSmall,
-    };
-    if let Some(confirm) = &app.nav.confirm {
-        return (
-            kind,
-            match &confirm.then {
-                Then::Quit(_) => "quit",
-                Then::Change(vtium_config::tui::edit::Change::Top {
-                    key: "allow-window-ops",
-                    ..
-                }) => "window-ops",
-                Then::Change(_) => "change",
-                Then::Install(_) => "install",
-                Then::InstallFont => "system font",
-                Then::Desk(op) => match op {
-                    vtium_config::tui::desk::Op::Revert => "revert",
-                    vtium_config::tui::desk::Op::New => "new",
-                    vtium_config::tui::desk::Op::Restore(_) => "restore",
-                    _ => "desk",
-                },
-                Then::Desks(_) => "activate",
-            },
-        );
-    }
-    let narrow = tabs::TABS
-        .iter()
-        .flat_map(|t| t.narrow)
-        .find(|(node, _)| *node == at)
-        .map_or("", |(_, narrow)| *narrow);
-    (kind, narrow)
-}
-
-/// What the highlight is on, where the keys act on it differently, as the
-/// open tab's part of the walk says.
-fn focus(app: &App) -> String {
-    (tabs::of(app.nav.view).focus)(app)
-}
-
-/// What the screen shows, read from its text and its tab bar alone,
-/// without the navigation module: the tab the tab bar highlights, and the
-/// rows as text. The walks compare it with the node that the navigation
-/// module names, so a tab whose `node` names the wrong node fails on the
-/// screen as well as in the map.
-pub struct Shown {
-    /// The tab the tab bar highlights, by its id: the reversed text on
-    /// row 0, as `fonts`.
-    pub tab: String,
-    rows: Vec<String>,
-}
-
-impl Shown {
-    pub fn of(sim: &Sim) -> Shown {
-        let screen = vtium_config::tui::view::screen(&sim.app);
-        let tab = screen
-            .first()
-            .map(|row| {
-                row.iter()
-                    .filter(|s| s.style.reverse)
-                    .map(|s| s.text.as_str())
-                    .collect::<String>()
-                    .trim()
-                    .to_lowercase()
-            })
-            .unwrap_or_default();
-        let rows = screen.iter().map(vtium_config::tui::view::text).collect();
-        Shown { tab, rows }
-    }
-
-    /// The screen's rows as text.
-    pub fn rows(&self) -> &[String] {
-        &self.rows
-    }
-
-    pub fn row(&self, at: usize) -> &str {
-        self.rows.get(at).map_or("", String::as_str)
-    }
-
-    /// Whether a row starts with `text`.
-    pub fn any(&self, text: &str) -> bool {
-        self.rows.iter().any(|r| r.starts_with(text))
-    }
-
-    /// Whether a row under the tab bar's two lines, up to row 5, starts
-    /// with `title`.
-    pub fn top(&self, title: &str) -> bool {
-        self.rows
-            .iter()
-            .take(6)
-            .skip(1)
-            .any(|r| r.starts_with(title))
-    }
-
-    /// The nodes the screen can be showing, as the part of the walk of the
-    /// tab that the tab bar highlights reads them from the screen's rows.
-    pub fn nodes(&self) -> &'static [&'static str] {
-        tabs::TABS
-            .iter()
-            .find(|t| t.bar == self.tab)
-            .map_or(&[], |t| (t.shown)(self))
-    }
-
-    /// Whether the screen can be showing the node `node`. A question, the
-    /// live trial and the screen below the minimum size draw over a node
-    /// and are not read here.
-    pub fn agrees(&self, node: &str) -> Result<(), String> {
-        let nodes = self.nodes();
-        if node.starts_with("any.") || nodes.contains(&node) {
-            Ok(())
-        } else {
-            Err(format!(
-                "the screen shows {nodes:?} under the tab {:?}, and the TUI is in {node}",
-                self.tab
-            ))
+    let app = &sim.app;
+    let node = app.node();
+    let kind = kind_of(node);
+    let small = app.size().too_small();
+    let document = app.shared().document();
+    // the screen below the minimum size shows no tab and no highlight,
+    // what is open over a tab does not depend on the tab's highlight, and
+    // a menu's highlight is its item, by its place
+    let focus = if small {
+        String::new()
+    } else if let Some(menu) = app.nav().menu() {
+        let at = |h: Option<usize>| h.map_or_else(|| "-".to_owned(), |h| h.to_string());
+        match &menu.sub {
+            Some(sub) => format!("item {} › {}", sub.item, at(sub.highlight)),
+            None => format!("item {}", at(menu.highlight)),
         }
+    } else if node.starts_with("any.") {
+        String::new()
+    } else {
+        sim::group(buf)
+    };
+    Abs {
+        term,
+        node,
+        kind,
+        focus,
+        question: app
+            .nav()
+            .question()
+            .map(|q| q.then.row.to_owned())
+            .unwrap_or_default(),
+        tab: (!ANY_TAB.iter().any(|p| node.starts_with(p))).then(|| app.nav().tab()),
+        small,
+        unsaved: document.count() > 0,
+        undo: app.shared().documents.history().to_undo().is_some(),
     }
 }

@@ -1,0 +1,11 @@
+# A font that a font set needs and that is not installed: the Looks tab's
+# search highlights the font set, and Esc then clears the filter and keeps
+# the highlight on the font set, so the list shows no pattern the person
+# did not type. The font set's preview names what it lacks.
+Alt+L
+Expect At looks
+?
+Type "^{font-set} ${font-set}"
+Enter
+Esc
+Expect At looks

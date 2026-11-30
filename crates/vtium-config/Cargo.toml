@@ -13,13 +13,9 @@ workspace = true
 
 [features]
 # The console's terminal built with images in this crate's tests, to read
-# the TUI's size pictures as vtium reads them. The workspace's
+# `preview`'s pictures as vtium reads them. The workspace's
 # `--all-features` run turns it on; no shipped build does.
 kitty-check = ["vtium-term/images"]
-# `tui::aim_font_scan`, which aims the Fonts tab's font scan at a test's
-# own folders. The workspace's `--all-features` run turns it on; no
-# shipped build does.
-test-hooks = []
 
 [dependencies]
 # The glyph chunk format's writer; the PSF reader; the built-in fonts a
@@ -42,59 +38,32 @@ vtium-term.workspace = true
 # The devices present as the head file's rules see them, mapped by the
 # functions the console places them with, for the flow view (ADR-1403 D9).
 vtium-devices.workspace = true
-# gzip's deflate, for compressed fonts and unimaps; vtium-font already
-# builds this version.
-miniz_oxide = "0.8.9"
-# Opening a source without following a link, the parser's and the
-# helper's no-new-privileges and limits, the
-# effective uid, `set`'s raw mode, and the terminal's width for the
-# banner; vtium-platform already builds this version with these features.
+# The font helper: the frits, the sources, the decoders, the rasteriser and
+# `serve`, which this crate's binary runs and re-exports at its root.
+vtium-font-helper.workspace = true
+# The TUI's toolkit: its Backend, its rows of styled text, its colors, its
+# shared list and its decoder of keys and replies, which the TUI's `tui`
+# module re-exports.
+vtium-config-widgets.workspace = true
+# The configuration and the commands: the drafts, the store, the active
+# resources, the installs and the flow, which the command line and the TUI
+# call and this crate re-exports at its root.
+vtium-config-core.workspace = true
+# The rebuilt TUI: the shell, which holds the tabs as trait objects, and
+# the six tabs, each a crate of its own, which the binary builds and hands
+# to the shell (ADR-1206 D9).
+vtium-config-tui.workspace = true
+vtium-config-macro = { path = "../vtium-config-macro" }
+vtium-config-tab-fonts.workspace = true
+vtium-config-tab-effects.workspace = true
+vtium-config-tab-looks.workspace = true
+vtium-config-tab-flow.workspace = true
+vtium-config-tab-settings.workspace = true
+vtium-config-tab-help.workspace = true
+# Opening a file without following a link, the
+# effective uid, and `set`'s raw mode; vtium-platform already builds this
+# version with these features.
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "system", "termios", "thread"] }
-# The decoders kbd's other compressions need (ADR-1200 D6), each pure
-# Rust with no C compiled, in this binary only; the README says why each.
-bzip2 = "=0.6.1"
-lzma-rust2 = { version = "=0.24.0", default-features = false, features = ["std", "xz"] }
-ruzstd = "=0.9.1"
-# The outline rasteriser ADR-1200 D14 decided on: outlines with hinting,
-# embedded bitmaps and color (COLR and CBDT), pure Rust, run only in the
-# parser's child; MIT or Apache-2.0, as are skrifa, read-fonts, zeno and
-# yazi under it. The README says why this one.
-swash = "=0.2.10"
-# swash's own outline reader, which the rasteriser calls itself to hint in
-# the mode a frit's `hinting=` names (ADR-1200 D1), since swash's scaler
-# hints in one fixed mode; the version and features swash already builds.
-skrifa = { version = "=0.44.0", default-features = false, features = ["std"] }
-# The PNG decoder of color bitmap strikes, which vtium-config reads itself
-# with skrifa's read-fonts in place of swash's strike reader (ADR-1200,
-# 2026-11-21): it bounds what it allocates and inflates only the rows an
-# image needs. Pure Rust, MIT or Apache-2.0, the version the image helper
-# already builds.
-png = "=0.18.1"
-# The shaper ADR-1200's glyph engine takes for clusters (vtium/vtium#144):
-# HarfRust, the HarfBuzz project's Rust port, MIT, with no unsafe code of
-# its own; run only in the helper and the parser's child, never in the
-# console. Its read-fonts is the version swash's skrifa already builds.
-harfrust = { version = "=0.12.0", default-features = false, features = ["std"] }
-# The glyph helper's landlock domain, which refuses file writes and
-# network access before it reads any font (ADR-1200 D15, the maintainer,
-# 2026-11-04): the Linux landlock maintainers' own binding, safe, the
-# version the image helper already builds.
-landlock = "=0.4.7"
-# The SVG pointer file's drawing (ADR-1309 D4), run only in the font
-# helper's sandbox: resvg draws a symbol of the file through tiny-skia,
-# with its default features off, so it builds no text, no fonts and no
-# raster images. resvg and usvg are Apache-2.0 or MIT; tiny-skia is
-# BSD-3-Clause and arrayref BSD-2-Clause, which the maintainer allowed.
-resvg = { version = "=0.50.0", default-features = false }
-# The XML reader usvg already builds, at its version, which finds each
-# symbol, its viewBox and its data-hotspot before resvg draws it.
-roxmltree = "=0.21.1"
-# The pointer's bounds, the cursor theme's and the SVG file's
-# (`POINTER_SIDE_MAX`, `XCURSOR_FILE_MAX` and the rest), and the ten
-# shapes' names, from the crate the console draws the pointer with. Its
-# frame filters' color tables too, which the Effects tab's preview draws a
-# picture of the console through, as the console's CPU path draws a frame.
-vtium-render = { workspace = true, features = ["filters"] }
 
 # The TUI's layout, buffer of cells, styled text and Terminal, and its
 # lists, tabs and paragraphs. Only their `std` feature, and no backend
@@ -103,32 +72,25 @@ vtium-render = { workspace = true, features = ["filters"] }
 ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
 ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["std"] }
 
-# The user database's lookup of the name doas hands apply in DOAS_USER
-# (getpwnam), safe; the version calloop already builds, with its `user`
-# feature, in this binary only.
-nix = { version = "=0.31.3", default-features = false, features = ["user"] }
-
-# The glyph helper's two seccomp filters, the socket filter on every
-# kernel and the fallback filter where landlock is missing (ADR-1200 D15,
-# the maintainer, 2026-11-04 and 2026-11-13). The helper writes their BPF
-# programs itself, since seccompiler builds none for 32-bit ARM, and
-# installs them with seccompiler's apply_filter; libc names the calls. The
-# versions the image helper already builds.
-[target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64", target_arch = "arm"))'.dependencies]
-seccompiler = "=0.5.0"
-libc = "=0.2.191"
-
 [dev-dependencies]
+# The parser's wall-clock bound that tests/common/parser.rs kills it past.
+vtium-font-helper = { workspace = true, features = ["test-hooks"] }
 # A pty for `set`'s and the banner's tests; vtium-platform already builds
 # this version with these features.
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios", "thread"] }
-# The tests read gzipped fonts back with the PSF loader.
-vtium-font = { workspace = true, features = ["psf", "gzip"] }
-# The xz encoder, for the tests' fixtures only.
-lzma-rust2 = { version = "=0.24.0", default-features = false, features = ["std", "xz", "encoder"] }
+# libc's system call numbers, for the seccomp filters' tests in
+# tests/serve.rs; the version vtium-font-helper builds.
+libc = "=0.2.191"
+# The screen map's machine and the large machine that the walk in
+# tests/scenarios/ drives the TUI over, and the font state of a file and
+# the origins of a specimen's characters, which the tests read.
+vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
+# The sentences of the script cards, which tests/specimen.rs asks the real
+# font helper to draw.
+vtium-script-samples.workspace = true
 # The TrueType test font writer the tests build their outline fonts with,
 # which tier 2's ink test font shares (vtium/vtium#339).
-vtium-testfont = { path = "../../tools/testfont" }
+vtium-testfont = { path = "../../tools/testfont", features = ["test-hooks"] }
 # The stand-in programs the tests write and copy, put in place so that
 # the kernel never refuses to run one as busy.
 vtium-testscript = { path = "../../tools/testscript" }

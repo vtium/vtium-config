@@ -1,0 +1,14 @@
+# A look's fonts that are not active: the look's card activates them as one
+# change. The Looks tab's search highlights the look, and the looks come
+# first in its list. Esc then clears the filter and keeps the highlight on
+# the look, so Enter opens its card with no filter kept over it.
+Alt+L
+Expect At looks
+?
+Type "^{look} ${look}"
+Enter
+Esc
+Enter
+Expect At looks.look
+A
+Expect "Activated"

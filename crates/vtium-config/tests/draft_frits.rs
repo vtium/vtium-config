@@ -572,14 +572,25 @@ fn a_look_that_names_a_font_set_only_the_draft_adds_installs() {
     .expect("the draft");
     let checked = f.run(&["flow"]);
     assert!(
-        !checked.out.contains("not installed") && !checked.err.contains("not installed"),
+        !checked
+            .out
+            .contains(vtium_config_core::batch::words::NOT_INSTALLED)
+            && !checked
+                .err
+                .contains(vtium_config_core::batch::words::NOT_INSTALLED),
         "{}{}",
         checked.out,
         checked.err
     );
     let install = f.run(&["install", "--force"]);
     assert_eq!(install.status, 0, "{}{}", install.out, install.err);
-    assert!(!install.out.contains("not installed"), "{}", install.out);
+    assert!(
+        !install
+            .out
+            .contains(vtium_config_core::batch::words::NOT_INSTALLED),
+        "{}",
+        install.out
+    );
     let read = |p: &str| std::fs::read_to_string(f.path(p)).ok();
     assert_eq!(read("etc/fonts/new.vtfrit").as_deref(), Some(NEW));
     assert_eq!(read("etc/fonts/old.vtfrit"), None);

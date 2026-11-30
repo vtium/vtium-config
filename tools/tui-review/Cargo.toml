@@ -1,10 +1,11 @@
 # Captures of vtium-config's TUI for the maintainer's review of its screen
-# goldens: each golden drawn as a PNG by vtium's own renderer, and the TUI
-# opened on the goldens' fixtures in the caller's terminal, inside a
-# throwaway home (crates/vtium-config/README.md, "Reviewing the screens").
+# goldens and of the design notes book: each golden drawn as a PNG by
+# vtium's own renderer, the TUI opened on the goldens' machines or the
+# book's in the caller's terminal, inside a throwaway home, and a macro
+# played on any of them with each screenshot written as text (README.md).
 [package]
 name = "vtium-tui-review"
-description = "The TUI's screen goldens as PNGs, and the TUI on their fixtures"
+description = "The TUI's screen goldens as PNGs, the TUI on their fixtures and the book's machine, and macros played there as text"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,8 +19,18 @@ workspace = true
 
 [dependencies]
 vtium-term.workspace = true
-# the TUI, its fixtures, its store and its drafts
+# the six tabs as the binary builds them
 vtium-config = { path = "../../crates/vtium-config" }
+# the shell the tabs run in, its loop on this terminal and its machine
+vtium-config-tui.workspace = true
+# the screen map's machine and the large machine the goldens draw
+vtium-config-core = { workspace = true, features = ["fixture"] }
+# the macros the book's screens play
+vtium-config-macro = { path = "../../crates/vtium-config-macro" }
+# the book machine's devices and the sentences of its check
+vtium-settings.workspace = true
+# whether the terminal is sent colors, as the binary decides it
+vtium-config-widgets.workspace = true
 # draws a byte stream through vtium-term and vtium-render in unifont
 vtium-tier2 = { path = "../tier2" }
 # writes the PNGs, as the specimens are written

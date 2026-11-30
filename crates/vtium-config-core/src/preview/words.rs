@@ -1,0 +1,531 @@
+//! The words of the previews: the line beside a picture, the line in place
+//! of one, and the full text behind each line, which F1 opens, and the
+//! words of the sample screen the console's picture shows. Each line is
+//! one line on the screen, and what it leaves out goes behind it.
+//!
+//! References:
+//! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where a paragraph was, and keys in brackets.
+//! - ADR-1201 D4: the picture of the console and the line beside it.
+
+use std::fmt::Display;
+
+use vtium_font::Cell;
+
+use crate::made::Made;
+use crate::specimen::Summary;
+use crate::ui::Message;
+
+/// A line with nothing behind it.
+fn line(text: String) -> Message {
+    Message {
+        line: text,
+        more: None,
+    }
+}
+
+/// A line, and the full text behind it.
+fn with_more(text: String, more: String) -> Message {
+    Message {
+        line: text,
+        more: Some(more),
+    }
+}
+
+/// The display a caption names: the one found, or the one assumed where
+/// none is connected.
+fn display_words((w, h): (u32, u32), assumed: bool) -> String {
+    if assumed {
+        format!("an assumed {w}×{h} display, since none is connected")
+    } else {
+        format!("this {w}×{h} display")
+    }
+}
+
+/// The line beside a picture of the console: the font, its size, the
+/// character cell and the grid that cell gives on the display.
+pub fn caption(
+    font: &str,
+    points: u32,
+    display: (u32, u32),
+    assumed: bool,
+    cell: Cell,
+    grid: (usize, usize),
+) -> Message {
+    let display = display_words(display, assumed);
+    let (w, h) = (cell.width, cell.height);
+    let (cols, rows) = grid;
+    line(format!(
+        "{font} at {points} pt on {display}: {w}×{h} px character cells, {cols}×{rows} characters."
+    ))
+}
+
+/// What a box and grey mean in the detailed specimen, and the key that
+/// shows the picture of the console in its place, at the end of the full
+/// text behind the detailed specimen's line.
+const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
+
+/// The line beside the detailed specimen of `font` at `points`, with what
+/// the font helper's summary of it says once that has come.
+pub fn detail_caption(
+    font: &str,
+    points: u32,
+    summary: Option<&Summary>,
+    display: (u32, u32),
+    assumed: bool,
+) -> Message {
+    let Some(s) = summary else {
+        return with_more(
+            format!("{font} at {points} pt."),
+            format!("{font} at {points} pt. {DETAIL_MARKS}"),
+        );
+    };
+    let grid = s
+        .grid
+        .map(|(c, r)| format!(", {c}×{r} characters"))
+        .unwrap_or_default();
+    let script = s.script.as_ref().map(script_after).unwrap_or_default();
+    let display = display_words(display, assumed);
+    let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
+    with_more(
+        format!(
+            "{font} at {points} pt: {w}×{h} px character cells{grid}; it can display {covered} of the {of} characters."
+        ),
+        format!(
+            "{font} at {points} pt on {display}: each character cell is {w}×{h} pixels{grid}. The font can display {covered} of the {of} characters in the preview.{script} {DETAIL_MARKS}"
+        ),
+    )
+}
+
+/// [`script_caption`] after a space, as the full texts end with it.
+fn script_after(made: &Made) -> String {
+    let caption = script_caption(made);
+    format!(" {caption}")
+}
+
+/// How the font makes the superscripts and subscripts of the detailed
+/// specimen's last line (ADR-1202 D14): the way the font helper made them,
+/// `made`, in the reader's words.
+pub fn script_caption(made: &Made) -> String {
+    match made {
+        Made::Outline => "Superscripts and subscripts are drawn from this font's outlines at two thirds of its size.".to_owned(),
+        Made::Color => "Superscripts and subscripts in color are this font's color images, scaled smoothly to two thirds of their size.".to_owned(),
+        Made::Multiple { normal, small: 1 } => format!(
+            "Superscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at {normal} times its size."
+        ),
+        Made::Multiple { normal, small } => format!(
+            "Superscripts and subscripts come from this font at {small} times its size, a smaller size than its other characters, which are drawn at {normal} times its size."
+        ),
+        Made::Height { height, multiple: 1 } => format!(
+            "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file."
+        ),
+        Made::Height { height, multiple } => format!(
+            "Superscripts and subscripts come from this font's {height}-pixel size, a smaller size in the same font file, drawn at {multiple} times that size."
+        ),
+        Made::Named { spelling, height, multiple: 1 } => {
+            let font = font_name(spelling);
+            format!(
+                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names."
+            )
+        }
+        Made::Named { spelling, height, multiple } => {
+            let font = font_name(spelling);
+            format!(
+                "Superscripts and subscripts come from {font} at {height} pixels, a smaller size of this font that the font set names, drawn at {multiple} times that size."
+            )
+        }
+        Made::Scaled => "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.".to_owned(),
+    }
+}
+
+/// The name a person knows a font set's `script-source=` font by: a kbd
+/// font's name, or the file name of a font named by its path.
+fn font_name(spelling: &str) -> &str {
+    let named = spelling.split_once(':').map_or(spelling, |(_, rest)| rest);
+    named
+        .rsplit('/')
+        .next()
+        .filter(|n| !n.is_empty())
+        .unwrap_or(named)
+}
+
+/// The line in place of a picture, where this terminal shows none: the
+/// font helper's summary of the font at the size, once it has come.
+pub fn no_pictures(summary: Option<&Result<Summary, String>>) -> Message {
+    let head = "This terminal shows no pictures";
+    match summary {
+        None => line(format!("{head}.")),
+        Some(Err(why)) => line(format!("{head}, and this size cannot be used: {why}")),
+        Some(Ok(s)) => {
+            let grid = s
+                .grid
+                .map(|(c, r)| format!(", {c}×{r} characters"))
+                .unwrap_or_default();
+            let script = s.script.as_ref().map(script_after).unwrap_or_default();
+            let (w, h, covered, of) = (s.cell.width, s.cell.height, s.covered, s.of);
+            with_more(
+                format!(
+                    "{head}: {w}×{h} px character cells{grid}; the font can display {covered} of the {of} characters."
+                ),
+                format!(
+                    "{head}, so here is a written description instead. With this font and size, each character cell is {w}×{h} pixels{grid}, and the font can display {covered} of the {of} characters in the preview.{script}"
+                ),
+            )
+        }
+    }
+}
+
+/// The message where measuring a font or drawing its picture failed.
+pub fn no_picture(why: impl Display) -> String {
+    format!("No picture of the console: {why}")
+}
+
+/// The line beside the console's own preview of the font set that the
+/// console draws now, `font` where it said which.
+pub fn console_font_caption(font: Option<&str>) -> Message {
+    let font = match font {
+        Some(f) => format!("{f}, the font it uses now"),
+        None => "the font it uses now".to_owned(),
+    };
+    line(format!(
+        "The console draws this in {font}; [u] on a look uses its font set."
+    ))
+}
+
+/// The line beside the console's own preview under a list of sizes: the
+/// look card's own sentence, so it fits the row at 80 columns.
+pub const CONSOLE_SIZE_CAPTION: &str = "A size applies when vtium starts again.";
+
+/// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
+/// not show the size.
+pub const CONSOLE_SIZE_MORE: &str =
+    "The console draws this preview in its current font. A size applies when vtium starts again.";
+
+/// The line beside the console's own preview of the font set `name`,
+/// which only the document adds. The console reads only installed font
+/// sets, so Use can apply a look in it once the document is saved. Under a list of
+/// sizes, `sized`, the full text also says when a size takes effect.
+pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
+    let size = if sized {
+        " A size takes effect when vtium starts again."
+    } else {
+        ""
+    };
+    with_more(
+        format!("The font set {name} is not saved yet; [Ctrl+S] Save installs it."),
+        format!(
+            "The console draws this in its current font. The font set {name} is in the document and not saved yet, so [u] can use a look in it once [Ctrl+S] Save installs it.{size}"
+        ),
+    )
+}
+
+/// The Effects tab's line where this terminal shows no pictures.
+pub const EFFECT_NO_PICTURES: &str =
+    "This terminal shows no pictures, so vtium-config cannot show effects here.";
+
+/// The Effects tab's line where no font can be read.
+pub const EFFECT_NO_FONT: &str =
+    "vtium-config cannot draw the preview, because none of the fonts can be read.";
+
+/// The Effects tab's line where the picture has no room.
+pub const EFFECT_NO_ROOM: &str = "The terminal is too small to show the preview.";
+
+/// The Effects tab's line where the picture failed; the message says why.
+pub const EFFECT_NOT_DRAWN: &str = "vtium-config cannot draw the preview of this effect.";
+
+/// The line beside the picture of the filter line or of No filter.
+pub const EFFECT_PLAIN: &str = "The picture shows the sample screen with no filter.";
+
+/// The line beside the picture through the vtlook `name`.
+pub fn effect_vtlook(name: &str) -> String {
+    format!("The picture shows the sample screen through the vtlook {name}.")
+}
+
+/// The line beside the picture through the color map `name`.
+pub fn effect_map(name: &str) -> String {
+    format!("The picture shows the sample screen through the color map {name}.")
+}
+
+/// The line beside the picture through the vtlook `name`, whose spatial
+/// filters the picture leaves out.
+pub fn effect_color_only(name: &str) -> Message {
+    with_more(
+        format!("The picture shows the vtlook {name} without its spatial filters."),
+        format!(
+            "The picture shows the sample screen through the vtlook {name}. The picture leaves out the vtlook's spatial filters, which vtium draws only on the GPU."
+        ),
+    )
+}
+
+/// What the full text adds in a vtium console that draws its own vtlook
+/// `name`, which the console applies to the picture as well.
+pub fn effect_console_vtlook(name: &str) -> String {
+    format!("This console draws the picture through its own vtlook {name} as well.")
+}
+
+/// Why the picture leaves out a shader.
+pub const EFFECT_SHADER: &str = "The picture leaves out this shader: a shader runs only on the GPU, and vtium-config draws the picture on the CPU.";
+
+/// Why vtium cannot use a color map in the person's own folder, after
+/// "it" in the line beside the picture.
+pub const MAP_OWN: &str = "is in your own folder";
+
+/// Why vtium cannot use a color map that is not active, after "it" in the
+/// line beside the picture.
+pub const MAP_INACTIVE: &str = "is not active";
+
+/// Why vtium cannot use a color map that fails the trust rule, after "it"
+/// in the line beside the picture.
+pub const MAP_UNTRUSTED: &str = "fails the trust rule";
+
+/// Why vtium cannot use a color map a vtlook names and no file holds,
+/// after the map's name in the line beside the picture.
+pub const MAP_MISSING: &str = "is not installed";
+
+/// Why the picture leaves out the highlighted color map, which `why`.
+pub fn map_unusable(why: &str) -> String {
+    if why == MAP_OWN {
+        format!("The picture leaves out this color map: it {why}, so vtium cannot use it.")
+    } else {
+        format!("The picture leaves out this color map: it {why}, so vtium treats it as missing.")
+    }
+}
+
+/// Why the picture leaves out a vtlook that does not read, with the
+/// reader's first error.
+pub fn effect_vtlook_broken(error: &str) -> Message {
+    with_more(
+        "The picture leaves out this vtlook: it has an error, so vtium draws the built-in vtlook."
+            .to_owned(),
+        format!(
+            "The vtlook has an error, so vtium renders the built-in vtlook in its place. {error}"
+        ),
+    )
+}
+
+/// Why the picture leaves out a vtlook that names the color map `map`,
+/// which `why`.
+pub fn vtlook_map_unusable(map: &str, why: &str) -> String {
+    format!(
+        "The picture leaves out this vtlook: its color map {map} {why}, so vtium draws the built-in vtlook."
+    )
+}
+
+/// The line beside a picture of an effect of kind `what` that vtium could
+/// not read, with the reader's first error, its file and line first.
+pub fn effect_failed(what: &str, error: &str) -> Message {
+    let error = error.trim_end_matches('.');
+    let instead = if what == "vtlook" {
+        " vtium renders the built-in vtlook in its place."
+    } else {
+        ""
+    };
+    with_more(
+        format!("The picture leaves out this {what}, because vtium cannot read it."),
+        format!(
+            "The picture shows the sample screen without this {what}, because vtium cannot read it: {error}.{instead}"
+        ),
+    )
+}
+
+/// The line beside a pointer theme's box where this terminal shows no
+/// pictures.
+pub const POINTERS_IN_WORDS: &str =
+    "This terminal shows no pictures, so the box names the theme's pointers.";
+
+/// The line beside a pointer theme's box where the picture has no room.
+pub const POINTERS_NO_ROOM: &str = "The terminal is too small to show the pointers.";
+
+/// The line beside a pointer theme's box where the picture failed; the
+/// message says why.
+pub const POINTERS_NOT_DRAWN: &str = "vtium-config cannot draw this theme's pointers.";
+
+/// The message where the font helper drew no picture of the pointers.
+pub fn no_pointer_picture(why: impl Display) -> String {
+    format!("No picture of the pointers: {why}")
+}
+
+/// `words` as a list: "a", "a and b", "a, b and c".
+fn listed(words: &[&str]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [rest @ .., last] => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last}")
+        }
+    }
+}
+
+/// The line beside a pointer theme's picture: the shapes it shows at
+/// `size` pixels, and once the picture has come, `shapes`, what came of
+/// each. A shape the theme has no picture of is the one the console draws
+/// its own picture for, and the full text says why the font helper
+/// refused any.
+pub fn pointers_caption(
+    size: u32,
+    shapes: Option<&[(vtium_term::PointerShape, crate::specimen::pointers::Got)]>,
+) -> Message {
+    use crate::specimen::pointers::{Got, SHAPES};
+    let got = |shape| shapes.and_then(|s| s.iter().find(|(at, _)| *at == shape).map(|(_, g)| g));
+    let (drawn, own): (Vec<_>, Vec<_>) = SHAPES
+        .iter()
+        .partition(|(shape, _)| got(*shape).is_none_or(|g| *g == Got::Drawn));
+    let words = |list: Vec<&(vtium_term::PointerShape, &'static str)>| {
+        listed(&list.iter().map(|(_, w)| *w).collect::<Vec<_>>())
+    };
+    let refused: Vec<String> = SHAPES
+        .iter()
+        .filter_map(|(shape, word)| match got(*shape) {
+            Some(Got::Refused(why)) => Some(format!("vtium-config cannot draw its {word}: {why}.")),
+            _ => None,
+        })
+        .collect();
+    let mut text = if drawn.is_empty() {
+        format!("At {size} px the theme has none of the five pointers")
+    } else {
+        let drawn = words(drawn);
+        format!("At {size} px: {drawn}")
+    };
+    if !own.is_empty() {
+        let own = words(own);
+        text.push_str(&format!("; vtium draws its own {own}"));
+    }
+    text.push('.');
+    if refused.is_empty() {
+        line(text)
+    } else {
+        let refused = refused.join(" ");
+        let more = format!("{text} {refused}");
+        with_more(text, more)
+    }
+}
+
+/// The bold words of the sample screen's line of styles.
+pub const SAMPLE_BOLD: &str = "Bold text";
+
+/// The italic words of the sample screen's line of styles, after " and ".
+pub const SAMPLE_ITALIC: &str = "italic text";
+
+/// The end of the sample screen's line of styles, after the italic words,
+/// its first blank included.
+pub const SAMPLE_PLAIN: &str = " beside plain text.";
+
+/// The sample screen's line of accented letters.
+pub const SAMPLE_ACCENTS: &str = "Accents: café, naïve, Ångström, Straße, žluťoučký";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // ADR-1202 D14: the caption under the line of superscripts and
+    // subscripts says how the font makes them, each way in words of its
+    // own, and names the font a script-source= line gives
+    // covers: sgr.script
+    #[test]
+    fn the_script_caption_names_each_way() {
+        let cases = [
+            (
+                Made::Outline,
+                "Superscripts and subscripts are drawn from this font's outlines at two thirds of its size.",
+            ),
+            (
+                Made::Color,
+                "Superscripts and subscripts in color are this font's color images, scaled smoothly to two thirds of their size.",
+            ),
+            (
+                Made::Multiple {
+                    normal: 2,
+                    small: 1,
+                },
+                "Superscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+            ),
+            (
+                Made::Multiple {
+                    normal: 4,
+                    small: 3,
+                },
+                "Superscripts and subscripts come from this font at 3 times its size, a smaller size than its other characters, which are drawn at 4 times its size.",
+            ),
+            (
+                Made::Height {
+                    height: 8,
+                    multiple: 1,
+                },
+                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file.",
+            ),
+            (
+                Made::Height {
+                    height: 8,
+                    multiple: 2,
+                },
+                "Superscripts and subscripts come from this font's 8-pixel size, a smaller size in the same font file, drawn at 2 times that size.",
+            ),
+            (
+                Made::Named {
+                    spelling: "kbd:ter-112n".to_owned(),
+                    height: 12,
+                    multiple: 1,
+                },
+                "Superscripts and subscripts come from ter-112n at 12 pixels, a smaller size of this font that the font set names.",
+            ),
+            (
+                Made::Named {
+                    spelling: "file:/usr/share/fonts/small/ter-u12n.psf.gz".to_owned(),
+                    height: 12,
+                    multiple: 2,
+                },
+                "Superscripts and subscripts come from ter-u12n.psf.gz at 12 pixels, a smaller size of this font that the font set names, drawn at 2 times that size.",
+            ),
+            (
+                Made::Scaled,
+                "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.",
+            ),
+        ];
+        for (made, want) in cases {
+            assert_eq!(script_caption(&made), want, "{made:?}");
+        }
+    }
+
+    // ADR-1202 D14: the line beside the detailed specimen, and the line in
+    // place of a picture where the terminal shows none, say how the font
+    // makes its superscripts and subscripts after what it covers; with no
+    // superscript the font draws, they say nothing of them
+    // covers: sgr.script
+    #[test]
+    fn the_font_captions_say_how_the_font_makes_superscripts() {
+        let mut summary = Summary {
+            cell: Cell {
+                width: 8,
+                height: 16,
+            },
+            grid: None,
+            covered: 40,
+            of: 51,
+            script: Some(Made::Height {
+                height: 8,
+                multiple: 1,
+            }),
+        };
+        let says = script_caption(&Made::Height {
+            height: 8,
+            multiple: 1,
+        });
+        let says = says.as_str();
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let text = no_pictures(Some(&Ok(summary.clone())));
+        for m in [&detail, &text] {
+            let more = m.more.as_deref().unwrap_or_default();
+            assert!(more.contains(says), "{more}");
+            let covers = more.find("40 of the 51").unwrap_or(usize::MAX);
+            assert!(covers < more.find(says).unwrap_or(0), "{more}");
+        }
+        summary.script = None;
+        let detail = detail_caption("ega", 12, Some(&summary), (1920, 1080), false);
+        let text = no_pictures(Some(&Ok(summary)));
+        for m in [&detail, &text] {
+            assert!(!m.line.contains("Superscripts"), "{}", m.line);
+            let more = m.more.as_deref().unwrap_or_default();
+            assert!(!more.contains("Superscripts"), "{more}");
+        }
+    }
+}

@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help   View file Save Install Revert New
- draft bench   All devices are in a path · no changes · no problems
- policy open: a keyboard that no rule names types into the active terminal
- CONFIGURATION
- DISPLAYS               TERMINALS                                INPUTS
- ┌──────────────┐       ┌──────────────────────────────┐
- │ All displays │──────►│ desk                         │◄┄┄┄┄┄┄┄┄roaming inputs
- │ Every displ… │       │ font set proof · every VT    │
- └──────────────┘       └──────────────────────────────┘
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ ╔══════════════════════╗  ┌──────────────────────┐  ┌──────────────────────┐
+ ║ Display              ║  │ DP-8                 │  │ HDMI-A-2             │
+ ║ Add display… [Enter] ║  │ in the terminal desk │  │ in the terminal desk │
+ ╚══════════════════════╝  └──────────────────────┘  └──────────────────────┘
+ ┌──────────────────────┐
+ │ All displays         │
+ │ in the terminal desk │
+ └──────────────────────┘
 
-                        ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓         ┌────────────┐
-                        ┃ panel                        ┃◀━┳━━━━━━│ kbd        │
-                        ┃ default font set · every VT  ┃  ┇      │ pci-0:3.3  │
-                        ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛  ┇      └────────────┘
-                                                          ┗┅┅┅┅┅┅roaming inputs
+ TERMINALS
+ ╔═══════════════════════╗  ┌────────────────────────┐
+ ║ Terminal              ║  │ Active terminal        │
+ ║ Add terminal… [Enter] ║  │ the terminal on screen │
+ ╚═══════════════════════╝  └────────────────────────┘
 
-                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
- ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
- These inputs type      ┆ Terminal on screen, followi… ┆         │ every inp… │
- into the active        └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘         └────────────┘
- terminal.
-
- ──────────────────────────────────────────────────────────────────────────────
- This part is in a path in the configuration. Press e to revise the path.
- ↑↓←→ move  Space pick  Enter open  a add path  e revise  q quit  . more 1/5
+ INPUTS
+ ╔════════════════════╗  ┏━━━━━━━━━━━━━━━━━━━┓  ┌───────────────┐
+ ║ Input              ║  ┃ ✓ keyboard        ┃  │ pci-0:3.3     │
+ ║ Add input… [Enter] ║  ┃ roaming · USB 3.3 ┃  │ not connected │
+ ╚════════════════════╝  ┗━━━━━━━━━━━━━━━━━━━┛  └───────────────┘
+ Picked the keyboard. Now pick a display.
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Pick  [Enter] Open  [Ctrl+S] Save  [.] More       [F10] Menu  [q] Quit

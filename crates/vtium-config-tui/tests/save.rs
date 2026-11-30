@@ -1,0 +1,1540 @@
+//! Save: the review, the screen for a file changed on disk, settling the
+//! lines both sides changed, and the privileged step. Each test drives the
+//! App with a key, or with what the loop hands back, over the screen map's
+//! machine or the large machine, and checks the state, the screen and the
+//! effects that come out. One test drives the whole loop over a machine in
+//! a folder of its own, with the stand-in privileged step: the binary's
+//! `apply DIR`, run as the user into that folder.
+//!
+//! The screens are kept as snapshots under `tests/snapshots/`, each with
+//! four screens: the screen map's machine and the large machine, each at
+//! 100×30 and at 80×25.
+
+#![expect(clippy::expect_used, reason = "a test fails by panicking")]
+
+mod common;
+
+use std::ffi::OsString;
+
+use vtium_config_core::document::{Base, Change, Documents, Edit, Installed, OnDisk};
+use vtium_config_core::draft::{Accepts, After, Plan};
+use vtium_config_core::drafts::Session;
+use vtium_config_core::flowmodel::Present;
+use vtium_config_core::places::Paths;
+use vtium_config_core::store::Store;
+use vtium_config_core::ui::{Effect, Op, Shared};
+use vtium_config_core::vts::Question;
+use vtium_config_tui::BoxTab;
+use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::live::machine::{Machine as Loop, Ready};
+use vtium_config_tui::port::{self, Wake};
+use vtium_config_tui::save::review::Review;
+use vtium_config_tui::save::{Came, Save, Saved, Screen, Step, privileged};
+use vtium_config_tui::sheets::Sheet;
+use vtium_config_tui::sheets::problems::{Goes, Problem};
+use vtium_config_widgets::frame::{Options, Regions};
+use vtium_config_widgets::keys::{Code, Key};
+
+use common::{Log, Machine, SIZES, app, app_mono, draw, keys, plain, press, text};
+
+/// Ctrl+S.
+fn ctrl_s() -> Key {
+    Key::ctrl('s')
+}
+
+/// What the open document counts against, as the loop reads it again.
+fn installed(app: &App) -> Installed {
+    app.shared().document().installed().clone()
+}
+
+/// The installed file as the loop reads it, with `text` as vtium.conf.
+fn on_disk(app: &App, text: &str) -> Installed {
+    Installed {
+        text: Some(text.to_owned()),
+        ..installed(app)
+    }
+}
+
+/// Ctrl+S, then the loop's read of `read`: the review, or the screen for
+/// a file changed on disk.
+fn open(app: &mut App, read: Installed) {
+    assert_eq!(press(app, ctrl_s()), vec![Effect::Desk(Op::Prepare)]);
+    app.event(Event::Save(Came::Read(Ok(read))));
+}
+
+/// The installed file of `machine` with a change that touches none of the
+/// person's lines: the top level's font size.
+fn elsewhere(installed: &str) -> String {
+    installed.replacen("font-size=12", "font-size=13", 1)
+}
+
+/// The installed file of `machine` with a change to the lines the person
+/// changed: a size for the look the person sized.
+fn same_lines(machine: Machine, installed: &str) -> String {
+    match machine {
+        Machine::Map => installed.replacen(
+            "font-name = proof\n",
+            "font-name = proof\nfont-size = 12\n",
+            1,
+        ),
+        Machine::Large => installed.replacen("font-size = 10", "font-size = 12", 1),
+    }
+}
+
+/// Each screen of `make` on both machines at both sizes, checked for its
+/// width and its marks without color, kept as the snapshot `name`.
+fn screens(name: &str, make: impl Fn(&mut App, Machine)) {
+    let mut out = String::new();
+    for machine in Machine::BOTH {
+        for size in SIZES {
+            let (mut color, _, _) = app(machine, size);
+            make(&mut color, machine);
+            let (mut mono, _, _) = app_mono(machine, size);
+            make(&mut mono, machine);
+            let what = format!("{name} on {} at {}x{}", machine.name(), size.0, size.1);
+            let (a, b) = (draw(&color), draw(&mono));
+            common::rows_fit(&a, &what);
+            common::marks_survive_without_color(&a, &b, &what);
+            out.push_str(&format!("== {what}\n{}", common::snapshot_text(&b)));
+        }
+    }
+    common::snapshot(name, &out);
+}
+
+#[test]
+fn ctrl_s_reads_the_installed_file_again_then_opens_the_review() {
+    for machine in Machine::BOTH {
+        for size in SIZES {
+            let (mut app, _, _) = app(machine, size);
+            let read = installed(&app);
+            open(&mut app, read);
+            assert_eq!(app.node(), "any.save");
+            let screen = text(&app);
+            assert!(screen.contains("Save to /etc/vtium/vtium.conf"), "{screen}");
+            assert!(screen.contains("+font-size = 11"), "{screen}");
+            assert!(screen.contains("1 change · fonts unchanged"), "{screen}");
+            assert!(screen.contains("[Ctrl+S] Save"), "{screen}");
+        }
+    }
+    screens("save-review", |app, _| {
+        let read = installed(app);
+        open(app, read);
+    });
+}
+
+#[test]
+fn the_review_lists_each_color_scheme_the_save_changes() {
+    use vtium_config_core::document::SchemeEdit;
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        let before = shared.document().count();
+        shared
+            .change(Change::new(
+                "color scheme mine",
+                Edit::Scheme {
+                    scheme: "mine".to_owned(),
+                    edit: SchemeEdit::Keep("background = #202020\n".to_owned()),
+                },
+            ))
+            .expect("made");
+        assert_eq!(shared.document().count(), before + 1, "one change more");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(head.ends_with(" · 1 color scheme change"), "{head}");
+        let at = lines
+            .iter()
+            .position(|l| l == " Color schemes it changes")
+            .unwrap_or_else(|| panic!("no schemes in {lines:#?}"));
+        assert_eq!(
+            lines.get(at + 1).map(String::as_str),
+            Some("        +mine  (added)")
+        );
+    }
+}
+
+/// The review's last lines, after the problems: when each part of the
+/// change takes effect.
+fn takes_effect(shared: &Shared) -> Vec<String> {
+    let lines: Vec<String> = Review::of(shared, None)
+        .lines()
+        .into_iter()
+        .map(|(line, _)| line)
+        .collect();
+    let after = lines
+        .iter()
+        .rposition(|l| l.is_empty())
+        .expect("a blank line before the last part");
+    lines.get(after + 1..).expect("the last part").to_vec()
+}
+
+/// The map machine's document with an activation of a font, the batch
+/// file's change.
+fn activate(shared: &mut Shared) {
+    shared
+        .change(Change::new(
+            "Terminus active",
+            Edit::Active {
+                path: std::path::PathBuf::from("/usr/share/fonts/misc/ter-u16n.psf.gz"),
+                change: Some(vtium_config_core::batch::Change::Activate),
+            },
+        ))
+        .expect("activated");
+}
+
+/// A save that changes vtium.conf alone takes effect when vtium starts
+/// again, which vtium-config offers after saving; nothing in it waits for
+/// a login.
+#[test]
+fn the_review_says_a_change_to_vtium_conf_applies_when_vtium_restarts() {
+    let shared = Machine::Map.shared();
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " Before saving, vtium-config asks whether to restart vtium where it runs.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save that only activates or deactivates takes effect at the next
+/// login, and vtium-config offers no restart.
+#[test]
+fn the_review_says_an_activation_alone_applies_at_the_next_login() {
+    let mut shared = Machine::Map.shared();
+    let installed = shared.document().installed().text.clone();
+    shared
+        .change(Change::new(
+            "the installed text",
+            Edit::Text(installed.unwrap_or_default()),
+        ))
+        .expect("taken back");
+    activate(&mut shared);
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " What it activates or deactivates takes effect at the next login.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save that changes vtium.conf and activates a font says when each
+/// part takes effect.
+#[test]
+fn the_review_says_when_each_part_of_a_mixed_save_applies() {
+    let mut shared = Machine::Map.shared();
+    activate(&mut shared);
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " Before saving, vtium-config asks whether to restart vtium where it runs.",
+            " What it activates or deactivates takes effect at the next login.",
+            " sudo asks for your password once.",
+        ]
+    );
+}
+
+/// A save to the directory `--configdir` names, which the vtium on each VT
+/// does not read, offers no restart and asks for no password.
+#[test]
+fn the_review_of_a_save_to_another_directory_offers_no_restart() {
+    let mut shared = Machine::Map.shared();
+    activate(&mut shared);
+    shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
+    assert_eq!(
+        takes_effect(&shared),
+        [
+            " vtium reads vtium.conf when it starts.",
+            " The vtium on each VT does not read this folder, so nothing restarts.",
+        ]
+    );
+}
+
+/// Each line on when the change takes effect fits the sheet at 80
+/// columns, inside its frame and its margins: 76 characters, whichever
+/// way vtium-config offers the restart.
+#[test]
+fn every_line_on_when_a_save_applies_fits_at_80_columns() {
+    use vtium_config_core::effect::words::takes_effect;
+    use vtium_config_core::effect::{Offer, Parts};
+    for offer in [
+        Offer::BeforeSaving,
+        Offer::AfterInstalling,
+        Offer::PrintsCommands,
+    ] {
+        for bits in 0u8..64 {
+            let parts = Parts {
+                conf: bits & 1 != 0,
+                font_sets: bits & 2 != 0,
+                schemes: bits & 4 != 0,
+                batch: bits & 8 != 0,
+                system: bits & 16 != 0,
+                sudo: bits & 32 != 0,
+                offer,
+            };
+            for line in takes_effect(parts) {
+                let shown = format!(" {line}");
+                assert!(shown.chars().count() <= 76, "{parts:?}: {shown}");
+            }
+        }
+    }
+}
+
+/// A new color scheme, which New activates in the same change, is listed
+/// under the color schemes the save activates, and the heading counts it
+/// as a change to the active color schemes, not to the active fonts.
+#[test]
+fn the_review_lists_a_color_scheme_s_activation_apart_from_the_fonts() {
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        let folder = shared.found.palettes.own_folder().to_path_buf();
+        shared
+            .change(Change::new(
+                "make the color scheme mine",
+                vtium_config_core::schemes::created("mine", "background = #202020\n", &folder),
+            ))
+            .expect("made");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(
+            head.ends_with(" · 1 color scheme change, 1 change to the active color schemes"),
+            "{head}"
+        );
+        assert!(
+            !lines
+                .iter()
+                .any(|l| l == " Fonts it activates or deactivates"),
+            "{lines:#?}"
+        );
+        let at = lines
+            .iter()
+            .position(|l| l == " Color schemes it activates or deactivates")
+            .unwrap_or_else(|| panic!("no activations in {lines:#?}"));
+        assert_eq!(
+            lines.get(at + 1),
+            Some(&format!(
+                "        +{}",
+                folder.join("mine.palette").display()
+            ))
+        );
+    }
+}
+
+/// Each kind of resource the save activates or deactivates has its own
+/// heading, told apart by the path alone: a pointer theme, a color map and
+/// a shader are no fonts. The review's first line counts the changes of
+/// one kind by its name, and those of several kinds together, so that it
+/// fits in 80 columns, as each heading does.
+#[test]
+fn the_review_gives_each_kind_of_resource_its_own_heading() {
+    use vtium_config_core::batch::Change as Batch;
+    let active = |path: &str, change: Batch| Edit::Active {
+        path: std::path::PathBuf::from(path),
+        change: Some(change),
+    };
+    let first_line = |shared: &Shared| -> String {
+        let lines = Review::of(shared, None).lines();
+        lines.into_iter().next().expect("the heading").0
+    };
+    for machine in Machine::BOTH {
+        let mut shared = machine.shared();
+        shared
+            .change(Change::new(
+                "activate a pointer theme",
+                active("/usr/share/icons/Test-Theme", Batch::Activate),
+            ))
+            .expect("made");
+        let head = first_line(&shared);
+        assert!(
+            head.ends_with(" · 1 change to the active pointer themes"),
+            "{head}"
+        );
+        let mut shared = machine.shared();
+        shared
+            .change(Change::new(
+                "activate an effect and a pointer theme",
+                Edit::All(vec![
+                    active("/usr/share/icons/Test-Theme", Batch::Activate),
+                    active("/etc/vtium/looks/test-map.cube", Batch::Activate),
+                    active("/etc/vtium/looks/test-crt.vtshader", Batch::Activate),
+                    active("/etc/vtium/looks/test-glow.vtshader", Batch::Activate),
+                ]),
+            ))
+            .expect("made");
+        let lines: Vec<String> = Review::of(&shared, None)
+            .lines()
+            .into_iter()
+            .map(|(line, _)| line)
+            .collect();
+        let head = lines.first().expect("the heading");
+        assert!(head.ends_with(" · 4 changes to what is active"), "{head}");
+        assert!(head.chars().count() <= 80, "{head}");
+        assert!(
+            !lines
+                .iter()
+                .any(|l| l == " Fonts it activates or deactivates"),
+            "{lines:#?}"
+        );
+        for (heading, first) in [
+            (
+                " Pointer themes it activates or deactivates",
+                "/usr/share/icons/Test-Theme",
+            ),
+            (
+                " Color maps it activates or deactivates",
+                "/etc/vtium/looks/test-map.cube",
+            ),
+            (
+                " Shaders it activates or deactivates",
+                "/etc/vtium/looks/test-crt.vtshader",
+            ),
+        ] {
+            let at = lines
+                .iter()
+                .position(|l| l == heading)
+                .unwrap_or_else(|| panic!("no {heading} in {lines:#?}"));
+            assert_eq!(lines.get(at + 1), Some(&format!("        +{first}")));
+        }
+        assert!(
+            lines
+                .iter()
+                .skip(1)
+                .filter(|l| l.contains("activates or deactivates"))
+                .all(|l| l.chars().count() <= 80),
+            "{lines:#?}"
+        );
+    }
+}
+
+#[test]
+fn w_shows_the_whole_file_and_esc_goes_back_without_saving() {
+    let (mut app, _, _) = app(Machine::Map, (100, 30));
+    let read = installed(&app);
+    open(&mut app, read);
+    keys(&mut app, &["w"]);
+    let screen = text(&app);
+    assert!(
+        screen.contains(vtium_config_tui::save::words::WHOLE_FILE),
+        "{screen}"
+    );
+    assert!(screen.contains("[head desk]"), "{screen}");
+    keys(&mut app, &["w"]);
+    assert!(!text(&app).contains(vtium_config_tui::save::words::WHOLE_FILE));
+    assert!(press(&mut app, plain(Code::Escape)).is_empty());
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(app.shared().document().count(), 1);
+}
+
+#[test]
+fn ctrl_s_or_enter_on_the_review_saves_and_ctrl_z_does_nothing_there() {
+    let (mut app, fonts, _) = app(Machine::Map, (100, 30));
+    // a change of the person's, so Ctrl+Z would have a step to undo
+    keys(&mut app, &["Space"]);
+    let steps = app.shared().documents.history().to_undo().cloned();
+    assert!(steps.is_some());
+    let read = installed(&app);
+    open(&mut app, read);
+    let text_before = app.shared().document().text().to_owned();
+    for key in [Key::ctrl('z'), Key::ctrl('y')] {
+        assert!(press(&mut app, key).is_empty());
+        assert_eq!(app.node(), "any.save");
+        assert_eq!(app.shared().document().text(), text_before);
+        assert_eq!(app.shared().documents.history().to_undo().cloned(), steps);
+    }
+    let save = vec![Effect::Install(Plan::default())];
+    assert_eq!(press(&mut app, ctrl_s()), save);
+    assert!(app.shared().installs.running);
+    // Enter saves too
+    let (mut app, _, _) = common::app(Machine::Large, (80, 25));
+    let read = installed(&app);
+    open(&mut app, read);
+    assert_eq!(press(&mut app, plain(Code::Enter)), save);
+    // no key of the review reached the tab
+    assert!(fonts.borrow().iter().all(|a| !a.row.contains("save")));
+}
+
+#[test]
+fn a_save_that_went_through_moves_the_base_and_the_mark_goes() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30));
+        let read = installed(&app);
+        open(&mut app, read);
+        press(&mut app, ctrl_s());
+        let now = app.shared().document().text().to_owned();
+        let saved = Saved::done(on_disk(&app, &now), "installed draft".to_owned());
+        app.event(Event::Save(Came::Saved(Ok(saved))));
+        // the last screen says what the save did, and Enter goes back
+        assert_eq!(app.node(), "any.save.done");
+        press(&mut app, plain(Code::Enter));
+        let shared = app.shared();
+        assert_eq!(shared.document().count(), 0);
+        assert_eq!(shared.document().content().base, Base::of(Some(&now)));
+        assert!(!shared.installs.running);
+        assert_eq!(app.node(), "fonts");
+        let message = shared.message.as_ref().expect("the done line");
+        assert!(
+            message.line.starts_with(
+                "Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT"
+            ),
+            "{}",
+            message.line
+        );
+        assert_eq!(message.more.as_deref(), Some("installed draft"));
+        assert!(!text(&app).contains("not saved"));
+        assert_eq!(app.farewell(), None);
+    }
+}
+
+/// The App over the screen map's machine, at `size`, with saves going to
+/// `target`, as under `--configdir`.
+fn saving_to(target: &str, size: (u16, u16)) -> App {
+    let mut shared = Machine::Map.shared();
+    shared.installs.target = target.into();
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    App::new(tabs, shared, Size::grid(size.0, size.1), true)
+}
+
+/// Opens the review over `app` and saves, and returns the review's
+/// screen and the done line.
+fn review_and_save(app: &mut App) -> (String, String) {
+    let read = installed(app);
+    open(app, read);
+    let review = text(app);
+    press(app, ctrl_s());
+    let now = app.shared().document().text().to_owned();
+    let saved = Saved::done(on_disk(app, &now), "installed draft".to_owned());
+    app.event(Event::Save(Came::Saved(Ok(saved))));
+    press(app, plain(Code::Enter));
+    let line = app.shared().message.as_ref().expect("the done line");
+    (review, line.line.clone())
+}
+
+#[test]
+fn save_names_the_file_it_saves_under_a_configdir() {
+    for size in SIZES {
+        let mut app = saving_to("/home/me/try/vtium.conf", size);
+        let (review, done) = review_and_save(&mut app);
+        assert!(
+            review.contains("┌ Save to /home/me/try/vtium.conf "),
+            "{review}"
+        );
+        assert!(!review.contains("/etc/vtium"), "{review}");
+        assert!(
+            done.starts_with("Saved /home/me/try/vtium.conf: 1 change."),
+            "{done}"
+        );
+    }
+}
+
+#[test]
+fn a_long_path_is_cut_before_its_file_name_and_fits_80_columns() {
+    let deep = format!("/home/me/{}vtium.conf", "a-folder-of-tries/".repeat(6));
+    let mut app = saving_to(&deep, (80, 25));
+    let read = installed(&app);
+    open(&mut app, read);
+    let buf = draw(&app);
+    common::rows_fit(&buf, "the review with a long path");
+    let title = text(&app)
+        .lines()
+        .find(|l| l.contains("Save to"))
+        .map(str::to_owned);
+    let title = title.expect("the title row");
+    assert!(title.contains("Save to …/"), "{title}");
+    assert!(title.contains("a-folder-of-tries/vtium.conf "), "{title}");
+    let (_, done) = review_and_save(&mut saving_to(&deep, (80, 25)));
+    let named = done.split(':').next().unwrap_or_default();
+    assert!(named.starts_with("Saved …/"), "{done}");
+    assert!(named.ends_with("/vtium.conf"), "{done}");
+    assert!(
+        vtium_config_widgets::canvas::cells(named) <= 70,
+        "the done line names the file within 80 columns: {done}"
+    );
+}
+
+#[test]
+fn a_save_that_failed_keeps_the_changes_and_says_why() {
+    let (mut app, _, _) = app(Machine::Map, (100, 30));
+    let read = installed(&app);
+    open(&mut app, read);
+    press(&mut app, ctrl_s());
+    let why =
+        "Nothing installed: sudo refused to run vtium-config apply.\n[sudo] password for user:";
+    app.event(Event::Save(Came::Saved(Err(why.to_owned()))));
+    assert_eq!(app.shared().document().count(), 1);
+    assert_eq!(app.node(), "any.save.done");
+    press(&mut app, plain(Code::Enter));
+    assert_eq!(app.node(), "fonts");
+    let message = app.shared().message.as_ref().expect("the line");
+    assert_eq!(
+        message.line,
+        "Nothing saved: Nothing installed: sudo refused to run vtium-config apply. [F1] More"
+    );
+    assert_eq!(message.more.as_deref(), Some(why));
+}
+
+#[test]
+fn nothing_to_save_greys_save_and_ctrl_s_says_so() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30));
+        // the installed file now holds the person's change
+        let now = app.shared().document().text().to_owned();
+        let read = on_disk(&app, &now);
+        open(&mut app, read);
+        assert_eq!(app.node(), "fonts");
+        assert_eq!(app.shared().document().count(), 0);
+        assert!(press(&mut app, ctrl_s()).is_empty());
+        let message = app.shared().message.as_ref().expect("the line");
+        assert_eq!(message.line, vtium_config_tui::save::words::NOTHING);
+        keys(&mut app, &["Alt-F"]);
+        assert!(
+            text(&app).contains(vtium_config_tui::menus::words::NOTHING_TO_SAVE),
+            "{}",
+            text(&app)
+        );
+    }
+    screens("save-nothing", |app, _| {
+        let now = app.shared().document().text().to_owned();
+        let read = on_disk(app, &now);
+        open(app, read);
+        keys(app, &["Alt-F"]);
+    });
+}
+
+#[test]
+fn a_file_changed_on_disk_opens_its_screen_and_update_merges_it() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30));
+        let mine = app.shared().document().text().to_owned();
+        let disk = elsewhere(&installed(&app).text.expect("installed"));
+        let read = on_disk(&app, &disk);
+        open(&mut app, read);
+        assert_eq!(app.node(), "any.save.changed");
+        let screen = text(&app);
+        assert!(
+            screen.contains("The file changed on disk since you opened it"),
+            "{screen}"
+        );
+        assert!(screen.contains("+font-size=13"), "{screen}");
+        assert!(
+            screen.contains("Your changes do not touch those lines."),
+            "{screen}"
+        );
+        assert!(screen.contains("[u] Update"), "{screen}");
+        keys(&mut app, &["u"]);
+        assert_eq!(app.node(), "any.save");
+        let merged = app.shared().document().text().to_owned();
+        assert_eq!(merged, elsewhere(&mine));
+        assert_eq!(
+            app.shared().document().content().base,
+            Base::of(Some(&disk))
+        );
+        let history = app.shared().documents.history();
+        assert_eq!(
+            history.to_undo().map(|s| s.name.as_str()),
+            Some(vtium_config_core::versions::words::UPDATE)
+        );
+        // Esc, then Ctrl+Z, takes the merge and its base back in one step
+        keys(&mut app, &["Esc", "Ctrl-Z"]);
+        assert_eq!(app.shared().document().text(), mine);
+    }
+    screens("save-changed", |app, _| {
+        let disk = elsewhere(&installed(app).text.expect("installed"));
+        let read = on_disk(app, &disk);
+        open(app, read);
+    });
+}
+
+#[test]
+fn lines_both_sides_changed_are_settled_one_at_a_time() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (100, 30));
+        let mine = app.shared().document().text().to_owned();
+        let disk = same_lines(machine, &installed(&app).text.expect("installed"));
+        let read = on_disk(&app, &disk);
+        open(&mut app, read);
+        assert!(text(&app).contains("touch the same lines in 1 place"));
+        keys(&mut app, &["u"]);
+        assert_eq!(app.node(), "any.save.settle");
+        let screen = text(&app);
+        assert!(screen.contains("in 1 place: 0 of 1 settled."), "{screen}");
+        assert!(screen.contains("installed"), "{screen}");
+        // Esc cancels the update, and the document stays as it was
+        keys(&mut app, &["Esc"]);
+        assert_eq!(app.node(), "any.save.changed");
+        assert_eq!(app.shared().document().text(), mine);
+        keys(&mut app, &["u", "m"]);
+        assert_eq!(app.node(), "any.save");
+        assert!(text(&app).contains("[Ctrl+S] Save"));
+        assert_eq!(
+            app.shared().document().content().base,
+            Base::of(Some(&disk))
+        );
+        // the one place both changed keeps mine, and nothing else changed
+        assert_eq!(app.shared().document().text(), mine);
+    }
+    screens("save-settle", |app, machine| {
+        let disk = same_lines(machine, &installed(app).text.expect("installed"));
+        let read = on_disk(app, &disk);
+        open(app, read);
+        keys(app, &["u"]);
+    });
+}
+
+#[test]
+fn overwrite_records_the_file_on_disk_as_the_base_and_reviews() {
+    for machine in Machine::BOTH {
+        let (mut app, _, _) = app(machine, (80, 25));
+        let mine = app.shared().document().text().to_owned();
+        let disk = elsewhere(&installed(&app).text.expect("installed"));
+        let read = on_disk(&app, &disk);
+        open(&mut app, read);
+        keys(&mut app, &["o"]);
+        assert_eq!(app.node(), "any.save");
+        assert_eq!(app.shared().document().text(), mine);
+        assert_eq!(
+            app.shared().document().content().base,
+            Base::of(Some(&disk))
+        );
+        let history = app.shared().documents.history();
+        assert_eq!(
+            history.to_undo().map(|s| s.name.as_str()),
+            Some("Overwrite")
+        );
+        // the review counts the person's text against the file on disk
+        assert!(text(&app).contains("-font-size=13"), "{}", text(&app));
+        assert_eq!(
+            press(&mut app, ctrl_s()),
+            vec![Effect::Install(Plan::default())]
+        );
+    }
+}
+
+#[test]
+fn revert_asks_then_starts_again_from_the_file_on_disk() {
+    let (mut app, _, _) = app(Machine::Map, (100, 30));
+    let disk = elsewhere(&installed(&app).text.expect("installed"));
+    let read = on_disk(&app, &disk);
+    open(&mut app, read);
+    keys(&mut app, &["r"]);
+    assert_eq!(app.node(), "any.question.confirm");
+    assert!(text(&app).contains("Reload the file from disk and drop your changes?"));
+    keys(&mut app, &["y"]);
+    assert_eq!(app.node(), "fonts");
+    assert_eq!(app.shared().document().text(), disk);
+    assert_eq!(app.shared().document().count(), 0);
+    assert_eq!(
+        app.shared().message.as_ref().map(|m| m.line.as_str()),
+        Some(vtium_config_tui::save::words::REVERTED)
+    );
+}
+
+/// A problem of the check's, for the review.
+fn problem(stops: bool, line: &str) -> Problem {
+    Problem {
+        stops,
+        place: "Flow".to_owned(),
+        line: line.to_owned(),
+        more: None,
+        goes: Goes::Item {
+            tab: "flow",
+            item: None,
+        },
+        fix: vtium_config_core::fixes::Fix::new(vtium_config_core::fixes::Kind::NoRoute),
+    }
+}
+
+/// A review of `machine`'s document with `problems`, as the sheet Save
+/// opens.
+fn review_with(machine: Machine, problems: Vec<Problem>) -> Save {
+    let shared = machine.shared();
+    let review = Review::of(&shared, None).with_problems(problems);
+    Save::new(
+        Screen::Review(review),
+        shared.document().installed().clone(),
+        shared.installs.target.clone(),
+    )
+}
+
+#[test]
+fn a_problem_the_check_refuses_keeps_save_and_says_what_to_do() {
+    let stop = problem(true, "line 9: palette = solarised needs a built-in palette");
+    let warn = problem(false, "1 keyboard and 2 pointers are in no path");
+    let save = review_with(Machine::Map, vec![warn.clone(), stop]);
+    let Screen::Review(review) = save.screen() else {
+        panic!("the review");
+    };
+    assert!(review.refused());
+    assert!(!review.no_route_only());
+    // Save stays on the bar, since it asks before it saves anyway
+    assert!(save.bar().buttons.iter().any(|b| b.key == "Ctrl+S"));
+    let ok = review_with(Machine::Map, vec![warn]);
+    assert!(ok.bar().buttons.iter().any(|b| b.key == "Ctrl+S"));
+    let Screen::Review(ok) = ok.screen() else {
+        panic!("the review");
+    };
+    assert!(!ok.refused());
+    // the check's own words for a file with no complete route, which the
+    // Problems list counts as a warning, still make Save ask
+    let missing = vtium_settings::Missing::NoDisplay {
+        display: vtium_settings::Quoted::path(std::path::Path::new("DP-8")),
+        rule: Some(3),
+    };
+    for stops in [true, false] {
+        let no_route = problem(stops, &missing.to_string());
+        let Screen::Review(r) = review_with(Machine::Map, vec![no_route]).screen().clone() else {
+            panic!("the review");
+        };
+        assert!(r.refused() && r.no_route_only(), "stops {stops}");
+    }
+    // the sheet alone, as it draws over the viewer
+    let mut out = String::new();
+    for machine in Machine::BOTH {
+        for (cols, rows) in SIZES {
+            let save = review_with(
+                machine,
+                vec![
+                    problem(false, "1 keyboard and 2 pointers are in no path"),
+                    problem(true, "line 9: palette = solarised needs a built-in palette"),
+                ],
+            );
+            let sheet = Sheet::Save(Box::new(save));
+            let area = ratatui_core::layout::Rect::new(0, 0, cols, rows);
+            let regions = Regions::of(area, Options::default());
+            let mut buf = ratatui_core::buffer::Buffer::empty(area);
+            sheet.draw(&mut buf, &sheet.place(&regions), false);
+            let what = format!("save-stopped on {} at {cols}x{rows}", machine.name());
+            common::rows_fit(&buf, &what);
+            let screen = common::rows(&buf).join("\n");
+            for words in [
+                "1 problem to fix: vtium check-config refuses the file as it is.",
+                "To fix it: [Esc] goes back, and [Alt+P] there lists the problems.",
+                "To come back later, stop here: your changes are kept and open next time.",
+                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
+                "If vtium cannot use the file, it may fall back to its defaults.",
+                "1 warning: you can save with it, or fix it first.",
+            ] {
+                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            }
+            out.push_str(&format!("== {what}\n{}", common::snapshot_text(&buf)));
+        }
+    }
+    common::snapshot("save-stopped", &out);
+}
+
+/// The check's answer for the open document of `app`: it refuses the
+/// file, for each of `lines`, a problem on a line of the file.
+fn refused(app: &mut App, lines: &[&str]) {
+    let document = app.shared().document().clone();
+    let shown = vtium_config_core::fixture::shown(document.name());
+    let checked = vtium_config_core::drafts::Checked {
+        verdict: vtium_config_core::drafts::Verdict::Failed,
+        problems: lines
+            .iter()
+            .map(|l| format!("{}:{l}", shown.display()))
+            .collect(),
+        notes: Vec::new(),
+    };
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+}
+
+#[test]
+fn save_asks_before_it_saves_a_file_the_check_refuses_and_a_yes_saves_it_anyway() {
+    for machine in Machine::BOTH {
+        for (cols, rows) in SIZES {
+            let what = format!("{} at {cols}x{rows}", machine.name());
+            let (mut app, _, _) = app(machine, (cols, rows));
+            refused(
+                &mut app,
+                &["9: palette = solarised needs a built-in palette"],
+            );
+            let read = installed(&app);
+            open(&mut app, read);
+            assert_eq!(app.node(), "any.save", "{what}");
+            // the loop draws a frame after each event
+            let _ = text(&app);
+            let before = app.shared().document().clone();
+            // Ctrl+S asks, and saves nothing yet
+            assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
+            assert_eq!(app.node(), "any.question.confirm", "{what}");
+            let screen = text(&app);
+            for words in [
+                "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+                "To save anyway, press [Ctrl+S] again, and vtium-config asks first.",
+                "History keeps the file this replaces, and Use this version puts it back.",
+            ] {
+                assert!(screen.contains(words), "{what}: {words}\n{screen}");
+            }
+            // Esc goes back to the review, and the draft is as it was
+            keys(&mut app, &["Esc"]);
+            assert_eq!(app.node(), "any.save", "{what}");
+            assert_eq!(app.shared().document(), &before, "{what}");
+            assert!(!app.shared().installs.running, "{what}");
+            // the yes saves it, and the install bundle records the yes
+            assert_eq!(press(&mut app, ctrl_s()), Vec::new(), "{what}");
+            assert_eq!(
+                press(&mut app, Key::char('y')),
+                vec![Effect::Install(Plan {
+                    system_fonts: Vec::new(),
+                    accepts: Accepts::Problems,
+                    ..Plan::default()
+                })],
+                "{what}"
+            );
+            assert!(app.shared().installs.running, "{what}");
+            // the restart question keeps the yes for the save it starts
+            app.event(Event::Save(Came::Saved(Ok(Saved {
+                installed: installed(&app),
+                said: String::new(),
+                step: Step::Asks(Question {
+                    restart: vec![2],
+                    ..Question::default()
+                }),
+            }))));
+            assert_eq!(app.node(), "any.save.restart", "{what}");
+            assert_eq!(
+                press(&mut app, Key::char('n')),
+                vec![Effect::Install(Plan {
+                    accepts: Accepts::Problems,
+                    after: After::Enable,
+                    ..Plan::default()
+                })],
+                "{what}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_question_scrolls_the_refused_problems_and_what_saving_anyway_means_into_view() {
+    // a change of many lines, so the review's problems start below the
+    // screen's last row at 80x25
+    let mut shared = Machine::Map.shared();
+    let long: String = (1..=40).map(|i| format!("# note {i}\n")).collect();
+    let many = format!("{}{long}", shared.document().text());
+    shared
+        .change(Change::new("many lines", Edit::Text(many)))
+        .expect("changed");
+    let (mut app, _, _) = common::app_on(shared, (80, 25), true);
+    refused(
+        &mut app,
+        &["9: palette = solarised needs a built-in palette"],
+    );
+    let read = installed(&app);
+    open(&mut app, read);
+    let screen = text(&app);
+    assert!(!screen.contains("1 problem to fix"), "{screen}");
+    assert_eq!(press(&mut app, ctrl_s()), Vec::new());
+    let screen = text(&app);
+    for words in [
+        "1 problem to fix: vtium check-config refuses the file as it is.",
+        "History keeps the file this replaces, and Use this version puts it back.",
+        "Save anyway, with 1 problem? vtium may fall back to its defaults.",
+    ] {
+        assert!(screen.contains(words), "{words}\n{screen}");
+    }
+}
+
+#[test]
+fn save_asks_the_same_question_for_a_file_with_no_complete_route() {
+    let (mut app, _, _) = app(Machine::Map, (80, 25));
+    let shown = vtium_config_core::fixture::shown(app.shared().document().name());
+    // the check names the file and no line of it
+    let document = app.shared().document().clone();
+    let checked = vtium_config_core::drafts::Checked {
+        verdict: vtium_config_core::drafts::Verdict::Failed,
+        problems: vec![format!(
+            "{}: {}",
+            shown.display(),
+            vtium_settings::Missing::NoDisplayRule
+        )],
+        notes: Vec::new(),
+    };
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+    let read = installed(&app);
+    open(&mut app, read);
+    assert_eq!(press(&mut app, ctrl_s()), Vec::new());
+    assert_eq!(app.node(), "any.question.confirm");
+    let screen = text(&app);
+    for words in [
+        "Save anyway, with no complete path? Nobody at this machine may be able to type.",
+        "After a restart, nobody at this machine may be able to type into vtium.",
+    ] {
+        assert!(screen.contains(words), "{words}\n{screen}");
+    }
+    assert_eq!(
+        press(&mut app, Key::char('y')),
+        vec![Effect::Install(Plan {
+            system_fonts: Vec::new(),
+            accepts: Accepts::Problems,
+            ..Plan::default()
+        })]
+    );
+}
+
+/// The test machine's installed file, before anything changes.
+const BASE: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 10\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+
+/// The person's change: both sizes.
+const MINE: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 11\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+
+/// The change made on disk meanwhile: both sizes, otherwise.
+const DISK: &str = "font-size=13\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+
+/// Mine at the first place, the installed file's at the second.
+const SETTLED: &str = "font-size=14\nversion = 1\n[look big]\nfont-name = proof\nfont-size = 12\n[head desk]\nlook = big\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
+
+/// A machine in the test's own folder, with `BASE` installed, a stand-in
+/// console whose check passes every file, and an empty store.
+fn folder(test: &str) -> (Paths, Store) {
+    let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("save-{test}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let etc = root.join("etc");
+    std::fs::create_dir_all(&etc).expect("the folder");
+    std::fs::write(etc.join("vtium.conf"), BASE).expect("vtium.conf");
+    let vtium = root.join("vtium");
+    std::fs::write(&vtium, "#!/bin/sh\nexit 0\n").expect("the stand-in console");
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&vtium, std::fs::Permissions::from_mode(0o755)).expect("its mode");
+    let paths = Paths {
+        configdir: etc,
+        frits: Err("no font sets on this machine".to_owned()),
+        drafts: root.join("bundles"),
+        sudo: "sudo".into(),
+        vtium: vtium.into(),
+        helper: vtium_config_core::specimen::Helper::at(root.join("no-helper")),
+        sys: root.join("sys"),
+    };
+    let store = Store {
+        config: root.join("config"),
+        state: root.join("state"),
+    };
+    (paths, store)
+}
+
+/// The machine of a folder: it reads the installed file there, and saves
+/// through the stand-in privileged step, which runs `apply DIR` as the
+/// binary runs it, as the user, into the folder.
+struct Folder {
+    paths: Paths,
+    store: Store,
+    /// Each command the step ran.
+    ran: Vec<Vec<OsString>>,
+}
+
+impl Folder {
+    fn session(&self) -> Session<'_> {
+        Session {
+            store: self.store.clone(),
+            paths: &self.paths,
+        }
+    }
+}
+
+impl Loop for Folder {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+
+    fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
+        Err("no fonts here".to_owned())
+    }
+
+    fn installed(&mut self) -> Result<Installed, String> {
+        privileged::read(&self.session())
+    }
+
+    fn save(&mut self, name: &str, plan: &Plan) -> Result<Saved, String> {
+        self.save_logged(name, plan, &mut |_| Ok(()))
+    }
+
+    fn save_logged(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: privileged::Before<'_>,
+    ) -> Result<Saved, String> {
+        let targets = self.paths.targets();
+        let helper = self.paths.helper.clone();
+        let mut ran = Vec::new();
+        let mut run = |argv: &[OsString]| -> std::io::Result<(bool, String)> {
+            ran.push(argv.to_vec());
+            let dir = argv.last().map(|d| d.to_string_lossy().into_owned());
+            let (mut out, mut err) = (Vec::new(), Vec::new());
+            let status = vtium_config_core::apply::command(
+                &dir.into_iter().collect::<Vec<_>>(),
+                &targets,
+                &helper,
+                &mut out,
+                &mut err,
+            );
+            out.extend(err);
+            Ok((status == 0, String::from_utf8_lossy(&out).into_owned()))
+        };
+        let session = Session {
+            store: self.store.clone(),
+            paths: &self.paths,
+        };
+        let done = privileged::step_logged(
+            &session,
+            name,
+            plan,
+            privileged::Sudo::Asks,
+            &mut run,
+            before,
+        );
+        self.ran.extend(ran);
+        done
+    }
+}
+
+#[test]
+fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
+    let (paths, store) = folder("update");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let name = document.name().to_owned();
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    documents
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    std::fs::write(session.installed_path(), DISK).expect("the change on disk");
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let app = App::new(tabs, shared, Size::grid(100, 30), false);
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S, Update, mine at the first place, installed at the second,
+    // then the review's Ctrl+S saves
+    let mut script = common::Script::new(
+        Size::grid(100, 30),
+        vec![
+            wake(b"\x13"),
+            wake(b"u"),
+            wake(b"m"),
+            wake(b"i"),
+            wake(b"\x13"),
+        ],
+    );
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
+    assert_eq!(
+        script.asides, 0,
+        "a save that needs no password runs with the TUI on screen"
+    );
+    assert_eq!(machine.ran.len(), 1, "{:?}", machine.ran);
+    let apply = machine.ran.first().expect("the step");
+    assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, SETTLED);
+    // the base moved to the file the save installed, and ● went
+    assert_eq!(
+        store.base(&name).expect("the base"),
+        Some(Some(vtium_config_core::store::hash(SETTLED.as_bytes())))
+    );
+    assert_eq!(left.line, None);
+    // History keeps the file the save replaced
+    let history = store.history().expect("the history");
+    assert_eq!(history.len(), 1);
+    let kept = std::fs::read_to_string(&history.first().expect("one").path).expect("kept");
+    assert_eq!(kept, DISK);
+}
+
+/// The stand-in console of [`folder`], which refuses a file that holds
+/// `BROKEN`, naming its line as vtium check-config does, and passes every
+/// other file.
+fn refusing_console(paths: &Paths) {
+    let script = "#!/bin/sh\nfor a; do file=$a; done\nn=$(grep -n BROKEN \"$file\" | cut -d: -f1 | head -n 1)\nif [ -n \"$n\" ]; then\n  printf '%s:%s: BROKEN is not a key vtium reads\\n' \"$file\" \"$n\" >&2\n  exit 1\nfi\nexit 0\n";
+    std::fs::write(&paths.vtium, script).expect("the stand-in console");
+}
+
+#[test]
+fn save_anyway_installs_through_apply_a_file_the_check_refuses() {
+    let (paths, store) = folder("anyway");
+    refusing_console(&paths);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let broken = format!("{BASE}BROKEN=1\n");
+    let document = OnDisk::open(&session).expect("opened");
+    let name = document.name().to_owned();
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    documents
+        .change(Change::new("a broken key", Edit::Text(broken.clone())))
+        .expect("changed");
+    // without the yes, the step refuses the file and installs nothing
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> { Ok((true, String::new())) };
+    let refused = privileged::step(&session, &name, &Plan::default(), &mut run);
+    assert!(refused.is_err(), "{refused:?}");
+    assert_eq!(
+        std::fs::read_to_string(session.installed_path()).expect("installed"),
+        BASE
+    );
+    // the check judges the document, as the loop's check does
+    let shown = store.draft_path(&name).expect("the draft's path");
+    let checked = session
+        .check(&name, &broken, &shown)
+        .expect("the check runs");
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let mut app = App::new(tabs, shared, Size::grid(80, 25), false);
+    let document = app.shared().document().clone();
+    app.event(Event::Checked {
+        document,
+        found: Ok((checked, shown)),
+    });
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, Ctrl+S asks, and y saves anyway
+    let mut script = common::Script::new(
+        Size::grid(80, 25),
+        vec![wake(b"\x13"), wake(b"\x13"), wake(b"y")],
+    );
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
+    assert_eq!(machine.ran.len(), 1, "{:?}", machine.ran);
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, broken, "apply installs what the person chose");
+    let history = store.history().expect("the history");
+    let kept = std::fs::read_to_string(&history.first().expect("one").path).expect("kept");
+    assert_eq!(kept, BASE, "History keeps the file it replaced");
+    assert_eq!(left.line, None);
+}
+
+#[test]
+fn the_step_refuses_a_file_that_changed_on_disk_after_the_review() {
+    let (paths, store) = folder("refuse");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let name = document.name().to_owned();
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    documents
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    // the file changes on disk after the review showed it
+    std::fs::write(session.installed_path(), DISK).expect("the change on disk");
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let done = privileged::step(&session, &name, &Plan::default(), &mut run);
+    let why = done.expect_err("refused");
+    assert!(why.contains("changed after draft"), "{why}");
+    assert_eq!(ran, 0, "nothing reached sudo");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, DISK);
+    assert!(
+        why.contains(&format!("\nvtium-config is saving {name} to ")),
+        "{why}"
+    );
+}
+
+/// The folder `test`'s document with the person's change, and the App
+/// over it, on the Looks tab of the test's own.
+fn changed(test: &str) -> (Paths, Store, App) {
+    let (paths, store) = folder(test);
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let mut documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    documents
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    let shared = Shared::new(documents, Present::default());
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let app = App::new(tabs, shared, Size::grid(100, 30), false);
+    (paths, store, app)
+}
+
+/// What a step did, in order: each command handed to `before`, with
+/// whether the folder it names last was there then, and each command run.
+type Did = std::rc::Rc<std::cell::RefCell<Vec<String>>>;
+
+/// The command `argv` as a save shows it.
+fn shown(argv: &[OsString]) -> String {
+    vtium_config_core::vts::shown(argv)
+}
+
+/// Whether the last word of `command`, the install bundle's folder, is
+/// there.
+fn bundle_there(command: &str) -> bool {
+    command
+        .rsplit(' ')
+        .next()
+        .is_some_and(|dir| std::path::Path::new(dir).is_dir())
+}
+
+/// The step hands its exact command to `before` once the install bundle
+/// is built, so the line a live run logs names the bundle's folder, and
+/// before the command runs.
+#[test]
+fn the_step_hands_its_command_to_before_once_the_bundle_is_built() {
+    let (paths, store, app) = changed("before");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let did = Did::default();
+    let mut run = |argv: &[OsString]| -> std::io::Result<(bool, String)> {
+        did.borrow_mut().push(format!("run {}", shown(argv)));
+        Ok((true, String::new()))
+    };
+    let mut before = |command: &str| -> Result<(), String> {
+        did.borrow_mut()
+            .push(format!("before {command} {}", bundle_there(command)));
+        Ok(())
+    };
+    privileged::step_logged(
+        &session,
+        &name,
+        &Plan::default(),
+        privileged::Sudo::Asks,
+        &mut run,
+        &mut before,
+    )
+    .expect("saved");
+    let did = did.borrow();
+    let [first, second] = did.as_slice() else {
+        panic!("one command, handed to before then run: {did:?}");
+    };
+    let command = second.strip_prefix("run ").expect("the command ran");
+    assert!(command.contains(" apply "), "{command}");
+    assert_eq!(first, &format!("before {command} true"));
+}
+
+/// A command that `before` refuses does not run, and the step fails with
+/// the refusal's reason; the installed file stays as it was.
+#[test]
+fn a_command_before_refuses_does_not_run_and_the_step_fails_with_why() {
+    let (paths, store, app) = changed("refused");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let mut ran = 0;
+    let mut run = |_: &[OsString]| -> std::io::Result<(bool, String)> {
+        ran += 1;
+        Ok((true, String::new()))
+    };
+    let mut before = |_: &str| -> Result<(), String> { Err("the journal is gone".to_owned()) };
+    let done = privileged::step_logged(
+        &session,
+        &name,
+        &Plan::default(),
+        privileged::Sudo::Asks,
+        &mut run,
+        &mut before,
+    );
+    assert_eq!(done, Err("the journal is gone".to_owned()));
+    assert_eq!(ran, 0, "nothing reached sudo");
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, BASE);
+}
+
+/// A second source of events that plays nothing and records each real
+/// command the loop hands it, as a live run's log does.
+struct Logs {
+    did: Did,
+}
+
+impl port::Source for Logs {
+    fn rested(&mut self, _app: &App) -> port::Next {
+        port::Next::Idle
+    }
+
+    fn stop(&mut self) -> Option<vtium_config_core::ui::Message> {
+        None
+    }
+
+    fn before_real(&mut self, command: &str) -> Result<(), String> {
+        self.did
+            .borrow_mut()
+            .push(format!("log {command} {}", bundle_there(command)));
+        Ok(())
+    }
+
+    fn left(&mut self, _app: &App, status: u8) -> u8 {
+        status
+    }
+}
+
+/// The loop hands the source the command Save runs, as the step runs it:
+/// `sudo vtium-config apply DIR` with the install bundle's real folder,
+/// logged once the bundle is built and before the command runs.
+#[test]
+fn a_live_save_logs_the_command_with_the_bundle_s_folder_before_it_runs() {
+    let (paths, store, app) = changed("logged");
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, and its Ctrl+S saves
+    let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"), wake(b"\x13")]);
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let did = Did::default();
+    let mut logs = Logs {
+        did: std::rc::Rc::clone(&did),
+    };
+    port::drive_with(&mut script, &mut machine, app, Some(&mut logs)).expect("the loop");
+    let [apply] = machine.ran.as_slice() else {
+        panic!("one command ran: {:?}", machine.ran);
+    };
+    assert!(apply.iter().any(|a| a == "apply"), "{apply:?}");
+    assert_eq!(*did.borrow(), vec![format!("log {} true", shown(apply))]);
+    let session = Session {
+        store,
+        paths: &paths,
+    };
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, MINE);
+}
+
+/// The configuration File › New… makes becomes the current draft, so
+/// deleting the one the TUI started with, then saving, brings no draft
+/// back and makes no stray one: Save reads what is installed without
+/// making a draft, and the command line and the next start act on the
+/// configuration the person edited.
+///
+/// References:
+/// - ADR-1403 D8, "One draft is current": every edit from the TUI changes the current draft.
+#[test]
+fn a_save_after_new_and_a_delete_keeps_the_new_configuration_current_and_makes_no_draft() {
+    use vtium_config_tui::sheets::{new::Start, open};
+    let (paths, store) = folder("current");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let first = document.name().to_owned();
+    let documents = Documents::new(
+        document,
+        Box::new(OnDisk::new(
+            store.clone(),
+            paths.configdir.join("vtium.conf"),
+        )),
+    );
+    let mut shared = Shared::new(documents, Present::default());
+    open::make(&mut shared, "spare", Start::Saved).expect("File › New… makes spare");
+    assert_eq!(
+        store.settings().expect("the settings").draft.as_deref(),
+        Some("spare"),
+        "the configuration New… opened is current"
+    );
+    shared
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    shared
+        .documents
+        .remove(&first)
+        .expect("Manage configurations deletes the first");
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let app = App::new(tabs, shared, Size::grid(100, 30), false);
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, and its Ctrl+S saves
+    let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"), wake(b"\x13")]);
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
+    assert_eq!(left.line, None);
+    assert_eq!(
+        std::fs::read_to_string(session.installed_path()).expect("installed"),
+        MINE
+    );
+    assert_eq!(
+        store.drafts().expect("the drafts"),
+        ["spare"],
+        "the deleted draft stays deleted"
+    );
+    assert_eq!(
+        store.settings().expect("the settings").draft.as_deref(),
+        Some("spare")
+    );
+}
+
+/// Reading what is installed, as Ctrl+S and Save's last step do, writes
+/// nothing to the store: with no current draft it makes none.
+#[test]
+fn reading_what_is_installed_makes_no_draft() {
+    let (paths, store) = folder("read-only");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let installed = privileged::read(&session).expect("read");
+    assert_eq!(installed.text.as_deref(), Some(BASE));
+    assert!(store.drafts().expect("the drafts").is_empty());
+    assert_eq!(store.settings().expect("the settings").draft, None);
+}

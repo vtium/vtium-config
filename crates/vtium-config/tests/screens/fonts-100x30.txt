@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft workstation · 1 change · no problems                              text preview · t: try live
-----------------------------------------------------------------------------------------------------
- Show: All fonts
- System fonts
-   DejaVuSansMono.ttf  DejaVu Sans Mono Regular, active, trusted
-   ter-u16n.otb        Terminus Regular, not active, trusted
-   NotoColorEmoji.ttf  Noto Color Emoji Regular, not active, fails the trust rule, duplicate
-
- vtium's own fonts
-   cullet-mono.otf     Cullet Mono Regular, active, trusted
-
- Your own fonts, which vtium cannot use until you install them as system fonts
-   Mine-Regular.ttf    Mine Regular, not usable
-
- Space activates or deactivates the highlighted font. Enter opens a font's detail, or the filters
- on the filter line.
-
-
-
-
-
-
-
-
-
-
-
-----------------------------------------------------------------------------------------------------
- ↑↓ move  Space activate  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ ○ not all active · workstation's fonts: 1 missing            │
+ ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+   ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
+   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+ ▾ Outline                        4 fonts · 2 active          │
+   ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
+   ▸ Sans serif                   1 font · 0 active           │
+   ▸ Symbols and glyphs           1 font · 0 active           │
+ ▾ Not installed                  a font set names it         │
+   JetBrains Mono                 ✗ missing · big             │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
+                                                              │
+                                                              │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit

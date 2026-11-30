@@ -8,9 +8,14 @@
 //! console enable` refuses a VT another program holds and says when vtium
 //! is enabled there already, and `vtium console status` prints its table
 //! as the real one lays it out. The install itself runs through the
-//! session and the TUI's desk with the system's directories, whose
+//! session and the TUI's save step with the system's directories, whose
 //! privileged step, `sudo vtium-config apply DIR`, the stand-in sudo
-//! answers without writing anything.
+//! answers without writing anything. Where the bundle records Save's
+//! answer, the stand-in takes the step on the VTs as the real `apply`
+//! does, through vtium-config-core's own `vts::after_apply`, as root.
+
+#[path = "common/checker.rs"]
+mod checker;
 
 use vtium_testscript as script;
 
@@ -19,9 +24,10 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use vtium_config::draft::{After, Plan};
 use vtium_config::drafts::{Session, Unrouted};
-use vtium_config::tui::desk::{Desk, Done, Op};
-use vtium_config::vts::{self, Applied, Mode, Status};
+use vtium_config::vts::{self, Applied, Mode, Outcome, Question, Status};
+use vtium_config_tui::save::Step;
 
 /// The machine the commands act on.
 #[derive(Clone, Debug, Default)]
@@ -114,7 +120,33 @@ impl Machine {
         ));
         let w: Vec<&str> = words.iter().map(String::as_str).collect();
         match w.as_slice() {
-            [_, "apply", _] if root => Ok((true, "wrote /etc/vtium/vtium.conf\n".to_owned())),
+            [_, "apply", dir] if root => {
+                let dir = Path::new(dir);
+                let manifest = std::fs::read_to_string(dir.join("MANIFEST")).expect("the bundle");
+                let after = if manifest.lines().any(|l| l == "after\trestart") {
+                    After::Restart
+                } else if manifest.lines().any(|l| l == "after\tenable") {
+                    After::Enable
+                } else {
+                    After::Caller
+                };
+                let conf = std::fs::read_to_string(dir.join("vtium.conf")).unwrap_or_default();
+                let mut out = b"wrote /etc/vtium/vtium.conf\n".to_vec();
+                let mut as_root = |argv: &[OsString]| {
+                    let mut argv = argv.to_vec();
+                    argv.insert(0, "sudo".into());
+                    self.run(&argv)
+                };
+                vts::after_apply(
+                    after,
+                    &conf,
+                    &VTIUM.into(),
+                    &["sudo".into()],
+                    &mut as_root,
+                    &mut out,
+                );
+                Ok((true, String::from_utf8(out).expect("UTF-8")))
+            }
             [VTIUM, "console", "status"] => Ok((true, self.status())),
             [VTIUM, "console", "enable", flag, n] => {
                 let words = format!("enable {flag} {n}");
@@ -159,7 +191,7 @@ impl Machine {
                     ),
                 ))
             }
-            ["systemctl", verb @ ("start" | "restart"), units @ ..] => {
+            [vts::SYSTEMCTL, verb @ ("start" | "restart"), units @ ..] => {
                 if !root {
                     return Ok((
                         false,
@@ -179,11 +211,13 @@ impl Machine {
     }
 
     /// The commands that changed the machine: what root ran, but sudo's
-    /// own `apply`.
+    /// own `apply` and the status root reads before it acts.
     fn changes(&self) -> Vec<String> {
         self.ran
             .iter()
-            .filter(|c| c.starts_with("root ") && !c.contains(" apply "))
+            .filter(|c| {
+                c.starts_with("root ") && !c.contains(" apply ") && !c.ends_with(" console status")
+            })
             .cloned()
             .collect()
     }
@@ -248,7 +282,7 @@ fn reach(
     let outcome = vts::reach(
         conf,
         &VTIUM.into(),
-        &["sudo".into()],
+        &vts::Route::same(&["sudo".into()]),
         &mut run,
         ask,
         &mut out,
@@ -264,8 +298,8 @@ fn a_vt_a_head_names_where_vtium_is_not_enabled_is_enabled_and_started_after_a_y
         m.changes(),
         [
             "root /usr/bin/vtium console enable --direct 12",
-            "root systemctl start vtium@tty12",
-            "root systemctl restart vtium@tty2 vtium@tty3",
+            "root /usr/bin/systemctl start vtium@tty12",
+            "root /usr/bin/systemctl restart vtium@tty2 vtium@tty3",
         ],
         "{out}"
     );
@@ -357,7 +391,7 @@ fn nothing_starts_or_restarts_without_a_yes() {
         );
         assert_eq!(asked.len(), usize::from(answer.is_some()), "{answer:?}");
         assert!(
-            out.ends_with("To apply the new vtium.conf now, run:\n  sudo systemctl start vtium@tty12\n  sudo systemctl restart vtium@tty2 vtium@tty3\n"),
+            out.ends_with("To apply the new vtium.conf now, run:\n  sudo /usr/bin/systemctl start vtium@tty12\n  sudo /usr/bin/systemctl restart vtium@tty2 vtium@tty3\n"),
             "{answer:?}: {out}"
         );
         let applied = if answer.is_some() {
@@ -379,8 +413,8 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
         seat.changes(),
         [
             "root /usr/bin/vtium console enable --seat 12",
-            "root systemctl start vtium-seat@tty12",
-            "root systemctl restart vtium-seat@tty2",
+            "root /usr/bin/systemctl start vtium-seat@tty12",
+            "root /usr/bin/systemctl restart vtium-seat@tty2",
         ],
         "{out}"
     );
@@ -424,7 +458,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
     let outcome = vts::reach(
         CONF,
         &VTIUM.into(),
-        &["sudo".into()],
+        &vts::Route::same(&["sudo".into()]),
         &mut run,
         None,
         &mut out,
@@ -435,10 +469,16 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         out,
         format!(
             "{}\n/usr/bin/vtium console status\nvtium console status: this host was not booted with systemd.\n",
-            vts::STATUS_UNREADABLE
+            vtium_config_core::words::STATUS_UNREADABLE
         )
     );
-    assert_eq!(outcome, vts::Outcome::default());
+    assert_eq!(
+        outcome,
+        vts::Outcome {
+            unread: true,
+            ..vts::Outcome::default()
+        }
+    );
 }
 
 /// `vtium console status` as it ran on the maintainer's machine, read as
@@ -492,7 +532,7 @@ fn bench(name: &str) -> Bench {
         std::fs::remove_dir_all(&root).expect("a fresh bench");
     }
     std::fs::create_dir_all(root.join("home")).expect("the bench");
-    script::executable(&root.join("vtium"), vtium_config::tui::fixture::CHECKER);
+    script::executable(&root.join("vtium"), checker::CHECKER);
     Bench { root }
 }
 
@@ -512,9 +552,9 @@ impl Bench {
         .expect("the store")
     }
 
-    fn paths(&self) -> vtium_config::tui::Paths {
+    fn paths(&self) -> vtium_config::places::Paths {
         let system = vtium_config::apply::Targets::system();
-        vtium_config::tui::Paths {
+        vtium_config::places::Paths {
             configdir: system.configdir,
             frits: system.frits,
             drafts: self.root.join("home/bundles"),
@@ -558,10 +598,13 @@ fn conf(name: &str) -> String {
     format!("# the {name} test's draft\n{CONF}")
 }
 
-/// The command line's install and the TUI's install run the same step
-/// after the install, with the same commands and the same words.
+/// The command line's install and the TUI's save run the same commands
+/// on the VTs. The command line asks at the terminal after the install,
+/// and runs them through sudo; the TUI asks before it saves, reading where
+/// vtium runs as the user and changing nothing, and its privileged step
+/// runs them as root once it wrote the file.
 #[test]
-fn the_tui_and_the_command_line_install_do_the_same_after_the_install() {
+fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
     let mut said: Vec<(Vec<String>, String, Vec<String>)> = Vec::new();
     // the command line's install
     {
@@ -598,58 +641,167 @@ fn the_tui_and_the_command_line_install_do_the_same_after_the_install() {
             .replace(&*paths.vtium.to_string_lossy(), VTIUM);
         said.push((m.changes(), after, asked));
     }
-    // the TUI's install, through the real desk
-    {
-        let b = bench("tui");
-        let text = conf("cli-tui");
-        b.draft(&text);
-        let mut desk =
-            vtium_config::tui::desk::Store::new(b.store(), b.paths(), Box::new(Default::default));
-        let plan = match desk.run(&Op::Prepare).expect("prepared") {
-            Done::Plan(plan) => plan,
-            other => panic!("{other:?}"),
-        };
-        let mut m = laptop();
-        let vtium = b.paths().vtium;
-        let mut out = Vec::new();
-        let mut asked = Vec::new();
-        let mut ask = |out: &mut dyn io::Write, q: &str| -> bool {
-            let _ = writeln!(out, "{q}");
-            asked.push(q.to_owned());
-            true
-        };
-        let mut run = runner(&mut m, &vtium);
-        let done = desk
-            .install(&plan, &mut run, &mut out, &mut ask)
-            .expect("installed");
-        drop(run);
-        match done {
-            Done::Installed(opened, outcome) => {
-                assert_eq!(outcome.applied, Applied::Done(vec![2, 3, 12]));
-                assert_eq!(
-                    vts::message(&opened.name, &outcome),
-                    "Installed draft bench. vtium now runs with it on VTs 2, 3, and 12."
-                );
-            }
-            other => panic!("{other:?}"),
-        }
-        let out = String::from_utf8(out).expect("UTF-8");
-        let after = out[out.find("A head is").expect("the step after the install")..]
-            .replace(&*vtium.to_string_lossy(), VTIUM);
-        said.push((m.changes(), after, asked));
-    }
-    let [cli, tui] = said.as_slice() else {
-        panic!("two installs");
+    let [(cli, cli_after, cli_asked)] = said.as_slice() else {
+        panic!("one install");
     };
     assert_eq!(
-        cli.0,
-        [
+        cli,
+        &[
             "root /usr/bin/vtium console enable --direct 12",
-            "root systemctl start vtium@tty12",
-            "root systemctl restart vtium@tty2 vtium@tty3",
+            "root /usr/bin/systemctl start vtium@tty12",
+            "root /usr/bin/systemctl restart vtium@tty2 vtium@tty3",
         ]
     );
-    assert_eq!(cli, tui);
+    assert_eq!(cli_asked.len(), 1, "{cli_after}");
+    // the TUI's save: the question first, read as the user, with nothing
+    // changed
+    let b = bench("tui");
+    let text = conf("cli-tui");
+    b.draft(&text);
+    let paths = b.paths();
+    let session = Session {
+        store: b.store(),
+        paths: &paths,
+    };
+    let mut m = laptop();
+    let mut run = runner(&mut m, &paths.vtium);
+    let asked =
+        vtium_config_tui::save::privileged::step(&session, "bench", &Plan::default(), &mut run)
+            .expect("asked");
+    drop(run);
+    assert_eq!(
+        asked.step,
+        Step::Asks(Question {
+            enable: vec![(12, vec!["terminal-1".to_owned()])],
+            start: vec![12],
+            restart: vec![2, 3],
+            ends: Vec::new(),
+        })
+    );
+    assert_eq!(m.ran, ["/usr/bin/vtium console status"]);
+    // a yes saves, and the privileged step itself enables, starts and
+    // restarts vtium, as the command line's install does
+    let yes = Plan {
+        after: After::Restart,
+        ..Plan::default()
+    };
+    let mut run = runner(&mut m, &paths.vtium);
+    let saved =
+        vtium_config_tui::save::privileged::step(&session, "bench", &yes, &mut run).expect("saved");
+    drop(run);
+    assert_eq!(&m.changes(), cli);
+    assert_eq!(
+        saved.step,
+        Step::Done(Some(Outcome {
+            refused: Vec::new(),
+            applied: Applied::Done(vec![2, 3, 12]),
+            unread: false,
+        }))
+    );
+    let after = &saved.said[saved
+        .said
+        .find("A head is")
+        .expect("the step after the install")..];
+    assert!(
+        after.contains(vtium_config_core::words::RESTART_CHOSEN),
+        "{after}"
+    );
+    assert!(
+        after.contains("vtium is enabled in direct mode on VT 12."),
+        "{after}"
+    );
+}
+
+/// A no to Save's question saves and enables vtium on the VT a head names,
+/// and starts and restarts nothing; the privileged step says so in lines
+/// the save reads back.
+#[test]
+fn a_no_before_the_save_enables_and_restarts_nothing() {
+    let b = bench("tui-no");
+    let text = conf("tui-no");
+    b.draft(&text);
+    let paths = b.paths();
+    let session = Session {
+        store: b.store(),
+        paths: &paths,
+    };
+    let mut m = laptop();
+    let no = Plan {
+        after: After::Enable,
+        ..Plan::default()
+    };
+    let mut run = runner(&mut m, &paths.vtium);
+    let saved =
+        vtium_config_tui::save::privileged::step(&session, "bench", &no, &mut run).expect("saved");
+    drop(run);
+    assert_eq!(
+        m.changes(),
+        ["root /usr/bin/vtium console enable --direct 12"]
+    );
+    assert_eq!(
+        saved.step,
+        Step::Done(Some(Outcome {
+            refused: Vec::new(),
+            applied: Applied::Declined,
+            unread: false,
+        }))
+    );
+    assert!(saved.said.contains("vts declined"), "{}", saved.said);
+}
+
+/// What the privileged step prints of what became of the VTs reads back
+/// as it was, each refused VT with the heads that name it.
+#[test]
+fn the_outcome_lines_read_back_as_they_were_written() {
+    let conf = CONF.replace("vt = 12", "vt = 7");
+    for outcome in [
+        Outcome {
+            refused: vec![(7, vec!["terminal-1".to_owned()])],
+            applied: Applied::Done(vec![2, 3]),
+            unread: false,
+        },
+        Outcome {
+            refused: Vec::new(),
+            applied: Applied::Failed,
+            unread: false,
+        },
+        Outcome {
+            refused: Vec::new(),
+            applied: Applied::Nothing,
+            unread: true,
+        },
+        Outcome {
+            refused: Vec::new(),
+            applied: Applied::Declined,
+            unread: false,
+        },
+    ] {
+        let mut out = b"wrote /etc/vtium/vtium.conf\n".to_vec();
+        outcome.write(&mut out);
+        let said = String::from_utf8(out).expect("UTF-8");
+        assert_eq!(Outcome::read(&said, &conf), Some(outcome), "{said}");
+    }
+    assert_eq!(Outcome::read("wrote /etc/vtium/vtium.conf\n", &conf), None);
+}
+
+/// Save's question names what starting vtium on a VT stops.
+#[test]
+fn the_question_before_the_save_names_what_a_start_stops() {
+    let mut m = laptop();
+    m.others.insert(12, "getty@tty12".into());
+    let status = vts::read_status(&m.status()).expect("the table");
+    let q = vts::ahead(CONF, &status);
+    assert_eq!(q.start, [12]);
+    assert_eq!(q.restart, [2, 3]);
+    assert_eq!(q.ends, [(12, "getty@tty12".to_owned())]);
+    // vtium enabled on VT 12 already, and running there: nothing to start
+    m.enabled.insert(12, Mode::Direct);
+    m.running.insert(12, Mode::Direct);
+    m.others.clear();
+    let status = vts::read_status(&m.status()).expect("the table");
+    let q = vts::ahead(CONF, &status);
+    assert!(q.enable.is_empty() && q.start.is_empty(), "{q:?}");
+    assert_eq!(q.restart, [2, 3, 12]);
 }
 
 /// A refusal from `vtium console` leaves the install done: the command
@@ -710,4 +862,79 @@ fn an_install_into_other_directories_leaves_the_vts_alone() {
         paths: &paths,
     };
     assert_eq!(session.via(), Some(vec![OsString::from("sudo")]));
+}
+
+/// As root, `apply` runs `vtium console` and `systemctl` with a PATH of
+/// its own, whatever PATH the person who ran sudo carried over, so that a
+/// program of the person's own named `systemctl`, or one that `vtium
+/// console` looks up, never runs as root.
+#[test]
+fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
+    let b = bench("root-path");
+    let console = b.root.join("console");
+    let status = Machine::default().status();
+    script::executable(
+        &console,
+        &format!(
+            "#!/bin/sh\nprintf '%s\\n' \"$PATH\" >> \"$0.path\"\nif [ \"$2\" = status ]; then\ncat <<'EOF'\n{status}EOF\nfi\nexit 0\n"
+        ),
+    );
+    let mut out = Vec::new();
+    let outcome = vts::after_apply(
+        After::Enable,
+        CONF,
+        &console.clone().into(),
+        &[],
+        &mut vts::run_as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    // the status and the enable on VT 12 ran, and nothing started
+    assert_eq!(outcome.applied, Applied::Declined, "{out}");
+    let paths = std::fs::read_to_string(b.root.join("console.path")).expect("the console ran");
+    let paths: Vec<&str> = paths.lines().collect();
+    assert_eq!(paths, [vts::ROOT_PATH; 2], "{out}");
+}
+
+/// What root's step prints for the person to run later, after a no to
+/// Save's question or a VT that `vtium console` refused, carries the route
+/// the person ran `apply` through, since the person runs it as a user:
+/// root itself ran the step's own commands with no route.
+#[test]
+fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
+    let mut m = laptop();
+    let conf = CONF.replace("vt = 12\n", "vt = 12\n[head terminal-2]\nvt = 7\n");
+    let mut out = Vec::new();
+    let mut as_root = |argv: &[OsString]| {
+        let mut argv = argv.to_vec();
+        argv.insert(0, "sudo".into());
+        m.run(&argv)
+    };
+    let outcome = vts::after_apply(
+        After::Enable,
+        &conf,
+        &VTIUM.into(),
+        &["sudo".into()],
+        &mut as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert_eq!(
+        outcome.refused,
+        [(7, vec!["terminal-2".to_owned()])],
+        "{out}"
+    );
+    // root ran the enable on VT 12 itself, with no route
+    assert!(
+        out.contains("\n/usr/bin/vtium console enable --direct 12\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("Once VT 7 is free, run: sudo /usr/bin/vtium console enable --direct 7\n"),
+        "{out}"
+    );
+    assert!(
+        out.contains("To apply the new vtium.conf now, run:\n  sudo /usr/bin/systemctl start vtium@tty12\n  sudo /usr/bin/systemctl restart vtium@tty2 vtium@tty3\n"),
+        "{out}"
+    );
 }

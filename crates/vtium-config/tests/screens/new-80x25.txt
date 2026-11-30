@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help                      Save  Install
- draft workstation · 1 change · no problems  text preview · trial: Fonts, Looks
---------------------------------------------------------------------------------
- > Text font          none
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ New font set
+
+   Text font          none
    Box drawing        vtium's own lines, unless the text font has them all
    Scripts            none
    Symbols and icons  none
    Emoji              none
    Fallback           none
    Name               made from the text font
-   Add this font set to the install
+   Add this font set
 
- A font set combines a text font with fonts for the other roles. vtium tries
- the fonts in the order of the rows, and each later font supplies the
- characters the fonts before it lack. Enter on a role lists the active fonts
- that can fill it, and the layers of that role. A layer is a group of fonts for
- scripts, symbols, emoji or the fallback. To use a font the list lacks,
- activate it in the Fonts tab, or pick Other… and type its name. If you leave
- Name empty, the name comes from the text font.
+ vtium tries the fonts in row order; each one supplies what those above lack.
 
 
 
 
---------------------------------------------------------------------------------
- Esc back  q quit  . more 1/3
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit

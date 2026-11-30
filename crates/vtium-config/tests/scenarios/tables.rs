@@ -1,11 +1,16 @@
-//! The two tables the records keep beside them, read as the scenarios
-//! check them: ADR-1403's key table, which says what each key means in
-//! each kind of state, and ADR-1201's views table, which says which views
-//! there are, in what order, what each tab bar shows and what each view
-//! writes.
+//! The tables the records keep beside them, read by the walk's own code:
+//! ADR-1403's interface tree and key table. The walk reads the files, not
+//! the compiled contract the TUI reads, so a fault in the compiled tables
+//! fails the walk.
+//!
+//! References:
+//! - ADR-1403 D11, "How the tables carry this section": the rows and nodes
+//!   the tables carry for the rebuilt TUI, and the tree's `search` column.
+//! - ADR-1206 D5: the walks read the tables by their own code.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -13,9 +18,8 @@ fn root() -> PathBuf {
 
 /// A TSV's rows, each as its columns by name.
 fn read(path: &str) -> Vec<BTreeMap<String, String>> {
-    let path = root().join(path);
-    let text = std::fs::read_to_string(&path)
-        .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
+    let text = std::fs::read_to_string(root().join(path))
+        .unwrap_or_else(|e| panic!("cannot read {path}: {e}"));
     let mut lines = text.lines();
     let head: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
     lines
@@ -33,176 +37,207 @@ fn read(path: &str) -> Vec<BTreeMap<String, String>> {
 #[derive(Clone, Debug)]
 pub struct KeyRow {
     pub id: String,
+    /// The key column as the table writes it.
+    pub key: String,
     /// The alphabet's names of the keys the row is about; empty for
-    /// `any other key` and for the key line.
+    /// `any other key`, `any letter` and the action bar.
     pub keys: Vec<&'static str>,
     pub other: bool,
     /// The row is about any letter typed, as `any letter` says.
     pub letters: bool,
-    pub key_line: bool,
-    pub status: String,
-    /// The short name a key line shows for the key, or `-` where the key
-    /// line leaves the key out.
+    /// The kind of state the row applies in, as `view:flow` or `trial`.
+    pub state: String,
+    pub means: String,
+    pub supported: bool,
+    /// The short name the action bar shows for the key, or `-` where it
+    /// shows none.
     pub label: String,
-    /// A paged key line shows the key on its first page.
-    pub first_page: bool,
+}
+
+impl KeyRow {
+    /// Whether the action bar shows the row as a button: a supported row
+    /// with a label, whose first key does not move the highlight, scroll,
+    /// go to a tab, type a letter, or click, since those act on what they
+    /// hit. Use's countdown moves nothing, so its keys are
+    /// buttons there.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "The action bar": the keys that move the highlight
+    ///   stay off the bar.
+    pub fn on_bar(&self) -> bool {
+        const MOVES: [&str; 18] = [
+            "Up",
+            "Down",
+            "Left",
+            "Right",
+            "Home",
+            "End",
+            "PgUp",
+            "PgDn",
+            "j",
+            "k",
+            "h",
+            "l",
+            "g",
+            "G",
+            "Ctrl-D",
+            "Ctrl-U",
+            "Tab",
+            "Shift-Tab",
+        ];
+        let first = self.key.split(", ").next().unwrap_or_default();
+        let off = MOVES.contains(&first)
+            || self.letters
+            || first.chars().all(|c| c.is_ascii_digit())
+            || first.starts_with("Alt-")
+            || first.starts_with("Click")
+            || first.starts_with("Wheel");
+        let trial = self.state == "trial";
+        self.supported && !self.label.is_empty() && self.label != "-" && (trial || !off)
+    }
+
+    /// Whether the row's meaning starts with `start`.
+    pub fn means(&self, start: &str) -> bool {
+        self.means.starts_with(start)
+    }
 }
 
 /// The alphabet's names for one of the table's names of keys: a mouse
-/// action by its words, such as `Click on a box`, or the keys a space
-/// separates, such as `s i r n v o`.
-fn mouse_names(part: &str) -> Vec<&str> {
-    match part {
-        "Click on a view's name" => vec!["Click tab"],
-        "Click on a box" => vec!["Click box"],
-        "Wheel up" | "Wheel down" => vec![part],
-        "Click" => vec!["Click tab", "Click box"],
-        "Click or wheel" => vec!["Click tab", "Click box", "Wheel up", "Wheel down"],
+/// action by its words, or a key.
+fn alphabet_names(part: &str) -> Vec<&'static str> {
+    let names: Vec<&str> = match part {
+        "Click on a view's name" | "Click on a tab's name" => vec!["Click tab"],
+        "Click on a menu's name" => vec!["Click File"],
+        "Click on the top row's counts" => vec!["Click facts"],
+        "Click on a button of the action bar" => vec!["Click button"],
+        "Click on a row of a list" | "Click on a box" | "Click on a choice" => vec!["Click row"],
+        "Click outside the menu" => vec!["Click outside"],
+        "Click" | "Click or wheel" => vec!["Click row"],
+        _ if part.starts_with("Click") => Vec::new(),
         _ => part.split(' ').collect(),
-    }
-}
-
-/// The alphabet's name for the table's name of a key.
-fn key_name(key: &str) -> Option<&'static str> {
-    super::explore::ALPHABET
-        .iter()
-        .map(|(n, _)| *n)
-        .find(|n| *n == key)
-}
-
-pub fn keys() -> Vec<KeyRow> {
-    read("docs/architecture/platform/ADR-1403-keys.tsv")
+    };
+    names
         .into_iter()
-        .map(|r| {
-            let col = |c: &str| r.get(c).cloned().unwrap_or_default();
-            let key = col("key");
-            let other = key == "any other key";
-            let letters = key == "any letter";
-            // rows about what the screen shows, not about a key
-            let key_line = matches!(key.as_str(), "key line" | "Help and key line");
-            let keys = if other || letters || key_line {
-                Vec::new()
-            } else {
-                key.split(", ")
-                    .flat_map(mouse_names)
-                    .filter(|k| !k.is_empty())
-                    .map(|k| {
-                        key_name(k).unwrap_or_else(|| {
-                            panic!(
-                                "the key table's row {} names {k}, which the alphabet lacks",
-                                col("id")
-                            )
-                        })
-                    })
-                    .collect()
-            };
-            KeyRow {
-                id: col("id"),
-                keys,
-                other,
-                letters,
-                key_line,
-                status: col("status"),
-                label: col("label"),
-                first_page: col("page") == "1",
-            }
-        })
+        .filter_map(super::explore::name_of)
         .collect()
 }
 
-/// The rows that say what `key` means in the tree node `node`: every row
-/// the node lists that names the key, else the node's `any other key`
-/// row. Several rows can name one key in a node, such as Enter on a card,
-/// which opens a list for each kind of field; each of them is checked.
-pub fn rows_for<'a>(rows: &'a [KeyRow], node: &TreeNode, key: &str) -> Vec<&'a KeyRow> {
-    let listed = || {
-        rows.iter()
-            .filter(|r| !r.key_line && node.keys.contains(&r.id))
-    };
-    let named: Vec<&KeyRow> = listed().filter(|r| r.keys.contains(&key)).collect();
-    let letter = key.len() == 1 && key.chars().all(|c| c.is_ascii_alphabetic());
-    let letters: Vec<&KeyRow> = listed().filter(|r| r.letters && letter).collect();
-    if !named.is_empty() {
-        named
-    } else if !letters.is_empty() {
-        letters
-    } else {
-        listed().filter(|r| r.other).collect()
-    }
-}
-
-/// A node of ADR-1403's interface tree, `ADR-1403-tree.tsv`.
+/// A node of the interface tree.
 #[derive(Clone, Debug)]
 pub struct TreeNode {
     pub id: String,
     pub parent: String,
+    pub reach: String,
+    pub leave: String,
     /// The ids of the key table's rows that apply in the node.
     pub keys: Vec<String>,
-    pub status: String,
-    pub now: String,
+    pub supported: bool,
+    /// The fields the `?` search matches in the node's list.
+    pub search: Vec<String>,
 }
 
-pub fn tree() -> Vec<TreeNode> {
-    read("docs/architecture/platform/ADR-1403-tree.tsv")
-        .into_iter()
-        .map(|r| {
-            let col = |c: &str| r.get(c).cloned().unwrap_or_default();
-            TreeNode {
-                id: col("id"),
-                parent: col("parent"),
-                keys: col("keys")
-                    .split(", ")
-                    .filter(|k| !k.is_empty() && *k != "-")
-                    .map(str::to_owned)
-                    .collect(),
-                status: col("status"),
-                now: col("now"),
-            }
-        })
-        .collect()
+/// The two tables, read once.
+pub struct Tables {
+    pub rows: Vec<KeyRow>,
+    pub tree: Vec<TreeNode>,
 }
 
-/// A row of the views table, with the `now` column's values in place of
-/// the row's own where the row is planned: what the TUI does today.
-#[derive(Clone, Debug)]
-pub struct ViewRow {
-    pub id: String,
-    pub under: String,
-    pub order: Option<usize>,
-    /// The actions' names, without their keys: `Save`, `View file`.
-    pub actions: Vec<String>,
-    pub writes: Vec<String>,
+impl Tables {
+    pub fn row(&self, id: &str) -> Option<&KeyRow> {
+        self.rows.iter().find(|r| r.id == id)
+    }
+
+    pub fn node(&self, id: &str) -> Option<&TreeNode> {
+        self.tree.iter().find(|n| n.id == id)
+    }
+
+    /// The supported rows the node `node` lists, in its order.
+    pub fn rows_of<'a>(&'a self, node: &'a TreeNode) -> impl Iterator<Item = &'a KeyRow> + 'a {
+        node.keys
+            .iter()
+            .filter_map(|id| self.row(id))
+            .filter(|r| r.supported)
+    }
+
+    /// The rows that say what `key`, by the alphabet's name, means in the
+    /// node `node`: every supported row the node lists that names the key,
+    /// else its rows for any letter (for a letter), else its rows for any
+    /// other key.
+    pub fn rows_for<'a>(&'a self, node: &'a TreeNode, key: &str) -> Vec<&'a KeyRow> {
+        let named: Vec<&KeyRow> = self
+            .rows_of(node)
+            .filter(|r| r.keys.contains(&key))
+            .collect();
+        if !named.is_empty() {
+            return named;
+        }
+        let letter = key.chars().count() == 1 && key.chars().all(char::is_alphabetic);
+        let letters: Vec<&KeyRow> = self.rows_of(node).filter(|r| r.letters).collect();
+        if letter && !letters.is_empty() {
+            return letters;
+        }
+        self.rows_of(node).filter(|r| r.other).collect()
+    }
 }
 
-pub fn views() -> Vec<ViewRow> {
-    read("docs/architecture/font/ADR-1201-views.tsv")
-        .into_iter()
-        .map(|r| {
-            let col = |c: &str| r.get(c).cloned().unwrap_or_default();
-            let mut now: BTreeMap<String, String> = BTreeMap::new();
-            for part in col("now").split("; ").filter(|p| !p.is_empty()) {
-                if let Some((k, v)) = part.split_once('=') {
-                    now.insert(k.to_owned(), v.to_owned());
+/// The tables, read once for every check.
+pub fn tables() -> &'static Tables {
+    static TABLES: OnceLock<Tables> = OnceLock::new();
+    TABLES.get_or_init(|| {
+        let col = |r: &BTreeMap<String, String>, c: &str| r.get(c).cloned().unwrap_or_default();
+        let rows = read("docs/architecture/platform/ADR-1403-keys.tsv")
+            .iter()
+            .map(|r| {
+                let key = col(r, "key");
+                let other = key == "any other key";
+                let letters = key == "any letter";
+                let shown = matches!(
+                    key.as_str(),
+                    "key line" | "Help and key line" | "action bar"
+                );
+                let keys = if other || letters || shown {
+                    Vec::new()
+                } else {
+                    key.split(", ").flat_map(alphabet_names).collect()
+                };
+                KeyRow {
+                    id: col(r, "id"),
+                    key,
+                    keys,
+                    other,
+                    letters,
+                    state: col(r, "state"),
+                    means: col(r, "means"),
+                    supported: col(r, "status") == "supported",
+                    label: col(r, "label"),
                 }
-            }
-            let mut get = |c: &str| now.remove(c).unwrap_or_else(|| col(c));
-            let list = |v: String| -> Vec<String> {
-                v.split(", ")
-                    .filter(|a| !a.is_empty() && *a != "-")
-                    .map(str::to_owned)
-                    .collect()
-            };
-            let actions = list(get("actions"))
-                .into_iter()
-                .map(|a| a.split_once(' ').map_or(a.clone(), |(_, n)| n.to_owned()))
-                .collect();
-            ViewRow {
-                id: col("id"),
-                under: get("under"),
-                order: get("order").parse().ok(),
-                actions,
-                writes: list(get("writes")),
-            }
-        })
-        .collect()
+            })
+            .collect();
+        let fields = |s: &str| -> Vec<String> {
+            s.split(", ")
+                .filter(|f| !f.is_empty() && *f != "-")
+                .map(str::to_owned)
+                .collect()
+        };
+        let tree = read("docs/architecture/platform/ADR-1403-tree.tsv")
+            .iter()
+            .map(|r| {
+                let id = col(r, "id");
+                TreeNode {
+                    search: fields(&col(r, "search")),
+                    parent: col(r, "parent"),
+                    reach: col(r, "reach"),
+                    leave: col(r, "leave"),
+                    keys: col(r, "keys")
+                        .split(", ")
+                        .filter(|k| !k.is_empty() && *k != "-")
+                        .map(str::to_owned)
+                        .collect(),
+                    supported: col(r, "status") == "supported",
+                    id,
+                }
+            })
+            .collect();
+        Tables { rows, tree }
+    })
 }

@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Flow › Input
+
+ USB PORT   each port lists what is plugged into it now
+   ○ path:pci-0000:15:00.0-usb-0   keyboard
+   ○ path:LNXPWRBN/button/input0   Power Button
+   ○ Other…                        _
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit

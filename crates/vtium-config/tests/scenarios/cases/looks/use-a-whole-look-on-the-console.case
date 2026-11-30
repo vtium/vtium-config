@@ -1,0 +1,39 @@
+kind how-do-i
+title How do I use a whole look on the console, and keep it only if I like it?
+intro Use applies a look to the console at once, its font set at its size, and asks whether to keep it for 10 seconds. Esc, or the end of the countdown, puts the console back and writes nothing. Enter keeps the look and opens Save's review. The look's color scheme takes effect when vtium starts with the saved look.
+see looks/make-a-look-and-use-it-on-the-console
+
+# The console lets programs resize its grid.
+file etc/vtium.conf
+    version = 1
+    font-name = unifont
+    allow-window-ops
+    [head console]
+    vt = 5
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+font fonts/mono.bdf 8x16
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+1. Go to the Looks tab.
+2. Choose New look.
+3. Erase the name.
+4. Type big.
+5. Press Enter.
+6. Set Font set to mono.
+7. Choose Size.
+8. Choose 24 pt.
+9. Set Color scheme to vga.
+10. Press Esc.
+11. Press u to use the look.
+note The console shows mono at 24 pt, 32 pixels high, and asks whether to keep it.
+at Use
+check console received "\e]50;trial:24:mono"
+check console draws mono
+check screen shows "Keep this look?"
+
+12. Press Esc.
+note Esc puts the console back as it was and writes nothing.
+at the console put back
+check console draws unifont

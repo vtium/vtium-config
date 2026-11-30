@@ -1,7 +1,7 @@
 kind how-do-i
 title How do I make a new look and use it on the console?
 intro A look is a font set, a size and a color scheme that a terminal draws in. You make a look in the Looks tab, and give it to a terminal in the Flow tab.
-see looks/try-a-whole-look-on-the-console
+see looks/use-a-whole-look-on-the-console
 see install-and-restore/save-on-quit-and-install-from-the-command-line
 
 # The machine: vtium runs one head, console, on VT 5, in the built-in

@@ -1,16 +1,14 @@
- Fonts  Effects  Looks  Flow  Settings  Help   View file Save Install Revert New
- draft bench  ›  kbd   All devices are in a path · 5 changes · 1 not saved · n…
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Flow › keyboard
 
- INPUT PART  kbd
+ INPUT PART  keyboard
+   Label     Left desk_                 [Enter] keeps it; blank removes it
 
-   Label     Left desk    shown on the console's on-screen display
-
- CHOOSE WHICH INPUTS THIS PART MATCHES
-   The choices go from the widest to the narrowest. Enter picks one into the
-   new path.
-
-   ○ All keyboards   Every keyboard, connected now or later
-   ○ kbd   pci-0:3.3
+ CHOOSE WHICH INPUTS THIS PART MATCHES  from the widest to the narrowest; [Ent…
+   ○ All keyboards        every keyboard, connected now or later
+   ○ keyboards on USB 0   every input on that port
+   ● keyboard (by id)     id 046d:c31c
 
 
 
@@ -21,5 +19,7 @@
 
 
 
- This part's label is now “Left desk”. vtium-config wrote it to the draft.
- End PgDn ↓ choices  Enter label  Esc back  Ctrl-C save and quit  q quit
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit

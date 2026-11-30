@@ -353,7 +353,7 @@ fn new_frit_keeps_the_frit_in_the_draft_until_install() {
         (
             &["remove-frit", "x", "--install"],
             2,
-            "remove-frit takes one font set's name",
+            vtium_config_core::commands::words::REMOVE_FRIT_TAKES,
         ),
         (
             &["remove-frit", "--install"],
@@ -1101,7 +1101,7 @@ fn a_frame_of_an_unknown_kind_marks_every_frit_unknown() {
     let lines: Vec<&str> = ran.out.lines().collect();
     assert!(
         lines[0].starts_with("spare\treads\tunknown: ")
-            && lines[0].contains("the font helper sent an unexpected answer"),
+            && lines[0].contains(vtium_config_core::specimen::pointers::words::UNEXPECTED),
         "{}",
         ran.out
     );
@@ -1278,6 +1278,198 @@ fn a_font_of_yours_installs_as_a_system_font_once() {
     assert_eq!(drafts_left(&f).len(), 1, "{:?}", drafts_left(&f));
 }
 
+/// A draft that installs a font of the user's as a system font and
+/// activates the installed copy installs both with one `install`: `apply`
+/// writes the font before the batch file, so the batch file can activate
+/// it, and the draft keeps neither change afterwards. This is what Save
+/// does after the install's yes in the TUI.
+///
+/// References:
+/// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
+#[test]
+fn a_font_of_yours_installs_and_activates_with_the_draft() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    let f = fixture("system-font-draft", Some("font-size=12\n"));
+    let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
+    test_font(&mine, "Version 1.0");
+    let target = f.etc().join("local-fonts/MyMono.ttf");
+    // a change makes the current draft, and its changes to the active
+    // resources then install the font and activate the copy
+    let set = f.run(&["set", "font-size", "13"]);
+    assert_eq!(set.status, 0, "{}{}", set.out, set.err);
+    let ran = f.run(&["draft", "list"]);
+    let name = ran
+        .out
+        .lines()
+        .find_map(|l| l.strip_prefix("* "))
+        .and_then(|l| l.split('\t').next())
+        .expect("a current draft")
+        .to_owned();
+    let changes = f.root.join(format!("config/vtium/drafts/{name}.batch"));
+    std::fs::write(
+        &changes,
+        format!(
+            "install {}\t{}\nactivate {}\n",
+            mine.display(),
+            target.display(),
+            target.display()
+        ),
+    )
+    .expect("the draft's changes");
+    let installed = f.install();
+    assert!(
+        installed
+            .out
+            .contains(&format!("wrote\t{}", target.display())),
+        "{}{}",
+        installed.out,
+        installed.err
+    );
+    assert_eq!(
+        std::fs::read(&target).expect("the copy"),
+        std::fs::read(&mine).expect("the font")
+    );
+    let batch = std::fs::read_to_string(f.etc().join("batch.conf")).expect("the batch file");
+    assert!(
+        batch.lines().any(|l| l == target.to_str().expect("a path")),
+        "{batch}"
+    );
+    assert!(!changes.exists(), "the draft keeps no change it installed");
+}
+
+/// One Save in the TUI carries a font of the person's own and the answer
+/// to the restart question in the same install bundle: the privileged
+/// step runs once, installs the font with the font helper before the
+/// batch file that activates it, and finds the answer in the bundle's
+/// manifest, where root's `apply` acts on it for the system's files. The
+/// fixture's directories are not the system's, so this `apply` writes the
+/// files and takes no step on the VTs.
+///
+/// References:
+/// - ADR-1205 D5, its note of 2026-11-28: the install of a font of the person's own travels with the draft that activates it.
+/// - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the bundle records the answer, so sudo asks once.
+#[test]
+fn one_save_installs_a_font_of_yours_and_carries_the_restart_answer() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    use std::ffi::OsString;
+    use vtium_config::draft::{After, Plan};
+    let f = fixture("system-font-restart", Some("font-size=12\n"));
+    let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
+    test_font(&mine, "Version 1.0");
+    let target = f.etc().join("local-fonts/MyMono.ttf");
+    let set = f.run(&["set", "font-size", "13"]);
+    assert_eq!(set.status, 0, "{}{}", set.out, set.err);
+    let ran = f.run(&["draft", "list"]);
+    let name = ran
+        .out
+        .lines()
+        .find_map(|l| l.strip_prefix("* "))
+        .and_then(|l| l.split('\t').next())
+        .expect("a current draft")
+        .to_owned();
+    let changes = f.root.join(format!("config/vtium/drafts/{name}.batch"));
+    std::fs::write(
+        &changes,
+        format!(
+            "install {}\t{}\nactivate {}\n",
+            mine.display(),
+            target.display(),
+            target.display()
+        ),
+    )
+    .expect("the draft's changes");
+    // the TUI's save step, with the fixture's directories and the real
+    // font helper
+    let root = f.root.clone();
+    let store = vtium_config::store::Store::locate(
+        rustix::process::geteuid().as_raw(),
+        move |var: &str| match var {
+            "HOME" => Some(root.join("home").into()),
+            "XDG_CONFIG_HOME" => Some(root.join("config").into()),
+            "XDG_STATE_HOME" => Some(root.join("state").into()),
+            _ => None,
+        },
+        |_| None,
+    )
+    .expect("the store");
+    let paths = vtium_config::places::Paths {
+        configdir: f.etc(),
+        frits: Ok(f.etc().join("fonts")),
+        drafts: f.root.join("state/vtium/drafts"),
+        sudo: "sudo".into(),
+        vtium: vtium().into(),
+        helper: vtium_config::specimen::Helper::at(BIN),
+        sys: f.root.join("sys"),
+    };
+    let session = vtium_config::drafts::Session {
+        store,
+        paths: &paths,
+    };
+    // each run of the privileged step, which the test runs as the binary
+    // with the fixture's runtime folder, and the bundle it was given
+    let mut applies: Vec<PathBuf> = Vec::new();
+    let mut run = |argv: &[OsString]| -> std::io::Result<(bool, String)> {
+        let (program, args) = argv.split_first().expect("a command");
+        assert!(
+            args.iter().any(|a| a == "apply"),
+            "{program:?} {args:?} is no apply"
+        );
+        applies.push(PathBuf::from(args.last().expect("the bundle")));
+        let o = home::command(BIN)
+            .args(args)
+            .env("XDG_RUNTIME_DIR", f.root.join("run"))
+            .output()?;
+        Ok((
+            o.status.success(),
+            format!(
+                "{}{}",
+                String::from_utf8_lossy(&o.stdout),
+                String::from_utf8_lossy(&o.stderr)
+            ),
+        ))
+    };
+    let yes = Plan {
+        after: After::Restart,
+        ..Plan::default()
+    };
+    let saved = vtium_config_tui::save::privileged::step(&session, &name, &yes, &mut run)
+        .expect("the save");
+    drop(run);
+    assert_eq!(applies.len(), 1, "{}", saved.said);
+    assert!(
+        saved.said.contains(&format!("wrote\t{}", target.display())),
+        "{}",
+        saved.said
+    );
+    assert_eq!(
+        std::fs::read(&target).expect("the copy"),
+        std::fs::read(&mine).expect("the font")
+    );
+    let batch = std::fs::read_to_string(f.etc().join("batch.conf")).expect("the batch file");
+    assert!(
+        batch.lines().any(|l| l == target.to_str().expect("a path")),
+        "{batch}"
+    );
+    // the one bundle holds the font and the answer
+    let bundle = &applies[0];
+    assert!(
+        bundle.join("system-font/MyMono.ttf").is_file(),
+        "{bundle:?}"
+    );
+    let manifest = std::fs::read_to_string(bundle.join("MANIFEST")).expect("the manifest");
+    assert!(
+        manifest.lines().any(|l| l == "after\trestart"),
+        "{manifest}"
+    );
+    assert!(!changes.exists(), "the draft keeps no change it installed");
+}
+
 /// The system fonts folder that `apply` makes, and every folder above it
 /// that it makes, can be read by every user, whatever umask `apply` runs
 /// under: `sudo` keeps the person's umask, and with 077 neither the font
@@ -1451,7 +1643,7 @@ fn a_clash_shows_both_files_and_replaces_only_when_asked() {
     let ran = f.run(&["fonts", "--install-system", path]);
     assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
     for said in [
-        "A different file of this name is already installed.",
+        vtium_config_core::commands::words::DIFFERENT_FILE,
         "Installed: ",
         "Test Mono, version 1.0",
         "Yours: ",
@@ -1507,8 +1699,248 @@ fn a_file_that_is_no_font_or_a_target_changed_since_installs_nothing() {
     let applied = f.apply_printed(&ran);
     assert_eq!(applied.status, 1, "{}{}", applied.out, applied.err);
     assert!(
-        applied.err.contains("changed after the draft was made"),
+        applied
+            .err
+            .contains(vtium_config_core::apply::words::CHANGED),
         "{}",
         applied.err
     );
+}
+
+/// The fixture's vtium.conf, which names the fixture's frits' directory so
+/// the console finds the frits there, with a size at the top level.
+fn sized(f: &Fixture, size: u32) -> String {
+    format!(
+        "font-frits={}\nversion = 1\nfont-size={size}\n",
+        f.etc().join("fonts").display()
+    )
+}
+
+/// The current draft's text, as the store keeps it.
+fn current_draft(f: &Fixture) -> String {
+    let ran = f.run(&["draft", "list"]);
+    let name = ran
+        .out
+        .lines()
+        .find_map(|l| l.strip_prefix("* "))
+        .and_then(|l| l.split('\t').next())
+        .unwrap_or_else(|| panic!("a current draft in\n{}", ran.out))
+        .to_owned();
+    std::fs::read_to_string(f.root.join(format!("config/vtium/drafts/{name}.conf")))
+        .expect("the draft")
+}
+
+/// `update` merges a change made to the installed file into the draft, so
+/// `install` then installs both; where both changed the same line it
+/// changes nothing, lists the line and exits 1; and with no installed
+/// file, or none changed, it has nothing to do.
+///
+/// References:
+/// - ADR-1403 D8, "When the installed file changed on disk": `vtium config update`.
+#[test]
+fn update_merges_a_change_made_on_disk_into_the_draft() {
+    let f = fixture("update", None);
+    let installed = sized(&f, 10);
+    std::fs::write(f.etc().join("vtium.conf"), &installed).expect("vtium.conf");
+    assert_eq!(f.run(&["set", "palette", "nord"]).status, 0);
+    let ran = f.run(&["update"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("has not changed since"), "{}", ran.out);
+    // root edits the installed file by hand, on a line the draft keeps
+    let by_hand = format!("# root edited this by hand\n{installed}");
+    std::fs::write(f.etc().join("vtium.conf"), &by_hand).expect("an edit by hand");
+    assert_eq!(
+        f.run(&["install", "--force"]).status,
+        3,
+        "the draft is stale"
+    );
+    let dry = f.run(&["update", "--dry-run"]);
+    assert_eq!(dry.status, 0, "{}{}", dry.out, dry.err);
+    assert!(
+        dry.out.contains("+# root edited this by hand"),
+        "{}",
+        dry.out
+    );
+    assert!(
+        !current_draft(&f).contains("by hand"),
+        "--dry-run writes nothing"
+    );
+    let ran = f.run(&["update"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.contains("1 line added"), "{}", ran.out);
+    let draft = current_draft(&f);
+    assert!(draft.starts_with("# root edited this by hand\n"), "{draft}");
+    assert!(draft.contains("palette=nord"), "{draft}");
+    let ran = f.install();
+    assert!(ran.out.contains("installed draft"), "{}", ran.out);
+    assert_eq!(
+        std::fs::read_to_string(f.etc().join("vtium.conf")).expect("installed"),
+        draft
+    );
+    // both sides change the size: nothing changes, the line is listed
+    assert_eq!(f.run(&["set", "font-size", "11"]).status, 0);
+    let before = current_draft(&f);
+    std::fs::write(
+        f.etc().join("vtium.conf"),
+        draft.replace("font-size=10", "font-size=12"),
+    )
+    .expect("an edit by hand");
+    let ran = f.run(&["update"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out
+            .contains("  draft      font-size=11\n  installed  font-size=12\n"),
+        "{}",
+        ran.out
+    );
+    assert!(
+        ran.err.contains("changed the same lines in 1 place"),
+        "{}",
+        ran.err
+    );
+    assert_eq!(current_draft(&f), before, "update changed nothing");
+    // with no installed file nothing changed on disk
+    std::fs::remove_file(f.etc().join("vtium.conf")).expect("removed");
+    let ran = f.run(&["update"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert!(ran.out.starts_with("Nothing to update"), "{}", ran.out);
+    assert_eq!(f.run(&["update", "--now"]).status, 2);
+}
+
+/// A missing installed file is no change on disk: `install` installs a
+/// draft whose base was a file that is gone, since it overwrites nothing.
+///
+/// References:
+/// - ADR-1403 D8, "When the installed file changed on disk": a missing installed file is no conflict.
+#[test]
+fn install_takes_a_draft_whose_installed_file_is_gone() {
+    let f = fixture("install-gone", None);
+    std::fs::write(f.etc().join("vtium.conf"), sized(&f, 10)).expect("vtium.conf");
+    assert_eq!(f.run(&["set", "font-size", "11"]).status, 0);
+    std::fs::remove_file(f.etc().join("vtium.conf")).expect("removed");
+    f.install();
+    assert!(
+        std::fs::read_to_string(f.etc().join("vtium.conf"))
+            .expect("installed")
+            .contains("font-size=11")
+    );
+}
+
+/// `install --overwrite` installs a draft over a file changed on disk,
+/// which `install` refuses, and the installed history keeps the file it
+/// replaced, so `restore` can bring it back.
+///
+/// References:
+/// - ADR-1403 D8, "When the installed file changed on disk": `vtium config install --overwrite`.
+#[test]
+fn install_overwrite_keeps_the_file_it_replaces_in_the_history() {
+    let f = fixture("overwrite", None);
+    std::fs::write(f.etc().join("vtium.conf"), sized(&f, 10)).expect("vtium.conf");
+    assert_eq!(f.run(&["set", "font-size", "11"]).status, 0);
+    let by_hand = sized(&f, 12);
+    std::fs::write(f.etc().join("vtium.conf"), &by_hand).expect("an edit by hand");
+    assert_eq!(f.run(&["install", "--force"]).status, 3);
+    let ran = f.run(&["install", "--overwrite", "--force"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(
+        std::fs::read_to_string(f.etc().join("vtium.conf")).expect("installed"),
+        current_draft(&f)
+    );
+    let history = f.run(&["history"]);
+    assert_eq!(history.out.lines().count(), 1, "{}", history.out);
+    let kept = f.kept_history();
+    assert_eq!(std::fs::read_to_string(kept).expect("kept"), by_hand);
+    assert_eq!(f.run(&["install", "--overwrite", "--now"]).status, 2);
+}
+
+impl Fixture {
+    /// The one file of the installed history, beside the file that names
+    /// the vtium.conf it replaced.
+    fn kept_history(&self) -> PathBuf {
+        let dir = self.root.join("config/vtium/installed");
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
+            .expect("the installed history")
+            .map(|e| e.expect("an entry").path())
+            .filter(|p| p.extension().is_some_and(|e| e == "conf"))
+            .collect();
+        assert_eq!(files.len(), 1, "{files:?}");
+        files.pop().expect("one file")
+    }
+}
+
+/// `draft rename` renames a draft with its font set folder and its base,
+/// keeps it current, and refuses a name another draft has.
+///
+/// References:
+/// - ADR-1403 D8, "vtium-config's store: drafts and the library": `vtium config draft rename NAME NEW`.
+#[test]
+fn draft_rename_renames_a_draft_and_refuses_a_name_in_use() {
+    let f = fixture("rename", None);
+    std::fs::write(f.etc().join("vtium.conf"), sized(&f, 10)).expect("vtium.conf");
+    assert_eq!(f.run(&["draft", "new", "travel"]).status, 0);
+    f.kept(&f.run(&["remove-frit", "spare"]), "spare.removed");
+    assert_eq!(f.run(&["draft", "new", "kiosk"]).status, 0);
+    assert_eq!(f.run(&["draft", "switch", "travel"]).status, 0);
+    let taken = f.run(&["draft", "rename", "travel", "kiosk"]);
+    assert_eq!(taken.status, 2, "{}{}", taken.out, taken.err);
+    assert!(
+        taken.err.contains("a draft named kiosk already exists"),
+        "{}",
+        taken.err
+    );
+    for bad in [
+        &["draft", "rename", "travel", "../x"][..],
+        &["draft", "rename", "travel"],
+    ] {
+        assert_eq!(f.run(bad).status, 2, "{bad:?}");
+    }
+    let ran = f.run(&["draft", "rename", "travel", "laptop"]);
+    assert_eq!(ran.status, 0, "{}{}", ran.out, ran.err);
+    assert_eq!(ran.out, "renamed draft travel to laptop\n");
+    let list = f.run(&["draft", "list"]);
+    assert_eq!(
+        list.out
+            .lines()
+            .map(|l| l.split('\t').next().unwrap_or_default())
+            .collect::<Vec<_>>(),
+        ["  kiosk", "* laptop"]
+    );
+    let drafts = f.root.join("config/vtium/drafts");
+    assert!(drafts.join("laptop.frits/spare.removed").is_file());
+    assert!(!drafts.join("travel.frits").exists());
+    // the base came along, so the renamed draft is not stale
+    assert_eq!(
+        f.run(&["flow"])
+            .out
+            .lines()
+            .next()
+            .map(|l| l.contains("made before")),
+        Some(false)
+    );
+}
+
+/// `install` refuses to remove a font set the top level's `font-name`
+/// names in its own words, which name the font set and the setting, before
+/// the console's check, which names only the line.
+#[test]
+fn install_names_the_setting_that_uses_a_font_set_it_would_remove() {
+    let f = fixture("install-named", None);
+    std::fs::write(
+        f.etc().join("vtium.conf"),
+        format!("{}font-name=tiny\n", sized(&f, 10)),
+    )
+    .expect("vtium.conf");
+    f.kept(&f.run(&["remove-frit", "tiny"]), "tiny.removed");
+    let ran = f.run(&["install", "--force"]);
+    assert_eq!(ran.status, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.err.contains(&format!(
+            "{} is not removed: font-name in vtium.conf uses it",
+            f.etc().join("fonts/tiny.vtfrit").display()
+        )),
+        "{}",
+        ran.err
+    );
+    assert!(!ran.err.contains("the check found problems"), "{}", ran.err);
+    assert!(f.etc().join("fonts/tiny.vtfrit").exists());
 }

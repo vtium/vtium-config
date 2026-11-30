@@ -1,0 +1,82 @@
+[package]
+name = "vtium-config-core"
+description = "Edits, checks and installs vtium's configuration: the drafts of vtium.conf, the store, the active resources, and the commands that vtium-config's command line and TUI share"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The font helper: the frits, the sources and `serve`, which the commands
+# check, install and ask for glyphs, and whose modules this crate's
+# lib.rs names at its root for its own code.
+vtium-font-helper.workspace = true
+# The sentences of the Fonts tab's script cards, one for each script the
+# font helper names (ADR-1201 D4); only the previews read them.
+vtium-script-samples.workspace = true
+# The TUI's rows of styled text and its colors, in which `specimen`
+# paints its picture of the console, and the decoder of the terminal's
+# replies, which `use-frit` reads its answer with.
+vtium-config-widgets.workspace = true
+# The built-in fonts and layers a frit may name, the glyphs a specimen
+# lays out, and the SHA-256 that the store and the installs mark files
+# with.
+vtium-font.workspace = true
+# The device listing the flow reads, a monitor's EDID for the report,
+# and the signals `use-frit` holds while it waits for the reply.
+vtium-platform.workspace = true
+# vtium.conf's line editor and the head file's one writer and parser
+# (ADR-1201 D5, D6), the crate the console already links; with its vtlook
+# reader, which the looks are checked with (ADR-1205 D3).
+vtium-settings = { workspace = true, features = ["filters"] }
+# The console's named palettes, in whose colors a specimen draws its
+# picture of the console; the crate the console already links.
+vtium-term.workspace = true
+# The devices present as the head file's rules see them, mapped by the
+# functions the console places them with, for the flow view (ADR-1403 D9).
+vtium-devices.workspace = true
+# The frame filters' color tables of the crate the console draws with,
+# which a look's specimen draws a picture of the console through, as the
+# console's CPU path draws a frame; and, with `bidi`, the keys the console
+# asks the font helper for a right-to-left cell's joined form by, which a
+# script card draws its sentence's cells with (ADR-1201 D4).
+vtium-render = { workspace = true, features = ["filters", "bidi"] }
+# Opening a file without following a link, the effective uid, and the
+# terminal's width for the banner; vtium-platform already builds this
+# version with these features.
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "termios"] }
+# The user database's lookup of the name doas hands apply in DOAS_USER
+# (getpwnam), safe; the version calloop already builds, with its `user`
+# feature, in vtium-config's binary only.
+nix = { version = "=0.31.3", default-features = false, features = ["user"] }
+# The diff of Show changes and of History's View changes, the words that
+# changed inside a line, and Update's three-way merge (ADR-1403 D11, "Show
+# changes and Edit as text"): of the two crates the record names, the one
+# that leaves vtium-config's stripped binary smaller, with no feature.
+imara-diff = { version = "=0.2.0", default-features = false }
+# The macro format the fixes table's macros are written in, which `fixes`
+# parses each one with; std alone (ADR-1208 D7).
+vtium-config-macro = { path = "../vtium-config-macro" }
+
+[features]
+# The fixtures that the TUI's crates test their screens with: the screen
+# map's machine and a large one, each a `Shared` over a desk kept in
+# memory. Tests and tools turn it on; vtium-config's binary does not.
+fixture = []
+# The hooks that only tests read: how often this thread read each kind's
+# folders, the origins of a specimen's characters, the shared state's font
+# state of a file, and the console's font sets for a fresh install. Only
+# [dev-dependencies] lines turn it on, so no shipped binary carries them.
+#
+# References:
+# - ADR-1515: code that only tests name stays out of the shipped build.
+test-hooks = []
+
+[dev-dependencies]
+# The crate's own test hooks, for its integration tests.
+vtium-config-core = { path = ".", features = ["test-hooks"] }

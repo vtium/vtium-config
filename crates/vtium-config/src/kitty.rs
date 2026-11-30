@@ -1,19 +1,17 @@
-//! Pictures through kitty graphics' direct transmission of raw pixels
-//! (ADR-1201 D4, ADR-1100 D7): what the TUI sends to show a size's
-//! specimen, which vtium decodes in the console without the image helper.
+//! Pictures through kitty graphics' direct transmission of raw pixels: what
+//! `preview` sends to print a size's specimen, which vtium decodes in the
+//! console without the image helper.
 //!
 //! A picture is sent and shown at the cursor in one transmission, `a=T`
 //! with `f=32` (8-bit RGBA), `t=d` (the pixels in the command itself), its
 //! width and height in `s` and `v`, and its base64 split into chunks of
-//! [`CHUNK`] bytes, `m=1` on every chunk but the last. Text written over
-//! its cells and the erases the TUI draws with leave a kitty placement in
-//! place, so it stays while the screen is drawn again, until `a=d` deletes
-//! it. Every command carries `q=2`, so the terminal answers none of them.
-//! The TUI's first command carries `C=1`, so the cursor stays where it was;
-//! `preview`'s does not, so the cursor moves past the picture as past text.
-
-/// The image id the TUI's specimen takes.
-pub const IMAGE_ID: u32 = 1201;
+//! [`CHUNK`] bytes, `m=1` on every chunk but the last. Every command
+//! carries `q=2`, so the terminal answers none of them. The first command
+//! carries no `C=1`, so the cursor moves past the picture as past text.
+//!
+//! References:
+//! - ADR-1201 D4: the picture of a size's specimen.
+//! - ADR-1100 D7: kitty graphics' direct transmission, which a vtium console decodes without the image helper.
 
 /// The most base64 bytes one command carries, as the protocol asks.
 pub const CHUNK: usize = 4096;
@@ -44,19 +42,10 @@ pub fn base64(bytes: &[u8]) -> String {
 }
 
 /// The commands that send `rgba`, `width` by `height` pixels, as the image
-/// `id` and show it at the cursor, which stays where it was.
-pub fn show(id: u32, width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
-    transmit(id, width, height, rgba, true)
-}
-
-/// As [`show`], with the cursor moved past the picture as text written
-/// there would move it, as `preview` prints a picture in its output.
+/// `id` and show it at the cursor, with the cursor moved past the picture
+/// as text written there would move it, as `preview` prints a picture in
+/// its output.
 pub fn print(id: u32, width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
-    transmit(id, width, height, rgba, false)
-}
-
-/// The commands that send and show a picture; `keep_cursor` adds `C=1`.
-fn transmit(id: u32, width: u32, height: u32, rgba: &[u8], keep_cursor: bool) -> Vec<u8> {
     let encoded = base64(rgba);
     let chunks: Vec<&[u8]> = encoded.as_bytes().chunks(CHUNK).collect();
     let mut out = Vec::with_capacity(
@@ -69,11 +58,7 @@ fn transmit(id: u32, width: u32, height: u32, rgba: &[u8], keep_cursor: bool) ->
         let more = u8::from(i < last);
         if i == 0 {
             out.extend_from_slice(
-                format!(
-                    "\x1b_Ga=T,f=32,t=d,i={id},s={width},v={height},{}q=2,m={more};",
-                    if keep_cursor { "C=1," } else { "" }
-                )
-                .as_bytes(),
+                format!("\x1b_Ga=T,f=32,t=d,i={id},s={width},v={height},q=2,m={more};").as_bytes(),
             );
         } else {
             out.extend_from_slice(format!("\x1b_Gm={more};").as_bytes());
@@ -82,11 +67,6 @@ fn transmit(id: u32, width: u32, height: u32, rgba: &[u8], keep_cursor: bool) ->
         out.extend_from_slice(b"\x1b\\");
     }
     out
-}
-
-/// The command that deletes the image `id` and frees its pixels.
-pub fn delete(id: u32) -> Vec<u8> {
-    format!("\x1b_Ga=d,d=I,i={id},q=2\x1b\\").into_bytes()
 }
 
 #[cfg(test)]
@@ -113,29 +93,24 @@ mod tests {
     #[test]
     fn a_small_picture_is_one_command() {
         assert_eq!(
-            show(7, 1, 1, &[1, 2, 3, 255]),
-            b"\x1b_Ga=T,f=32,t=d,i=7,s=1,v=1,C=1,q=2,m=0;AQID/w==\x1b\\"
+            print(7, 1, 1, &[1, 2, 3, 255]),
+            b"\x1b_Ga=T,f=32,t=d,i=7,s=1,v=1,q=2,m=0;AQID/w==\x1b\\"
         );
     }
 
     #[test]
     fn a_large_picture_comes_in_chunks_marked_until_the_last() {
         // 3072 bytes are 4096 base64 bytes, one chunk; one more byte makes two
-        let one = show(7, 768, 1, &[0; 3072]);
+        let one = print(7, 768, 1, &[0; 3072]);
         assert_eq!(String::from_utf8_lossy(&one).matches("\x1b_G").count(), 1);
-        let two = String::from_utf8(show(7, 769, 1, &[0; 3076])).unwrap_or_default();
+        let two = String::from_utf8(print(7, 769, 1, &[0; 3076])).unwrap_or_default();
         let commands: Vec<&str> = two.split("\x1b\\").filter(|c| !c.is_empty()).collect();
         assert_eq!(commands.len(), 2);
-        assert!(commands[0].starts_with("\x1b_Ga=T,f=32,t=d,i=7,s=769,v=1,C=1,q=2,m=1;"));
+        assert!(commands[0].starts_with("\x1b_Ga=T,f=32,t=d,i=7,s=769,v=1,q=2,m=1;"));
         assert_eq!(
             commands[0].len() - commands[0].find(';').unwrap_or(0) - 1,
             CHUNK
         );
         assert_eq!(commands[1], "\x1b_Gm=0;AAAAAA==");
-    }
-
-    #[test]
-    fn deleting_names_the_image() {
-        assert_eq!(delete(7), b"\x1b_Ga=d,d=I,i=7,q=2\x1b\\");
     }
 }

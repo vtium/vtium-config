@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ vtlook amber   preset   used by no look
+
+   File      /usr/share/vtium/looks/amber.vtlook
+   Reads     without errors
+
+ Spatial layer   none
+ Color layer, in order
+   1  tint       color 255,176,0 · amount 1 · floor 0
+
+ Requires   in the file's [requires] section, not shown here yet
+ Displays   not shown here yet
+
+ To change a preset, copy it to /etc/vtium/looks under the same name: vtium
+ reads the copy.
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Esc] Back  [F1] Help  [Ctrl+F] Find                                  [q] Quit

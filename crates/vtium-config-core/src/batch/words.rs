@@ -1,0 +1,283 @@
+//! What the commands `activate`, `deactivate` and `active` print, the
+//! states and origins the tabs show beside an active resource, the
+//! warnings before a deactivation, and the errors of a draft's
+//! `NAME.batch` file and of the batch file.
+//!
+//! References:
+//! - ADR-1514 D2: each text is a constant, or a function whose arguments
+//!   are named inside its text, with a comment that says what it is for
+//!   and where it shows.
+//! - ADR-1205 D4, as amended on 2026-11-27: what `vtium config active`
+//!   prints.
+//! - ADR-1205 D8: deactivating a resource warns and names the looks that
+//!   use it.
+
+/// A failure of `activate`, `deactivate` or `active` on standard error,
+/// after the program's name.
+pub fn failed(why: &str) -> String {
+    format!("vtium-config: {why}")
+}
+
+/// The line after a usage error of `activate`, `deactivate` or `active`.
+pub const TRY_HELP: &str = "Try vtium-config --help.";
+
+/// An option `activate` or `deactivate` does not take.
+pub fn no_option(command: &str, option: &str) -> String {
+    format!("{command} takes no option {option}")
+}
+
+/// `activate --needed` given paths as well.
+pub fn needed_or_paths(command: &str) -> String {
+    format!("{command} takes either --needed or the paths of resources, not both")
+}
+
+/// `activate` or `deactivate` given no path.
+pub fn needs_paths(command: &str) -> String {
+    format!("{command} takes the path of one or more resources")
+}
+
+/// `--dry-run` and `--install` given together.
+pub const DRY_RUN_OR_INSTALL: &str = "--dry-run and --install cannot be used together";
+
+/// `active` given an argument.
+pub const ACTIVE_TAKES_NONE: &str = "active takes no argument";
+
+/// The state of the built-in font, in `active`'s third column and the tabs.
+pub const ALWAYS_ACTIVE: &str = "always active";
+
+/// The state of a resource the system lacks and the draft leaves so.
+pub const NOT_ACTIVE: &str = "not active";
+
+/// The state of a resource the draft activates.
+pub const ACTIVATES: &str = "activates on install";
+
+/// The state of a resource the draft deactivates.
+pub const DEACTIVATES: &str = "deactivates on install";
+
+/// Where the built-in font's state comes from, in `active`'s fourth
+/// column.
+pub const BUILT_IN: &str = "built in";
+
+/// Where a state comes from when the draft makes it, in `active`'s fourth
+/// column and after a font turned off in the draft.
+pub const THE_DRAFT: &str = "the draft";
+
+/// Where a resource's state comes from when the list of a fresh install
+/// activates it, in `active`'s fourth column.
+pub const FRESH_INSTALL: &str = "fresh install";
+
+/// The state `vtium config active` prints for a path that a list
+/// activates and where no file is installed, and the reason the Fonts tab
+/// gives for a font with no file.
+pub const NOT_INSTALLED: &str = "not installed";
+
+/// The first column of `activate`'s line for a resource already active.
+pub const ALREADY_ACTIVE: &str = "already active";
+
+/// The first column of `activate`'s line for a resource the draft already
+/// activates.
+pub const ALREADY_ACTIVATES: &str = "already activates on install";
+
+/// The first column of `activate --needed`'s line for a font turned off
+/// on purpose.
+pub const STAYS_OFF: &str = "stays off";
+
+/// The last column of `activate --needed`'s line for a font turned off
+/// on purpose: where it is turned off.
+pub fn turned_off_in(by: &str) -> String {
+    format!("turned off on purpose in {by}")
+}
+
+/// The first column of `activate --needed`'s line for a font it cannot
+/// activate.
+pub const CANNOT_ACTIVATE: &str = "cannot activate";
+
+/// An activation refused because the batch file would grow past what
+/// vtium reads.
+pub fn list_full(kib: usize, change: &str, kind: &str) -> String {
+    format!(
+        "The list of active resources is full. vtium reads at most {kib} KiB of the list, about a thousand paths, so vtium-config did not {change} this {kind}. Deactivate resources you do not use to make room."
+    )
+}
+
+/// `deactivate` of a resource that is not active.
+pub fn not_active_nothing_to_deactivate(path: &str) -> String {
+    format!("{path} is not active, so there is nothing to deactivate.")
+}
+
+/// Changes refused because the batch file they make is longer than vtium
+/// reads.
+pub fn too_long(kib: usize, len: usize) -> String {
+    format!(
+        "These changes would make the list of active resources too long. vtium reads at most {kib} KiB of the list, about a thousand paths, and these changes make it {len} bytes. Activate fewer resources, or deactivate resources you do not use."
+    )
+}
+
+/// The line after the reasons a change was refused.
+pub fn nothing_changed(name: &str) -> String {
+    format!("Nothing was changed: draft {name} keeps the active resources it had.")
+}
+
+/// The last line of `activate` or `deactivate` with `--dry-run`.
+pub const DRY_RUN_SAVED_NOTHING: &str = "nothing was saved (--dry-run)";
+
+/// `activate` of the built-in font.
+pub const BUILT_IN_ALWAYS_ACTIVE: &str = "The built-in font is always active.";
+
+/// `deactivate` of the built-in font, which it refuses.
+pub const BUILT_IN_CANNOT_DEACTIVATE: &str =
+    "The built-in font is always active, so it cannot be deactivated.";
+
+/// A word given to `activate` or `deactivate` that is not a plain absolute
+/// path.
+pub fn not_a_path(word: &str) -> String {
+    format!(
+        "{word} is not the path of a resource. Give its absolute path, with no .. in it, such as /usr/share/fonts/TTF/Hack-Regular.ttf."
+    )
+}
+
+/// `active`'s last line when there is no batch file.
+pub fn no_batch_file(file: &str) -> String {
+    format!("{file} does not exist, so vtium uses the resources of a fresh install.")
+}
+
+/// A line of the batch file that is not UTF-8, which vtium-config cannot
+/// keep in the file it writes.
+pub fn not_utf8(file: &str, line: usize) -> String {
+    format!(
+        "{file}:{line}: this line is not UTF-8 text. vtium ignores the line, and vtium-config cannot keep it in the file it writes. Fix the line or remove it as root, then install again."
+    )
+}
+
+/// A line of a draft's `NAME.batch` that starts `install` but does not
+/// read as one.
+pub fn bad_install_line(file: &str, n: usize) -> String {
+    format!(
+        "{file} line {n}: vtium-config cannot read this line. An install line reads install SOURCE, a tab, and TARGET, with absolute paths."
+    )
+}
+
+/// A line of a draft's `NAME.batch` that does not read as a change.
+pub fn bad_change_line(file: &str, n: usize) -> String {
+    format!(
+        "{file} line {n}: vtium-config cannot read this line. Each line reads activate PATH or deactivate PATH, with an absolute path."
+    )
+}
+
+/// How many changes a draft makes to the active resources, in the state
+/// line and `revert --dry-run`.
+pub fn resource_changes(n: usize) -> String {
+    match n {
+        1 => "1 change to the active resources".to_owned(),
+        n => format!("{n} changes to the active resources"),
+    }
+}
+
+/// The detail line of a resource that something activates, where `from`
+/// is one of the texts below that say where the activation comes from.
+pub fn active_from(from: &str) -> String {
+    format!("Active: {from}")
+}
+
+/// The detail line of a resource that a line of batch.conf turns off,
+/// where `from` is one of the texts below that say so.
+pub fn not_active_from(from: &str) -> String {
+    format!("Not active: {from}")
+}
+
+/// Where the activation of a resource that batch.conf lists comes from,
+/// in its detail line and on its own in the Fonts tab's From fact.
+pub const BATCH_FILE_LISTS: &str = "batch.conf lists it.";
+
+/// Where the activation of a resource that the list of a fresh install
+/// activates comes from, in its detail line and on its own in the Fonts
+/// tab's From fact.
+pub const FRESH_INSTALL_ACTIVATES: &str = "the list of a fresh install activates it.";
+
+/// Where the activation of a resource that a package's list activates
+/// comes from, in its detail line and on its own in the Fonts tab's From
+/// fact.
+pub fn package_activates(name: &str) -> String {
+    format!("the {name} package activates it.")
+}
+
+/// Where the activation of a resource that one of root's lists activates
+/// comes from, in its detail line and on its own in the Fonts tab's From
+/// fact.
+pub fn root_list_activates(name: &str) -> String {
+    format!("root's list {name} in /etc/vtium/batch.d activates it.")
+}
+
+/// Why a resource that a list activates is not active, because a line of
+/// batch.conf turns it off, in its detail line and on its own in the
+/// Fonts tab's From fact.
+pub fn batch_file_turns_off_over(list: &str) -> String {
+    format!("a line of batch.conf turns off what the {list} list activates.")
+}
+
+/// Why a resource is not active, because a line of batch.conf turns it
+/// off, in its detail line and on its own in the Fonts tab's From fact.
+pub const BATCH_FILE_TURNS_OFF: &str = "a line of batch.conf turns it off.";
+
+/// A resource vtium-config cannot judge, because it cannot read the mount
+/// table.
+pub fn no_mount_table(path: &str, e: &dyn std::fmt::Display) -> String {
+    format!(
+        "{path}: vtium-config cannot check this file, because it cannot read the mount table: {e}."
+    )
+}
+
+/// A folder given as a pointer theme that holds no pictures.
+pub fn not_a_pointer_theme(path: &str) -> String {
+    format!(
+        "{path}: this folder holds no cursors folder with pictures in it, so it is not a pointer theme."
+    )
+}
+
+/// The warning before a deactivation of the pointer theme vtium.conf's
+/// top level, or the look `look`, names.
+pub fn deactivate_pointer_theme(look: Option<&str>) -> String {
+    match look {
+        None => "vtium.conf's pointer-theme names this pointer theme. From the next login after the install, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place.".to_owned(),
+        Some(look) => format!(
+            "Look {look} uses this pointer theme. From the next login after the install, look {look} shows vtium's own pointer pictures in its place."
+        ),
+    }
+}
+
+/// The warning before a deactivation of a font that the top level, or the
+/// look `look`, uses through the font set `set`.
+pub fn deactivate_font(look: Option<&str>, set: &str) -> String {
+    match look {
+        None => format!(
+            "The top level of vtium.conf uses this font through the font set {set}. From the next login after the install, each head that uses the top level renders without it."
+        ),
+        Some(look) => format!(
+            "Look {look} uses this font through the font set {set}. From the next login after the install, look {look} renders without it."
+        ),
+    }
+}
+
+/// The warning before a deactivation of a color scheme that the top
+/// level, or the look `look`, uses.
+pub fn deactivate_palette(look: Option<&str>) -> String {
+    match look {
+        None => "The top level of vtium.conf uses this color scheme. From the next login after the install, each head that uses the top level renders without it.".to_owned(),
+        Some(look) => format!(
+            "Look {look} uses this color scheme. From the next login after the install, look {look} renders without it."
+        ),
+    }
+}
+
+/// The warning before a deactivation of a resource of kind `kind` that the
+/// top level, or the look `look`, uses through the vtlook `vtlook`.
+pub fn deactivate_through_vtlook(look: Option<&str>, kind: &str, vtlook: &str) -> String {
+    match look {
+        None => format!(
+            "The top level of vtium.conf uses this {kind} through the vtlook {vtlook}. From the next login after the install, each head that uses the top level renders with no filter."
+        ),
+        Some(look) => format!(
+            "Look {look} uses this {kind} through the vtlook {vtlook}. From the next login after the install, look {look} renders with no filter."
+        ),
+    }
+}

@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All ▾                    │
+┌──────────────────────────────┐│
+│ ● All effects                ││
+│ ○ vtlooks (look files)       ││
+│ ○ Color maps                 ││
+│ ○ Shaders                    ││
+│ ○ Filters, built and planned ││
+└──────────────────────────────┘│
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+                                │
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit

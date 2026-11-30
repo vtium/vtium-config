@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help                      Save  Install
- draft mine · no changes · no problems             text preview · no live trial
---------------------------------------------------------------------------------
-   ● All fonts
-   ○ Bitmap fonts
-   ○ Outline fonts
-   ○ Monospaced fonts
-   ○ Proportional fonts
-   ○ Nerd Fonts
-   ○ Powerline fonts
-   ○ Color emoji fonts
-   ○ Box-drawing fonts
-   ○ Fonts for Latin
-   ○ Fonts for Greek
-   ○ Fonts for Cyrillic
-   ○ Fonts for Armenian
-
- The list shows filters 1 to 13 of 36. Up and Down scroll it. Enter shows the
- fonts that pass the highlighted filter. A filter other than All fonts leaves
- out each font the font helper has not described.
- Live trial is off: this vtium console has allow-font-ops turned off, so t
- cannot try a font on it. To turn it on, change allow-font-ops in the Settings
- tab, install, and restart vtium and vtium-config.
---------------------------------------------------------------------------------
- ↑↓ move  Enter pick  Esc back  q quit  . more 1/3
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found
+ ┌────────────────────────┐tion's fonts: 1 missing│
+ │ ● All fonts            │ fonts · 2 active      │ A filter other than All
+ │ ○ Bitmap fonts         │ font · 0 active       │ fonts leaves out each font
+ │ ○ Outline fonts        │ fonts · 2 active      │ the font helper has not
+ │ ○ Monospaced fonts     │ fonts · 2 active      │ described.
+ │ ○ Proportional fonts   │ fonts · 2 active      │
+ │ ○ Nerd Fonts           │ font · 0 active       │ [Enter] lists the filters
+ │ ○ Powerline fonts      │ font · 0 active       │
+ │ ○ Color emoji fonts    │ font set names it     │
+ │ ○ Box-drawing fonts    │ missing · big         │
+ │ ○ Fonts for Latin      │────────────────────── │
+ │ ○ Fonts for Greek      │ fonts                 │
+┌│ ○ Fonts for Cyrillic   │─────────────────────┐ │
+││ ○ Fonts for Armenian   │                     │ │
+││ ○ Fonts for Hebrew     │                     │ │
+││ ○ Fonts for Arabic     │                     │ │
+││ ○ Fonts for Devanagari │                     │ │
+││ ○ Fonts for Bengali    │                     │ │
+││ ○ Fonts for Gurmukhi   │                     │ │
+└└ ↓ 18 more ─────────────┘─────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit

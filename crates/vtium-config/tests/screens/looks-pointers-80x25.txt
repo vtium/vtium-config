@@ -1,25 +1,25 @@
- Fonts  Effects  Looks  Flow  Settings  Help                      Save  Install
- draft workstation · 1 change · no problems      text · live trial on font sets
---------------------------------------------------------------------------------
-   vga
-   nord
-   solarized
-   solarized-black
-   solarized-white
-   soft-black
-   base16-dark
-   base16-light
-   dusk
-   paper
-   dusk
-   loose
-   broken
-
- Pointer themes
-   pointers.svg
-   Adwaita
-
- Adwaita: not active, trusted.
-
---------------------------------------------------------------------------------
- ↑↓ move  Enter open  Space activate  q quit  . more 1/4
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+   minspec-16             │ Pointer theme Adwaita
+   proof                  │
+   tiny5                  │ Folder    /usr/share/icons/Adwaita
+ Color schemes            │           every file in it is active while the fol…
+   legacy                 │ State     ○ not active · trusted
+   vga                    │ Used by   no look
+   nord                   │
+   solarized              │
+   solarized-black        │
+   solarized-white        │
+   soft-black             │ ┌ its pointers at 16 px ──────────────────────────┐
+   base16-dark            │ │ arrow   the usual pointer                       │
+   base16-light           │ │ text    over text you can select                │
+   paper                  │ │ hand    over a link or a button                 │
+   dusk                   │ │ wait    while a program is busy                 │
+   loose                  │ │ resize  over an edge you can drag sideways      │
+   broken                 │ │                                                 │
+ Pointer themes           │ │                                                 │
+   vtium's own pictures   │ │                                                 │
+   Adwaita                │ └─────────────────────────────────────────────────┘
+   stray                  │
+────────────────────────────────────────────────────────────────────────────────
+ [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit

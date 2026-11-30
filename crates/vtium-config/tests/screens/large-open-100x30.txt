@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
+┌──────────────────────────────────┐────────────────────────────────────────────────────────────────
+│ New…                             │┌──────────────────────────────┐ fonts found
+│ Open                           › ││ ✓ lab                        │
+├──────────────────────────────────┤│   lab-01                     │lter other than All fonts
+│ Undo · nothing to undo  Ctrl+Z   ││   lab-02                     │es out each font the font
+│ Redo · nothing to redo  Ctrl+Y   ││   lab-03                     │er has not described.
+├──────────────────────────────────┤│   lab-04                     │
+│ Save…                   Ctrl+S   ││   lab-05                     │er] lists the filters
+│ Show changes                     ││   lab-06                     │
+│ Problems                 Alt+P   ││   lab-07                     │
+│ Edit as text…                    ││   lab-08                     │
+├──────────────────────────────────┤│   lab-09                     │
+│ Revert to saved…                 ││   lab-10                     │
+│ History                        › ││   lab-11                     │
+├──────────────────────────────────┤├──────────────────────────────┤
+│ Quit                         q   ││   Manage configurations…     │
+└──────────────────────────────────┘└──────────────────────────────┘
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Esc] Close  [Enter] Pick                                                                 [q] Quit

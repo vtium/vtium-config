@@ -133,7 +133,7 @@ fn help_at_a_terminal_prints_the_usage_and_no_banner() {
     assert!(!screen.contains('\x1b'), "{screen:?}");
     // about is a topic like the commands, and --no-banner is gone.
     assert!(
-        screen.contains("vtium-config's name, version and logo"),
+        screen.contains(vtium_config_core::help::words::ABOUT_DOES),
         "{screen:?}"
     );
     assert!(!screen.contains("--no-banner"), "{screen:?}");

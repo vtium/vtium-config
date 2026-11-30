@@ -1,7 +1,7 @@
 kind i-want-to
 title I want to use a font file that is installed but not active.
 intro vtium treats a font file as missing until batch.conf lists it as active. `vtium-config activate` adds the file to the draft's active fonts, and the install writes batch.conf.
-see fonts/try-a-font-set-whose-font-is-not-active
+see fonts/activate-a-font-file-and-install-it
 
 file etc/vtium.conf
     version = 1

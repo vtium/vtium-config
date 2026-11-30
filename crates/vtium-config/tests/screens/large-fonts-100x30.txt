@@ -1,0 +1,30 @@
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾                    3002 fonts · 902 active │ 3000 fonts found
+ ○ not all active · lab's fonts: 1 missing                    │
+ ▾ Bitmap                         1202 fonts · 402 active     │ A filter other than All fonts
+   ▸ Console fonts (PSF)          350 fonts · 300 active      │ leaves out each font the font
+   ▸ Proportional                 500 fonts · 100 active      │ helper has not described.
+   ▸ Symbols and glyphs           350 fonts · 0 active        │
+   ▸ Built into vtium             2 fonts · 2 active          │ [Enter] lists the filters
+ ▾ Outline                        1800 fonts · 500 active     │
+   ▸ Monospace                    400 fonts · 300 active      │
+   ▸ Sans serif                   1000 fonts · 200 active     │
+   ▸ Symbols and glyphs           400 fonts · 0 active        │
+ ▾ Not installed                  a font set names it         │
+   proof                          ✗ missing · card0           │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   902 fonts                   │
+                                                              │
+┌ sample characters ────────────────────────────────────────┐ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+│                                                           │ │
+└───────────────────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit

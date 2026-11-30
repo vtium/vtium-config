@@ -1,0 +1,13 @@
+# A look that names a font set this machine lacks: the look's card picks
+# another one. The Looks tab's search highlights the look, and the looks
+# come first in its list. Esc then clears the filter and keeps the
+# highlight on the look, so Enter opens its card with no filter kept over
+# it.
+Alt+L
+Expect At looks
+?
+Type "^{look} ${look}"
+Enter
+Esc
+Enter
+Expect At looks.look

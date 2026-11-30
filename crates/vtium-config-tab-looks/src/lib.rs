@@ -1,0 +1,609 @@
+#![forbid(unsafe_code)]
+// The tab reads keys, clicks, the configuration's text and the resources
+// found on the machine, and nothing it is given can panic the TUI.
+#![deny(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unreachable,
+    clippy::todo
+)]
+//! vtium-config-tab-looks: the Looks tab of vtium-config's TUI.
+//!
+//! The tab's list holds the looks of the open configuration, then the
+//! font sets, the color schemes and the pointer themes. Beside the list
+//! sits the highlighted look's card, a summary of its font set, size,
+//! color scheme, vtlook, pointer theme and fonts, above the preview of
+//! how the console draws it. On a font set, a color scheme or a pointer
+//! theme, the same place shows the facts its detail lists, and under a
+//! pointer theme's, a picture of its pointers. Enter opens a look's card to edit it, and each line of the card opens its choices in
+//! the list box under the line. A look whose fonts are not all active
+//! says so in its row and on its card, which offers `[A] Activate`. A
+//! card or a font set's detail that shows a problem with its fonts offers
+//! `[f] Fix`, the fix of that problem from vtium-config-core's fixes table.
+//!
+//! The tab draws only into the viewer the frame gives it and reads the
+//! shared state only. Each change is one command, which the shell's one
+//! change function makes and records as one step that Undo takes back.
+//! [`list`] holds the list, [`card`] a look's lines and their choices,
+//! [`sizes`] the sizes a look's fonts supply, [`resources`] the font
+//! sets', color schemes' and pointer themes' facts, [`missing`] the fonts
+//! a look uses and Activate, [`schemes`] where a color scheme comes from,
+//! what the document does to it and the editor that sets its colors,
+//! [`view`] the screens, and [`draw`]
+//! where each part goes. [`forms`] holds `n`'s new look and new font
+//! set's form, a font set's Edit, Copy and Rename and `r`'s removal of
+//! one, a color scheme's New, Copy, Edit, Rename and Remove, the font the
+//! Fonts tab's Add to a font set hands the tab, and the questions before
+//! a look is deleted, a color scheme is removed or something a look uses
+//! is deactivated.
+//!
+//! References:
+//! - ADR-1206 D9: each tab is a crate that implements the `Tab` trait over the shared state, the action and the commands.
+//! - ADR-1206 D2, D4: a tab's update returns commands, and its view draws from the shared state without changing it.
+//! - ADR-1403 D11, "The tabs' layouts", the Looks bullet: the card beside the list, above the preview.
+//! - ADR-1403 D11, "The list box", and "Fonts the configuration uses but has not activated".
+//! - ADR-1403 D11, "Problems and their fixes": `[f] Fix` where a problem shows.
+
+pub mod card;
+pub mod draw;
+pub mod forms;
+pub mod list;
+pub mod missing;
+pub mod resources;
+pub mod schemes;
+pub mod sizes;
+pub mod view;
+pub mod words;
+
+mod act;
+
+use std::borrow::Cow;
+use std::cell::{Cell, RefCell};
+
+use ratatui_core::layout::Rect;
+use ratatui_core::terminal::Frame;
+use vtium_config_core::fixes::Fix;
+use vtium_config_core::preview::{Previewed, Shows};
+use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_widgets::contract::{self, Row};
+use vtium_config_widgets::list_box::{self, ListBox};
+use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
+
+use card::Line;
+use list::Item;
+
+/// The list with a look or a font set highlighted.
+const NODE_LIST: &str = "looks";
+/// The list with a color scheme or a pointer theme highlighted.
+const NODE_RESOURCES: &str = "looks-resources";
+/// A look's card.
+const NODE_CARD: &str = "looks.look";
+/// The list box under a line of the card.
+const NODE_CARD_LIST: &str = "looks.look.list";
+/// The look's name being typed.
+const NODE_TYPING: &str = "looks.look.typing";
+/// A font set's detail.
+const NODE_FONT_SET: &str = "looks.font-set";
+/// A color scheme's detail.
+const NODE_PALETTE: &str = "looks.palette";
+/// A pointer theme's detail.
+const NODE_POINTER: &str = "looks.pointer";
+/// The search row while the person types in a list box's search.
+const NODE_SEARCH: &str = "any.search";
+
+/// What a look's card has open over its lines.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CardOpen {
+    /// Nothing: Up and Down move between the lines and the fonts.
+    Nothing,
+    /// The look's name, being typed.
+    Typing(String),
+    /// A line's choices, in the list box under the line.
+    List { list: Box<ListBox>, line: Line },
+    /// What the look still misses, scrolled down `top` lines.
+    Missing { top: usize },
+}
+
+/// A look's card, open over the viewer: the look, the highlighted row,
+/// and what is open over the rows. Rows 0 to 5 are the card's lines, and
+/// the rows after them are the look's fonts by role.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Card {
+    pub name: String,
+    pub row: usize,
+    pub open: CardOpen,
+}
+
+impl Card {
+    /// The highlighted line, while the highlight is on one of the lines.
+    pub fn line(&self) -> Option<Line> {
+        Line::ALL.get(self.row).copied()
+    }
+}
+
+/// What is open over the list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Open {
+    Nothing,
+    Card(Card),
+    /// A font set's, a color scheme's or a pointer theme's detail,
+    /// scrolled down `top` rows.
+    Detail {
+        item: Item,
+        top: usize,
+    },
+}
+
+/// The Looks tab: the highlighted item, what is open over the list, the
+/// shell's `?` search as the tab was last handed it, and whether the
+/// preview shows a picture of the console or sample characters.
+#[derive(Debug)]
+pub struct Looks {
+    color: bool,
+    /// The highlighted item, by its place in [`list::items`].
+    highlight: usize,
+    /// The first row of the list shown.
+    offset: usize,
+    picture: bool,
+    open: Open,
+    /// The shell's `?` search over the list, which keeps only its matches
+    /// in the list while it is open or its filter is kept.
+    filter: Option<Search>,
+    /// The viewer the tab was last drawn in, which a click and a page's
+    /// step are read against.
+    seen: Cell<Rect>,
+    /// Whether the highlight was on a color scheme or a pointer theme when
+    /// the tab last saw the shared state, which decides the list's node.
+    on_resource: Cell<bool>,
+    /// The items' names when the tab last saw the shared state, which the
+    /// shell's search reads through [`Searchable`].
+    names: RefCell<Vec<String>>,
+    /// The new font set's form, open over the tab while it is shown.
+    form: Option<forms::new_frit::Form>,
+    /// A color scheme's name being typed, or the color scheme editor,
+    /// open over the list while it is shown.
+    scheme: Option<forms::scheme::Form>,
+    /// A font set's name being typed, for its copy or its new name, open
+    /// over the list while it is shown.
+    naming: Option<forms::set_name::Naming>,
+    /// Whether the item the highlight moves to is a color scheme or a
+    /// pointer theme, where an update puts the highlight on an item that
+    /// only the change it returns adds, so the list the update reads does
+    /// not hold it yet.
+    placed: Option<bool>,
+}
+
+/// Where each part of the tab is drawn, for clicks.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Places {
+    /// Each item's row in the list, and the item's place.
+    pub items: Vec<(Rect, usize)>,
+    /// Each row of an open card, and the row's number.
+    pub card: Vec<(Rect, usize)>,
+    /// The list box's parts, while one is open.
+    pub list: Option<list_box::Places>,
+    /// Each row of the new font set's form, and the row's number.
+    pub form: Vec<(Rect, usize)>,
+}
+
+impl Looks {
+    /// The tab on the list, with the first item highlighted. `color` is
+    /// whether the TUI draws color
+    /// ([`vtium_config_widgets::color::enabled`]).
+    pub fn new(color: bool) -> Looks {
+        Looks {
+            color,
+            highlight: 0,
+            offset: 0,
+            picture: false,
+            open: Open::Nothing,
+            filter: None,
+            seen: Cell::new(Rect::default()),
+            on_resource: Cell::new(false),
+            names: RefCell::new(Vec::new()),
+            form: None,
+            scheme: None,
+            naming: None,
+            placed: None,
+        }
+    }
+
+    /// The highlighted item.
+    pub fn highlighted(&self, shared: &Shared) -> Option<Item> {
+        list::items(shared).into_iter().nth(self.highlight)
+    }
+
+    /// The new font set's form, if it is open.
+    pub fn form(&self) -> Option<&forms::new_frit::Form> {
+        self.form.as_ref()
+    }
+
+    /// Opens the new font set's form, empty, as `n` on a font set does:
+    /// `vtium config new-frit` with nothing after it opens the TUI here.
+    pub fn open_new_frit(&mut self) {
+        self.form = Some(forms::new_frit::Form::default());
+    }
+
+    /// A font set's name being typed, if it is.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn naming(&self) -> Option<&forms::set_name::Naming> {
+        self.naming.as_ref()
+    }
+
+    /// A color scheme's form, if one is open.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn scheme_form(&self) -> Option<&forms::scheme::Form> {
+        self.scheme.as_ref()
+    }
+
+    /// The look card open over the list, if one is.
+    pub fn card(&self) -> Option<&Card> {
+        match &self.open {
+            Open::Card(c) => Some(c),
+            _ => None,
+        }
+    }
+
+    /// Whether the preview shows a picture of the console in place of
+    /// sample characters.
+    pub fn picture(&self) -> bool {
+        self.picture
+    }
+
+    /// Takes what the list's node and the shell's search read from the
+    /// shared state.
+    fn follow(&self, shared: &Shared) {
+        let items = list::items(shared);
+        self.on_resource.set(
+            matches!(self.open, Open::Nothing)
+                && items.get(self.highlight).is_some_and(Item::is_resource),
+        );
+        *self.names.borrow_mut() = items.iter().map(|i| i.name(shared)).collect();
+    }
+
+    /// Where each part of the tab is drawn on `shared`, in the viewer
+    /// last drawn.
+    pub fn places(&self, shared: &Shared) -> Places {
+        if self.naming.is_some() {
+            return Places::default();
+        }
+        if let Some(form) = &self.scheme {
+            let list = match form {
+                forms::scheme::Form::Editing(ed) => {
+                    schemes::screen::places(ed, shared, self.seen.get())
+                }
+                forms::scheme::Form::Naming { .. } => None,
+            };
+            return Places {
+                list,
+                ..Places::default()
+            };
+        }
+        match &self.form {
+            Some(form) => {
+                let (rows, list) = forms::new_frit::places(form, shared, self.seen.get());
+                Places {
+                    form: rows,
+                    list,
+                    ..Places::default()
+                }
+            }
+            None => view::places(self, shared, self.seen.get()),
+        }
+    }
+}
+
+impl Tab<Shared, Action, Command> for Looks {
+    fn name(&self) -> &'static str {
+        words::LOOKS
+    }
+
+    /// The node's buttons, less `[?] Search` while a list box shows every
+    /// choice its line has, where `?` does nothing, less a color scheme's
+    /// buttons on a pointer theme, where they do nothing, less
+    /// `[Space] Activate` on a built-in color scheme, which is always
+    /// active, less a card's `[A] Activate` while the look has no font it
+    /// can activate, and with Enter named once on the new font set's form.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
+    ///   search shows `[?] Search`.
+    /// - ADR-1403 D11, "Fonts the configuration uses but has not
+    ///   activated": a card's Activate acts on the fonts that are
+    ///   installed and trusted but not active.
+    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
+        let mut rows = contract::buttons(self.node());
+        let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
+        if !searches {
+            rows.retain(|r| r.id != "question.layer.list");
+        }
+        let highlighted = self.highlighted(shared);
+        if matches!(highlighted, Some(Item::Pointer(_))) {
+            rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));
+        }
+        if matches!(highlighted, Some(Item::Scheme(list::Scheme::BuiltIn(_)))) {
+            rows.retain(|r| r.id != "space.view.resources");
+        }
+        let activates = self
+            .card()
+            .is_some_and(|c| missing::counts(shared.fonts.used(), &c.name).not_active > 0);
+        if !activates {
+            rows.retain(|r| r.id != "shift-a.layer.look");
+        }
+        if !matches!(self.highlighted(shared), Some(Item::FontSet(_))) {
+            rows.retain(|r| !forms::set_name::ROWS.contains(&r.id));
+        }
+        match &self.form {
+            Some(form) => form.bar(rows),
+            None => rows,
+        }
+    }
+
+    /// Enter's label on the new font set's form, where it differs from
+    /// its row's.
+    fn bar_labels(&self, _shared: &Shared) -> Vec<(&'static str, String)> {
+        self.form
+            .as_ref()
+            .map(|f| f.bar_labels())
+            .unwrap_or_default()
+    }
+
+    fn letter(&self) -> char {
+        'l'
+    }
+
+    /// The list, `looks` on a look or a font set and `looks-resources` on
+    /// a color scheme or a pointer theme; a card and what is open on it;
+    /// a detail; the new font set's form and what is open on it; or the
+    /// search row while the person types in a list box's search. The
+    /// shell answers the node of its own `?` search over the list.
+    fn node(&self) -> &'static str {
+        if let Some(form) = &self.form {
+            return form.node();
+        }
+        if let Some(form) = &self.scheme {
+            return form.node();
+        }
+        if self.naming.is_some() {
+            return forms::set_name::NODE;
+        }
+        match &self.open {
+            Open::Nothing if self.on_resource.get() => NODE_RESOURCES,
+            Open::Nothing => NODE_LIST,
+            Open::Card(c) => match &c.open {
+                CardOpen::Typing(_) => NODE_TYPING,
+                CardOpen::List { list, .. } if list.filter().is_some_and(Search::typing) => {
+                    NODE_SEARCH
+                }
+                CardOpen::List { .. } => NODE_CARD_LIST,
+                CardOpen::Nothing | CardOpen::Missing { .. } => NODE_CARD,
+            },
+            Open::Detail { item, .. } => match item {
+                Item::Scheme(_) => NODE_PALETTE,
+                Item::Pointer(_) => NODE_POINTER,
+                _ => NODE_FONT_SET,
+            },
+        }
+    }
+
+    fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        self.seen.set(area);
+        self.follow(shared);
+        match (&self.form, &self.scheme, &self.naming) {
+            (Some(form), ..) => forms::new_frit::draw(form, shared, frame, area, self.color),
+            (None, Some(form), _) => forms::scheme_screens::draw(self, form, shared, frame, area),
+            (None, None, Some(n)) => forms::set_name::draw(self, n, shared, frame, area),
+            (None, None, None) => view::draw(self, shared, frame, area),
+        }
+    }
+
+    /// Find's Enter goes to its item before anything open sees it; then a
+    /// form or a question acts where it owns the action, and the list's
+    /// own keys act on the rest.
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        let out = if let Some(at) = act::found(&action) {
+            act::go_to(self, shared, at);
+            Vec::new()
+        } else {
+            match forms::update(self, shared, &action) {
+                Some(out) => out,
+                None => act::update(self, shared, action),
+            }
+        };
+        self.follow(shared);
+        if let Some(resource) = self.placed.take() {
+            self.on_resource.set(resource);
+        }
+        out
+    }
+
+    /// F1's text: the full facts of what is highlighted, a card line's
+    /// choices, a role's fonts and why each is not active, or a whole
+    /// detail; on the new font set's form, what a font set is and what
+    /// each role holds. Nothing while a name is typed, where F1 does
+    /// nothing.
+    fn full_text(&self, shared: &Shared) -> Option<String> {
+        if self.naming.is_some() {
+            return None;
+        }
+        match (&self.form, &self.scheme) {
+            (Some(form), _) => forms::new_frit::full_text(form, shared),
+            (None, Some(form)) => forms::scheme_screens::full_text(form, shared),
+            (None, None) => view::full_text(self, shared),
+        }
+    }
+
+    /// Every look, font set, color scheme and pointer theme, for Find.
+    fn find_items(&self, shared: &Shared) -> Vec<FindItem> {
+        let used = shared.fonts.used();
+        list::items(shared)
+            .iter()
+            .enumerate()
+            .filter(|(_, i)| !matches!(i, Item::NoLooks))
+            .map(|(index, item)| view::find_item(shared, item, index, used))
+            .collect()
+    }
+
+    fn searchable(&self) -> Option<&dyn Searchable> {
+        Some(self)
+    }
+
+    /// The search of the open list box: a card line's, a role's on the
+    /// new font set's form, or a color's in the color scheme editor.
+    fn search(&self) -> Option<&Search> {
+        if let Some(form) = &self.form {
+            return form.search();
+        }
+        if let Some(forms::scheme::Form::Editing(ed)) = &self.scheme {
+            return ed.list().and_then(ListBox::filter);
+        }
+        match &self.open {
+            Open::Card(Card {
+                open: CardOpen::List { list, .. },
+                ..
+            }) => list.filter(),
+            _ => None,
+        }
+    }
+
+    /// Keeps the shell's `?` search, so the list shows only its matches,
+    /// and puts the highlight on the match it highlights. `None` lists
+    /// every item again, with the highlight where it was.
+    fn filtered(&mut self, shared: &Shared, search: Option<&Search>) {
+        self.filter = search.cloned();
+        if let Some(h) = self.filter.as_ref().and_then(Search::highlighted) {
+            self.highlight = h;
+        }
+        self.follow(shared);
+        self.offset = view::settled_offset(self, shared, self.seen.get());
+    }
+
+    /// Highlights the font set `name`, or the look `name` where no font
+    /// set has it, in the list, closing a card or a detail open over it.
+    /// A name the list does not show, as one the kept filter leaves out,
+    /// leaves the highlight where it is.
+    fn show(&mut self, shared: &Shared, name: &str) {
+        let items = list::items(shared);
+        let find = |want: &Item| items.iter().position(|i| i == want);
+        let Some(at) = find(&Item::FontSet(name.to_owned()))
+            .or_else(|| find(&Item::Look(name.to_owned())))
+            .filter(|&at| self.filter.as_ref().is_none_or(|f| f.is_match(at)))
+        else {
+            return;
+        };
+        self.highlight = at;
+        self.open = Open::Nothing;
+        if let Some(filter) = self.filter.as_mut() {
+            filter.highlight(at);
+        }
+        self.follow(shared);
+        self.offset = view::settled_offset(self, shared, self.seen.get());
+    }
+
+    /// The fix of the problem the open look's card or font set's detail
+    /// shows: the look's or the set's fonts that are not active, that are
+    /// not installed or that fail the trust rule. Nothing while a line's
+    /// choices, the look's name or a form is open over the card or the list.
+    fn fix(&self, shared: &Shared) -> Option<Fix> {
+        if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
+            return None;
+        }
+        match &self.open {
+            Open::Card(c) if matches!(c.open, CardOpen::Nothing | CardOpen::Missing { .. }) => {
+                let look = list::look(shared.document().text(), &c.name)?;
+                let set = card::font_set(shared, &look);
+                missing::look_fix(shared.fonts.used(), &c.name, set.as_deref())
+            }
+            Open::Detail {
+                item: Item::FontSet(name),
+                ..
+            } => missing::set_fix(shared.fonts.used(), name),
+            _ => None,
+        }
+    }
+
+    /// The highlighted look's font set at its size, or the highlighted
+    /// font set at vtium.conf's size, as a picture of the console where
+    /// `p` turned it on, or the highlighted pointer theme's pointers,
+    /// while the list is the screen. Nothing on a color scheme, and while
+    /// a card, a detail or a form fills the viewer.
+    fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
+        if !matches!(self.open, Open::Nothing)
+            || self.form.is_some()
+            || self.scheme.is_some()
+            || self.naming.is_some()
+        {
+            return None;
+        }
+        let place = draw::Panes::of(self.seen.get()).place();
+        if let Some(Item::Pointer(at)) = self.highlighted(shared) {
+            let theme = &shared.found.pointers.get(at)?.path;
+            return Some(Previewed {
+                font: None,
+                shows: Shows::Pointers { theme },
+                in_document: None,
+                place,
+            });
+        }
+        let text = shared.document().text();
+        let size = |s: Option<String>| {
+            s.or_else(|| vtium_settings::setting(text, "font-size"))
+                .and_then(|s| s.parse::<u32>().ok())
+                .unwrap_or(0)
+        };
+        let (font, points) = match self.highlighted(shared)? {
+            Item::Look(name) => {
+                let look = list::look(text, &name)?;
+                (card::font_set(shared, &look), size(look.size.clone()))
+            }
+            Item::FontSet(name) => (Some(name), size(None)),
+            _ => return None,
+        };
+        let document = shared.document();
+        let in_document = font.clone().filter(|f| {
+            document.content().font_sets.kept.contains_key(f)
+                && !document.installed().frits.contains_key(f)
+        });
+        let shows = if self.picture {
+            Shows::Font { detail: false }
+        } else {
+            Shows::Size { points }
+        };
+        Some(Previewed {
+            font,
+            shows,
+            in_document,
+            place,
+        })
+    }
+}
+
+/// The `?` search over the list, by each item's name.
+impl Searchable for Looks {
+    fn search_node(&self) -> &'static str {
+        if self.on_resource.get() {
+            NODE_RESOURCES
+        } else {
+            NODE_LIST
+        }
+    }
+
+    fn count(&self) -> usize {
+        self.names.borrow().len()
+    }
+
+    /// The highlighted item, where the search row opens.
+    fn highlighted(&self) -> Option<usize> {
+        Some(self.highlight)
+    }
+
+    fn text(&self, item: usize, field: usize) -> Option<Cow<'_, str>> {
+        (field == 0)
+            .then(|| self.names.borrow().get(item).cloned())
+            .flatten()
+            .map(Cow::Owned)
+    }
+}

@@ -1,30 +1,30 @@
- Fonts  Effects  Looks  Flow  Settings  Help                                          Save  Install
- draft workstation · 1 change · no problems                      text preview · trial: Fonts, Looks
-----------------------------------------------------------------------------------------------------
- Settings › Fonts and text › cluster-width
-
-   ● double  the default
-   ○ single
-
- Press Enter to pick the highlighted value, or Esc to close the list and leave the setting as it
- is.
- How many character cells a syllable takes when it has a spacing vowel sign or a virama that joins
- two consonants, in Tamil, Devanagari and other scripts of South and Southeast Asia. `double`, the
- default, gives such a syllable two cells, so கொ  takes two. `single` gives it one cell and squeezes
- it to fit. For example, the Tamil syllable கொ  is the letter க with the vowel sign ொ . Under …
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-----------------------------------------------------------------------------------------------------
- ↑↓ move  Enter pick  Esc back  q quit  . more 1/3
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ Settings                            │ Fonts and text                                   24 settings
+                                     │
+   Fonts and text                24  │   glyph-source           unset                   default
+   Colors                        22  │   glyph-source-box       unset                   default
+   Keyboard and mouse            18  │   glyph-source-block     unset                   default
+   Key bindings                  18  │   glyph-source-braille   unset                   default
+   Session and terminal          10  │   glyph-source-sextants  unset                   default
+   Consoles and the VT            4  │   glyph-source-octants   unset                   default
+   On-screen display and notices 10  │   glyph-source-legacy    unset                   default
+   Displays                      12  │ Missing characters
+   Power and blanking             5  │   missing                box                     default
+   Images                        12  │ Blinking
+   Running vtium                  5  │   blink                  on                      default
+   ───────────────────────────────── │   blink-text             partial                 default
+   Changed settings               0  │   blink-decorations      off                     default
+                                     │ Font switching by programs
+                                     │   allow-font-ops         on                      default
+                                     │ Text area size set by programs
+                                     │   allow-window-ops       off                     default
+                                     │ The display handed to a graphical program
+                                     │   allow-display-ops    ┌────────────────────┐    default
+                                     │ Right-to-left text     │ ● double (default) │
+                                     │   text-direction       │ ○ single           │    default
+                                     │ Syllables with vowel si└────────────────────┘nts
+                                     │   cluster-width          double                  default
+  cluster-width: how many character cells a syllable takes when it has a spacing vowel sign or a v…
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit

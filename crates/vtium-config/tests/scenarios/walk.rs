@@ -1,373 +1,288 @@
-//! The property test of the TUI's navigation: random sequences of keys,
-//! each checked against the reading of the tables in `reference.rs`.
-//!
-//! The reference state machine knows only what the tables say: the node
-//! the person is in, the tab in front, the nodes a question or the small
-//! screen opened over, and whether the TUI has left. In each state it
-//! offers only the keys whose effect the tables decide, so every key it
-//! presses has a prediction. After each key the test compares the TUI with
-//! the reference: the node, the tab the tab bar highlights, and whether the
-//! TUI has left and with which status. When a sequence fails, proptest
-//! shrinks it to the shortest that still fails and prints it.
-//!
-//! The number of cases is a constant, so a run of `cargo test` takes the
-//! same few seconds every time. proptest writes the seed of each failing
-//! case to `walk.proptest-regressions` beside this file, which is
-//! committed, and runs those seeds first in every later run. A seed
-//! replays its case only while the two tables and [`ALPHABET`] stay as
-//! they are, because proptest draws each key again from the keys the
-//! reference offers. So the seed's line also records the shrunk sequence
-//! of keys, and [`the_sequences_proptest_found_replay_as_the_tables_say`]
-//! presses each recorded sequence as it is written. That test fails when a
-//! line no longer reads as a seed, or when the tables no longer decide a
-//! key of its sequence, where proptest would skip the line with a warning
-//! or replay some other case.
+//! The walk to each screen of the snapshots: the keys that reach each
+//! node of the committed map, found on each size and machine the
+//! snapshots draw. The map's abstract state stands for many screens, so
+//! a path read off the map alone can land on another screen; the walk
+//! presses each path it keeps and keeps it for the node it reached. It
+//! takes keys before clicks, since a click lands on whatever the screen
+//! puts under it.
 //!
 //! References:
-//! - ADR-1206 D5: a property test checks the navigation against a reading
-//!   of the tables of its own, with a fixed number of cases and committed
-//!   failure-persistence files.
+//! - ADR-1206 D5, "The screens are text snapshots".
 
-use proptest::prelude::*;
-use proptest::sample::select;
-use proptest::test_runner::FileFailurePersistence;
-use proptest_state_machine::{ReferenceStateMachine, StateMachineTest, prop_state_machine};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::path::Path;
 
-use super::explore::ALPHABET;
-use super::reference::{self, Expect};
-use super::sim::{Sim, Term};
-use super::state;
+use super::explore;
+use super::sim::{Machine, Sim, Term};
+use super::state::{Abs, StateKind};
 
-/// How many random sequences each run tries.
-const CASES: u32 = 64;
-
-/// Where the reference says the TUI is.
-#[derive(Clone, Debug)]
-pub struct RefState {
-    term: Term,
-    /// The node of the tree the person is in.
-    node: String,
-    /// The tab in front, as the tab bar highlights it.
-    tab: String,
-    /// The nodes under a question or the small screen, the newest last,
-    /// where Esc at the question or growing the terminal goes back to.
-    under: Vec<String>,
-    /// The TUI has left, with this status.
-    left: Option<u8>,
+/// Key sequences from the start on the large machine that the walk starts
+/// from, as it starts from the explorer's seeds on the screen map's
+/// machine. The large machine's lists are long, and its abstract state
+/// does not tell one row of a group from the next, so the walk would not
+/// step down a list to the group below. Each seed is one key short of the
+/// screens it opens there.
+fn large_seeds() -> Vec<Vec<&'static str>> {
+    let down = |n: usize| std::iter::repeat_n("Down", n);
+    let looks = |n: usize, then: &[&'static str]| {
+        std::iter::once("3")
+            .chain(down(n))
+            .chain(then.iter().copied())
+            .collect::<Vec<_>>()
+    };
+    vec![
+        // the card of the terminal gpu0 in Flow, whose Enter types its name
+        vec!["Right", "Enter"],
+        // a display's part in NEW PATH, opened, whose Down opens its choices
+        vec!["Alt-O", "e", "Left", "Enter"],
+        // the first font set, below the ten looks, whose Enter opens it
+        looks(10, &[]),
+        // the new font set form, whose Enter on its Font line opens the list
+        looks(10, &["n"]),
+        // the new font set form's Name line, whose Enter types it
+        looks(10, &["n", "End", "Up"]),
+        // nord, the first color scheme, below the looks and the font sets,
+        // whose Enter opens its colors and whose c copies it
+        looks(32, &[]),
+        // the copy of nord, whose e edits it
+        looks(32, &["c", "Enter"]),
+        // the editor of the copy of nord, whose Enter opens a color's list
+        // box and whose # types a color
+        looks(32, &["c", "Enter", "e"]),
+        // the detail of a font in the person's own folder, found by the
+        // search, whose Enter asks to install it as a system font
+        vec!["1", "?", "M", "i", "n", "e", "Enter", "Enter"],
+        // Add to a font set's question on an active font, found by the
+        // search, whose Enter lists the roles
+        vec![
+            "1", "?", "F", "a", "m", "i", "l", "y", "0", "0", "0", "8", "Enter", "Esc", "a",
+        ],
+    ]
 }
 
-impl RefState {
-    /// The state after `key`, by the alphabet's name, or `None` where the
-    /// tables do not decide what the key does here.
-    fn step(&self, key: &str) -> Option<RefState> {
-        let mut next = self.clone();
-        if self.left.is_some() {
-            return Some(next);
-        }
-        if self.node == "any.too-small" && key == "Grow" {
-            next.node = next.under.pop()?;
-            return Some(next);
-        }
-        match reference::expect(&self.node, key)? {
-            Expect::At(id) => {
-                let over = reference::kind(&id) == "question" || id == "any.too-small";
-                if over && id != self.node {
-                    next.under.push(self.node.clone());
-                }
-                // a node belongs to the tab its id starts with, as the form
-                // for a new font set belongs to the Looks tab when `n`
-                // opens it from the Fonts tab
-                let root = id.split('.').next().unwrap_or("");
-                if reference::kind(&id) == "view" {
-                    next.tab.clone_from(&id);
-                } else if !over && !id.starts_with("any.") && reference::kind(root) == "view" {
-                    root.clone_into(&mut next.tab);
-                }
-                next.node = id;
-            }
-            // the tab's list, in the node of whichever item the highlight
-            // is then on, which the reference does not follow
-            Expect::InTab(tab) => {
-                next.tab.clone_from(&tab);
-                next.node = tab;
-            }
-            Expect::Exits(status) => next.left = Some(status),
-            // the keys this test presses change nothing the person made,
-            // so `q` quits without asking
-            Expect::QuitsOrAsks => next.left = Some(0),
-            Expect::LeavesQuestion => next.node = next.under.pop()?,
-            Expect::LeavesTrial => return None,
-        }
-        Some(next)
-    }
+/// The screens a machine does not have, each with the reason. The walk
+/// does not look for them there, and their snapshot says so.
+const NOT_ON: [(Machine, &str, &str); 1] = [(
+    Machine::Large,
+    "flow.others",
+    "the large machine has only keyboards and mice, so Flow has no box of other inputs",
+)];
 
-    /// The reference at its start in `term`: the fixture of
-    /// `src/tui/fixture.rs` opens on the Fonts tab.
-    fn start(term: Term) -> RefState {
-        RefState {
-            term,
-            node: "fonts".to_owned(),
-            tab: "fonts".to_owned(),
-            under: Vec::new(),
-            left: None,
-        }
-    }
+/// The keys that reach each node.
+pub type Paths = BTreeMap<String, Vec<&'static str>>;
+
+/// Why `machine` has no screen `node`, where [`NOT_ON`] says so.
+pub fn not_on(machine: Machine, node: &str) -> Option<&'static str> {
+    NOT_ON
+        .iter()
+        .find(|(m, n, _)| *m == machine && *n == node)
+        .map(|(_, _, why)| *why)
 }
 
-pub struct Reference;
-
-impl ReferenceStateMachine for Reference {
-    type State = RefState;
-    type Transition = &'static str;
-
-    /// The TUI as the scenarios start it, in each kind of terminal: the
-    /// fixture of `src/tui/fixture.rs` opens on the Fonts tab.
-    fn init_state() -> BoxedStrategy<RefState> {
-        select(Term::ALL.to_vec()).prop_map(RefState::start).boxed()
-    }
-
-    /// The keys the tables decide here, the keys that leave the TUI
-    /// pressed a twelfth as often as the rest, so most sequences run long.
-    fn transitions(state: &RefState) -> BoxedStrategy<&'static str> {
-        let (mut end, mut go) = (Vec::new(), Vec::new());
-        for (name, _) in ALPHABET {
-            match state.step(name) {
-                Some(next) if next.left.is_some() && state.left.is_none() => end.push(*name),
-                Some(_) => go.push(*name),
-                None => {}
-            }
-        }
-        match (go.is_empty(), end.is_empty()) {
-            (false, false) => prop_oneof![12 => select(go), 1 => select(end)].boxed(),
-            (false, true) => select(go).boxed(),
-            _ => select(end).boxed(),
-        }
-    }
-
-    fn preconditions(state: &RefState, key: &&'static str) -> bool {
-        state.step(key).is_some()
-    }
-
-    fn apply(state: RefState, key: &&'static str) -> RefState {
-        state.step(key).unwrap_or(state)
-    }
+/// The committed map of a vtium console, read as a graph: the nodes it
+/// reaches from the start, and for each state, as the map writes it, the
+/// keys whose lines leave it. The keys that resize the terminal and the
+/// states below the minimum size are left out, so each path works at both
+/// sizes.
+pub struct Graph {
+    pub nodes: BTreeSet<String>,
+    keys: BTreeMap<String, Vec<&'static str>>,
+    /// The keys whose lines leave any state of each node.
+    by_node: BTreeMap<String, Vec<&'static str>>,
 }
 
-/// Whether the TUI after a key agrees with the reference: the exit, the
-/// node, the tab the tab bar highlights, and the node the screen shows,
-/// which [`state::Shown`] reads from the screen alone.
-fn compare(sim: &Sim, want: &RefState) -> Result<(), String> {
-    if let Some(status) = want.left {
-        return if sim.exited == Some(status) {
-            Ok(())
-        } else {
-            Err(format!(
-                "the tables say the TUI left with {status}, and it is at {}",
-                state::of(sim).node()
-            ))
+/// The node of a state as the map writes it, `vtium NODE(…) +unsaved`: its
+/// second word, up to its parenthesis.
+pub fn node_of(state: &str) -> &str {
+    state
+        .split_whitespace()
+        .nth(1)
+        .unwrap_or_default()
+        .split('(')
+        .next()
+        .unwrap_or_default()
+}
+
+pub fn graph() -> Graph {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios/map-vtium.tsv");
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let mut next: BTreeMap<String, Vec<(&'static str, String)>> = BTreeMap::new();
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("from\t"))
+    {
+        let mut cols = line.split('\t');
+        let (Some(from), Some(key), Some(to)) = (cols.next(), cols.next(), cols.next()) else {
+            continue;
         };
-    }
-    if sim.exited.is_some() {
-        return Err("the TUI left, and the tables say it stays".to_owned());
-    }
-    let node = state::of(sim).node();
-    // the reference names a tab's list by the tab, and the list is in one
-    // of its nodes by what the highlight is on
-    let listed = reference::kind(&node) == "view" && reference::tab_of(&node) == want.node;
-    if node != want.node && !listed {
-        return Err(format!(
-            "the TUI is in {node}, and the tables say {}",
-            want.node
-        ));
-    }
-    if node == "any.too-small" {
-        return Ok(());
-    }
-    let shown = state::Shown::of(sim);
-    if shown.tab != want.tab {
-        return Err(format!(
-            "the tab bar highlights {:?}, and the tables say {}",
-            shown.tab, want.tab
-        ));
-    }
-    shown.agrees(&want.node)
-}
-
-/// The keys that open the new-frit form from the start: the Looks tab,
-/// Down to its first font set, and `n`. In the Looks tab, `n` makes a new
-/// look among the looks and opens the form among the font sets. The
-/// reference does not follow the tab's highlight, so it cannot tell the
-/// two apart, and [`replay`] starts the reference in the form when a
-/// sequence begins with these keys.
-pub const TO_FORM: [&str; 3] = ["3", "Down", "n"];
-
-/// Presses `keys`, by the alphabet's names, in a TUI started in `term`,
-/// and compares it with the reference after each key. It fails where the
-/// tables do not decide a key, so a sequence that no longer means what it
-/// meant fails instead of testing something else. A sequence that begins
-/// with [`TO_FORM`] starts the reference in the new-frit form.
-pub fn replay(term: Term, keys: &[&str]) -> Result<(), String> {
-    let mut want = RefState::start(term);
-    let mut sim = Sim::start(term, 80, 25);
-    let mut from = 0;
-    if keys.starts_with(&TO_FORM) {
-        for key in TO_FORM {
-            sim.press(super::press_of(key));
+        if matches!(key, "Shrink" | "Grow") || from.contains("below 80×25") {
+            continue;
         }
-        "looks.new-frit".clone_into(&mut want.node);
-        "looks".clone_into(&mut want.tab);
-        compare(&sim, &want).map_err(|e| format!("{}: {}: {e}", term.name(), TO_FORM.join(" ")))?;
-        from = TO_FORM.len();
-    }
-    for (i, key) in keys.iter().enumerate().skip(from) {
-        let done = keys.get(..=i).unwrap_or_default().join(" ");
-        want = want.step(key).ok_or_else(|| {
-            format!(
-                "{}: {done}: the tables do not decide {key} in {}",
-                term.name(),
-                want.node
-            )
-        })?;
-        sim.press(super::press_of(key));
-        compare(&sim, &want).map_err(|e| format!("{}: {done}: {e}", term.name()))?;
-    }
-    Ok(())
-}
-
-pub struct Walk;
-
-impl StateMachineTest for Walk {
-    type SystemUnderTest = Sim;
-    type Reference = Reference;
-
-    fn init_test(state: &RefState) -> Sim {
-        Sim::start(state.term, 80, 25)
-    }
-
-    fn apply(mut sim: Sim, _: &RefState, key: &'static str) -> Sim {
-        sim.press(super::press_of(key));
-        sim
-    }
-
-    fn check_invariants(sim: &Sim, want: &RefState) {
-        if let Err(e) = compare(sim, want) {
-            panic!("{e}");
+        let Some(key) = explore::name_of(key) else {
+            continue;
+        };
+        let out = next.entry(from.to_owned()).or_default();
+        if !out.iter().any(|(k, t)| *k == key && t == to) {
+            out.push((key, to.to_owned()));
         }
     }
+    let start = super::state::of(&Sim::start(Term::Vtium, Machine::Map, 80, 25)).to_string();
+    let mut seen = BTreeSet::from([start.clone()]);
+    let mut queue = VecDeque::from([start]);
+    let mut nodes = BTreeSet::new();
+    while let Some(state) = queue.pop_front() {
+        let node = node_of(&state);
+        if !node.is_empty() && node != "left" {
+            nodes.insert(node.to_owned());
+        }
+        for (_, to) in next.get(&state).into_iter().flatten() {
+            if seen.insert(to.clone()) {
+                queue.push_back(to.clone());
+            }
+        }
+    }
+    let mut keys: BTreeMap<String, Vec<&'static str>> = BTreeMap::new();
+    let mut by_node: BTreeMap<String, Vec<&'static str>> = BTreeMap::new();
+    for (from, out) in next {
+        let node = node_of(&from).to_owned();
+        for (k, _) in out {
+            for ks in [
+                keys.entry(from.clone()).or_default(),
+                by_node.entry(node.clone()).or_default(),
+            ] {
+                if !ks.contains(&k) {
+                    ks.push(k);
+                }
+            }
+        }
+    }
+    Graph {
+        nodes,
+        keys,
+        by_node,
+    }
 }
 
-prop_state_machine! {
-    #![proptest_config(ProptestConfig {
-        cases: CASES,
-        failure_persistence: Some(Box::new(FileFailurePersistence::WithSource("proptest-regressions"))),
-        .. ProptestConfig::default()
-    })]
-    #[test]
-    fn random_keys_move_as_the_tables_say(sequential 1..40 => Walk);
+/// Whether `key` is the mouse's, a click or the wheel, which lands on what
+/// the screen puts under it rather than on what the key table says.
+pub fn mouse(key: &str) -> bool {
+    key.starts_with("Click") || key.starts_with("Wheel")
 }
 
-/// The term and the keys that a line of `walk.proptest-regressions`
-/// records after its seed: `# shrinks to (RefState { term: Vtium, … },
-/// ["4", "o", "Esc"], None)`.
-fn recorded(comment: &str) -> Option<(Term, Vec<String>)> {
-    let term = comment.split_once("term: ")?.1.split([',', ' ']).next()?;
-    let term = Term::ALL.into_iter().find(|t| format!("{t:?}") == term)?;
-    let list = comment.split_once("}, [")?.1.split_once(']')?.0;
-    let keys = list
-        .split(", ")
-        .filter(|k| !k.is_empty())
-        .map(|k| k.trim_matches('"').to_owned())
+/// What a path costs: its clicks first, then its length, so the walk takes
+/// keys where keys reach a node and a click only where none do.
+fn cost(path: &[&str]) -> (usize, usize) {
+    (path.iter().filter(|k| mouse(k)).count(), path.len())
+}
+
+/// The most keys the walk adds to a seed, where it looks on another size
+/// or machine for the nodes that the paths of the map's own size and
+/// machine do not reach there.
+const EXTRA_MAX: usize = 1;
+
+/// The cheapest keys to each node of `graph` on `machine` at `size`, by
+/// [`cost`], each path pressed on the TUI and kept for the node it
+/// reached there. The map is made on the screen map's machine at 80×25,
+/// and its abstract state stands for many screens, so a line of the map
+/// can lead elsewhere from another screen, at another size or on another
+/// machine; the walk therefore keeps only where a path lands.
+///
+/// With no `known` paths, the walk starts from the start and goes as far
+/// as it must. With the paths found on the map's own size and machine,
+/// it keeps each that lands on its node here, and looks for the rest at
+/// most [`EXTRA_MAX`] keys past the seeds. On the screen map's machine the
+/// seeds are the explorer's, since their highlight opens nodes that the
+/// abstract state does not tell apart, and on the large machine they are
+/// [`large_seeds`].
+///
+/// From a state the map knows, the walk tries the keys of the map's lines
+/// out of that state; from another state of a node the map knows, the
+/// keys out of any state of the node; and from any other state every key
+/// of the alphabet. It stops once it has found every node that the
+/// machine has.
+pub fn paths(machine: Machine, size: (u16, u16), graph: &Graph, known: Option<&Paths>) -> Paths {
+    type Item = (Vec<&'static str>, bool, usize);
+    let start = (Term::Vtium, machine, size.0, size.1);
+    let every: Vec<&'static str> = explore::ALPHABET
+        .iter()
+        .map(|(n, _)| *n)
+        .filter(|n| !matches!(*n, "Shrink" | "Grow"))
         .collect();
-    Some((term, keys))
-}
-
-/// Each sequence of keys that `walk.proptest-regressions` records,
-/// pressed as it is written and compared with the reference after each
-/// key. A seed alone replays its case only while the tables and the
-/// alphabet stay as they are, so this test keeps each case found once.
-/// It fails on a line that does not read as a seed and its sequence, and
-/// on a key that the tables no longer decide.
-#[test]
-fn the_sequences_proptest_found_replay_as_the_tables_say() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/scenarios/walk.proptest-regressions");
-    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    let mut failures = Vec::new();
-    let mut replayed = 0usize;
-    for (n, line) in text.lines().enumerate() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        let (seed, comment) = line.split_once('#').unwrap_or((line, ""));
-        let seed = seed.trim().strip_prefix("cc ").unwrap_or(seed.trim());
-        if <proptest::test_runner::PersistedSeed as std::str::FromStr>::from_str(&format!(
-            "cc {seed}"
-        ))
-        .is_err()
-        {
-            failures.push(format!(
-                "line {}: proptest cannot read the seed {seed:?}",
-                n + 1
-            ));
-            continue;
-        }
-        let Some((term, keys)) = recorded(comment) else {
-            failures.push(format!(
-                "line {}: no sequence of keys after the seed",
-                n + 1
-            ));
-            continue;
-        };
-        let keys: Vec<&str> = keys.iter().map(String::as_str).collect();
-        if let Err(e) = replay(term, &keys) {
-            failures.push(format!("line {}: {e}", n + 1));
-        }
-        replayed += 1;
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-    assert!(
-        replayed >= 3,
-        "the file records {replayed} sequences, and it holds at least 3"
-    );
-}
-
-/// The new-frit form opens on its first row each time `n` opens it,
-/// after Esc left it on its add row or on a row in the middle. Down moves
-/// from row to row, seven times from the text font to the add row.
-/// [`TO_FORM`] opens the form from the Looks tab's first font set, and Esc
-/// goes back to that font set, where `n` opens the form again. The
-/// reference cannot decide that second `n`, so the test replays the keys
-/// after it from the form, as a sequence of its own, once it has checked
-/// that the second `n` opens the form on its first row.
-#[test]
-fn the_new_frit_form_opens_on_its_first_row_after_esc() {
-    let rows = ["Down"; 7];
-    for term in Term::ALL {
-        for before in [&rows[..], &rows[..2]] {
-            let first = [&TO_FORM[..], before, &["Esc"]].concat();
-            replay(term, &first).unwrap_or_else(|e| panic!("{e}"));
-            let mut sim = Sim::start(term, 80, 25);
-            for key in &first {
-                sim.press(super::press_of(key));
+    let mut queue: BTreeMap<(usize, usize, usize), Vec<Item>> = BTreeMap::new();
+    // the queue's order: the clicks, then the keys added past a seed, then
+    // the length
+    let order = |path: &[&str], extra: usize| {
+        let (clicks, len) = cost(path);
+        (clicks, extra, len)
+    };
+    let mut found = Paths::new();
+    match known {
+        None => queue
+            .entry((0, 0, 0))
+            .or_default()
+            .push((Vec::new(), false, 0)),
+        Some(known) => {
+            let tries: Vec<(&String, &Vec<&'static str>)> = known.iter().collect();
+            let landed = super::par::map(&tries, |(_, path)| {
+                super::state::of(&Sim::reach(start, path)).node
+            });
+            for ((node, path), at) in tries.into_iter().zip(landed) {
+                if at == node.as_str() {
+                    found.insert(node.clone(), path.clone());
+                }
             }
-            sim.press(super::press_of("n"));
-            assert_eq!(
-                state::of(&sim).node(),
-                "looks.new-frit",
-                "{}: {} n",
-                term.name(),
-                first.join(" ")
-            );
-            assert_eq!(
-                sim.app.looks.form().at,
-                0,
-                "{}: {}",
-                term.name(),
-                first.join(" ")
-            );
-            let again = [&TO_FORM[..], &rows, &["Esc"]].concat();
-            replay(term, &again).unwrap_or_else(|e| panic!("{e}"));
         }
     }
+    let seeds = match machine {
+        Machine::Map => explore::SEEDS.iter().map(|s| s.to_vec()).collect(),
+        Machine::Large => large_seeds(),
+    };
+    for seed in seeds {
+        // from the start, a seed's keys count as keys the walk adds
+        let extra = if known.is_none() { seed.len() } else { 0 };
+        queue
+            .entry(order(&seed, extra))
+            .or_default()
+            .push((seed, true, extra));
+    }
+    let mut seen: BTreeSet<Abs> = BTreeSet::new();
+    while let Some((_, batch)) = queue.pop_first() {
+        let mut wanted = graph.nodes.iter().filter(|n| not_on(machine, n).is_none());
+        if wanted.all(|n| found.contains_key(n)) {
+            break;
+        }
+        let reached = super::par::map(&batch, |(path, _, _)| {
+            super::state::of(&Sim::reach(start, path))
+        });
+        for ((path, seed, extra), abs) in batch.into_iter().zip(reached) {
+            if abs.kind == StateKind::Left || abs.small {
+                continue;
+            }
+            // a seed is walked from even where its state was seen, since
+            // its highlight acts otherwise
+            if !seen.insert(abs.clone()) && !seed {
+                continue;
+            }
+            found
+                .entry(abs.node.to_owned())
+                .or_insert_with(|| path.clone());
+            if known.is_some() && extra >= EXTRA_MAX {
+                continue;
+            }
+            let keys = graph
+                .keys
+                .get(&abs.to_string())
+                .or_else(|| graph.by_node.get(abs.node))
+                .unwrap_or(&every);
+            for key in keys {
+                let mut next = path.clone();
+                next.push(key);
+                queue
+                    .entry(order(&next, extra + 1))
+                    .or_default()
+                    .push((next, false, extra + 1));
+            }
+        }
+    }
+    found
 }

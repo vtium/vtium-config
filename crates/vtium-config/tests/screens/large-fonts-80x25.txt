@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ Show: All fonts ▾        3002 fonts · 902 active │ 3000 fonts found
+ ○ not all active · lab's fonts: 1 missing        │
+ ▾ Bitmap                 1202 fonts · 402 active │ A filter other than All
+   ▸ Console fonts (PSF)  350 fonts · 300 active  │ fonts leaves out each font
+   ▸ Proportional         500 fonts · 100 active  │ the font helper has not
+   ▸ Symbols and glyphs   350 fonts · 0 active    │ described.
+   ▸ Built into vtium     2 fonts · 2 active      │
+ ▾ Outline                1800 fonts · 500 active │ [Enter] lists the filters
+   ▸ Monospace            400 fonts · 300 active  │
+   ▸ Sans serif           1000 fonts · 200 active │
+   ▸ Symbols and glyphs   400 fonts · 0 active    │
+ ▾ Not installed          a font set names it     │
+   proof                  ✗ missing · card0       │
+┌ sample characters ────────────────────────────┐ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+│                                               │ │
+└───────────────────────────────────────────────┘ │
+────────────────────────────────────────────────────────────────────────────────
+ [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit

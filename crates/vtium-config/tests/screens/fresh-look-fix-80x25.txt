@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ my-look                                           used by the terminal console
+
+   Name           my-look
+   Font set       jetbrains-mono                                          ◂ ▸
+   Size           automatic, from vtium.conf
+   Color scheme   legacy, from vtium.conf
+   vtlook         No filter
+   Pointer theme  vtium's own pictures, from vtium.conf
+
+ A size applies when vtium starts again.
+
+ Fonts by role                                3 fonts not active · [A] Activate
+   Text           JetBrains Mono                   ○ not active  [A] activates…
+   Nerd-symbols   Symbols Nerd Font Mono           ✗ missing  [Enter] says why
+   Noto-emoji     Noto Color Emoji                 ○ not active  [A] activates…
+   Unifont        /usr/share/vtium/fonts/unifont_… ● active
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Choose  [Esc] Back, keep changes  [A] Activate  [.] More      [q] Quit

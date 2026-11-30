@@ -1,0 +1,25 @@
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
+────────────────────────────────────────────────────────────────────────────────
+ C┌ New configuration ──────────────────────────────────────────────────── × ┐…
+ D│ Name    north_                                                           │
+ ┏│                                                                          │
+ ┃│ Start   ● from what is saved, /etc/vtium/vtium.conf                      │s
+ ┃│         ○ from vtium's defaults: every setting at its default and one l… │
+ ┗│                                                                          │
+  │ workstation keeps its 1 change, not saved; File › Open brings it back.   │
+  └──────────────────────────────────────────────────────────────────────────┘┐
+                        │ panel                        │◄─┬──────│ pci-0:3.3  │
+                        │ default look · every VT      │  ┆      │ not conne… │
+                        └──────────────────────────────┘  ┆      └────────────┘
+                                                          └┄┄┄┄┄┄roaming inputs
+
+                        ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐         ┌────────────┐
+ ROAMING                ┆ Active terminal              ┆◄┄┄┄┄┄┄┄┄│ every key… │
+ ↓ more below ─────────────────────────────────────────────────────────────────
+ NEW PATH     Pick an input and a display, then [a] adds the path.
+ ╔═════════╗            ╔══════════════════════════════╗         ╔═════════╗
+ ║ Display ║            ║ Terminal                     ║         ║ Input   ║
+ ║ [Enter] ║            ║ new: terminal-1              ║         ║ [Enter] ║
+ ╚═════════╝            ╚══════════════════════════════╝         ╚═════════╝
+────────────────────────────────────────────────────────────────────────────────
+ [Enter] Make  [↑↓] Field  [Esc] Cancel                           [Ctrl+C] Quit

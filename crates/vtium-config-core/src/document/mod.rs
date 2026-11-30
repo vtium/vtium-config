@@ -1,0 +1,668 @@
+//! The configuration as the one open document of vtium-config's TUI. A
+//! [`Document`] holds the draft's name, its vtium.conf text, its font set
+//! changes, its color scheme changes, its changes to the active resources
+//! and its base, the installed file it was made from. Every change to it passes
+//! [`Documents::change`], which applies the change, writes the draft
+//! through a [`Desk`] and records the change as one step of the undo
+//! history ([`undo`]). So the draft on disk always holds what the screen
+//! shows, and quitting loses nothing.
+//!
+//! The count of changes not saved counts the steps Ctrl+Z would take back
+//! one at a time to reach the saved document, so "one change" means one
+//! step everywhere it shows. The changes a document opens with, which no
+//! step of this run made, count as one. The count falls to nothing after a
+//! save, and whenever saving would change nothing: a fresh install's draft,
+//! which holds only the comment vtium-config starts a vtium.conf with,
+//! counts as none, since the person made no change. Save's review
+//! ([`Review`]) still lists every line, file and font that saving writes.
+//!
+//! References:
+//! - ADR-1403 D11, "One flow for every change": the configuration is the one open document, every change edits it and writes the draft, and the top row counts the changes not saved.
+//! - ADR-1403 D8, "The draft and the installed file": the draft, its base, its font set folder and its active resources.
+//! - ADR-1205 D10, "Where palette files live": the color schemes of the person's own, which the document adds, replaces and removes as it does font sets.
+//! - ADR-1206 D3, "The undo history lives in `shared`": every change passes one place, which records it as one step.
+
+pub mod conf;
+pub mod desk;
+pub mod loaded;
+pub mod undo;
+pub mod words;
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+pub use conf::ConfEdit;
+pub use desk::{Desk, InMemory, OnDisk, Version};
+pub use undo::{History, Step};
+
+use crate::batch::{self, Changes};
+use crate::drafts::FritEdit;
+use crate::found::Kind;
+use crate::schemes::SchemeChanges;
+use crate::store::FritChanges;
+
+/// The installed vtium.conf a draft was made from or saved as.
+///
+/// References:
+/// - ADR-1403 D8, "When the installed file changed on disk": the draft keeps the base's text beside its hash, so Update can merge a change made on disk.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Base {
+    /// The SHA-256 of the installed file, `None` when no file was
+    /// installed.
+    pub hash: Option<String>,
+    /// The installed file's text, where the draft keeps it. A draft made
+    /// before vtium-config kept the text has only the hash.
+    pub text: Option<String>,
+}
+
+impl Base {
+    /// The base of a draft made from `installed`, the installed file's
+    /// text or `None` when there is none: its hash and its text.
+    pub fn of(installed: Option<&str>) -> Base {
+        Base {
+            hash: installed.map(|t| crate::store::hash(t.as_bytes())),
+            text: installed.map(str::to_owned),
+        }
+    }
+}
+
+/// What is installed now, which the document counts its changes against:
+/// the installed vtium.conf, the installed font sets and the installed
+/// color schemes of the person's own.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Installed {
+    /// The installed vtium.conf's text, `None` when none is installed.
+    pub text: Option<String>,
+    /// Each font set installed in the font sets' directory, by its name,
+    /// as its bytes.
+    pub frits: BTreeMap<String, Vec<u8>>,
+    /// Each color scheme installed in the administrator's palette folder,
+    /// by its name, as its bytes ([`crate::schemes::installed`]).
+    pub schemes: BTreeMap<String, Vec<u8>>,
+}
+
+/// What a document holds at one moment, which each step of the undo
+/// history keeps before and after its change.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Content {
+    /// vtium.conf's text.
+    pub text: String,
+    /// The font sets the draft adds, replaces and removes, as its folder
+    /// `NAME.frits/` keeps them.
+    pub font_sets: FritChanges,
+    /// The color schemes of the person's own that the draft adds,
+    /// replaces and removes, as its folder `NAME.palettes/` keeps them.
+    pub schemes: SchemeChanges,
+    /// The draft's changes to the active resources, the active fonts among
+    /// them, as `NAME.batch` keeps them.
+    pub active: Changes,
+    /// The installed file the draft was made from or saved as.
+    pub base: Base,
+}
+
+/// A change to one font set.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FontSetEdit {
+    /// The document adds or replaces the font set, with this text.
+    Keep(String),
+    /// The document removes the installed font set.
+    Remove,
+    /// The document no longer changes the font set.
+    Forget,
+}
+
+/// A change to one color scheme of the person's own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SchemeEdit {
+    /// The document adds or replaces the scheme, with this text.
+    Keep(String),
+    /// The document removes the installed scheme.
+    Remove,
+    /// The document no longer changes the scheme.
+    Forget,
+}
+
+/// What one change does to the document.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Edit {
+    /// Makes these edits to vtium.conf, in order, through the operations
+    /// that the `vtium config` commands call.
+    Conf(Vec<ConfEdit>),
+    /// Puts this text in place of vtium.conf's: Edit as text, a version
+    /// from History, or Update's merge.
+    Text(String),
+    /// Changes the font set `frit`.
+    FontSet { frit: String, edit: FontSetEdit },
+    /// Changes the color scheme `scheme` of the person's own. A new
+    /// scheme draws only once it is active, so New and Copy make this
+    /// change with an [`Edit::Active`] for the scheme's file in one
+    /// [`Edit::All`].
+    Scheme { scheme: String, edit: SchemeEdit },
+    /// Makes `change` the document's change to the resource at `path`, or
+    /// takes its change back with `None`. The tab that asks has already
+    /// found that the change changes something: an activation of a
+    /// resource that is active is no change.
+    Active {
+        path: PathBuf,
+        change: Option<batch::Change>,
+    },
+    /// Makes the document install the font of the person's own at
+    /// `source` as a system font at `target`, or takes that install back
+    /// with `None`. Save copies the font with the draft's other files, so
+    /// an [`Edit::Active`] for `target` in the same [`Edit::All`] installs
+    /// and activates the font as one change.
+    Install {
+        source: PathBuf,
+        target: Option<PathBuf>,
+    },
+    /// Drops every font set change, every color scheme change and every
+    /// change to the active resources, as Revert to saved does.
+    Drop,
+    /// Records this installed file as the base, as Update, Overwrite and
+    /// Revert do on the screen for a file changed on disk.
+    Base(Base),
+    /// Makes these edits in order, as one change.
+    All(Vec<Edit>),
+}
+
+/// One change to the document: what it does, and its name, which the
+/// message line and the File menu show, as `font-size = 11 in My-Look`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Change {
+    pub name: String,
+    pub edit: Edit,
+}
+
+impl Change {
+    pub fn new(name: impl Into<String>, edit: Edit) -> Change {
+        Change {
+            name: name.into(),
+            edit,
+        }
+    }
+}
+
+/// What saving the document changes, as Save's review lists it: the lines
+/// of vtium.conf that differ from the installed file, then the font sets,
+/// the color schemes and the active resources the document changes.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Review {
+    /// The lines of vtium.conf that differ, a line changed in place
+    /// counted once.
+    pub lines: Vec<crate::draft::Change>,
+    /// Each font set the save adds, replaces or removes, in the order of
+    /// their names.
+    pub font_sets: Vec<(String, FritEdit)>,
+    /// Each color scheme of the person's own that the save adds, replaces
+    /// or removes, in the order of their names.
+    pub schemes: Vec<(String, FritEdit)>,
+    /// Each resource the save activates or deactivates, in the order the
+    /// changes were made.
+    pub active: Vec<(PathBuf, batch::Change)>,
+    /// Each font of the person's own the save installs as a system font,
+    /// with the path it installs the font at, in the order they were made.
+    pub installs: Vec<(PathBuf, PathBuf)>,
+}
+
+impl Review {
+    /// The resources the save activates or deactivates, grouped by their
+    /// kind in the order of [`Kind::ALL`], each group in the order the
+    /// changes were made. A kind the save does not change has no group.
+    /// The kind is told by the path alone ([`crate::batch::named`]), so a
+    /// screen draws the groups without reading a file.
+    pub fn activations(&self) -> Vec<Activations<'_>> {
+        Kind::ALL
+            .into_iter()
+            .map(|kind| Activations {
+                kind,
+                changes: self
+                    .active
+                    .iter()
+                    .filter(|(path, _)| crate::batch::named(path) == kind)
+                    .collect(),
+            })
+            .filter(|group| !group.changes.is_empty())
+            .collect()
+    }
+
+    /// How many lines, files and fonts saving writes, as the review lists
+    /// them.
+    pub fn count(&self) -> usize {
+        self.lines
+            .len()
+            .saturating_add(self.font_sets.len())
+            .saturating_add(self.schemes.len())
+            .saturating_add(self.active.len())
+            .saturating_add(self.installs.len())
+    }
+}
+
+/// One group of what [`Review::activations`] gives: the activations and
+/// deactivations of one kind of resource.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Activations<'a> {
+    pub kind: Kind,
+    pub changes: Vec<&'a (PathBuf, batch::Change)>,
+}
+
+/// The open configuration: the draft's name, what it holds, and what is
+/// installed now.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Document {
+    name: String,
+    content: Content,
+    installed: Installed,
+    /// Whether saving would change anything, worked out again after each
+    /// change, so the top row reads it without comparing the files on
+    /// every frame.
+    differs: bool,
+    /// How many Undo steps the document is from the saved one, which the
+    /// undo history keeps ([`History::away`]).
+    away: usize,
+}
+
+impl Document {
+    /// The draft `name`, holding `content`, against `installed`.
+    pub fn new(name: impl Into<String>, content: Content, installed: Installed) -> Document {
+        let mut document = Document {
+            name: name.into(),
+            content,
+            installed,
+            differs: false,
+            away: 0,
+        };
+        document.differs = document.differs();
+        document.away = History::opened(document.differs).away();
+        document
+    }
+
+    /// The draft's name, which the top row shows as the document's.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn content(&self) -> &Content {
+        &self.content
+    }
+
+    /// vtium.conf's text.
+    pub fn text(&self) -> &str {
+        &self.content.text
+    }
+
+    pub fn installed(&self) -> &Installed {
+        &self.installed
+    }
+
+    /// The count not saved, which the top row shows beside ● and the quit
+    /// question names: the Undo steps between the document and the saved
+    /// one, at least one while saving would change anything, and none
+    /// while it would change nothing.
+    pub fn count(&self) -> usize {
+        if self.differs { self.away.max(1) } else { 0 }
+    }
+
+    /// Whether the document holds a change that is not saved, which ●
+    /// marks.
+    pub fn changed(&self) -> bool {
+        self.differs
+    }
+
+    /// Whether saving would change anything. A draft that holds only the
+    /// comment vtium-config starts a vtium.conf with, while none is
+    /// installed, changes nothing the person made, so it counts as no
+    /// change.
+    fn differs(&self) -> bool {
+        let review = self.review();
+        let header_only = self.installed.text.is_none()
+            && self.content.text == crate::drafts::HEADER
+            && review.count() == review.lines.len();
+        review.count() > 0 && !header_only
+    }
+
+    /// What saving the document changes against the installed file.
+    ///
+    /// References:
+    /// - ADR-1403 D8, "A draft's font set changes": a font set with the installed text is no change, and a removal of a font set that is not installed removes nothing. A color scheme counts the same way.
+    pub fn review(&self) -> Review {
+        let installed = self.installed.text.as_deref().unwrap_or_default();
+        let (font_sets, _) = crate::drafts::frit_changes(
+            &self.name,
+            &self.content.font_sets,
+            Path::new(""),
+            |path: &Path| {
+                let name = path.file_stem()?.to_str()?;
+                self.installed.frits.get(name).cloned()
+            },
+        );
+        let schemes =
+            crate::schemes::changes(&self.content.schemes, Path::new(""), |path: &Path| {
+                let name = path.file_name()?.to_str()?;
+                let name = name.strip_suffix(vtium_settings::palette::SUFFIX)?;
+                self.installed.schemes.get(name).cloned()
+            });
+        Review {
+            lines: crate::draft::changes(installed, &self.content.text),
+            font_sets: font_sets
+                .iter()
+                .map(|c| (c.name.clone(), c.edit()))
+                .collect(),
+            schemes: schemes.iter().map(|c| (c.name.clone(), c.edit())).collect(),
+            active: self
+                .content
+                .active
+                .iter()
+                .map(|(p, c)| (p.to_path_buf(), c))
+                .collect(),
+            installs: self
+                .content
+                .active
+                .installs()
+                .map(|(s, t)| (s.to_path_buf(), t.to_path_buf()))
+                .collect(),
+        }
+    }
+
+    /// Puts `content` in place, `away` Undo steps from the saved
+    /// document, and counts it again.
+    fn set(&mut self, content: Content, away: usize) {
+        self.content = content;
+        self.differs = self.differs();
+        self.away = away;
+    }
+}
+
+impl Content {
+    /// This content with `edit` made, or why the edit cannot be made.
+    /// `installed` says which font sets and color schemes a removal can
+    /// remove.
+    pub fn edited(&self, edit: &Edit, installed: &Installed) -> Result<Content, String> {
+        let mut out = self.clone();
+        out.edit(edit, installed)?;
+        Ok(out)
+    }
+
+    fn edit(&mut self, edit: &Edit, installed: &Installed) -> Result<(), String> {
+        match edit {
+            Edit::Conf(edits) => {
+                let text = conf::apply_all(&self.text, edits).map_err(|f| f.text().to_owned())?;
+                self.text = loaded::restore(text, edits, installed.text.as_deref());
+            }
+            Edit::Text(text) => self.text.clone_from(text),
+            Edit::FontSet { frit, edit } => {
+                font_set_name(frit)?;
+                let sets = &mut self.font_sets;
+                match edit {
+                    FontSetEdit::Keep(text) => {
+                        sets.removed.remove(frit);
+                        sets.kept.insert(frit.clone(), text.clone());
+                    }
+                    FontSetEdit::Remove => {
+                        if !installed.frits.contains_key(frit) && !sets.kept.contains_key(frit) {
+                            return Err(words::nothing_to_remove(frit));
+                        }
+                        sets.kept.remove(frit);
+                        sets.removed.insert(frit.clone());
+                    }
+                    FontSetEdit::Forget => {
+                        sets.kept.remove(frit);
+                        sets.removed.remove(frit);
+                    }
+                }
+            }
+            Edit::Scheme { scheme, edit } => {
+                crate::schemes::name(scheme)?;
+                let schemes = &mut self.schemes;
+                match edit {
+                    SchemeEdit::Keep(text) => {
+                        schemes.removed.remove(scheme);
+                        schemes.kept.insert(scheme.clone(), text.clone());
+                    }
+                    SchemeEdit::Remove => {
+                        if !installed.schemes.contains_key(scheme)
+                            && !schemes.kept.contains_key(scheme)
+                        {
+                            return Err(crate::schemes::words::nothing_to_remove(scheme));
+                        }
+                        schemes.kept.remove(scheme);
+                        schemes.removed.insert(scheme.clone());
+                    }
+                    SchemeEdit::Forget => {
+                        schemes.kept.remove(scheme);
+                        schemes.removed.remove(scheme);
+                    }
+                }
+            }
+            Edit::Active { path, change } => self.active.set(path.clone(), *change),
+            Edit::Install { source, target } => {
+                self.active.set_install(source.clone(), target.clone());
+            }
+            Edit::Drop => {
+                self.font_sets.kept.clear();
+                self.font_sets.removed.clear();
+                self.schemes.kept.clear();
+                self.schemes.removed.clear();
+                self.active = Changes::default();
+            }
+            Edit::Base(base) => self.base.clone_from(base),
+            Edit::All(edits) => {
+                for e in edits {
+                    self.edit(e, installed)?;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `frit` when a font set can have that name and no built-in font has it,
+/// as the store refuses any other.
+fn font_set_name(frit: &str) -> Result<(), String> {
+    if crate::frit::RESERVED.contains(&frit) {
+        return Err(words::built_in(frit));
+    }
+    if !crate::frit::valid_name(frit) {
+        return Err(words::bad_name(frit));
+    }
+    Ok(())
+}
+
+/// What a change did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Done {
+    /// The change made the document what it already was, so it wrote
+    /// nothing and is no step of the history.
+    Same,
+    /// The change is made, written and recorded.
+    Made,
+}
+
+/// The documents open while vtium-config runs: the open one, its undo
+/// history, the histories of the others opened before it, and the desk
+/// that every draft is written through.
+///
+/// References:
+/// - ADR-1403 D11, "Undo and redo": each document under File › Open keeps its own history while vtium-config runs, and New and Open switch between documents without a step of their own.
+#[derive(Debug)]
+pub struct Documents {
+    open: Document,
+    history: History,
+    /// The history of each document opened before, by its name.
+    kept: BTreeMap<String, History>,
+    desk: Box<dyn Desk>,
+    /// New each time the open document changes in any way, or another
+    /// document opens ([`crate::stamp`]).
+    stamp: crate::stamp::Stamp,
+}
+
+impl Documents {
+    /// `open`, with an empty history, written through `desk`.
+    pub fn new(open: Document, desk: Box<dyn Desk>) -> Documents {
+        Documents {
+            history: History::opened(open.differs),
+            open,
+            kept: BTreeMap::new(),
+            desk,
+            stamp: crate::stamp::next(),
+        }
+    }
+
+    /// A number that is new each time the open document changes, by a
+    /// change, Undo, Redo, a save or a refresh, or another document opens,
+    /// so a reader that keeps what it worked out from the document knows
+    /// when to work it out again.
+    pub fn stamp(&self) -> crate::stamp::Stamp {
+        self.stamp
+    }
+
+    /// The open document.
+    pub fn document(&self) -> &Document {
+        &self.open
+    }
+
+    pub fn history(&self) -> &History {
+        &self.history
+    }
+
+    pub fn desk(&self) -> &dyn Desk {
+        self.desk.as_ref()
+    }
+
+    /// Makes `change` on the open document. This is the one place a
+    /// change to the document passes: it makes the change on a copy,
+    /// writes the copy as the draft, and only then puts the copy in place
+    /// and records the change as one step. So a change the desk cannot
+    /// write leaves the document as it was, and the draft on disk always
+    /// holds what the screen shows: a desk whose write fails puts the
+    /// draft back as it was, or its error says it could not. A change
+    /// that changes nothing writes nothing and is no step.
+    pub fn change(&mut self, change: Change) -> Result<Done, String> {
+        let before = self.open.content.clone();
+        let after = before.edited(&change.edit, &self.open.installed)?;
+        if after == before {
+            return Ok(Done::Same);
+        }
+        self.desk.write(&self.open.name, &after)?;
+        self.history.record(Step {
+            name: change.name,
+            before,
+            after: after.clone(),
+        });
+        self.open.set(after, self.history.away());
+        self.stamp = crate::stamp::next();
+        Ok(Done::Made)
+    }
+
+    /// Takes the last step back, writing the draft as every change does,
+    /// and returns the step's name; `None` with nothing to undo.
+    pub fn undo(&mut self) -> Result<Option<String>, String> {
+        let Some(step) = self.history.to_undo() else {
+            return Ok(None);
+        };
+        let (name, content) = (step.name.clone(), step.before.clone());
+        self.desk.write(&self.open.name, &content)?;
+        self.history.back();
+        self.open.set(content, self.history.away());
+        self.stamp = crate::stamp::next();
+        Ok(Some(name))
+    }
+
+    /// Makes again the step the last undo took back, and returns its name;
+    /// `None` with nothing to redo.
+    pub fn redo(&mut self) -> Result<Option<String>, String> {
+        let Some(step) = self.history.to_redo() else {
+            return Ok(None);
+        };
+        let (name, content) = (step.name.clone(), step.after.clone());
+        self.desk.write(&self.open.name, &content)?;
+        self.history.forward();
+        self.open.set(content, self.history.away());
+        self.stamp = crate::stamp::next();
+        Ok(Some(name))
+    }
+
+    /// Records a save that installed the open document, after which
+    /// `installed` is what the system holds. The history stays, and every
+    /// step's base becomes the file the save installed, so undoing past
+    /// the save makes an ordinary change, which the next save writes
+    /// without the screen for a file changed on disk. The font set changes
+    /// and the changes to the active resources that each step keeps are
+    /// counted again against what the save installed. The privileged step
+    /// has already written the draft as it stands after the install, so
+    /// this writes nothing.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "Undo and redo": undo goes on past a Save, and what it brings back is then a change not saved.
+    /// - ADR-1206 D3, "The undo history lives in `shared`": a Save keeps the history and moves the base that every step keeps.
+    pub fn saved(&mut self, installed: Installed) {
+        let base = Base::of(installed.text.as_deref());
+        let was = self.open.installed.clone();
+        let saved = self.open.content.active.clone();
+        let rebase = |content: &mut Content| {
+            undo::rebase(content, &saved, &was, &installed);
+            content.base.clone_from(&base);
+        };
+        self.history.rebase(rebase);
+        self.history.saved_here();
+        let mut content = self.open.content.clone();
+        rebase(&mut content);
+        self.open.installed = installed;
+        self.open.set(content, self.history.away());
+        self.stamp = crate::stamp::next();
+    }
+
+    /// Puts `installed`, what is installed now as read again, in place of
+    /// what the open document counts its changes against, and works out
+    /// again whether saving would change anything. The screen for a file
+    /// changed on disk reads the installed file again, so after Update,
+    /// Overwrite or Revert Save's review follows the file that screen
+    /// showed. A refresh is no step of the history and writes nothing,
+    /// since the draft does not change.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "One flow for every change": Save's review counts against what is installed now.
+    /// - ADR-1403 D8, "When the installed file changed on disk": the review shows the installed file's own change, and Update merges it into the document.
+    pub fn refresh(&mut self, installed: Installed) {
+        self.open.installed = installed;
+        self.open.differs = self.open.differs();
+        self.stamp = crate::stamp::next();
+    }
+
+    /// Writes the draft of `document`, a configuration just made, then
+    /// opens it as [`Documents::switch`] does, so File › Open lists it and
+    /// switching away keeps it from the start, before its first change.
+    /// `Err` says why the draft cannot be written, and the open document
+    /// stays open.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "New…: what is saved, or vtium's defaults": New
+    ///   makes the configuration and opens it, and the one open before
+    ///   stays under File › Open.
+    pub fn make(&mut self, document: Document) -> Result<(), String> {
+        self.desk.write(document.name(), document.content())?;
+        self.switch(document)
+    }
+
+    /// Opens `document` in place of the open one, keeping the open one's
+    /// history under its name and taking up the history `document` had,
+    /// if it was open before. Switching is no step of either history. The
+    /// desk records `document` as the current draft first, so the command
+    /// line and the next start act on the configuration open here; `Err`
+    /// says why it cannot, and the open document stays open.
+    ///
+    /// References:
+    /// - ADR-1403 D8, "One draft is current": every edit from the TUI changes the current draft.
+    pub fn switch(&mut self, document: Document) -> Result<(), String> {
+        self.desk.set_current(document.name())?;
+        let old = std::mem::replace(&mut self.open, document);
+        let history = self
+            .kept
+            .remove(&self.open.name)
+            .unwrap_or_else(|| History::opened(self.open.differs));
+        self.open.away = history.away();
+        let old_history = std::mem::replace(&mut self.history, history);
+        self.kept.insert(old.name, old_history);
+        self.stamp = crate::stamp::next();
+        Ok(())
+    }
+}

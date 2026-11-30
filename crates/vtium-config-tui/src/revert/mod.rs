@@ -1,0 +1,54 @@
+//! File › Revert to saved…: drops every change since the last save, so the
+//! document is the installed file again, font set changes and changes to
+//! the active fonts included. It asks first, in one line that counts what
+//! is lost, and the change is one step, so Ctrl+Z brings every dropped
+//! change back. With nothing to drop, it asks nothing and says so, and the
+//! File menu greys the item out.
+//!
+//! The count and the change come from vtium-config-core's
+//! [`vtium_config_core::versions::revert`]; this module asks and routes.
+//!
+//! References:
+//! - ADR-1403 D11, "One flow for every change": Revert to saved asks
+//!   first, and its question counts what is lost.
+//! - ADR-1403 D11, "Undo and redo": Revert to saved is one step.
+
+use vtium_config_core::document::{Change, Document};
+use vtium_config_core::versions::revert;
+
+pub mod words;
+
+/// The action of File › Revert to saved…, which opens it.
+pub const OPEN: &str = "file.revert";
+
+/// The row a yes to its question hands the shell.
+pub const YES: &str = "y.question.revert";
+
+/// What asking to revert `document` does.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Ask {
+    /// Asks this question, which counts what is lost.
+    Question(String),
+    /// Nothing to drop: says so.
+    Nothing(&'static str),
+}
+
+/// The question before `document` is reverted, or why none is asked.
+pub fn ask(document: &Document) -> Ask {
+    let lost = revert::lost(document);
+    if lost.changes == 0 {
+        Ask::Nothing(words::NOTHING)
+    } else {
+        Ask::Question(words::question(&lost))
+    }
+}
+
+/// The yes: the change that reverts `document` to the installed file it
+/// counts against, and the line that says what it did.
+pub fn revert(document: &Document) -> (Change, String) {
+    let n = document.count();
+    (
+        revert::revert(document.installed().text.as_deref()),
+        words::done(n),
+    )
+}

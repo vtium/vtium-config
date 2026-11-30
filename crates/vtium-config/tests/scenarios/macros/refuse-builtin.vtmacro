@@ -1,0 +1,14 @@
+# ADR-1208 D2's second macro: a built-in font is always active, so Space
+# on it changes nothing. The record clicks "built-in"; the Fonts tab
+# lists each built-in font by its name, unifont among them. On a machine
+# with many fonts, unifont is below the screen, and a Click reaches only
+# what the screen shows, so the search finds it first.
+Alt+N
+Expect At fonts
+Type "?"
+Type "unifont"
+Enter
+Click "unifont"
+Space
+Expect "always active"
+Expect Saved
