@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_settings::Trust;
 use vtium_settings::batch::{
-    BATCH_MAX, Batch, Entry, Folder, LISTS_FOLDER, ListFile, ListState, Origin, Places, Read,
+    BATCH_MAX, Batch, Entry, Folder, LISTS_FOLDER, ListFile, ListState, Origin, Read,
 };
 
 use crate::apply::Targets;
@@ -43,9 +43,9 @@ pub struct Folders {
 impl Folders {
     /// This machine's: `/usr/share/vtium/batch.d` and
     /// `/etc/vtium/batch.d`, or the folders the build names in their
-    /// place, as vtium reads them.
+    /// place, as vtium reads them ([`crate::places::system_batch_places`]).
     pub fn system() -> Folders {
-        let places = Places::system();
+        let places = crate::places::system_batch_places();
         Folders {
             package: places.package_lists(),
             admin: places.admin_lists(),
@@ -84,7 +84,7 @@ impl Start {
     /// This machine's, read under root's trust, as the console reads it.
     pub fn system() -> Start {
         Start {
-            fresh: Batch::fresh(&Places::system()),
+            fresh: Batch::fresh(&crate::places::system_batch_places()),
             folders: Folders::system(),
             trust: Trust::running_as(0),
         }
@@ -95,7 +95,7 @@ impl Start {
     /// ([`super::rule_user`]).
     pub fn of(targets: &Targets, euid: u32) -> Start {
         Start {
-            fresh: Batch::fresh(&Places::system()),
+            fresh: Batch::fresh(&crate::places::system_batch_places()),
             folders: Folders::of(targets),
             trust: Trust::running_as(euid),
         }

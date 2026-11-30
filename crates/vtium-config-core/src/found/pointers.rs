@@ -26,11 +26,26 @@ pub struct Folders {
 }
 
 impl Folders {
-    /// This machine's: the package's pointer file and [`ICONS`].
+    /// This machine's: the package's pointer file and [`ICONS`]. A test
+    /// build reads them where the test lays the machine out
+    /// (`places::test_machine_path`).
     pub fn system() -> Folders {
-        Folders {
+        let folders = Folders {
             svg: PathBuf::from(vtium_settings::batch::PACKAGE_POINTERS),
             icons: ICONS.iter().map(PathBuf::from).collect(),
+        };
+        #[cfg(any(test, feature = "test-hooks"))]
+        let folders = folders.read_at(&crate::places::test_machine_path);
+        folders
+    }
+
+    /// These folders, each read at `at` of it, as a test build reads
+    /// them.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub(super) fn read_at(self, at: &dyn Fn(&Path) -> PathBuf) -> Folders {
+        Folders {
+            svg: at(&self.svg),
+            icons: self.icons.iter().map(|i| at(i)).collect(),
         }
     }
 }
