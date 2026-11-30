@@ -1,5 +1,5 @@
 //! The font helper describes font files for vtium-config's listing of the
-//! fonts it finds: the real binary as `serve`, under its own sandbox,
+//! fonts it finds: the real helper, `vtium-font-helper`, under its own sandbox,
 //! answering each description request through its gate.
 
 #![expect(
@@ -8,6 +8,9 @@
     clippy::panic,
     reason = "a test fails by panicking"
 )]
+
+#[path = "common/font_helper.rs"]
+mod font_helper;
 
 use std::io::{Read, Write};
 use std::path::PathBuf;
@@ -39,7 +42,7 @@ impl Drop for Scratch {
 }
 
 fn helper() -> Helper {
-    Helper::at(env!("CARGO_BIN_EXE_vtium-config"))
+    Helper::at(font_helper::program())
 }
 
 #[test]
@@ -102,8 +105,7 @@ fn a_helper_that_holds_the_active_fonts_describes_no_other_file() {
     let font = s.0.join("TestMono.ttf");
     std::fs::write(&font, ttf::test_mono().build()).unwrap();
     let euid = rustix::process::geteuid().as_raw();
-    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_vtium-config"))
-        .arg("serve")
+    let mut child = std::process::Command::new(font_helper::program())
         .env_clear()
         .current_dir("/")
         .stdin(Stdio::piped())

@@ -2,7 +2,7 @@
 //! in a frit at the pixel height a size gives, as an RGBA picture.
 //!
 //! The glyph engine runs where the console runs it, in the helper the
-//! console starts, `vtium-config serve`, under the helper's own sandbox:
+//! console starts, `vtium-font-helper`, under the helper's own sandbox:
 //! [`draw`] starts it, asks it for the frit's cell at the height, then for
 //! the specimen's characters at that cell, and lays out the glyphs it
 //! answers with. The TUI's process parses no font, only the glyph chunk

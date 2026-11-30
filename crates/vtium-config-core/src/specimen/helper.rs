@@ -1,5 +1,5 @@
-//! The font helper as the specimen starts it, `vtium-config serve` under
-//! its own sandbox: its frames read, its requests written, the account it
+//! The font helper as the specimen starts it, the program
+//! `vtium-font-helper` under its own sandbox: its frames read, its requests written, the account it
 //! runs as checked, the wait it is given, and the asks for a frit's cell
 //! and glyphs.
 //!
@@ -26,9 +26,9 @@ use crate::serve::{
 
 use super::HELPER_WAIT;
 
-/// How to start the glyph helper the console starts, `vtium-config serve`:
-/// its program, and the options before `serve` that name where it finds
-/// sources, as the command line named them.
+/// How to start the font helper the console starts, `vtium-font-helper`:
+/// its program, and the options that name where it finds sources, as the
+/// command line named them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Helper {
     pub program: PathBuf,
@@ -159,7 +159,6 @@ pub(crate) fn start_as(
     }
     let mut child = command
         .args(&helper.options)
-        .arg(crate::serve::SERVE_ARG)
         .env_clear()
         .current_dir("/")
         .stdin(Stdio::piped())

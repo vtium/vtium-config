@@ -646,7 +646,7 @@ No command runs the parser since `create` went, and only the tests start it. `pr
 
 `vtium-config serve` is the helper that the console starts on its first need for a frit's glyphs (ADR-1301 D2).
 
-**Start.** The helper first sheds every descriptor above standard error that its starter left open. Such a descriptor may be a copy of a terminal that a font could write to. It marks those descriptors close-on-exec, and starts itself again once through `/proc/self/exe`. It sets `VTIUM_CONFIG_SERVE_SHED` so that it does this only once. After that it holds only its three pipes. It then takes these steps, in order:
+**Start.** The helper first sheds every descriptor above standard error that its starter left open. Such a descriptor may be a copy of a terminal that a font could write to. It marks those descriptors close-on-exec, and starts itself again once through `/proc/self/exe`. It sets `VTIUM_FONT_HELPER_SHED` so that it does this only once. After that it holds only its three pipes. It then takes these steps, in order:
 
 1. It sets no-new-privileges.
 2. It installs its socket filter, unless `--sandbox off` turns its sandbox off.

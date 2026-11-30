@@ -30,8 +30,6 @@ struct Options {
     udev_data: Option<PathBuf>,
     helper: Option<PathBuf>,
     root: Option<PathBuf>,
-    locale: Option<String>,
-    sandbox: Option<String>,
     words: Vec<String>,
 }
 
@@ -51,8 +49,6 @@ impl Options {
             "--udev-data" => self.udev_data = Some(value.into()),
             "--helper" => self.helper = Some(value.into()),
             "--root" => self.root = Some(value.into()),
-            "--locale" => self.locale = Some(value),
-            "--sandbox" => self.sandbox = Some(value),
             // the table's test reads every name, so none lands here
             _ => {}
         }
@@ -103,12 +99,14 @@ impl Options {
         }
     }
 
-    /// The glyph helper, this binary run as `serve`, finding sources where
-    /// the options name them.
+    /// The font helper, `vtium-font-helper` beside this binary unless
+    /// `--helper` names another, finding sources where the options name
+    /// them.
     fn helper(&self) -> crate::specimen::Helper {
-        let program = self.helper.clone().unwrap_or_else(|| {
-            crate::places::this_program().unwrap_or_else(|| PathBuf::from("/usr/bin/vtium-config"))
-        });
+        let program = self
+            .helper
+            .clone()
+            .unwrap_or_else(crate::places::font_helper);
         let mut options: Vec<OsString> = Vec::new();
         for dir in &self.kbd_dirs {
             options.extend(["--kbd-dir".into(), dir.into()]);
@@ -314,7 +312,6 @@ impl Cli<'_> {
                 let paths = o.paths();
                 crate::apply::command(rest, &paths.targets(), &paths.helper, self.out, self.err)
             }
-            Command::Serve => self.serve(rest),
             Command::Report => crate::report::command(
                 rest,
                 o.root.as_deref(),
@@ -363,45 +360,6 @@ impl Cli<'_> {
 
     fn usage(&mut self, why: &str) -> u8 {
         usage_error(self.err, why)
-    }
-
-    /// `serve`: the helper the console starts (ADR-1301 D2), its kbd and
-    /// font directories and vconsole files as the options name them, and
-    /// its sandbox on unless `--sandbox off` turns it off. The console
-    /// passes `--sandbox off` under the setting `helper-sandbox=off`.
-    ///
-    /// References:
-    /// - ADR-1200 D15, "A setting turns the sandbox off": the option and
-    ///   the setting it carries.
-    fn serve(&mut self, rest: &[String]) -> u8 {
-        if !rest.is_empty() {
-            return self.usage(words::SERVE_TAKES_NO_ARGUMENT);
-        }
-        let sandboxed = match self.o.sandbox.as_deref() {
-            None | Some("on") => true,
-            Some("off") => false,
-            Some(other) => {
-                return self.usage(&words::sandbox_on_or_off(other));
-            }
-        };
-        let o = self.o;
-        let system = crate::serve::Paths::default();
-        let paths = crate::serve::Paths {
-            kbd_dirs: if o.kbd_dirs.is_empty() {
-                system.kbd_dirs
-            } else {
-                o.kbd_dirs.clone()
-            },
-            font_dirs: if o.font_dirs.is_empty() {
-                system.font_dirs
-            } else {
-                o.font_dirs.clone()
-            },
-            vconsole_conf: o.vconsole_conf.clone().unwrap_or(system.vconsole_conf),
-            kernel_cmdline: o.kernel_cmdline.clone().unwrap_or(system.kernel_cmdline),
-            locale: o.locale.clone().unwrap_or(system.locale),
-        };
-        crate::serve::command(&paths, sandboxed)
     }
 }
 

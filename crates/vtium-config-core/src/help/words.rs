@@ -730,22 +730,6 @@ pub const APPLY_DETAIL: &str = "Checks the draft in DIR and installs it. A comma
 /// The example `--help apply` and vtium-config(1) give of `apply`.
 pub const APPLY_EXAMPLE: &str = "sudo vtium-config apply /home/me/.local/state/vtium/drafts/1";
 
-// serve
-/// How `serve` is written, in the usage `--help` prints, `--help serve`,
-/// the Help tab's Commands and vtium-config(1).
-pub const SERVE_FORM: &str = "serve";
-
-/// What `serve` does, beside its form in the usage, the Help tab's
-/// Commands and vtium-config(1).
-pub const SERVE_DOES: &str = "draw characters for the console (vtium starts it)";
-
-/// What `serve` does, its arguments and its options, in whole sentences:
-/// the body of `--help serve` and of its part of vtium-config(1).
-pub const SERVE_DETAIL: &str = "Draws a font set's characters for the console: vtium starts it as its font helper. It takes no argument; running it by hand does nothing useful.";
-
-/// The example `--help serve` and vtium-config(1) give of `serve`.
-pub const SERVE_EXAMPLE: &str = "vtium-config serve";
-
 // report
 /// How `report` is written, in the usage `--help` prints, `--help report`,
 /// the Help tab's Commands and vtium-config(1).
