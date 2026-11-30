@@ -28,7 +28,7 @@ mod sources;
 
 use std::time::Duration;
 
-pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_text};
+pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card, lay_out_text};
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};

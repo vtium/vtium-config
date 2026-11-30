@@ -95,7 +95,7 @@ fn a_font_that_covers_ethiopic_shows_the_ethiopic_card() {
         tab.cards(&shared),
         [Card {
             script: "Ethiopic",
-            text: amharic.text,
+            sentences: amharic.sentences,
             place: Place::new(38, 19, 22, 8),
         }]
     );
@@ -166,6 +166,62 @@ fn where_no_picture_shows_a_card_shows_its_sentence_as_text() {
     let Some(hebrew) = vtium_script_samples::of("Hebrew") else {
         panic!("no Hebrew sentence");
     };
-    let first = hebrew.text.split(' ').next().unwrap_or_default();
+    let first = hebrew
+        .sentences
+        .first()
+        .and_then(|s| s.text.split(' ').next())
+        .unwrap_or_default();
     assert!(rows.iter().any(|r| r.contains(first)), "{rows:#?}");
+}
+
+/// The card's text, its rows inside the border joined by spaces, for the
+/// card that starts at column `x` of `rows` below the top row `top`.
+fn card_text(rows: &[String], top: usize, x: usize) -> String {
+    rows.iter()
+        .skip(top.saturating_add(1))
+        .map(|r| {
+            r.chars()
+                .skip(x.saturating_add(1))
+                .take_while(|&c| c != '│')
+                .collect::<String>()
+        })
+        .take_while(|r| !r.starts_with('─'))
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// where no picture shows, a card shows its sentences one after another,
+// more than one when its rows hold them, and each one whole
+#[test]
+fn where_no_picture_shows_a_card_fills_with_whole_sentences() {
+    let mut shared = covering(&["Hebrew"]);
+    shared.console.live = Live::NotVtium;
+    shared.console.graphics = false;
+    let (_, rows) = on_dejavu(&shared, 100, 30);
+    let Some(hebrew) = vtium_script_samples::of("Hebrew") else {
+        panic!("no Hebrew sentence");
+    };
+    let top = rows
+        .iter()
+        .position(|r| r.contains(" Hebrew "))
+        .unwrap_or_default();
+    let x = rows
+        .get(top)
+        .and_then(|r| r.split(" Hebrew ").next())
+        .map_or(0, |left| left.chars().count().saturating_sub(1));
+    let text = card_text(&rows, top, x);
+    // the sentences the card shows, in order, each whole
+    let shown = hebrew
+        .sentences
+        .iter()
+        .filter(|s| text.contains(s.text))
+        .map(|s| s.text)
+        .collect::<Vec<_>>();
+    assert!(shown.len() > 1, "{text:?} {rows:#?}");
+    assert_eq!(text, shown.join(" "), "{rows:#?}");
+    // and not all of them, at 100×30
+    assert!(shown.len() < hebrew.sentences.len(), "{text:?}");
 }

@@ -1,17 +1,22 @@
-//! A script card: one sentence drawn in a font, as the console draws text.
+//! A script card: sentences drawn in a font, as the console draws text.
 //!
 //! The Fonts tab shows a card for each script a font covers beyond Latin,
-//! Greek and Cyrillic, with a sentence in a language of that script. The
-//! sentence is passed through vtium's own terminal, vtium-term, at as many
-//! columns and rows as the card holds in the font's character cell, so
+//! Greek and Cyrillic, with sentences in a language of that script, one
+//! after another as running text, as many whole sentences as the card's
+//! rows hold. The text is passed through vtium's own terminal, vtium-term,
+//! at as many columns and rows as the card holds in the font's character
+//! cell, so
 //! each letter takes the cells, the order and the joined form that the
 //! console gives it: a grapheme cluster with a spacing mark takes two
 //! cells, a right-to-left line reads from the right, and an Arabic letter
 //! is keyed with the joins its neighbours give it. The text of each cell is
 //! then the key the console asks the font helper for, which the helper
-//! shapes once and draws across the cell's columns. The sentence wraps
-//! between words, and a word wider than the card is cut between its
-//! clusters.
+//! shapes once and draws across the cell's columns. The text wraps between
+//! words. A word of wide characters, as Chinese and Japanese write without
+//! spaces, breaks between any two of its characters, as those languages
+//! break a line, and a word wider than the card is cut between its
+//! clusters. Any other word that does not fit the rest of a line starts
+//! the next one.
 //!
 //! A syllable that the grapheme rules cut into several clusters, as a
 //! Kannada or Sinhala conjunct is cut, draws here as its clusters, each
@@ -25,16 +30,17 @@
 use vtium_font::set::SetFace;
 use vtium_font::{CLUSTER_SCALARS_MAX, Cell, Face, Style};
 use vtium_render::joined::{self, Span};
+use vtium_script_samples::Sentence;
 use vtium_term::{Age, ClusterWidth, Glyph, Palette, Terminal, Width};
 
 use super::draw::{INK, MARK, PAPER, origin, outline, over};
 use super::{Origin, PICTURE_MAX, Picture};
 
-/// What a card asks for: its sentence, and the most pixels its picture
+/// What a card asks for: its sentences, and the most pixels its picture
 /// takes, across and down.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardAsk {
-    pub text: &'static str,
+    pub sentences: &'static [Sentence],
     pub max: (u32, u32),
 }
 
@@ -58,9 +64,9 @@ pub struct LaidCell {
     pub key: Vec<char>,
 }
 
-/// `text`'s lines of at most `cols` columns, broken between words, a word
-/// wider than `cols` cut between its clusters; as many lines as `rows`
-/// holds.
+/// `text`'s lines of at most `cols` columns, broken between words; a word
+/// of wide characters broken between any two of them, and a word wider
+/// than `cols` cut between its clusters; as many lines as `rows` holds.
 fn wrap(text: &str, cols: usize, rows: usize) -> Vec<String> {
     let width = |s: &str| -> usize {
         vtium_term::clusters(s, ClusterWidth::Double)
@@ -81,11 +87,21 @@ fn wrap(text: &str, cols: usize, rows: usize) -> Vec<String> {
             used = used.saturating_add(gap).saturating_add(w);
             continue;
         }
+        let mut clusters = vtium_term::clusters(word, ClusterWidth::Double).peekable();
+        let wide = vtium_term::clusters(word, ClusterWidth::Double).all(|(_, w)| w == 2);
         if used > 0 {
-            lines.push(std::mem::take(&mut line));
-            used = 0;
+            // a word that breaks goes on after a space where its first
+            // cluster still fits the line; any other starts the next line
+            let first = clusters.peek().map_or(0, |&(_, w)| usize::from(w));
+            if (wide || w > cols) && used.saturating_add(1).saturating_add(first) <= cols {
+                line.push(' ');
+                used = used.saturating_add(1);
+            } else {
+                lines.push(std::mem::take(&mut line));
+                used = 0;
+            }
         }
-        for (cluster, cw) in vtium_term::clusters(word, ClusterWidth::Double) {
+        for (cluster, cw) in clusters {
             let cw = usize::from(cw);
             if used.saturating_add(cw) > cols && used > 0 {
                 lines.push(std::mem::take(&mut line));
@@ -102,20 +118,39 @@ fn wrap(text: &str, cols: usize, rows: usize) -> Vec<String> {
     lines
 }
 
+/// The whole columns and rows of `cell` that `max` pixels hold, and at
+/// most [`PICTURE_MAX`]; none where not one cell fits.
+fn grid(cell: Cell, max: (u32, u32)) -> Option<(usize, usize)> {
+    let room = |side: u32, most: u32, of: u32| side.min(most).checked_div(of).unwrap_or(0);
+    let cols = usize::try_from(room(max.0, PICTURE_MAX.0, cell.width)).ok()?;
+    let rows = usize::try_from(room(max.1, PICTURE_MAX.1, cell.height)).ok()?;
+    (cols > 0 && rows > 0).then_some((cols, rows))
+}
+
+/// `sentences` laid out in `cell` as a card shows them: as many whole
+/// sentences, one after another, as the columns and rows that `max` pixels
+/// hold take ([`crate::preview::cards::running`]), through vtium's
+/// terminal; an empty layout where not one sentence fits.
+pub fn lay_out_card(sentences: &[Sentence], cell: Cell, max: (u32, u32)) -> Laid {
+    let Some((cols, rows)) = grid(cell, max) else {
+        return Laid::default();
+    };
+    let text =
+        crate::preview::cards::running(sentences, |t| wrap(t, cols, usize::MAX).len() <= rows);
+    lay_out_text(&text, cell, max)
+}
+
 /// `text` laid out in `cell`, in as many whole columns and rows as `max`
 /// pixels hold, and at most [`PICTURE_MAX`], through vtium's terminal; an
 /// empty layout where not one cell fits.
 pub fn lay_out_text(text: &str, cell: Cell, max: (u32, u32)) -> Laid {
-    let room = |side: u32, most: u32, of: u32| side.min(most).checked_div(of).unwrap_or(0);
-    let cols = room(max.0, PICTURE_MAX.0, cell.width);
-    let rows = room(max.1, PICTURE_MAX.1, cell.height);
-    let (Ok(cols), Ok(rows)) = (usize::try_from(cols), usize::try_from(rows)) else {
+    let Some((cols, rows)) = grid(cell, max) else {
         return Laid::default();
     };
-    if cols == 0 || rows == 0 {
+    let lines = wrap(text, cols, rows);
+    if lines.is_empty() {
         return Laid::default();
     }
-    let lines = wrap(text, cols, rows);
     let mut terminal = Terminal::new(cols, lines.len().max(1), 0);
     // mode 2501 gives each line the direction of its first strong letter,
     // so a right-to-left sentence stands at the card's right edge
@@ -337,5 +372,70 @@ mod tests {
     #[test]
     fn no_cell_fits_no_layout() {
         assert_eq!(lay_out_text("abc", CELL, (7, 16)), Laid::default());
+    }
+
+    // a word of wide characters, which Chinese and Japanese write without
+    // spaces, goes on after the words before it and breaks between any two
+    // of its characters; a word of narrow ones that fits a line starts the
+    // next line
+    #[test]
+    fn a_word_of_wide_characters_breaks_between_them() {
+        assert_eq!(wrap("ab 我们应该", 7, 5), ["ab 我们", "应该"]);
+        assert_eq!(wrap("ab cdef", 5, 5), ["ab", "cdef"]);
+        // a narrow word wider than the card goes on after a space too
+        assert_eq!(wrap("ab cdefgh", 5, 5), ["ab cd", "efgh"]);
+    }
+
+    const fn sentence(text: &'static str) -> Sentence {
+        Sentence {
+            text,
+            english: "",
+            source: vtium_script_samples::Source::Provisional,
+        }
+    }
+
+    /// The text of `laid`'s cells, row by row.
+    fn rows(laid: &Laid) -> Vec<String> {
+        let mut rows = vec![String::new(); usize::try_from(laid.rows).unwrap_or(0)];
+        for c in &laid.cells {
+            if let Some(row) = usize::try_from(c.row).ok().and_then(|r| rows.get_mut(r)) {
+                row.extend(c.key.iter().filter(|&&k| k != joined::ZWJ));
+            }
+        }
+        rows
+    }
+
+    // a card shows its sentences one after another while its rows hold
+    // them, so a card with room shows more than one
+    #[test]
+    fn a_card_shows_its_sentences_one_after_another() {
+        let sentences = [
+            sentence("Be kind."),
+            sentence("Hi there."),
+            sentence("Yes."),
+        ];
+        // ten columns and three rows; a cell's text has no space, which
+        // draws nothing
+        let laid = lay_out_card(&sentences, CELL, (80, 48));
+        assert_eq!(rows(&laid), ["Bekind.", "Hithere.", "Yes."]);
+        assert_eq!((laid.cols, laid.rows), (9, 3));
+    }
+
+    // a sentence that does not fit whole in the rows left is not drawn at
+    // all, and the next one that fits still is
+    #[test]
+    fn a_sentence_that_does_not_fit_whole_is_not_drawn() {
+        let sentences = [
+            sentence("Be kind."),
+            sentence("Be kind to old people."),
+            sentence("Hi."),
+        ];
+        // ten columns and two rows: the second sentence would take three
+        // more, so the third follows the first
+        let laid = lay_out_card(&sentences, CELL, (80, 32));
+        assert_eq!(rows(&laid), ["Bekind.", "Hi."]);
+        // where not one sentence fits whole, nothing is drawn
+        let laid = lay_out_card(&sentences[1..2], CELL, (80, 16));
+        assert_eq!(laid, Laid::default());
     }
 }
