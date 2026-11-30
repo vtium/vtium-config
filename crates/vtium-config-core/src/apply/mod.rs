@@ -84,7 +84,7 @@
 //!
 //! A draft whose manifest asks for root's grant of a live trial holds
 //! nothing else, and `apply` writes only the grant, under `/run/vtium`
-//! ([`grant`]).
+//! ([`write_grant_draft`], [`TrialGrant`]).
 //!
 //! References:
 //! - ADR-1201 D5: the draft a save becomes, and `apply` as the privileged step.
@@ -115,7 +115,7 @@ use crate::draft::Plan;
 use crate::specimen::Helper;
 
 pub(crate) use check::walk_problem;
-pub use grant::{TrialGrant, run_dir, write_grant_draft};
+pub use grant::{TrialGrant, grant_now, run_dir, write_grant_draft};
 pub use held::Copy;
 pub use install::naming;
 pub use manifest::{MANIFEST, write_draft};

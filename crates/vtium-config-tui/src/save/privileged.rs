@@ -101,7 +101,7 @@ pub enum Sudo {
 /// Whether the terminal on standard input is in its line mode, as the
 /// loop hands it back when it steps aside, so that sudo can read a
 /// password there. The TUI holds it raw.
-fn line_mode() -> bool {
+pub(crate) fn line_mode() -> bool {
     rustix::termios::tcgetattr(std::io::stdin())
         .is_ok_and(|t| t.local_modes.contains(rustix::termios::LocalModes::ICANON))
 }
@@ -122,7 +122,7 @@ pub fn wants_password(said: &str) -> bool {
 /// the terminal: whether it succeeded, and what it printed. Where `asks`
 /// holds, its standard input is the terminal's, so sudo can ask there;
 /// otherwise it reads nothing, since the TUI reads the terminal.
-fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
+pub(crate) fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool, String)> {
     if asks {
         return vtium_config_core::drafts::run_child(argv);
     }

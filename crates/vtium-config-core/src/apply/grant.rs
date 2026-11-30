@@ -105,6 +105,13 @@ pub(super) fn asked(entries: &[Entry]) -> Result<Option<TrialGrant>, String> {
     Ok(Some(TrialGrant { tty, font, paths }))
 }
 
+/// Checks `grant` and writes it for `targets` at once, as root, printing
+/// `wrote PATH` to `out`: vtium-config run as root, which needs no sudo.
+/// `Err` says why nothing was written.
+pub fn grant_now(grant: &TrialGrant, targets: &Targets, out: &mut dyn Write) -> Result<(), String> {
+    apply(grant, targets, out)
+}
+
 /// Checks `grant` and writes it for `targets`, printing `wrote PATH` to
 /// `out`. `Err` says why nothing was written.
 pub(super) fn apply(
