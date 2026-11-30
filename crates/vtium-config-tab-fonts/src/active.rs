@@ -80,20 +80,25 @@ fn installed(shared: &Shared, path: &Path) -> Source {
 
 /// The source of the active font file `f`: the changes not saved where
 /// they activate it or install it, else what the scan recorded of the
-/// installed batch, else the batch as the loop last read it.
+/// installed batch, else the batch as the loop last read it. A font of
+/// your own that is a system font too is active through its system copy,
+/// so the changes and the batch are looked up by the copy's path, the one
+/// Space activates.
 fn of_file(shared: &Shared, f: &FontFile) -> Source {
     let changes = &shared.document().content().active;
     if f.resource.own && changes.install_of(f.path()).is_some() {
         return Source::Installs;
     }
-    if changes.get(f.path()) == Some(Change::Activate) {
+    let table = shared.fonts.table();
+    let path = table.acting(f.path());
+    if changes.get(path) == Some(Change::Activate) {
         return Source::NotSaved;
     }
     match &f.resource.origin {
         Origin::BatchFile => Source::BatchFile,
         Origin::FreshInstall => Source::FreshInstall,
         Origin::List { name, folder } => list(name, *folder),
-        Origin::Nothing | Origin::TurnedOff { .. } => installed(shared, f.path()),
+        Origin::Nothing | Origin::TurnedOff { .. } => installed(shared, path),
     }
 }
 
