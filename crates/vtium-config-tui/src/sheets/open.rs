@@ -35,7 +35,7 @@ pub fn open(shared: &mut Shared, name: &str) -> Result<Option<String>, String> {
     let kept = shared.document().count();
     shared
         .documents
-        .switch(Document::new(name, content, installed));
+        .switch(Document::new(name, content, installed))?;
     Ok(Some(words::opened(name, &was, kept)))
 }
 

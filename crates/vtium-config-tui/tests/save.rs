@@ -1431,3 +1431,80 @@ fn a_live_save_logs_the_command_with_the_bundle_s_folder_before_it_runs() {
     let now = std::fs::read_to_string(session.installed_path()).expect("installed");
     assert_eq!(now, MINE);
 }
+
+/// The configuration File › New… makes becomes the current draft, so
+/// deleting the one the TUI started with, then saving, brings no draft
+/// back and makes no stray one: Save reads what is installed without
+/// making a draft, and the command line and the next start act on the
+/// configuration the person edited.
+///
+/// References:
+/// - ADR-1403 D8, "One draft is current": every edit from the TUI changes the current draft.
+#[test]
+fn a_save_after_new_and_a_delete_keeps_the_new_configuration_current_and_makes_no_draft() {
+    use vtium_config_tui::sheets::{new::Start, open};
+    let (paths, store) = folder("current");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("opened");
+    let first = document.name().to_owned();
+    let documents = Documents::new(document, Box::new(OnDisk::new(store.clone())));
+    let mut shared = Shared::new(documents, Present::default());
+    open::make(&mut shared, "spare", Start::Saved).expect("File › New… makes spare");
+    assert_eq!(
+        store.settings().expect("the settings").draft.as_deref(),
+        Some("spare"),
+        "the configuration New… opened is current"
+    );
+    shared
+        .change(Change::new("both sizes", Edit::Text(MINE.to_owned())))
+        .expect("changed");
+    shared
+        .documents
+        .remove(&first)
+        .expect("Manage configurations deletes the first");
+    let tabs: Vec<BoxTab> = vec![Box::new(common::Looks {
+        log: Log::default(),
+    })];
+    let app = App::new(tabs, shared, Size::grid(100, 30), false);
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, and its Ctrl+S saves
+    let mut script = common::Script::new(Size::grid(100, 30), vec![wake(b"\x13"), wake(b"\x13")]);
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let left = port::drive_on(&mut script, &mut machine, app).expect("the loop");
+    assert_eq!(left.line, None);
+    assert_eq!(
+        std::fs::read_to_string(session.installed_path()).expect("installed"),
+        MINE
+    );
+    assert_eq!(
+        store.drafts().expect("the drafts"),
+        ["spare"],
+        "the deleted draft stays deleted"
+    );
+    assert_eq!(
+        store.settings().expect("the settings").draft.as_deref(),
+        Some("spare")
+    );
+}
+
+/// Reading what is installed, as Ctrl+S and Save's last step do, writes
+/// nothing to the store: with no current draft it makes none.
+#[test]
+fn reading_what_is_installed_makes_no_draft() {
+    let (paths, store) = folder("read-only");
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    let installed = privileged::read(&session).expect("read");
+    assert_eq!(installed.text.as_deref(), Some(BASE));
+    assert!(store.drafts().expect("the drafts").is_empty());
+    assert_eq!(store.settings().expect("the settings").draft, None);
+}

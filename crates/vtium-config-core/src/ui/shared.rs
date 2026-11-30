@@ -745,7 +745,7 @@ mod tests {
             shared.document().content().clone(),
             Installed::default(),
         );
-        shared.documents.switch(other);
+        shared.documents.switch(other).unwrap();
         assert_eq!(shared.findings(), None, "another configuration");
     }
 

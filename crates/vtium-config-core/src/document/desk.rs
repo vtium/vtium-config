@@ -50,6 +50,17 @@ pub trait Desk: std::fmt::Debug {
         let _ = name;
         Err(words::NO_REMOVE.to_owned())
     }
+
+    /// Records the draft `name` as the current one, which the command
+    /// line and the next start act on, because the TUI opened it. A desk
+    /// with no current draft records nothing.
+    ///
+    /// References:
+    /// - ADR-1403 D8, "One draft is current": every edit from the TUI changes the current draft.
+    fn set_current(&mut self, name: &str) -> Result<(), String> {
+        let _ = name;
+        Ok(())
+    }
 }
 
 /// A version installed before, which the installed history keeps.
@@ -75,6 +86,8 @@ pub struct InMemory {
     /// Why every write fails, for a test of a draft that cannot be
     /// written.
     refuse: Option<String>,
+    /// The draft last recorded as current.
+    current: Option<String>,
 }
 
 impl InMemory {
@@ -105,6 +118,11 @@ impl InMemory {
     /// Makes every later write fail with `why`, or work again with `None`.
     pub fn refuse(&mut self, why: Option<String>) {
         self.refuse = why;
+    }
+
+    /// The draft last recorded as current, `None` before any.
+    pub fn current(&self) -> Option<&str> {
+        self.current.as_deref()
     }
 }
 
@@ -150,6 +168,11 @@ impl Desk for InMemory {
             .map(|_| ())
             .ok_or_else(|| words::no_such(name))
     }
+
+    fn set_current(&mut self, name: &str) -> Result<(), String> {
+        self.current = Some(name.to_owned());
+        Ok(())
+    }
 }
 
 /// The real desk: vtium-config's store.
@@ -176,7 +199,8 @@ impl OnDisk {
     pub fn open(session: &crate::drafts::Session<'_>) -> Result<Document, Fail> {
         let (name, text) = session.current()?;
         let store = &session.store;
-        let installed = session.installed()?;
+        let now = OnDisk::installed(session)?;
+        let installed = now.text.clone();
         let base = match store.base(&name)? {
             Some(hash) => {
                 let same = hash
@@ -201,19 +225,24 @@ impl OnDisk {
             active: store.batch_changes(&name)?,
             base,
         };
+        Ok(Document::new(name, content, now))
+    }
+
+    /// What is installed now under `session`'s paths: vtium.conf, the
+    /// font sets of the font sets' directory and the color schemes of the
+    /// palette folder. It only reads, and never makes a draft or changes
+    /// which one is current, so Save can read it again while any
+    /// configuration is open.
+    pub fn installed(session: &crate::drafts::Session<'_>) -> Result<Installed, Fail> {
         let frits = match &session.paths.frits {
             Ok(dir) => installed_frits(dir),
             Err(_) => BTreeMap::new(),
         };
-        Ok(Document::new(
-            name,
-            content,
-            Installed {
-                text: installed,
-                frits,
-                schemes: crate::schemes::installed(&session.schemes_dir()),
-            },
-        ))
+        Ok(Installed {
+            text: session.installed()?,
+            frits,
+            schemes: crate::schemes::installed(&session.schemes_dir()),
+        })
     }
 }
 
@@ -355,6 +384,14 @@ impl Desk for OnDisk {
             store.set_current(None).map_err(fail)?;
         }
         Ok(())
+    }
+
+    /// Names the draft in the settings' `draft` line, as `vtium config
+    /// draft switch` does.
+    fn set_current(&mut self, name: &str) -> Result<(), String> {
+        self.store
+            .set_current(Some(name))
+            .map_err(|f| f.text().to_owned())
     }
 }
 
@@ -555,17 +592,19 @@ mod tests {
         let spare = docs.desk().read("spare").unwrap().unwrap();
         let installed = docs.document().installed().clone();
         let north = docs.document().clone();
-        docs.switch(Document::new("spare", spare.clone(), installed.clone()));
+        docs.switch(Document::new("spare", spare.clone(), installed.clone()))
+            .unwrap();
         docs.change(Change::new("spare's", Edit::Text("# spare 2\n".to_owned())))
             .unwrap();
         let spare = docs.document().content().clone();
-        docs.switch(north);
+        docs.switch(north).unwrap();
 
         docs.rename("spare", "travel").unwrap();
         let names = docs.desk().configurations().unwrap();
         assert_eq!(names, ["kiosk", "north", "travel"]);
         assert_eq!(docs.desk().read("travel").unwrap(), Some(spare.clone()));
-        docs.switch(Document::new("travel", spare, installed));
+        docs.switch(Document::new("travel", spare, installed))
+            .unwrap();
         assert_eq!(
             docs.history().to_undo().map(|s| s.name.as_str()),
             Some("spare's")
