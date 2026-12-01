@@ -561,13 +561,30 @@ pub fn port_of(path: &str) -> String {
 }
 
 /// The match a connected device is picked by from PARTS: its serial when
-/// it has one, else its id when no other input shares it, else its path;
-/// for a display, its EDID, else its connector.
+/// it has one, else its id when no other input shares it, else its path.
+/// A display goes by the first of its own keys, other than its card, that
+/// a rule or a label of the configuration names, so PARTS shows it once,
+/// by the match the configuration knows it by; else by its EDID, else its
+/// connector. The browser demo's rule names Virtual-1 by its connector,
+/// while the display offers an EDID too.
 pub fn own_key(flow: &Flow, kind: Kind, dev: &Device) -> String {
     let key = |prefix: &str| dev.keys.iter().find(|k| k.starts_with(prefix)).cloned();
     let first = || dev.keys.first().cloned().unwrap_or_default();
+    let named = || {
+        let rules = flow.rules_of(Kind::Display).map(|(_, r)| &r.selector);
+        let labels = flow
+            .labels
+            .iter()
+            .filter(|(k, ..)| *k == Kind::Display)
+            .map(|(_, sel, _)| sel);
+        rules
+            .chain(labels)
+            .find(|sel| !sel.starts_with("card:") && dev.keys.contains(sel))
+            .cloned()
+    };
     match kind {
-        Kind::Display => key("edid:")
+        Kind::Display => named()
+            .or_else(|| key("edid:"))
             .or_else(|| key("connector:"))
             .unwrap_or_else(first),
         Kind::Input => key("serial:")
