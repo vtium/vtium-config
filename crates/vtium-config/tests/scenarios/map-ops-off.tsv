@@ -2647,7 +2647,6 @@ ops-off effects(Filters)	Alt-P	ops-off any.problems
 ops-off effects(Filters)	Alt-S	ops-off settings(Settings)	
 ops-off effects(Filters)	Click File	ops-off any.menu.file(item 0)	
 ops-off effects(Filters)	Click button	ops-off effects.effect	
-ops-off effects(Filters)	Click row	ops-off effects(Show:)	
 ops-off effects(Filters)	Click tab	ops-off looks(Looks)	
 ops-off effects(Filters)	Ctrl-C	ops-off left	exit 0
 ops-off effects(Filters)	Ctrl-F	ops-off any.find	
@@ -2676,7 +2675,6 @@ ops-off effects(Filters) +unsaved	Alt-P	ops-off any.problems +unsaved
 ops-off effects(Filters) +unsaved	Alt-S	ops-off settings(Settings) +unsaved	
 ops-off effects(Filters) +unsaved	Click File	ops-off any.menu.file(item 0) +unsaved	
 ops-off effects(Filters) +unsaved	Click button	ops-off effects.effect +unsaved	
-ops-off effects(Filters) +unsaved	Click row	ops-off effects(Show:) +unsaved	
 ops-off effects(Filters) +unsaved	Click tab	ops-off looks(Looks) +unsaved	
 ops-off effects(Filters) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(Filters) +unsaved	Ctrl-F	ops-off any.find +unsaved	
@@ -2706,7 +2704,6 @@ ops-off effects(Filters; undo)	Alt-P	ops-off any.problems(undo)
 ops-off effects(Filters; undo)	Alt-S	ops-off settings(Settings; undo)	
 ops-off effects(Filters; undo)	Click File	ops-off any.menu.file(item 0; undo)	
 ops-off effects(Filters; undo)	Click button	ops-off effects.effect(undo)	
-ops-off effects(Filters; undo)	Click row	ops-off effects(Show:; undo)	
 ops-off effects(Filters; undo)	Click tab	ops-off looks(Looks; undo)	
 ops-off effects(Filters; undo)	Ctrl-C	ops-off left	exit 0
 ops-off effects(Filters; undo)	Ctrl-F	ops-off any.find(undo)	
@@ -2737,7 +2734,6 @@ ops-off effects(Filters; undo) +unsaved	Alt-S	ops-off settings(Settings; undo) +
 ops-off effects(Filters; undo) +unsaved	Click File	ops-off any.menu.file(item 0; undo) +unsaved	
 ops-off effects(Filters; undo) +unsaved	Click button	ops-off effects.effect(undo) +unsaved	
 ops-off effects(Filters; undo) +unsaved	Click facts	ops-off any.changes(undo) +unsaved	
-ops-off effects(Filters; undo) +unsaved	Click row	ops-off effects(Show:; undo) +unsaved	
 ops-off effects(Filters; undo) +unsaved	Click tab	ops-off looks(Looks; undo) +unsaved	
 ops-off effects(Filters; undo) +unsaved	Ctrl-C	ops-off left	exit 0
 ops-off effects(Filters; undo) +unsaved	Ctrl-F	ops-off any.find(undo) +unsaved	

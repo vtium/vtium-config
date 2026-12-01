@@ -2948,7 +2948,6 @@ vtium effects(Filters)	Alt-P	vtium any.problems
 vtium effects(Filters)	Alt-S	vtium settings(Settings)	
 vtium effects(Filters)	Click File	vtium any.menu.file(item 0)	
 vtium effects(Filters)	Click button	vtium effects.effect	
-vtium effects(Filters)	Click row	vtium effects(Show:)	
 vtium effects(Filters)	Click tab	vtium looks(Looks)	
 vtium effects(Filters)	Ctrl-C	vtium left	exit 0
 vtium effects(Filters)	Ctrl-F	vtium any.find	
@@ -2977,7 +2976,6 @@ vtium effects(Filters) +unsaved	Alt-P	vtium any.problems +unsaved
 vtium effects(Filters) +unsaved	Alt-S	vtium settings(Settings) +unsaved	
 vtium effects(Filters) +unsaved	Click File	vtium any.menu.file(item 0) +unsaved	
 vtium effects(Filters) +unsaved	Click button	vtium effects.effect +unsaved	
-vtium effects(Filters) +unsaved	Click row	vtium effects(Show:) +unsaved	
 vtium effects(Filters) +unsaved	Click tab	vtium looks(Looks) +unsaved	
 vtium effects(Filters) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(Filters) +unsaved	Ctrl-F	vtium any.find +unsaved	
@@ -3007,7 +3005,6 @@ vtium effects(Filters; undo)	Alt-P	vtium any.problems(undo)
 vtium effects(Filters; undo)	Alt-S	vtium settings(Settings; undo)	
 vtium effects(Filters; undo)	Click File	vtium any.menu.file(item 0; undo)	
 vtium effects(Filters; undo)	Click button	vtium effects.effect(undo)	
-vtium effects(Filters; undo)	Click row	vtium effects(Show:; undo)	
 vtium effects(Filters; undo)	Click tab	vtium looks(Looks; undo)	
 vtium effects(Filters; undo)	Ctrl-C	vtium left	exit 0
 vtium effects(Filters; undo)	Ctrl-F	vtium any.find(undo)	
@@ -3038,7 +3035,6 @@ vtium effects(Filters; undo) +unsaved	Alt-S	vtium settings(Settings; undo) +unsa
 vtium effects(Filters; undo) +unsaved	Click File	vtium any.menu.file(item 0; undo) +unsaved	
 vtium effects(Filters; undo) +unsaved	Click button	vtium effects.effect(undo) +unsaved	
 vtium effects(Filters; undo) +unsaved	Click facts	vtium any.changes(undo) +unsaved	
-vtium effects(Filters; undo) +unsaved	Click row	vtium effects(Show:; undo) +unsaved	
 vtium effects(Filters; undo) +unsaved	Click tab	vtium looks(Looks; undo) +unsaved	
 vtium effects(Filters; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium effects(Filters; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	

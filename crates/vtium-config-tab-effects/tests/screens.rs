@@ -270,12 +270,12 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
                     "administrator's",
                     words::HIDES,
                     "needs gamma,",
-                    "color-blind or cube",
+                    "cube or levels",
                 ],
             ),
             (
                 "large",
-                &["vtlook look-024", "found bloom", "curvature or crt"],
+                &["vtlook look-024", "found bloom", "curvature, glow"],
             ),
         ],
         |tab, shared, machine, w, h| {

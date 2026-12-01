@@ -570,7 +570,7 @@ fn f1_gives_the_highlighted_vtlook_s_error_whole() {
         panic!("no full text");
     };
     assert!(
-        text.contains("needs gamma, contrast, tint, color-blind or cube"),
+        text.contains("needs gamma, contrast, tint, color-blind, cube or levels"),
         "{text}"
     );
 }
