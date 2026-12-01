@@ -144,8 +144,23 @@ fn the_line_beside_an_effect_s_picture_says_what_became_of_the_effect() {
         words::effect_failed("vtlook", "the table is too large").line
     );
     let mut pictures = Pictures::default();
-    let color_only = effect_line(&shared, &mut pictures, "sepia", Outcome::ColorOnly);
-    assert_eq!(color_only, words::effect_color_only("sepia").line);
+    let names = ["curvature".to_owned(), "glow".to_owned()];
+    let left_out = Outcome::LeftOut {
+        left_out: names.to_vec(),
+        no_gpu: true,
+    };
+    let no_gpu = effect_line(&shared, &mut pictures, "sepia", left_out);
+    assert_eq!(no_gpu, words::effect_left_out("sepia", &names, true).line);
+    let left_out = Outcome::LeftOut {
+        left_out: names[..1].to_vec(),
+        no_gpu: false,
+    };
+    let mut pictures = Pictures::default();
+    let declared = effect_line(&shared, &mut pictures, "sepia", left_out);
+    assert_eq!(
+        declared,
+        words::effect_left_out("sepia", &names[..1], false).line
+    );
     // a vtlook drawn whole reads the plain line
     let applied = effect_line(&shared, &mut pictures, "amber", Outcome::Applied);
     assert_eq!(applied, words::effect_vtlook("amber"));

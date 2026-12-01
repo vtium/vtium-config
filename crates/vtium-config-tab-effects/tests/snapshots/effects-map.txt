@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 21 │ Color map sepia.cube                                              
+ Show: All ▾         1–20 of 27 │ Color map sepia.cube                                              
                                 │                                                                   
  vtlooks                        │ file    /etc/vtium/looks/sepia.cube                               
   No filter  built in           │ state   ● active · trusted                                        
   amber      preset             │ used by no look                                                   
-  green      preset, hidden     │                                                                   
-  green      admin's, error     │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐ 
+  crt        preset             │                                                                   
+  green      preset, hidden     │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐ 
+  green      admin's, error     │ │                                                               │ 
   sepia      admin's            │ │                                                               │ 
  Color maps                     │ │                                                               │ 
   sepia.cube ● active           │ │                                                               │ 
   warm.cube  ○ not active       │ │                                                               │ 
   loose.cube not active · trust │ │                                                               │ 
   mine.cube  your own           │ │                                                               │ 
- Shaders  none installed        │ │                                                               │ 
- Filters                        │ │                                                               │ 
-  gamma       color, built      │ │                                                               │ 
-  contrast    color, built      │ │                                                               │ 
-  tint        color, built      │ └───────────────────────────────────────────────────────────────┘ 
-  color-blind color, built      │                                                                   
-  cube        color, built      │                                                                   
-  levels      color, built      │                                                                   
-  scanlines   spatial, planned  │                                                                   
-  sharpen     spatial, planned  │                                                                   
-  mask        spatial, planned  │                                                                   
-  curvature   spatial, planned  │                                                                   
-  glow        spatial, planned  │                                                                   
+ Shaders                        │ │                                                               │ 
+  curvature.v… ● active         │ │                                                               │ 
+  glow.vtshad… ● active         │ │                                                               │ 
+  mask.vtshad… ● active         │ └───────────────────────────────────────────────────────────────┘ 
+  scanlines.v… ● active         │                                                                   
+  sharpen.vts… ● active         │                                                                   
+ Filters                        │                                                                   
+  gamma       color: CPU+GPU    │                                                                   
+  contrast    color: CPU+GPU    │                                                                   
+  tint        color: CPU+GPU    │                                                                   
+  color-blind color: CPU+GPU    │                                                                   
+  cube        color: CPU+GPU    │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -40,19 +40,19 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .bbbbbbbbbb.........................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbb............................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .bbbbbbb............................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,27 +63,27 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 21 │ Color map sepia.cube                          
+ Show: All ▾         1–15 of 27 │ Color map sepia.cube                          
                                 │                                               
  vtlooks                        │ file    /etc/vtium/looks/sepia.cube           
   No filter  built in           │ state   ● active · trusted                    
   amber      preset             │ used by no look                               
-  green      preset, hidden     │                                               
-  green      admin's, error     │ ┌ sepia.cube, on the sample screen ─────────┐ 
+  crt        preset             │                                               
+  green      preset, hidden     │ ┌ sepia.cube, on the sample screen ─────────┐ 
+  green      admin's, error     │ │                                           │ 
   sepia      admin's            │ │                                           │ 
  Color maps                     │ │                                           │ 
   sepia.cube ● active           │ │                                           │ 
   warm.cube  ○ not active       │ │                                           │ 
   loose.cube not active · trust │ │                                           │ 
   mine.cube  your own           │ │                                           │ 
- Shaders  none installed        │ │                                           │ 
- Filters                        │ │                                           │ 
-  gamma       color, built      │ │                                           │ 
-  contrast    color, built      │ │                                           │ 
-  tint        color, built      │ └───────────────────────────────────────────┘ 
-  color-blind color, built      │                                               
-  cube        color, built      │                                               
-  levels      color, built      │                                               
+ Shaders                        │ │                                           │ 
+  curvature.v… ● active         │ │                                           │ 
+  glow.vtshad… ● active         │ │                                           │ 
+  mask.vtshad… ● active         │ └───────────────────────────────────────────┘ 
+  scanlines.v… ● active         │                                               
+  sharpen.vts… ● active         │                                               
+ Filters                        │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -97,48 +97,48 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
 .bbbbbbbbbb.....................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
 .bbbbbbb........................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
 .bbbbbbb........................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
 ................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     180–202 of 265 │ Color map map-00.cube                                             
+ Show: All ▾     180–202 of 274 │ Color map map-00.cube                                             
                                 │                                                                   
   admin-078  admin's            │ file    /etc/vtium/looks/map-00.cube                              
-  admin-079  admin's, planned   │ state   ● active · trusted                                        
+  admin-079  admin's, no shade… │ state   ● active · trusted                                        
   look-080   admin's            │ used by no look                                                   
   admin-081  admin's            │                                                                   
   admin-082  admin's            │ ┌ map-00.cube, on the sample screen ────────────────────────────┐ 
   admin-083  admin's            │ │                                                               │ 
-  admin-084  admin's, planned   │ │                                                               │ 
+  admin-084  admin's, no shade… │ │                                                               │ 
   admin-085  admin's            │ │                                                               │ 
   admin-086  admin's            │ │                                                               │ 
   admin-087  admin's            │ │                                                               │ 
   admin-088  admin's            │ │                                                               │ 
-  admin-089  admin's, planned   │ │                                                               │ 
+  admin-089  admin's, no shade… │ │                                                               │ 
   look-090   admin's            │ │                                                               │ 
   admin-091  admin's            │ │                                                               │ 
   admin-092  admin's            │ │                                                               │ 
   admin-093  admin's            │ └───────────────────────────────────────────────────────────────┘ 
-  admin-094  admin's, planned   │                                                                   
+  admin-094  admin's, no shade… │                                                                   
   admin-095  admin's            │                                                                   
   admin-096  admin's            │                                                                   
   admin-097  admin's            │                                                                   
   admin-098  admin's            │                                                                   
-  admin-099  admin's, planned,… │                                                                   
+  admin-099  admin's, no shade… │                                                                   
  Color maps                     │                                                                   
   map-00.cube ● active          │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,25 +177,25 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     185–202 of 265 │ Color map map-00.cube                         
+ Show: All ▾     185–202 of 274 │ Color map map-00.cube                         
                                 │                                               
   admin-083  admin's            │ file    /etc/vtium/looks/map-00.cube          
-  admin-084  admin's, planned   │ state   ● active · trusted                    
+  admin-084  admin's, no shade… │ state   ● active · trusted                    
   admin-085  admin's            │ used by no look                               
   admin-086  admin's            │                                               
   admin-087  admin's            │ ┌ map-00.cube, on the sample screen ────────┐ 
   admin-088  admin's            │ │                                           │ 
-  admin-089  admin's, planned   │ │                                           │ 
+  admin-089  admin's, no shade… │ │                                           │ 
   look-090   admin's            │ │                                           │ 
   admin-091  admin's            │ │                                           │ 
   admin-092  admin's            │ │                                           │ 
   admin-093  admin's            │ │                                           │ 
-  admin-094  admin's, planned   │ │                                           │ 
+  admin-094  admin's, no shade… │ │                                           │ 
   admin-095  admin's            │ │                                           │ 
   admin-096  admin's            │ │                                           │ 
   admin-097  admin's            │ │                                           │ 
   admin-098  admin's            │ └───────────────────────────────────────────┘ 
-  admin-099  admin's, planned,… │                                               
+  admin-099  admin's, no shade… │                                               
  Color maps                     │                                               
   map-00.cube ● active          │                                               
 ────────────────────────────────────────────────────────────────────────────────

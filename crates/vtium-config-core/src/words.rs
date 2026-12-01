@@ -259,6 +259,31 @@ pub const COLOR_MAP: &str = "color map";
 /// cell is taller than the room the specimen is asked for.
 pub const TOO_LARGE_FOR_PREVIEW: &str = "this size is larger than the preview area";
 
+/// Why the Effects tab's picture is not drawn through a vtlook's spatial
+/// filters: the picture the font helper drew holds another count of
+/// pixels than its width and height give.
+pub const PICTURE_NOT_ITS_AREA: &str = "the picture's pixels do not fill its width and height";
+
+/// Why the GPU refused a texture while it drew the Effects tab's picture:
+/// a texture of half floats can only be a 3D texture.
+pub const RGBA16F_IS_3D: &str = "an RGBA16F texture can only be a 3D texture";
+
+/// Why the Effects tab's picture is not drawn through a vtlook's spatial
+/// filters: a shader's reach, at the picture's size `width` by `height`,
+/// is not a whole number of pixels, as `vtium check-config` says it.
+pub fn reach_unknown(width: u32, height: u32) -> String {
+    format!(
+        "found a reach vtium cannot work out at {width}x{height}, needs a whole number of pixels from 0"
+    )
+}
+
+/// Why the Effects tab's picture is not drawn through a vtlook's spatial
+/// filters: the chain of its filters, at the picture's size `width` by
+/// `height`, passes a cap, as `why` says.
+pub fn chain_refused(width: u32, height: u32, why: &str) -> String {
+    format!("at {width}x{height}: {why}")
+}
+
 /// Why the picture of the console has none: the preview area cannot show
 /// one line of its text at the font's cell, and a sliver of a line would
 /// not show the font.

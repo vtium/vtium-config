@@ -126,8 +126,8 @@ bbbbbbbbbbbbb...................................................................
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
  Spatial layer, in order                                                                            
-   1  scanlines  planned · period 3 · strength 0.3                                                  
-   2  bloom      planned                                                                            
+   1  scanlines  no shader file · period 3 · strength 0.3                                           
+   2  bloom      not a filter vtium knows                                                           
  Color layer, in order                                                                              
    1  gamma      gamma 1.2                                                                          
    2  tint       color 255,176,0 · amount 1 · floor 0                                               
@@ -190,8 +190,8 @@ bbbbbbbbbbbbbbbb................................................................
  says where.                                                                    
                                                                                 
  Spatial layer, in order                                                        
-   1  scanlines  planned · period 3 · strength 0.3                              
-   2  bloom      planned                                                        
+   1  scanlines  no shader file · period 3 · strength 0.3                       
+   2  bloom      not a filter vtium knows                                       
  Color layer, in order                                                          
    1  gamma      gamma 1.2                                                      
    2  tint       color 255,176,0 · amount 1 · floor 0                           

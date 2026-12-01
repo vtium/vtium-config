@@ -410,6 +410,7 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
             file: looks.join("dark.vtlook"),
         },
         active: vec![looks.join("dark.cube")],
+        shaders: Vec::new(),
     };
     let euid = rustix::process::geteuid().as_raw();
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");

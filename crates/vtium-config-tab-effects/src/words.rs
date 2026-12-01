@@ -11,7 +11,7 @@
 //! - crates/AGENTS.md, strings on screen, rules 7 and 8: one line where
 //!   a paragraph was, and each key in brackets.
 
-use vtium_config_core::found::effects::{Dialect, From};
+use vtium_config_core::found::effects::{Built, Dialect, From, Paths};
 use vtium_render::filter::{Given, Kind, Layer};
 
 /// The tab's name on the top row.
@@ -37,7 +37,7 @@ pub const GROUP_CHOICES: [&str; 5] = [
     "vtlooks (look files)",
     "Color maps",
     "Shaders",
-    "Filters, built and planned",
+    "Filters vtium knows",
 ];
 
 /// The groups as the filter line names them, in the order of
@@ -93,10 +93,9 @@ pub const HIDDEN: &str = "hidden";
 pub const ERROR: &str = "error";
 
 /// The mark a vtlook's row adds after where it comes from while it names
-/// a planned filter, a planned filter's mark in the list, in Find, in a
-/// vtlook's chain and in its detail, and the mark beside the shaders'
-/// heading, whose spatial layer is planned.
-pub const PLANNED: &str = "planned";
+/// a filter vtium declares and finds no shader file for, and that
+/// filter's mark in the vtlook's chain and in its detail.
+pub const NO_SHADER_FILE: &str = "no shader file";
 
 /// An active color map's or shader's mark in its row and on the state
 /// line beside the list.
@@ -147,9 +146,10 @@ pub const SPATIAL_NONE: &str = "spatial: none";
 /// What joins each step of a vtlook's chain beside the list to the next.
 pub const ARROW: &str = " → ";
 
-/// A planned filter's name in the chain.
-pub fn chain_planned(name: &str) -> String {
-    format!("{name} (planned)")
+/// The name in the chain of a filter vtium declares and finds no shader
+/// file for.
+pub fn chain_declared(name: &str) -> String {
+    format!("{name} (no shader file)")
 }
 
 /// A filter vtium neither builds nor plans, in the chain.
@@ -228,37 +228,71 @@ pub const SHADER: &str = "Shader";
 /// The kind a filter's detail names in its title.
 pub const FILTER: &str = "Filter";
 
-/// A filter's marks in the list: its layer, and whether vtium draws it.
-pub fn filter_marks(layer: Layer, built: bool) -> String {
-    let layer = layer.word();
-    let state = if built { BUILT } else { PLANNED };
-    format!("{layer}, {state}")
+/// The paths that draw a filter, short: as "CPU+GPU".
+const fn paths(paths: Paths) -> &'static str {
+    match (paths.cpu, paths.gpu) {
+        (true, true) => "CPU+GPU",
+        (false, true) => "GPU",
+        (true, false) => "CPU",
+        (false, false) => "neither path",
+    }
 }
 
-/// The mark of a filter vtium draws, in its row, beside the list and in
-/// Find.
-const BUILT: &str = "built";
-
-/// A filter's kind and state, after its name beside the list: as
-/// "spatial filter · planned".
-pub fn filter_kind(layer: Layer, planned: bool) -> String {
-    let layer = layer.word();
-    let state = if planned { PLANNED } else { BUILT };
-    format!("{layer} filter · {state}")
+/// Whether vtium draws a filter, short, for Find: as "drawn: GPU" or
+/// "declared, no shader file".
+fn built_short(built: Built) -> String {
+    match built {
+        Built::Drawn(p) => {
+            let paths = paths(p);
+            format!("drawn: {paths}")
+        }
+        Built::Declared => "declared, no shader file".to_owned(),
+        Built::Unknown => UNKNOWN.to_owned(),
+    }
 }
 
-/// What vtium does with a planned filter, in one line beside the list.
-pub const DOES_PLANNED: &str = "planned: vtium reads it and does nothing yet";
+/// A filter's marks in its row of the list, short so the row keeps them:
+/// its layer, and the paths that draw it or that it has no shader file,
+/// as "spatial: CPU+GPU" or "spatial: no file".
+pub fn filter_marks(layer: Layer, built: Built) -> String {
+    let layer = layer.word();
+    match built {
+        Built::Drawn(p) => {
+            let paths = paths(p);
+            format!("{layer}: {paths}")
+        }
+        Built::Declared => format!("{layer}: no file"),
+        Built::Unknown => format!("{layer}: unknown"),
+    }
+}
 
-/// What vtium does with a filter it draws, in one line beside the list.
-pub const DOES_BUILT: &str = "built: vtium draws it on the CPU and the GPU";
+/// A filter's kind and the paths that draw it, after its name beside the
+/// list and in its detail: as "spatial filter · CPU+GPU" or "spatial
+/// filter · no shader file".
+pub fn filter_kind(layer: Layer, built: Built) -> String {
+    let layer = layer.word();
+    match built {
+        Built::Drawn(p) => {
+            let paths = paths(p);
+            format!("{layer} filter · {paths}")
+        }
+        Built::Declared => format!("{layer} filter · no shader file"),
+        Built::Unknown => format!("{layer} filter · unknown"),
+    }
+}
 
-/// What vtium does with a filter, whole, in its detail.
-pub const fn does_whole(planned: bool) -> &'static str {
-    if planned {
-        "planned: a vtlook can name it, and vtium reads it but does not draw it yet"
-    } else {
-        "built: vtium draws it"
+/// What vtium does with a filter, in one line beside the list and in its
+/// detail.
+pub const fn does(built: Built) -> &'static str {
+    match built {
+        Built::Drawn(Paths {
+            cpu: true,
+            gpu: true,
+        }) => "drawn on the CPU path and the GPU path",
+        Built::Drawn(Paths { cpu: false, .. }) => "drawn on the GPU path",
+        Built::Drawn(Paths { cpu: true, .. }) => "drawn on the CPU path",
+        Built::Declared => "no shader file, so vtium leaves it out",
+        Built::Unknown => UNKNOWN,
     }
 }
 
@@ -266,7 +300,7 @@ pub const fn does_whole(planned: bool) -> &'static str {
 pub const fn layer_runs(layer: Layer) -> &'static str {
     match layer {
         Layer::Color => "color: runs on both paths, after the turn",
-        Layer::Spatial => "spatial: runs on the GPU path only, before the turn",
+        Layer::Spatial => "spatial: runs before the turn; CPU path: scanlines, mask only",
     }
 }
 
@@ -328,18 +362,72 @@ pub const D_NAMED: &str = "vtlooks that name it";
 pub const D_NONE: &str = "none";
 
 /// A shader's dialect, beside it and in its detail.
-pub fn dialect(dialect: Dialect) -> String {
+pub const fn dialect(dialect: Dialect) -> &'static str {
     match dialect {
-        Dialect::Vtium => "vtium's own format".to_owned(),
-        Dialect::Ghostty => format!("{PLANNED}: Ghostty's"),
+        Dialect::Vtium => "vtium's own format",
+        Dialect::Ghostty => "Ghostty's, which vtium does not read yet",
     }
 }
 
-/// What a shader's line says about when it runs: on the GPU path, once
-/// the spatial layer is built.
-pub fn shader_runs() -> String {
-    format!("{PLANNED}, GPU only")
+/// Where a shader runs that vtium reads for its filter: on these paths,
+/// and, while the shader is not active, once it is.
+pub const fn shader_runs(p: Paths, active: bool) -> &'static str {
+    match (p.cpu, p.gpu, active) {
+        (true, true, true) => "on the CPU and GPU paths",
+        (true, true, false) => "on the CPU and GPU paths, once active",
+        (false, true, true) => "on the GPU path",
+        (false, true, false) => "on the GPU path, once active",
+        (true, false, true) => "on the CPU path",
+        (true, false, false) => "on the CPU path, once active",
+        (false, false, _) => RUNS_NOWHERE,
+    }
 }
+
+/// Where a shader runs that vtium does not read: one in Ghostty's dialect,
+/// whose header does not read, hidden by another of its name, in the
+/// person's own folder or failing the trust rule.
+pub const RUNS_NOWHERE: &str = "nowhere: vtium does not read it";
+
+/// The label in a shader's detail of its line of help.
+pub const D_HELP: &str = "Does";
+
+/// The label in a shader's detail of its license.
+pub const D_LICENSE: &str = "License";
+
+/// A shader's license where its header names none.
+pub const NO_LICENSE: &str = "none named";
+
+/// The label in a shader's detail of how many pixels it reads.
+pub const D_PIXELS: &str = "Reads";
+
+/// How many pixels a shader reads for each pixel it writes, in its
+/// detail.
+pub fn reads_pixels(n: u32) -> String {
+    if n == 1 {
+        "1 pixel for each pixel it writes".to_owned()
+    } else {
+        format!("{n} pixels for each pixel it writes")
+    }
+}
+
+/// The label in a shader's detail of a header that does not read.
+pub const D_HEADER: &str = "Header";
+
+/// The first fault of a shader's header that does not read, at `line`.
+pub fn header_fault(line: usize, message: &str) -> String {
+    format!("does not read: line {line}: {message}")
+}
+
+/// The first fault of a shader file that does not read, at no line.
+pub fn file_fault(message: &str) -> String {
+    format!("does not read: {message}")
+}
+
+/// What a Ghostty shader's detail says of its header.
+pub const NO_HEADER: &str = "none: a shader in Ghostty's dialect has no header";
+
+/// The label of a shader's license in its facts beside the list.
+pub const LICENSE: &str = "license";
 
 /// The label of a resource's file in its facts beside the list.
 pub const FILE: &str = "file";
@@ -523,9 +611,9 @@ pub const FIND_MAP: &str = "color map";
 /// What Find says a shader is.
 pub const FIND_SHADER: &str = "shader";
 
-/// What Find says a filter is: as "spatial filter, planned".
-pub fn find_filter(layer: Layer, built: bool) -> String {
+/// What Find says a filter is: as "spatial filter, drawn: GPU".
+pub fn find_filter(layer: Layer, built: Built) -> String {
     let layer = layer.word();
-    let state = if built { BUILT } else { PLANNED };
+    let state = built_short(built);
     format!("{layer} filter, {state}")
 }
