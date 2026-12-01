@@ -129,6 +129,7 @@ fn machine(root: &Path) -> Places {
             cmdline: none("cmdline"),
             fonts: none("vtium-fonts"),
             palettes: none("palettes"),
+            shaders: none("shaders"),
             pointers: none("pointers.svg"),
             console_font_folders: Vec::new(),
         },

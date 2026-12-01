@@ -147,7 +147,7 @@ pub fn system_batch_file() -> PathBuf {
 /// Where the console reads what builds the batch on this machine:
 /// [`vtium_settings::batch::Places::system`], the batch file, the files
 /// that name the console font, kbd's folders and the package's fonts,
-/// palettes, pointers and lists. A test build reads each of them where
+/// palettes, shaders, pointers and lists. A test build reads each of them where
 /// the test lays the machine out (`test_machine_path`), so a test never
 /// reads this machine's batch or builds a fresh install from this
 /// machine's package.
@@ -171,6 +171,7 @@ fn batch_read_at(
         cmdline: at(&places.cmdline),
         fonts: at(&places.fonts),
         palettes: at(&places.palettes),
+        shaders: at(&places.shaders),
         pointers: at(&places.pointers),
         console_font_folders: places.console_font_folders.iter().map(|f| at(f)).collect(),
     }

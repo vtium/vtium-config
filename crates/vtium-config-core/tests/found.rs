@@ -146,7 +146,7 @@ fn machine(root: &Path) -> Places {
         effects: effects::Folders {
             presets,
             looks,
-            shaders: vec![pkg_shaders, etc_shaders],
+            shaders: vec![pkg_shaders.clone(), etc_shaders],
             own_looks: Some(own_looks),
             own_shaders: None,
         },
@@ -161,6 +161,7 @@ fn machine(root: &Path) -> Places {
             cmdline: root.join("cmdline"),
             fonts: vtium,
             palettes: pkg_palettes,
+            shaders: pkg_shaders,
             pointers: root.join("share/vtium/pointers.svg"),
             console_font_folders: Vec::new(),
         },
