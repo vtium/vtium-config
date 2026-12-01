@@ -84,6 +84,7 @@ pub fn padnoir() -> Found {
         palettes: padnoir_palettes(),
         pointers: padnoir_pointers(),
         places: None,
+        ..Found::default()
     }
 }
 
@@ -452,6 +453,7 @@ pub fn large() -> Found {
             })
             .collect(),
         places: None,
+        ..Found::default()
     }
 }
 

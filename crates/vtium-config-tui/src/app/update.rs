@@ -386,6 +386,7 @@ impl App {
                 self.shared.read_fonts(reads);
                 Vec::new()
             }
+            Event::FirstShown(reads) => self.first_shown(reads),
             Event::Facts(machine) => {
                 self.shared.machine = machine;
                 Vec::new()

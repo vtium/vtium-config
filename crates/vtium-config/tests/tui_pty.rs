@@ -537,6 +537,52 @@ fn the_tui_starts_on_the_alternate_screen_with_the_requests_at_start() {
     assert!(cooked(&slave), "the terminal's mode is back");
 }
 
+/// The text in `bytes` with every control sequence and every space taken
+/// out. The loop writes only the cells that change, and moves the cursor
+/// over a blank cell rather than write it, so the words of a line are
+/// apart in the bytes; this puts them back together, without the spaces.
+fn squeezed(bytes: &[u8]) -> String {
+    let text = String::from_utf8_lossy(bytes);
+    let mut out = String::new();
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            if chars.next() == Some('[') {
+                for c in chars.by_ref() {
+                    if ('@'..='~').contains(&c) {
+                        break;
+                    }
+                }
+            }
+        } else if c != ' ' {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// The first screen shows before vtium-config reads the fonts, effects,
+/// color schemes and pointer themes on this machine, which the Flow tab's
+/// screen does not show: it says that it reads them, and once they are
+/// read, the screen no longer says so.
+#[test]
+fn the_first_screen_shows_before_the_fonts_are_read() {
+    let (master, slave) = pair(100, 30);
+    let (root, fonts) = looks_fixture("first-screen");
+    let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+    let child = tui(&slave, &root, &fonts);
+    let reading = vtium_config_tui::app::words::READING;
+    c.until("opened on the flow", |s| s.screen.contains(QUIT));
+    assert!(
+        squeezed(&c.written()).contains(&reading.replace(' ', "")),
+        "the first screen says the fonts are being read"
+    );
+    let screen = c.until("read the fonts", |s| !s.screen.contains(reading));
+    assert!(screen.contains(QUIT), "{screen}");
+    c.key(b"q");
+    assert_eq!(status(child), 0);
+}
+
 /// On a terminal smaller than 80×25 the TUI does not start: it writes
 /// nothing to the console but the advice on standard error, which names
 /// the restore that puts back the file the last install replaced, with

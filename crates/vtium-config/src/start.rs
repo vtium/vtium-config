@@ -66,12 +66,19 @@ pub fn first_tab(start: Start) -> Option<usize> {
 }
 
 /// The shared state at start: the current draft opened as the document,
-/// the vtium.conf a save writes, the devices present, the resources found
-/// on this machine, and the previews' facts that `helper` reads.
+/// the vtium.conf a save writes, the devices present, the places of the
+/// resources on this machine, and the previews' facts that `helper` reads.
+///
+/// The Flow tab's first screen shows none of the resources, and reading
+/// their folders takes the longest of anything at start on a slow machine
+/// with many fonts, so for `Start::Tabs` they stay to be read, and the
+/// loop reads them once that screen shows. The new font set form lists
+/// the fonts, so `Start::NewFrit` reads them now.
 fn shared(
     paths: &Paths,
     devices: &crate::flowcli::Devices,
     helper: &mut Helper,
+    start: Start,
 ) -> Result<Shared, (String, u8)> {
     let fail = |f: vtium_config_core::outcome::Fail| (f.text().to_owned(), f.code());
     let store = vtium_config_core::store::Store::system().map_err(fail)?;
@@ -92,7 +99,11 @@ fn shared(
     // under --configdir, Save writes that directory's vtium.conf and says so
     shared.installs.target = session.installed_path();
     let euid = crate::batch::rule_user(&paths.targets(), &paths.sudo);
-    shared.found = Found::find(Places::system(Some(&conf), euid, &paths.targets()));
+    let places = Places::system(Some(&conf), euid, &paths.targets());
+    shared.found = match start {
+        Start::Tabs => Found::unread(places),
+        Start::NewFrit => Found::find(places),
+    };
     shared.machine = helper.machine_facts(&conf);
     Ok(shared)
 }
@@ -132,7 +143,7 @@ pub fn ready(
         devices.control.clone(),
         conf.as_deref(),
     );
-    let shared = match shared(paths, devices, &mut helper) {
+    let shared = match shared(paths, devices, &mut helper, start) {
         Ok(shared) => shared,
         Err((why, code)) => {
             let _ = writeln!(err, "{}", words::says(&why));

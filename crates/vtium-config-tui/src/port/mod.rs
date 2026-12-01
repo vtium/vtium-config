@@ -16,7 +16,11 @@
 //! The loop reads the machine for the Actions menu's items through
 //! [`crate::live::machine::Machine`], and hands the App what it found as a
 //! message. It reads what the walk of the fonts in use needs at start and
-//! on Read devices again, and runs `vtium check-config` on the open
+//! on Read devices again. Where the App holds the resources on this machine
+//! as still to be read, as the TUI starts, the loop draws the first screen
+//! before it reads them and that walk, and hands the App both at once as
+//! [`Event::FirstShown`], so the first screen shows without waiting for a
+//! scan of the font folders. It runs `vtium check-config` on the open
 //! document once the document changed and the person paused for
 //! [`CHECK_QUIET`], so a run of keys runs no check. It runs the install of a system font while it steps aside, so
 //! sudo can ask for the password on the terminal, and runs the person's
@@ -236,7 +240,9 @@ pub fn drive_with(
     // the fix [f] asked for, while it plays
     let mut fix: Option<Playing> = None;
     let mut queue = app.event(Event::Resize(port.size()));
-    if let Some(reads) = machine.font_reads() {
+    // the reads the first screen does not need wait until it shows
+    let mut first_shown = app.shared().found.pending();
+    if !first_shown && let Some(reads) = machine.font_reads() {
         queue.extend(app.event(Event::FontReads(reads)));
     }
     queue.extend(facts(machine, &mut app));
@@ -421,6 +427,10 @@ pub fn drive_with(
             }
         }
         port.write(&painter.frame(&app)?)?;
+        if std::mem::take(&mut first_shown) {
+            queue.extend(app.event(Event::FirstShown(machine.font_reads())));
+            continue;
+        }
         // a tab the last key opened is laid out by this frame, and only
         // now knows where its preview goes
         if let Some(effects) = app.drawn() {
