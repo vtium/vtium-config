@@ -1,0 +1,17 @@
+# Chapter 11's live run of cullet-11.vtmacro, from padnoir as chapter 5
+# leaves My-Look at 12 pt: Save's review, then the save.
+Set Live
+Alt+L
+Expect At looks
+Click "My-Look"
+Enter
+Click "Size"
+Enter
+Up
+Enter
+Expect "11 pt"
+Escape
+Ctrl+S
+Screenshot 11-review
+Ctrl+S
+Expect Saved

@@ -1,6 +1,6 @@
-# Chapter 5's screens of effects, from the book's laptop as chapter 1
-# finds it: the removal of broken and the new look Evening, whose vtlook
-# list box the chapter prints, then the Effects tab.
+# Chapter 5's screens, from the book's laptop as chapter 4 leaves it: the
+# removal of broken and the new look Evening, its card and list boxes,
+# then the Effects tab, then Save's review and the save.
 Set Live
 Expect At flow
 Alt+L
@@ -10,6 +10,7 @@ Up
 n
 Backspace 8
 Type "Evening"
+Screenshot 05-new-look
 Enter
 Down
 Enter
@@ -19,6 +20,7 @@ Expect "cullet-mono"
 Down 2
 Enter
 Down 3
+Screenshot 05-scheme
 Enter
 Expect "nord"
 Down
@@ -29,6 +31,7 @@ Screenshot 05-vtlook
 Enter
 Expect "6 not saved"
 Escape
+Screenshot 05-list
 Alt+E
 Expect At effects
 Screenshot 05-effects
@@ -49,3 +52,9 @@ Space
 Expect "Deactivate the color map sepia.cube?"
 Screenshot 05-deactivate
 Escape
+Ctrl+S
+Expect "Save to /etc/vtium/vtium.conf"
+Screenshot 05-review
+Ctrl+S
+Expect Saved
+Enter

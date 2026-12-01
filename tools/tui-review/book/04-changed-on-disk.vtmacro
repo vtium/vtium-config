@@ -1,0 +1,27 @@
+# Chapter 4's screens: root added osd = full to the installed file while
+# the person set My-Look to 12 pt, so Save's review shows both changes;
+# Update brings root's line in, and Save saves over it.
+Set Live
+Alt+L
+Expect At looks
+Click "My-Look"
+Enter
+Click "Size"
+Enter
+Down
+Enter
+Expect "12 pt"
+Escape
+Ctrl+S
+Expect "The file changed on disk"
+Screenshot 04-on-disk
+u
+Expect "2 changes"
+Screenshot 04-updated
+Ctrl+S
+Expect Saved
+Enter
+Alt+F
+Click "History"
+Screenshot 04-history
+Escape

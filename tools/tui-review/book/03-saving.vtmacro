@@ -1,0 +1,27 @@
+# Chapter 3's screens: padnoir opened again with font-size = 11 in My-Look
+# not saved, then Show changes, Save's review, Save's last screen and the
+# tab after the save.
+Set Live
+Expect At flow
+Screenshot 03-flow
+Alt+F
+Expect "Revert to saved"
+Screenshot 03-file
+c
+Expect "Changes not saved"
+Screenshot 03-changes
+w
+Screenshot 03-whole
+Escape
+Expect At flow
+Ctrl+S
+Expect "Save to /etc/vtium/vtium.conf"
+Screenshot 03-review
+Ctrl+S
+Expect Saved
+Screenshot 03-done
+Enter
+Screenshot 03-saved
+Alt+F
+Screenshot 03-nothing
+Escape

@@ -1,0 +1,31 @@
+# Chapter 2's screens of the Looks tab, from the book's laptop as chapter 1
+# leaves it: My-Look's card, its font sets and sizes, 11 pt picked, then
+# File with its Undo, and the size taken back.
+Set Live
+Expect At flow
+Alt+L
+Expect At looks
+Enter
+Screenshot 02-card
+Down
+Enter
+Expect "none, from vtium.conf"
+Screenshot 02-font-sets
+Escape
+Down
+Enter
+Expect "automatic, from vtium.conf"
+Down
+Screenshot 02-sizes
+Enter
+Expect "1 not saved"
+Screenshot 02-eleven
+Escape
+Alt+F
+Expect "Undo font-size = 11"
+Screenshot 02-file
+Escape
+Ctrl+Z
+Expect "Undid font-size = 11"
+Screenshot 02-undone
+Ctrl+Y

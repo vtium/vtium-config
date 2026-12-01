@@ -1,0 +1,20 @@
+# Chapter 10's screens of My-Look's card and of the save that activates
+# Terminus, from padnoir as chapter 5 leaves My-Look at 12 pt.
+Set Live
+Expect At flow
+Alt+L
+Expect At looks
+Enter
+Expect "My-Look"
+Screenshot 10-card
+A
+Expect "1 not saved"
+Escape
+Alt+N
+Expect At fonts
+Ctrl+S
+Expect "Save to /etc/vtium/vtium.conf"
+Screenshot 10-review
+Ctrl+S
+Expect Saved
+Enter

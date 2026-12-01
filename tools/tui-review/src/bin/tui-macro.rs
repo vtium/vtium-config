@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! tui-macro --macro FILE --out DIR [--machine book|screenmap|large|fresh]
-//!     [--size 100x30] [--console other|vtium]
+//!     [--size 100x30] [--console other|vtium] [--chapter N]
 //!     [--conf FILE] [--installed FILE] [--name NAME]
 //!     [--draft NAME=FILE]... [--version NAME:NUMBER:WHEN:FILE]...
 //!     [--frit NAME=FILE]... [--problems FILE] [--on-disk FILE]
@@ -13,8 +13,10 @@
 //!
 //! `book`, the default, is the book's machine, the laptop padnoir of the
 //! design notes book (`tools/tui-review/src/book.rs` says what it holds).
-//! Its open configuration NAME, padnoir by default, holds `--conf`, made
-//! from `--installed`; both default to chapter 1's configuration. The
+//! It starts as chapter 1 starts, or as the chapter `--chapter` names
+//! starts, and the other options change that start. Its open
+//! configuration NAME, padnoir by default, holds `--conf`, made from
+//! `--installed`; both default to the chapter's configuration. The
 //! font set cullet-mono is always installed, beside each `--frit`.
 //! `--draft` adds another configuration of the person's, `--version` a
 //! version to History, newest first, and `--problems` lines the check
@@ -101,9 +103,17 @@ fn version(text: &str) -> Result<Version, String> {
     })
 }
 
-/// The book's setup as the options change it from chapter 1's.
+/// The book's setup as the options change it from chapter 1's, or from
+/// the chapter `--chapter` names.
 fn setup(args: &Args) -> Result<Setup, String> {
-    let mut setup = Setup::chapter_one();
+    let mut setup = match args.one("chapter") {
+        None => Setup::chapter_one(),
+        Some(n) => n
+            .parse()
+            .ok()
+            .and_then(Setup::chapter)
+            .ok_or_else(|| format!("--chapter: no macro draws chapter {n}"))?,
+    };
     if let Some(name) = args.one("name") {
         setup.name = name.to_owned();
     }
@@ -130,9 +140,12 @@ fn setup(args: &Args) -> Result<Setup, String> {
             .map(str::to_owned)
             .collect();
     }
-    setup.on_disk = args.one("on-disk").map(read).transpose()?;
+    if let Some(on_disk) = args.one("on-disk") {
+        setup.on_disk = Some(read(on_disk)?);
+    }
     setup.devices = match args.one("devices") {
-        None | Some("laptop") => Devices::Laptop,
+        None => setup.devices,
+        Some("laptop") => Devices::Laptop,
         Some("screenmap") => Devices::ScreenMap,
         Some(other) => return Err(format!("--devices laptop or screenmap, not {other}")),
     };

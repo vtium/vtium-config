@@ -10,7 +10,9 @@
 //! configuration holds the text the caller gives, made from the installed
 //! text the caller gives. Save installs the draft in memory the way a
 //! macro's scratch copy installs it, and puts the version it replaces at
-//! the top of History. The check finds what `vtium check-config` finds in
+//! the top of History. vtium runs on VT 1 with a control socket, so each
+//! Save reloads it there, and Save asks whether to restart vtium only
+//! where a changed key waits for a restart. The check finds what `vtium check-config` finds in
 //! the fonts on this machine, in the console's own sentences, and adds the
 //! caller's extra problems.
 //!
@@ -31,9 +33,11 @@ use vtium_config_core::flowmodel::Present;
 use vtium_config_core::found::{Found, Origin};
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
-use vtium_config_core::vts::{Applied, Outcome, Question};
+use vtium_config_core::vts::{self, Applied, Outcome, Question, Reload};
 use vtium_config_tui::live::machine::{Machine, Ready};
 use vtium_config_tui::save::{Saved, Step};
+use vtium_settings::control::{Answer, Wait};
+use vtium_settings::keys::Reload as KeyClass;
 use vtium_settings::{Class, Identity};
 
 /// Chapter 1's configuration: the `/etc/vtium/vtium.conf` padnoir holds
@@ -46,6 +50,24 @@ pub const CULLET_MONO: &str = include_str!("../book/cullet-mono.vtfrit");
 /// When the book machine's first Save happens: 2026-11-28 at 10:00 UTC.
 /// Each later Save is ten minutes on.
 pub const FIRST_SAVE: u64 = 1_795_860_000;
+
+/// Chapter 3's configuration: chapter 1's with My-Look at 11 pt, the
+/// change chapter 2 leaves not saved.
+pub const SAVING_CONF: &str = include_str!("../book/03-saving.conf");
+
+/// The installed file as root leaves it in chapter 4: chapter 3's save
+/// with the line `osd = full` that root adds by hand.
+pub const ON_DISK_CONF: &str = include_str!("../book/04-on-disk.conf");
+
+/// The installed file from chapter 5 on: chapter 4's save, My-Look at
+/// 12 pt beside root's `osd = full`.
+pub const LOOKS_CONF: &str = include_str!("../book/05-looks.conf");
+
+/// 2026-11-28 at `hour`:`minute` UTC, in seconds since 1970, as the book
+/// names the time of each save.
+const fn at(hour: u64, minute: u64) -> u64 {
+    FIRST_SAVE - 10 * 3600 + hour * 3600 + minute * 60
+}
 
 /// Where the person's drafts live, as the check names the file it read.
 const DRAFTS: &str = "/home/user/.config/vtium/drafts";
@@ -100,6 +122,52 @@ impl Setup {
             devices: Devices::Laptop,
             save_at: FIRST_SAVE,
         }
+    }
+
+    /// The book as chapter `n` starts, for each chapter whose screens a
+    /// macro under `book/` draws: what padnoir holds, what is installed,
+    /// what History lists and when the chapter's save happens. `None` for
+    /// a chapter that no macro draws.
+    pub fn chapter(n: u8) -> Option<Setup> {
+        let one = Setup::chapter_one();
+        let version = |number: u32, when: u64, text: &str| Version {
+            draft: one.name.clone(),
+            number,
+            when,
+            text: text.to_owned(),
+        };
+        let looks = |save_at: u64| Setup {
+            conf: LOOKS_CONF.to_owned(),
+            installed: LOOKS_CONF.to_owned(),
+            save_at,
+            ..Setup::chapter_one()
+        };
+        Some(match n {
+            1 | 2 => one,
+            3 => Setup {
+                conf: SAVING_CONF.to_owned(),
+                save_at: at(9, 40),
+                ..one
+            },
+            4 => Setup {
+                conf: SAVING_CONF.to_owned(),
+                installed: SAVING_CONF.to_owned(),
+                on_disk: Some(ON_DISK_CONF.to_owned()),
+                versions: vec![version(1, at(9, 40), PADNOIR_CONF)],
+                save_at: at(10, 20),
+                ..one
+            },
+            5 => Setup {
+                versions: vec![
+                    version(2, at(10, 20), ON_DISK_CONF),
+                    version(1, at(9, 40), PADNOIR_CONF),
+                ],
+                ..looks(at(11, 0))
+            },
+            10 => looks(at(12, 10)),
+            11 => looks(at(12, 21)),
+            _ => return None,
+        })
     }
 }
 
@@ -485,6 +553,31 @@ pub fn golden(which: Golden, on_disk: Option<String>) -> (Shared, Book) {
     (shared, book)
 }
 
+/// What the vtium on the book's laptop answers a reload of the vtium.conf
+/// `conf` over `installed` with: each changed key that waits, for the
+/// next session or for a restart, by the class the key table gives it, as
+/// vtium answers. A key whose head is started again in place waits for a
+/// restart, as it does until a reload can start a head again.
+///
+/// References:
+/// - ADR-1406 D3: each key's class.
+/// - ADR-1406 D7: the answer, `ok` and an item for each changed key that waits.
+fn waits(installed: &str, conf: &str) -> Vec<Wait> {
+    let mut out: Vec<Wait> = Vec::new();
+    for change in vtium_settings::keys::reload::changes(installed.as_bytes(), conf.as_bytes()) {
+        let key = change.key.name.to_owned();
+        let wait = match change.key.reload {
+            KeyClass::NextSession => Wait::NextSession(key),
+            KeyClass::HeadRebuilt | KeyClass::Restart => Wait::Restart(key),
+            KeyClass::InPlace | KeyClass::RaisedInPlace => continue,
+        };
+        if !out.contains(&wait) {
+            out.push(wait);
+        }
+    }
+    out
+}
+
 /// Why the book's machine installs no system font.
 const NO_FONT: &str = "The book's machine installs no system font.";
 
@@ -516,20 +609,19 @@ impl Machine for Book {
             .get(name)
             .cloned()
             .ok_or_else(|| format!("no draft {name}"))?;
-        // vtium reads vtium.conf, font sets and color schemes only when it
-        // starts, and the batch file again at each login, as the real step
-        // decides
-        let restarts = self.installed.text.as_deref() != Some(content.text.as_str())
-            || !content.font_sets.is_empty()
-            || !content.schemes.is_empty();
-        // the laptop runs vtium on VT 1, so a save that restarts asks
-        // first, before sudo, and saves nothing yet
-        if restarts && plan.after == After::Caller {
+        // the laptop runs a vtium on VT 1 that reloads, so the question
+        // comes, before sudo and with nothing saved yet, only where a
+        // changed key waits for a restart, as the real step decides
+        let installed_text = self.installed.text.clone().unwrap_or_default();
+        let keys = vts::restart_keys(&installed_text, &content.text);
+        if !keys.is_empty() && plan.after == After::Caller {
             return Ok(Saved {
                 installed: self.installed.clone(),
                 said: String::new(),
                 step: Step::Asks(Question {
                     restart: vec![1],
+                    keys,
+                    reload: vec![1],
                     ..Question::default()
                 }),
             });
@@ -551,15 +643,19 @@ impl Machine for Book {
         self.saves = self.saves.saturating_add(1);
         self.saved_batch = content.active.clone();
         self.installed = after.clone();
-        // a save that restarts nothing prints no line on the VTs
-        let outcome = restarts.then(|| Outcome {
+        // root asks the vtium on VT 1 to reload once the files are
+        // written, whatever the answer to the question, and that vtium
+        // answers with the changed keys that wait
+        let answer = Answer::Ok(waits(&installed_text, &content.text));
+        let outcome = Some(Outcome {
             refused: Vec::new(),
             applied: match plan.after {
                 After::Restart => Applied::Done(vec![1]),
-                After::Enable | After::Caller => Applied::Declined,
+                After::Enable if !keys.is_empty() => Applied::Declined,
+                After::Enable | After::Caller => Applied::Nothing,
             },
             unread: false,
-            reloaded: Default::default(),
+            reloaded: [(1, Reload::Answered(answer))].into_iter().collect(),
         });
         Ok(Saved {
             installed: after,
