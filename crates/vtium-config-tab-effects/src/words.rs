@@ -582,9 +582,7 @@ pub fn deactivate_question(kind: &str, name: &str, uses: &[(String, Option<Strin
         }
     }
     let said = said.join("; ");
-    format!(
-        "Deactivate the {kind} {name}? {said}; once saved, those looks draw with no filter from the next login."
-    )
+    format!("Deactivate the {kind} {name}? {said}; once saved, those looks draw with no filter.")
 }
 
 /// The name of the change that activates a resource, as Undo and the

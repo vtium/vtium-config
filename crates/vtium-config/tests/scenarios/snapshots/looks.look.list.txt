@@ -10,7 +10,7 @@
    vtlook        │ ○ minspec-16            │                                                        
    Pointer theme │ ● proof                 │ vtium.conf                                             
                  │ ○ tiny5                 │                                                        
- A size applies w│ ○ unifont, built in     │                                                        
+ Saving applies a│ ○ unifont, built in     │ce.                                                     
                  │ ○ unscii-8, built in    │                                                        
  Fonts by role   └─────────────────────────┘                                       ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook        │ ○ minspec-16            │                                    
    Pointer theme │ ● proof                 │ vtium.conf                         
                  │ ○ tiny5                 │                                    
- A size applies w│ ○ unifont, built in     │                                    
+ Saving applies a│ ○ unifont, built in     │ce.                                 
                  │ ○ unscii-8, built in    │                                    
  Fonts by role   └─────────────────────────┘                   ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook        │ ○ set-04                │                                                        
    Pointer theme │ ○ set-05                │ vtium.conf                                             
                  │ ○ set-06                │                                                        
- A size applies w│ ○ set-07                │                                                        
+ Saving applies a│ ○ set-07                │ce.                                                     
                  │ ○ set-08                │                                                        
  Fonts by role   │ ○ set-09                │                                       ○ not all active 
    Text          │ ○ set-10                │                     ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook        │ ○ set-09                │                                    
    Pointer theme │ ○ set-10                │ vtium.conf                         
                  │ ○ set-11                │                                    
- A size applies w│ ○ set-12                │                                    
+ Saving applies a│ ○ set-12                │ce.                                 
                  │ ○ set-13                │                                    
  Fonts by role   │ ○ set-14                │                   ○ not all active 
    Text          │ ○ set-15                │       ✗ missing  [Enter] says why  

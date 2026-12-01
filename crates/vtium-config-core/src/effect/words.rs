@@ -14,16 +14,18 @@ use super::{Offer, Parts};
 /// 80 columns.
 ///
 /// References:
-/// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and
-///   after an install of the system's file vtium-config offers to
-///   start vtium on the VTs the file names and restart it where it
-///   runs. vtium-config-core's `vts` decides the offer, and
-///   `drafts::Ready::restarts` makes it for vtium.conf, a font set or
-///   a color scheme, which vtium also reads when it starts.
-/// - ADR-1205 D4, its note of 2026-11-19: an activation or a
-///   deactivation takes effect at the next login, with no restart.
+/// - ADR-1406 D9: after an install of the system's files, each running
+///   vtium reloads them, and vtium-config offers a restart only where a
+///   change waits for one or a vtium cannot reload. vtium-config-core's
+///   `vts` decides the offer.
+/// - ADR-1406 D3: the batch, the font sets and the color schemes reload
+///   in place.
 pub fn takes_effect(parts: Parts) -> Vec<String> {
     let mut out = Vec::new();
+    if !parts.system {
+        out.push("The vtium on each VT does not read this folder, so nothing restarts.".to_owned());
+        return out;
+    }
     let read: Vec<&str> = [
         (parts.conf, "vtium.conf"),
         (parts.font_sets, "font sets"),
@@ -32,7 +34,7 @@ pub fn takes_effect(parts: Parts) -> Vec<String> {
     .into_iter()
     .filter_map(|(changed, what)| changed.then_some(what))
     .collect();
-    let read = match read.as_slice() {
+    let reloads = match read.as_slice() {
         [] => None,
         [one] => Some((*one).to_owned()),
         [a, b] => Some(format!("{a} and {b}")),
@@ -41,34 +43,30 @@ pub fn takes_effect(parts: Parts) -> Vec<String> {
             Some(format!("{first}, and {last}"))
         }
     };
-    if let Some(read) = &read {
-        out.push(format!("vtium reads {read} when it starts."));
+    if let Some(reloads) = &reloads {
+        out.push(format!("Running vtiums reload the new {reloads}."));
     }
-    if parts.system {
-        if read.is_some() {
-            out.push(
-                match parts.offer {
-                    Offer::BeforeSaving => {
-                        "Before saving, vtium-config asks whether to restart vtium where it runs."
-                    }
-                    Offer::AfterInstalling => {
-                        "After installing, vtium-config asks whether to restart vtium where it runs."
-                    }
-                    Offer::PrintsCommands => {
-                        "After installing, vtium-config prints the commands that restart vtium."
-                    }
+    if parts.batch {
+        out.push("What it activates or deactivates takes effect at once.".to_owned());
+    }
+    if reloads.is_some() {
+        out.push(
+            match parts.offer {
+                Offer::BeforeSaving => {
+                    "Before saving, vtium-config offers a restart where a change needs one."
                 }
-                .to_owned(),
-            );
-        }
-        if parts.batch {
-            out.push("What it activates or deactivates takes effect at the next login.".to_owned());
-        }
-        if parts.sudo {
-            out.push("sudo asks for your password once.".to_owned());
-        }
-    } else {
-        out.push("The vtium on each VT does not read this folder, so nothing restarts.".to_owned());
+                Offer::AfterInstalling => {
+                    "After installing, vtium-config offers a restart where a change needs one."
+                }
+                Offer::PrintsCommands => {
+                    "After installing, vtium-config prints the restarts a change needs."
+                }
+            }
+            .to_owned(),
+        );
+    }
+    if parts.sudo {
+        out.push("sudo asks for your password once.".to_owned());
     }
     out
 }

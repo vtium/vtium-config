@@ -123,6 +123,41 @@ pub fn default_configdir() -> PathBuf {
     PathBuf::from("/etc/vtium")
 }
 
+/// The folder of the VTs' run directories, where each running vtium has
+/// its control socket: [`vtium_settings::grant::RUN_DIR`]. A test build
+/// never reads the host's: it takes the folder that `with_run_dir` names
+/// on this thread, and with none it has no run directory, so no vtium
+/// there can reload, as on a machine whose vtium is older than the
+/// reload.
+pub fn run_dir() -> Option<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    {
+        TEST_RUN_DIR.with(|dir| dir.borrow().clone())
+    }
+    #[cfg(not(any(test, feature = "test-hooks")))]
+    {
+        Some(PathBuf::from(vtium_settings::grant::RUN_DIR))
+    }
+}
+
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static TEST_RUN_DIR: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Runs `f` with `dir` as [`run_dir`] on this thread, in a test build, and
+/// puts back the run directory that was there before.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn with_run_dir<T>(dir: &Path, f: impl FnOnce() -> T) -> T {
+    let was = TEST_RUN_DIR.with(|d| d.replace(Some(dir.to_path_buf())));
+    let out = f();
+    TEST_RUN_DIR.with(|d| *d.borrow_mut() = was);
+    out
+}
+
 /// The font sets' directory the build names, which the console reads
 /// where its vtium.conf names none: [`vtium_settings::keys::FRITS`]. A
 /// test build that names a system configuration directory of its own

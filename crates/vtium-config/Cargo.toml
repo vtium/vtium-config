@@ -75,9 +75,10 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 [dev-dependencies]
 # The parser's wall-clock bound that tests/common/parser.rs kills it past.
 vtium-font-helper = { workspace = true, features = ["test-hooks"] }
-# A pty for `set`'s and the banner's tests; vtium-platform already builds
-# this version with these features.
-rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios", "thread"] }
+# A pty for `set`'s and the banner's tests, and the stand-in vtium's
+# control socket in tests/vts.rs; vtium-platform already builds this
+# version with these features.
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "net", "process", "pty", "termios", "thread"] }
 # The screen map's machine and the large machine that the walk in
 # tests/scenarios/ drives the TUI over, and the font state of a file and
 # the origins of a specimen's characters, which the tests read.

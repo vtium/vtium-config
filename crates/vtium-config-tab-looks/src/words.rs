@@ -83,8 +83,9 @@ pub const LINE_FONTS: &str = "Fonts";
 /// The mark at the right of the highlighted line that Left and Right step.
 pub const STEPS: &str = "◂ ▸";
 
-/// The line under the card about when a size applies.
-pub const SIZE_APPLIES: &str = "A size applies when vtium starts again.";
+/// The line under the card about when a size applies: a Save reloads the
+/// running consoles, which take a new size at once.
+pub const SIZE_APPLIES: &str = "Saving applies a size to the consoles at once.";
 
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";

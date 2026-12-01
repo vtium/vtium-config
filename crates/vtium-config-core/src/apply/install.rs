@@ -1,9 +1,11 @@
 //! `apply DIR` itself: the draft read and checked, file by file, then
-//! written in its order, and the step on the VTs after it.
+//! written in its order, and the step on the VTs after it: each running
+//! vtium reloads, and vtium starts and restarts where the person chose.
 //!
 //! References:
 //! - ADR-1201 D5: `apply` as the privileged step that checks a draft and installs it.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the step `apply` takes on the VTs as root.
+//! - ADR-1406 D9: root asks each running vtium to reload once the files are written.
 
 use std::io::{self, Write};
 use std::os::unix::ffi::OsStrExt;
@@ -342,13 +344,13 @@ pub(super) fn apply(
         )?;
     }
     // what the person chose for the VTs, and whether this install writes
-    // anything vtium reads only when it starts: the batch file alone it
-    // reads again at the next login
+    // anything a running vtium reads again when it reloads
     let after = entries.iter().find_map(|e| match e {
         Entry::After(after) => Some(*after),
         _ => None,
     });
-    let restarts = conf.is_some()
+    let reloads = conf.is_some()
+        || batch.is_some()
         || !frits.is_empty()
         || !removals.is_empty()
         || !scheme_writes.is_empty()
@@ -405,14 +407,16 @@ pub(super) fn apply(
     if let Some(held) = &schemes_dir {
         held.remove_each(&scheme_removals, &mut failed, out);
     }
-    // step 6: only the system's vtium.conf is read by vtium on the VTs
-    if let Some(after) = after
-        && !failed
-        && restarts
-        && targets.is_system()
-    {
+    // step 6: only the system's files are read by vtium on the VTs. Each
+    // running vtium reloads them, whatever the person answered, since a
+    // reload ends no session; the answer decides only the start and the
+    // restart, and with no answer recorded the caller takes that step
+    if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
+        let reloaded = crate::places::run_dir()
+            .map(|run| crate::vts::reload_all(&run))
+            .unwrap_or_default();
         // the person runs the commands it prints for later as a user,
         // through the tool that ran apply
         let shown: Vec<std::ffi::OsString> = super::invoking_tool(|k| std::env::var(k).ok())
@@ -420,10 +424,11 @@ pub(super) fn apply(
             .map(Into::into)
             .collect();
         crate::vts::after_apply(
-            after,
+            after.unwrap_or_default(),
             &conf,
             &targets.vtium,
             &shown,
+            reloaded,
             &mut crate::vts::run_as_root,
             out,
         );

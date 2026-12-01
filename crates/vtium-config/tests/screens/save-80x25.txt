@@ -12,8 +12,8 @@
 │    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
-│  vtium reads vtium.conf when it starts.                                      │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  Running vtiums reload the new vtium.conf.                                   │
+│  Before saving, vtium-config offers a restart where a change needs one.      │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │

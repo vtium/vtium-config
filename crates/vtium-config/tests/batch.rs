@@ -448,7 +448,7 @@ fn deactivating_a_font_that_a_look_uses_warns_and_names_the_look() {
     let ran = f.ok(&["deactivate", &mine]);
     assert!(
         ran.out.contains(
-            "Look big uses this font through the font set monoid. From the next login after the install, look big renders without it."
+            "Look big uses this font through the font set monoid. Once the change is installed, look big renders without it."
         ),
         "{}",
         ran.out
@@ -470,7 +470,7 @@ fn deactivating_a_font_that_a_look_uses_warns_and_names_the_look() {
 
 /// Deactivating the pointer theme that vtium.conf's pointer-theme names
 /// warns that each look that names no pointer theme of its own shows
-/// vtium's own pointer pictures from the next login. The key's value
+/// vtium's own pointer pictures once the change is installed. The key's value
 /// matches the theme's folder with or without its last slash.
 ///
 /// References:
@@ -491,7 +491,7 @@ fn deactivating_the_pointer_theme_vtium_conf_names_warns() {
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
         ran.out.contains(
-            "vtium.conf's pointer-theme names this pointer theme. From the next login after the install, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place."
+            "vtium.conf's pointer-theme names this pointer theme. Once the change is installed, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place."
         ),
         "{}",
         ran.out
@@ -500,7 +500,7 @@ fn deactivating_the_pointer_theme_vtium_conf_names_warns() {
 
 /// Deactivating a pointer theme that a look names in its own
 /// `pointer-theme` line warns that the look shows vtium's own pointer
-/// pictures from the next login.
+/// pictures once the change is installed.
 ///
 /// References:
 /// - ADR-1205 D6: each look picks its own pointer theme.
@@ -522,7 +522,7 @@ fn deactivating_a_pointer_theme_a_look_names_warns_of_that_look() {
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
         ran.out.contains(
-            "Look big uses this pointer theme. From the next login after the install, look big shows vtium's own pointer pictures in its place."
+            "Look big uses this pointer theme. Once the change is installed, look big shows vtium's own pointer pictures in its place."
         ),
         "{}",
         ran.out

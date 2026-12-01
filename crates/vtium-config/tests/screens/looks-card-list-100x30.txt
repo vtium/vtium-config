@@ -9,7 +9,7 @@
    vtlook        │ ○ minspec-16            │
    Pointer theme │ ● proof                 │ vtium.conf
                  │ ○ tiny5                 │
- A size applies w│ ○ unifont, built in     │
+ Saving applies a│ ○ unifont, built in     │ce.
                  │ ○ unscii-8, built in    │
  Fonts by role   └─────────────────────────┘                                       ○ not all active
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why

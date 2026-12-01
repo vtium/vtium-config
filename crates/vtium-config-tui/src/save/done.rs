@@ -1,9 +1,11 @@
 //! Save's last screen: what the save did, in vtium-config's words. It
 //! names the file saved, then the fonts of the person's own it installed
 //! as system fonts and how many of them are active, then what became of
-//! vtium on the VTs: where it
-//! runs with the new file, that it was not restarted, or what failed and
-//! what to do; and the VTs `vtium console` would not enable it on. After
+//! vtium on the VTs: for each VT whose vtium reloaded, that the new file
+//! applies now and which changes wait for the next session or a restart,
+//! or why it did not reload; then where vtium started or restarted with
+//! the new file, that it was not restarted, or what failed and what to
+//! do; and the VTs `vtium console` would not enable it on. After
 //! a save that failed it says why nothing was saved. `[o]` shows
 //! everything the save printed, and shows the summary alone again. Enter
 //! or Esc goes back to the tab.
@@ -14,10 +16,13 @@
 //!   which never reaches the terminal itself.
 //! - ADR-1201 D5: what the step after the install enables, starts and
 //!   restarts, and what a refusal of `vtium console` leaves.
+//! - ADR-1406 D9: the last screen says for each VT what applied now and
+//!   what waits, from the answer's codes.
 
 use vtium_config_core::ui::Message;
-use vtium_config_core::vts::{Applied, Outcome};
+use vtium_config_core::vts::{Applied, Outcome, Reload, Waiting};
 use vtium_config_widgets::roles::Role;
+use vtium_settings::control::{Answer, Reason};
 
 use super::words;
 
@@ -150,6 +155,13 @@ impl Done {
             };
         };
         let mut out = Vec::new();
+        let restarted: &[u16] = match &outcome.applied {
+            Applied::Done(vts) => vts,
+            _ => &[],
+        };
+        for (vt, reload) in &outcome.reloaded {
+            out.extend(reloaded(*vt, reload, restarted.contains(vt)));
+        }
         if outcome.unread {
             out.push((words::DONE_UNREAD.to_owned(), Role::Warning));
         }
@@ -160,7 +172,7 @@ impl Done {
                 out.push((words::DONE_FAILED.to_owned(), Role::Problems));
                 out.push((words::DONE_FAILED_DO.to_owned(), Role::Row));
             }
-            Applied::Nothing if !outcome.unread => {
+            Applied::Nothing if !outcome.unread && outcome.reloaded.is_empty() => {
                 out.push((words::DONE_AT_START.to_owned(), Role::Row));
             }
             Applied::Nothing => {}
@@ -170,4 +182,47 @@ impl Done {
         }
         out
     }
+}
+
+/// The lines for VT `vt`, whose reload came to `reload`: that the new file
+/// applies now and what waits, or why it did not reload. Where vtium then
+/// restarted there, `restarted`, nothing waits for a restart.
+fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
+    let answer = match reload {
+        Reload::Unanswered => return vec![(words::done_unanswered(vt), Role::Warning)],
+        Reload::Answered(answer) => answer,
+    };
+    let line = match answer {
+        Answer::Ok(waits) => {
+            let waiting = Waiting::of(waits);
+            let mut out = vec![(words::done_reloaded(vt), Role::Row)];
+            if !waiting.next_session.is_empty() {
+                out.push((
+                    words::done_next_session(vt, &waiting.next_session),
+                    Role::Dim,
+                ));
+            }
+            if !waiting.restart.is_empty() && !restarted {
+                out.push((words::done_waits_restart(vt, &waiting.restart), Role::Dim));
+            }
+            for head in waiting.sessions_end {
+                out.push((words::done_sessions_end(vt, head), Role::Dim));
+            }
+            for item in waiting.other {
+                out.push((words::done_also(vt, item), Role::Dim));
+            }
+            return out;
+        }
+        Answer::NotApplied(Reason::Invalid) => words::done_invalid(vt),
+        Answer::NotApplied(Reason::Untrusted) => words::done_untrusted(vt),
+        Answer::NotApplied(Reason::Missing) => words::done_missing(vt),
+        Answer::NotApplied(Reason::ClosedPolicy) => words::done_closed(vt),
+        Answer::NotAllowed => words::done_not_allowed(vt),
+        Answer::TrialRunning => words::done_trial(vt),
+        Answer::UnknownRequest => words::done_unknown(vt),
+        Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
+            words::done_answered(vt, &answer.to_string())
+        }
+    };
+    vec![(line, Role::Warning)]
 }

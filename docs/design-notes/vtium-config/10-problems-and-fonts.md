@@ -117,12 +117,12 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- A size applies when vtium starts again.
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -352,14 +352,14 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 │  To come back later, stop here: your changes are kept and open next time.                        │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
 │    If vtium cannot use the file, it may fall back to its defaults.                               │
-│    The consoles running now keep their configuration until vtium restarts,                       │
-│    and you can decline the restart that vtium-config offers before saving.                       │
+│    A running vtium does not reload a file it cannot use, and keeps its                           │
+│    configuration; you can decline any restart vtium-config offers.                               │
 │    History keeps the file this replaces, and Use this version puts it back.                      │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -389,7 +389,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  What it activates or deactivates takes effect at the next login.                                │
+│  What it activates or deactivates takes effect at once.                                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -409,7 +409,7 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, which vtium reads at the next login, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change.", Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from the next login.
+Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, and a reload applies the list of active fonts at once, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change." and that VT 1 reloaded the new files. Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from then on, in the sessions that already run.
 
 After the save, vtium-config reads the batch again, because the save activated a font. So the Fonts tab shows Terminus as active, and the top row counts `padnoir · 2 problems`.
 

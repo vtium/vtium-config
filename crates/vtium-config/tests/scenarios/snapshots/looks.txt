@@ -26,7 +26,7 @@
  Pointer themes                   │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    vtium's own pictures           │ │└──────────┴──────────┘                                      │ 
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
-   stray                          │ A size applies when vtium starts again.                         
+   stray                          │ Saving applies a size to the consoles at once.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    base16-light           │ │grey red green yellow magenta cyan white         │ 
    paper                  │ │Bold text and italic text beside plain text.     │ 
    dusk                   │ └─────────────────────────────────────────────────┘ 
-   loose                  │ A size applies when vtium starts again.             
+   loose                  │ Saving applies a size to the consoles at once.      
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -140,7 +140,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    set-10                         │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    set-11                         │ │└──────────┴──────────┘                                      │ 
    set-12                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-13                         │ A size applies when vtium starts again.                         
+   set-13                         │ Saving applies a size to the consoles at once.                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -197,7 +197,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    set-05                 │ │grey red green yellow magenta cyan white         │ 
    set-06                 │ │Bold text and italic text beside plain text.     │ 
    set-07                 │ └─────────────────────────────────────────────────┘ 
-   set-08                 │ A size applies when vtium starts again.             
+   set-08                 │ Saving applies a size to the consoles at once.      
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --

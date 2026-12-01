@@ -803,14 +803,17 @@ fn heavy_box_heading(buf: &Buffer) -> Option<String> {
 }
 
 /// The stand-in machine's answer to where vtium runs, before Save saves
-/// the system's file: vtium runs on VTs 2 to 6, and a head names VT 12,
-/// where a getty runs.
+/// the system's file: a vtium older than the reload runs on VTs 2 to 6,
+/// and a head names VT 12, where a getty runs.
 pub fn question() -> Question {
     Question {
         enable: vec![(12, vec!["side".to_owned()])],
         start: vec![12],
         restart: vec![2, 3, 4, 5, 6],
         ends: vec![(12, "getty@tty12".to_owned())],
+        keys: Vec::new(),
+        cannot_reload: vec![2, 3, 4, 5, 6],
+        reload: Vec::new(),
     }
 }
 
@@ -826,6 +829,7 @@ pub fn outcome(after: After) -> Option<Outcome> {
         refused: Vec::new(),
         applied,
         unread: false,
+        reloaded: Default::default(),
     })
 }
 

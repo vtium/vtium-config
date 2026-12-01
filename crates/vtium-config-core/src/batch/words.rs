@@ -238,9 +238,9 @@ pub fn not_a_pointer_theme(path: &str) -> String {
 /// top level, or the look `look`, names.
 pub fn deactivate_pointer_theme(look: Option<&str>) -> String {
     match look {
-        None => "vtium.conf's pointer-theme names this pointer theme. From the next login after the install, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place.".to_owned(),
+        None => "vtium.conf's pointer-theme names this pointer theme. Once the change is installed, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place.".to_owned(),
         Some(look) => format!(
-            "Look {look} uses this pointer theme. From the next login after the install, look {look} shows vtium's own pointer pictures in its place."
+            "Look {look} uses this pointer theme. Once the change is installed, look {look} shows vtium's own pointer pictures in its place."
         ),
     }
 }
@@ -250,10 +250,10 @@ pub fn deactivate_pointer_theme(look: Option<&str>) -> String {
 pub fn deactivate_font(look: Option<&str>, set: &str) -> String {
     match look {
         None => format!(
-            "The top level of vtium.conf uses this font through the font set {set}. From the next login after the install, each head that uses the top level renders without it."
+            "The top level of vtium.conf uses this font through the font set {set}. Once the change is installed, each head that uses the top level renders without it."
         ),
         Some(look) => format!(
-            "Look {look} uses this font through the font set {set}. From the next login after the install, look {look} renders without it."
+            "Look {look} uses this font through the font set {set}. Once the change is installed, look {look} renders without it."
         ),
     }
 }
@@ -262,9 +262,9 @@ pub fn deactivate_font(look: Option<&str>, set: &str) -> String {
 /// level, or the look `look`, uses.
 pub fn deactivate_palette(look: Option<&str>) -> String {
     match look {
-        None => "The top level of vtium.conf uses this color scheme. From the next login after the install, each head that uses the top level renders without it.".to_owned(),
+        None => "The top level of vtium.conf uses this color scheme. Once the change is installed, each head that uses the top level renders without it.".to_owned(),
         Some(look) => format!(
-            "Look {look} uses this color scheme. From the next login after the install, look {look} renders without it."
+            "Look {look} uses this color scheme. Once the change is installed, look {look} renders without it."
         ),
     }
 }
@@ -274,10 +274,10 @@ pub fn deactivate_palette(look: Option<&str>) -> String {
 pub fn deactivate_through_vtlook(look: Option<&str>, kind: &str, vtlook: &str) -> String {
     match look {
         None => format!(
-            "The top level of vtium.conf uses this {kind} through the vtlook {vtlook}. From the next login after the install, each head that uses the top level renders with no filter."
+            "The top level of vtium.conf uses this {kind} through the vtlook {vtlook}. Once the change is installed, each head that uses the top level renders with no filter."
         ),
         Some(look) => format!(
-            "Look {look} uses this {kind} through the vtlook {vtlook}. From the next login after the install, look {look} renders with no filter."
+            "Look {look} uses this {kind} through the vtlook {vtlook}. Once the change is installed, look {look} renders with no filter."
         ),
     }
 }

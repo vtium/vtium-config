@@ -209,12 +209,12 @@ Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card ho
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- A size applies when vtium starts again.
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -246,12 +246,12 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
    vtlook        │ ● cullet-mono           │
    Pointer theme │ ○ minspec-16            │ vtium.conf
                  │ ○ proof                 │
- A size applies w│ ○ tiny5                 │
+ Saving applies a│ ○ tiny5                 │ce.
                  │ ○ unifont, built in     │
  Fonts by role   │ ○ unscii-8, built in    │                       1 font not active · [A] Activate
    Text          └─────────────────────────┘                     ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -283,12 +283,12 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
    vtlook        │ ○ automatic, from vtium.conf │
    Pointer theme │ ○ automatic                  │m.conf
                  │ ○ 6 pt                       │
- A size applies w│ ○ 7 pt                       │
+ Saving applies a│ ○ 7 pt                       │
                  │ ○ 8 pt                       │
  Fonts by role   │ ○ 9 pt                       │                  1 font not active · [A] Activate
    Text          │ ● 10 pt                      │                ● active
    Text          │ ○ 11 pt                      │otb             ○ not active  [A] activates it
-   Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Enter
+   Text          │ ○ 12 pt                      │rEmoji.ttf      ○ not active · fails trust  [Ente…
    Text          │ ○ 13 pt                      │                ✗ missing  [Enter] says why
                  │ ○ 14 pt                      │
                  │ ○ 16 pt                      │
@@ -306,7 +306,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 16, `○ 11 pt`.*
 
-Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. A size applies when vtium starts again on a VT, so the console still draws 10 pt.
+Enter keeps 11 pt and closes the list box. That is one change. The top row now marks padnoir with ● and counts one change not saved. The line under the card says when the size applies: a Save applies it to the running consoles at once, and until then the console still draws 10 pt.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
@@ -320,12 +320,12 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- A size applies when vtium starts again.
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -343,10 +343,10 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `Size  11 pt  ◂ ▸`.*
 
-Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● 1 · 4 problems`. Each count opens what it counts: a click on "1 not saved" opens Show changes, and a click on "4 problems" the Problems screen.
+Esc goes back to the list and keeps the change. In a terminal of 80×25, the top row's facts get shorter, so that the menus and the tabs never move. The name goes first, and then the words, down to `● · 4 problems`. Each count opens what it counts: a click on "1 not saved" in the full row opens Show changes, and a click on "4 problems" the Problems screen.
 
 ```text
- File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help     ● 1 · 4 problems
+ File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look                used by the terminal console
    My-Look · 3 fonts not… │
@@ -354,7 +354,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
    broken                 │ Size           11 pt
    cullet-mono            │ Color scheme   vga
    latin1                 │ vtlook         No filter
-   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.con
+   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.co…
    proof                  │ Fonts          ○ 3 fonts not active
    tiny5                  │                [Enter] says which and why
  Color schemes            │
@@ -368,7 +368,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
    base16-dark            │ │grey red green yellow magenta cyan white         │
    base16-light           │ │Bold text and italic text beside plain text.     │
    paper                  │ └─────────────────────────────────────────────────┘
-   dusk                   │ The console draws this in its current font; a size…
+   dusk                   │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
@@ -407,9 +407,9 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ │└──────────┴──────────┘                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ The console draws this in its current font; a size takes effec…
+   Adwaita                        │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Close  [Enter] Pick                                                [F10] Menu  [Ctrl+C] Quit
+ [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. In the menu, bold and underlined, N of New…, O of Open, U of Undo, S of Save… and c of Show changes. Also P of Problems, E of Edit as text…, R of Revert to saved…, H of History and Q of Quit. Highlighted: the File menu, row 3, `New…`.*
@@ -443,7 +443,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
    loose                          │ │├──────────┼──────────┤                                      │
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ The console draws this in its current font; a size takes effec…
+   vtium's own pictures           │ Saving applies a size to the consoles at once.
  Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit

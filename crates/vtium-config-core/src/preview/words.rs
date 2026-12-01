@@ -193,12 +193,12 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
 
 /// The line beside the console's own preview under a list of sizes: the
 /// look card's own sentence, so it fits the row at 80 columns.
-pub const CONSOLE_SIZE_CAPTION: &str = "A size applies when vtium starts again.";
+pub const CONSOLE_SIZE_CAPTION: &str = "Saving applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
-/// not show the size.
-pub const CONSOLE_SIZE_MORE: &str =
-    "The console draws this preview in its current font. A size applies when vtium starts again.";
+/// not show the size, and that a Save, which reloads the running
+/// consoles, applies it.
+pub const CONSOLE_SIZE_MORE: &str = "The console draws this preview in its current font and size. Saving applies a new size to the consoles at once.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
@@ -206,7 +206,7 @@ pub const CONSOLE_SIZE_MORE: &str =
 /// sizes, `sized`, the full text also says when a size takes effect.
 pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
     let size = if sized {
-        " A size takes effect when vtium starts again."
+        " Saving applies a new size to the consoles at once."
     } else {
         ""
     };

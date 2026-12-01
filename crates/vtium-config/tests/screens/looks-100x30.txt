@@ -25,6 +25,6 @@
  Pointer themes                   │ ││ plan.txt │ 1.8 KiB  │                                      │
    vtium's own pictures           │ │└──────────┴──────────┘                                      │
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
-   stray                          │ A size applies when vtium starts again.
+   stray                          │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit

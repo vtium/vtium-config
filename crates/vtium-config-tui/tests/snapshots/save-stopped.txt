@@ -15,14 +15,14 @@
 │  To come back later, stop here: your changes are kept and open next time.                        │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
 │    If vtium cannot use the file, it may fall back to its defaults.                               │
-│    The consoles running now keep their configuration until vtium restarts,                       │
-│    and you can decline the restart that vtium-config offers before saving.                       │
+│    A running vtium does not reload a file it cannot use, and keeps its                           │
+│    configuration; you can decline any restart vtium-config offers.                               │
 │    History keeps the file this replaces, and Use this version puts it back.                      │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -77,8 +77,8 @@
 │  To come back later, stop here: your changes are kept and open next time.    │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.          │
 │    If vtium cannot use the file, it may fall back to its defaults.           │
-│    The consoles running now keep their configuration until vtium restarts,   │
-│    and you can decline the restart that vtium-config offers before saving.   │
+│    A running vtium does not reload a file it cannot use, and keeps its       │
+│    configuration; you can decline any restart vtium-config offers.           │
 │    History keeps the file this replaces, and Use this version puts it back.  │
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │
@@ -130,14 +130,14 @@
 │  To come back later, stop here: your changes are kept and open next time.                        │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
 │    If vtium cannot use the file, it may fall back to its defaults.                               │
-│    The consoles running now keep their configuration until vtium restarts,                       │
-│    and you can decline the restart that vtium-config offers before saving.                       │
+│    A running vtium does not reload a file it cannot use, and keeps its                           │
+│    configuration; you can decline any restart vtium-config offers.                               │
 │    History keeps the file this replaces, and Use this version puts it back.                      │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -192,8 +192,8 @@
 │  To come back later, stop here: your changes are kept and open next time.    │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.          │
 │    If vtium cannot use the file, it may fall back to its defaults.           │
-│    The consoles running now keep their configuration until vtium restarts,   │
-│    and you can decline the restart that vtium-config offers before saving.   │
+│    A running vtium does not reload a file it cannot use, and keeps its       │
+│    configuration; you can decline any restart vtium-config offers.           │
 │    History keeps the file this replaces, and Use this version puts it back.  │
 │  1 warning: you can save with it, or fix it first.                           │
 │    Flow  1 keyboard and 2 pointers are in no path                            │

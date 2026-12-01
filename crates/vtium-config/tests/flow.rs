@@ -328,7 +328,7 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     assert_eq!(f.installed(), INSTALLED);
     // the folder --configdir names is not the system's, so nothing
     // restarts, and the install runs as the user
-    let effect = "vtium reads vtium.conf when it starts.\nThe vtium on each VT does not read this folder, so nothing restarts.\n";
+    let effect = "The vtium on each VT does not read this folder, so nothing restarts.\n";
     let at = ran
         .out
         .find(effect)
@@ -529,7 +529,7 @@ fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file
     assert_eq!(f.installed(), default);
     assert!(
         ran.out.contains(&format!(
-            "{}\nvtium reads vtium.conf when it starts.\n",
+            "{}\nThe vtium on each VT does not read this folder, so nothing restarts.\n",
             words::default_replaces("ROOT/etc/vtium.conf")
         )),
         "{}",

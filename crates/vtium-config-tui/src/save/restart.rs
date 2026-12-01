@@ -1,10 +1,15 @@
-//! Save's question whether to restart vtium, before sudo: what a yes
-//! starts and restarts and what a restart does to the sessions, what a
-//! no leaves for later, and the VTs vtium-config enables either way. `[y]`
-//! and `[n]` save with the answer, which the install bundle records, and
-//! Esc goes back to the review without saving.
+//! Save's question whether to restart vtium, before sudo: why a restart
+//! is needed, which is the keys that wait for one and the VTs whose vtium
+//! cannot reload, what a yes starts and restarts and what a restart does
+//! to the sessions, what a no leaves for later, and what happens either
+//! way: each vtium that can reload applies the new file, and vtium-config
+//! enables vtium on the VTs the heads name. `[y]` and `[n]` save with the
+//! answer, which the install bundle records, and Esc goes back to the
+//! review without saving.
 //!
 //! References:
+//! - ADR-1406 D9: the question narrows to the keys that wait for a
+//!   restart and the VTs whose vtium cannot reload, and names those keys.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the
 //!   question before sudo, the answer in the bundle, and the TUI stepping
 //!   aside only for sudo's password.
@@ -59,15 +64,26 @@ impl Restart {
     /// answer does, and what happens either way.
     pub fn lines(&self) -> Vec<(String, Role)> {
         let q = &self.question;
-        let mut out = vec![
-            (format!(" {}", words::RESTART_TITLE), Role::Heading),
-            (format!(" {}", words::RESTART_WHY), Role::Dim),
+        let mut out = vec![(format!(" {}", words::RESTART_TITLE), Role::Heading)];
+        if !q.keys.is_empty() {
+            out.push((format!(" {}", words::restart_keys(&q.keys)), Role::Dim));
+        }
+        if !q.cannot_reload.is_empty() {
+            out.push((
+                format!(" {}", words::restart_old(&q.cannot_reload)),
+                Role::Dim,
+            ));
+        }
+        if q.keys.is_empty() && q.cannot_reload.is_empty() {
+            out.push((format!(" {}", words::RESTART_WHY), Role::Dim));
+        }
+        out.extend([
             (String::new(), Role::Row),
             (
                 format!(" {}", words::restart_yes(&q.start, &q.restart)),
                 Role::Row,
             ),
-        ];
+        ]);
         if !q.restart.is_empty() {
             out.push((format!(" {}", words::RESTART_KEEPS), Role::Dim));
         }
@@ -78,8 +94,13 @@ impl Restart {
             ));
         }
         out.push((format!(" {}", words::RESTART_NO), Role::Row));
-        if !q.enable.is_empty() {
+        if !q.reload.is_empty() || !q.enable.is_empty() {
             out.push((String::new(), Role::Row));
+        }
+        if !q.reload.is_empty() {
+            out.push((format!(" {}", words::restart_reloads(&q.reload)), Role::Dim));
+        }
+        if !q.enable.is_empty() {
             out.push((format!(" {}", words::restart_enables(&q.enable)), Role::Dim));
         }
         if self.sudo {

@@ -1,0 +1,13 @@
+# Chapter 2's Looks list at 80x25, once My-Look's size is 11 pt.
+Set Live
+Expect At flow
+Alt+L
+Expect At looks
+Enter
+Down 2
+Enter
+Down
+Enter
+Expect "11 pt"
+Escape
+Screenshot 02-small

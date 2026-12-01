@@ -26,14 +26,17 @@ use vtium_config_widgets::keys::{Code, Key};
 
 use common::{Machine, SIZES, app, app_on, draw, plain, press, rows_fit, text};
 
-/// The question the stand-in step asks: vtium runs on VTs 3 to 6, and a
-/// head names VT 12, where a getty runs.
+/// The question the stand-in step asks: a vtium older than the reload
+/// runs on VTs 3 to 6, and a head names VT 12, where a getty runs.
 fn question() -> Question {
     Question {
         enable: vec![(12, vec!["side".to_owned()])],
         start: vec![12],
         restart: vec![3, 4, 5, 6],
         ends: vec![(12, "getty@tty12".to_owned())],
+        keys: Vec::new(),
+        cannot_reload: vec![3, 4, 5, 6],
+        reload: Vec::new(),
     }
 }
 
@@ -74,6 +77,7 @@ fn restarted(app: &App, vts: Vec<u16>) -> Event {
         refused: Vec::new(),
         applied: Applied::Done(vts),
         unread: false,
+        reloaded: Default::default(),
     }));
     Event::Save(Came::Saved(Ok(saved)))
 }
@@ -131,6 +135,84 @@ fn saving_the_system_s_file_asks_before_sudo_and_y_or_n_saves_with_the_answer() 
             let read = installed(&app);
             app.event(Event::Save(Came::Read(Ok(read))));
         }
+    }
+}
+
+/// Where every running vtium can reload, the restart question names the
+/// keys that wait for a restart, says that the other VTs reload either
+/// way, and fits each size. After a yes, the last screen says per VT what
+/// applied now and what waits: the restarted VT no longer waits.
+///
+/// References:
+/// - ADR-1406 D9: the question names the keys that wait for a restart,
+///   and the last screen says per VT what applied now and what waits.
+#[test]
+fn the_restart_question_names_the_keys_that_wait_and_the_last_screen_each_vt() {
+    use vtium_config_core::vts::Reload;
+    use vtium_settings::control::Answer;
+    for size in SIZES {
+        let (mut app, ..) = app(Machine::Map, size);
+        review_and_save(&mut app);
+        let question = Question {
+            enable: Vec::new(),
+            start: Vec::new(),
+            restart: vec![2, 3],
+            ends: Vec::new(),
+            keys: vec!["cluster-width".to_owned()],
+            cannot_reload: Vec::new(),
+            reload: vec![2, 3],
+        };
+        app.event(Event::Save(Came::Saved(Ok(Saved {
+            installed: installed(&app),
+            said: String::new(),
+            step: Step::Asks(question),
+        }))));
+        assert_eq!(app.node(), "any.save.restart");
+        let screen = text(&app);
+        for line in [
+            words::restart_keys(&["cluster-width".to_owned()]),
+            words::restart_yes(&[], &[2, 3]),
+            words::restart_reloads(&[2, 3]),
+        ] {
+            assert!(screen.contains(&line), "{line}\n{screen}");
+        }
+        assert!(!screen.contains(words::RESTART_WHY), "{screen}");
+        rows_fit(&draw(&app), "the restart question");
+        press(&mut app, Key::char('y'));
+        let mut saved = Saved::done(installed(&app), String::new());
+        saved.step = Step::Done(Some(Outcome {
+            refused: Vec::new(),
+            applied: Applied::Done(vec![2]),
+            unread: false,
+            reloaded: [
+                (
+                    2,
+                    Reload::Answered(Answer::parse("ok restart=cluster-width")),
+                ),
+                (
+                    3,
+                    Reload::Answered(Answer::parse("ok next-session=login restart=vt")),
+                ),
+            ]
+            .into(),
+        }));
+        app.event(Event::Save(Came::Saved(Ok(saved))));
+        assert_eq!(app.node(), "any.save.done");
+        let screen = text(&app);
+        for line in [
+            words::done_reloaded(2),
+            words::done_reloaded(3),
+            words::done_next_session(3, &["login"]),
+            words::done_waits_restart(3, &["vt"]),
+            words::done_applied(&[2]),
+        ] {
+            assert!(screen.contains(line.trim()), "{line}\n{screen}");
+        }
+        assert!(
+            !screen.contains(words::done_waits_restart(2, &["cluster-width"]).trim()),
+            "{screen}"
+        );
+        rows_fit(&draw(&app), "the last screen");
     }
 }
 

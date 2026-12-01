@@ -43,16 +43,12 @@ pub fn changes(n: usize) -> String {
 }
 
 /// The done line after a save of `n` changes to `target`: what it
-/// wrote, and where vtium reads the file.
-///
-/// References:
-/// - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT.
+/// wrote, and that History keeps the file it replaced. Save's last screen
+/// says what each VT did with the file.
 pub fn saved(n: usize, target: &Path) -> String {
     let target = shown(target);
     let changes = changes(n);
-    format!(
-        "Saved {target}: {changes}. vtium reads it when it starts on a VT; History keeps the old file. [F1] More"
-    )
+    format!("Saved {target}: {changes}. History keeps the old file. [F1] More")
 }
 
 /// The done line after a save of `n` changes on a macro's scratch
@@ -117,8 +113,8 @@ pub const TO_FIX: &str = "[Esc] goes back, and [Alt+P] there lists the problems 
 ///   person chose, and vtium may fall back to its defaults.
 /// - ADR-1403 D3: with no complete route, nobody at the machine may be
 ///   able to type into vtium.
-/// - ADR-1201 D5: vtium reads vtium.conf when it starts, and
-///   vtium-config offers to restart it after the install.
+/// - ADR-1406 D2: a running vtium does not reload a file with an error
+///   that drops something, and keeps its running configuration.
 pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
     let them = if n == 1 { "it" } else { "them" };
     let mut out = vec![
@@ -133,11 +129,9 @@ pub fn choices(n: usize, no_route: bool, system: bool) -> Vec<String> {
     });
     if system {
         out.push(
-            "  The consoles running now keep their configuration until vtium restarts,".to_owned(),
+            "  A running vtium does not reload a file it cannot use, and keeps its".to_owned(),
         );
-        out.push(
-            "  and you can decline the restart that vtium-config offers before saving.".to_owned(),
-        );
+        out.push("  configuration; you can decline any restart vtium-config offers.".to_owned());
     }
     out.push(
         "  History keeps the file this replaces, and Use this version puts it back.".to_owned(),
@@ -208,11 +202,39 @@ fn vts(vts: &[u16]) -> String {
 }
 
 /// The restart question's title, the first line of its screen.
-pub const RESTART_TITLE: &str = "Restart vtium so that the new file applies now?";
+pub const RESTART_TITLE: &str = "Restart vtium so that the new file applies in full now?";
 
-/// Why the question is asked, under its title.
+/// Why the question is asked, under its title, where a changed key waits
+/// for a restart: the keys, `keys`, as vtium.conf names them.
+pub fn restart_keys(keys: &[String]) -> String {
+    let keys = listed(keys);
+    format!("The change to {keys} takes effect only when vtium restarts.")
+}
+
+/// Why the question is asked, under its title, where vtium runs on the
+/// VTs `old` with no control socket, a vtium older than the reload.
+pub fn restart_old(old: &[u16]) -> String {
+    let on = vts(old);
+    format!("vtium on {on} cannot reload, so only a restart applies the new file there.")
+}
+
+/// Why the question is asked, under its title, where it only offers to
+/// start vtium.
 pub const RESTART_WHY: &str =
-    "vtium reads vtium.conf, font sets and color schemes only when it starts.";
+    "A terminal of the new file needs vtium on a VT where it does not run.";
+
+/// Names as a person reads them: "a", "a and b", or "a, b, and c".
+fn listed(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [first @ .., last] => {
+            let first = first.join(", ");
+            format!("{first}, and {last}")
+        }
+    }
+}
 
 /// What `[y]` does on the restart question: start vtium on the VTs
 /// `start` and restart it on the VTs `restart`.
@@ -237,8 +259,14 @@ pub fn restart_ends(vt: u16, other: &str) -> String {
 }
 
 /// What `[n]` does on the restart question.
-pub const RESTART_NO: &str =
-    "[n] No: the new file applies on each VT when vtium next starts there.";
+pub const RESTART_NO: &str = "[n] No: the rest waits until vtium next starts on each VT.";
+
+/// What happens whatever the answer: the vtium on each of the VTs
+/// `reload` reloads the new file, and keeps its sessions as a reload does.
+pub fn restart_reloads(reload: &[u16]) -> String {
+    let on = vts(reload);
+    format!("Either way, vtium reloads the new file now on {on}.")
+}
 
 /// What happens whatever the answer: vtium-config enables vtium on each
 /// VT of `enable` for the terminals, the heads of vtium.conf, that name
@@ -305,8 +333,89 @@ pub fn done_applied(vts_now: &[u16]) -> String {
 }
 
 /// The screen's line after a no to the restart question.
-pub const DONE_DECLINED: &str =
-    "vtium was not restarted. The new file applies on each VT when vtium next starts there.";
+pub const DONE_DECLINED: &str = "vtium was not restarted. What waits applies at its next start.";
+
+/// The screen's line for VT `vt`, whose vtium reloaded the new file.
+pub fn done_reloaded(vt: u16) -> String {
+    format!("VT {vt} reloaded the new file now, and its sessions keep running.")
+}
+
+/// The screen's line for VT `vt`, where the change to the keys `keys`
+/// waits for each console's next session.
+pub fn done_next_session(vt: u16, keys: &[&str]) -> String {
+    let keys = listed(&keys.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>());
+    format!("  VT {vt}: the change to {keys} takes effect at each next session.")
+}
+
+/// The screen's line for VT `vt`, where the change to the keys `keys`
+/// waits for vtium to restart there.
+pub fn done_waits_restart(vt: u16, keys: &[&str]) -> String {
+    let keys = listed(&keys.iter().map(|k| (*k).to_owned()).collect::<Vec<_>>());
+    format!("  VT {vt}: the change to {keys} waits until vtium restarts there.")
+}
+
+/// The screen's line for VT `vt`, where the head `head` keeps its running
+/// configuration while its sessions last.
+pub fn done_sessions_end(vt: u16, head: &str) -> String {
+    format!("  VT {vt}: the head {head} keeps its configuration until its sessions end.")
+}
+
+/// The screen's line for VT `vt`, whose vtium answered `item` beside
+/// `ok`, an item this vtium-config does not know.
+pub fn done_also(vt: u16, item: &str) -> String {
+    format!("  VT {vt} also answered {item}.")
+}
+
+/// The screen's line for VT `vt`, whose vtium did not reload because the
+/// new vtium.conf has an error that drops part of it.
+pub fn done_invalid(vt: u16) -> String {
+    format!("VT {vt} did not reload: the new vtium.conf has an error. [o] shows more.")
+}
+
+/// The screen's line for VT `vt`, whose vtium did not reload because it
+/// cannot read the new vtium.conf or does not trust it.
+pub fn done_untrusted(vt: u16) -> String {
+    format!("VT {vt} did not reload: it does not trust the new vtium.conf.")
+}
+
+/// The screen's line for VT `vt`, whose vtium did not reload because it
+/// found no vtium.conf.
+pub fn done_missing(vt: u16) -> String {
+    format!("VT {vt} did not reload: it found no vtium.conf.")
+}
+
+/// The screen's line for VT `vt`, whose vtium did not reload because the
+/// new vtium.conf opens the closed policy that runs there.
+pub fn done_closed(vt: u16) -> String {
+    format!("VT {vt} did not reload: only a restart leaves its closed policy.")
+}
+
+/// The screen's line for VT `vt`, whose vtium refused the request.
+pub fn done_not_allowed(vt: u16) -> String {
+    format!("VT {vt} refused to reload for this user.")
+}
+
+/// The screen's line for VT `vt`, whose vtium did not reload because a
+/// trial of a configuration runs there.
+pub fn done_trial(vt: u16) -> String {
+    format!("VT {vt} did not reload, because a trial runs there. Save again after it.")
+}
+
+/// The screen's line for VT `vt`, whose vtium does not know the request.
+pub fn done_unknown(vt: u16) -> String {
+    format!("VT {vt} does not know the request to reload.")
+}
+
+/// The screen's line for VT `vt`, whose vtium answered `answer`, an
+/// answer this vtium-config does not know.
+pub fn done_answered(vt: u16, answer: &str) -> String {
+    format!("VT {vt} answered the request to reload: {answer}")
+}
+
+/// The screen's line for VT `vt`, whose vtium gave no answer.
+pub fn done_unanswered(vt: u16) -> String {
+    format!("VT {vt} gave no answer to the reload. vtium's log says what happened.")
+}
 
 /// The screen's line when systemctl failed to start or restart vtium.
 pub const DONE_FAILED: &str =

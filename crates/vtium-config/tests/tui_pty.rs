@@ -1510,7 +1510,7 @@ fn restore_apply_installs_the_system_s_file_through_sudo_vtium_config_apply() {
     );
     assert!(
         out.contains(
-            "vtium reads vtium.conf when it starts.\nAfter installing, vtium-config prints the commands that restart vtium.\nsudo asks for your password once.\n"
+            "Running vtiums reload the new vtium.conf.\nAfter installing, vtium-config prints the restarts a change needs.\nsudo asks for your password once.\n"
         ),
         "{out}"
     );

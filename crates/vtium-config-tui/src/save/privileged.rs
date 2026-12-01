@@ -2,10 +2,11 @@
 //! the check, the install bundle built from the draft and its base, `sudo
 //! vtium-config apply DIR`, and the history of the file it replaces. For
 //! the system's vtium.conf it first reads where vtium runs, as the user,
-//! and hands back the question whether to restart vtium where there is
-//! something to start or restart; the answer goes into the install
-//! bundle, and `apply` itself enables, starts and restarts vtium as root
-//! (vtium-config-core's `vts::after_apply`).
+//! and hands back the question whether to start vtium where a head needs
+//! it and to restart it where a change waits for a restart; the answer
+//! goes into the install bundle. `apply` itself, as root, asks each running
+//! vtium to reload, then enables, starts and restarts vtium as the answer
+//! chose (vtium-config-core's `vts::after_apply`).
 //!
 //! The loop runs the step with the TUI on screen, its terminal raw, so
 //! sudo cannot ask for a password there: sudo runs with `-n`, and where it
@@ -147,10 +148,12 @@ pub(crate) fn run_child(argv: &[OsString], asks: bool) -> std::io::Result<(bool,
 
 /// The question Save asks before it saves the draft `name` through
 /// `session`, read from `vtium console status` run through `run` as the
-/// user: `None` where there is nothing to ask, because the save does not
-/// write the system's files, writes only what vtium reads again at the
-/// next login, finds nothing to start or restart, or cannot read where
-/// vtium runs. The status command goes to `before` first.
+/// user, from the keys the draft changes, and from which running vtium
+/// has a control socket: `None` where there is nothing to ask, because
+/// the save does not write the system's files, writes only the batch,
+/// which every running vtium reloads, finds nothing to start or restart,
+/// or cannot read where vtium runs. The status command goes to `before`
+/// first.
 fn question(
     session: &Session<'_>,
     name: &str,
@@ -171,13 +174,19 @@ fn question(
         Ok((true, printed)) => vts::read_status(&printed),
         _ => None,
     };
+    let installed = session
+        .installed()
+        .map_err(|f| f.text().to_owned())?
+        .unwrap_or_default();
+    let run_dir = vtium_config_core::places::run_dir();
     Ok(status
-        .map(|status| vts::ahead(text, &status))
+        .map(|status| vts::ahead(text, &installed, &status, run_dir.as_deref()))
         .filter(|q| !q.is_empty()))
 }
 
-/// Whether saving the draft `name`, `text`, writes something vtium reads
-/// only when it starts: vtium.conf, a font set or a color scheme.
+/// Whether saving the draft `name`, `text`, writes something that may
+/// call for a start or a restart: vtium.conf, a font set or a color
+/// scheme.
 fn restarts(session: &Session<'_>, name: &str, text: &str) -> Result<bool, String> {
     let fail = |f: vtium_config_core::outcome::Fail| f.text().to_owned();
     if session.installed().map_err(fail)?.as_deref() != Some(text) {

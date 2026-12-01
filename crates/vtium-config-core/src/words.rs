@@ -82,15 +82,23 @@ pub fn no_route_question(added: usize, removed: usize, batch: usize, frits: usiz
 }
 
 /// The TUI's message after an install of the draft `name` that started
-/// or restarted no vtium.
+/// or restarted no vtium, and that no vtium reloaded.
 pub fn installed(name: &str) -> String {
     format!("Installed draft {name}. The console uses it after vtium restarts.")
 }
 
-/// What `apply` says, as root, before it starts and restarts vtium
-/// because the person answered yes to Save's question in the TUI.
-pub const RESTART_CHOSEN: &str =
-    "You chose before saving to start and restart vtium, so vtium-config does that now.";
+/// The TUI's message after an install of the draft `name` that the vtium
+/// on each of the VTs `vts` reloaded, and that started or restarted no
+/// vtium.
+pub fn installed_reloaded(name: &str, vts: &[u16]) -> String {
+    let on = vt_list(vts);
+    format!("Installed draft {name}. vtium applied it now on {on}, and the sessions keep running.")
+}
+
+/// What `apply` says, as root, before it starts vtium and restarts it
+/// where a change waits for a restart, because the person answered yes
+/// to Save's question in the TUI.
+pub const RESTART_CHOSEN: &str = "You chose before saving to start vtium and to restart it where a change waits for a restart, so vtium-config does that now.";
 
 /// What `apply` says, as root, when the person answered no to Save's
 /// question in the TUI.
@@ -748,8 +756,113 @@ pub fn cannot_run(program: &str, e: impl Display) -> String {
     format!("vtium-config cannot run {program}: {e}.")
 }
 
-/// Why the new file needs vtium to start again.
-pub const READ_AT_START: &str = "vtium reads vtium.conf only when it starts on a VT. The new file applies on each VT when vtium starts there again.";
+/// What the reload on VT `vt` did, `reload`, a line each: that it
+/// applied the new files, then each change that waits for the next session
+/// or for a head's sessions to end; or why it applied nothing. A change
+/// that waits for a restart goes in the question that offers the restart
+/// ([`restart_because`]).
+pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
+    use crate::vts::{Reload, Waiting};
+    use vtium_settings::control::{Answer, Reason};
+    let answer = match reload {
+        Reload::Unanswered => {
+            return vec![format!(
+                "The vtium on VT {vt} gave no answer to the request to reload, so vtium-config cannot tell whether it applied the new files. vtium's log says what happened."
+            )];
+        }
+        Reload::Answered(answer) => answer,
+    };
+    let line = match answer {
+        Answer::Ok(waits) => {
+            let waiting = Waiting::of(waits);
+            let mut lines = vec![format!(
+                "The vtium on VT {vt} reloaded the new files, and its sessions keep running."
+            )];
+            if !waiting.next_session.is_empty() {
+                let keys = key_list(&waiting.next_session);
+                lines.push(format!(
+                    "On VT {vt}, the change to {keys} takes effect at each console's next session."
+                ));
+            }
+            for head in waiting.sessions_end {
+                lines.push(format!(
+                    "On VT {vt}, the head {head} keeps its running configuration until its last session ends."
+                ));
+            }
+            for item in waiting.other {
+                lines.push(format!("The vtium on VT {vt} also answered {item}."));
+            }
+            return lines;
+        }
+        Answer::NotApplied(Reason::Invalid) => format!(
+            "The vtium on VT {vt} did not reload, because vtium.conf has an error that drops part of it. It keeps its running configuration, and vtium check-config names the error."
+        ),
+        Answer::NotApplied(Reason::Untrusted) => format!(
+            "The vtium on VT {vt} did not reload, because it cannot read vtium.conf or does not trust it. It keeps its running configuration, and vtium check-config says why."
+        ),
+        Answer::NotApplied(Reason::Missing) => format!(
+            "The vtium on VT {vt} did not reload, because there is no vtium.conf. It keeps its running configuration."
+        ),
+        Answer::NotApplied(Reason::ClosedPolicy) => format!(
+            "The vtium on VT {vt} did not reload, because vtium.conf states an open policy while a closed one runs. It keeps its running configuration."
+        ),
+        Answer::TrialRunning => format!(
+            "The vtium on VT {vt} did not reload, because a trial of a configuration runs there. Install again once the trial ends."
+        ),
+        Answer::NotAllowed => format!(
+            "The vtium on VT {vt} refused to reload. It takes the request from root, from the user it runs as, and from a user logged in on one of its consoles."
+        ),
+        Answer::UnknownRequest => {
+            format!("The vtium on VT {vt} does not know the request to reload.")
+        }
+        Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
+            format!("The vtium on VT {vt} answered the request to reload: {answer}")
+        }
+    };
+    vec![line]
+}
+
+/// Why a restart is what applies the new file on VT `vt`, whose vtium
+/// can reload, from what became of its reload, `reload`: the start of the
+/// question that offers the restart.
+pub fn restart_because(vt: u16, reload: &crate::vts::Reload) -> String {
+    use crate::vts::Reload;
+    use vtium_settings::control::{Answer, Reason};
+    match reload {
+        Reload::Answered(answer @ Answer::Ok(_)) => {
+            let keys = key_list(&answer.restart_keys());
+            format!("On VT {vt}, the change to {keys} takes effect only when vtium restarts.")
+        }
+        Reload::Answered(Answer::NotApplied(Reason::ClosedPolicy)) => format!(
+            "On VT {vt}, only a restart of vtium moves from the closed policy that runs to the open one the new file states."
+        ),
+        Reload::Answered(_) | Reload::Unanswered => {
+            format!("On VT {vt}, only a restart makes sure that vtium runs with the new file.")
+        }
+    }
+}
+
+/// Why a restart is what applies the new file on the VTs `vts`, whose
+/// vtium is older than the reload: the start of the question that offers
+/// the restart.
+pub fn restart_old(vts: &[u16]) -> String {
+    let on = vt_list(vts);
+    format!("The vtium on {on} cannot reload, so only a restart applies the new file there.")
+}
+
+/// Keys as a person reads them: "login", "login and term", or "login,
+/// term, and vt".
+fn key_list(keys: &[&str]) -> String {
+    match keys {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [a, b] => format!("{a} and {b}"),
+        [first @ .., last] => {
+            let first = first.join(", ");
+            format!("{first}, and {last}")
+        }
+    }
+}
 
 /// The start of the question that offers a restart: what a restart does
 /// to the sessions on a VT.

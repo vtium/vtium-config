@@ -13,8 +13,9 @@
 //! References:
 //! - ADR-1403 D8: `history` and `restore`, and the install they share
 //!   with `install`.
-//! - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and the
-//!   step after an install of the system's file.
+//! - ADR-1201 D5: the step after an install of the system's file.
+//! - ADR-1406 D9: restore takes the same step as Save, so each running
+//!   vtium reloads the restored file and the sessions keep running.
 
 use super::{Args, Command, at_terminal, number, words};
 use crate::drafts::{From, Over, Verdict};

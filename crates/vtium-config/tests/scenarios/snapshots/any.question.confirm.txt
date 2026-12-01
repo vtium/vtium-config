@@ -25,7 +25,7 @@
  Pointer themes                   │ │├──────────┼──────────┤                                      │ 
    vtium's own pictures           │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
-   stray                          │ A size applies when vtium starts again.                         
+   stray                          │ Saving applies a size to the consoles at once.                  
  Delete the look big? The terminal desk then takes the default look.                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel                                                                              
@@ -82,7 +82,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbb.........................................
    base16-light           │ │red green yellow magenta cyan white              │ 
    paper                  │ │grey red green yellow magenta cyan white         │ 
    dusk                   │ └─────────────────────────────────────────────────┘ 
-   loose                  │ A size applies when vtium starts again.             
+   loose                  │ Saving applies a size to the consoles at once.      
  Delete the look big? The terminal desk then takes the default look.            
 ────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel                                                          
@@ -139,7 +139,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr..bbb.................................................
    set-10                         │ │├──────────┼──────────┤                                      │ 
    set-11                         │ ││ plan.txt │ 1.8 KiB  │                                      │ 
    set-12                         │ └─────────────────────────────────────────────────────────────┘ 
-   set-13                         │ A size applies when vtium starts again.                         
+   set-13                         │ Saving applies a size to the consoles at once.                  
  Delete the look card0? The terminal gpu0 then takes the default look.                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel                                                                              
@@ -196,7 +196,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..bbbbb.......................................
    set-05                 │ │red green yellow magenta cyan white              │ 
    set-06                 │ │grey red green yellow magenta cyan white         │ 
    set-07                 │ └─────────────────────────────────────────────────┘ 
-   set-08                 │ A size applies when vtium starts again.             
+   set-08                 │ Saving applies a size to the consoles at once.      
  Delete the look card0? The terminal gpu0 then takes the default look.          
 ────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel                                                          

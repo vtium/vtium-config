@@ -19,7 +19,7 @@
    base16-light           │ │red green yellow magenta cyan white              │
    paper                  │ │grey red green yellow magenta cyan white         │
    dusk                   │ └─────────────────────────────────────────────────┘
-   loose                  │ A size applies when vtium starts again.
+   loose                  │ Saving applies a size to the consoles at once.
  Keep this look? [Enter] Keep  [Esc] Go back  (10 s)
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Go back                                      [Ctrl+C] Quit
