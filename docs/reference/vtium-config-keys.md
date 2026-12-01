@@ -2024,8 +2024,8 @@ Save's question before sudo: whether to restart vtium so that the new file appli
 
 | Key | Shown as | What it does |
 |---|---|---|
-| y | Restart | Saves. Once the new file is written, vtium starts on the VTs vtium-config enables and restarts where it runs, so the new file applies now. Sessions keep running, and each screen loses its scrollback. |
-| n | Not now | Saves, and starts or restarts nothing. The new file applies on each VT when vtium next starts there. |
+| y | Restart | Saves. Once the new file is written, each running vtium that can reload applies it, vtium starts on the VTs vtium-config enables, and it restarts where a changed key waits for a restart or its vtium cannot reload. Sessions keep running, and each restarted screen loses its scrollback. |
+| n | Not now | Saves, and starts or restarts nothing. Each running vtium that can reload applies the new file now, and what waits for a start or a restart applies when vtium next starts there. |
 | Esc | Back | Goes back to the review, and saves nothing. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
