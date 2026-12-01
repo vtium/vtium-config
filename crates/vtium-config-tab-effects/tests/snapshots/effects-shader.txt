@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ Color map mine.cube                                               
+ Show: All ▾         1–20 of 21 │ Color map mine.cube                                               
                                 │                                                                   
  vtlooks                        │ file    /home/user/.config/vtium/looks/mine.cube                  
   No filter  built in           │ state   in your own folder. vtium uses a color map from there on… 
@@ -21,12 +21,12 @@
   tint        color, built      │ └───────────────────────────────────────────────────────────────┘ 
   color-blind color, built      │                                                                   
   cube        color, built      │                                                                   
+  levels      color, built      │                                                                   
   scanlines   spatial, planned  │                                                                   
   sharpen     spatial, planned  │                                                                   
   mask        spatial, planned  │                                                                   
   curvature   spatial, planned  │                                                                   
-  crt         spatial, planned  │                                                                   
-                                │                                                                   
+  glow        spatial, planned  │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 19 │ Color map mine.cube                           
+ Show: All ▾         1–15 of 21 │ Color map mine.cube                           
                                 │                                               
  vtlooks                        │ file    /home/user/.config/vtium/looks/mine.… 
   No filter  built in           │ state   in your own folder. vtium uses a col… 
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   tint        color, built      │ └───────────────────────────────────────────┘ 
   color-blind color, built      │                                               
   cube        color, built      │                                               
-  scanlines   spatial, planned  │                                               
+  levels      color, built      │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     223–245 of 263 │ Shader shader-03.glsl                                             
+ Show: All ▾     223–245 of 265 │ Shader shader-03.glsl                                             
                                 │                                                                   
   map-21.cube ● active          │ file    /etc/vtium/shaders/shader-03.glsl                         
   map-22.cube ○ not active      │ state   ○ not active · trusted                                    
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾     228–245 of 263 │ Shader shader-03.glsl                         
+ Show: All ▾     228–245 of 265 │ Shader shader-03.glsl                         
                                 │                                               
   map-26.cube ○ not active      │ file    /etc/vtium/shaders/shader-03.glsl     
   map-27.cube ● active          │ state   ○ not active · trusted                

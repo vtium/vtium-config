@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────────────────────────┐ 
+ Show: All ▾         1–20 of 21 │ ┌ the sample screen, with no filter ────────────────────────────┐ 
                                 │ │                                                               │ 
  vtlooks                        │ │                                                               │ 
   No filter  built in           │ │                                                               │ 
@@ -21,12 +21,12 @@
   tint        color, built      │                                                                   
   color-blind color, built      │                                                                   
   cube        color, built      │                                                                   
+  levels      color, built      │                                                                   
   scanlines   spatial, planned  │                                                                   
   sharpen     spatial, planned  │                                                                   
   mask        spatial, planned  │                                                                   
   curvature   spatial, planned  │                                                                   
-  crt         spatial, planned  │                                                                   
-                                │                                                                   
+  glow        spatial, planned  │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More              [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 19 │ ┌ the sample screen, with no filter ────────┐ 
+ Show: All ▾         1–15 of 21 │ ┌ the sample screen, with no filter ────────┐ 
                                 │ │                                           │ 
  vtlooks                        │ │                                           │ 
   No filter  built in           │ │                                           │ 
@@ -83,7 +83,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   tint        color, built      │                                               
   color-blind color, built      │                                               
   cube        color, built      │                                               
-  scanlines   spatial, planned  │                                               
+  levels      color, built      │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–23 of 263 │ ┌ the sample screen, with no filter ────────────────────────────┐ 
+ Show: All ▾        1–23 of 265 │ ┌ the sample screen, with no filter ────────────────────────────┐ 
                                 │ │                                                               │ 
  vtlooks                        │ │                                                               │ 
   No filter  built in           │ │                                                               │ 
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–18 of 263 │ ┌ the sample screen, with no filter ────────┐ 
+ Show: All ▾        1–18 of 265 │ ┌ the sample screen, with no filter ────────┐ 
                                 │ │                                           │ 
  vtlooks                        │ │                                           │ 
   No filter  built in           │ │                                           │ 

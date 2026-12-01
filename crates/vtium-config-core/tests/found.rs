@@ -317,10 +317,12 @@ fn every_declared_filter_is_known_built_or_planned() {
             ("tint", Layer::Color, Built::Built),
             ("color-blind", Layer::Color, Built::Built),
             ("cube", Layer::Color, Built::Built),
+            ("levels", Layer::Color, Built::Built),
             ("scanlines", Layer::Spatial, planned(4)),
             ("sharpen", Layer::Spatial, planned(4)),
             ("mask", Layer::Spatial, planned(4)),
             ("curvature", Layer::Spatial, planned(5)),
+            ("glow", Layer::Spatial, planned(5)),
             ("crt", Layer::Spatial, planned(11)),
         ]
     );
@@ -436,7 +438,7 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
     let said = found.effects.vtlook("bloom").map(|v| v.reads.clone());
     let bloom_file = places.effects.looks.join("bloom.vtlook");
     assert!(
-        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:2:", bloom_file.display())) && e.ends_with("needs scanlines, sharpen, mask, curvature or crt")),
+        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:2:", bloom_file.display())) && e.ends_with("needs scanlines, sharpen, mask, curvature, glow or crt")),
         "{said:?}"
     );
     assert_eq!(

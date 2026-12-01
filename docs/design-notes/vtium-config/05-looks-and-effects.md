@@ -594,7 +594,7 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind or cube". It adds that "A head that names this vtlook draws the built-in vtlook instead, and its log says where."
+The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A head that names this vtlook draws the built-in vtlook instead, and its log says where."
 
 A planned filter shows as planned, and a vtlook can name it already. vtium then reads the filter's settings, checks each against its range, and does nothing with it until the filter is built. Enter on scanlines shows its layer, what it does, and its settings with their defaults.
 
