@@ -43,6 +43,12 @@ Chapter 1's screens, at 100×30 in a vtium console:
 make tui-macro MACRO=tools/tui-review/book/01-first-run.vtmacro CONSOLE=vtium
 ```
 
+Chapter 5's screens of the vtlooks and the Effects tab, from the same start:
+
+```sh
+make tui-macro MACRO=tools/tui-review/book/05-effects.vtmacro CONSOLE=vtium
+```
+
 Each screenshot lands as `NAME.txt`, beside every step's screen as `step-NNNN.txt`. The book prints each screen's rows with the spaces at their ends removed.
 
 ## The book's test

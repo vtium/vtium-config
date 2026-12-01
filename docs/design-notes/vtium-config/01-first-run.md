@@ -137,37 +137,37 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 
 The filter line at the top is highlighted, and the pane at the right describes the highlighted row. The second row belongs to the configuration itself: padnoir uses one font that is installed and trusted but not active, and `[A]` activates it. Under the tree, Not installed lists a font that a font set names but no file was found for. The sample characters box draws the highlighted font. [Chapter 2](02-font-and-size.md) opens the tree.
 
-Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. The filters vtium has built are color filters, and the spatial filters such as scanlines and crt are planned: vtium reads them and does nothing with them yet. [Chapter 5](05-looks-and-effects.md) goes through them.
+Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. Each filter's row says which drawing paths draw it. The color filters draw on both the CPU path and the GPU path. The spatial filters come from the shader files, and the GPU path draws them all, while the CPU path draws only the package's scanlines and mask. vtium ships five shaders, and padnoir has all five active. [Chapter 5](05-looks-and-effects.md) goes through them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 21 │ ┌ the sample screen, with no filter ────────────────────────────┐
+ Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
  vtlooks                        │ │                                                               │
   No filter  built in           │ │                                                               │
   amber      preset             │ │                                                               │
+  crt        preset             │ │                                                               │
   green      preset, hidden     │ │                                                               │
   green      admin's, error     │ │                                                               │
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ │                                                               │
-  loose.cube not active · trust │ └───────────────────────────────────────────────────────────────┘
-  mine.cube  your own           │ This terminal shows no pictures, so vtium-config cannot show eff…
- Shaders  none installed        │
+  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
+  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
+  mine.cube  your own           │
+ Shaders                        │
+  curvature.v… ● active         │
+  glow.vtshad… ● active         │
+  mask.vtshad… ● active         │
+  scanlines.v… ● active         │
+  sharpen.vts… ● active         │
  Filters                        │
-  gamma       color, built      │
-  contrast    color, built      │
-  tint        color, built      │
-  color-blind color, built      │
-  cube        color, built      │
-  levels      color, built      │
-  scanlines   spatial, planned  │
-  sharpen     spatial, planned  │
-  mask        spatial, planned  │
-  curvature   spatial, planned  │
-  glow        spatial, planned  │
+  gamma       color: CPU+GPU    │
+  contrast    color: CPU+GPU    │
+  tint        color: CPU+GPU    │
+  color-blind color: CPU+GPU    │
+  cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
 ```
