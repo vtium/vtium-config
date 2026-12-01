@@ -107,6 +107,11 @@ pub enum Event {
     /// What the walk of the fonts in use reads on this machine, which the
     /// loop read at start and again on Read devices again.
     FontReads(vtium_config_core::ui::shared::FontReads),
+    /// The first screen shows, and the loop now reads what that screen
+    /// does not need: the resources found on this machine, which the
+    /// shared state holds as still to be read, and what the walk of the
+    /// fonts in use reads, `None` where the machine has nothing to read.
+    FirstShown(Option<vtium_config_core::ui::shared::FontReads>),
     /// What the previews read of the machine for the open document, which
     /// the loop read at start, on Read devices again and after each check.
     Facts(vtium_config_core::preview::Machine),
@@ -148,10 +153,17 @@ impl App {
     /// screen of `size`, with nothing open: on the Flow tab, the tab whose
     /// node is [`FIRST_NODE`], where `tabs` holds one, and on the first
     /// tab otherwise.
-    pub fn new(tabs: Vec<BoxTab>, shared: Shared, size: Size, color: bool) -> App {
+    ///
+    /// Where `shared` holds the resources as still to be read, the first
+    /// screen's message says they are being read, until
+    /// [`Event::FirstShown`] reads them.
+    pub fn new(tabs: Vec<BoxTab>, mut shared: Shared, size: Size, color: bool) -> App {
         let mut nav = Nav::new(tabs.len());
         if let Some(first) = tabs.iter().position(|t| t.node() == FIRST_NODE) {
             nav.go_to(first, tabs.len());
+        }
+        if shared.found.pending() {
+            shared.message = Some(reading());
         }
         App {
             nav,
@@ -167,6 +179,27 @@ impl App {
             checked: None,
             after_save: None,
         }
+    }
+
+    /// Reads what the first screen did not wait for, now that it shows:
+    /// the resources found on this machine, where they are still to be
+    /// read, and `reads`, the walk of the fonts in use. The message that
+    /// said they were being read goes, and the font helper is asked about
+    /// the fonts found.
+    fn first_shown(
+        &mut self,
+        reads: Option<vtium_config_core::ui::shared::FontReads>,
+    ) -> Vec<vtium_config_core::ui::Effect> {
+        if self.shared.found.pending() {
+            self.shared.found.again();
+        }
+        if let Some(reads) = reads {
+            self.shared.read_fonts(reads);
+        }
+        if self.shared.message.as_ref() == Some(&reading()) {
+            self.shared.message = None;
+        }
+        self.describe_found()
     }
 
     /// Says on the top row that a macro plays on a scratch copy, or live,
@@ -289,6 +322,15 @@ impl App {
         let document = self.shared.document();
         let n = document.count();
         (n > 0).then(|| words::farewell(document.name(), n))
+    }
+}
+
+/// The message the first screen shows while the resources on this
+/// machine are still to be read.
+fn reading() -> vtium_config_core::ui::Message {
+    vtium_config_core::ui::Message {
+        line: words::READING.to_owned(),
+        more: None,
     }
 }
 

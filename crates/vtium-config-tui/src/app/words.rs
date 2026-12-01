@@ -1,6 +1,7 @@
-//! What the TUI's state machine says on its own: the message line for
-//! an Actions item that cannot act or is not built, the name of a device
-//! with no connector and no name, the question before quitting with
+//! What the TUI's state machine says on its own: the message line of the
+//! first screen while the resources on this machine are read, the message
+//! line for an Actions item that cannot act or is not built, the name of a
+//! device with no connector and no name, the question before quitting with
 //! changes not saved, and the line vtium-config prints as it leaves with
 //! changes not saved.
 //!
@@ -23,6 +24,12 @@ pub fn install_acts(on: &str) -> String {
 pub fn not_built(what: &str) -> String {
     format!("{what} is not built yet.")
 }
+
+/// The message line of the first screen while vtium-config reads the
+/// fonts, effects, color schemes and pointer themes on this machine, which
+/// it reads once that screen shows.
+pub const READING: &str =
+    "Reading the fonts, effects, color schemes and pointer themes on this machine…";
 
 /// A device that came or went, in the line after Read devices again,
 /// where it has neither a connector nor a name.

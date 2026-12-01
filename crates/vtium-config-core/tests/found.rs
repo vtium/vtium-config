@@ -705,6 +705,39 @@ fn no_key_reads_a_folder() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+// The resources at a machine's places, not read yet, read no folder and
+// hold nothing; reading them again reads each folder once and finds what
+// a scan finds, so the TUI can draw its first screen before the folders
+// are read
+#[test]
+fn unread_resources_read_no_folder_until_they_are_read() {
+    let root = scratch("unread");
+    let places = machine(&root);
+    let before = found::scans();
+    let mut found = Found::unread(places.clone());
+    assert_eq!(found::scans(), before);
+    assert!(found.pending());
+    assert!(found.fonts.files().is_empty());
+    assert_eq!(found.places.as_ref(), Some(&places));
+    found.again();
+    let once = Scans {
+        fonts: before.fonts + 1,
+        effects: before.effects + 1,
+        palettes: before.palettes + 1,
+        pointers: before.pointers + 1,
+    };
+    assert_eq!(found::scans(), once);
+    assert!(!found.pending());
+    let scanned = Found::find(places);
+    let paths = |f: &Found| names(f.fonts.files().iter().map(|f| f.path()));
+    assert!(!paths(&found).is_empty());
+    assert_eq!(paths(&found), paths(&scanned));
+    assert_eq!(found.effects, scanned.effects);
+    assert_eq!(found.palettes, scanned.palettes);
+    assert_eq!(found.pointers, scanned.pointers);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[cfg(feature = "fixture")]
 mod fixtures {
     use super::*;

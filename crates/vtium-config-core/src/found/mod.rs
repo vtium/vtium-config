@@ -9,8 +9,10 @@
 //!
 //! [`Found::find`] reads every folder once, when vtium-config starts, and
 //! [`Found::again`] reads them again when the person asks to read the
-//! devices again or installs a font as a system font. Nothing else reads a
-//! folder: a tab filters and searches the lists held here, so a keypress
+//! devices again or installs a font as a system font. The TUI starts from
+//! [`Found::unread`], which holds the places and no resource, so that its
+//! first screen shows before the folders are read, and reads them with
+//! [`Found::again`] once that screen shows. Nothing else reads a folder: a tab filters and searches the lists held here, so a keypress
 //! costs no scan, even on a small board with thousands of fonts.
 //!
 //! Every resource carries the same marks ([`Resource`]): whether it passes
@@ -285,6 +287,9 @@ pub struct Found {
     pub pointers: Vec<Resource>,
     /// Where the resources were found, which [`Found::again`] reads again.
     pub places: Option<Places>,
+    /// Whether the folders at `places` are still to be read, so that the
+    /// lists hold nothing yet ([`Found::unread`]).
+    pub(crate) pending: bool,
 }
 
 impl Found {
@@ -300,7 +305,26 @@ impl Found {
             palettes: palettes::scan(&places, &origin),
             pointers: pointers::scan(&places, &origin),
             places: Some(places),
+            pending: false,
         }
+    }
+
+    /// The resources at `places`, not read yet: every list is empty until
+    /// [`Found::again`] reads the folders. The TUI starts from this, so
+    /// its first screen does not wait for the folders, which take the
+    /// longest of anything at start on a slow machine with many fonts.
+    pub fn unread(places: Places) -> Found {
+        Found {
+            places: Some(places),
+            pending: true,
+            ..Found::default()
+        }
+    }
+
+    /// Whether the folders are still to be read ([`Found::unread`]), so
+    /// that an empty list says nothing yet of what this machine holds.
+    pub fn pending(&self) -> bool {
+        self.pending
     }
 
     /// Reads every resource again at the same places, as Read devices

@@ -61,7 +61,8 @@ pub struct Shared {
     /// The devices present, which the Flow tab places on the document.
     pub present: crate::flowmodel::Present,
     /// The fonts, effects, color schemes and pointer themes found on the
-    /// machine, read at start and again on Read devices again.
+    /// machine, read once the TUI's first screen shows and again on Read
+    /// devices again.
     pub found: crate::found::Found,
     /// What the check last found, and in which document.
     pub check: Option<Check>,
@@ -206,7 +207,17 @@ impl Shared {
     /// once after each message, and the one change function after each
     /// change, Undo and Redo, so every screen that reads the states after
     /// the message reads them as the message left the document.
+    ///
+    /// While the folders are still to be read ([`Found::pending`]), the
+    /// states stay as they are, empty at start: worked out against lists
+    /// that hold nothing yet, they would show each font the document uses
+    /// as missing, and the work would delay the first screen.
+    ///
+    /// [`Found::pending`]: crate::found::Found::pending
     pub fn refresh_fonts(&mut self) -> bool {
+        if self.found.pending() {
+            return false;
+        }
         self.fonts.refresh(&self.documents, &self.found)
     }
 

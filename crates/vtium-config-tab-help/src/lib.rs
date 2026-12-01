@@ -42,7 +42,7 @@ pub mod topics;
 pub mod words;
 
 use std::borrow::Cow;
-use std::cell::Cell;
+use std::cell::{Cell, OnceCell};
 
 use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
@@ -66,10 +66,12 @@ const FIRST_VIEWER: Rect = Rect::new(0, 2, 100, 26);
 pub struct HelpTab {
     /// Whether the TUI draws color.
     color: bool,
-    /// Each topic's entries, built once.
-    entries: Vec<Vec<Entry>>,
-    /// Every line the `?` search matches, built once.
-    items: Vec<Item>,
+    /// The About topic's text where the tab was given one, `None` where
+    /// the tab reads what `vtium-config --help about` prints.
+    about: Option<String>,
+    /// Each topic's entries and the lines the search matches, built once,
+    /// the first time the tab needs them ([`HelpTab::topics`]).
+    topics: OnceCell<Topics>,
     /// The highlighted topic.
     topic: usize,
     /// The topic Left or Right goes back to from About.
@@ -84,25 +86,29 @@ pub struct HelpTab {
     viewer: Cell<Rect>,
 }
 
+/// Each topic's entries, and every line the `?` search matches.
+#[derive(Debug)]
+struct Topics {
+    entries: Vec<Vec<Entry>>,
+    items: Vec<Item>,
+}
+
 impl HelpTab {
     /// The Help tab on its first topic, in color where `color` holds. The
     /// About topic gives what `vtium-config --help about` prints, read
-    /// once here.
+    /// once, when the tab first needs its topics.
     pub fn new(color: bool) -> HelpTab {
-        let mut about = Vec::new();
-        vtium_config_core::banner::about(&mut about);
-        HelpTab::with_about(color, &String::from_utf8_lossy(&about))
+        HelpTab::with_about(color, None)
     }
 
     /// The Help tab whose About topic gives `about`, as
-    /// `vtium-config --help about` prints it.
-    pub fn with_about(color: bool, about: &str) -> HelpTab {
-        let entries = topics::entries(about);
-        let items = topics::items(&entries);
+    /// `vtium-config --help about` prints it, or, where `about` is `None`,
+    /// what that command prints, read when the tab first needs it.
+    pub fn with_about(color: bool, about: Option<&str>) -> HelpTab {
         HelpTab {
             color,
-            entries,
-            items,
+            about: about.map(str::to_owned),
+            topics: OnceCell::new(),
             topic: 0,
             before_about: 0,
             top: 0,
@@ -129,7 +135,29 @@ impl HelpTab {
 
     /// Each topic's entries.
     pub fn entries(&self) -> &[Vec<Entry>] {
-        &self.entries
+        &self.topics().entries
+    }
+
+    /// Each topic's entries and the lines the search matches, built the
+    /// first time they are needed. Laying out every topic, and drawing
+    /// the banner the About topic shows, is the most work of any tab's
+    /// start, and a slow machine would wait for it before the first screen.
+    fn topics(&self) -> &Topics {
+        self.topics.get_or_init(|| {
+            let about = self.about.clone().unwrap_or_else(|| {
+                let mut about = Vec::new();
+                vtium_config_core::banner::about(&mut about);
+                String::from_utf8_lossy(&about).into_owned()
+            });
+            let entries = topics::entries(&about);
+            let items = topics::items(&entries);
+            Topics { entries, items }
+        })
+    }
+
+    /// Every line the `?` search matches.
+    fn items(&self) -> &[Item] {
+        &self.topics().items
     }
 
     /// The lines the search keeps of each topic, or `None` while no
@@ -138,7 +166,7 @@ impl HelpTab {
         let search = self.search.as_ref()?;
         let mut kept = vec![Kept::new(); TOPICS.len()];
         for m in search.matches() {
-            if let Some(item) = self.items.get(*m)
+            if let Some(item) = self.items().get(*m)
                 && let Some(k) = kept.get_mut(item.topic)
             {
                 k.insert((item.entry, item.cell));
@@ -169,7 +197,10 @@ impl HelpTab {
     fn page(&self, width: u16) -> Page {
         let kept = self.kept();
         let topic_kept = kept.as_ref().and_then(|k| k.get(self.topic));
-        let entries = self.entries.get(self.topic).map_or(&[][..], Vec::as_slice);
+        let entries = self
+            .entries()
+            .get(self.topic)
+            .map_or(&[][..], Vec::as_slice);
         page::lay(entries, topic_kept, usize::from(width), self.color)
     }
 
@@ -234,7 +265,7 @@ impl HelpTab {
 
     /// The topic of the line numbered `item`, by its index in [`TOPICS`].
     fn topic_of(&self, item: usize) -> Option<usize> {
-        self.items.get(item).map(|i| i.topic)
+        self.items().get(item).map(|i| i.topic)
     }
 
     /// Keeps `search`, the shell's search after a key that changed it.
@@ -344,7 +375,7 @@ impl Tab<Shared, Action, Command> for HelpTab {
     fn find_items(&self, _shared: &Shared) -> Vec<FindItem> {
         TOPICS
             .iter()
-            .zip(&self.entries)
+            .zip(self.entries())
             .enumerate()
             .map(|(index, (t, entries))| FindItem {
                 name: t.name.to_owned(),
@@ -377,7 +408,7 @@ impl Tab<Shared, Action, Command> for HelpTab {
     /// text with the role of its first run. A node over no tab, such as a
     /// menu or a sheet, has no topic.
     fn keys_help(&self, node: &'static str, width: u16) -> Option<Vec<(String, Role)>> {
-        let entries = topics::for_node(node).and_then(|t| self.entries.get(t))?;
+        let entries = topics::for_node(node).and_then(|t| self.entries().get(t))?;
         let page = page::lay(entries, None, usize::from(width), false);
         Some(
             page.lines
@@ -414,7 +445,7 @@ impl Searchable for HelpTab {
     }
 
     fn count(&self) -> usize {
-        self.items.len()
+        self.items().len()
     }
 
     /// The highlighted topic's line that the search highlights, or else
@@ -423,7 +454,7 @@ impl Searchable for HelpTab {
     fn highlighted(&self) -> Option<usize> {
         let in_topic = |i: &usize| self.topic_of(*i) == Some(self.topic);
         match self.search.as_ref() {
-            None => self.items.iter().position(|i| i.topic == self.topic),
+            None => self.items().iter().position(|i| i.topic == self.topic),
             Some(s) => s
                 .highlighted()
                 .filter(in_topic)
@@ -434,8 +465,24 @@ impl Searchable for HelpTab {
     /// The `topic` field of a line: the topic's name, then the line.
     fn text(&self, item: usize, field: usize) -> Option<Cow<'_, str>> {
         (field == 0)
-            .then(|| self.items.get(item))
+            .then(|| self.items().get(item))
             .flatten()
             .map(|i| Cow::Borrowed(i.text.as_str()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Building the tab lays out no topic and draws no banner: the TUI
+    /// builds every tab before its first screen, which is the Flow tab's,
+    /// so the topics wait until a screen first needs them.
+    #[test]
+    fn the_tab_lays_out_its_topics_only_when_a_screen_first_needs_them() {
+        let tab = HelpTab::new(false);
+        assert!(tab.topics.get().is_none());
+        assert_eq!(tab.entries().len(), TOPICS.len());
+        assert!(tab.topics.get().is_some());
     }
 }
