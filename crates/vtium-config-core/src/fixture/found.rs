@@ -289,7 +289,7 @@ pub fn padnoir_effects() -> Effects {
                 "green",
                 From::Administrator,
                 vec![filter(false, "glow", &[], Built::Unknown)],
-                Err("/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind or cube".to_owned()), // not on screen: the fixture's stand-in for a machine
+                Err("/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels".to_owned()), // not on screen: the fixture's stand-in for a machine
                 &[],
             ),
             vtlook(
@@ -595,7 +595,7 @@ fn large_effects() -> Effects {
         if bloom {
             let file = look.file.clone().unwrap_or_default();
             look.reads = Err(format!(
-                "{}:9: spatial filter 2 of 2, bloom: checking: found bloom, needs scanlines, sharpen, mask, curvature or crt", // not on screen: the fixture's stand-in for a machine
+                "{}:9: spatial filter 2 of 2, bloom: checking: found bloom, needs scanlines, sharpen, mask, curvature, glow or crt", // not on screen: the fixture's stand-in for a machine
                 file.display()
             ));
         }

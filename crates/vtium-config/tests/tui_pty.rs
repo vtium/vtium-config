@@ -977,7 +977,8 @@ fn saving_the_system_s_files_runs_exactly_sudo_vtium_config_apply_dir() {
         "#!/bin/sh\ngrep '^SigBlk' /proc/self/status > \"$0.sigblk\"\nprintf '%s\\n' \"$@\" > \"$0.argv\"\necho 'the stand-in installs nothing'\nexit 1\n",
     );
     // the draft starts as the shipped example, which the check passes on
-    // any machine with a display and a keyboard, whatever the system's own
+    // any machine, since the stand-in for vtium checks without the
+    // machine's devices ([`no_status`]), whatever the system's own
     // vtium.conf holds
     let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
     let drafts = root.join("config/vtium/drafts");
@@ -1289,12 +1290,20 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
 /// A stand-in for vtium under `root` that runs this build's console for
 /// everything but `vtium console status`, which it fails, so a save of
 /// the system's file asks nothing whatever runs on this machine.
+///
+/// `vtium check-config` runs with `--no-devices`, so the check reads the
+/// rules alone and never this machine's displays and input devices. A
+/// machine whose displays all read as disconnected, as a desktop's do
+/// while its monitors sleep, otherwise gets a note for each built-in rule
+/// that matches nothing and two more for the missing display, and the
+/// longer output pushes the line of sudo's stand-in off Save's last
+/// screen.
 fn no_status(root: &Path) -> PathBuf {
     let stand_in = root.join("vtium-no-status");
     script::executable(
         &stand_in,
         &format!(
-            "#!/bin/sh\n[ \"$1 $2\" = 'console status' ] && {{ echo 'vtium console status: not here' >&2; exit 1; }}\nexec '{}' \"$@\"\n",
+            "#!/bin/sh\n[ \"$1 $2\" = 'console status' ] && {{ echo 'vtium console status: not here' >&2; exit 1; }}\n[ \"$1\" = check-config ] && {{ shift; exec '{0}' check-config --no-devices \"$@\"; }}\nexec '{0}' \"$@\"\n",
             console_bin::vtium().display()
         ),
     );

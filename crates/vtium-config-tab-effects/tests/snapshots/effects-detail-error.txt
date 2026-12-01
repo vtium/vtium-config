@@ -8,7 +8,7 @@
    Reads     does not read: 1 error                                                                 
                                                                                                     
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma,   
-   contrast, tint, color-blind or cube                                                              
+   contrast, tint, color-blind, cube or levels                                                      
                                                                                                     
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
@@ -70,7 +70,7 @@ bbbbbbbbbbbbb...................................................................
    Reads     does not read: 1 error                                             
                                                                                 
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found  
-   glow, needs gamma, contrast, tint, color-blind or cube                       
+   glow, needs gamma, contrast, tint, color-blind, cube or levels               
                                                                                 
  A head that names this vtlook draws the built-in vtlook instead, and its log   
  says where.                                                                    
@@ -121,7 +121,7 @@ bbbbbbbbbbbbb...................................................................
    Reads     does not read: 1 error                                                                 
                                                                                                     
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom: checking: found bloom,   
-   needs scanlines, sharpen, mask, curvature or crt                                                 
+   needs scanlines, sharpen, mask, curvature, glow or crt                                           
                                                                                                     
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
@@ -183,7 +183,8 @@ bbbbbbbbbbbbbbbb................................................................
    Reads     does not read: 1 error                                             
                                                                                 
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom:      
-   checking: found bloom, needs scanlines, sharpen, mask, curvature or crt      
+   checking: found bloom, needs scanlines, sharpen, mask, curvature, glow or    
+   crt                                                                          
                                                                                 
  A head that names this vtlook draws the built-in vtlook instead, and its log   
  says where.                                                                    
@@ -197,7 +198,6 @@ bbbbbbbbbbbbbbbb................................................................
                                                                                 
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
-                                                                                
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More         [q] Quit 
 -- attributes without color --

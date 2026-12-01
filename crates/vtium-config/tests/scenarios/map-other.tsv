@@ -2647,7 +2647,6 @@ other effects(Filters)	Alt-P	other any.problems
 other effects(Filters)	Alt-S	other settings(Settings)	
 other effects(Filters)	Click File	other any.menu.file(item 0)	
 other effects(Filters)	Click button	other effects.effect	
-other effects(Filters)	Click row	other effects(Show:)	
 other effects(Filters)	Click tab	other looks(Looks)	
 other effects(Filters)	Ctrl-C	other left	exit 0
 other effects(Filters)	Ctrl-F	other any.find	
@@ -2676,7 +2675,6 @@ other effects(Filters) +unsaved	Alt-P	other any.problems +unsaved
 other effects(Filters) +unsaved	Alt-S	other settings(Settings) +unsaved	
 other effects(Filters) +unsaved	Click File	other any.menu.file(item 0) +unsaved	
 other effects(Filters) +unsaved	Click button	other effects.effect +unsaved	
-other effects(Filters) +unsaved	Click row	other effects(Show:) +unsaved	
 other effects(Filters) +unsaved	Click tab	other looks(Looks) +unsaved	
 other effects(Filters) +unsaved	Ctrl-C	other left	exit 0
 other effects(Filters) +unsaved	Ctrl-F	other any.find +unsaved	
@@ -2706,7 +2704,6 @@ other effects(Filters; undo)	Alt-P	other any.problems(undo)
 other effects(Filters; undo)	Alt-S	other settings(Settings; undo)	
 other effects(Filters; undo)	Click File	other any.menu.file(item 0; undo)	
 other effects(Filters; undo)	Click button	other effects.effect(undo)	
-other effects(Filters; undo)	Click row	other effects(Show:; undo)	
 other effects(Filters; undo)	Click tab	other looks(Looks; undo)	
 other effects(Filters; undo)	Ctrl-C	other left	exit 0
 other effects(Filters; undo)	Ctrl-F	other any.find(undo)	
@@ -2737,7 +2734,6 @@ other effects(Filters; undo) +unsaved	Alt-S	other settings(Settings; undo) +unsa
 other effects(Filters; undo) +unsaved	Click File	other any.menu.file(item 0; undo) +unsaved	
 other effects(Filters; undo) +unsaved	Click button	other effects.effect(undo) +unsaved	
 other effects(Filters; undo) +unsaved	Click facts	other any.changes(undo) +unsaved	
-other effects(Filters; undo) +unsaved	Click row	other effects(Show:; undo) +unsaved	
 other effects(Filters; undo) +unsaved	Click tab	other looks(Looks; undo) +unsaved	
 other effects(Filters; undo) +unsaved	Ctrl-C	other left	exit 0
 other effects(Filters; undo) +unsaved	Ctrl-F	other any.find(undo) +unsaved	

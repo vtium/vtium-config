@@ -142,7 +142,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────────────────────────┐
+ Show: All ▾         1–20 of 21 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
  vtlooks                        │ │                                                               │
   No filter  built in           │ │                                                               │
@@ -162,12 +162,12 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
   tint        color, built      │
   color-blind color, built      │
   cube        color, built      │
+  levels      color, built      │
   scanlines   spatial, planned  │
   sharpen     spatial, planned  │
   mask        spatial, planned  │
   curvature   spatial, planned  │
-  crt         spatial, planned  │
-                                │
+  glow        spatial, planned  │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
 ```
