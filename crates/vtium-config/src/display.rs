@@ -1,9 +1,8 @@
 //! The displays as the TUI and `preview` see them, read from sysfs without
-//! opening a card: each connected connector's name, its card's udev
-//! `ID_PATH`, the modes it offers, and the physical size its EDID states,
-//! from which the density a size's picture is drawn at comes (ADR-1201 D4,
-//! in ADR-1200 D17's order: vtium.conf's `display-dpi`, else this, else
-//! 96).
+//! opening a card: each connected connector's name, its card's path, the
+//! modes it offers, and the physical size its EDID states, from which the
+//! density a size's picture is drawn at comes (ADR-1201 D4, in ADR-1200
+//! D17's order: vtium.conf's `display-dpi`, else this, else 96).
 //!
 //! A display runs at the mode that vtium.conf's `mode` lines set for it,
 //! where it offers a mode of that size, and at its preferred mode, the
@@ -12,6 +11,12 @@
 //! then one naming the connector, then one naming neither. sysfs lists
 //! each mode's size and not its refresh rate, so a line's rate decides
 //! nothing here.
+//!
+//! A card's path is the one udev's `path_id` gives it, read from sysfs by
+//! vtium-platform's `path_id::of`. vtium takes the same path where udev
+//! gave the card no `ID_PATH`, so the `card:` and `connector:` rules and
+//! the `mode` lines that vtium-config writes name the card as vtium sees
+//! it with or without a udev daemon.
 //!
 //! The console takes a display's physical size from its DRM connector,
 //! which the kernel fills from the EDID, else from the EDID in sysfs.
@@ -25,6 +30,7 @@ use std::io::Read;
 use std::path::Path;
 
 use vtium_platform::display::{Density, Edid};
+use vtium_platform::path_id;
 use vtium_settings::{key_line, split};
 
 /// The bytes read of a connector's `edid`: its base block, all that
@@ -44,20 +50,20 @@ const MODE_NAME_MAX: usize = 63;
 /// so vtium-config leaves that line out as vtium does.
 const MODE_SIDE_MAX: u32 = 65_535;
 
-/// The length of a PCI device's address in sysfs, `DDDD:BB:DD.F`.
-const PCI_ADDRESS_LEN: usize = 12;
-
 /// A connected display: its preferred mode in pixels, its physical size in
 /// millimetres where its EDID states one, its connector's name, its card's
-/// udev `ID_PATH` where sysfs shows it, and the size of each mode it
-/// offers, preferred first.
+/// path where its card has one, and the size of each mode it offers,
+/// preferred first.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Display {
     pub pixels: (u32, u32),
     pub mm: Option<(u32, u32)>,
     /// The connector's name, as `DP-1` or `HDMI-A-1`.
     pub connector: String,
-    /// udev's `ID_PATH` of the card, as `pci-0000:03:00.0`.
+    /// The card's path as udev's `path_id` names it, as
+    /// `pci-0000:03:00.0`, read from sysfs. A card on a bus `path_id`
+    /// names no path for has none, so only the `mode` lines that name no
+    /// card apply to it.
     pub card: Option<String>,
     /// The size of each mode the display offers, in sysfs's order.
     pub modes: Vec<(u32, u32)>,
@@ -199,28 +205,6 @@ fn first_mode(text: &str) -> Option<(u32, u32)> {
     all_modes(text).first().copied()
 }
 
-/// udev's `ID_PATH` of the card whose sysfs directory is `card`, as udev's
-/// `path_id` names the two kinds of card a console draws on: `pci-` and
-/// the PCI device's address, or `platform-` and the platform device's
-/// name. A card on any other bus has none here, so only the `mode` lines
-/// that name no card apply to it.
-fn card_path(card: &Path) -> Option<String> {
-    let device = std::fs::canonicalize(card.join("device")).ok()?;
-    let name = device.file_name()?.to_str()?;
-    let pci = |n: &str| {
-        let b = n.as_bytes();
-        b.len() == PCI_ADDRESS_LEN
-            && b.get(4) == Some(&b':')
-            && b.get(7) == Some(&b':')
-            && b.get(10) == Some(&b'.')
-    };
-    if pci(name) {
-        return Some(format!("pci-{name}"));
-    }
-    let platform = device.components().any(|c| c.as_os_str() == "platform");
-    platform.then(|| format!("platform-{name}"))
-}
-
 /// At most `max` bytes of the file at `path`.
 fn read(path: &Path, max: u64) -> Option<Vec<u8>> {
     let mut bytes = Vec::new();
@@ -265,7 +249,7 @@ pub fn displays(sys: &Path) -> Vec<Display> {
                 pixels,
                 mm,
                 connector: connector.to_owned(),
-                card: card_path(&class.join(card)),
+                card: path_id::of(sys, &class.join(card)),
                 modes,
             })
         })
@@ -436,31 +420,125 @@ mod tests {
         assert_eq!(sizes, [(640, 480), (side, 480)]);
     }
 
+    /// A device at `dir` under `root`'s `devices`, on `bus` where it names
+    /// one, with the `uevent` file every device in sysfs has.
+    fn device(root: &Path, dir: &str, bus: Option<&str>) {
+        let at = root.join("devices").join(dir);
+        std::fs::create_dir_all(&at).expect("device");
+        std::fs::write(at.join("uevent"), "").expect("uevent");
+        if let Some(bus) = bus {
+            let up = "../".repeat(dir.split('/').count() + 1);
+            std::os::unix::fs::symlink(format!("{up}bus/{bus}"), at.join("subsystem"))
+                .expect("subsystem");
+        }
+    }
+
+    /// The card `card` (major 226, `minor`) on the device at `parent`
+    /// under `root`, with its connector `connector` connected and offering
+    /// `modes`, each linked from `class/drm` as sysfs links them.
+    fn card(root: &Path, parent: &str, card: &str, minor: u32, connector: &str, modes: &str) {
+        let dir = format!("devices/{parent}/drm/{card}");
+        let at = root.join(&dir);
+        let port = at.join(format!("{card}-{connector}"));
+        std::fs::create_dir_all(&port).expect("connector");
+        std::fs::write(at.join("uevent"), "DEVTYPE=drm_minor\n").expect("uevent");
+        std::fs::write(at.join("dev"), format!("226:{minor}\n")).expect("dev");
+        std::fs::write(port.join("status"), "connected\n").expect("status");
+        std::fs::write(port.join("modes"), modes).expect("modes");
+        let class = root.join("class/drm");
+        std::fs::create_dir_all(&class).expect("class");
+        let link = |name: &str, to: &str| {
+            std::os::unix::fs::symlink(format!("../../{to}"), class.join(name)).expect("link");
+        };
+        link(card, &dir);
+        link(
+            &format!("{card}-{connector}"),
+            &format!("{dir}/{card}-{connector}"),
+        );
+    }
+
+    /// A stand-in sysfs under a directory of its own named `name`, with
+    /// no udev daemon: a GPU behind a PCI bridge, and the browser demo's
+    /// virtio-gpu card on the platform bus.
+    fn machine(name: &str) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "vtium-config-display-{name}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        device(&root, "pci0000:00", None);
+        device(&root, "pci0000:00/0000:00:01.0", Some("pci"));
+        device(&root, "pci0000:00/0000:00:01.0/0000:03:00.0", Some("pci"));
+        card(
+            &root,
+            "pci0000:00/0000:00:01.0/0000:03:00.0",
+            "card1",
+            1,
+            "DP-1",
+            "5120x1440\n7680x4320\n1920x1080i\n",
+        );
+        device(&root, "platform", None);
+        device(&root, "platform/kwvirtio.0", Some("platform"));
+        device(&root, "platform/kwvirtio.0/virtio0", Some("virtio"));
+        card(
+            &root,
+            "platform/kwvirtio.0/virtio0",
+            "card0",
+            0,
+            "Virtual-1",
+            "1024x768\n",
+        );
+        root
+    }
+
     #[test]
     fn displays_name_their_connector_card_and_modes() {
-        let root =
-            std::env::temp_dir().join(format!("vtium-config-display-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let device = root.join("devices/pci0000:00/0000:00:01.0/0000:03:00.0");
-        let class = root.join("class/drm");
-        let dp = class.join("card1-DP-1");
-        std::fs::create_dir_all(&device).expect("device");
-        std::fs::create_dir_all(class.join("card1")).expect("card");
-        std::fs::create_dir_all(&dp).expect("connector");
-        std::os::unix::fs::symlink(&device, class.join("card1/device")).expect("link");
-        std::fs::write(dp.join("status"), "connected\n").expect("status");
-        std::fs::write(dp.join("modes"), "5120x1440\n7680x4320\n1920x1080i\n").expect("modes");
+        let root = machine("named");
         let found = displays(&root);
         let _ = std::fs::remove_dir_all(&root);
         assert_eq!(
             found,
-            [Display {
-                pixels: PREFERRED,
-                mm: None,
-                connector: "DP-1".to_owned(),
-                card: Some("pci-0000:03:00.0".to_owned()),
-                modes: vec![PREFERRED, EIGHT_K, (1920, 1080)],
-            }]
+            [
+                Display {
+                    pixels: (1024, 768),
+                    mm: None,
+                    connector: "Virtual-1".to_owned(),
+                    card: Some("platform-kwvirtio.0".to_owned()),
+                    modes: vec![(1024, 768)],
+                },
+                Display {
+                    pixels: PREFERRED,
+                    mm: None,
+                    connector: "DP-1".to_owned(),
+                    card: Some("pci-0000:03:00.0".to_owned()),
+                    modes: vec![PREFERRED, EIGHT_K, (1920, 1080)],
+                }
+            ]
         );
+    }
+
+    // ADR-1401 D4: vtium-config shows each display's card by the path
+    // vtium matches, as `vtium check-config` lists it, on a machine with
+    // no udev daemon
+    #[test]
+    fn the_tool_names_each_card_as_vtium_does() {
+        let root = machine("agree");
+        let roots = vtium_platform::listing::Roots {
+            sys: root.clone(),
+            udev_data: root.join("udev"),
+        };
+        let listed: Vec<(String, Option<String>)> = vtium_platform::listing::list(&roots, "seat0")
+            .cards
+            .into_iter()
+            .flat_map(|c| c.displays)
+            .map(|d| (d.connector, d.card))
+            .collect();
+        let shown: Vec<(String, Option<String>)> = displays(&root)
+            .into_iter()
+            .map(|d| (d.connector, d.card))
+            .collect();
+        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(shown, listed);
+        assert!(shown.iter().all(|(_, card)| card.is_some()), "{shown:?}");
     }
 }
