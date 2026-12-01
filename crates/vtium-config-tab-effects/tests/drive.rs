@@ -319,7 +319,7 @@ fn the_detail_scrolls_under_its_title_and_esc_goes_back_to_the_same_item() {
     assert_eq!(rows_of(&screen(&tab, &shared, 80, 25, true)), first);
     act(&mut tab, &shared, "esc.layer");
     assert_eq!(tab.node(), "effects");
-    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(6)));
     assert!(
         first.iter().any(|r| r.contains("Filter scanlines")),
         "{first:#?}"
@@ -353,10 +353,12 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
             "tint",
             "color-blind",
             "cube",
+            "levels",
             "scanlines",
             "sharpen",
             "mask",
             "curvature",
+            "glow",
             "crt"
         ]
     );
@@ -373,8 +375,8 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
         "{}",
         row("curvature")
     );
-    repeat(&mut tab, &shared, "down.view", 6);
-    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    repeat(&mut tab, &shared, "down.view", 7);
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(6)));
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     for said in [
         "Show: Filters ▾",

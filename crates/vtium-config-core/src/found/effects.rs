@@ -64,13 +64,14 @@ pub enum Built {
 /// the administrator's own, waits for the spatial layer itself.
 ///
 /// References:
-/// - ADR-1304 D8: scanlines, sharpen and mask are the spatial layer's first shader files, and curvature follows in a slice of its own.
-/// - ADR-1304 D13: slice 4 builds the spatial layer, slice 5 curvature, and slice 11 Ghostty's dialect, crt's.
-pub const PLANNED: [(&str, u8); 5] = [
+/// - ADR-1304 D8: scanlines, sharpen and mask are the spatial layer's first shader files, and curvature and glow follow.
+/// - ADR-1304 D13: slice 4 builds the spatial layer, slice 5 curvature and glow, and slice 11 Ghostty's dialect, crt's.
+pub const PLANNED: [(&str, u8); 6] = [
     ("scanlines", 4),
     ("sharpen", 4),
     ("mask", 4),
     ("curvature", 5),
+    ("glow", 5),
     ("crt", 11),
 ];
 

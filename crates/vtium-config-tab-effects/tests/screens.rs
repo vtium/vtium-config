@@ -125,7 +125,7 @@ fn the_list_opens_on_its_filter_line_with_its_groups() {
                     words::SAMPLE_PLAIN,
                 ],
             ),
-            ("large", &["of 263"]),
+            ("large", &["of 265"]),
         ],
         |tab, shared, _, w, h| {
             screen(tab, shared, w, h, true);
