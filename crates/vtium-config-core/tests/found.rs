@@ -732,12 +732,14 @@ mod fixtures {
             [
                 ("default", From::BuiltIn, false),
                 ("amber", From::Preset, false),
+                ("crt", From::Preset, false),
                 ("green", From::Preset, true),
                 ("green", From::Administrator, false),
                 ("sepia", From::Administrator, false),
             ]
         );
         assert_eq!(found.effects.maps.len(), 4);
+        assert_eq!(found.effects.shaders.len(), 5);
         assert_eq!(found.palettes.files.len(), 5);
         assert_eq!(found.pointers.len(), 3);
         // Monospaced keeps DejaVu Sans Mono, Terminus and Cullet Mono

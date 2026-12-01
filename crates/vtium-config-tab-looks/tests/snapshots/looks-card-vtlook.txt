@@ -11,10 +11,10 @@
    Pointer theme ┌────────────────────────┐m vtium.conf                                             
                  │ ● No filter            │                                                         
  A size applies w│ ○ amber                │                                                         
-                 │ ○ green, does not read │                                                         
- Fonts by role   │ ○ sepia                │                                        ○ not all active 
-   Text          └────────────────────────┘                      ✗ missing  [Enter] says why        
-                                                                                                    
+                 │ ○ crt                  │                                                         
+ Fonts by role   │ ○ green, does not read │                                        ○ not all active 
+   Text          │ ○ sepia                │                      ✗ missing  [Enter] says why        
+                 └────────────────────────┘                                                         
                                                                                                     
                                                                                                     
                                                                                                     
@@ -73,10 +73,10 @@
    Pointer theme ┌────────────────────────┐m vtium.conf                         
                  │ ● No filter            │                                     
  A size applies w│ ○ amber                │                                     
-                 │ ○ green, does not read │                                     
- Fonts by role   │ ○ sepia                │                    ○ not all active 
-   Text          └────────────────────────┘        ✗ missing  [Enter] says why  
-                                                                                
+                 │ ○ crt                  │                                     
+ Fonts by role   │ ○ green, does not read │                    ○ not all active 
+   Text          │ ○ sepia                │        ✗ missing  [Enter] says why  
+                 └────────────────────────┘                                     
                                                                                 
                                                                                 
                                                                                 
