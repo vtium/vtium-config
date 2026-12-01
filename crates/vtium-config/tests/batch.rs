@@ -118,11 +118,19 @@ impl Fixture {
     }
 }
 
-/// Each font file of a fresh install, as the batch file lists it.
+/// Each font file of a fresh install, as the batch file lists it: in the
+/// package's font folder of the tests' machine, where the test build reads
+/// it ([`home::vars`]).
 fn fresh_fonts() -> Vec<String> {
+    let machine = home::vars()
+        .into_iter()
+        .find(|(var, _)| *var == vtium_config_core::places::SYSTEM_ROOT)
+        .map(|(_, dir)| dir)
+        .expect("the tests' machine");
+    let folder = machine.join(vtium_settings::batch::PACKAGE_FONTS.trim_start_matches('/'));
     vtium_settings::batch::FRESH_FONTS
         .iter()
-        .map(|f| format!("{}/{f}", vtium_settings::batch::PACKAGE_FONTS))
+        .map(|f| folder.join(f).display().to_string())
         .collect()
 }
 

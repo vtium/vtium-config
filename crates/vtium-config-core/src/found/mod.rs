@@ -214,85 +214,25 @@ impl Places {
     /// install writes and the document counts as installed.
     ///
     /// A test build reads the machine's folders where the test lays them
-    /// out (`places::test_machine_path`), so a test that runs
-    /// the binary never finds this machine's fonts, effects, pointers or
-    /// batch.
+    /// out (`places::test_machine_path`), so a test that runs the binary
+    /// never finds this machine's fonts, effects, color schemes, pointers
+    /// or batch. Each part reads them so itself, for every reader of those
+    /// folders: `discover::Folders::of_user`, `effects::Folders::system`,
+    /// `schemes::folders`, `pointers::Folders::system` and
+    /// `places::system_batch_places`.
     pub fn system(conf: Option<&str>, euid: u32, targets: &crate::apply::Targets) -> Places {
         let config = std::env::var_os("XDG_CONFIG_HOME")
             .filter(|c| !c.is_empty())
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
             .filter(|c| c.is_absolute());
-        let places = Places {
+        Places {
             fonts: crate::discover::Folders::of_user(conf),
             effects: effects::Folders::system(config),
             palettes: crate::schemes::folders(targets),
             pointers: pointers::Folders::system(),
-            batch: vtium_settings::batch::Places::system(),
+            batch: crate::places::system_batch_places(),
             euid,
-        };
-        #[cfg(any(test, feature = "test-hooks"))]
-        let places = places.read_at(targets, &crate::places::test_machine_path);
-        places
-    }
-
-    /// These places with each of the machine's folders read at `at` of
-    /// it, as a test build reads them
-    /// (`places::test_machine_path`). The folders that
-    /// `font-paths` names, the person's own folders and the color schemes'
-    /// folder an install to `targets` writes stay as they are.
-    #[cfg(any(test, feature = "test-hooks"))]
-    fn read_at(self, targets: &crate::apply::Targets, at: &dyn Fn(&Path) -> PathBuf) -> Places {
-        use crate::discover::Place;
-        let fonts = crate::discover::Folders {
-            folders: self
-                .fonts
-                .folders
-                .into_iter()
-                .map(|f| match f.place {
-                    Place::System | Place::Vtium | Place::Console => crate::discover::Folder {
-                        path: at(&f.path),
-                        place: f.place,
-                    },
-                    Place::FontPaths | Place::User => f,
-                })
-                .collect(),
-            packages: at(&self.fonts.packages),
-            local: at(&self.fonts.local),
-        };
-        let effects = effects::Folders {
-            presets: at(&self.effects.presets),
-            looks: at(&self.effects.looks),
-            shaders: self.effects.shaders.iter().map(|s| at(s)).collect(),
-            ..self.effects
-        };
-        let install = crate::schemes::folder(targets);
-        let palettes = self
-            .palettes
-            .into_iter()
-            .map(|p| if p == install { p } else { at(&p) })
-            .collect();
-        let pointers = pointers::Folders {
-            svg: at(&self.pointers.svg),
-            icons: self.pointers.icons.iter().map(|i| at(i)).collect(),
-        };
-        let b = &self.batch;
-        let batch = vtium_settings::batch::Places {
-            file: at(&b.file),
-            vconsole_conf: at(&b.vconsole_conf),
-            cmdline: at(&b.cmdline),
-            fonts: at(&b.fonts),
-            palettes: at(&b.palettes),
-            pointers: at(&b.pointers),
-            console_font_folders: b.console_font_folders.iter().map(|f| at(f)).collect(),
-        };
-        Places {
-            fonts,
-            effects,
-            palettes,
-            pointers,
-            batch,
-            euid: self.euid,
         }
     }
 }
@@ -425,82 +365,34 @@ fn stem(path: &Path, suffix: &str) -> String {
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    reason = "a test fails by panicking"
-)]
+#[expect(clippy::expect_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
-    use crate::discover::Place;
 
-    /// A test build reads every one of the machine's folders where the
-    /// test lays the machine out, and leaves the folders that are the
-    /// test's already as they are: those `font-paths` names, the person's
-    /// own, and the folder an install of the test's writes schemes into.
+    /// A test build reads the effects' and the pointers' folders where
+    /// the test lays the machine out, and leaves the person's own folders
+    /// as they are.
     #[test]
-    fn a_test_build_reads_each_machine_folder_where_the_test_lays_it_out() {
-        let targets = crate::apply::Targets {
-            configdir: PathBuf::from("/t/conf"),
-            frits: Ok(PathBuf::from("/t/conf/fonts")),
-            vtium: "vtium".into(),
-        };
-        let system = Places {
-            fonts: crate::discover::Folders::system(
-                Some("font-paths=/t/paths\n"),
-                Some(Path::new("/t/home")),
-                None,
-            ),
-            effects: effects::Folders::system(Some(PathBuf::from("/t/home/.config"))),
-            palettes: crate::schemes::folders(&targets),
-            pointers: pointers::Folders::system(),
-            batch: vtium_settings::batch::Places::system(),
-            euid: 1000,
-        };
+    fn a_test_build_reads_the_effects_and_pointers_where_the_test_lays_them_out() {
         let root = Path::new("/m");
-        let read = system.clone().read_at(&targets, &|p| {
-            root.join(p.strip_prefix("/").expect("absolute"))
-        });
-        let mut kept = Vec::new();
-        for (was, now) in system.fonts.folders.iter().zip(&read.fonts.folders) {
-            assert_eq!(was.place, now.place);
-            match was.place {
-                Place::System | Place::Vtium | Place::Console => {
-                    assert!(now.path.starts_with(root), "{}", now.path.display());
-                }
-                Place::FontPaths | Place::User => kept.push(now.path.clone()),
-            }
-        }
-        assert_eq!(
-            kept,
-            [
-                PathBuf::from("/t/paths"),
-                PathBuf::from("/t/home/.local/share/fonts"),
-                PathBuf::from("/t/home/.fonts"),
-            ]
-        );
-        assert_eq!(read.fonts.packages, Path::new("/m/usr/share/fonts"));
-        assert_eq!(read.fonts.local, Path::new("/m/usr/local/share/fonts"));
-        let e = &read.effects;
-        for path in [&e.presets, &e.looks].into_iter().chain(&e.shaders) {
-            assert!(path.starts_with(root), "{}", path.display());
-        }
-        assert_eq!(e.own_looks, system.effects.own_looks);
-        assert_eq!(e.own_shaders, system.effects.own_shaders);
-        assert_eq!(read.palettes[0], Path::new("/t/conf/palettes"));
-        assert!(read.palettes[1].starts_with(root));
-        let p = &read.pointers;
-        for path in std::iter::once(&p.svg).chain(&p.icons) {
-            assert!(path.starts_with(root), "{}", path.display());
-        }
-        let b = &read.batch;
-        for path in [&b.file, &b.vconsole_conf, &b.cmdline, &b.fonts, &b.palettes]
+        let at = |p: &Path| root.join(p.strip_prefix("/").expect("absolute"));
+        let own = Some(PathBuf::from("/t/home/.config"));
+        let system = effects::Folders::system(own);
+        let read = system.clone().read_at(&at);
+        for path in [&read.presets, &read.looks]
             .into_iter()
-            .chain([&b.pointers])
-            .chain(&b.console_font_folders)
+            .chain(&read.shaders)
         {
             assert!(path.starts_with(root), "{}", path.display());
         }
-        assert_eq!(read.euid, 1000);
+        assert_eq!(read.shaders.len(), system.shaders.len());
+        assert_eq!(read.own_looks, system.own_looks);
+        assert_eq!(read.own_shaders, system.own_shaders);
+        let pointers = pointers::Folders::system();
+        let read = pointers.clone().read_at(&at);
+        for path in std::iter::once(&read.svg).chain(&read.icons) {
+            assert!(path.starts_with(root), "{}", path.display());
+        }
+        assert_eq!(read.icons.len(), pointers.icons.len());
     }
 }

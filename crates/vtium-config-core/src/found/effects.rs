@@ -240,14 +240,34 @@ pub const MAP_SUFFIX: &str = ".cube";
 impl Folders {
     /// The folders vtium reads, and the person's own under `config`, the
     /// person's configuration folder, such as `~/.config`.
+    ///
+    /// A test build reads the folders vtium reads where the test lays the
+    /// machine out (`places::test_machine_path`), so a test never finds
+    /// this machine's vtlooks, color maps or shaders.
     pub fn system(config: Option<PathBuf>) -> Folders {
         let own = config.map(|c| c.join("vtium"));
-        Folders {
+        let folders = Folders {
             presets: PathBuf::from(vtlook::PACKAGE_LOOKS),
             looks: PathBuf::from(vtlook::LOOKS),
             shaders: vec![PathBuf::from(PACKAGE_SHADERS), PathBuf::from(SHADERS)],
             own_looks: own.as_ref().map(|o| o.join("looks")),
             own_shaders: own.map(|o| o.join("shaders")),
+        };
+        #[cfg(any(test, feature = "test-hooks"))]
+        let folders = folders.read_at(&crate::places::test_machine_path);
+        folders
+    }
+
+    /// These folders with each folder vtium reads read at `at` of it, as
+    /// a test build reads them. The person's own folders stay as they
+    /// are.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub(super) fn read_at(self, at: &dyn Fn(&Path) -> PathBuf) -> Folders {
+        Folders {
+            presets: at(&self.presets),
+            looks: at(&self.looks),
+            shaders: self.shaders.iter().map(|s| at(s)).collect(),
+            ..self
         }
     }
 }
