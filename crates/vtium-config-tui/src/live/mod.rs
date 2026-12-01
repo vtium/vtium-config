@@ -196,6 +196,20 @@ fn keep(name: &str) -> Vec<u8> {
     format!("\x1b]50;keep:{name}\x1b\\").into_bytes()
 }
 
+/// The bytes that reset the console's colors to the scheme its
+/// configuration names: OSC 104 for every palette entry, OSC 110 for the
+/// default foreground and OSC 111 for the default background. A color set
+/// on the console with OSC 4, 10 or 11 is a program's own, which a reload
+/// keeps until a reset, so without one the console would not draw a saved
+/// scheme.
+///
+/// References:
+/// - ADR-1406 D9: vtium-config resets Use's colors with OSC 104, 110 and 111 after Save's reload.
+/// - ADR-1406 D4: a color a program set stays through a reload until OSC 104, 110 or 111 resets it.
+pub(crate) fn reset_colors() -> Vec<u8> {
+    b"\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\".to_vec()
+}
+
 /// Asks the terminal what it is, once, on a screen of `grid` cells: the
 /// requests at start and the wait for their answers.
 pub fn start(shared: &mut Shared, state: &mut State, grid: (usize, usize)) -> Vec<Effect> {

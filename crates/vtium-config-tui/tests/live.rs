@@ -771,6 +771,66 @@ fn a_kept_look_that_is_not_saved_goes_back_and_stays_in_the_draft() {
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
 }
 
+// Once Save's reload applied a kept look, vtium-config resets the
+// console's colors with OSC 104, 110 and 111, so the console draws the
+// scheme the configuration now names, and a later reload reaches it too. A save after
+// which no vtium reloaded leaves the colors as they are.
+//
+// References:
+// - ADR-1406 D9: Use's colors give way to the saved scheme after Save's reload.
+// - ADR-1406 D4: a color a program set stays through a reload until the program resets it.
+#[test]
+fn a_kept_look_s_reload_resets_the_console_s_colors() {
+    use vtium_config_core::vts::{Outcome, Reload};
+    use vtium_config_tui::save::{Came, Saved, Step};
+    use vtium_settings::control::Answer;
+    let kept_and_saved = |outcome: Option<Outcome>| {
+        let mut app = live(Machine::Map, MAP);
+        with_evening(&mut app);
+        used(&mut app);
+        took(&mut app, "proof");
+        keys(&mut app, &["Enter"]);
+        let installed = app.shared().document().installed().clone();
+        app.event(Event::Save(Came::Read(Ok(installed))));
+        press(&mut app, Key::ctrl('s'));
+        let document = app.shared().document();
+        let installed = vtium_config_tui::player::scratch::would_install(
+            document.installed(),
+            document.content(),
+        );
+        app.event(Event::Save(Came::Saved(Ok(Saved {
+            installed,
+            said: String::new(),
+            step: Step::Done(outcome),
+        }))));
+        keys(&mut app, &["Enter"])
+    };
+    let answered = |answer: Answer| Outcome {
+        reloaded: [(1, Reload::Answered(answer))].into_iter().collect(),
+        ..Outcome::default()
+    };
+    assert_eq!(
+        kept_and_saved(Some(answered(Answer::Ok(Vec::new())))),
+        [Effect::Write(
+            b"\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\".to_vec()
+        )],
+        "the reload applied the look"
+    );
+    for outcome in [
+        None,
+        Some(answered(Answer::NotAllowed)),
+        Some(Outcome {
+            reloaded: [(1, Reload::Unanswered)].into_iter().collect(),
+            ..Outcome::default()
+        }),
+    ] {
+        assert!(
+            kept_and_saved(outcome.clone()).is_empty(),
+            "no reload applied: {outcome:?}"
+        );
+    }
+}
+
 // A kept look in the font set the console drew at start, at another size,
 // whose Save does not go through, still goes back: the plain switch to that
 // font set is what makes the console give back the size from before Use.
