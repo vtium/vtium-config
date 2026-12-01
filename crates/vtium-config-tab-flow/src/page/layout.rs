@@ -25,11 +25,11 @@
 
 use std::ops::Range;
 
-use vtium_config_core::flow::{Flow, Kind};
+use vtium_config_core::flow::{Flow, Kind, Special, Target};
 use vtium_config_widgets::canvas::{fit, width, wrap};
 
 use crate::inputs::{self, Sort};
-use crate::parts::{Part, Stage};
+use crate::parts::{self, Part, Stage};
 use crate::paths::{self, Doc, Own, Path, Piece};
 use crate::words;
 
@@ -1019,11 +1019,21 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                 || holding(sel, Kind::Display),
                 |d| inputs::holders(&doc.paths, Kind::Display, d),
             );
-            let off = doc
-                .off
-                .iter()
-                .any(|o| o == sel || dev.is_some_and(|d| d.keys.contains(o)));
+            // vtium sends a display by the first rule that matches it, so a
+            // display whose first match turns it off is off on every VT;
+            // one that no path holds is off where a rule to Nowhere
+            // matches it, as `display * -> off` matches every display
+            let first_off = dev
+                .and_then(|d| d.rule)
+                .and_then(|r| flow.rules.get(r))
+                .is_some_and(|r| flow.target(r) == Target::Special(Special::Off));
+            let off = first_off
+                || doc
+                    .off
+                    .iter()
+                    .any(|o| o == sel || dev.is_some_and(|d| parts::matches(d, o)));
             match (held.first(), dev) {
+                _ if first_off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (Some(h), _) => (words::in_terminal(h), Mood::Placed),
                 _ if off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (None, Some(d)) => {

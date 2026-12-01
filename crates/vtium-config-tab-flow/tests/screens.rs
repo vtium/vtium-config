@@ -25,7 +25,10 @@ use ratatui_core::buffer::Buffer;
 use ratatui_core::style::Modifier;
 use vtium_config_core::fixture;
 use vtium_config_core::ui::Shared;
-use vtium_config_tab_flow::page::layout::{Obj, Slot};
+use vtium_config_tab_flow::inputs::Sort;
+use vtium_config_tab_flow::page::Model;
+use vtium_config_tab_flow::page::layout::{Mood, Obj, Slot};
+use vtium_config_tab_flow::paths::Path;
 use vtium_config_tab_flow::{FlowTab, Level, words};
 use vtium_config_widgets::tab::Tab;
 
@@ -362,4 +365,121 @@ fn a_display_a_path_matches_by_a_glob_is_in_that_path() {
     let text = text_of(&screen(&shared, &tab, 100, 30, true));
     assert!(text.contains("in the terminal console"), "{text}");
     assert!(!text.contains("display is in no path"), "{text}");
+}
+
+/// The display parts PARTS shows on `shared`'s page, laid out 100 columns
+/// wide, each its title, the line under it and its state, and the
+/// connected devices in no path.
+fn display_parts(shared: &Shared) -> (Vec<(String, String, Mood)>, Vec<Sort>) {
+    let model = Model::of(shared, None);
+    let parts = model.parts(&[]);
+    let layout = model.layout(&Path::default(), &parts, 100);
+    let shown = layout
+        .boxes
+        .iter()
+        .filter(|b| matches!(b.obj, Obj::Pal(Slot::Display(_))))
+        .map(|b| (b.title.clone(), b.detail.clone(), b.mood))
+        .collect();
+    (shown, layout.waiting)
+}
+
+/// Draws the page of `shared` at each size, as it opens and with the
+/// highlight on `part` in PARTS, keeping both as snapshots under `name`,
+/// and returns the text of the second at 100×30.
+fn demo_screens(shared: &Shared, name: &str, part: &str) -> String {
+    let mut seen = String::new();
+    for (cols, rows) in SIZES {
+        let mut tab = tab_at(shared, cols, rows);
+        let text = text_of(&check(shared, &mut tab, name, cols, rows));
+        assert!(!text.contains("in no path yet"), "{name}:\n{text}");
+        assert!(go_to(shared, &mut tab, part, words::PARTS), "{part}");
+        let text = text_of(&check(
+            shared,
+            &mut tab,
+            &format!("{name}-{part}"),
+            cols,
+            rows,
+        ));
+        if cols == 100 {
+            seen = text;
+        }
+    }
+    seen
+}
+
+// The browser demo's GPU image routes its head to Virtual-1 by its
+// connector and turns every other display off, the framebuffer fb among
+// them: vtium draws on Virtual-1 alone, and the page says so
+#[test]
+fn the_demo_s_gpu_image_shows_virtual_1_once_and_fb_turned_off() {
+    let shared = common::demo::gpu();
+    let (shown, waiting) = display_parts(&shared);
+    let terminal = words::in_terminal("demo");
+    assert_eq!(
+        shown,
+        [
+            ("Virtual-1".to_owned(), terminal, Mood::Placed),
+            ("fb".to_owned(), words::TURNED_OFF.to_owned(), Mood::Aside),
+            (
+                words::ANY_DISPLAY.to_owned(),
+                words::TURNED_OFF.to_owned(),
+                Mood::Aside
+            ),
+        ]
+    );
+    assert_eq!(waiting, [], "no display waits for a path");
+    let text = demo_screens(&shared, "demo-gpu", "fb");
+    assert!(text.contains(words::TURNED_OFF), "{text}");
+}
+
+// The browser demo's CPU image has the framebuffer alone, and its copy of
+// vtium.conf sends every display to the head: the rule on Virtual-1 names
+// a display that is not connected
+#[test]
+fn the_demo_s_cpu_image_shows_fb_in_the_terminal_and_virtual_1_not_connected() {
+    let shared = common::demo::cpu();
+    let (shown, waiting) = display_parts(&shared);
+    let terminal = words::in_terminal("demo");
+    assert_eq!(
+        shown,
+        [
+            ("fb".to_owned(), terminal.clone(), Mood::Placed),
+            (
+                "Virtual-1".to_owned(),
+                words::NOT_PLUGGED.to_owned(),
+                Mood::Aside
+            ),
+            (words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
+        ]
+    );
+    assert_eq!(waiting, [], "no display waits for a path");
+    let text = demo_screens(&shared, "demo-cpu", "fb");
+    assert!(text.contains(&words::in_terminal("demo")), "{text}");
+}
+
+// vtium sends a display by the first rule that matches it, so a display
+// turned off by name before `display * -> demo` stays off, although the
+// path of every display would take it too
+#[test]
+fn a_display_whose_first_rule_turns_it_off_is_turned_off() {
+    let text = common::demo::GPU_CONF
+        .replace("Virtual-1 -> demo", "Virtual-1 -> off")
+        .replace("display * -> off", "display * -> demo");
+    let present = common::demo::gpu().present.clone();
+    let shared = machine(common::demo::NAME, &text, present);
+    let (shown, waiting) = display_parts(&shared);
+    let terminal = words::in_terminal("demo");
+    assert_eq!(
+        shown,
+        [
+            (
+                "Virtual-1".to_owned(),
+                words::TURNED_OFF.to_owned(),
+                Mood::Aside
+            ),
+            ("fb".to_owned(), terminal.clone(), Mood::Placed),
+            (words::ANY_DISPLAY.to_owned(), terminal, Mood::Placed),
+        ]
+    );
+    assert_eq!(waiting, []);
 }

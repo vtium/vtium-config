@@ -19,6 +19,7 @@
     reason = "a test fails by panicking"
 )]
 
+pub mod demo;
 pub mod examples;
 
 use std::path::PathBuf;

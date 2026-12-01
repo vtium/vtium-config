@@ -41,5 +41,8 @@ test-hooks = []
 # The screen map's machine and the large machine, each a Shared over a
 # desk kept in memory, which the screen tests draw.
 vtium-config-core = { workspace = true, features = ["fixture"] }
+# The listing of the devices in a stand-in sysfs, by which the browser
+# demo's guest is read as vtium reads it.
+vtium-platform.workspace = true
 # The crate's own test hooks, for its integration tests.
 vtium-config-tab-flow = { path = ".", features = ["test-hooks"] }
