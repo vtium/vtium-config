@@ -233,11 +233,13 @@ pub fn vtlook_files(name: &str, trust: &vtium_settings::Trust) -> Vec<PathBuf> {
 
 /// The sentences that warn, before `path` is deactivated, of each look in
 /// vtium.conf's text `conf` that uses it, as [`uses`] finds them. A
-/// deactivation takes effect at the next login after the install, when
-/// vtium reads the batch again.
+/// deactivation takes effect once the change is installed: the install
+/// asks each running vtium to reload, and a reload applies the batch at
+/// once to every console.
 ///
 /// References:
-/// - ADR-1205 D4, its note of 2026-11-19: vtium reads the batch again at each new login.
+/// - ADR-1406 D3: a reload applies the batch in place.
+/// - ADR-1406 D9: Save and `vtium config install` ask each running vtium to reload.
 /// - ADR-1205 D8: deactivating a resource warns and lists the looks that use it.
 pub fn users(path: &Path, conf: &str, places: &Places<'_>) -> Vec<String> {
     let kind = kind(path);
