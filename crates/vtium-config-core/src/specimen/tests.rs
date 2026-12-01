@@ -799,6 +799,10 @@ fn the_effect_is_drawn_in_vtium_config_s_process_never_in_the_font_helper() {
         !manifest.contains("\"gpu\""),
         "the font helper asks for a GPU feature"
     );
+    assert!(
+        !manifest.contains("vtium-gpu"),
+        "the font helper depends on the GPU path's adapter"
+    );
     let mut dirs = vec![helper.join("src")];
     let mut files = 0usize;
     while let Some(dir) = dirs.pop() {
@@ -815,6 +819,8 @@ fn the_effect_is_drawn_in_vtium_config_s_process_never_in_the_font_helper() {
             let text = std::fs::read_to_string(&path).expect("a source file");
             for name in [
                 "gpu::",
+                "vtium_gpu",
+                "PlatformGl",
                 "Context::software",
                 "on_render_node",
                 "Pipeline",
