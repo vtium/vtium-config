@@ -4,6 +4,7 @@
 //! hands the draft and its changes to the active resources to `apply DIR`
 //! and keeps the file it replaced in the installed history.
 
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -942,13 +943,16 @@ impl Session<'_> {
         }
     }
 
-    /// After an install wrote `text` as vtium.conf: for the system's
-    /// vtium.conf, enables vtium on the VTs its heads name and offers the
-    /// start and restart that apply it, through `run` and `ask`
-    /// ([`crate::vts::reach`]); `None` for other directories.
+    /// After an install wrote `text` as vtium.conf and each running vtium
+    /// answered the reload as `reloaded` says: for the system's
+    /// vtium.conf, says what each reload did, enables vtium on the VTs its
+    /// heads name, and offers the start and the restart that apply it,
+    /// through `run` and `ask` ([`crate::vts::reach`]); `None` for other
+    /// directories.
     pub fn after(
         &self,
         text: &str,
+        reloaded: BTreeMap<u16, crate::vts::Reload>,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -958,6 +962,7 @@ impl Session<'_> {
             text,
             &self.paths.vtium,
             &crate::vts::Route::same(&via),
+            reloaded,
             run,
             ask,
             out,
@@ -1053,14 +1058,20 @@ impl Session<'_> {
                 }
             }
         }
-        self.put(&ready.plan, &mut *run, out)?;
+        // the privileged step asks each running vtium to reload, and says
+        // what each answered in lines that the step after it reads back
+        let mut put = Vec::new();
+        let wrote = self.put(&ready.plan, &mut *run, &mut Tee(&mut put, out));
+        wrote?;
         self.finish(name, text, ready.replaced.as_deref(), out)?;
-        // vtium reads the batch file again at each login, so an install
-        // that writes only the batch file needs no step that starts or
-        // restarts vtium; and the bundle that records Save's answer had
-        // the privileged step take it
-        if ready.restarts() && after == After::Caller {
-            self.after(text, run, ask, out);
+        // the bundle that records Save's answer had the privileged step
+        // take the step on the VTs
+        if ready.reloads() && after == After::Caller {
+            let said = String::from_utf8_lossy(&put);
+            let reloaded = crate::vts::Outcome::read(&said, text)
+                .map(|o| o.reloaded)
+                .unwrap_or_default();
+            self.after(text, reloaded, run, ask, out);
         }
         Ok(())
     }
@@ -1246,11 +1257,30 @@ pub struct Ready {
 }
 
 impl Ready {
-    /// Whether the running vtium reads what the install writes only when
-    /// it starts again: vtium.conf, a font set or a color scheme. The
-    /// batch file alone it reads again at the next login.
-    pub fn restarts(&self) -> bool {
-        self.conf || self.plan.font_sets() > 0 || self.plan.schemes() > 0
+    /// Whether the install writes something a running vtium reads again
+    /// when it reloads: vtium.conf, the batch, a font set or a color
+    /// scheme.
+    pub fn reloads(&self) -> bool {
+        self.conf
+            || self.plan.writes_batch()
+            || self.plan.font_sets() > 0
+            || self.plan.schemes() > 0
+    }
+}
+
+/// A writer that writes to both of its writers: the second is the one the
+/// person reads, and the first keeps a copy.
+struct Tee<'a>(&'a mut Vec<u8>, &'a mut dyn Write);
+
+impl Write for Tee<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let n = self.1.write(buf)?;
+        self.0.extend_from_slice(buf.get(..n).unwrap_or_default());
+        Ok(n)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.1.flush()
     }
 }
 
@@ -1370,11 +1400,10 @@ mod tests {
         assert!(!says_no_route("BAD is not a key vtium reads"));
     }
 
-    // vtium reads the batch file again at each login, so an install of
-    // the batch file alone offers no restart; vtium.conf and a font set
-    // are read when vtium starts
+    // a running vtium reads the batch file, vtium.conf and the font sets
+    // again when it reloads, so an install of any of them reloads vtium
     #[test]
-    fn only_an_install_of_vtium_conf_or_a_font_set_restarts_vtium() {
+    fn an_install_of_the_batch_vtium_conf_or_a_font_set_reloads_vtium() {
         let edit = |path: &str| FileEdit {
             path: PathBuf::from(path),
             old: None,
@@ -1393,15 +1422,15 @@ mod tests {
         };
         let batch = ready(vec![edit("/etc/vtium/batch.conf")], false);
         assert!(batch.plan.writes_batch());
-        assert!(!batch.restarts());
+        assert!(batch.reloads());
         let frit = ready(vec![edit("/etc/vtium/fonts/mono.vtfrit")], false);
         assert_eq!(frit.plan.font_sets(), 1);
-        assert!(frit.restarts());
+        assert!(frit.reloads());
         let conf = ready(
             vec![edit("/etc/vtium/batch.conf"), edit("/etc/vtium/vtium.conf")],
             true,
         );
-        assert!(conf.restarts());
+        assert!(conf.reloads());
     }
 
     #[test]

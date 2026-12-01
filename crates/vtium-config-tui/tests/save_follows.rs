@@ -363,6 +363,6 @@ fn the_review_says_sudo_asks_only_where_sudo_runs() {
     assert_ne!(lines, sudo);
     assert_eq!(
         lines,
-        " Before saving, vtium-config asks whether to restart vtium where it runs."
+        " Before saving, vtium-config offers a restart where a change needs one."
     );
 }

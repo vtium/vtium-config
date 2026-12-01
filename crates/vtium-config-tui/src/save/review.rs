@@ -16,10 +16,11 @@
 //!   words that say what the person can do.
 //! - ADR-1403 D11, "The frame": the problems that stop Save first, then
 //!   the warnings, as the Problems list orders them.
-//! - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and the
-//!   step after the install offers to start and restart it there.
-//! - ADR-1205 D4, its note of 2026-11-19: an activation or a deactivation
-//!   takes effect at the next login, with no restart.
+//! - ADR-1201 D5: the step after the install offers to start vtium on
+//!   the VTs the heads name.
+//! - ADR-1406 D9: each running vtium reloads the saved files, the batch
+//!   included, and the step offers a restart only where a change waits
+//!   for one.
 
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};

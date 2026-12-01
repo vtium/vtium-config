@@ -559,6 +559,7 @@ impl Machine for Book {
                 After::Enable | After::Caller => Applied::Declined,
             },
             unread: false,
+            reloaded: Default::default(),
         });
         Ok(Saved {
             installed: after,

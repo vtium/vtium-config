@@ -185,26 +185,26 @@ fn activate(shared: &mut Shared) {
         .expect("activated");
 }
 
-/// A save that changes vtium.conf alone takes effect when vtium starts
-/// again, which vtium-config offers after saving; nothing in it waits for
-/// a login.
+/// A save that changes vtium.conf alone takes effect when each running
+/// vtium reloads it, and vtium-config asks before saving to restart vtium
+/// where a change waits for a restart.
 #[test]
-fn the_review_says_a_change_to_vtium_conf_applies_when_vtium_restarts() {
+fn the_review_says_a_change_to_vtium_conf_applies_on_a_reload() {
     let shared = Machine::Map.shared();
     assert_eq!(
         takes_effect(&shared),
         [
-            " vtium reads vtium.conf when it starts.",
-            " Before saving, vtium-config asks whether to restart vtium where it runs.",
+            " Running vtiums reload the new vtium.conf.",
+            " Before saving, vtium-config offers a restart where a change needs one.",
             " sudo asks for your password once.",
         ]
     );
 }
 
-/// A save that only activates or deactivates takes effect at the next
-/// login, and vtium-config offers no restart.
+/// A save that only activates or deactivates takes effect at once, when
+/// each running vtium reloads, and vtium-config offers no restart.
 #[test]
-fn the_review_says_an_activation_alone_applies_at_the_next_login() {
+fn the_review_says_an_activation_alone_applies_at_once() {
     let mut shared = Machine::Map.shared();
     let installed = shared.document().installed().text.clone();
     shared
@@ -217,7 +217,7 @@ fn the_review_says_an_activation_alone_applies_at_the_next_login() {
     assert_eq!(
         takes_effect(&shared),
         [
-            " What it activates or deactivates takes effect at the next login.",
+            " What it activates or deactivates takes effect at once.",
             " sudo asks for your password once.",
         ]
     );
@@ -232,9 +232,9 @@ fn the_review_says_when_each_part_of_a_mixed_save_applies() {
     assert_eq!(
         takes_effect(&shared),
         [
-            " vtium reads vtium.conf when it starts.",
-            " Before saving, vtium-config asks whether to restart vtium where it runs.",
-            " What it activates or deactivates takes effect at the next login.",
+            " Running vtiums reload the new vtium.conf.",
+            " What it activates or deactivates takes effect at once.",
+            " Before saving, vtium-config offers a restart where a change needs one.",
             " sudo asks for your password once.",
         ]
     );
@@ -249,10 +249,7 @@ fn the_review_of_a_save_to_another_directory_offers_no_restart() {
     shared.installs.target = std::path::PathBuf::from("/srv/tries/vtium.conf");
     assert_eq!(
         takes_effect(&shared),
-        [
-            " vtium reads vtium.conf when it starts.",
-            " The vtium on each VT does not read this folder, so nothing restarts.",
-        ]
+        [" The vtium on each VT does not read this folder, so nothing restarts."]
     );
 }
 
@@ -483,9 +480,9 @@ fn a_save_that_went_through_moves_the_base_and_the_mark_goes() {
         assert_eq!(app.node(), "fonts");
         let message = shared.message.as_ref().expect("the done line");
         assert!(
-            message.line.starts_with(
-                "Saved /etc/vtium/vtium.conf: 1 change. vtium reads it when it starts on a VT"
-            ),
+            message
+                .line
+                .starts_with("Saved /etc/vtium/vtium.conf: 1 change. History keeps the old file."),
             "{}",
             message.line
         );

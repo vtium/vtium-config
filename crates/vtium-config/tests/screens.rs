@@ -287,6 +287,9 @@ impl Bench {
                             start: vec![12],
                             restart: vec![2, 3, 4, 5, 6],
                             ends: vec![(12, "getty@tty12".to_owned())],
+                            keys: Vec::new(),
+                            cannot_reload: vec![2, 3, 4, 5, 6],
+                            reload: Vec::new(),
                         }),
                     })))
                 }
@@ -300,6 +303,7 @@ impl Bench {
                             refused: Vec::new(),
                             applied: Applied::Done(vec![2, 3, 4, 5, 6, 12]),
                             unread: false,
+                            reloaded: Default::default(),
                         }));
                     }
                     Event::Save(Came::Saved(Ok(saved)))
