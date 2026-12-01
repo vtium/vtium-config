@@ -396,20 +396,28 @@ pub(super) fn scan(places: &Places, origin: &dyn Fn(&Path) -> Origin) -> Effects
 /// The header of the shader file `path`, read as vtium reads one, or the
 /// first fault that keeps vtium from reading it. The file is read whatever
 /// its owner, so the person sees the header of a file that fails the trust
-/// rule too.
+/// rule too. It is opened without waiting, and read only when it is a
+/// regular file, so a pipe that takes a shader's name cannot hold the scan.
 fn header(path: &Path) -> Result<Header, vtlook::Fault> {
     use std::io::Read as _;
+    use std::os::unix::fs::OpenOptionsExt as _;
+    let fault = |message: String| vtlook::Fault {
+        line: None,
+        message,
+    };
     let max = vtium_settings::vtlook::SHADER_FILE_MAX;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NONBLOCK.bits().cast_signed())
+        .open(path)
+        .map_err(|e| fault(e.to_string()))?;
+    if !file.metadata().is_ok_and(|m| m.is_file()) {
+        return Err(fault(super::words::NOT_A_REGULAR_FILE.to_owned()));
+    }
     let mut bytes = Vec::new();
-    std::fs::File::open(path)
-        .and_then(|f| {
-            f.take(u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1))
-                .read_to_end(&mut bytes)
-        })
-        .map_err(|e| vtlook::Fault {
-            line: None,
-            message: e.to_string(),
-        })?;
+    file.take(u64::try_from(max).unwrap_or(u64::MAX).saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|e| fault(e.to_string()))?;
     let name = stem(path, SHADER_SUFFIX);
     match vtlook::read_shader(&name, path, &bytes) {
         Ok(shader) => Ok(Header {

@@ -86,3 +86,7 @@ pub fn no_mount_table(e: &dyn std::fmt::Display) -> String {
 /// Why vtium never reads a color scheme file whose name a look cannot
 /// name, beside the file in the Looks tab.
 pub const BAD_SCHEME_NAME: &str = "The name before .palette is not one a look can name. A color scheme's name holds 1 to 64 of the letters A to Z and a to z, the digits 0 to 9, and the characters . _ + and -.";
+
+/// Why the Effects tab shows no header for a shader file: the file of
+/// its name is a pipe, a device or a socket, which vtium does not read.
+pub const NOT_A_REGULAR_FILE: &str = "it is not a regular file";

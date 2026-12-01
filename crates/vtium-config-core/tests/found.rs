@@ -375,11 +375,21 @@ fn every_filter_vtium_knows_is_drawn_or_declared() {
 
 // A shader's header is read as vtium reads it: its line of help, its
 // license, its reads and its parameters. A file whose header does not
-// read gives the first fault, and a Ghostty shader has no header.
+// read gives the first fault, and a Ghostty shader has no header. A pipe
+// that takes a shader's name is not read, so it cannot hold the scan.
 #[test]
 fn a_shader_s_header_is_read_with_its_license_and_parameters() {
     let root = scratch("headers");
     let places = machine(&root);
+    let pipe = root.join("etc/shaders/pipe.vtshader");
+    rustix::fs::mknodat(
+        rustix::fs::CWD,
+        &pipe,
+        rustix::fs::FileType::Fifo,
+        rustix::fs::Mode::from(0o644),
+        0,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
     let found = Found::find(places);
     let shader = |name: &str| {
         found
@@ -406,6 +416,13 @@ fn a_shader_s_header_is_read_with_its_license_and_parameters() {
         shader("glow.vtshader").header
     );
     assert_eq!(shader("vhs.glsl").header, None);
+    assert_eq!(
+        shader("pipe.vtshader").header,
+        Some(Err(vtium_settings::vtlook::Fault {
+            line: None,
+            message: found::words::NOT_A_REGULAR_FILE.to_owned()
+        }))
+    );
     let _ = std::fs::remove_dir_all(&root);
 }
 
