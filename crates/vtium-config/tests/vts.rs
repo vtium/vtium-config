@@ -42,6 +42,10 @@ struct Machine {
     others: BTreeMap<u16, String>,
     /// Every command run, with `root` before it when sudo ran it.
     ran: Vec<String>,
+    /// Whether vtium can split into a root process and a drawing process
+    /// here, so `vtium console enable --seat` turns on the split's seat
+    /// unit, as the real one does.
+    split: bool,
 }
 
 impl Machine {
@@ -159,10 +163,10 @@ impl Machine {
                     ));
                 }
                 let n: u16 = n.parse().expect("a VT");
-                let mode = if *flag == "--seat" {
-                    Mode::Seat
-                } else {
-                    Mode::Direct
+                let mode = match (*flag, self.split) {
+                    ("--seat", true) => Mode::SeatSplit,
+                    ("--seat", false) => Mode::Seat,
+                    _ => Mode::Direct,
                 };
                 if let Some(holder) = self.held.get(&n) {
                     return Ok((
@@ -231,6 +235,7 @@ fn mode_words(mode: Mode) -> &'static str {
     match mode {
         Mode::Direct => "direct mode",
         Mode::Seat => "seat mode",
+        Mode::SeatSplit => "seat mode, split into a root process and a drawing process,",
     }
 }
 
@@ -238,6 +243,8 @@ fn mode_words(mode: Mode) -> &'static str {
 fn unit_vt(unit: &str) -> Option<(Mode, u16)> {
     let (mode, n) = if let Some(n) = unit.strip_prefix("vtium-seat@tty") {
         (Mode::Seat, n)
+    } else if let Some(n) = unit.strip_prefix("vtium-seat-split@tty") {
+        (Mode::SeatSplit, n)
     } else {
         (Mode::Direct, unit.strip_prefix("vtium@tty")?)
     };
@@ -429,6 +436,53 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
     let (out, asked, _) = reach(CONF, &mut none, Some(true));
     assert!(out.contains("vtium-config enables vtium there in direct mode, because vtium is not enabled on any VT yet:"), "{out}");
     assert_eq!(asked, ["Start vtium on VT 12?"]);
+}
+
+/// Seat mode's two units are one mode: on a machine whose VTs mix them,
+/// vtium-config enables in seat mode, and `vtium console` chooses the
+/// unit. vtium then starts on the unit it enabled, which status reads
+/// back, and restarts on the unit each VT runs (ADR-1400 D4, "Seat mode
+/// under the split").
+#[test]
+fn vtium_starts_on_the_seat_unit_vtium_console_enabled() {
+    let mut m = Machine {
+        split: true,
+        ..Machine::default()
+    };
+    m.enabled.insert(2, Mode::Seat);
+    m.running.insert(2, Mode::Seat);
+    m.enabled.insert(4, Mode::SeatSplit);
+    m.running.insert(4, Mode::SeatSplit);
+    let (out, _, _) = reach(CONF, &mut m, Some(true));
+    assert!(
+        out.contains("vtium-config enables vtium there in seat mode, the mode vtium uses on the VTs it is enabled on now:"),
+        "{out}"
+    );
+    assert_eq!(
+        m.changes(),
+        [
+            "root /usr/bin/vtium console enable --seat 12",
+            "root /usr/bin/systemctl start vtium-seat-split@tty12",
+            "root /usr/bin/systemctl restart vtium-seat@tty2 vtium-seat-split@tty4",
+        ],
+        "{out}"
+    );
+    assert_eq!(m.running.get(&12), Some(&Mode::SeatSplit));
+}
+
+/// A status table that names the split's seat unit reads as vtium's, in
+/// seat mode, and never as another program on the VT.
+#[test]
+fn the_split_seat_unit_reads_as_vtiums_own() {
+    let text = "VT  at boot                                  when switched to       running
+1   getty@tty1                               -                      -
+3   vtium-seat-split@tty3, getty to restore  vtium-seat-split@tty3  vtium-seat-split@tty3
+";
+    let status = vts::read_status(text).expect("the table");
+    assert_eq!(status.enabled, BTreeMap::from([(3, Mode::SeatSplit)]));
+    assert_eq!(status.running, BTreeMap::from([(3, Mode::SeatSplit)]));
+    assert!(status.others.is_empty(), "{:?}", status.others);
+    assert_eq!(vts::mode(&status).0.flag(), "--seat");
 }
 
 #[test]
@@ -889,11 +943,12 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
         &mut out,
     );
     let out = String::from_utf8(out).expect("UTF-8");
-    // the status and the enable on VT 12 ran, and nothing started
+    // the status, the enable on VT 12 and the status that reads back the
+    // unit it enabled ran, and nothing started
     assert_eq!(outcome.applied, Applied::Declined, "{out}");
     let paths = std::fs::read_to_string(b.root.join("console.path")).expect("the console ran");
     let paths: Vec<&str> = paths.lines().collect();
-    assert_eq!(paths, [vts::ROOT_PATH; 2], "{out}");
+    assert_eq!(paths, [vts::ROOT_PATH; 3], "{out}");
 }
 
 /// What root's step prints for the person to run later, after a no to

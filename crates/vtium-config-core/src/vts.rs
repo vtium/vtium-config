@@ -70,22 +70,34 @@ pub fn run_as_root(argv: &[OsString]) -> std::io::Result<(bool, String)> {
     Ok((ran.status.success(), said))
 }
 
-/// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it.
+/// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it:
+/// its mode, and in seat mode which of the mode's two units it runs on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     /// vtium opens the screen and the keyboards itself, through
     /// `vtium@.service`.
     Direct,
-    /// vtium takes the seat from logind, through `vtium-seat@.service`.
+    /// vtium takes the seat from logind as one process, through
+    /// `vtium-seat@.service`.
     Seat,
+    /// vtium takes the seat from logind split into a root process and a
+    /// drawing process, through `vtium-seat-split@.service`. `vtium
+    /// console enable --seat` turns this unit on where vtium can split.
+    ///
+    /// References:
+    /// - ADR-1400 D4, "Seat mode under the split": the two seat units.
+    SeatSplit,
 }
+
+/// Every unit of vtium's that `vtium console status` can name.
+const MODES: [Mode; 3] = [Mode::Direct, Mode::Seat, Mode::SeatSplit];
 
 impl Mode {
     /// The option of `vtium console enable` that names the mode.
     pub fn flag(self) -> &'static str {
         match self {
             Mode::Direct => "--direct",
-            Mode::Seat => "--seat",
+            Mode::Seat | Mode::SeatSplit => "--seat",
         }
     }
 
@@ -94,6 +106,7 @@ impl Mode {
         match self {
             Mode::Direct => format!("vtium@tty{vt}"),
             Mode::Seat => format!("vtium-seat@tty{vt}"),
+            Mode::SeatSplit => format!("vtium-seat-split@tty{vt}"),
         }
     }
 }
@@ -151,7 +164,7 @@ pub fn read_status(text: &str) -> Option<Status> {
             status.running.insert(vt, mode);
         }
         let others: Vec<&str> = parts(now)
-            .filter(|p| *p != "-" && *p != Mode::Direct.unit(vt) && *p != Mode::Seat.unit(vt))
+            .filter(|p| *p != "-" && MODES.iter().all(|m| *p != m.unit(vt)))
             .collect();
         if !others.is_empty() {
             status.others.insert(vt, others.join(", "));
@@ -168,11 +181,7 @@ fn parts(cell: &str) -> impl Iterator<Item = &str> {
 /// The mode of the unit of vtium's that the cell names for VT `vt`, as a
 /// part of its own: `vtium@tty2 masked` is not one.
 fn mode_in(cell: &str, vt: u16) -> Option<Mode> {
-    parts(cell).find_map(|part| {
-        [Mode::Direct, Mode::Seat]
-            .into_iter()
-            .find(|m| part == m.unit(vt))
-    })
+    parts(cell).find_map(|part| MODES.into_iter().find(|m| part == m.unit(vt)))
 }
 
 /// The VTs the heads of vtium.conf's text `conf` name in their `vt`, each
@@ -202,13 +211,14 @@ pub enum Chosen {
 }
 
 /// The mode vtium-config enables vtium in: the one the VTs vtium is
-/// enabled on use, else direct mode.
+/// enabled on use, else direct mode. Seat mode's two units are one mode,
+/// whose `--seat` lets `vtium console` choose the unit.
 pub fn mode(status: &Status) -> (Mode, Chosen) {
     let mut modes = status.enabled.values();
     let Some(first) = modes.next() else {
         return (Mode::Direct, Chosen::NoVt);
     };
-    if modes.all(|m| m == first) {
+    if modes.all(|m| m.flag() == first.flag()) {
         (*first, Chosen::Shared)
     } else {
         (Mode::Direct, Chosen::Mixed)
@@ -581,6 +591,7 @@ pub fn reach(
                 offer.start.push((vt, mode));
             }
         }
+        units_enabled(&mut offer.start, vtium, run);
     }
     if offer.is_empty() {
         return outcome;
@@ -602,6 +613,34 @@ pub fn reach(
         }
     };
     outcome
+}
+
+/// Puts in `start` the unit `vtium console enable` turned on on each VT,
+/// as `vtium console status` reads it now. In seat mode `vtium console`
+/// chooses between the mode's two units by what this machine can do, so
+/// the unit to start is the one it enabled, not the one the other VTs
+/// use. A VT the status does not name keeps the mode asked for.
+///
+/// References:
+/// - ADR-1400 D4, "Seat mode under the split": the two seat units, and
+///   the choice that `vtium console enable --seat` makes.
+fn units_enabled(start: &mut [(u16, Mode)], vtium: &OsString, run: Runner<'_>) {
+    if start.is_empty() {
+        return;
+    }
+    let argv: Vec<OsString> = vec![vtium.clone(), "console".into(), "status".into()];
+    let Some(now) = run(&argv)
+        .ok()
+        .filter(|(ok, _)| *ok)
+        .and_then(|(_, printed)| read_status(&printed))
+    else {
+        return;
+    };
+    for (vt, mode) in start {
+        if let Some(enabled) = now.enabled.get(vt) {
+            *mode = *enabled;
+        }
+    }
 }
 
 /// Runs `offer`'s commands through `run`, showing each and what it

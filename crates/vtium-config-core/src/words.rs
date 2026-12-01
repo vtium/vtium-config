@@ -714,7 +714,7 @@ pub fn mode_chosen(mode: crate::vts::Mode, chosen: crate::vts::Chosen) -> String
     use crate::vts::{Chosen, Mode};
     let mode = match mode {
         Mode::Direct => "direct mode",
-        Mode::Seat => "seat mode",
+        Mode::Seat | Mode::SeatSplit => "seat mode",
     };
     match chosen {
         Chosen::Shared => format!(
