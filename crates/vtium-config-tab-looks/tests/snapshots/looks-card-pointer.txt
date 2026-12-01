@@ -10,7 +10,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
                  ┌─────────────────────────────────────────┐                                        
- A size applies w│ ● vtium's own pictures, from vtium.conf │                                        
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ vtium's own pictures                  │                                        
  Fonts by role   └─────────────────────────────────────────┘                       ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
                  ┌─────────────────────────────────────────┐                    
- A size applies w│ ● vtium's own pictures, from vtium.conf │                    
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ vtium's own pictures                  │                    
  Fonts by role   └─────────────────────────────────────────┘   ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
                  ┌─────────────────────────────────────────┐                                        
- A size applies w│ ● vtium's own pictures, from vtium.conf │                                        
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ Theme-00                              │                                        
  Fonts by role   │ ○ Theme-05                              │                       ○ not all active 
    Text          │ ○ Theme-10                              │     ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
                  ┌─────────────────────────────────────────┐                    
- A size applies w│ ● vtium's own pictures, from vtium.conf │                    
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ Theme-00                              │                    
  Fonts by role   │ ○ Theme-05                              │   ○ not all active 
    Text          │ ○ Theme-10                              │  [Enter] says why  

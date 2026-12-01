@@ -24,7 +24,7 @@
  Pointer themes                   │ │├──────────┼──────────┤                                      │
    vtium's own pictures           │ ││ plan.txt │ 1.8 KiB  │                                      │
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
-   stray                          │ A size applies when vtium starts again.
+   stray                          │ Saving applies a size to the consoles at once.
  Delete the look big? The terminal desk then takes the default look.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel

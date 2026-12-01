@@ -10,7 +10,7 @@
    vtlook        ┌───────────────────────────┐                                                      
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                                             
                  │ ○ legacy                  │                                                      
- A size applies w│ ○ vga                     │                                                      
+ Saving applies a│ ○ vga                     │.                                                     
                  │ ○ nord                    │                                                      
  Fonts by role   │ ○ solarized               │                                     ○ not all active 
    Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook        ┌───────────────────────────┐                                  
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                         
                  │ ○ legacy                  │                                  
- A size applies w│ ○ vga                     │                                  
+ Saving applies a│ ○ vga                     │.                                 
                  │ ○ nord                    │                                  
  Fonts by role   │ ○ solarized               │                 ○ not all active 
    Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook        ┌───────────────────────────┐                                                      
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                                             
                  │ ○ legacy                  │                                                      
- A size applies w│ ○ vga                     │                                                      
+ Saving applies a│ ○ vga                     │.                                                     
                  │ ○ nord                    │                                                      
  Fonts by role   │ ○ solarized               │                                     ○ not all active 
    Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook        ┌───────────────────────────┐                                  
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                         
                  │ ○ legacy                  │                                  
- A size applies w│ ○ vga                     │                                  
+ Saving applies a│ ○ vga                     │.                                 
                  │ ○ nord                    │                                  
  Fonts by role   │ ○ solarized               │                 ○ not all active 
    Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  

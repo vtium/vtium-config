@@ -10,7 +10,7 @@
    vtlook         No filter                                                                         
    Pointer theme ┌────────────────────────┐m vtium.conf                                             
                  │ ● No filter            │                                                         
- A size applies w│ ○ amber                │                                                         
+ Saving applies a│ ○ amber                │nce.                                                     
                  │ ○ crt                  │                                                         
  Fonts by role   │ ○ green, does not read │                                        ○ not all active 
    Text          │ ○ sepia                │                      ✗ missing  [Enter] says why        
@@ -72,7 +72,7 @@
    vtlook         No filter                                                     
    Pointer theme ┌────────────────────────┐m vtium.conf                         
                  │ ● No filter            │                                     
- A size applies w│ ○ amber                │                                     
+ Saving applies a│ ○ amber                │nce.                                 
                  │ ○ crt                  │                                     
  Fonts by role   │ ○ green, does not read │                    ○ not all active 
    Text          │ ○ sepia                │        ✗ missing  [Enter] says why  
@@ -124,7 +124,7 @@
    vtlook         No filter                                                                         
    Pointer theme ┌────────────────────────────┐ium.conf                                             
                  │ ● No filter                │                                                     
- A size applies w│ ○ look-001                 │                                                     
+ Saving applies a│ ○ look-001                 │                                                     
                  │ ○ look-002                 │                                                     
  Fonts by role   │ ○ look-003                 │                                    ○ not all active 
    Text          │ ○ look-004                 │                  ✗ missing  [Enter] says why        
@@ -186,7 +186,7 @@
    vtlook         No filter                                                     
    Pointer theme ┌────────────────────────────┐ium.conf                         
                  │ ● No filter                │                                 
- A size applies w│ ○ look-001                 │                                 
+ Saving applies a│ ○ look-001                 │                                 
                  │ ○ look-002                 │                                 
  Fonts by role   │ ○ look-003                 │                ○ not all active 
    Text          │ ○ look-004                 │    ✗ missing  [Enter] says why  
