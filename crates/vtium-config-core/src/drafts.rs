@@ -167,6 +167,28 @@ pub struct Checked {
 }
 
 impl Checked {
+    /// What the check found, from its verdict and the lines it wrote on
+    /// standard error, `stderr`, and on standard output, `stdout`. The
+    /// check exits 0 only when it counts no problem, so a line on standard
+    /// error after a check that passed is a log line of a part the check
+    /// ran, such as the font helper saying that this kernel lacks
+    /// landlock. vtium-config keeps such a line among the notes, before
+    /// the check's own, and counts no problem.
+    pub fn of(verdict: Verdict, stderr: Vec<String>, stdout: Vec<String>) -> Checked {
+        if verdict == Verdict::Passed {
+            return Checked {
+                verdict,
+                problems: Vec::new(),
+                notes: stderr.into_iter().chain(stdout).collect(),
+            };
+        }
+        Checked {
+            verdict,
+            problems: stderr,
+            notes: stdout,
+        }
+    }
+
     /// How many problems the status line counts: each problem line, not
     /// the lines that say what an error drops. Those end with one of
     /// vtium's own words for what an error drops.
@@ -655,11 +677,11 @@ impl Session<'_> {
                 .map(|l| l.replace(&copied, &shown))
                 .collect()
         };
-        Ok(Checked {
-            verdict: Verdict::of(ran.status),
-            problems: lines(&ran.stderr),
-            notes: lines(&ran.stdout),
-        })
+        Ok(Checked::of(
+            Verdict::of(ran.status),
+            lines(&ran.stderr),
+            lines(&ran.stdout),
+        ))
     }
 
     /// Readies the draft `name`, `text`, for an install: refuses it when
@@ -1289,6 +1311,26 @@ pub fn classify(said: &str, sudo: bool) -> Fail {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // the browser demo's kernel has no landlock, so the font helper the
+    // check starts logs that line on the check's standard error, while the
+    // check finds no problem and exits 0
+    #[test]
+    fn a_line_a_passed_check_logs_is_a_note_and_not_a_problem() {
+        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. A seccomp filter refuses in its place the file, signal and tracing calls that the domain refuses.";
+        let note = "/d/demo.conf: vtium starts with this file as written and shows no notice.";
+        let passed = Checked::of(
+            Verdict::Passed,
+            vec![log.to_owned()],
+            vec![note.to_owned()],
+        );
+        assert!(passed.problems.is_empty(), "{:?}", passed.problems);
+        assert_eq!(passed.count(), 0);
+        assert_eq!(passed.notes, [log, note]);
+        // a check that failed keeps its standard error as its problems
+        let failed = Checked::of(Verdict::Failed, vec![note.to_owned()], Vec::new());
+        assert_eq!(failed.problems, [note]);
+    }
 
     // ADR-1403 D8: Install lets the person accept one problem, a missing
     // complete route, and only when it is the check's one problem
