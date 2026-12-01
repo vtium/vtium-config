@@ -290,10 +290,10 @@ The font set broken does not read: its card says "It does not read: broken.vtfri
 
 ## A new look
 
-`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening, and Enter keeps it. The top row counts 3 not saved: the removal of broken, and the two lines the look adds to vtium.conf, its heading and a blank line. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors.
+`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 2 not saved while the name is typed: the removal of broken and the new look. Enter keeps the name, which is the third step. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 3 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  new-look                                                                       used by no terminal
 
@@ -304,7 +304,7 @@ The font set broken does not read: its card says "It does not read: broken.vtfri
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
 
- A size applies when vtium starts again.
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                                                         ● all active
    The font set names no font file vtium-config can check.
@@ -341,18 +341,18 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
    vtlook        ┌───────────────────────────┐
    Pointer theme │ ● legacy, from vtium.conf │tium.conf
                  │ ○ legacy                  │
- A size applies w│ ○ vga                     │
+ Saving applies a│ ○ vga                     │.
                  │ ○ nord                    │
  Fonts by role   │ ○ solarized               │                     1 font not active · [A] Activate
    Text          │ ○ solarized-black         │                   ● active
    Text          │ ○ solarized-white         │6n.otb             ○ not active  [A] activates it
-   Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text          │ ○ soft-black              │olorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text          │ ○ base16-dark             │                   ✗ missing  [Enter] says why
                  │ ○ base16-light            │
+                 │ ○ custom                  │
                  │ ○ paper                   │
                  │ ○ dusk                    │
                  └───────────────────────────┘
-
 
 
 
@@ -378,7 +378,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    vtlook         No filter
    Pointer theme ┌────────────────────────┐m vtium.conf
                  │ ● No filter            │
- A size applies w│ ○ amber                │
+ Saving applies a│ ○ amber                │nce.
                  │ ○ crt                  │
  Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
    Text          │ ○ sepia                │                      ● active
@@ -406,32 +406,32 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   My-Look · 3 fonts not active   │ Evening                                     used by no terminal
-   Evening · 3 fonts not active   │
- Font sets                        │ Font set       cullet-mono
-   broken · removed at the next … │ Size           automatic, from vtium.conf
-   cullet-mono                    │ Color scheme   nord
-   latin1                         │ vtlook         sepia
-   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 3 fonts not active
-   tiny5                          │                [Enter] says which and why
- Color schemes                    │
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
-   vga                            │ │                                                             │
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ A size applies when vtium starts again.
+ Looks                            │ Evening                                     used by no terminal
+   My-Look · 3 fonts not active   │
+   Evening · 3 fonts not active   │ Font set       cullet-mono
+ Font sets                        │ Size           automatic, from vtium.conf
+   broken · removed at the next … │ Color scheme   nord
+   cullet-mono                    │ vtlook         sepia
+   latin1                         │ Pointer theme  vtium's own pictures, from vtium.conf
+   minspec-16                     │ Fonts          ○ 3 fonts not active
+   proof                          │                [Enter] says which and why
+   tiny5                          │
+ Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
+   legacy                         │ │user@desk:~/notes$ ls -l                                     │
+   vga                            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   nord                           │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   solarized                      │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   solarized-black                │ │user@desk:~/notes$ colors                                    │
+   solarized-white                │ │red green yellow magenta cyan white                          │
+   soft-black                     │ │grey red green yellow magenta cyan white                     │
+   base16-dark                    │ │Bold text and italic text beside plain text.                 │
+   base16-light                   │ │┌──────────┬──────────┐                                      │
+   paper                          │ ││ name     │ size     │                                      │
+   dusk                           │ │├──────────┼──────────┤                                      │
+   loose                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   broken                         │ │└──────────┴──────────┘                                      │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
 ```
@@ -707,8 +707,8 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  vtium reads vtium.conf and font sets when it starts.                                            │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf and font sets.                                         │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -720,6 +720,6 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-Ctrl+S again asks whether to restart vtium, as in [chapter 3](03-saving.md), and the person answers `y`. The save goes through sudo, and Save's last screen says that vtium now runs with the new file on VT 1. Enter goes back to the tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
+Ctrl+S again saves through sudo, as in [chapter 3](03-saving.md). A new look, a font set that goes and a color scheme all take effect when vtium reloads, so Save asks nothing about a restart. Save's last screen says that VT 1 reloaded the new file, and that its sessions keep running. Enter goes back to the tab, where the line above the bar starts "Saved /etc/vtium/vtium.conf: 6 changes." History keeps each version with the time a save replaced it. So the file of 10:20 shows in History at 11:00.
 
 Where it leaves you: the save of 2026-11-28 at 11:00 holds the look Evening, with cullet-mono, nord and the vtlook sepia. It no longer holds the font set broken: `padnoir · 4 problems`. No terminal uses Evening yet. History lists three versions, listed at 11:00, 10:20 and 09:40 on 2026-11-28.
