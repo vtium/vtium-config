@@ -202,6 +202,7 @@ pub fn start() -> Start {
     let fresh = Batch::fresh_install(
         Path::new(PACKAGE_FONTS),
         Path::new("/nonexistent/vtium-fixture/palettes"),
+        Path::new("/nonexistent/vtium-fixture/shaders"),
         None,
         &[],
         Path::new(PACKAGE_POINTERS),

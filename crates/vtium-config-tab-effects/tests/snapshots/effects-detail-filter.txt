@@ -1,20 +1,20 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned   in no vtlook                                              
+ Filter mask   spatial filter · CPU+GPU   in vtlooks crt                                            
                                                                                                     
-   Layer     spatial: runs on the GPU path only, before the turn                                    
-   Does      Multiplies the picture by a CRT's phosphor pattern.                                    
-   State     planned: a vtlook can name it, and vtium reads it but does not draw it yet             
+   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
+   Does      Multiplies the picture by a CRT phosphor pattern.                                      
+   State     drawn on the CPU path and the GPU path                                                 
+   File      /usr/share/vtium/shaders/mask.vtshader                                                 
                                                                                                     
  Settings, with their defaults                                                                      
-   kind       grille   grille, grille-lite, slot, shadow: the pattern                               
-   strength   0.3      number, 0 to 1: how much the pattern darkens                                 
-   size       1        integer, 1 to 4: the pattern's scale on the panel                            
+   kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.                      
+   strength   0.3      number, 0 to 1: How dark the gaps between phosphors are.                     
+   size       1        integer, 1 to 4: Display pixels for each phosphor stripe.                    
                                                                                                     
  vtlooks that name it                                                                               
-   none                                                                                             
-                                                                                                    
+   crt                                                                                              
                                                                                                     
                                                                                                     
                                                                                                     
@@ -63,21 +63,21 @@ bbbbbbbbbbbb....................................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned   in no vtlook                          
+ Filter mask   spatial filter · CPU+GPU   in vtlooks crt                        
                                                                                 
-   Layer     spatial: runs on the GPU path only, before the turn                
-   Does      Multiplies the picture by a CRT's phosphor pattern.                
-   State     planned: a vtlook can name it, and vtium reads it but does not     
-   draw it yet                                                                  
+   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
+   Does      Multiplies the picture by a CRT phosphor pattern.                  
+   State     drawn on the CPU path and the GPU path                             
+   File      /usr/share/vtium/shaders/mask.vtshader                             
                                                                                 
  Settings, with their defaults                                                  
-   kind       grille   grille, grille-lite, slot, shadow: the pattern           
-   strength   0.3      number, 0 to 1: how much the pattern darkens             
-   size       1        integer, 1 to 4: the pattern's scale on the panel        
+   kind       grille   grille, grille-lite, slot, shadow: The phosphor layout.  
+   strength   0.3      number, 0 to 1: How dark the gaps between phosphors are. 
+   size       1        integer, 1 to 4: Display pixels for each phosphor        
+   stripe.                                                                      
                                                                                 
  vtlooks that name it                                                           
-   none                                                                         
-                                                                                
+   crt                                                                          
                                                                                 
                                                                                 
                                                                                 
@@ -115,11 +115,11 @@ bbbbbbbbbbbb....................................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned   in no vtlook                                              
+ Filter mask   spatial filter · no shader file   in no vtlook                                       
                                                                                                     
-   Layer     spatial: runs on the GPU path only, before the turn                                    
+   Layer     spatial: runs before the turn; CPU path: scanlines, mask only                          
    Does      Multiplies the picture by a CRT's phosphor pattern.                                    
-   State     planned: a vtlook can name it, and vtium reads it but does not draw it yet             
+   State     no shader file, so vtium leaves it out                                                 
                                                                                                     
  Settings, with their defaults                                                                      
    kind       grille   grille, grille-lite, slot, shadow: the pattern                               
@@ -177,12 +177,11 @@ bbbbbbbbbbbb....................................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Filter mask   spatial filter · planned   in no vtlook                          
+ Filter mask   spatial filter · no shader file   in no vtlook                   
                                                                                 
-   Layer     spatial: runs on the GPU path only, before the turn                
+   Layer     spatial: runs before the turn; CPU path: scanlines, mask only      
    Does      Multiplies the picture by a CRT's phosphor pattern.                
-   State     planned: a vtlook can name it, and vtium reads it but does not     
-   draw it yet                                                                  
+   State     no shader file, so vtium leaves it out                             
                                                                                 
  Settings, with their defaults                                                  
    kind       grille   grille, grille-lite, slot, shadow: the pattern           
@@ -191,6 +190,7 @@ bbbbbbbbbbbb....................................................................
                                                                                 
  vtlooks that name it                                                           
    none                                                                         
+                                                                                
                                                                                 
                                                                                 
                                                                                 

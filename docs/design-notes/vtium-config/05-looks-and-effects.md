@@ -379,11 +379,11 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    Pointer theme ┌────────────────────────┐m vtium.conf
                  │ ● No filter            │
  A size applies w│ ○ amber                │
-                 │ ○ green, does not read │
- Fonts by role   │ ○ sepia                │                        1 font not active · [A] Activate
-   Text          └────────────────────────┘                      ● active
-   Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+                 │ ○ crt                  │
+ Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
+   Text          │ ○ sepia                │                      ● active
+   Text          └────────────────────────┘-u16n.otb             ○ not active  [A] activates it
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -399,7 +399,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
  [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 14, `○ sepia`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
 
 Each choice adds a line to the look, so the top row counts 6 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
 
@@ -518,46 +518,46 @@ The name is made from the text font unless the person types one. The person only
 
 ## Effects
 
-Alt+E opens Effects. A vtlook chooses filters in two layers. The color layer is built into vtium: gamma, contrast, tint, color-blind and cube, which reads a `.cube` color table. The spatial layer is shader files, which run on the GPU path only, and none is built yet. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) decides both layers.
+Alt+E opens Effects. A vtlook chooses filters in two layers. The color layer is built into vtium: gamma, contrast, tint, color-blind, cube, which reads a `.cube` color table, and levels. Both drawing paths draw it. The spatial layer is shader files, and vtium ships five: scanlines, sharpen, mask, curvature and glow. The GPU path draws every spatial filter. The CPU path draws only the package's scanlines and mask, which read nothing but the pixel they write. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) decides both layers.
 
-The list has four groups: the vtlooks, the color maps, the shaders and the filters. The Filters group lists every filter, the built ones and the planned ones. Enter on "Show: All ▾" shows one group or all of them. No shader is installed, and the box beside the list says that this terminal shows no pictures.
+The list has four groups: the vtlooks, the color maps, the shaders and the filters. Each filter's row says which paths draw it. Enter on "Show: All ▾" shows one group or all of them. padnoir has the five shaders active, and the box beside the list says that this terminal shows no pictures.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────────────────────────┐
+ Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
  vtlooks                        │ │                                                               │
   No filter  built in           │ │                                                               │
   amber      preset             │ │                                                               │
+  crt        preset             │ │                                                               │
   green      preset, hidden     │ │                                                               │
   green      admin's, error     │ │                                                               │
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ │                                                               │
-  loose.cube not active · trust │ └───────────────────────────────────────────────────────────────┘
-  mine.cube  your own           │ This terminal shows no pictures, so vtium-config cannot show eff…
- Shaders  none installed        │
+  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
+  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
+  mine.cube  your own           │
+ Shaders                        │
+  curvature.v… ● active         │
+  glow.vtshad… ● active         │
+  mask.vtshad… ● active         │
+  scanlines.v… ● active         │
+  sharpen.vts… ● active         │
  Filters                        │
-  gamma       color, built      │
-  contrast    color, built      │
-  tint        color, built      │
-  color-blind color, built      │
-  cube        color, built      │
-  scanlines   spatial, planned  │
-  sharpen     spatial, planned  │
-  mask        spatial, planned  │
-  curvature   spatial, planned  │
-  crt         spatial, planned  │
-                                │
+  gamma       color: CPU+GPU    │
+  contrast    color: CPU+GPU    │
+  tint        color: CPU+GPU    │
+  color-blind color: CPU+GPU    │
+  cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help  [.] More   [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
 
-Enter on a vtlook opens its detail: its file, whether it reads, its filters in order with their settings, and the color maps it names. The Requires and Displays lines are planned. sepia, the vtlook that Evening uses, reads the color map sepia.cube.
+Enter on a vtlook opens its detail: its file, whether it reads, its filters in order with their settings, and the color maps it names. The detail does not show the requirements or which displays meet them yet. sepia, the vtlook that Evening uses, reads the color map sepia.cube.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
@@ -574,8 +574,8 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
  Color maps it names
    /etc/vtium/looks/sepia.cube   ● active
 
- Requires   planned, ADR-1304 slice 7
- Displays   planned, ADR-1304 slice 7
+ Requires   in the file's [requires] section, not shown here yet
+ Displays   not shown here yet
 
 
 
@@ -596,24 +596,24 @@ Enter on a vtlook opens its detail: its file, whether it reads, its filters in o
 
 The administrator's green vtlook hides the preset of the same name, and it does not read. Its detail gives the error whole: "/etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma, contrast, tint, color-blind, cube or levels". It adds that "A head that names this vtlook draws the built-in vtlook instead, and its log says where."
 
-A planned filter shows as planned, and a vtlook can name it already. vtium then reads the filter's settings, checks each against its range, and does nothing with it until the filter is built. Enter on scanlines shows its layer, what it does, and its settings with their defaults.
+Enter on scanlines shows its layer, what it does, which paths draw it, its shader file, and its settings with their defaults. The crt preset is the one vtlook that names it here. vtium also declares a filter named crt, which has no shader file, so its row says `no file`. A vtlook can name it, and vtium checks its settings and leaves it out of the picture.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Filter scanlines   spatial filter · planned, slice 4   in no vtlook
+ Filter scanlines   spatial filter · CPU+GPU   in vtlooks crt
 
-   Layer     spatial: runs on the GPU path only, before the turn
+   Layer     spatial: runs before the turn; CPU path: scanlines, mask only
    Does      Darkens the last row of every period rows of the picture.
-   State     planned: a vtlook can name it, and vtium reads its settings and does nothing with it
-   until ADR-1304 slice 4 builds it
+   State     drawn on the CPU path and the GPU path
+   File      /usr/share/vtium/shaders/scanlines.vtshader
 
  Settings, with their defaults
-   period     3        integer, 2 to 8: rows from one line to the next
-   strength   0.3      number, 0 to 1: how much each line darkens
+   period     3        integer, 2 to 8: Rows from one dark line to the next.
+   strength   0.3      number, 0 to 1: How much each line darkens: 0 leaves it, 1 makes it black.
 
  vtlooks that name it
-   none
+   crt
 
 
 
@@ -638,44 +638,43 @@ A filter needs no activating, and Space on one says so: "A filter needs no activ
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ Color map sepia.cube
+ Show: All ▾         2–21 of 27 │ Color map sepia.cube
                                 │
- vtlooks                        │ file    /etc/vtium/looks/sepia.cube
-  No filter  built in           │ state   ● active · trusted
-  amber      preset             │ used by Evening, through the vtlook sepia
-  green      preset, hidden     │
-  green      admin's, error     │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐
-  sepia      admin's            │ │                                                               │
+  amber      preset             │ file    /etc/vtium/looks/sepia.cube
+  crt        preset             │ state   ● active · trusted
+  green      preset, hidden     │ used by Evening, through the vtlook sepia
+  green      admin's, error     │
+  sepia      admin's            │ ┌ sepia.cube, on the sample screen ─────────────────────────────┐
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
   warm.cube  ○ not active       │ │                                                               │
   loose.cube not active · trust │ │                                                               │
   mine.cube  your own           │ │                                                               │
- Shaders  none installed        │ │                                                               │
- Filters                        │ │                                                               │
-  gamma       color, built      │ │                                                               │
-  contrast    color, built      │ │                                                               │
-  tint        color, built      │ └───────────────────────────────────────────────────────────────┘
-  color-blind color, built      │ This terminal shows no pictures, so vtium-config cannot show eff…
-  cube        color, built      │
-  scanlines   spatial, planned  │
-  sharpen     spatial, planned  │
-  mask        spatial, planned  │
-  curvature   spatial, planned  │
-  crt         spatial, planned  │
+ Shaders                        │ │                                                               │
+  curvature.v… ● active         │ │                                                               │
+  glow.vtshad… ● active         │ │                                                               │
+  mask.vtshad… ● active         │ │                                                               │
+  scanlines.v… ● active         │ │                                                               │
+  sharpen.vts… ● active         │ └───────────────────────────────────────────────────────────────┘
+ Filters                        │ This terminal shows no pictures, so vtium-config cannot show eff…
+  gamma       color: CPU+GPU    │
+  contrast    color: CPU+GPU    │
+  tint        color: CPU+GPU    │
+  color-blind color: CPU+GPU    │
+  cube        color: CPU+GPU    │
+  levels      color: CPU+GPU    │
  Deactivate the color map sepia.cube? Evening uses it through the vtlook sepia; once saved, those l…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 12, `sepia.cube ● active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 11, `sepia.cube ● active`.*
 
 ## Planned: editing vtlooks and the shader filters
 
-The Effects tab reads vtlooks and does not yet make or change them. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) plans the rest, and the TUI cannot draw those screens yet:
+The Effects tab reads vtlooks and shaders and does not yet make or change them. A shader's detail already comes from the `#pragma vtium` header of its file: its help line, its license, and each parameter's kind, range and default. [ADR-1304](../../architecture/render/ADR-1304-vtium-s-frame-filters-are-built-in-and-a-vtlook-file-chooses-them-and-sets-their-parameters.md) plans the rest, and the TUI cannot draw those screens yet:
 
-- Once shaders ship, the Shaders group lists vtium's own and the administrator's, where one of a name hides the other. A shader in Ghostty's dialect is marked so, and so is an animated one (slice 4, slice 11).
-- A shader's detail comes from the `#pragma vtium` header of its file: its help line, each parameter's kind, range and default, and its license. Its measured cost against the frame-rate floor follows (D15, D16).
+- An animated shader is marked so in the Shaders group (slice 11), and a shader's detail adds its measured cost against the frame-rate floor (D15, D16).
 - A shader in Ghostty's dialect loads as its author wrote it, and a translation report lists what vtium does not support (D20).
 - `n` among the vtlooks makes one from the default template or as a copy of another. Editing a vtlook shows its two layers in order, adds filters from their declarations, and sets each value with a control that fits its kind. Alt+↑ and Alt+↓ move a filter within its layer (D1, D11, slice 7).
 - The Requires line shows each requirement key, and the Displays line says whether each display meets them. A display that misses one draws the built-in vtlook (D6, D7).

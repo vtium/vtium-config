@@ -28,8 +28,11 @@ vtium-config-widgets.workspace = true
 # with.
 vtium-font.workspace = true
 # The device listing the flow reads, a monitor's EDID for the report,
-# and the signals `use-frit` holds while it waits for the reply.
-vtium-platform.workspace = true
+# and the signals `use-frit` holds while it waits for the reply; with
+# `gpu`, the GL context on a render node or on llvmpipe that the Effects
+# tab's picture draws a vtlook's spatial filters on, in vtium-config's own
+# process (ADR-1304 D11, its note of 2026-11-30).
+vtium-platform = { workspace = true, features = ["gpu"] }
 # vtium.conf's line editor and the head file's one writer and parser
 # (ADR-1201 D5, D6), the crate the console already links; with its vtlook
 # reader, which the looks are checked with (ADR-1205 D3).
@@ -42,10 +45,18 @@ vtium-term.workspace = true
 vtium-devices.workspace = true
 # The frame filters' color tables of the crate the console draws with,
 # which a look's specimen draws a picture of the console through, as the
-# console's CPU path draws a frame; and, with `bidi`, the keys the console
-# asks the font helper for a right-to-left cell's joined form by, which a
-# script card draws its sentence's cells with (ADR-1201 D4).
-vtium-render = { workspace = true, features = ["filters", "bidi"] }
+# console's CPU path draws a frame; with `gpu`, the GPU path's pipeline,
+# which draws the picture through a vtlook's spatial filters as the
+# console's GPU path draws a frame (ADR-1304 D11, its note of
+# 2026-11-30); and, with `bidi`, the keys the console asks the font helper
+# for a right-to-left cell's joined form by, which a script card draws its
+# sentence's cells with (ADR-1201 D4).
+vtium-render = { workspace = true, features = ["filters", "gpu", "bidi"] }
+# The GPU path's adapter over vtium-platform's GL context and the chain of
+# a vtlook's spatial filters, the ones the console draws through, which the
+# Effects tab's picture draws through in vtium-config's own process
+# (ADR-1304 D11, its note of 2026-11-30).
+vtium-gpu = { workspace = true, features = ["filters"] }
 # Opening a file without following a link, the effective uid, and the
 # terminal's width for the banner; vtium-platform already builds this
 # version with these features.

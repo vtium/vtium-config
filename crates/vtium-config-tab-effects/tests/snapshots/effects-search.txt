@@ -121,12 +121,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   admin-011  admin's            │                                                                   
   admin-012  admin's            │ gamma      gamma 1.2                                              
   admin-013  admin's            │ tint       color 255,176,0 · amount 1 · floor 0                   
-  admin-014  admin's, planned   │                                                                   
+  admin-014  admin's, no shade… │                                                                   
   admin-015  admin's            │ ┌ admin-011, on the sample screen ──────────────────────────────┐ 
   admin-016  admin's            │ │                                                               │ 
   admin-017  admin's            │ │                                                               │ 
   admin-018  admin's            │ │                                                               │ 
-  admin-019  admin's, planned   │ │                                                               │ 
+  admin-019  admin's, no shade… │ │                                                               │ 
                                 │ │                                                               │ 
                                 │ │                                                               │ 
                                 │ │                                                               │ 
@@ -183,13 +183,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
   admin-011  admin's            │  → screen                                     
   admin-012  admin's            │                                               
   admin-013  admin's            │ gamma      gamma 1.2                          
-  admin-014  admin's, planned   │ tint       color 255,176,0 · amount 1 · floo… 
+  admin-014  admin's, no shade… │ tint       color 255,176,0 · amount 1 · floo… 
   admin-015  admin's            │                                               
   admin-016  admin's            │ ┌ admin-011, on the sample screen ──────────┐ 
   admin-017  admin's            │ │                                           │ 
   admin-018  admin's            │ │                                           │ 
-  admin-019  admin's, planned   │ │                                           │ 
-                                │ │                                           │ 
+  admin-019  admin's, no shade… │ │                                           │ 
                                 │ │                                           │ 
                                 │ │                                           │ 
                                 │ │                                           │ 
@@ -197,6 +196,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
                                 │ │                                           │ 
                                 │ │                                           │ 
                                 │ └───────────────────────────────────────────┘ 
+                                │                                               
  ? ^admin-01_                     ^start  $end  *anywhere · case ignored · name 
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Keep  [Esc] Clear                                        [Ctrl+C] Quit 

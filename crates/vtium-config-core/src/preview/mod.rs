@@ -306,17 +306,25 @@ impl Applied<'_> {
             line: text,
             more: None,
         };
+        let effects = &shared.found.effects;
         let filtered = |filter| {
             Ok(Some(Filtered {
                 filter,
-                active: shared
-                    .found
-                    .effects
+                active: effects
                     .maps
                     .iter()
+                    .chain(effects.shaders.iter().map(|s| &s.resource))
                     .filter(|r| active(shared, r) && !r.own)
                     .map(|r| r.path.clone())
                     .collect(),
+                // the administrator's folder first, as vtium looks a
+                // shader up
+                shaders: shared
+                    .found
+                    .places
+                    .as_ref()
+                    .map(|p| p.effects.shaders.iter().rev().cloned().collect())
+                    .unwrap_or_default(),
             }))
         };
         match *self {
@@ -713,7 +721,9 @@ impl<'a> Preview<'a> {
                 };
                 match outcome {
                     Some(Outcome::Failed(why)) => words::effect_failed(what, why),
-                    Some(Outcome::ColorOnly) => words::effect_color_only(&name),
+                    Some(Outcome::LeftOut { left_out, no_gpu }) => {
+                        words::effect_left_out(&name, left_out, *no_gpu)
+                    }
                     Some(Outcome::Applied) | None => plain(&shown),
                 }
             }

@@ -1,32 +1,32 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–20 of 21 │ amber  preset · used by no look                                   
+ Show: All ▾         1–20 of 27 │ amber  preset · used by no look                                   
                                 │                                                                   
  vtlooks                        │ frame → spatial: none → turn → tint → screen                      
   No filter  built in           │                                                                   
   amber      preset             │ tint       color 255,176,0 · amount 1 · floor 0                   
-  green      preset, hidden     │                                                                   
-  green      admin's, error     │ ┌ amber, on the sample screen ──────────────────────────────────┐ 
+  crt        preset             │                                                                   
+  green      preset, hidden     │ ┌ amber, on the sample screen ──────────────────────────────────┐ 
+  green      admin's, error     │ │                                                               │ 
   sepia      admin's            │ │                                                               │ 
  Color maps                     │ │                                                               │ 
   sepia.cube ● active           │ │                                                               │ 
   warm.cube  ○ not active       │ │                                                               │ 
   loose.cube not active · trust │ │                                                               │ 
   mine.cube  your own           │ │                                                               │ 
- Shaders  none installed        │ │                                                               │ 
- Filters                        │ │                                                               │ 
-  gamma       color, built      │ │                                                               │ 
-  contrast    color, built      │ │                                                               │ 
-  tint        color, built      │ └───────────────────────────────────────────────────────────────┘ 
-  color-blind color, built      │                                                                   
-  cube        color, built      │                                                                   
-  levels      color, built      │                                                                   
-  scanlines   spatial, planned  │                                                                   
-  sharpen     spatial, planned  │                                                                   
-  mask        spatial, planned  │                                                                   
-  curvature   spatial, planned  │                                                                   
-  glow        spatial, planned  │                                                                   
+ Shaders                        │ │                                                               │ 
+  curvature.v… ● active         │ │                                                               │ 
+  glow.vtshad… ● active         │ │                                                               │ 
+  mask.vtshad… ● active         │ └───────────────────────────────────────────────────────────────┘ 
+  scanlines.v… ● active         │                                                                   
+  sharpen.vts… ● active         │                                                                   
+ Filters                        │                                                                   
+  gamma       color: CPU+GPU    │                                                                   
+  contrast    color: CPU+GPU    │                                                                   
+  tint        color: CPU+GPU    │                                                                   
+  color-blind color: CPU+GPU    │                                                                   
+  cube        color: CPU+GPU    │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More              [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -40,19 +40,19 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
 .bbbbbbbbbb.........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbb............................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .bbbbbbb............................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,27 +63,27 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 21 │ amber  preset · used by no look               
+ Show: All ▾         1–15 of 27 │ amber  preset · used by no look               
                                 │                                               
  vtlooks                        │ frame → spatial: none → turn → tint → screen  
   No filter  built in           │                                               
   amber      preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  green      preset, hidden     │                                               
-  green      admin's, error     │ ┌ amber, on the sample screen ──────────────┐ 
+  crt        preset             │                                               
+  green      preset, hidden     │ ┌ amber, on the sample screen ──────────────┐ 
+  green      admin's, error     │ │                                           │ 
   sepia      admin's            │ │                                           │ 
  Color maps                     │ │                                           │ 
   sepia.cube ● active           │ │                                           │ 
   warm.cube  ○ not active       │ │                                           │ 
   loose.cube not active · trust │ │                                           │ 
   mine.cube  your own           │ │                                           │ 
- Shaders  none installed        │ │                                           │ 
- Filters                        │ │                                           │ 
-  gamma       color, built      │ │                                           │ 
-  contrast    color, built      │ │                                           │ 
-  tint        color, built      │ └───────────────────────────────────────────┘ 
-  color-blind color, built      │                                               
-  cube        color, built      │                                               
-  levels      color, built      │                                               
+ Shaders                        │ │                                           │ 
+  curvature.v… ● active         │ │                                           │ 
+  glow.vtshad… ● active         │ │                                           │ 
+  mask.vtshad… ● active         │ └───────────────────────────────────────────┘ 
+  scanlines.v… ● active         │                                               
+  sharpen.vts… ● active         │                                               
+ Filters                        │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -97,48 +97,48 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 ................................................................................
 ................................................................................
 ................................................................................
+................................................................................
 .bbbbbbbbbb.....................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
 .bbbbbbb........................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
 .bbbbbbb........................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
 ................................................................................
 .bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–23 of 265 │ look-004  preset · used by no look                                
+ Show: All ▾        1–23 of 274 │ look-004  preset · used by no look                                
                                 │                                                                   
- vtlooks                        │ frame → scanlines (planned) → turn → gamma → tint → screen        
+ vtlooks                        │ frame → scanlines (no shader file) → turn → gamma → tint → screen 
   No filter  built in           │                                                                   
   look-000   preset, hidden     │ gamma      gamma 1.2                                              
   look-001   preset             │ tint       color 255,176,0 · amount 1 · floor 0                   
-  look-002   preset             │ scanlines  planned · period 3 · strength 0.3                      
+  look-002   preset             │ scanlines  no shader file · period 3 · strength 0.3               
   look-003   preset             │                                                                   
-  look-004   preset, planned    │ ┌ look-004, on the sample screen ───────────────────────────────┐ 
+  look-004   preset, no shader… │ ┌ look-004, on the sample screen ───────────────────────────────┐ 
   look-005   preset             │ │                                                               │ 
   look-006   preset             │ │                                                               │ 
   look-007   preset             │ │                                                               │ 
   look-008   preset             │ │                                                               │ 
-  look-009   preset, planned    │ │                                                               │ 
+  look-009   preset, no shader… │ │                                                               │ 
   look-010   preset, hidden     │ │                                                               │ 
   look-011   preset             │ │                                                               │ 
   look-012   preset             │ │                                                               │ 
   look-013   preset             │ │                                                               │ 
-  look-014   preset, planned    │ │                                                               │ 
+  look-014   preset, no shader… │ │                                                               │ 
   look-015   preset             │ └───────────────────────────────────────────────────────────────┘ 
   look-016   preset             │                                                                   
   look-017   preset             │                                                                   
   look-018   preset             │                                                                   
-  look-019   preset, planned    │                                                                   
+  look-019   preset, no shader… │                                                                   
   look-020   preset, hidden     │                                                                   
   look-021   preset             │                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -177,27 +177,27 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr................................................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾        1–18 of 265 │ look-004  preset · used by no look            
+ Show: All ▾        1–18 of 274 │ look-004  preset · used by no look            
                                 │                                               
- vtlooks                        │ frame → scanlines (planned) → turn → gamma    
-  No filter  built in           │  → tint → screen                              
+ vtlooks                        │ frame → scanlines (no shader file) → turn     
+  No filter  built in           │  → gamma → tint → screen                      
   look-000   preset, hidden     │                                               
   look-001   preset             │ gamma      gamma 1.2                          
   look-002   preset             │ tint       color 255,176,0 · amount 1 · floo… 
-  look-003   preset             │ scanlines  planned · period 3 · strength 0.3  
-  look-004   preset, planned    │                                               
+  look-003   preset             │ scanlines  no shader file · period 3 · stren… 
+  look-004   preset, no shader… │                                               
   look-005   preset             │ ┌ look-004, on the sample screen ───────────┐ 
   look-006   preset             │ │                                           │ 
   look-007   preset             │ │                                           │ 
   look-008   preset             │ │                                           │ 
-  look-009   preset, planned    │ │                                           │ 
+  look-009   preset, no shader… │ │                                           │ 
   look-010   preset, hidden     │ │                                           │ 
   look-011   preset             │ │                                           │ 
   look-012   preset             │ │                                           │ 
   look-013   preset             │ │                                           │ 
-  look-014   preset, planned    │ │                                           │ 
-  look-015   preset             │ │                                           │ 
-  look-016   preset             │ └───────────────────────────────────────────┘ 
+  look-014   preset, no shader… │ │                                           │ 
+  look-015   preset             │ └───────────────────────────────────────────┘ 
+  look-016   preset             │                                               
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --

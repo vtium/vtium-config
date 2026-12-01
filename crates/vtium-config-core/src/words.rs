@@ -259,6 +259,11 @@ pub const COLOR_MAP: &str = "color map";
 /// cell is taller than the room the specimen is asked for.
 pub const TOO_LARGE_FOR_PREVIEW: &str = "this size is larger than the preview area";
 
+/// Why the Effects tab's picture is not drawn through a vtlook's spatial
+/// filters: the picture the font helper drew holds another count of
+/// pixels than its width and height give.
+pub const PICTURE_NOT_ITS_AREA: &str = "the picture's pixels do not fill its width and height";
+
 /// Why the picture of the console has none: the preview area cannot show
 /// one line of its text at the font's cell, and a sliver of a line would
 /// not show the font.

@@ -245,15 +245,52 @@ pub fn effect_map(name: &str) -> String {
     format!("The picture shows the sample screen through the color map {name}.")
 }
 
-/// The line beside the picture through the vtlook `name`, whose spatial
-/// filters the picture leaves out.
-pub fn effect_color_only(name: &str) -> Message {
-    with_more(
-        format!("The picture shows the vtlook {name} without its spatial filters."),
-        format!(
-            "The picture shows the sample screen through the vtlook {name}. The picture leaves out the vtlook's spatial filters, which vtium draws only on the GPU."
-        ),
-    )
+/// The line beside the picture through the vtlook `name`, which leaves
+/// out the spatial filters `left_out`. Where `no_gpu` is true, no GL
+/// context opens here, so the picture shows what the console's CPU path
+/// draws; otherwise the filters left out have no active shader file.
+pub fn effect_left_out(name: &str, left_out: &[String], no_gpu: bool) -> Message {
+    let filters = list(left_out);
+    let gpu = !no_gpu;
+    if gpu && left_out.len() == 1 {
+        with_more(
+            format!(
+                "The picture shows the vtlook {name} without {filters}, which has no active shader file."
+            ),
+            format!(
+                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader file for {filters}, so it draws the vtlook without that filter, here and on the console."
+            ),
+        )
+    } else if gpu {
+        with_more(
+            format!(
+                "The picture shows the vtlook {name} without {filters}, which have no active shader files."
+            ),
+            format!(
+                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader files for {filters}, so it draws the vtlook without those filters, here and on the console."
+            ),
+        )
+    } else {
+        with_more(
+            format!("No GPU here: the picture shows the vtlook {name} without {filters}."),
+            format!(
+                "No GPU works here, so the picture shows the vtlook {name} as the console's CPU path draws it: the color filters, scanlines and the mask. The picture leaves out {filters}."
+            ),
+        )
+    }
+}
+
+/// The names `names` as a sentence lists them: "a", "a and b", "a, b and
+/// c".
+fn list(names: &[String]) -> String {
+    match names.split_last() {
+        None => String::new(),
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last}")
+        }
+    }
 }
 
 /// What the full text adds in a vtium console that draws its own vtlook
@@ -263,7 +300,8 @@ pub fn effect_console_vtlook(name: &str) -> String {
 }
 
 /// Why the picture leaves out a shader.
-pub const EFFECT_SHADER: &str = "The picture leaves out this shader: a shader runs only on the GPU, and vtium-config draws the picture on the CPU.";
+pub const EFFECT_SHADER: &str =
+    "The picture leaves out this shader: a shader draws only through a vtlook that names it.";
 
 /// Why vtium cannot use a color map in the person's own folder, after
 /// "it" in the line beside the picture.
