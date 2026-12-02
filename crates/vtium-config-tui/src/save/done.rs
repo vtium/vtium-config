@@ -5,8 +5,10 @@
 //! applies now and which changes wait for the next session or a restart,
 //! or why it did not reload; then where vtium started or restarted with
 //! the new file, that it was not restarted, or what failed and what to
-//! do; and the VTs `vtium console` would not enable it on. After
-//! a save that failed it says why nothing was saved. `[o]` shows
+//! do; and the VTs `vtium console` would not enable it on. It ends
+//! with History, which keeps the file the save replaced, or with why the
+//! save could not record the install there, a failure that leaves the
+//! save made. After a save that failed it says why nothing was saved. `[o]` shows
 //! everything the save printed, and shows the summary alone again. Enter
 //! or Esc goes back to the tab.
 //!
@@ -48,6 +50,9 @@ pub struct Done {
     all: bool,
     /// The done line the tab's message row shows once the screen closes.
     message: Option<Message>,
+    /// Why a save that went through could not record the install, in
+    /// History among others, `None` where it recorded it.
+    unrecorded: Option<String>,
 }
 
 impl Done {
@@ -64,7 +69,15 @@ impl Done {
             fonts: (0, 0),
             all: false,
             message: None,
+            unrecorded: None,
         }
+    }
+
+    /// The screen of a save that went through and could not record the
+    /// install as `unrecorded` says, where it says anything.
+    pub fn unrecorded(mut self, unrecorded: Option<String>) -> Done {
+        self.unrecorded = unrecorded;
+        self
     }
 
     /// The screen of a save that installed `installed` fonts of the
@@ -85,6 +98,7 @@ impl Done {
             fonts: (0, 0),
             all: false,
             message: None,
+            unrecorded: None,
         }
     }
 
@@ -125,7 +139,15 @@ impl Done {
                 ));
             }
             out.extend(self.vts().into_iter().map(|(l, r)| (format!(" {l}"), r)));
-            out.push((format!(" {}", words::DONE_HISTORY), Role::Dim));
+            match &self.unrecorded {
+                None => out.push((format!(" {}", words::DONE_HISTORY), Role::Dim)),
+                // vtium-config-core's words say the file is installed,
+                // and what could not be recorded
+                Some(why) => out.push((
+                    format!(" {}", why.lines().next().unwrap_or_default().trim()),
+                    Role::Problems,
+                )),
+            }
         } else {
             out.push((format!(" {}", words::DONE_KEPT), Role::Row));
         }

@@ -226,7 +226,10 @@ pub fn step(
 /// `before` refuses the first command, nothing is installed and the step
 /// fails with the refusal's reason. Returns what is installed after the
 /// save, everything the step printed, and what became of vtium on the
-/// VTs, which it reads from what the privileged step printed.
+/// VTs, which it reads from what the privileged step printed. A save that
+/// installed the files and then could not keep its records of them, such
+/// as the file it replaced in History, went through all the same, and
+/// hands back [`Step::Unrecorded`].
 pub fn step_logged(
     session: &Session<'_>,
     name: &str,
@@ -328,18 +331,30 @@ pub fn step_logged(
             step: Step::Password,
         });
     }
-    let said = String::from_utf8_lossy(&out).into_owned();
-    if let Err(f) = installed {
-        return Err(format!("{}\n{}", f.text(), said.trim_end()));
-    }
+    let mut said = String::from_utf8_lossy(&out).into_owned();
+    let unrecorded = match installed {
+        Ok(unrecorded) => unrecorded,
+        Err(f) => return Err(format!("{}\n{}", f.text(), said.trim_end())),
+    };
     let outcome = match after {
         After::Caller => None,
         After::Enable | After::Restart => Outcome::read(&said, &text),
     };
+    // the files are installed even where their records are not, so the
+    // save went through, and what it could not record ends what it said
+    let step = match unrecorded {
+        None => Step::Done(outcome),
+        Some(f) => {
+            let why = f.text().to_owned();
+            said.push_str(&why);
+            said.push('\n');
+            Step::Unrecorded { outcome, why }
+        }
+    };
     Ok(Saved {
         installed: read(session)?,
         said,
-        step: Step::Done(outcome),
+        step,
     })
 }
 

@@ -910,7 +910,8 @@ impl Session<'_> {
     /// keeps `replaced`, the file it replaced, in the installed history,
     /// makes the draft's base the new installed file, and takes out of
     /// the draft the changes to the active resources that are now
-    /// installed.
+    /// installed. The files are installed whatever this does, so `Err`
+    /// says that they are, and which of these records could not be kept.
     pub fn finish(
         &self,
         name: &str,
@@ -918,17 +919,25 @@ impl Session<'_> {
         replaced: Option<&str>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        if let Some(replaced) = replaced {
-            let keep = self.store.settings()?.history;
-            let saved = self
-                .store
-                .save_history(name, replaced, keep, &self.installed_path())?;
-            let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
-        }
-        self.store.set_base(name, Some(text.as_bytes()))?;
-        self.settle_batch(name)?;
-        self.settle_frits(name)?;
-        self.settle_schemes(name)?;
+        let recorded = (|| {
+            if let Some(replaced) = replaced {
+                let keep = self.store.settings()?.history;
+                let saved =
+                    self.store
+                        .save_history(name, replaced, keep, &self.installed_path())?;
+                let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
+            }
+            self.store.set_base(name, Some(text.as_bytes()))?;
+            self.settle_batch(name)?;
+            self.settle_frits(name)?;
+            self.settle_schemes(name)
+        })();
+        recorded.map_err(|f| {
+            Fail::File(crate::words::unrecorded(
+                self.installed_path().display(),
+                f.text(),
+            ))
+        })?;
         let _ = writeln!(out, "{}", crate::words::installed_draft(name));
         Ok(())
     }
@@ -1013,13 +1022,22 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)
+        match self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)? {
+            None => Ok(()),
+            Some(unrecorded) => Err(unrecorded),
+        }
     }
 
     /// [`Session::install_over`], with `after` the person's answer to
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
     /// takes none. With [`After::Caller`] it is [`Session::install_over`].
+    ///
+    /// `Ok` means the files are installed, or there was nothing to
+    /// install. `Some` then holds why the records after the install
+    /// ([`Session::finish`]) could not be kept: the console's files
+    /// changed all the same, so a caller reports the install as made, with
+    /// that failure beside it, and the step on the VTs still runs.
     #[expect(
         clippy::too_many_arguments,
         reason = "install_over's arguments, and the answer Save asked for"
@@ -1034,10 +1052,10 @@ impl Session<'_> {
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
-    ) -> Result<(), Fail> {
+    ) -> Result<Option<Fail>, Fail> {
         let anyway = matches!(unrouted, Unrouted::Anyway);
         let Some(mut ready) = self.prepare_over(name, text, over, anyway, out)? else {
-            return Ok(());
+            return Ok(None);
         };
         ready.plan.after = after;
         if ready.plan.accepts == Accepts::NoRoute {
@@ -1071,7 +1089,9 @@ impl Session<'_> {
         let mut put = Vec::new();
         let wrote = self.put(&ready.plan, &mut *run, &mut Tee(&mut put, out));
         wrote?;
-        self.finish(name, text, ready.replaced.as_deref(), out)?;
+        let unrecorded = self
+            .finish(name, text, ready.replaced.as_deref(), out)
+            .err();
         // the bundle that records Save's answer had the privileged step
         // take the step on the VTs
         if ready.reloads() && after == After::Caller {
@@ -1081,7 +1101,7 @@ impl Session<'_> {
                 .unwrap_or_default();
             self.after(text, reloaded, run, ask, out);
         }
-        Ok(())
+        Ok(unrecorded)
     }
 }
 
