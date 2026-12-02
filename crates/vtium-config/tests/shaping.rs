@@ -13,7 +13,7 @@ use std::path::Path;
 use parser::Parser;
 use ttf::{FAMILY, FLAG};
 use vtium_config::frit::Hinting;
-use vtium_config::outline::{Outline, OutlineRequest, Placed, rasterise};
+use vtium_config::outline::{Outline, OutlineRequest, Placed, mark_fixed_pitch, rasterise};
 use vtium_config::shaping::{Ask, Kind};
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
@@ -34,7 +34,7 @@ fn request(asks: Vec<Ask>) -> OutlineRequest {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: ttf::test_shaping().build().into(),
+        font: mark_fixed_pitch(ttf::test_shaping().build()).into(),
         family: "Test Shaping".to_owned(),
         cells: vec![(0, 20)],
         cover: Vec::new(),
@@ -237,7 +237,7 @@ fn two_glyph_lam_alef(asks: Vec<Ask>) -> OutlineRequest {
     f.gsub.retain(|(tag, _)| tag != b"rlig");
     OutlineRequest {
         cluster_width: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         ..request(asks)
     }
 }
@@ -396,7 +396,7 @@ fn marked(keys: &[&[char]], height: u32, reach: Option<u32>) -> OutlineRequest {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, height)],
         cover: Vec::new(),
@@ -579,7 +579,7 @@ fn alef_damma(reach: Option<u32>) -> OutlineRequest {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         cover: Vec::new(),
@@ -726,7 +726,7 @@ fn a_vocalised_letter_with_a_joiner_draws_as_a_joining_form() {
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: font.build().into(),
+        font: mark_fixed_pitch(font.build()).into(),
         ..request(asks)
     })
     .expect("rasterised");
@@ -772,7 +772,7 @@ fn a_mark_left_at_the_pen_is_centred_over_its_base() {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         cover: Vec::new(),
@@ -821,7 +821,7 @@ fn a_squeezed_cluster_keeps_its_marks_over_its_letter() {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         cover: Vec::new(),
@@ -862,7 +862,7 @@ fn devanagari(keys: &[&[char]], fit: bool) -> OutlineRequest {
         fit,
         synth: Default::default(),
         script: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         cover: Vec::new(),
@@ -995,7 +995,7 @@ fn narrow_beh(asks: Vec<Ask>) -> OutlineRequest {
     f.cmap.sort_unstable();
     OutlineRequest {
         cluster_width: Default::default(),
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         ..request(asks)
     }
 }
@@ -1089,7 +1089,7 @@ fn an_unplaced_mark_in_right_to_left_text_is_placed_over_its_letter() {
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         clusters: [accent, hamza]
@@ -1168,7 +1168,7 @@ fn a_letter_drawn_as_several_glyphs_is_one_base_for_an_unplaced_mark() {
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         clusters: vec![ask(&k, Kind::Marks)],
@@ -1268,7 +1268,7 @@ fn a_joining_cluster_drawn_as_its_letter_alone_is_left_out() {
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         clusters: keys
@@ -1307,7 +1307,7 @@ fn a_letter_composed_with_its_mark_and_not_joined_is_left_out() {
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         clusters: [after, before]
@@ -1418,7 +1418,7 @@ fn a_brahmi_syllable_wider_than_its_cells_is_squeezed_to_them() {
     let text = ['\u{11013}', '\u{11046}', '\u{11014}'];
     let (first, second) = (piece_key(&text, 0, 2), piece_key(&text, 1, 2));
     let request = OutlineRequest {
-        font: f.build().into(),
+        font: mark_fixed_pitch(f.build()).into(),
         family: "Test Mono".to_owned(),
         cells: vec![(0, 20)],
         ..request(vec![ask(&first, Kind::Marks), ask(&second, Kind::Marks)])

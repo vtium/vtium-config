@@ -12,7 +12,7 @@ use std::path::Path;
 use parser::Parser;
 use vtium_config::frit::Hinting;
 use vtium_config::outline::{
-    Outline, OutlineRequest, baseline, cell_width, decorations, rasterise,
+    Outline, OutlineRequest, baseline, cell_width, decorations, mark_fixed_pitch, rasterise,
 };
 use vtium_config::resample::{self, METHOD};
 
@@ -25,7 +25,7 @@ fn request(cells: &[(u32, u32)], cover: &[(u32, u32)]) -> OutlineRequest {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: ttf::test_mono().build().into(),
+        font: mark_fixed_pitch(ttf::test_mono().build()).into(),
         family: "Test Mono".to_owned(),
         cells: cells.to_vec(),
         cover: cover.to_vec(),
@@ -75,10 +75,11 @@ fn the_first_outline_font_sets_the_cell() {
 // to the em, 9.3 inked over 10 pixels and 10.85 over 11
 #[test]
 fn an_outline_cell_is_as_wide_as_the_widest_faces_w() {
-    let regular = ttf::test_mono().build();
+    // monospace faces, which the W rule sizes
+    let regular = mark_fixed_pitch(ttf::test_mono().build());
     let mut bold = ttf::test_mono();
     bold.glyphs[3] = ttf::Glyph::rect(700, 0, 0, 700, 700);
-    let bold = bold.build();
+    let bold = mark_fixed_pitch(bold.build());
     let (r, b) = ((&regular[..], "Test Mono"), (&bold[..], "Test Mono"));
     assert_eq!(cell_width(&[r], 16), Ok(10));
     assert_eq!(cell_width(&[b], 16), Ok(11));
@@ -225,7 +226,8 @@ fn a_face_with_no_w_takes_m_then_0_then_half_the_height() {
         f.glyphs.push(ttf::Glyph::rect(700, 0, 0, 700, 700));
         f.glyphs.push(ttf::Glyph::rect(400, 0, 0, 400, 700));
         f.cmap = cmap.to_vec();
-        f.build()
+        // a monospace face, which the W rule sizes
+        mark_fixed_pitch(f.build())
     };
     let (m, zero) = ((0x4d, 8), (0x30, 9));
     let both = face(&[(0x20, 1), zero, m]);
@@ -289,7 +291,7 @@ fn a_glyph_takes_the_cells_the_terminal_gives_its_character() {
     let mut req = request(&[(0, 20)], &[]);
     let mut font = ttf::test_mono();
     font.cmap.push((0x2190, 6));
-    req.font = font.build().into();
+    req.font = mark_fixed_pitch(font.build()).into();
     let o = rasterise(&req).expect("rasterised");
     let wide = glyph(&o, 0, 0x4e00);
     assert!(wide.wide && !wide.color);
@@ -339,7 +341,7 @@ fn overhanging(right: i16) -> OutlineRequest {
     OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: font.build().into(),
+        font: mark_fixed_pitch(font.build()).into(),
         ..request(&[(0, 20)], &[])
     }
 }
@@ -410,7 +412,7 @@ fn a_glyph_is_placed_by_its_rounded_advance() {
     font.cmap.sort_unstable();
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
-        font: font.build().into(),
+        font: mark_fixed_pitch(font.build()).into(),
         ..request(&[(0, 20)], &[])
     })
     .expect("rasterised");
