@@ -879,16 +879,10 @@ pub fn find_item(shared: &Shared, item: &Item, index: usize, used: &Used) -> Fin
             };
             (words::KIND_LOOK, fact)
         }
-        Item::FontSet(n) => (
-            words::KIND_FONT_SET,
-            words::used_by(
-                &list::looks(shared.document().text())
-                    .into_iter()
-                    .filter(|l| card::font_set(shared, l).as_deref() == Some(n.as_str()))
-                    .map(|l| l.name)
-                    .collect::<Vec<_>>(),
-            ),
-        ),
+        Item::FontSet(n) => (words::KIND_FONT_SET, {
+            let (top, looks) = crate::resources::set_users(shared, n);
+            words::used_by(top, &looks)
+        }),
         Item::Scheme(_) | Item::Pointer(_) => (
             if matches!(item, Item::Scheme(_)) {
                 words::KIND_SCHEME

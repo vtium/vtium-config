@@ -165,6 +165,7 @@ fn machine(root: &Path) -> Places {
             pointers: root.join("share/vtium/pointers.svg"),
             console_font_folders: Vec::new(),
         },
+        frits: None,
         euid: std::fs::metadata(root).map_or(0, |m| m.uid()),
     }
 }

@@ -109,10 +109,15 @@ pub struct ToFontSet {
     pub path: PathBuf,
 }
 
-/// The font sets' directory, as the loop last read the machine; `None`
-/// before it has, and on a fixture with no such directory.
+/// The font sets' directory, as the loop last read the machine, and
+/// before its first read, as the command line named it at start, so the
+/// first frames say of each set what the later ones say. `None` where
+/// there is no such directory, as on a fixture with none.
 pub fn frits_dir(shared: &Shared) -> Option<&Path> {
-    shared.fonts.reads()?.frits.as_deref()
+    match shared.fonts.reads() {
+        Some(reads) => reads.frits.as_deref(),
+        None => shared.found.places.as_ref()?.frits.as_deref(),
+    }
 }
 
 /// Whether the font set `name` ships with vtium: a set in a category

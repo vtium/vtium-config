@@ -202,6 +202,10 @@ pub struct Places {
     /// Where vtium reads the batch from: the batch file, the list
     /// folders, and what builds the list of a fresh install.
     pub batch: vtium_settings::batch::Places,
+    /// The font sets' directory, whose category folders hold the sets
+    /// vtium ships, `None` where there is none. It is known from the
+    /// command line at start, before the loop first reads the machine.
+    pub frits: Option<PathBuf>,
     /// The user whose files the trust rule accepts besides root's: root
     /// for an install to the system's folders.
     pub euid: u32,
@@ -210,9 +214,9 @@ pub struct Places {
 impl Places {
     /// This machine's places, with the font folders that `font-paths`
     /// names in vtium.conf's text `conf`, the person's own folders from
-    /// the environment, the color schemes' folders of an install to
-    /// `targets` ([`crate::schemes::folders`]), and the trust rule of the
-    /// user `euid`. So under `--configdir`, the schemes found are those the
+    /// the environment, the color schemes' folders and the font sets'
+    /// directory of an install to `targets` ([`crate::schemes::folders`]),
+    /// and the trust rule of the user `euid`. So under `--configdir`, the schemes found are those the
     /// install writes and the document counts as installed.
     ///
     /// A test build reads the machine's folders where the test lays them
@@ -234,6 +238,7 @@ impl Places {
             palettes: crate::schemes::folders(targets),
             pointers: pointers::Folders::system(),
             batch: crate::places::system_batch_places(),
+            frits: targets.frits.as_ref().ok().cloned(),
             euid,
         }
     }

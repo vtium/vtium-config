@@ -133,6 +133,7 @@ fn machine(root: &Path) -> Places {
             pointers: none("pointers.svg"),
             console_font_folders: Vec::new(),
         },
+        frits: None,
         euid: rustix::process::geteuid().as_raw(),
     }
 }

@@ -158,12 +158,77 @@ fn blocks(chapter: &str) -> Vec<String> {
     out
 }
 
+/// The screenshots of `shots` that find no block of their own in
+/// `printed`, a chapter's blocks. Each screenshot, in the order the macro
+/// takes it, takes the first block after the previous screenshot's that
+/// prints it row for row and that `taken` does not mark, and marks it, so
+/// a screenshot that draws what another one's block prints finds none.
+/// `taken` holds one mark for each block, and the marks stay for the next
+/// macro of the same chapter.
+fn unmatched<'a>(
+    printed: &[String],
+    taken: &mut [bool],
+    shots: &'a [(String, String)],
+) -> Vec<&'a (String, String)> {
+    let mut from = 0;
+    let mut out = Vec::new();
+    for named in shots {
+        let found = (from..printed.len())
+            .find(|&i| !taken.get(i).copied().unwrap_or(true) && printed.get(i) == Some(&named.1));
+        match found {
+            Some(i) => {
+                if let Some(t) = taken.get_mut(i) {
+                    *t = true;
+                }
+                from = i + 1;
+            }
+            None => out.push(named),
+        }
+    }
+    out
+}
+
+/// A screenshot finds its own block: one that draws an earlier block's
+/// screen, or the screen another screenshot took, finds none.
+#[test]
+fn a_screenshot_matches_only_its_own_block() {
+    let printed: Vec<String> = ["flow", "save", "done"].map(str::to_owned).to_vec();
+    let shot = |name: &str, text: &str| (name.to_owned(), text.to_owned());
+    let names = |left: Vec<&(String, String)>| -> Vec<String> {
+        left.into_iter().map(|(n, _)| n.clone()).collect()
+    };
+    // in order, each on its own block
+    let shots = [shot("01-flow", "flow"), shot("01-save", "save")];
+    let mut taken = vec![false; printed.len()];
+    assert!(unmatched(&printed, &mut taken, &shots).is_empty());
+    // the save screenshot draws what the chapter prints for the flow
+    let shots = [shot("01-flow", "flow"), shot("01-save", "flow")];
+    let mut taken = vec![false; printed.len()];
+    assert_eq!(names(unmatched(&printed, &mut taken, &shots)), ["01-save"]);
+    // a block that comes before the previous screenshot's
+    let shots = [shot("01-save", "save"), shot("01-flow", "flow")];
+    let mut taken = vec![false; printed.len()];
+    assert_eq!(names(unmatched(&printed, &mut taken, &shots)), ["01-flow"]);
+    // a second macro of the chapter cannot take a block the first took
+    let mut taken = vec![false; printed.len()];
+    let first = [shot("02-card", "save")];
+    assert!(unmatched(&printed, &mut taken, &first).is_empty());
+    let second = [shot("02-small", "save")];
+    assert_eq!(
+        names(unmatched(&printed, &mut taken, &second)),
+        ["02-small"]
+    );
+}
+
 /// Every screenshot each chapter's macro takes is a screen the chapter
-/// prints, row for row.
+/// prints, row for row, in the block of its own: the screenshots of a
+/// macro come in the order of the chapter's blocks, and no two take the
+/// same block.
 #[test]
 fn each_chapter_s_screens_are_the_book_s() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut moved = Vec::new();
+    let mut taken: std::collections::BTreeMap<&str, Vec<bool>> = std::collections::BTreeMap::new();
     for chapter in CHAPTERS {
         let file = format!("docs/design-notes/vtium-config/{}", chapter.file);
         let printed = blocks(&read(&root.join(&file)));
@@ -174,10 +239,12 @@ fn each_chapter_s_screens_are_the_book_s() {
             "{} takes no screenshot",
             chapter.macro_file
         );
+        let marks = taken
+            .entry(chapter.file)
+            .or_insert_with(|| vec![false; printed.len()]);
         moved.extend(
-            shots
-                .iter()
-                .filter(|(_, shot)| !printed.contains(shot))
+            unmatched(&printed, marks, &shots)
+                .into_iter()
                 .map(|(name, shot)| format!("{file}: {name}, which the TUI now draws as:\n{shot}")),
         );
     }

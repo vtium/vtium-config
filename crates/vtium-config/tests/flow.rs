@@ -57,6 +57,12 @@ fn fixture(name: &str) -> Fixture {
         std::fs::create_dir_all(root.join(dir)).expect("the fixture");
     }
     std::fs::write(root.join("etc/vtium.conf"), INSTALLED).expect("vtium.conf");
+    // the font set the looks of these tests name
+    std::fs::write(
+        root.join("etc/fonts/monoid.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .expect("a font set");
     let checker = root.join("vtium");
     script::executable(&checker, &stand_in());
     Fixture { root }
@@ -821,6 +827,65 @@ fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     // the broken rule is still the commands' to fix
     assert_eq!(f.run(&["rule", "set", "1", "--target", "panel"]).status, 0);
     assert!(f.draft().contains("display * -> panel\n"));
+}
+
+/// `look add` and `look set` refuse a `--frit` that names no font on this
+/// machine, as `vtium check-config` warns of a look that names one: exit
+/// 2, as for a value its key cannot take, with the places looked in, and
+/// the draft as it was. A font set in the font sets' directory or a
+/// category folder inside it, a built-in font, a kbd console font and a
+/// font file's path are taken.
+#[test]
+fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
+    let f = fixture("look-no-font");
+    let sysroot = f.path("sysroot");
+    let kbd = sysroot.join("usr/share/kbd/consolefonts");
+    std::fs::create_dir_all(&kbd).expect("kbd's folder");
+    std::fs::write(kbd.join("ter-v16n.psf.gz"), "x").expect("a kbd font");
+    std::fs::create_dir_all(f.path("etc/fonts/console")).expect("a category folder");
+    std::fs::write(
+        f.path("etc/fonts/console/shipped.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .expect("a font set");
+    let run = |args: &[&str]| {
+        let mut c = f.command(args);
+        c.env("VTIUM_CONFIG_SYSTEM_ROOT", &sysroot);
+        f.run_with(c, "")
+    };
+    f.desk();
+    let added = run(&["look", "add", "big", "--frit", "monoid"]);
+    assert_eq!(added.status, 0, "{}", added.err);
+    let before = f.draft();
+    let folders: Vec<String> = vtium_settings::batch::CONSOLE_FONT_FOLDERS
+        .iter()
+        .map(|d| format!("ROOT/sysroot{d}"))
+        .collect();
+    for args in [
+        &["look", "set", "big", "--frit", "nosuchset"][..],
+        &["look", "add", "small", "--frit", "nosuchset"],
+    ] {
+        let refused = run(args);
+        assert_eq!(refused.status, 2, "{args:?}: {}", refused.err);
+        let look = args[2];
+        let said = vtium_config_core::flowcli::words::no_such_font(
+            look,
+            "nosuchset",
+            Some("ROOT/etc/fonts"),
+            &folders.join(", "),
+        );
+        assert!(refused.err.contains(&said), "{args:?}: {}", refused.err);
+        assert_eq!(f.draft(), before, "{args:?}");
+    }
+    for font in ["shipped", "unifont", "ter-v16n", "/usr/share/fonts/X/Y.ttf"] {
+        let set = run(&["look", "set", "big", "--frit", font]);
+        assert_eq!(set.status, 0, "{font}: {}", set.err);
+        assert!(
+            f.draft().contains(&format!("font-name = {font}\n")),
+            "{font}: {}",
+            f.draft()
+        );
+    }
 }
 
 #[test]
