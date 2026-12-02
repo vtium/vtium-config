@@ -1442,7 +1442,13 @@ fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
         !screen.contains(vtium_config_tui::save::words::DONE_HISTORY),
         "{screen}"
     );
-    assert!(screen.contains(&format!(" {}", path.display())), "{screen}");
+    // a path wider than the box wraps, so the box's rows are read as one
+    // run to find the path whole
+    let run: String = screen
+        .lines()
+        .map(|l| l.trim().trim_matches('│').trim())
+        .collect();
+    assert!(run.contains(&path.display().to_string()), "{screen}");
     press(&mut app, plain(Code::Enter));
     let message = app.shared().message.as_ref().expect("the line");
     assert_eq!(
