@@ -10,8 +10,10 @@
 //!   and Deactivate.
 //! - crates/AGENTS.md, strings on screen, rules 7 and 8: one line where
 //!   a paragraph was, and each key in brackets.
+//! - ADR-1305 D8, its note of 2026-12-01: an animated look is marked, and
+//!   its picture shows time 0 while the console shows the motion.
 
-use vtium_config_core::found::effects::{Built, Dialect, From, Paths};
+use vtium_config_core::found::effects::{Built, Dialect, From, Motion, Paths};
 use vtium_render::filter::{Given, Kind, Layer};
 
 /// The tab's name on the top row.
@@ -210,6 +212,57 @@ pub fn look_name(look: Option<&str>) -> String {
 pub fn on_sample(name: &str) -> String {
     format!("{name}, on the sample screen")
 }
+
+/// The picture's frame title for an animated vtlook, whose picture is
+/// still: it shows the first frame, at time 0.
+pub fn on_sample_first_frame(name: &str) -> String {
+    format!("{name}, first frame, on the sample screen")
+}
+
+/// The mark of an animated vtlook, shader or filter in its row of the
+/// list, after its other marks, and on an animated filter's line in a
+/// vtlook's chain and detail, before the filter's settings.
+pub const ANIMATED: &str = "animated";
+
+/// What an animated vtlook, shader or filter costs, in one line beside
+/// the list: under an animated vtlook's filters, and under the line that
+/// says what an animated shader or filter reads.
+pub const ANIMATED_COST: &str = "animated: redraws the screen at each refresh while shown";
+
+/// What a shader reads besides the picture, which makes it animated, on
+/// the motion line of a shader's or a filter's facts beside the list.
+pub const fn reads_motion(motion: Motion) -> &'static str {
+    match (motion.time, motion.feedback) {
+        (true, true) => "reads the time and its previous frame",
+        (true, false) => "reads the time",
+        (false, true) => "reads its previous frame",
+        (false, false) => "reads only the picture",
+    }
+}
+
+/// The motion line of an animated shader's or filter's detail: what it
+/// reads, then what it costs.
+pub fn shader_motion(motion: Motion) -> String {
+    let reads = reads_motion(motion);
+    format!("{reads}, so the console redraws the screen at each refresh while a look uses it")
+}
+
+/// The motion line of an animated vtlook's detail: the filters that move
+/// it, what it costs, and that the picture beside the list is still.
+pub fn vtlook_motion(filters: &[String]) -> String {
+    let filters = filters.join(", ");
+    format!(
+        "animated by {filters}: the console shows the motion, and redraws the screen at each refresh while it shows this vtlook. The picture beside the list shows its first frame."
+    )
+}
+
+/// The label of the motion line in a shader's or a filter's facts beside
+/// the list.
+pub const MOTION: &str = "motion";
+
+/// The label of the motion line in a vtlook's, a shader's or a filter's
+/// detail.
+pub const D_MOTION: &str = "Motion";
 
 /// The picture's frame title on the filter line.
 pub const SAMPLE_PLAIN: &str = "the sample screen, with no filter";
@@ -606,12 +659,25 @@ pub fn find_vtlook(from: From) -> String {
 /// What Find says a color map is.
 pub const FIND_MAP: &str = "color map";
 
-/// What Find says a shader is.
-pub const FIND_SHADER: &str = "shader";
+/// What Find says a shader is, and that it is animated where its header
+/// says it reads the time or its previous frame.
+pub const fn find_shader(animated: bool) -> &'static str {
+    if animated {
+        "animated shader"
+    } else {
+        "shader"
+    }
+}
 
-/// What Find says a filter is: as "spatial filter, drawn: GPU".
-pub fn find_filter(layer: Layer, built: Built) -> String {
+/// What Find says a filter is: as "spatial filter, drawn: GPU", or
+/// "animated spatial filter, drawn: GPU" for one whose shader reads the
+/// time or its previous frame.
+pub fn find_filter(layer: Layer, built: Built, animated: bool) -> String {
     let layer = layer.word();
     let state = built_short(built);
-    format!("{layer} filter, {state}")
+    if animated {
+        format!("animated {layer} filter, {state}")
+    } else {
+        format!("{layer} filter, {state}")
+    }
 }

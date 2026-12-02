@@ -26,7 +26,13 @@
 //! color filters, the GPU path every spatial filter, and the CPU path the
 //! package's scanlines and mask. A filter vtium declares with no shader
 //! file, `crt`, is marked so: a vtlook can name it, and vtium draws the
-//! vtlook without it.
+//! vtlook without it. A shader whose header says it reads the time or its
+//! previous frame is animated, and so is a vtlook that holds one. The
+//! vtlook's row and chain mark it, and a line says what it costs: the
+//! console redraws the screen at each refresh while it shows the vtlook.
+//! The picture beside the list is still, the vtlook's first frame at time
+//! 0, and the console shows the motion. A shader's or a filter's facts and
+//! detail say what it reads.
 //!
 //! The filter line above the list opens the list of groups in the list
 //! box, Enter on an item opens its detail, which changes nothing, and
@@ -56,6 +62,8 @@
 //!   parameters and license.
 //! - ADR-1304 D3, the maintainer's decision of 2026-11-30: the CPU path
 //!   draws scanlines and the mask.
+//! - ADR-1305 D8, its note of 2026-12-01: the tab draws an animated look's
+//!   picture at time 0 and marks the look as animated.
 
 pub mod chain;
 pub mod detail;
@@ -452,8 +460,18 @@ impl Tab<Shared, Action, Command> for Effects {
             );
         }
         if let Some(rect) = self.picture_frame(shared) {
+            let effects = &shared.found.effects;
             let title = match self.highlighted(shared) {
-                Some(item) => words::on_sample(&list::name(&shared.found.effects, item)),
+                // an animated vtlook's picture is its first frame, at time 0
+                Some(item @ Item::Vtlook(i))
+                    if effects
+                        .vtlooks
+                        .get(i)
+                        .is_some_and(|v| v.motion().animated()) =>
+                {
+                    words::on_sample_first_frame(&list::name(effects, item))
+                }
+                Some(item) => words::on_sample(&list::name(effects, item)),
                 None => words::SAMPLE_PLAIN.to_owned(),
             };
             Block::bordered()
@@ -516,9 +534,11 @@ impl Tab<Shared, Action, Command> for Effects {
                         .get(i)
                         .map_or_else(String::new, |v| words::find_vtlook(v.from)),
                     Item::Map(_) => words::FIND_MAP.to_owned(),
-                    Item::Shader(_) => words::FIND_SHADER.to_owned(),
+                    Item::Shader(i) => {
+                        words::find_shader(list::shader_motion(effects, i).animated()).to_owned()
+                    }
                     Item::Filter(_) => list::known(effects, item).map_or_else(String::new, |k| {
-                        words::find_filter(k.declaration.layer, k.built)
+                        words::find_filter(k.declaration.layer, k.built, k.motion.animated())
                     }),
                 };
                 FindItem {
