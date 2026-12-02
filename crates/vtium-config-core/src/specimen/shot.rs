@@ -300,6 +300,13 @@ fn cpu_spatial<'a>(
 
 /// Maps each pixel of `picture` through the CPU path's spatial filters
 /// `spatial`, at its place, and then through `table`, keeping its alpha.
+/// A channel is worked out with the arithmetic OpenGL uses, as the
+/// console's CPU path works it out, so the picture is the GPU path's to
+/// the byte: the byte becomes a 32-bit float from 0 to 1 as the GPU reads
+/// an 8-bit texel, through [`ONE_LEVEL`], and [`level`] writes it back.
+///
+/// References:
+/// - ADR-1304 D3, the maintainer's decision of 2026-12-02: the CPU path uses GL's arithmetic, so its scanlines and mask draw the GPU path's bytes.
 fn map_pixels(
     picture: &mut Picture,
     spatial: &[(
@@ -316,7 +323,7 @@ fn map_pixels(
     for (i, [r, g, b, _]) in picture.rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
         let i = u32::try_from(i).unwrap_or(u32::MAX);
         let at = (i % width, i / width);
-        let mut c = [*r, *g, *b].map(|v| f32::from(v) / 255.0);
+        let mut c = [*r, *g, *b].map(|v| f32::from(v) * ONE_LEVEL);
         for (_, f) in spatial {
             c = f.apply(c, at, at);
         }
@@ -331,10 +338,17 @@ fn map_pixels(
     Ok(())
 }
 
-/// The 8-bit level of `x`, from 0 to 1, rounded to the nearest, as the
-/// CPU path writes a filtered channel.
+/// One 8-bit level as a 32-bit float, the float nearest 1/255. A channel's
+/// byte times it is the channel from 0 to 1 as the GPU reads an 8-bit
+/// texel, which differs in the last place from the byte divided by 255 for
+/// about half the bytes.
+const ONE_LEVEL: f32 = 1.0 / 255.0;
+
+/// The 8-bit level of `x`, from 0 to 1, as the GPU writes an 8-bit frame:
+/// rounded to the nearest, and a half to the even level. At a scanline
+/// strength of 0.3, 255 × 0.7 is 178.5 in 32-bit floats, which is 178.
 fn level(x: f32) -> u8 {
-    let v = (x * 255.0 + 0.5).floor().clamp(0.0, 255.0);
+    let v = (x * 255.0).round_ties_even().clamp(0.0, 255.0);
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
