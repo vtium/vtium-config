@@ -163,6 +163,13 @@ pub enum Step {
     /// The files are installed. What became of the step on the VTs, which
     /// `apply` took as the answer chose; `None` where it took none.
     Done(Option<Outcome>),
+    /// The files are installed, as with [`Step::Done`], but the records
+    /// after them could not be kept: `why` says which, such as the file
+    /// the save replaced, which History then lacks.
+    Unrecorded {
+        outcome: Option<Outcome>,
+        why: String,
+    },
     /// Nothing is installed yet: Save asks this before sudo.
     Asks(Question),
     /// Nothing is installed yet: sudo needs the password, so the loop
@@ -520,14 +527,20 @@ fn saved(
             // the console now draws the saved configuration's font, so
             // leaving gives back only what a tryout changes after this
             crate::live::leave::saved(&mut shared.console, live);
-            let outcome = match saved.step {
-                Step::Done(outcome) => outcome,
-                Step::Asks(_) | Step::Password => None,
+            let (outcome, unrecorded) = match saved.step {
+                Step::Done(outcome) => (outcome, None),
+                Step::Unrecorded { outcome, why } => (outcome, Some(why)),
+                Step::Asks(_) | Step::Password => (None, None),
             };
             let (line, first) = if scratch {
                 (
                     words::saved_scratch(n, &target),
                     words::done_scratch(n, &target),
+                )
+            } else if unrecorded.is_some() {
+                (
+                    words::saved_unrecorded(n, &target),
+                    words::done_saved(n, &target),
                 )
             } else {
                 (words::saved(n, &target), words::done_saved(n, &target))
@@ -539,7 +552,8 @@ fn saved(
                     more: Some(saved.said.clone()),
                 },
                 done::Done::saved(first, outcome, system, saved.said)
-                    .with_fonts(if scratch { 0 } else { fonts }, activated),
+                    .with_fonts(if scratch { 0 } else { fonts }, activated)
+                    .unrecorded(unrecorded),
             )
         }
         Err(why) => (

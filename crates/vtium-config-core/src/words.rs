@@ -632,6 +632,17 @@ pub fn installed_draft(name: &str) -> String {
     format!("installed draft {name}")
 }
 
+/// Why an install is not complete although its files are written: the
+/// installed vtium.conf at `path` is the new one, and `why` says which
+/// record after it failed, the file it replaced in History, the draft's
+/// base or the changes the draft still holds. `vtium config install`
+/// fails with it, and the TUI's Save shows it beside "Saved".
+pub fn unrecorded(path: impl Display, why: &str) -> String {
+    format!(
+        "{path} is installed, but vtium-config could not record the install in History and the draft: {why}"
+    )
+}
+
 /// The note an install gives when the draft removes a font set that no
 /// installed font set is.
 pub fn removes_nothing(name: &str, font_set: &str) -> String {

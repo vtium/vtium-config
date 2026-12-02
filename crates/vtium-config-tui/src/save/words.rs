@@ -64,6 +64,15 @@ pub fn saved_scratch(n: usize, target: &Path) -> String {
     format!("Saved the scratch copy: {changes}. {target} is unchanged. [F1] More")
 }
 
+/// The done line after a save of `n` changes to `target` that installed
+/// the file and could not record the install, so History may lack the
+/// file it replaced. F1 shows why.
+pub fn saved_unrecorded(n: usize, target: &Path) -> String {
+    let target = shown(target);
+    let changes = changes(n);
+    format!("Saved {target}: {changes}, but History was not updated. [F1] More")
+}
+
 /// The line after a save that failed, from `why`, what the step said.
 pub fn not_saved(why: &str) -> String {
     let first = why.lines().next().unwrap_or_default().trim();
