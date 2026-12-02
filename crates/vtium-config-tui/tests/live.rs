@@ -35,7 +35,7 @@ use vtium_config_core::apply::Placement;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Shared};
 use vtium_config_tui::BoxTab;
-use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::app::{App, Event, MIN_SIZE as MIN, Size};
 use vtium_config_tui::live::machine::{self, Ready};
 use vtium_config_tui::live::{WAIT, using, words as live_words};
 use vtium_config_widgets::keys::{Decoder, Event as Input, Key, Reply};
@@ -591,22 +591,64 @@ fn esc_any_other_key_or_a_click_puts_the_console_back_and_writes_nothing() {
     }
 }
 
-// Below the minimum size the question cannot show, so the console goes
-// back as Esc would put it, and `q` there quits or asks as on any screen.
+// A look that leaves the console below the minimum size still counts
+// down: the question takes the screen and says the grid the look gives
+// beside the countdown. Enter there keeps the look, and any other key, `q`
+// too, puts the console back, as on any screen of the countdown.
+//
+// References:
+// - ADR-1201 D3: below the minimum size the screen shows only what it needs.
+// - ADR-1201 D4, its note of 2026-11-29: the countdown, Enter keeps the look, any other key puts the console back.
 #[test]
-fn shrinking_below_the_minimum_puts_the_console_back() {
+fn a_look_below_the_minimum_asks_with_the_grid_it_gives() {
+    let small_question = |left: u8| live_words::keep_small_question(left, 64, 20, MIN.0, MIN.1);
+    // the screen's rows joined by spaces, as the question reads across
+    // them
+    let read = |app: &App| {
+        text(app)
+            .lines()
+            .map(str::trim_end)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for (key, keeps) in [("Enter", true), ("q", false), ("Esc", false)] {
+        let mut app = live(Machine::Map, MAP);
+        with_evening(&mut app);
+        used(&mut app);
+        took(&mut app, "proof");
+        let out = app.event(Event::Resize(Size::grid(64, 20)));
+        assert!(out.is_empty(), "{key}: the countdown goes on: {out:?}");
+        assert!(app.live().using.is_some(), "{key}");
+        assert_eq!(app.node(), "any.use", "{key}");
+        let screen = read(&app);
+        assert!(screen.contains(&small_question(using::TICKS)), "{screen}");
+        assert_eq!(app.event(Event::Timeout), [Effect::Wait(using::TICK)]);
+        let screen = read(&app);
+        assert!(
+            screen.contains(&small_question(using::TICKS - 1)),
+            "{screen}"
+        );
+        let out = keys(&mut app, &[key]);
+        assert!(app.live().using.is_none(), "{key}");
+        if keeps {
+            assert_eq!(
+                out.first(),
+                Some(&Effect::Write(kept("proof"))),
+                "{key}: {out:?}"
+            );
+            assert_eq!(look_of(&app, HEAD).as_deref(), Some("evening"));
+            assert_eq!(app.node(), "any.too-small");
+        } else {
+            assert_eq!(out, [Effect::Write(back(START))], "{key}");
+            assert_eq!(look_of(&app, HEAD).as_deref(), Some("big"));
+        }
+    }
+    // at the minimum size the question is the usual one
     let mut app = live(Machine::Map, MAP);
     used(&mut app);
     took(&mut app, "proof");
-    let out = app.event(Event::Resize(Size::grid(79, 24)));
-    assert_eq!(out.first(), Some(&Effect::Write(back(START))), "{out:?}");
-    assert!(app.live().using.is_none());
-    assert_eq!(app.node(), "any.too-small");
-    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(
-        app.nav().question().map(|q| q.node),
-        Some("any.question.quit")
-    );
+    app.event(Event::Resize(Size::grid(80, 25)));
+    assert!(text(&app).contains(&live_words::keep_question(using::TICKS)));
 }
 
 // Below the minimum size, `[u]` puts back the console's font where

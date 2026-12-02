@@ -296,9 +296,10 @@ impl App {
     }
 
     /// The node of the interface tree the person is on: Use's countdown
-    /// while one runs, since it takes every key.
+    /// while one runs, since it takes every key, below the minimum size
+    /// too, where the question takes the screen.
     pub fn node(&self) -> &'static str {
-        if self.live.using.is_some() && !self.size.too_small() {
+        if self.live.using.is_some() {
             return USING;
         }
         self.nav.node(&self.tabs, self.size.too_small())

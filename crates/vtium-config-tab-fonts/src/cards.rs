@@ -8,10 +8,13 @@
 //! script's name as its title. Its picture, the sentence drawn in the
 //! font, comes with the sample characters' picture from the same ask of
 //! the font helper, so a font's cards are drawn once each time the
-//! highlight lands on it. Where the cards do not all fit, the last card's
-//! bottom border says how many more scripts the font covers. Where this
-//! terminal shows no pictures, a card shows its sentences as text, as
-//! many whole sentences as its rows hold.
+//! highlight lands on it. The Braille card's picture draws each braille
+//! cell from where the open document has the console take Braille, its
+//! `glyph-source-braille`: the font's glyph, or vtium's own dots. Where
+//! the cards do not all fit, the last card's bottom border says how many
+//! more scripts the font covers. Where this terminal shows no pictures, a
+//! card shows its sentences as text, as many whole sentences as its rows
+//! hold.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, the count of those left out, and the text where no picture shows.

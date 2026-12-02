@@ -88,6 +88,7 @@ fn builtin_only(cell: Cell) -> Sample {
         locale: "C".to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     }
 }
 
@@ -222,6 +223,79 @@ fn a_missing_character_is_an_empty_box_and_a_built_in_one_is_grey() {
     let p = sample.picture((64, 16)).expect("a picture");
     assert_eq!(px(&p, 4, 8), INK);
     assert_eq!(px(&p, 9, 8), PAPER);
+}
+
+/// The Braille card takes each braille cell from where the console
+/// takes Braille: vtium's own dots in the ink with `sprites`, the faces'
+/// glyph with `font`, and with `auto` the faces' glyph where a face holds
+/// one. With no source named, it follows the built-in font's own policy,
+/// as the console's font does.
+///
+/// References:
+/// - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+#[test]
+fn the_braille_card_takes_braille_from_where_the_console_does() {
+    use vtium_font::sprite::{self, Range};
+    use vtium_font::{Face, Source};
+    use vtium_script_samples::{After, Sentence};
+    const DOTS: [Sentence; 1] = [Sentence {
+        text: "\u{28ff}\u{2847}",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let laid = lay_out_card(
+        &DOTS,
+        After::Nothing,
+        cell,
+        (80, 16),
+        vtium_term::ClusterWidth::Double,
+    );
+    assert_eq!((laid.cols, laid.rows), (2, 1));
+    let card = |braille: Option<Source>| {
+        let mut sample = builtin_only(cell);
+        sample.cards = vec![laid.clone()];
+        sample.card_braille = braille;
+        sample.cards().remove(0).expect("a picture")
+    };
+    // each cell's pixels drawn from `glyph` in `ink`
+    let drawn = |glyphs: [vtium_font::Glyph; 2], ink: [u8; 3]| {
+        let mut want = Vec::new();
+        for y in 0..16u32 {
+            for glyph in &glyphs {
+                for x in 0..8u32 {
+                    want.push(over(glyph, x, y, ink, PAPER));
+                }
+            }
+        }
+        want
+    };
+    let pixels = |p: &Picture| -> Vec<[u8; 3]> {
+        p.rgba.chunks(4).map(|px| [px[0], px[1], px[2]]).collect()
+    };
+    let dots = |c: char| sprite::draw(c, 8, 16, sprite::light_line(16)).expect("a sprite");
+    let builtin = vtium_font::set::builtin("unifont")
+        .and_then(|set| SetFace::new(set, 16))
+        .expect("the built-in font");
+    let face = |c: char| builtin.draw(&[c], Style::default()).expect("a glyph");
+    let sprites = drawn([dots('\u{28ff}'), dots('\u{2847}')], INK);
+    let font = drawn([face('\u{28ff}'), face('\u{2847}')], MARK);
+    assert_ne!(sprites, font, "the built-in glyphs are vtium's dots");
+    assert_eq!(pixels(&card(Some(Source::Sprites))), sprites);
+    assert_eq!(pixels(&card(Some(Source::Font))), font);
+    // the built-in font holds every braille character, so auto takes them
+    // from it
+    assert_eq!(pixels(&card(Some(Source::Auto))), font);
+    // with no source named, the built-in font's own policy decides, and
+    // it has vtium draw Braille, as the key table says of no source
+    assert_eq!(
+        builtin.sprite_policy().source(Range::Braille),
+        Source::Sprites
+    );
+    assert_eq!(pixels(&card(None)), sprites);
 }
 
 /// A row of the screen: `text` in the default colors.
@@ -450,6 +524,7 @@ fn the_script_line_draws_the_glyphs_the_engine_made() {
         locale: "C".to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     };
     let p = sample.detailed(PICTURE_MAX).expect("a picture");
     assert_eq!(p.height, 16, "the script line alone");

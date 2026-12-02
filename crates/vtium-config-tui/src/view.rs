@@ -205,7 +205,7 @@ fn layout_at(app: &App, size: Size) -> Layout {
 /// The node the person is on, on a screen of `size`: Use's countdown
 /// while one runs, as [`App::node`] says at the App's own size.
 fn node_at(app: &App, size: Size) -> &'static str {
-    if app.live().using.is_some() && !size.too_small() {
+    if app.live().using.is_some() {
         return crate::app::USING;
     }
     app.nav().node(app.tabs(), size.too_small())
@@ -364,11 +364,30 @@ fn message(app: &App) -> Option<Message> {
 /// The screen below the minimum size: one line that says how large the
 /// screen must be, then `[u]` where it can put the console's font back,
 /// or else what the last key did there, or the question before quitting.
+/// While Use counts down, its question takes the screen instead.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
-    let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
-    let style = Role::Row.style(app.color()).cell();
     let area = frame.area();
     let width = usize::from(area.width);
+    // while Use counts down, its question takes the screen: the look the
+    // console draws left it this small, and the question says so beside
+    // the countdown, broken between words to the screen's width
+    if let Some(u) = &app.live().using {
+        let text = if u.answered {
+            crate::live::words::keep_small_question(
+                u.left, size.cols, size.rows, MIN_SIZE.0, MIN_SIZE.1,
+            )
+        } else {
+            crate::live::words::asking(&u.what)
+        };
+        let style = Role::Heading.style(app.color()).cell();
+        let rows = joined(text.split(' ').map(str::to_owned), " ", width);
+        for (y, row) in (0..area.height).zip(rows) {
+            frame.buffer_mut().set_stringn(0, y, &row, width, style);
+        }
+        return;
+    }
+    let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
+    let style = Role::Row.style(app.color()).cell();
     frame.buffer_mut().set_stringn(0, 0, &line, width, style);
     // where vtium-config changed the console's font, `u` puts it back,
     // and the second row says so while no question asks there; otherwise
