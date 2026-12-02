@@ -730,6 +730,24 @@ pub const APPLY_DETAIL: &str = "Checks the draft in DIR and installs it. A comma
 /// The example `--help apply` and vtium-config(1) give of `apply`.
 pub const APPLY_EXAMPLE: &str = "sudo vtium-config apply /home/me/.local/state/vtium/drafts/1";
 
+// activate-shipped
+/// How `activate-shipped` is written, in the usage `--help` prints,
+/// `--help activate-shipped`, the Help tab's Commands and vtium-config(1).
+pub const ACTIVATE_SHIPPED_FORM: &str = "activate-shipped";
+
+/// What `activate-shipped` does, beside its form in the usage, the Help
+/// tab's Commands and vtium-config(1).
+pub const ACTIVATE_SHIPPED_DOES: &str =
+    "after an upgrade, activate what vtium newly ships (as root)";
+
+/// What `activate-shipped` does, in whole sentences: the body of `--help
+/// activate-shipped` and of its part of vtium-config(1).
+pub const ACTIVATE_SHIPPED_DETAIL: &str = "Adds to /etc/vtium/batch.conf each resource that this vtium ships and the version before it did not, such as a new shader or color scheme. The package runs it as root after each upgrade. A resource that root deactivated stays inactive, and so does one that batch.conf turns off with a - line. It replaces batch.conf in one step and keeps the earlier file as /etc/vtium/batch.conf.bak, so copying that file back undoes the change. It keeps the list of the files vtium shipped in /var/lib/vtium/shipped.conf, which tells the next upgrade what is new. Without batch.conf, vtium already uses every resource it ships, so the command writes nothing. It prints nothing when nothing is new.";
+
+/// The example `--help activate-shipped` and vtium-config(1) give of
+/// `activate-shipped`.
+pub const ACTIVATE_SHIPPED_EXAMPLE: &str = "sudo vtium-config activate-shipped";
+
 // report
 /// How `report` is written, in the usage `--help` prints, `--help report`,
 /// the Help tab's Commands and vtium-config(1).

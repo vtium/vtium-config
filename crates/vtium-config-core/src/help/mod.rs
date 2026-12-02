@@ -58,6 +58,7 @@ pub enum Command {
     UseFrit,
     Apply,
     Report,
+    ActivateShipped,
 }
 
 impl Command {
@@ -66,7 +67,7 @@ impl Command {
     /// that is too small lists the commands in this order, as far as its
     /// rows reach, and its snapshots stay as they are until the rebuilt
     /// TUI replaces it.
-    pub const ALL: [Command; 28] = [
+    pub const ALL: [Command; 29] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -95,6 +96,7 @@ impl Command {
         Command::Apply,
         Command::Report,
         Command::Update,
+        Command::ActivateShipped,
     ];
 
     /// The word that runs the command.
@@ -128,6 +130,7 @@ impl Command {
             Command::UseFrit => "use-frit",
             Command::Apply => "apply",
             Command::Report => "report",
+            Command::ActivateShipped => "activate-shipped",
         }
     }
 
@@ -387,6 +390,15 @@ const TOPICS: &[Topic] = &[
         forms: &[form(words::APPLY_FORM, words::APPLY_DOES)],
         detail: words::APPLY_DETAIL,
         example: words::APPLY_EXAMPLE,
+    },
+    Topic {
+        command: Command::ActivateShipped,
+        forms: &[form(
+            words::ACTIVATE_SHIPPED_FORM,
+            words::ACTIVATE_SHIPPED_DOES,
+        )],
+        detail: words::ACTIVATE_SHIPPED_DETAIL,
+        example: words::ACTIVATE_SHIPPED_EXAMPLE,
     },
     Topic {
         command: Command::Report,

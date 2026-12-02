@@ -281,3 +281,59 @@ pub fn deactivate_through_vtlook(look: Option<&str>, kind: &str, vtlook: &str) -
         ),
     }
 }
+
+/// `activate-shipped` given an argument, which it does not take.
+pub fn shipped_takes_none(arg: &str) -> String {
+    format!("activate-shipped takes no argument, and was given {arg}")
+}
+
+/// `activate-shipped` run by a user other than root.
+pub const SHIPPED_AS_ROOT: &str = "activate-shipped changes the list of active resources that root keeps, so it runs as root: sudo vtium-config activate-shipped";
+
+/// What `activate-shipped` prints after it added `n` resources the package
+/// newly ships to the batch file `file`, keeping the earlier file as
+/// `backup`, before one line for each resource.
+pub fn shipped_added(n: usize, file: &str, backup: &str) -> String {
+    match n {
+        1 => format!(
+            "This vtium ships 1 new resource, so vtium-config activated it in {file}. The earlier file is kept as {backup}; copy it back over {file} to undo the change."
+        ),
+        _ => format!(
+            "This vtium ships {n} new resources, so vtium-config activated them in {file}. The earlier file is kept as {backup}; copy it back over {file} to undo the change."
+        ),
+    }
+}
+
+/// One line of `activate-shipped`'s list of what it activated: its kind,
+/// such as font or shader, and its path, separated by tabs.
+pub fn shipped_line(kind: &str, path: &str) -> String {
+    format!("activated\t{kind}\t{path}")
+}
+
+/// What `activate-shipped` prints when vtium refuses the batch file, after
+/// the refusal `why`, which names the file and the reason.
+pub fn shipped_refused(why: &str) -> String {
+    format!("{why} So activate-shipped leaves the file as it is.")
+}
+
+/// `activate-shipped`'s failure when the batch file `file` with the lines
+/// of the `n` new resources would be `len` bytes, longer than the `max`
+/// bytes vtium reads.
+pub fn shipped_too_long(file: &str, n: usize, len: usize, max: usize) -> String {
+    match n {
+        1 => format!(
+            "{file} would be {len} bytes with the line for 1 new resource, longer than the {max} bytes vtium reads, so activate-shipped left it as it is. Remove lines the file does not need, then run sudo vtium-config activate-shipped again."
+        ),
+        _ => format!(
+            "{file} would be {len} bytes with the lines for {n} new resources, longer than the {max} bytes vtium reads, so activate-shipped left it as it is. Remove lines the file does not need, then run sudo vtium-config activate-shipped again."
+        ),
+    }
+}
+
+/// `activate-shipped`'s failure when writing the batch file `file`, or the
+/// record beside it, failed with the error `error`.
+pub fn shipped_not_written(file: &str, error: &str) -> String {
+    format!(
+        "activate-shipped could not write {file} or the record of the files vtium ships: {error}. The batch file is the earlier one or the new one, never half of each."
+    )
+}

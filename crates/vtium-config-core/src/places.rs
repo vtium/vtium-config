@@ -193,6 +193,19 @@ pub fn system_batch_places() -> vtium_settings::batch::Places {
     places
 }
 
+/// The record of the files the package shipped, which `activate-shipped`
+/// keeps: [`vtium_settings::batch::RECORD`], or in a test build the path a
+/// test lays the machine out at, as [`system_batch_places`] reads.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": the record of known files.
+pub fn system_shipped_record() -> PathBuf {
+    let record = PathBuf::from(vtium_settings::batch::RECORD);
+    #[cfg(any(test, feature = "test-hooks"))]
+    let record = test_machine_path(&record);
+    record
+}
+
 /// The places of the batch `places`, each read at `at` of it, as a test
 /// build reads them.
 #[cfg(any(test, feature = "test-hooks"))]

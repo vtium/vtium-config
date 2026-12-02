@@ -219,3 +219,113 @@ fn apply_for_the_system_writes_a_scheme_in_the_fixture_s_etc() {
         ran.said()
     );
 }
+
+/// The places of the batch on the fixture's machine at `root`, as the test
+/// build reads the system's: its `etc` in place of `/etc/vtium`, and the
+/// package's folders under `machine`.
+fn machine_batch(root: &Path) -> vtium_settings::batch::Places {
+    let machine = |p: &str| root.join("machine").join(p.trim_start_matches('/'));
+    vtium_settings::batch::Places {
+        file: root.join("etc/batch.conf"),
+        vconsole_conf: machine("/etc/vconsole.conf"),
+        cmdline: machine("/proc/cmdline"),
+        fonts: machine(vtium_settings::batch::PACKAGE_FONTS),
+        palettes: machine(vtium_settings::palette::PACKAGE_PALETTES),
+        shaders: machine(vtium_settings::vtlook::PACKAGE_SHADERS),
+        pointers: machine(vtium_settings::batch::PACKAGE_POINTERS),
+        console_font_folders: Vec::new(),
+    }
+}
+
+/// An install that writes batch.conf where none was installed starts from
+/// the list of a fresh install, which holds every file the package ships,
+/// so it keeps the record of them under the fixture's machine. A shader
+/// the draft deactivated is then known, and the next upgrade does not add
+/// it back.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": an install that writes batch.conf from the list of a fresh install writes the record too.
+#[test]
+fn an_install_from_the_fresh_list_keeps_the_record_of_what_vtium_ships() {
+    use std::os::unix::fs::PermissionsExt;
+    use vtium_config::apply::{Targets, write_draft};
+    use vtium_config::draft::{FileEdit, Plan};
+    let root = fixture("apply-record");
+    let places = machine_batch(&root);
+    for shader in ["glow", "mask"] {
+        std::fs::create_dir_all(&places.shaders).expect("the shader folder");
+        std::fs::write(places.shaders.join(format!("{shader}.vtshader")), "x\n").expect("a shader");
+    }
+    let glow = places.shaders.join("glow.vtshader");
+    let mask = places.shaders.join("mask.vtshader");
+    // the batch file a draft that deactivates the glow writes: the list of
+    // a fresh install less the glow
+    let fresh = vtium_settings::batch::Batch::fresh(&places);
+    let mut text = String::new();
+    for vtium_settings::batch::Entry::Path(path) in fresh.entries() {
+        if *path != glow {
+            text.push_str(&format!("{}\n", path.display()));
+        }
+    }
+    assert!(text.contains(&mask.display().to_string()), "{text}");
+    let targets = Targets {
+        configdir: root.join("etc"),
+        frits: Ok(root.join("etc/fonts")),
+        vtium: root.join("bin/vtium").into(),
+    };
+    let plan = Plan {
+        files: vec![FileEdit {
+            path: places.file.clone(),
+            old: None,
+            new: text.clone(),
+        }],
+        ..Plan::default()
+    };
+    let bundle = write_draft(&root.join("bundles"), &plan, &targets).expect("a bundle");
+    let ran = run(&root, &["apply", bundle.to_str().expect("a path")]);
+    assert_eq!(ran.status, Some(0), "{}", ran.said());
+    let record = root.join("machine/var/lib/vtium/shipped.conf");
+    let kept = std::fs::read_to_string(&record).unwrap_or_else(|e| panic!("{e}\n{}", ran.said()));
+    assert!(kept.contains(&glow.display().to_string()), "{kept}");
+    assert!(
+        ran.out.contains(&format!("wrote\t{}", record.display())),
+        "{}",
+        ran.said()
+    );
+    // the upgrade that follows finds nothing new, and the glow stays off
+    for dir in [root.as_path(), &root.join("etc"), &root.join("machine")] {
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o755)).expect("a mode");
+    }
+    let uid = std::os::unix::fs::MetadataExt::uid(&std::fs::metadata(&root).expect("the root"));
+    let trust = vtium_settings::Trust::owner(uid).below(&root);
+    let done = vtium_settings::batch::activate_shipped(&places, &record, &trust, "9.9.9")
+        .expect("the upgrade runs");
+    assert_eq!(
+        done,
+        vtium_settings::batch::Upgraded::Unchanged { record: false }
+    );
+    assert_eq!(
+        std::fs::read_to_string(&places.file).expect("batch.conf"),
+        text
+    );
+}
+
+/// `activate-shipped` changes root's files, so a user's run is refused
+/// with the command to run instead, and changes nothing; an argument is a
+/// usage error.
+#[test]
+fn activate_shipped_runs_as_root_alone() {
+    let root = fixture("shipped-user");
+    let ran = run(&root, &["activate-shipped"]);
+    assert_eq!(ran.status, Some(1), "{}", ran.said());
+    assert!(
+        ran.err
+            .contains(vtium_config_core::batch::words::SHIPPED_AS_ROOT),
+        "{}",
+        ran.said()
+    );
+    assert!(!root.join("etc/batch.conf").exists());
+    assert!(!root.join("machine/var/lib/vtium").exists());
+    let ran = run(&root, &["activate-shipped", "now"]);
+    assert_eq!(ran.status, Some(2), "{}", ran.said());
+}

@@ -222,6 +222,15 @@ pub fn not_written(path: impl Display) -> String {
     format!("not written\t{path}")
 }
 
+/// What `apply` says when it wrote batch.conf from the list of a fresh
+/// install but could not keep the record of the files vtium ships at
+/// `path`, which `error` says why. The install itself succeeded.
+pub fn record_not_written(path: impl Display, error: impl Display) -> String {
+    format!(
+        "vtium-config could not write {path}, the record of the files vtium ships: {error}. The install succeeded. The next upgrade may activate again a resource vtium ships that this install deactivated."
+    )
+}
+
 /// How apply's refusals name the installed vtium.conf.
 pub const INSTALLED_CONF: &str = "the installed vtium.conf";
 
