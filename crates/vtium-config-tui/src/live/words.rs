@@ -7,6 +7,7 @@
 //! columns, and the rest of it moves behind F1.
 //!
 //! References:
+//! - ADR-1201 D3: below the minimum size the screen shows only what it needs, and Use's question says the grid the look gives.
 //! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where
 //!   a paragraph was, and keys in brackets.
 //! - ADR-1201 D4, its note of 2026-11-29: Use's question on the message row, its countdown, and the console put back.
@@ -64,6 +65,22 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
 /// `left` seconds to go before the console goes back.
 pub fn keep_question(left: u8) -> String {
     format!("Keep this look? [Enter] Keep  [Esc] Go back  ({left} s)")
+}
+
+/// The question while the console draws a look that leaves it `cols` by
+/// `rows` characters, below the `need_cols` by `need_rows` vtium-config
+/// needs, with `left` seconds to go before the console goes back. It
+/// takes the screen below the minimum size, in place of the size line.
+pub fn keep_small_question(
+    left: u8,
+    cols: u16,
+    rows: u16,
+    need_cols: u16,
+    need_rows: u16,
+) -> String {
+    format!(
+        "Keep this look? It leaves the console {cols}×{rows}, below the {need_cols}×{need_rows} vtium-config needs. [Enter] Keep  [Esc] Go back  ({left} s)"
+    )
 }
 
 /// What Use applies, as the message row names it: the look and its font.
