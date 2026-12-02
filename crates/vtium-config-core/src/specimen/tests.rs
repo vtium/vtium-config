@@ -832,7 +832,6 @@ const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brigh
 // picture is not the built-in vtlook's, and the outcome says the picture
 // shows the vtlook whole.
 #[test]
-#[ignore = "the picture at time 0 needs the frame clock's card C1 in vtium-render and vtium-gpu, which gives a shader that reads the time its uniforms; the steering session enables this test once C1 merges"]
 fn a_vtlook_that_reads_the_time_draws_its_picture_at_time_0() {
     let dir = spatial_folder(
         "roll",
