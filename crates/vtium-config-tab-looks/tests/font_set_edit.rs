@@ -175,6 +175,26 @@ fn edit_on_a_set_that_ships_with_vtium_fills_the_form_in_under_a_copy_s_name() {
     assert!(tab.naming().is_none());
 }
 
+// The first frames come before the loop first reads the machine, and a
+// set that ships with vtium is still copied, not changed, and still
+// cannot be renamed
+#[test]
+fn before_the_first_read_a_set_that_ships_with_vtium_is_still_copied_and_kept_from_rename() {
+    let shared = fixture::fresh::before_reads();
+    assert!(shared.fonts.reads().is_none(), "nothing read yet");
+    let name = "cascadia-code";
+    assert!(fontset::ships(&shared, name), "{name} is a catalog set");
+    let mut tab = on_set(&shared, name);
+    let made = act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(said(&made), [words::edit_copies_set(name)]);
+    let form = tab.form().cloned().expect("the form");
+    assert_eq!(form.editing, None, "a shipped set is never edited in place");
+    act(&mut tab, &shared, "esc.layer");
+    let made = act(&mut tab, &shared, set_name::RENAME);
+    assert_eq!(said(&made), [words::cannot_rename_shipped_set(name)]);
+    assert!(tab.naming().is_none());
+}
+
 #[test]
 fn every_catalog_set_reads_into_the_form_and_writes_back_every_source() {
     let shared = fixture::fresh::shared();
