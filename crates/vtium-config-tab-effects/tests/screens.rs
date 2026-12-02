@@ -3,7 +3,9 @@
 //! line, a vtlook's chain beside the list, a color map's facts, a shader's
 //! facts, a planned filter's facts, the list of groups in the list box, a
 //! vtlook's detail, a vtlook that does not read, a color map's detail, a
-//! filter's detail, and the search. Every screen is checked for rows of the terminal's width,
+//! filter's detail, the search, and an animated vtlook beside the list
+//! and in its detail and an animated shader's facts, on each machine with
+//! the fixtures' animated vtlooks and shaders added. Every screen is checked for rows of the terminal's width,
 //! for what it must still show at 80×25, and for the same text without
 //! color, where the highlight stays in reverse video and each mark is a
 //! word.
@@ -21,6 +23,8 @@
 //!   on the screen map's machine and a large one.
 //! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
 //!   tab and do nothing until vtium builds them.
+//! - ADR-1305 D8, its note of 2026-12-01: an animated look is marked, and
+//!   its picture is its first frame.
 
 mod common;
 
@@ -539,6 +543,88 @@ fn the_search_keeps_the_items_whose_names_match() {
                 "^admin-01"
             };
             shell.type_in(tab, shared, typed);
+        },
+    );
+}
+
+/// Adds the fixtures' two shaders that move, roll and trail, and the
+/// vtlooks rolling and trails that hold them, to the machine of `shared`.
+fn with_animated(shared: &mut Shared) {
+    vtium_config_core::fixture::found::animated(&mut shared.found.effects);
+}
+
+// A vtlook that holds a shader that reads the time is marked animated in
+// its row, on its shader's line in its chain, and in a line under its
+// filters that says what it costs; its picture's title says the picture
+// is its first frame. The vtlook that holds a shader that reads its
+// previous frame is marked in its row too, and a still vtlook is not.
+#[test]
+fn an_animated_vtlook_is_marked_and_its_picture_is_its_first_frame() {
+    check_screen(
+        "effects-vtlook-animated",
+        &[
+            (
+                "*",
+                &[
+                    "rolling    admin's, animated",
+                    "roll       animated · speed 60",
+                    "animated: redraws the screen at each refresh",
+                    "rolling, first frame, on the sample screen",
+                ],
+            ),
+            (
+                "map",
+                &["trails     admin's, animated", "amber      preset "],
+            ),
+        ],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "rolling", w, h);
+        },
+    );
+}
+
+// An animated vtlook's detail says which filters move it, what that
+// costs, and that the picture beside the list is its first frame.
+#[test]
+fn an_animated_vtlook_s_detail_says_what_moves_it() {
+    check_screen(
+        "effects-detail-vtlook-animated",
+        &[(
+            "*",
+            &[
+                "vtlook rolling",
+                words::D_MOTION,
+                "animated by roll",
+                "1  roll       animated · speed 60",
+            ],
+        )],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "rolling", w, h);
+            act(tab, shared, "enter.view.effects");
+            assert_eq!(tab.node(), "effects.effect");
+        },
+    );
+}
+
+// A shader that reads its previous frame is marked animated in its row,
+// and its facts beside the list say what it reads and what it costs.
+#[test]
+fn an_animated_shader_s_facts_say_what_it_reads() {
+    check_screen(
+        "effects-shader-animated",
+        &[(
+            "*",
+            &[
+                "Shader trail.vtshader",
+                "motion  reads its previous frame",
+                "animated: redraws the screen at each",
+            ],
+        )],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "trail.vtshader", w, h);
         },
     );
 }
