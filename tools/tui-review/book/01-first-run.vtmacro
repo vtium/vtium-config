@@ -1,6 +1,10 @@
 Set Live
 Expect At flow
 Screenshot 01-flow
+Alt+P
+Expect "Problems"
+Screenshot 01-problems
+Escape
 Alt+N
 Screenshot 01-fonts
 Alt+E
@@ -9,10 +13,6 @@ Alt+L
 Screenshot 01-looks
 Alt+S
 Screenshot 01-settings
-Alt+P
-Expect "Problems"
-Screenshot 01-problems
-Escape
 Alt+O
 F10
 Expect "Revert to saved"
