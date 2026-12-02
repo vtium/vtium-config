@@ -412,15 +412,25 @@ pub fn edit_title(name: &str) -> String {
 }
 
 /// The line under the title of the form while it edits a font set in
-/// place: the looks that use the set, which the edit changes.
-pub fn used_by_looks(looks: &[String]) -> String {
-    match looks {
-        [] => "Used by no look.".to_owned(),
-        [one] => format!("Used by 1 look: {one}."),
-        many => {
+/// place: what uses the set, which the edit changes. `top` says whether
+/// vtium.conf's top-level `font-name` names the set, which a terminal
+/// draws with when vtium.conf has no look of its look's name, and `looks`
+/// are the looks that draw the set.
+pub fn used_by_set(top: bool, looks: &[String]) -> String {
+    match (top, looks) {
+        (false, []) => "Used by no look.".to_owned(),
+        (false, [one]) => format!("Used by 1 look: {one}."),
+        (false, many) => {
             let n = many.len();
             let names = many.join(", ");
             format!("Used by {n} looks: {names}.")
+        }
+        (true, []) => "Used by vtium.conf's top-level settings.".to_owned(),
+        (true, [one]) => format!("Used by vtium.conf's top-level settings and 1 look: {one}."),
+        (true, many) => {
+            let n = many.len();
+            let names = many.join(", ");
+            format!("Used by vtium.conf's top-level settings and {n} looks: {names}.")
         }
     }
 }

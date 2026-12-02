@@ -242,13 +242,20 @@ pub fn drawn_by(terminals: &[String]) -> String {
     }
 }
 
-/// Which looks use a font set.
-pub fn used_by(looks: &[String]) -> String {
-    match looks {
-        [] => "used by no look".to_owned(),
-        many => {
+/// What uses a font set, in its detail and in Find's list: `top` says
+/// whether vtium.conf's top-level settings name it, and `looks` are the
+/// looks that draw it.
+pub fn used_by(top: bool, looks: &[String]) -> String {
+    match (top, looks) {
+        (false, []) => "used by no look".to_owned(),
+        (false, many) => {
             let names = many.join(", ");
             format!("used by {names}")
+        }
+        (true, []) => "used by vtium.conf's top-level settings".to_owned(),
+        (true, many) => {
+            let names = many.join(", ");
+            format!("used by vtium.conf's top-level settings and {names}")
         }
     }
 }

@@ -75,7 +75,7 @@ fn edit_s_form_says_which_looks_use_the_set() {
     act(&mut tab, &shared, set_name::EDIT);
     assert_eq!(tab.node(), "looks.new-frit");
     // on the screen map's machine, the look big uses proof
-    let line = words::used_by_looks(&["big".to_owned()]);
+    let line = words::used_by_set(false, &["big".to_owned()]);
     assert_eq!(line, "Used by 1 look: big.");
     for (w, h) in [(100, 30), (80, 25)] {
         let rows = rows_of(&screen(&tab, &shared, w, h, true));
@@ -85,6 +85,43 @@ fn edit_s_form_says_which_looks_use_the_set() {
             rows.join("\n")
         );
     }
+}
+
+/// A set that only vtium.conf's top level names is in use too, and the
+/// form says so, as the Rename pane names vtium.conf among what follows.
+#[test]
+fn edit_s_form_counts_the_top_level_font_name_as_a_use() {
+    let mut shared = fixture::padnoir::shared();
+    let done = shared.change(vtium_config_core::document::Change::new(
+        "only the top level",
+        Edit::Text("version = 1\nfont-name = proof\n".to_owned()),
+    ));
+    assert!(done.is_ok(), "{done:?}");
+    let mut tab = on_set(&shared, "proof");
+    // the set's detail beside the list says so too
+    let detail = vtium_config_tab_looks::words::used_by(true, &[]);
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+    assert!(
+        rows.iter().any(|r| r.contains(&detail)),
+        "{}",
+        rows.join("\n")
+    );
+    act(&mut tab, &shared, set_name::EDIT);
+    assert_eq!(tab.node(), "looks.new-frit");
+    let line = words::used_by_set(true, &[]);
+    let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
+    assert!(
+        rows.iter().any(|r| r.contains(&line)),
+        "{}",
+        rows.join("\n")
+    );
+    assert!(
+        !rows
+            .iter()
+            .any(|r| r.contains(&words::used_by_set(false, &[]))),
+        "{}",
+        rows.join("\n")
+    );
 }
 
 #[test]
