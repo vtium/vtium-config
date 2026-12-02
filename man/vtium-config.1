@@ -406,6 +406,18 @@ For example:
 vtium\-config update
 .fi
 .RE
+.SS activate\-shipped
+\fBvtium\-config\fR \fBactivate\-shipped\fR
+.PP
+Adds to /etc/vtium/batch.conf each resource that this vtium ships and the version before it did not, such as a new shader or color scheme. The package runs it as root after each upgrade. A resource that root deactivated stays inactive, and so does one that batch.conf turns off with a \- line. It replaces batch.conf in one step and keeps the earlier file as /etc/vtium/batch.conf.bak, so copying that file back undoes the change. It keeps the list of the files vtium shipped in /var/lib/vtium/shipped.conf, which tells the next upgrade what is new. Without batch.conf, vtium already uses every resource it ships, so the command writes nothing. It prints nothing when nothing is new.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+sudo vtium\-config activate\-shipped
+.fi
+.RE
 .SH OPTIONS
 The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with. It runs each by its full path, and the commands that enable, start and restart vtium with a PATH of the system's own folders.
 .TP

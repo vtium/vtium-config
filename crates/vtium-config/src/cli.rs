@@ -312,6 +312,9 @@ impl Cli<'_> {
                 let paths = o.paths();
                 crate::apply::command(rest, &paths.targets(), &paths.helper, self.out, self.err)
             }
+            Command::ActivateShipped => {
+                vtium_config_core::batch::shipped::command(rest, self.out, self.err)
+            }
             Command::Report => crate::report::command(
                 rest,
                 o.root.as_deref(),

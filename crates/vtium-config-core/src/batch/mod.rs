@@ -31,12 +31,14 @@
 //! - ADR-1205 D8: deactivating a resource warns and names the looks that use it.
 //! - ADR-1403 D8: a draft keeps its font set changes beside it in the same way.
 //! - ADR-1205 D5, its note of 2026-11-28: a font of the person's own installs as a system font with the draft that activates it.
+//! - ADR-1205 D4, "An upgrade activates what the package newly ships": `activate-shipped`, in [`shipped`].
 
 mod command;
 mod installed;
 mod lists;
 mod needed;
 mod resource;
+pub mod shipped;
 mod uses;
 pub mod words;
 

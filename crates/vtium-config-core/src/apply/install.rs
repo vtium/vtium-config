@@ -19,7 +19,7 @@ use crate::places::CONF_MAX;
 use crate::schemes::install as schemes;
 use crate::specimen::Helper;
 
-use super::check::{BundleSchemes, check_batch, console_check, scheme_stem};
+use super::check::{BundleSchemes, activated, check_batch, console_check, scheme_stem};
 use super::held::FritsDir;
 use super::manifest::{
     BATCH, Entry, MANIFEST, MANIFEST_MAX, SYSTEM_FONT, entries, system_font_name, target,
@@ -36,6 +36,38 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
         Ok(bytes) => Ok(Some(hash(&bytes))),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// Whether the batch file `target` that this install writes for
+/// `targets` starts from the list of a fresh install: it is the system's,
+/// and vtium reads no batch file there now, because none is installed or
+/// vtium refuses the one that is. Such a file holds every file the package
+/// ships, so the install keeps the record of them ([`keep_record`]).
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": an install that writes batch.conf from the list of a fresh install writes the record too.
+fn batch_from_fresh(target: Option<&Path>, targets: &Targets) -> bool {
+    use crate::batch::Installed;
+    let euid = rustix::process::geteuid().as_raw();
+    target.is_some_and(|path| {
+        targets.is_system() && !matches!(Installed::read(path, euid), Installed::Read(_))
+    })
+}
+
+/// Writes the record `record` of the files the package at `places`
+/// ships, so the next upgrade adds to batch.conf only what is new after
+/// this install. A record that cannot be written is said on `out` and
+/// fails nothing, since the files the install wrote are in place.
+fn keep_record(record: &Path, places: &vtium_settings::batch::Places, out: &mut dyn Write) {
+    use vtium_settings::batch::{shipped, write_record};
+    match write_record(record, &shipped(places)) {
+        Ok(()) => {
+            let _ = writeln!(out, "wrote\t{}", record.display());
+        }
+        Err(e) => {
+            let _ = writeln!(out, "{}", words::record_not_written(record.display(), e));
+        }
     }
 }
 
@@ -332,12 +364,17 @@ pub(super) fn apply(
         removals: &scheme_removals,
     };
     if conf.is_some() || !(frits.is_empty() && removals.is_empty() && schemes.is_empty()) {
+        let active = batch
+            .as_ref()
+            .map(|b| activated(b.bytes.as_deref().unwrap_or_default(), &b.target))
+            .unwrap_or_default();
         console_check(
             dir,
             targets,
             runtime,
             (&frits, &removals),
             schemes,
+            &active,
             conf.as_ref(),
             accepts,
             out,
@@ -357,6 +394,7 @@ pub(super) fn apply(
         || !scheme_removals.is_empty();
     // step 4: system fonts, color schemes, frits, the batch file,
     // vtium.conf, then the frits' removals and the schemes' removals
+    let batch_target = batch.as_ref().map(|b| b.target.clone());
     let order: Vec<Staged> = frits
         .into_iter()
         .chain(batch)
@@ -367,6 +405,7 @@ pub(super) fn apply(
             frit: true,
         }))
         .collect();
+    let record = batch_from_fresh(batch_target.as_deref(), targets);
     let mut failed = false;
     for font in &system_fonts {
         install_system_font(font, &mut failed, out);
@@ -406,6 +445,13 @@ pub(super) fn apply(
     }
     if let Some(held) = &schemes_dir {
         held.remove_each(&scheme_removals, &mut failed, out);
+    }
+    if record && !failed {
+        keep_record(
+            &crate::places::system_shipped_record(),
+            &crate::places::system_batch_places(),
+            out,
+        );
     }
     // step 6: only the system's files are read by vtium on the VTs. Each
     // running vtium reloads them, whatever the person answered, since a

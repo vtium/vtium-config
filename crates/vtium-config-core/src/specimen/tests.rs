@@ -765,8 +765,9 @@ fn the_cpu_path_s_picture_reads_and_rounds_a_channel_as_gl_does() {
 
 // crt has no shader file: a vtlook that names it reads, vtium declares
 // it, and the picture leaves it out, on the GPU and on the CPU path,
-// while it draws the rest. A shader that is not active counts as missing,
-// so scanlines reads as declared too and the picture leaves it out.
+// while it draws the rest. A shader file that is installed and not active
+// is an error of the vtlook that names the file, so with no active shader
+// the picture is not drawn.
 #[test]
 fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
     let dir = spatial_folder("crt", &[("with-crt", WITH_CRT)]);
@@ -811,12 +812,10 @@ fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
         &mut none,
         GlAt::Software,
     );
-    assert_eq!(
-        outcome,
-        Outcome::LeftOut {
-            left_out: vec!["crt".to_owned(), "scanlines".to_owned()],
-            no_gpu: false
-        }
+    let inactive = dir.join("shaders/scanlines.vtshader");
+    assert!(
+        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{} is installed but not active", inactive.display()))),
+        "{outcome:?}"
     );
     assert_eq!(none, blocks());
     let _ = std::fs::remove_dir_all(&dir);
