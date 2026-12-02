@@ -133,17 +133,22 @@ pub fn default_choice(word: &str) -> String {
     format!("{word} (default)")
 }
 
-/// What a whole number takes: its bounds and unit, and the word it takes
-/// in place of a number, where it has one.
-pub fn number(min: u64, max: u64, unit: &str, word: Option<&str>) -> String {
+/// What a whole number takes, on the full help's Takes line: its bounds
+/// and unit, and the words it takes in place of a number, where it has
+/// any, such as "a whole number from 1 to 1000 fps, refresh, or off".
+pub fn number(min: u64, max: u64, unit: &str, words: &[&str]) -> String {
     let unit = if unit.is_empty() {
         String::new()
     } else {
         format!(" {unit}")
     };
-    match word {
-        Some(w) => format!("a whole number from {min} to {max}{unit}, or {w}"),
-        None => format!("a whole number from {min} to {max}{unit}"),
+    match words {
+        [] => format!("a whole number from {min} to {max}{unit}"),
+        [one] => format!("a whole number from {min} to {max}{unit}, or {one}"),
+        [rest @ .., last] => {
+            let rest = rest.join(", ");
+            format!("a whole number from {min} to {max}{unit}, {rest}, or {last}")
+        }
     }
 }
 
