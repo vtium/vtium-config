@@ -1265,6 +1265,69 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
     assert_eq!(m.changes(), ["root /usr/bin/systemctl restart vtium@tty2"]);
 }
 
+/// A Save that changes a key whose head a reload starts again in place,
+/// such as `mode`, `mouse` or a head's `consoles`, or that changes the
+/// heads and the rules, asks no restart where vtium can reload: the
+/// reload applies the change and keeps the sessions. A key of the restart
+/// class still asks, and is the only key named.
+///
+/// References:
+/// - ADR-1406 D3: a reload starts a head again in place for these keys.
+/// - ADR-1406 D9: the restart question narrows to the keys that wait for
+///   a restart.
+#[test]
+fn a_save_that_changes_a_heads_mode_or_rules_asks_no_restart() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let run = run_dir("head-rebuilt");
+    for vt in [2, 3] {
+        std::fs::create_dir_all(run.join(format!("tty{vt}"))).expect("made");
+        std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
+    }
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let rebuilt = format!("mode = 1024x768\nno-mouse\nno-hwaccel\n{conf}")
+        .replace("[head desk]\n", "[head desk]\nconsoles = 3\n")
+        .replace(
+            "display * -> desk",
+            "display connector:HDMI-A-1 -> terminal-1\ndisplay * -> desk",
+        );
+    assert_ne!(rebuilt, conf);
+    assert_eq!(vts::restart_keys(&conf, &rebuilt), Vec::<String>::new());
+    let q = vts::ahead(&rebuilt, &conf, &status, Some(&run));
+    assert!(q.is_empty(), "{q:?}");
+    assert_eq!(q.reload, [2, 3]);
+    let with_restart = format!("cluster-width = wcwidth\n{rebuilt}");
+    let q = vts::ahead(&with_restart, &conf, &status, Some(&run));
+    assert_eq!(q.keys, ["cluster-width"]);
+    assert_eq!(q.restart, [2, 3]);
+}
+
+/// The answer `sessions-end=head:NAME`, a head the reload kept while its
+/// sessions run, is said in words on the command line, and is no reason
+/// to restart.
+///
+/// References:
+/// - ADR-1406 D6: a head kept for its sessions.
+/// - ADR-1406 D7: vtium-config says each code of the answer in words.
+#[test]
+fn a_head_kept_for_its_sessions_is_said_in_words_and_asks_no_restart() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let kept = answered("ok next-session=login sessions-end=head:desk");
+    let said = vtium_config_core::words::reload_said(2, &kept);
+    assert_eq!(said.len(), 3, "{said:?}");
+    assert!(said[2].contains("desk"), "{said:?}");
+    assert!(!said[2].contains("sessions-end"), "{said:?}");
+    let mut m = laptop();
+    let reloaded = BTreeMap::from([(2, kept), (3, answered("ok"))]);
+    let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded);
+    assert_eq!(asked, Vec::<String>::new(), "{out}");
+    for line in &said {
+        assert!(out.contains(line.as_str()), "{line}\n{out}");
+    }
+    assert!(!out.contains("also answered"), "{out}");
+    assert_eq!(m.changes(), Vec::<String>::new(), "{out}");
+    assert_eq!(outcome.applied, Applied::Nothing);
+}
+
 /// A VT whose vtium has no control socket, one older than the reload,
 /// keeps today's restart question, beside a VT that reloads.
 ///

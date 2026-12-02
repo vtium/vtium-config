@@ -420,15 +420,17 @@ pub fn ahead(conf: &str, installed: &str, status: &Status, run: Option<&Path>) -
 
 /// The keys whose change from the vtium.conf `installed` to `conf` a
 /// reload leaves for a restart, by the class the key table gives each, as
-/// vtium.conf names them, each once. A key whose head is started again in
-/// place waits for a restart too, until a reload can start a head again.
+/// vtium.conf names them, each once. Only a key of the restart class
+/// waits: a reload starts a head again in place for a key such as `mode`
+/// or `mouse`, and for a change to the heads or the rules, so those apply
+/// with the sessions kept.
 ///
 /// References:
-/// - ADR-1406 D3: each key's class, and the head rebuilt keys that wait for a restart until a reload rebuilds a head.
+/// - ADR-1406 D3: each key's class, and what a reload does for each.
 pub fn restart_keys(installed: &str, conf: &str) -> Vec<String> {
     let mut keys: Vec<String> = Vec::new();
     for change in vtium_settings::keys::reload::changes(installed.as_bytes(), conf.as_bytes()) {
-        let waits = matches!(change.key.reload, Class::HeadRebuilt | Class::Restart);
+        let waits = change.key.reload == Class::Restart;
         if waits && !keys.iter().any(|k| k == change.key.name) {
             keys.push(change.key.name.to_owned());
         }

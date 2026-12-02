@@ -216,6 +216,41 @@ fn the_restart_question_names_the_keys_that_wait_and_the_last_screen_each_vt() {
     }
 }
 
+/// A head the reload kept while its sessions run, which the answer names
+/// as `sessions-end=head:NAME`, is said in words on the last screen, as a
+/// change that waits for those sessions and no restart.
+///
+/// References:
+/// - ADR-1406 D7: vtium-config says each code of the answer in words.
+#[test]
+fn the_last_screen_says_in_words_that_a_head_keeps_its_configuration_until_its_sessions_end() {
+    use vtium_config_core::vts::Reload;
+    use vtium_settings::control::Answer;
+    for size in SIZES {
+        let (mut app, ..) = app(Machine::Map, size);
+        review_and_save(&mut app);
+        let mut saved = Saved::done(installed(&app), String::new());
+        saved.step = Step::Done(Some(Outcome {
+            refused: Vec::new(),
+            applied: Applied::Nothing,
+            unread: false,
+            reloaded: [(
+                2,
+                Reload::Answered(Answer::parse("ok sessions-end=head:desk")),
+            )]
+            .into(),
+        }));
+        app.event(Event::Save(Came::Saved(Ok(saved))));
+        assert_eq!(app.node(), "any.save.done");
+        let screen = text(&app);
+        for line in [words::done_reloaded(2), words::done_sessions_end(2, "desk")] {
+            assert!(screen.contains(line.trim()), "{line}\n{screen}");
+        }
+        assert!(!screen.contains("sessions-end"), "{screen}");
+        rows_fit(&draw(&app), "the last screen");
+    }
+}
+
 #[test]
 fn the_last_screen_says_what_the_save_did_and_o_shows_everything_it_printed() {
     for size in SIZES {
