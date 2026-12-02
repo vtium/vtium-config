@@ -1394,6 +1394,64 @@ fn a_command_before_refuses_does_not_run_and_the_step_fails_with_why() {
     assert_eq!(now, BASE);
 }
 
+/// A save whose files are installed and whose records after them fail,
+/// here the file it replaced, which History cannot keep, went through: the
+/// console's file changed, so Save says it saved, says what it could not
+/// record, and the top row's count falls to nothing.
+#[test]
+fn a_save_whose_records_fail_after_the_install_is_saved_and_says_so() {
+    let (paths, store, mut app) = changed("unrecorded");
+    let name = app.shared().document().name().to_owned();
+    let session = Session {
+        store: store.clone(),
+        paths: &paths,
+    };
+    // History's folder is a file, so the install cannot keep the file it
+    // replaced
+    std::fs::create_dir_all(&store.config).expect("the store");
+    std::fs::write(store.installed_dir(), "").expect("a file where History goes");
+    let mut machine = Folder {
+        paths: paths.clone(),
+        store: store.clone(),
+        ran: Vec::new(),
+    };
+    let done = machine.save(&name, &Plan::default());
+    let now = std::fs::read_to_string(session.installed_path()).expect("installed");
+    assert_eq!(now, MINE, "the file is installed");
+    let saved = done.expect("the save went through");
+    let Step::Unrecorded { why, .. } = &saved.step else {
+        panic!("{:?}", saved.step);
+    };
+    let path = session.installed_path();
+    assert!(
+        why.starts_with(&format!("{} is installed, but ", path.display())),
+        "{why}"
+    );
+    assert!(saved.said.contains(why.as_str()), "{}", saved.said);
+    let read = installed(&app);
+    open(&mut app, read);
+    let n = app.shared().document().count();
+    assert_eq!(n, 1);
+    let target = app.shared().installs.target.clone();
+    app.event(Event::Save(Came::Saved(Ok(saved.clone()))));
+    assert_eq!(app.node(), "any.save.done");
+    assert_eq!(app.shared().document().count(), 0, "the save is counted");
+    // the line that says History keeps the old file says why it does not
+    let screen = text(&app);
+    assert!(
+        !screen.contains(vtium_config_tui::save::words::DONE_HISTORY),
+        "{screen}"
+    );
+    assert!(screen.contains(&format!(" {}", path.display())), "{screen}");
+    press(&mut app, plain(Code::Enter));
+    let message = app.shared().message.as_ref().expect("the line");
+    assert_eq!(
+        message.line,
+        vtium_config_tui::save::words::saved_unrecorded(n, &target)
+    );
+    assert_eq!(message.more.as_deref(), Some(saved.said.as_str()));
+}
+
 /// A second source of events that plays nothing and records each real
 /// command the loop hands it, as a live run's log does.
 struct Logs {

@@ -641,12 +641,14 @@ impl Store {
 
     /// Renames the draft `name` to `new`, with its changes to the active
     /// resources, its font set folder, its color scheme folder and its
-    /// base, and keeps it current
-    /// when it was. It refuses a name another draft has, since
-    /// vtium-config never overwrites a draft, and a draft that does not
-    /// exist. The files beside the draft move first and the draft's own
-    /// file last, so a draft is never listed under the new name without
-    /// them.
+    /// base, and keeps it current when it was. It refuses a name another
+    /// draft has, since vtium-config never overwrites a draft, and a draft
+    /// that does not exist. The files beside the draft move first and the
+    /// draft's own file last, so a draft is never listed under the new name
+    /// without them. A move that fails part way, such as onto a folder
+    /// that an earlier removal cut short left under the new name, moves
+    /// back the files already moved, so the draft stays whole under its
+    /// old name.
     ///
     /// References:
     /// - ADR-1403 D8, "vtium-config's store: drafts and the library": `draft rename` renames a draft with its font set folder and its base.
@@ -658,18 +660,25 @@ impl Store {
         if read(&to)?.is_some() {
             return Err(Fail::Usage(crate::words::draft_exists(new)));
         }
-        for (a, b) in [
+        let moves = [
             (self.batch_path(name)?, self.batch_path(new)?),
             (self.frits_path(name)?, self.frits_path(new)?),
             (self.schemes_path(name)?, self.schemes_path(new)?),
             (self.base_text_path(name)?, self.base_text_path(new)?),
             (self.base_path(name)?, self.base_path(new)?),
             (from, to),
-        ] {
-            match std::fs::rename(&a, &b) {
-                Ok(()) => {}
+        ];
+        let mut moved = Vec::new();
+        for (a, b) in &moves {
+            match std::fs::rename(a, b) {
+                Ok(()) => moved.push((a, b)),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-                Err(e) => return Err(Fail::File(format!("{}: {e}", a.display()))),
+                Err(e) => {
+                    for (a, b) in moved.into_iter().rev() {
+                        let _ = std::fs::rename(b, a);
+                    }
+                    return Err(Fail::File(format!("{}: {e}", a.display())));
+                }
             }
         }
         if self.settings()?.draft.as_deref() == Some(name) {
@@ -1069,5 +1078,46 @@ mod tests {
         // renaming a draft that is not current leaves the current one
         store.rename_draft("spare", "kiosk").unwrap();
         assert_eq!(store.settings().unwrap().draft.as_deref(), Some("laptop"));
+    }
+
+    /// A rename that fails part way, here onto the font set folder that an
+    /// earlier removal cut short left under the new name, moves back what
+    /// it moved: the draft stays whole under its old name.
+    #[test]
+    fn a_rename_that_fails_part_way_leaves_the_draft_as_it_was() {
+        let (_dir, store) = scratch("store-rename-back");
+        store.write_draft("desk", "version = 1\n").unwrap();
+        store
+            .keep_frit("desk", "mine", "source=builtin:unifont\n")
+            .unwrap();
+        let mut changes = Changes::default();
+        changes.set(
+            PathBuf::from("/usr/share/fonts/Terminus.otb"),
+            Some(crate::batch::Change::Activate),
+        );
+        store.set_batch_changes("desk", &changes).unwrap();
+        store.set_base("desk", Some(b"version = 1\n")).unwrap();
+        // what a removal of `laptop` left when it stopped after the draft
+        let orphan = store.frits_path("laptop").unwrap();
+        std::fs::create_dir_all(&orphan).unwrap();
+        std::fs::write(orphan.join("old.vtfrit"), "source=builtin:unifont\n").unwrap();
+        assert_eq!(
+            store.rename_draft("desk", "laptop").map_err(|f| f.code()),
+            Err(5)
+        );
+        assert_eq!(store.drafts().unwrap(), ["desk"]);
+        assert_eq!(store.batch_changes("desk").unwrap(), changes);
+        assert!(
+            store
+                .frit_changes("desk")
+                .unwrap()
+                .kept
+                .contains_key("mine")
+        );
+        assert_eq!(
+            store.base_text("desk").unwrap().as_deref(),
+            Some("version = 1\n")
+        );
+        assert!(!store.batch_path("laptop").unwrap().exists());
     }
 }
