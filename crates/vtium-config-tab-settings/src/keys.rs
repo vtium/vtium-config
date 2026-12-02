@@ -477,8 +477,8 @@ fn takes(key: &Key) -> Option<String> {
             min,
             max,
             unit,
-            word,
-        } => Some(words::number(min, max, unit, word)),
+            words,
+        } => Some(words::number(min, max, unit, words)),
         _ => None,
     }
 }

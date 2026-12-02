@@ -10,7 +10,7 @@
    Session and terminal          10  │   glyph-source-sextants  unset                   default     
    Consoles and the VT            4  │   glyph-source-octants   unset                   default     
    On-screen display and notices 10  │   glyph-source-legacy    unset                   default     
-   Displays                      12  │ Missing characters                                           
+   Displays                      14  │ Missing characters                                           
    Power and blanking             5  │   missing                box                     default     
    Images                        12  │ Blinking                                                     
    Running vtium                  5  │   blink                  on                      default     
@@ -72,7 +72,7 @@
    Session and termi… 10  │ Blinking                                            
    Consoles and the …  4  │   blink                  on                 default 
    On-screen display… 10  │   blink-text             partial            default 
-   Displays           12  │   blink-decorations      off                default 
+   Displays           14  │   blink-decorations      off                default 
    Power and blanking  5  │ Font switching by programs                          
    Images             12  │   allow-font-ops         on                 default 
    Running vtium       5  │ Text area size set by programs                      
@@ -124,7 +124,7 @@
    Session and terminal          10  │   glyph-source-sextants  unset                   default     
    Consoles and the VT            4  │   glyph-source-octants   unset                   default     
    On-screen display and notices 10  │   glyph-source-legacy    unset                   default     
-   Displays                      12  │ Missing characters                                           
+   Displays                      14  │ Missing characters                                           
    Power and blanking             5  │   missing                box                     default     
    Images                        12  │ Blinking                                                     
    Running vtium                  5  │   blink                  on                      default     
@@ -186,7 +186,7 @@
    Session and termi… 10  │ Blinking                                            
    Consoles and the …  4  │   blink                  on                 default 
    On-screen display… 10  │   blink-text             partial            default 
-   Displays           12  │   blink-decorations      off                default 
+   Displays           14  │   blink-decorations      off                default 
    Power and blanking  5  │ Font switching by programs                          
    Images             12  │   allow-font-ops         on                 default 
    Running vtium       5  │ Text area size set by programs                      
