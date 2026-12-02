@@ -263,14 +263,18 @@ fn read_regular(path: &Path, limit: u64) -> Result<Option<Vec<u8>>, String> {
 /// Writes a font that a draft installs as a system font: the system fonts
 /// folder made when it is missing, with each folder made given mode 0755
 /// whatever the umask says, then the font in one rename,
-/// mode 0644, owned by the user `apply` runs as, root through sudo. A
-/// file the font replaces is not kept beside it, because fontconfig would
-/// read a kept copy as one more font. The font is then checked against
-/// the trust rule, so the person learns at once whether vtium can
-/// activate it. Prints `wrote PATH`, or `failed PATH` with the reason,
-/// and `untrusted PATH` with the reason when the font fails the rule; both
-/// set `failed`, so no file after it is written. With `failed` set already,
-/// it writes nothing and prints `not written PATH`.
+/// mode 0644, owned by the user `apply` runs as, root through sudo. The
+/// font is then checked against the trust rule, so the person learns at
+/// once whether vtium can activate it. A file the font replaces waits
+/// beside it as `NAME.bak` until the check: once the font passes, the
+/// copy goes, because fontconfig would read a kept copy as one more font,
+/// and when the font fails, the copy goes back in its place, so a failed
+/// check costs no font that was installed. A new font that fails the
+/// check stays installed, since no font was there to put back. Prints `wrote PATH`, or `failed PATH`
+/// with the reason, and `untrusted PATH` with the reason when the font
+/// fails the rule; both set `failed`, so no file after it is written.
+/// With `failed` set already, it writes nothing and prints `not written
+/// PATH`.
 ///
 /// References:
 /// - ADR-1205 D5: the copy is root's with mode 0644, and vtium-config
@@ -281,27 +285,38 @@ pub(super) fn install_system_font(font: &Staged, failed: &mut bool, out: &mut dy
         let _ = writeln!(out, "{}", words::not_written(path.display()));
         return;
     }
+    let mut bak = path.clone().into_os_string();
+    bak.push(".bak");
+    let bak = PathBuf::from(bak);
     let written = (|| {
         if let Some(folder) = path.parent() {
             make_readable_folders(folder)?;
         }
         let replaces = path.exists();
         vtium_settings::install_file(path, font.bytes.as_deref().unwrap_or_default(), 0o644)?;
-        if replaces {
-            let mut bak = path.clone().into_os_string();
-            bak.push(".bak");
-            std::fs::remove_file(bak)?;
-        }
-        Ok::<(), io::Error>(())
+        Ok::<bool, io::Error>(replaces)
     })();
-    if let Err(e) = written {
-        let _ = writeln!(out, "failed\t{}\t{e}", path.display());
-        *failed = true;
-        return;
-    }
+    let replaces = match written {
+        Ok(replaces) => replaces,
+        Err(e) => {
+            let _ = writeln!(out, "failed\t{}\t{e}", path.display());
+            *failed = true;
+            return;
+        }
+    };
     let _ = writeln!(out, "wrote\t{}", path.display());
-    if let Err(why) = crate::batch::trusted(path, rustix::process::geteuid().as_raw()) {
+    let trusted = crate::batch::trusted(path, rustix::process::geteuid().as_raw());
+    let settled = match (&trusted, replaces) {
+        (_, false) => Ok(()),
+        (Ok(()), true) => std::fs::remove_file(&bak),
+        (Err(_), true) => std::fs::rename(&bak, path),
+    };
+    if let Err(why) = trusted {
         let _ = writeln!(out, "untrusted\t{}\t{why}", path.display());
+        *failed = true;
+    }
+    if let Err(e) = settled {
+        let _ = writeln!(out, "failed\t{}\t{e}", bak.display());
         *failed = true;
     }
 }

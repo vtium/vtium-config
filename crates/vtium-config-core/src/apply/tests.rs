@@ -369,6 +369,46 @@ fn a_system_font_the_font_helper_cannot_describe_is_refused() {
     assert!(!base.join("local-fonts").exists());
 }
 
+/// A system font that fails the trust check after it is written gives
+/// back the font it replaced, and one that passes keeps no copy of it
+/// beside it.
+#[test]
+fn a_system_font_that_fails_the_trust_check_puts_back_the_one_it_replaced() {
+    use std::os::unix::fs::PermissionsExt;
+    let font = |target: PathBuf| Staged {
+        target,
+        bytes: Some(b"new".to_vec()),
+        frit: false,
+    };
+    // a folder any user can write fails the rule
+    let open = base("system-font-untrusted");
+    let fonts = open.join("fonts");
+    std::fs::create_dir(&fonts).unwrap();
+    std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o777)).unwrap();
+    let path = fonts.join("A.ttf");
+    std::fs::write(&path, b"old").unwrap();
+    let (mut failed, mut out) = (false, Vec::new());
+    install_system_font(&font(path.clone()), &mut failed, &mut out);
+    let said = String::from_utf8(out).unwrap();
+    assert!(failed, "{said}");
+    assert!(
+        said.contains(&format!("\nuntrusted\t{}\t", path.display())),
+        "{said}"
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), b"old", "{said}");
+    assert!(!fonts.join("A.ttf.bak").exists());
+    // a folder only its owner writes passes, and the old font goes
+    let own = trusted_base("system-font-trusted");
+    let path = own.join("A.ttf");
+    std::fs::write(&path, b"old").unwrap();
+    let (mut failed, mut out) = (false, Vec::new());
+    install_system_font(&font(path.clone()), &mut failed, &mut out);
+    let said = String::from_utf8(out).unwrap();
+    assert!(!failed, "{said}");
+    assert_eq!(std::fs::read(&path).unwrap(), b"new");
+    assert!(!own.join("A.ttf.bak").exists());
+}
+
 /// The font helper runs as `nobody` when `apply` runs as root, as
 /// `/etc/passwd` names it, and never as an account with uid or gid 0.
 #[test]
