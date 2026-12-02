@@ -267,12 +267,14 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
             after: After::Nothing,
             max: (80, 64),
             cluster_width: ClusterWidth::Double,
+            braille: None,
         },
         CardAsk {
             sentences: &ETHIOPIC,
             after: After::Nothing,
             max: (80, 64),
             cluster_width: ClusterWidth::Double,
+            braille: None,
         },
     ];
     let sample = detail(
@@ -309,6 +311,7 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
             after: After::Nothing,
             max: (80, 64),
             cluster_width: rule,
+            braille: None,
         };
         let sample = detail(
             &helper(),
@@ -324,6 +327,58 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
     let (single, double) = (width(ClusterWidth::Single), width(ClusterWidth::Double));
     assert!(single > 0, "the card draws");
     assert_eq!(double, single * 2, "single {single}, double {double}");
+}
+
+/// The Braille card through the real helper takes Braille from where the
+/// console does: the configuration's key, else the font set's own
+/// `glyph-source-braille=` line, else the built-in font's policy, which
+/// has vtium draw it.
+///
+/// References:
+/// - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+#[test]
+fn the_braille_card_takes_braille_from_the_configuration_then_the_font_set() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    use vtium_config::specimen::{CardAsk, detail};
+    use vtium_font::Source;
+    use vtium_script_samples::{After, Sentence};
+    const DOTS: [Sentence; 1] = [Sentence {
+        text: "\u{28ff}\u{2847}\u{2801}",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let card = |frit_text: &str, braille: Option<Source>| {
+        let ask = CardAsk {
+            sentences: &DOTS,
+            after: After::Nothing,
+            max: (80, 16),
+            cluster_width: vtium_term::ClusterWidth::Double,
+            braille,
+        };
+        detail(&helper(), &frit(frit_text), 16, "C", vec![ask])
+            .expect("a specimen")
+            .cards()
+            .remove(0)
+            .expect("the Braille card")
+            .rgba
+    };
+    const PLAIN: &str = "source=builtin:unifont\n";
+    const OWN: &str = "source=builtin:unifont\nglyph-source-braille=font\n";
+    let dots = card(PLAIN, Some(Source::Sprites));
+    let glyphs = card(PLAIN, Some(Source::Font));
+    assert_ne!(
+        dots, glyphs,
+        "unifont's braille glyphs are not vtium's dots"
+    );
+    // no source named anywhere: vtium draws Braille
+    assert_eq!(card(PLAIN, None), dots);
+    // the font set's own line, where the configuration names none
+    assert_eq!(card(OWN, None), glyphs);
+    // the configuration's key over the font set's line
+    assert_eq!(card(OWN, Some(Source::Sprites)), dots);
 }
 
 #[test]

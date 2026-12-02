@@ -2553,7 +2553,7 @@ vtium any.use	PgDn	vtium looks(^Font)	switch
 vtium any.use	PgUp	vtium looks(^Font)	switch
 vtium any.use	Right	vtium looks(^Font)	switch
 vtium any.use	Shift-Tab	vtium looks(^Font)	switch
-vtium any.use	Shrink	vtium any.too-small	switch
+vtium any.use	Shrink	vtium any.use below 80×25	
 vtium any.use	Space	vtium looks(^Font)	switch
 vtium any.use	Tab	vtium looks(^Font)	switch
 vtium any.use	Up	vtium looks(^Font)	switch
@@ -2628,7 +2628,7 @@ vtium any.use +unsaved	PgDn	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	PgUp	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Right	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Shift-Tab	vtium looks.look(big) +unsaved	switch
-vtium any.use +unsaved	Shrink	vtium any.too-small +unsaved	switch
+vtium any.use +unsaved	Shrink	vtium any.use below 80×25 +unsaved	
 vtium any.use +unsaved	Space	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Tab	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	Up	vtium looks.look(big) +unsaved	switch
@@ -2655,6 +2655,150 @@ vtium any.use +unsaved	v	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	w	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	y	vtium looks.look(big) +unsaved	switch
 vtium any.use +unsaved	z	vtium looks.look(big) +unsaved	switch
+vtium any.use below 80×25	#	vtium any.too-small	switch
+vtium any.use below 80×25	.	vtium any.too-small	switch
+vtium any.use below 80×25	1	vtium any.too-small	switch
+vtium any.use below 80×25	2	vtium any.too-small	switch
+vtium any.use below 80×25	3	vtium any.too-small	switch
+vtium any.use below 80×25	4	vtium any.too-small	switch
+vtium any.use below 80×25	5	vtium any.too-small	switch
+vtium any.use below 80×25	6	vtium any.too-small	switch
+vtium any.use below 80×25	?	vtium any.too-small	switch
+vtium any.use below 80×25	A	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-A	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-E	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-F	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-H	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-L	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-N	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-O	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-P	vtium any.too-small	switch
+vtium any.use below 80×25	Alt-S	vtium any.too-small	switch
+vtium any.use below 80×25	Backspace	vtium any.too-small	switch
+vtium any.use below 80×25	Click outside	vtium any.too-small	switch
+vtium any.use below 80×25	Click row	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-C	vtium left	switch, exit 0
+vtium any.use below 80×25	Ctrl-D	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-F	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-S	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-U	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-Y	vtium any.too-small	switch
+vtium any.use below 80×25	Ctrl-Z	vtium any.too-small	switch
+vtium any.use below 80×25	Delete	vtium any.too-small	switch
+vtium any.use below 80×25	Down	vtium any.too-small	switch
+vtium any.use below 80×25	End	vtium any.too-small	switch
+vtium any.use below 80×25	Enter	vtium any.too-small	switch
+vtium any.use below 80×25	Esc	vtium any.too-small	switch
+vtium any.use below 80×25	F1	vtium any.too-small	switch
+vtium any.use below 80×25	F10	vtium any.too-small	switch
+vtium any.use below 80×25	F2	vtium any.too-small	switch
+vtium any.use below 80×25	F5	vtium any.too-small	switch
+vtium any.use below 80×25	G	vtium any.too-small	switch
+vtium any.use below 80×25	Grow	vtium any.use	
+vtium any.use below 80×25	Home	vtium any.too-small	switch
+vtium any.use below 80×25	Left	vtium any.too-small	switch
+vtium any.use below 80×25	PgDn	vtium any.too-small	switch
+vtium any.use below 80×25	PgUp	vtium any.too-small	switch
+vtium any.use below 80×25	Right	vtium any.too-small	switch
+vtium any.use below 80×25	Shift-Tab	vtium any.too-small	switch
+vtium any.use below 80×25	Space	vtium any.too-small	switch
+vtium any.use below 80×25	Tab	vtium any.too-small	switch
+vtium any.use below 80×25	Up	vtium any.too-small	switch
+vtium any.use below 80×25	a	vtium any.too-small	switch
+vtium any.use below 80×25	c	vtium any.too-small	switch
+vtium any.use below 80×25	d	vtium any.too-small	switch
+vtium any.use below 80×25	e	vtium any.too-small	switch
+vtium any.use below 80×25	f	vtium any.too-small	switch
+vtium any.use below 80×25	g	vtium any.too-small	switch
+vtium any.use below 80×25	h	vtium any.too-small	switch
+vtium any.use below 80×25	i	vtium any.too-small	switch
+vtium any.use below 80×25	j	vtium any.too-small	switch
+vtium any.use below 80×25	k	vtium any.too-small	switch
+vtium any.use below 80×25	m	vtium any.too-small	switch
+vtium any.use below 80×25	n	vtium any.too-small	switch
+vtium any.use below 80×25	o	vtium any.too-small	switch
+vtium any.use below 80×25	p	vtium any.too-small	switch
+vtium any.use below 80×25	q	vtium any.too-small	switch
+vtium any.use below 80×25	r	vtium any.too-small	switch
+vtium any.use below 80×25	s	vtium any.too-small	switch
+vtium any.use below 80×25	t	vtium any.too-small	switch
+vtium any.use below 80×25	u	vtium any.too-small	switch
+vtium any.use below 80×25	v	vtium any.too-small	switch
+vtium any.use below 80×25	w	vtium any.too-small	switch
+vtium any.use below 80×25	y	vtium any.too-small	switch
+vtium any.use below 80×25	z	vtium any.too-small	switch
+vtium any.use below 80×25 +unsaved	#	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	.	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	1	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	2	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	3	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	4	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	5	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	6	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	?	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	A	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-A	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-E	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-F	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-H	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-L	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-N	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-O	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-P	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Alt-S	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Backspace	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Click outside	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Click row	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-C	vtium left	switch, exit 0
+vtium any.use below 80×25 +unsaved	Ctrl-D	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-F	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-S	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-U	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-Y	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Ctrl-Z	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Delete	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Down	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	End	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Enter	vtium any.too-small +unsaved	switch, prepare
+vtium any.use below 80×25 +unsaved	Esc	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	F1	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	F10	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	F2	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	F5	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	G	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Grow	vtium any.use +unsaved	
+vtium any.use below 80×25 +unsaved	Home	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Left	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	PgDn	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	PgUp	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Right	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Shift-Tab	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Space	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Tab	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	Up	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	a	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	c	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	d	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	e	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	f	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	g	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	h	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	i	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	j	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	k	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	m	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	n	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	o	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	p	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	q	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	r	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	s	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	t	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	u	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	v	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	w	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	y	vtium any.too-small +unsaved	switch
+vtium any.use below 80×25 +unsaved	z	vtium any.too-small +unsaved	switch
 vtium any.use(undo)	#	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	.	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	1	vtium looks(^Font; undo)	switch
@@ -2703,7 +2847,7 @@ vtium any.use(undo)	PgDn	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	PgUp	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Right	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Shift-Tab	vtium looks(^Font; undo)	switch
-vtium any.use(undo)	Shrink	vtium any.too-small(undo)	switch
+vtium any.use(undo)	Shrink	vtium any.use(undo) below 80×25	
 vtium any.use(undo)	Space	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Tab	vtium looks(^Font; undo)	switch
 vtium any.use(undo)	Up	vtium looks(^Font; undo)	switch
@@ -2779,7 +2923,7 @@ vtium any.use(undo) +unsaved	PgDn	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	PgUp	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Right	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Shift-Tab	vtium looks.look(big; undo) +unsaved	switch
-vtium any.use(undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) +unsaved	Shrink	vtium any.use(undo) below 80×25 +unsaved	
 vtium any.use(undo) +unsaved	Space	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Tab	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	Up	vtium looks.look(big; undo) +unsaved	switch
@@ -2806,6 +2950,150 @@ vtium any.use(undo) +unsaved	v	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	w	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	y	vtium looks.look(big; undo) +unsaved	switch
 vtium any.use(undo) +unsaved	z	vtium looks.look(big; undo) +unsaved	switch
+vtium any.use(undo) below 80×25	#	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	.	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	1	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	2	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	3	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	4	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	5	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	6	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	?	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	A	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-A	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-E	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-F	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-H	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-L	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-N	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-O	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-P	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Alt-S	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Backspace	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Click outside	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Click row	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-C	vtium left	switch, exit 0
+vtium any.use(undo) below 80×25	Ctrl-D	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-F	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-S	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-U	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-Y	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Ctrl-Z	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Delete	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Down	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	End	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Enter	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Esc	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	F1	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	F10	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	F2	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	F5	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	G	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Grow	vtium any.use(undo)	
+vtium any.use(undo) below 80×25	Home	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Left	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	PgDn	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	PgUp	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Right	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Shift-Tab	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Space	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Tab	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	Up	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	a	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	c	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	d	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	e	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	f	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	g	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	h	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	i	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	j	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	k	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	m	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	n	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	o	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	p	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	q	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	r	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	s	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	t	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	u	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	v	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	w	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	y	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25	z	vtium any.too-small(undo)	switch
+vtium any.use(undo) below 80×25 +unsaved	#	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	.	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	1	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	2	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	3	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	4	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	5	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	6	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	?	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	A	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-A	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-E	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-F	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-H	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-L	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-N	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-O	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-P	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Alt-S	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Backspace	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Click outside	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Click row	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-C	vtium left	switch, exit 0
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-D	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-F	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-S	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-U	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-Y	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Ctrl-Z	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Delete	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Down	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	End	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Enter	vtium any.too-small(undo) +unsaved	switch, prepare
+vtium any.use(undo) below 80×25 +unsaved	Esc	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	F1	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	F10	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	F2	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	F5	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	G	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Grow	vtium any.use(undo) +unsaved	
+vtium any.use(undo) below 80×25 +unsaved	Home	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Left	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	PgDn	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	PgUp	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Right	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Shift-Tab	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Space	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Tab	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	Up	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	a	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	c	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	d	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	e	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	f	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	g	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	h	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	i	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	j	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	k	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	m	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	n	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	o	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	p	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	q	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	r	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	s	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	t	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	u	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	v	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	w	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	y	vtium any.too-small(undo) +unsaved	switch
+vtium any.use(undo) below 80×25 +unsaved	z	vtium any.too-small(undo) +unsaved	switch
 vtium effects(=Show:)	.	vtium any.menu.actions(item 0)	
 vtium effects(=Show:)	1	vtium fonts(=Show:)	
 vtium effects(=Show:)	3	vtium looks(Looks)	

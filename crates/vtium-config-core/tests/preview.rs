@@ -370,6 +370,7 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
                 after: vtium_script_samples::After::Nothing,
                 max: (220, 160),
                 cluster_width: vtium_term::ClusterWidth::Double,
+                braille: None,
             }],
         }
     );
@@ -414,6 +415,62 @@ fn the_script_cards_come_with_the_detailed_specimen_each_in_its_card() {
     assert!(hidden.delete);
     assert_eq!(hidden.delete_cards, 1);
     assert!(pictures.cards_shown.is_empty());
+}
+
+/// The script cards are asked for with where the open document has the
+/// console take Braille from, its top level's `glyph-source-braille`, so
+/// the Braille card draws as the console will; a change to the key asks
+/// again.
+///
+/// References:
+/// - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+#[test]
+fn the_script_cards_are_asked_for_with_where_the_document_takes_braille_from() {
+    use vtium_config_core::document::{Change, Edit};
+    use vtium_config_core::preview::Card;
+    const DOTS: [vtium_script_samples::Sentence; 1] = [vtium_script_samples::Sentence {
+        text: "\u{28ff}",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let cards = [Card {
+        script: "Braille",
+        sentences: &DOTS,
+        after: vtium_script_samples::After::BraillePatterns,
+        place: Place::new(38, 19, 22, 8),
+    }];
+    let place = Place::new(1, 19, 35, 8);
+    let facts = facts((100, 30));
+    let braille_asked = |shared: &Shared, pictures: &mut Pictures| {
+        let preview = Preview::of(
+            shared,
+            &facts,
+            Source::Font {
+                font: Some("proof"),
+                detail: true,
+            },
+        )
+        .with_cards(&cards);
+        let effects = pictures.ask(&preview, place).effects;
+        pictures.unanswered();
+        effects.into_iter().find_map(|e| match e {
+            Effect::Specimen { cards, .. } => {
+                Some(cards.iter().map(|c| c.braille).collect::<Vec<_>>())
+            }
+            _ => None,
+        })
+    };
+    let mut shared = showing(padnoir::shared());
+    let mut pictures = Pictures::default();
+    assert_eq!(braille_asked(&shared, &mut pictures), Some(vec![None]));
+    let text = format!("glyph-source-braille = font\n{}", shared.document().text());
+    shared
+        .change(Change::new("glyph-source-braille = font", Edit::Text(text)))
+        .expect("made");
+    assert_eq!(
+        braille_asked(&shared, &mut pictures),
+        Some(vec![Some(vtium_font::Source::Font)])
+    );
 }
 
 /// Where this terminal shows no pictures, a font is described in a line,

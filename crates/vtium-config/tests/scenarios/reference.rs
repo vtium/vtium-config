@@ -145,8 +145,10 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
     let t = tables::tables();
     let node = t.node(from)?;
     let kind = kind(from);
+    // a question, and Use's countdown, ask on the screen below the
+    // minimum size too
     if key == "Shrink" {
-        return Some(if kind == "question" {
+        return Some(if matches!(kind, "question" | "use") {
             Expect::At(from.to_owned())
         } else {
             Expect::At("any.too-small".to_owned())
