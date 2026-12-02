@@ -18,7 +18,7 @@ The sections sit at the left and the keys of the highlighted section at the righ
    Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
    Key bindings              18  │   font-paths             unset                   default
    Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         off                     default
+   Consoles and the VT        4  │   font-ligatures         on                      default
    On-screen display and no… 10  │ Font size and spacing
    Displays                  12  │   font-size              0                       default
    Power and blanking         5  │   font-hinting           unset                   default
@@ -55,7 +55,7 @@ Enter moves into the keys, which stand in headed groups, each with its value and
    Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
    Key bindings              18  │   font-paths             unset                   default
    Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         off                     default
+   Consoles and the VT        4  │   font-ligatures         on                      default
    On-screen display and no… 10  │ Font size and spacing
    Displays                  12  │   font-size              0                       default
    Power and blanking         5  │   font-hinting           unset                   default
@@ -92,7 +92,7 @@ Enter keeps the pick as one change. The key's mark now reads changed, and Change
    Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
    Key bindings              18  │   font-paths             unset                   default
    Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         off                     default
+   Consoles and the VT        4  │   font-ligatures         on                      default
    On-screen display and no… 10  │ Font size and spacing
    Displays                  12  │   font-size              0                       default
    Power and blanking         5  │   font-hinting           unset                   default
@@ -129,7 +129,7 @@ A key whose value is typed takes the text on its own line, and an empty value me
    Keyboard and mouse        18  │   font-frits             /etc/vtium/fonts        default
    Key bindings              18  │   font-paths             unset                   default
    Session and terminal      10  │   font-engine            unset                   default
-   Consoles and the VT        4  │   font-ligatures         off                     default
+   Consoles and the VT        4  │   font-ligatures         on                      default
    On-screen display and no… 10  │ Font size and spacing
    Displays                  12  │   font-size              0                       default
    Power and blanking         5  │   font-hinting           unset                   default

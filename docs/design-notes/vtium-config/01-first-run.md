@@ -223,7 +223,7 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
    Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
    Key bindings                  18  │   font-paths             unset                   default
    Session and terminal          10  │   font-engine            unset                   default
-   Consoles and the VT            4  │   font-ligatures         off                     default
+   Consoles and the VT            4  │   font-ligatures         on                      default
    On-screen display and notices 10  │ Font size and spacing
    Displays                      14  │   font-size              0                       default
    Power and blanking             5  │   font-hinting           unset                   default
