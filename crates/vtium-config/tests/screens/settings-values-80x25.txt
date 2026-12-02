@@ -9,7 +9,7 @@
    Session and termi… 10  │ Blinking
    Consoles and the …  4  │   blink                  on                 default
    On-screen display… 10  │   blink-text             partial            default
-   Displays           12  │   blink-decorations      off                default
+   Displays           14  │   blink-decorations      off                default
    Power and blanking  5  │ Font switching by programs
    Images             12  │   allow-font-ops         on                 default
    Running vtium       5  │ Text area size set by programs

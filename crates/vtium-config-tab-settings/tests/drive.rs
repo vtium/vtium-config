@@ -688,3 +688,67 @@ fn the_shell_holds_the_tab_as_a_trait_object_with_its_search() {
     assert!(!contract::search("settings.section").is_empty());
     assert!(tab.menu_items(&shared).is_empty());
 }
+
+// The Settings tab edits `look-clock` and `look-min-fps`: each word and a
+// number typed is one change of the key's top-level line, which reads
+// back as the value typed, and F1's help names the words beside the
+// number on its Takes line.
+//
+// References:
+// - ADR-1305 D4: `look-clock` takes `refresh`, a number or `off`.
+// - ADR-1304 D16: `look-min-fps` takes `any`, `refresh` or a number.
+// - ADR-1403 D11, "The list box": a key whose value is typed.
+#[test]
+fn the_tab_edits_the_frame_clock_keys_by_word_and_by_number() {
+    for (key, values, takes) in [
+        (
+            &keys::LOOK_CLOCK,
+            ["off", "60", "refresh"],
+            words::number(1, 1000, "fps", keys::LOOK_CLOCK_WORDS),
+        ),
+        (
+            &keys::LOOK_MIN_FPS,
+            ["any", "30", "refresh"],
+            words::number(1, 1000, "fps", keys::LOOK_MIN_FPS_WORDS),
+        ),
+    ] {
+        // the Takes line names each word, not the number alone
+        for &word in values.iter().filter(|v| v.parse::<u64>().is_err()) {
+            assert!(takes.contains(word), "{takes} names {word}");
+        }
+        let mut shared = fixture::padnoir::shared();
+        let mut tab = Settings::new(true);
+        let at = tab
+            .table()
+            .entries
+            .iter()
+            .position(|e| e.key.name == key.name)
+            .expect("the key is shown");
+        go_to(&mut tab, &shared, at);
+        let help = tab.full_text(&shared).expect("F1 has text on a key");
+        assert!(
+            help.contains(&format!("{:<11}{takes}", words::LABEL_TAKES)),
+            "{help}"
+        );
+        for value in values {
+            act(&mut tab, &shared, "enter.layer.settings-section");
+            assert_eq!(tab.node(), "settings.section.typing", "{}", key.name);
+            repeat(&mut tab, &shared, "backspace.typing", 20);
+            type_in(&mut tab, &shared, "char.typing", value);
+            let made = act(&mut tab, &shared, "enter.typing.settings");
+            assert_eq!(
+                top_edit(&made),
+                Some((key.name, Some(value.to_owned()))),
+                "{} = {value}",
+                key.name
+            );
+            assert_eq!(apply(&mut shared, made), [Ok(Done::Made)]);
+            assert_eq!(
+                value_text(key, Some(shared.document().text())).0,
+                value,
+                "{} = {value}",
+                key.name
+            );
+        }
+    }
+}

@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright           │ Displays                                    1 of 12 settings 
+ Settings matching *bright           │ Displays                                    1 of 14 settings 
                                      │                                                              
    Displays                       1  │ Display colors and density                                   
                                      │   display-depth      auto                    default         
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright│ Displays                           1 of 12 settings 
+ Settings matching *bright│ Displays                           1 of 14 settings 
                           │                                                     
    Displays            1  │ Display colors and density                          
                           │   display-depth      auto                   default 
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright           │ Displays                                    1 of 12 settings 
+ Settings matching *bright           │ Displays                                    1 of 14 settings 
                                      │                                                              
    Displays                       1  │ Display colors and density                                   
                                      │   display-depth      auto                    default         
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Settings matching *bright│ Displays                           1 of 12 settings 
+ Settings matching *bright│ Displays                           1 of 14 settings 
                           │                                                     
    Displays            1  │ Display colors and density                          
                           │   display-depth      auto                   default 
