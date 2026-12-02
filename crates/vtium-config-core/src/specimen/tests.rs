@@ -681,8 +681,8 @@ fn a_spatial_vtlook_draws_through_the_gpu_pipeline_on_llvmpipe() {
 }
 
 // Where no GL context opens, the picture is what the CPU path draws:
-// scanlines and the tint, within a level of what the GPU draws for the
-// same filters, and never a blank picture. The outcome names curvature,
+// scanlines and the tint, the same bytes the GPU draws for the same
+// filters, and never a blank picture. The outcome names curvature,
 // which only the GPU path draws, as left out because no GPU works here.
 #[test]
 fn with_no_gl_context_the_picture_is_the_cpu_path_s() {
@@ -712,7 +712,7 @@ fn with_no_gl_context_the_picture_is_the_cpu_path_s() {
         GlAt::Software,
     );
     assert_eq!(outcome, Outcome::Applied);
-    assert!(worst(&cpu, &gpu) <= 1, "{} levels off", worst(&cpu, &gpu));
+    assert_eq!(worst(&cpu, &gpu), 0, "levels off");
     // the CPU path draws every filter of lines, so it says nothing left out
     let mut lines = blocks();
     let outcome = draw_at(
@@ -724,6 +724,42 @@ fn with_no_gl_context_the_picture_is_the_cpu_path_s() {
     );
     assert_eq!(outcome, Outcome::Applied);
     assert_eq!(lines, cpu);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// The CPU path's picture works a channel out with GL's arithmetic, as the
+// console's CPU path does. White under a scanline at strength 0.3 is
+// 255 × 0.7 = 178.5 in 32-bit floats, and a half goes to the even level,
+// 178. A channel of 30 under a scanline at 0.35 is 19.5 when the byte is
+// read through the float nearest 1/255, which rounds to 20, and just under
+// 19.5 when the byte is divided by 255, which rounds to 19.
+#[test]
+fn the_cpu_path_s_picture_reads_and_rounds_a_channel_as_gl_does() {
+    let at = |strength: &str| {
+        format!("version = 1\n[spatial scanlines]\nperiod = 3\nstrength = {strength}\n")
+    };
+    let dir = spatial_folder("tie", &[("tie", &at("0.3")), ("read", &at("0.35"))]);
+    // one column of white and one of 30, three rows, so row 2 is a scanline
+    let column = || Picture {
+        width: 2,
+        height: 3,
+        rgba: [[255, 255, 255, 255], [30, 30, 30, 255]].repeat(3).concat(),
+    };
+    let mut tie = column();
+    let outcome = draw_at(&dir, vtlook(&dir, "tie"), &SHADERS, &mut tie, GlAt::Nowhere);
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(px(&tie, 0, 0), [255; 3], "a row that is not a scanline");
+    assert_eq!(px(&tie, 0, 2), [178; 3], "255 × 0.7 on the half");
+    let mut read = column();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "read"),
+        &SHADERS,
+        &mut read,
+        GlAt::Nowhere,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(px(&read, 1, 2), [20; 3], "30 × 0.65 read as GL reads it");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -766,7 +802,7 @@ fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
             no_gpu: false
         }
     );
-    assert!(worst(&cpu, &gpu) <= 1);
+    assert_eq!(worst(&cpu, &gpu), 0, "levels off");
     let mut none = blocks();
     let outcome = draw_at(
         &dir,
@@ -796,7 +832,6 @@ const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brigh
 // picture is not the built-in vtlook's, and the outcome says the picture
 // shows the vtlook whole.
 #[test]
-#[ignore = "the picture at time 0 needs the frame clock's card C1 in vtium-render and vtium-gpu, which gives a shader that reads the time its uniforms; the steering session enables this test once C1 merges"]
 fn a_vtlook_that_reads_the_time_draws_its_picture_at_time_0() {
     let dir = spatial_folder(
         "roll",
