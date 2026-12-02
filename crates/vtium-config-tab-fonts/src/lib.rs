@@ -593,7 +593,8 @@ impl Tab<Shared, Action, Command> for Fonts {
         };
         facts::draw(&lines, buf, panes.facts, color);
         if let Some(caption) = &shared.pictures.line {
-            facts::draw_caption(&caption.line, &lines, buf, panes.facts, color);
+            let marks = shared.pictures.marks();
+            facts::draw_caption((&caption.line, marks), &lines, buf, panes.facts, color);
         }
         if panes.picture.height > 2 {
             let title = if self.picture {

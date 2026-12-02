@@ -60,9 +60,10 @@ pub fn caption(
 }
 
 /// What a box and grey mean in the detailed specimen, and the key that
-/// shows the picture of the console in its place, at the end of the full
-/// text behind the detailed specimen's line.
-const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
+/// shows the picture of the console in its place: at the end of the full
+/// text behind the detailed specimen's line, and on the Fonts tab after
+/// that line, while its sample characters card shows the specimen.
+pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.

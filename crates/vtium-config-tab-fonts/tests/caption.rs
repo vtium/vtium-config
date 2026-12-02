@@ -4,7 +4,8 @@
 //! facts, at 100×30 and 80×25 on the screen map's machine and the large
 //! one. Where this terminal shows no pictures, the line is the font
 //! helper's summary of the font, whose full text says how the font makes
-//! its superscripts and subscripts.
+//! its superscripts and subscripts. While the sample characters card
+//! shows the detailed specimen, what grey and a box mean follow the line.
 //!
 //! References:
 //! - ADR-1201 D4: the line beside the picture of the console.
@@ -102,6 +103,80 @@ fn the_line_beside_the_preview_follows_the_facts_and_f1_opens_it_whole() {
             let text = tab.full_text(&shared).expect("F1's text");
             assert!(text.contains("folder  /usr/"), "{text}");
             assert!(text.ends_with(MORE), "{machine} at {w}×{h}: {text}");
+        }
+    }
+}
+
+/// The facts pane's text from the row that starts with `first` on, to
+/// the pane's end, read as one run of words.
+fn pane_from(rows: &[String], first: &str) -> String {
+    let pane: Vec<&str> = rows
+        .iter()
+        .map(|r| r.rsplit_once('│').map_or("", |(_, p)| p).trim())
+        .collect();
+    let at = pane
+        .iter()
+        .position(|p| p.starts_with(first))
+        .unwrap_or(pane.len());
+    pane.iter()
+        .skip(at)
+        .take_while(|p| !p.starts_with('─'))
+        .flat_map(|p| p.split_whitespace())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// While the sample characters card shows the detailed specimen, which
+/// draws a character of the built-in font in grey and a missing one as a
+/// box, the facts pane says what grey and a box mean after the line
+/// beside it, as F1's full text does; where this terminal shows no
+/// pictures, nothing is grey, and it says nothing of them.
+///
+/// References:
+/// - ADR-1201 D4: the detailed specimen shows which characters the font has.
+#[test]
+fn the_sample_characters_card_says_what_grey_and_a_box_mean() {
+    use vtium_config_core::preview::words::DETAIL_MARKS;
+    for (machine, build) in machines() {
+        for (w, h) in SIZES {
+            for graphics in [true, false] {
+                let mut shared = build();
+                shared.console.graphics = graphics;
+                shared.console.live = Live::NotVtium;
+                let mut tab = Fonts::new(true);
+                screen(&tab, &shared, w, h, true);
+                let font = tab
+                    .find_items(&shared)
+                    .into_iter()
+                    .find(|i| i.name.ends_with(".ttf") && !i.name.starts_with("Mine"))
+                    .expect("a .ttf");
+                go_to(&mut tab, &shared, &font.name);
+                screen(&tab, &shared, w, h, true);
+                let grid = (usize::from(w), usize::from(h));
+                let facts = Facts::of(&shared.machine, grid, Some((8, 16)), true, None);
+                let mut pictures = std::mem::take(&mut shared.pictures);
+                let previewed = tab.preview(&shared).expect("a preview");
+                let preview = previewed.on(&shared, &facts);
+                let place = previewed.place.expect("room for the preview");
+                pictures.ask(&preview, place);
+                pictures.line = preview.line(&pictures);
+                shared.pictures = pictures;
+                let line = shared.pictures.line.clone().expect("a line").line;
+                let rows = rows_of(&screen(&tab, &shared, w, h, true));
+                let start: String = line.chars().take(12).collect();
+                let text = pane_from(&rows, &start);
+                let what = format!("{machine} at {w}×{h}, pictures {graphics}");
+                // a word wider than the pane breaks across rows, so the
+                // text is compared without its spaces
+                let words = |t: &str| t.split_whitespace().collect::<String>();
+                let text = words(&text);
+                assert!(text.starts_with(&words(&line)), "{what}: {text}");
+                if graphics {
+                    assert_eq!(text, words(&format!("{line} {DETAIL_MARKS}")), "{what}");
+                } else {
+                    assert!(!text.contains("grey"), "{what}: {text}");
+                }
+            }
         }
     }
 }

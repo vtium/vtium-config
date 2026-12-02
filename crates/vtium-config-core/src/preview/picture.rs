@@ -187,6 +187,18 @@ pub struct Pictures {
 }
 
 impl Pictures {
+    /// What grey characters and boxes mean, while the picture asked for
+    /// last is the detailed specimen, which draws them, on its way or on
+    /// the screen: [`words::DETAIL_MARKS`]. `None` while no picture comes,
+    /// or it is another.
+    pub fn marks(&self) -> Option<&'static str> {
+        let detailed = self
+            .asked
+            .as_ref()
+            .is_some_and(|a| a.wanted.detail && a.graphics);
+        (detailed && self.unpictured.is_none()).then_some(words::DETAIL_MARKS)
+    }
+
     /// Deletes the picture on the screen, if one shows.
     pub(super) fn drop_picture(&mut self) -> Answer {
         Answer {
