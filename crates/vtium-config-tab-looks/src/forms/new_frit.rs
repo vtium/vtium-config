@@ -930,10 +930,12 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
         None => words::FORM_TITLE.to_owned(),
     };
     put(buf, r.x, r.y, &title, Role::Heading.style(color).cell(), r);
-    // an edit in place changes every look that uses the set, so the row
-    // under the title names them before Enter keeps the edit
+    // an edit in place changes every look that uses the set, and the top
+    // level where its font-name names the set, so the row under the title
+    // names them before Enter keeps the edit
     if let Some(name) = &form.editing {
-        let users = words::used_by_looks(&crate::resources::set_users(shared, name));
+        let (top, looks) = crate::resources::set_users(shared, name);
+        let users = words::used_by_set(top, &looks);
         put(
             buf,
             r.x,

@@ -75,6 +75,23 @@ pub const LOOK_SET_TAKES: &str = "look set takes NAME and the settings to change
 /// `look set`'s usage error without a setting to change.
 pub const LOOK_SET_NEEDS: &str = "look set needs at least one setting to change";
 
+/// Why `look add` and `look set` refuse `--frit FONT` for the look
+/// `look`: no font of that name is on this machine, as `vtium
+/// check-config` warns of a look that names one. It names where
+/// vtium-config looked, the font sets' directory `folder`, or none where
+/// there is no such directory, and the kbd console font folders `kbd`,
+/// and what to do.
+pub fn no_such_font(look: &str, font: &str, folder: Option<impl Display>, kbd: &str) -> String {
+    match folder {
+        Some(folder) => format!(
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. vtium-config looked for the font set file {font}.vtfrit in {folder} and the category folders inside it, and for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+        ),
+        None => format!(
+            "Look {look} cannot use the font {font}, because this machine has no font of that name. There is no font sets' directory to look in, and vtium-config looked for a kbd console font named {font} in {kbd}. Correct the name, or make the font set first with new-frit."
+        ),
+    }
+}
+
 /// `look rm`'s usage error.
 pub const LOOK_RM_TAKES: &str = "look rm takes NAME";
 

@@ -725,6 +725,7 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
+                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 self.change(&args, |t| ops::look_add(t, name, &keys))
             }
@@ -738,6 +739,7 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
+                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {
@@ -761,6 +763,32 @@ impl Command<'_, '_> {
             }
             other => Err(Fail::Usage(words::look_not(other))),
         }
+    }
+
+    /// Refuses the `--frit` of `args` for the look `look` where it names no
+    /// font that the console loads with the current draft's font set
+    /// changes ([`crate::switch::font_found`]): `vtium check-config` warns
+    /// of such a look, and the console draws it in its built-in font. The
+    /// refusal names the places looked in, and exits 2, as the command's
+    /// refusal of a value its key cannot take does.
+    fn font_found(&self, look: &str, args: &Args) -> Result<(), Fail> {
+        let Some(font) = args.value("--frit") else {
+            return Ok(());
+        };
+        let (name, _) = self.session.current()?;
+        let draft = self.session.store.frit_changes(&name)?;
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
+        if crate::switch::font_found(font, frits, &draft, &kbd) {
+            return Ok(());
+        }
+        let kbd: Vec<String> = kbd.iter().map(|f| f.display().to_string()).collect();
+        Err(Fail::Usage(words::no_such_font(
+            look,
+            font,
+            frits.map(Path::display),
+            &kbd.join(", "),
+        )))
     }
 
     /// `draft list`, `draft new`, `draft switch` and `draft rm`.
