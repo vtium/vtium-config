@@ -1019,9 +1019,10 @@ mod console;
 /// as the TUI's Activate needed fonts does. A font turned off on purpose stays
 /// off, and a font that is not installed cannot be activated: each gets a
 /// line of its own. The check here is the console this workspace builds.
-/// Until the install it still says `PATH is not active` of a font the
-/// draft activates, as `activate PATH` shows, and `activate --needed`
-/// leaves that line out, because both read the console's own wording.
+/// It counts each font the draft activates as active, through
+/// `--with-active`, so neither `activate PATH` nor `activate --needed`
+/// shows `PATH is not active` of a font the draft activates, while the
+/// font turned off on purpose is still not active.
 ///
 /// References:
 /// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts through the normal activation path, and fonts turned off on purpose staying off.
@@ -1057,10 +1058,11 @@ fn activate_needed_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart()
     let dry = f.ok(&["activate", "--needed", "--dry-run"]);
     assert_eq!(dry.out, format!("{listed}nothing was saved (--dry-run)\n"));
     assert!(!f.changes("desk").exists(), "a dry run saves nothing");
-    // the console's own words for a font that is not active
+    // the console's own words for a font that is not active, which the
+    // check no longer says of a font the draft activates
     let not_active = "ROOT/res/mine.ttf is not active";
     let one = f.ok(&["activate", &mine]);
-    assert!(one.out.contains(not_active), "{}", one.out);
+    assert!(!one.out.contains(not_active), "{}", one.out);
     f.ok(&["revert"]);
     let ran = f.ok(&["activate", "--needed"]);
     assert!(ran.out.starts_with(listed), "{}", ran.out);
