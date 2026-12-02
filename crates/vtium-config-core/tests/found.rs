@@ -841,3 +841,94 @@ mod fixtures {
         assert!(elapsed < std::time::Duration::from_secs(1), "{elapsed:?}");
     }
 }
+
+/// A shader that reads the time: a band of brighter rows that rolls down
+/// the picture.
+const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brighter rows rolls down.\"\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium time\n\nvec4 apply(vec2 at) { return SPATIAL_IN(at) * (1.0 + 0.1 * step(mod(at.y - vtTime * 60.0, 64.0), 4.0)); }\n";
+
+/// A shader that reads its previous frame: lit pixels fade out slowly.
+const TRAIL: &str = "#pragma vtium shader 1\n#pragma vtium help \"Lit pixels fade out slowly.\"\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium feedback\n\nvec4 apply(vec2 at) { return max(SPATIAL_IN(at), SPATIAL_PREV() * 0.6); }\n";
+
+// A shader's header says whether it reads the time or its previous frame,
+// and the filter vtium knows from it carries the same; a vtlook that
+// reads with such a shader is animated, and its filter of that shader
+// says what it reads. A vtlook with only still filters is not animated,
+// and neither is one that names roll and does not read, since vtium draws
+// the built-in vtlook in its place.
+#[test]
+fn a_shader_that_reads_the_time_or_its_previous_frame_makes_its_vtlook_animated() {
+    let root = scratch("animated");
+    let places = machine(&root);
+    let (etc_shaders, looks) = (root.join("etc/shaders"), root.join("etc/looks"));
+    put(&etc_shaders.join("roll.vtshader"), ROLL);
+    put(&etc_shaders.join("trail.vtshader"), TRAIL);
+    put(
+        &looks.join("rolling.vtlook"),
+        "version = 1\n[spatial scanlines]\n[spatial roll]\n[color tint]\ncolor = 255,176,0\n",
+    );
+    put(
+        &looks.join("trails.vtlook"),
+        "version = 1\n[spatial trail]\n",
+    );
+    put(
+        &looks.join("broken.vtlook"),
+        "version = 1\n[spatial roll]\nspeed = 3\n",
+    );
+    let found = Found::find(places);
+    let motion = |time, feedback| effects::Motion { time, feedback };
+    let header = |name: &str| {
+        let shader = found
+            .effects
+            .shaders
+            .iter()
+            .find(|s| s.resource.path.file_name().is_some_and(|n| n == name))
+            .unwrap_or_else(|| panic!("{name}"));
+        match &shader.header {
+            Some(Ok(h)) => h.motion,
+            other => panic!("{name}: {other:?}"),
+        }
+    };
+    assert_eq!(header("roll.vtshader"), motion(true, false));
+    assert_eq!(header("trail.vtshader"), motion(false, true));
+    assert_eq!(header("scanlines.vtshader"), motion(false, false));
+    let known = |name: &str| {
+        found
+            .effects
+            .filters
+            .iter()
+            .find(|k| k.declaration.name == name)
+            .map(|k| k.motion)
+    };
+    assert_eq!(known("roll"), Some(motion(true, false)));
+    assert_eq!(known("trail"), Some(motion(false, true)));
+    assert_eq!(known("scanlines"), Some(motion(false, false)));
+    assert_eq!(known("tint"), Some(motion(false, false)));
+    let vtlook = |name: &str| {
+        found
+            .effects
+            .vtlook(name)
+            .unwrap_or_else(|| panic!("{name}"))
+    };
+    let rolling = vtlook("rolling");
+    assert_eq!(rolling.reads, Ok(()));
+    assert_eq!(rolling.motion(), motion(true, false));
+    let filters: Vec<(&str, effects::Motion)> = rolling
+        .filters
+        .iter()
+        .map(|f| (f.name.as_str(), f.motion))
+        .collect();
+    assert_eq!(
+        filters,
+        [
+            ("scanlines", motion(false, false)),
+            ("roll", motion(true, false)),
+            ("tint", motion(false, false)),
+        ]
+    );
+    assert_eq!(vtlook("trails").motion(), motion(false, true));
+    assert_eq!(vtlook("film").motion(), motion(false, false));
+    let broken = vtlook("broken");
+    assert!(broken.reads.is_err(), "{:?}", broken.reads);
+    assert_eq!(broken.motion(), motion(false, false));
+    let _ = std::fs::remove_dir_all(&root);
+}

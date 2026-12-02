@@ -786,6 +786,54 @@ fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A stand-in for the shader `roll`, which reads the time: a band of four
+/// brighter rows that rolls down the picture, at rows 0 to 3 at time 0.
+const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brighter rows rolls down the picture.\"\n#pragma vtium license MIT\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium time\n#pragma vtium param speed number 0 1000 60 \"Rows the band moves each second.\"\n\nvec4 apply(vec2 at) {\n    vec4 c = SPATIAL_IN(at);\n    if (mod(at.y - vtTime * speed, 64.0) < 4.0) c.rgb = min(c.rgb * 1.2 + 0.05, 1.0);\n    return c;\n}\n";
+
+// The picture of a vtlook that holds a shader that reads the time draws
+// on the GPU pipeline at time 0, the picture the console draws with its
+// clock stopped: the band of roll brightens the rows at the top, so the
+// picture is not the built-in vtlook's, and the outcome says the picture
+// shows the vtlook whole.
+#[test]
+#[ignore = "the picture at time 0 needs the frame clock's card C1 in vtium-render and vtium-gpu, which gives a shader that reads the time its uniforms; the steering session enables this test once C1 merges"]
+fn a_vtlook_that_reads_the_time_draws_its_picture_at_time_0() {
+    let dir = spatial_folder(
+        "roll",
+        &[("rolling", "version = 1\n[spatial roll]\nspeed = 60\n")],
+    );
+    std::fs::write(dir.join("shaders/roll.vtshader"), ROLL).expect("the shader");
+    let mut active: Vec<&str> = SHADERS.to_vec();
+    active.push("shaders/roll.vtshader");
+    let mut rolling = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "rolling"),
+        &active,
+        &mut rolling,
+        GlAt::Software,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_ne!(rolling, blocks(), "the picture is the built-in vtlook's");
+    // the band covers rows 0 to 3 at time 0 and leaves the rows under it
+    let row = |p: &Picture, y: u32| {
+        let w = usize::try_from(p.width * 4).expect("a width");
+        let at = usize::try_from(y).expect("a row") * w;
+        p.rgba[at..at + w].to_vec()
+    };
+    let off = |y| {
+        row(&rolling, y)
+            .iter()
+            .zip(row(&blocks(), y))
+            .map(|(a, b)| a.abs_diff(b))
+            .max()
+            .unwrap_or(0)
+    };
+    assert!(off(1) > 8, "row 1 is {} levels off", off(1));
+    assert!(off(9) <= 1, "row 9 is {} levels off", off(9));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 // The picture through an effect is drawn in vtium-config's own process.
 // The font helper runs sandboxed with no access to a GPU, and draws only
 // the picture without the effect: its sources name no GL context, no

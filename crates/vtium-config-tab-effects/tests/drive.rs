@@ -725,3 +725,106 @@ fn a_filter_with_no_shader_file_is_marked_without_color() {
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     assert!(all.contains("scanlines  no shader file"), "{all}");
 }
+
+// Find says which vtlooks, shaders and filters are animated: the fact of
+// a vtlook that holds a shader that reads the time or its previous frame
+// carries the mark, as its row does, and the description of each such
+// shader and of its filter says so, as their details do. A still
+// vtlook, shader or filter says nothing of motion, and F1 on an animated
+// vtlook gives its line of cost whole.
+#[test]
+fn find_and_f1_say_what_is_animated() {
+    let mut shared = fixture::padnoir::shared();
+    fixture::found::animated(&mut shared.found.effects);
+    let tab = Effects::new(true);
+    let find = tab.find_items(&shared);
+    let item = |name: &str, kind: &str| {
+        find.iter()
+            .find(|i| i.name == name && i.description.as_deref().is_some_and(|d| d.contains(kind)))
+            .unwrap_or_else(|| panic!("no {kind} {name}"))
+    };
+    for name in ["rolling", "trails"] {
+        assert!(
+            item(name, "vtlook").fact.ends_with(words::ANIMATED),
+            "{name}: {}",
+            item(name, "vtlook").fact
+        );
+    }
+    assert!(!item("amber", "vtlook").fact.contains(words::ANIMATED));
+    assert!(!item("crt", "vtlook").fact.contains(words::ANIMATED));
+    for name in ["roll.vtshader", "trail.vtshader"] {
+        assert_eq!(
+            item(name, "shader").description.as_deref(),
+            Some(words::find_shader(true))
+        );
+    }
+    assert_eq!(
+        item("scanlines.vtshader", "shader").description.as_deref(),
+        Some(words::find_shader(false))
+    );
+    let gpu = Built::Drawn(Paths {
+        cpu: false,
+        gpu: true,
+    });
+    let spatial = vtium_render::filter::Layer::Spatial;
+    assert_eq!(
+        item("roll", "filter").description,
+        Some(words::find_filter(spatial, gpu, true))
+    );
+    assert_eq!(
+        item("curvature", "filter").description,
+        Some(words::find_filter(spatial, gpu, false))
+    );
+    // the detail of the shader roll and of its filter says what it reads
+    // and what it costs, and the detail of a still shader says nothing
+    let effects = &shared.found.effects;
+    let shader = |name: &str| {
+        effects
+            .shaders
+            .iter()
+            .position(|s| s.resource.path.file_name().is_some_and(|n| n == name))
+            .map(Item::Shader)
+            .unwrap_or_else(|| panic!("no shader {name}"))
+    };
+    let filter = |name: &str| {
+        effects
+            .filters
+            .iter()
+            .position(|k| k.declaration.name == name)
+            .map(Item::Filter)
+            .unwrap_or_else(|| panic!("no filter {name}"))
+    };
+    let detail = |item| {
+        let lines = vtium_config_tab_effects::detail::lines(&shared, item, usize::MAX);
+        vtium_config_tab_effects::chain::plain(&lines)
+    };
+    let time = vtium_config_core::found::effects::Motion {
+        time: true,
+        feedback: false,
+    };
+    for item in [shader("roll.vtshader"), filter("roll")] {
+        assert!(
+            detail(item).contains(&words::shader_motion(time)),
+            "{}",
+            detail(item)
+        );
+    }
+    for item in [shader("scanlines.vtshader"), filter("scanlines")] {
+        assert!(!detail(item).contains(words::D_MOTION), "{}", detail(item));
+    }
+    // the facts beside the list of the filter roll say the same in two
+    // short lines
+    let facts = vtium_config_tab_effects::chain::plain(&vtium_config_tab_effects::chain::lines(
+        &shared,
+        Some(filter("roll")),
+        usize::MAX,
+    ));
+    assert!(facts.contains(words::reads_motion(time)), "{facts}");
+    assert!(facts.contains(words::ANIMATED_COST), "{facts}");
+    let rolling = on(&shared, "rolling");
+    let f1 = rolling.full_text(&shared).unwrap_or_default();
+    assert!(f1.contains(words::ANIMATED_COST), "{f1}");
+    let amber = on(&shared, "amber");
+    let f1 = amber.full_text(&shared).unwrap_or_default();
+    assert!(!f1.contains(words::ANIMATED_COST), "{f1}");
+}

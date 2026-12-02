@@ -14,6 +14,8 @@
 //!   turn and the color filters after it.
 //! - ADR-1304 D3, its note of 2026-11-28: a filter with no shader file
 //!   reads in a vtlook, and vtium draws the vtlook without it.
+//! - ADR-1305 D8, its note of 2026-12-01: an animated vtlook, and the
+//!   shader that moves it, are marked, with what an animated look costs.
 
 use vtium_config_core::found::Resource;
 use vtium_config_core::found::effects::{Built, Filter, From, Header, Known, Vtlook};
@@ -70,8 +72,12 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
         Vec::new(),
         vec![(d.help.to_owned(), Role::Row)],
         vec![(state.to_owned(), role)],
-        Vec::new(),
     ];
+    if k.motion.animated() {
+        out.push(vec![(words::reads_motion(k.motion).to_owned(), Role::Row)]);
+        out.push(vec![(words::ANIMATED_COST.to_owned(), Role::Row)]);
+    }
+    out.push(Vec::new());
     if d.params.is_empty() {
         out.push(vec![(words::NO_PARAMS.to_owned(), Role::Dim)]);
     }
@@ -128,6 +134,9 @@ fn vtlook(shared: &Shared, v: &Vtlook, width: usize) -> Vec<Spans> {
     }
     for f in &v.filters {
         out.push(filter_line(f));
+    }
+    if v.motion().animated() {
+        out.push(vec![(words::ANIMATED_COST.to_owned(), Role::Row)]);
     }
     if !v.files.is_empty() {
         let names: Vec<String> = v
@@ -220,13 +229,26 @@ pub fn settings(f: &Filter) -> String {
         .join(" · ")
 }
 
-/// A filter's line: its name, its settings, and the mark in words of a
-/// filter with no shader file or one vtium does not know.
+/// The settings of a filter vtium draws, joined in one line, after the
+/// mark of an animated filter, which comes first so a narrow pane still
+/// shows it.
+pub fn drawn_settings(f: &Filter) -> String {
+    let set = settings(f);
+    match (f.motion.animated(), set.is_empty()) {
+        (false, _) => set,
+        (true, true) => words::ANIMATED.to_owned(),
+        (true, false) => format!("{} · {set}", words::ANIMATED),
+    }
+}
+
+/// A filter's line: its name, its settings, and the mark in words of an
+/// animated filter, a filter with no shader file or one vtium does not
+/// know.
 fn filter_line(f: &Filter) -> Spans {
     let name = format!("{:<10} ", canvas::printable(&f.name));
     let set = settings(f);
     match f.built {
-        Built::Drawn(_) => vec![(name, Role::Row), (set, Role::Row)],
+        Built::Drawn(_) => vec![(name, Role::Row), (drawn_settings(f), Role::Row)],
         // the mark comes first, so a narrow pane still shows it
         Built::Declared => {
             let mut s = vec![
@@ -297,6 +319,17 @@ fn resource(shared: &Shared, item: Item, r: &Resource) -> Vec<Spans> {
             (label(words::RUNS), Role::Dim),
             (list::shader_runs(shared, i), Role::Row),
         ]);
+        let motion = list::shader_motion(&shared.found.effects, i);
+        if motion.animated() {
+            out.push(vec![
+                (label(words::MOTION), Role::Dim),
+                (words::reads_motion(motion).to_owned(), Role::Row),
+            ]);
+            out.push(vec![
+                (label(""), Role::Dim),
+                (words::ANIMATED_COST.to_owned(), Role::Row),
+            ]);
+        }
     }
     out
 }

@@ -22,6 +22,13 @@
 //! each from its shader file's header where one is found, so a filter
 //! shows there before any vtlook names it.
 //!
+//! A shader whose header declares that it reads the time or its previous
+//! frame is animated, and so is each filter drawn from it and each vtlook
+//! that reads with one: while the console shows such a vtlook, it redraws
+//! the screen at each refresh. [`Motion`] carries the two header lines as
+//! the shader reader gives them, `vtium_settings::vtlook::Shader::time`
+//! and `feedback`, and the Effects tab marks what holds either.
+//!
 //! References:
 //! - ADR-1205 D3: where the Effects tab finds color maps and shaders, and that one in the person's own folder is listed as not usable.
 //! - ADR-1304 D4, its note of 2026-11-19: No filter first, then the presets, then the administrator's vtlooks, which win on a name.
@@ -29,6 +36,9 @@
 //! - ADR-1304 D3, the maintainer's decision of 2026-11-30: the CPU path draws the package's scanlines and mask.
 //! - ADR-1304 D11, its note of 2026-11-30: a spatial filter shows as built once vtium draws it, and a shader's detail shows its header, parameters and license.
 //! - ADR-1304 D15, its note of 2026-11-24: a shader is `NAME.vtshader`, or a Ghostty shader's `NAME.glsl`, in the package's or the administrator's shader folder, and the administrator's wins on a name.
+//! - ADR-1305 D2: a shader declares in its header that it reads the time, `#pragma vtium time`, or its previous frame, `#pragma vtium feedback`.
+//! - ADR-1305 D3: a display redraws at each refresh while the look in force holds a shader with either line.
+//! - ADR-1305 D8, its note of 2026-12-01: the Effects tab marks such a look as animated and draws its picture at time 0.
 
 use std::path::{Path, PathBuf};
 
@@ -80,6 +90,42 @@ pub enum Built {
     Unknown,
 }
 
+/// What a shader reads besides the picture: the time, its previous frame,
+/// both or neither, as its header declares. A shader that reads either is
+/// animated, and the console redraws the screen at each refresh while it
+/// shows a vtlook that holds one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Motion {
+    /// The header holds `#pragma vtium time`.
+    pub time: bool,
+    /// The header holds `#pragma vtium feedback`.
+    pub feedback: bool,
+}
+
+impl Motion {
+    /// What the shader `shader` reads, as the shader reader gives it.
+    pub fn of(shader: &vtlook::Shader) -> Motion {
+        Motion {
+            time: shader.time,
+            feedback: shader.feedback,
+        }
+    }
+
+    /// Whether it reads the time or its previous frame, so it moves.
+    pub const fn animated(self) -> bool {
+        self.time || self.feedback
+    }
+
+    /// What either of `self` and `other` reads.
+    #[must_use]
+    pub const fn with(self, other: Motion) -> Motion {
+        Motion {
+            time: self.time || other.time,
+            feedback: self.feedback || other.feedback,
+        }
+    }
+}
+
 /// A filter vtium knows: its declaration, whether vtium draws it, and the
 /// shader file it comes from, if any.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,6 +135,9 @@ pub struct Known {
     /// The shader file vtium reads for a spatial filter; `None` for a
     /// color filter, and for a spatial filter vtium declares with no file.
     pub file: Option<PathBuf>,
+    /// What that shader file reads besides the picture; nothing for a
+    /// filter with no file.
+    pub motion: Motion,
 }
 
 /// One filter of a vtlook.
@@ -101,6 +150,10 @@ pub struct Filter {
     /// sets none; otherwise the lines the file holds.
     pub settings: Vec<(String, String)>,
     pub built: Built,
+    /// What its shader reads besides the picture, as vtium reads the
+    /// vtlook; nothing for a color filter, and for every filter of a
+    /// vtlook that does not read, which vtium does not draw.
+    pub motion: Motion,
 }
 
 /// A vtlook found.
@@ -153,6 +206,20 @@ pub struct Header {
     pub license: Option<String>,
     /// How many pixels it reads for each pixel it writes.
     pub reads: u32,
+    /// Whether it reads the time or its previous frame.
+    pub motion: Motion,
+}
+
+impl Header {
+    /// The header of `shader`, a shader file vtium reads.
+    pub fn of(shader: vtlook::Shader) -> Header {
+        Header {
+            declaration: shader.declaration(),
+            motion: Motion::of(&shader),
+            license: shader.license,
+            reads: shader.reads,
+        }
+    }
 }
 
 /// What the Effects tab lists from the machine: the vtlooks, No filter
@@ -167,6 +234,16 @@ pub struct Effects {
     /// filters: those vtium declares, in the order of its list, then the
     /// other shaders found, by name.
     pub filters: Vec<Known>,
+}
+
+impl Vtlook {
+    /// What its filters read besides the picture: a vtlook that holds an
+    /// animated filter is animated.
+    pub fn motion(&self) -> Motion {
+        self.filters
+            .iter()
+            .fold(Motion::default(), |m, f| m.with(f.motion))
+    }
 }
 
 impl Effects {
@@ -420,11 +497,7 @@ fn header(path: &Path) -> Result<Header, vtlook::Fault> {
         .map_err(|e| fault(e.to_string()))?;
     let name = stem(path, SHADER_SUFFIX);
     match vtlook::read_shader(&name, path, &bytes) {
-        Ok(shader) => Ok(Header {
-            declaration: shader.declaration(),
-            license: shader.license,
-            reads: shader.reads,
-        }),
+        Ok(shader) => Ok(Header::of(shader)),
         Err(faults) => Err(faults.faults.into_iter().next().unwrap_or(vtlook::Fault {
             line: None,
             message: String::new(),
@@ -455,6 +528,7 @@ pub fn known(shaders: &[Shader], package: Option<&Path>) -> Vec<Known> {
         declaration: d,
         built: Built::Drawn(Paths::BOTH),
         file: None,
+        motion: Motion::default(),
     });
     let mut names: Vec<String> = vtium_render::filter::SPATIAL
         .iter()
@@ -479,11 +553,13 @@ pub fn known(shaders: &[Shader], package: Option<&Path>) -> Vec<Known> {
                     gpu: true,
                 }),
                 file: Some(s.resource.path.clone()),
+                motion: h.motion,
             },
             None => Known {
                 declaration: vtium_render::filter::spatial(&name)?,
                 built: Built::Declared,
                 file: None,
+                motion: Motion::default(),
             },
         })
     });
@@ -615,6 +691,11 @@ fn read_vtlook(name: &str, dir: &Path, read: &Read) -> Vtlook {
                     .iter()
                     .map(|(n, v)| ((*n).to_owned(), value(v)))
                     .collect();
+                // the flags of the shader file the reader took for it
+                filter.motion = read
+                    .shader
+                    .as_deref()
+                    .map_or_else(Motion::default, Motion::of);
             }
         }
         Err(failure) => out.reads = Err(first(failure)),
@@ -650,6 +731,7 @@ fn sections(bytes: &[u8], filters: &[Known]) -> Vec<Filter> {
                     name: name.to_owned(),
                     settings: Vec::new(),
                     built: built(filters, layer, name),
+                    motion: Motion::default(),
                 });
                 open = true;
             }

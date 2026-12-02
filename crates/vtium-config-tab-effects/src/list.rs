@@ -19,13 +19,16 @@
 //!   once vtium draws it, with the paths that draw it.
 //! - ADR-1304 D3, its note of 2026-11-28: a filter with no shader file
 //!   shows in the tab, and vtium draws a vtlook without it.
+//! - ADR-1305 D8, its note of 2026-12-01: a vtlook that holds a shader
+//!   that reads the time or its previous frame, and that shader, are
+//!   marked animated.
 
 use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::{Change as BatchChange, Through};
-use vtium_config_core::found::effects::{Built, Effects, From, Group, Known};
+use vtium_config_core::found::effects::{Built, Effects, From, Group, Known, Motion};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -101,6 +104,15 @@ pub fn naming(effects: &Effects, k: &Known) -> Vec<String> {
         }
     }
     out
+}
+
+/// What the shader `i` reads besides the picture, as its header declares;
+/// nothing for a shader whose header does not read or that has none.
+pub fn shader_motion(effects: &Effects, i: usize) -> Motion {
+    match effects.shaders.get(i).and_then(|s| s.header.as_ref()) {
+        Some(Ok(h)) => h.motion,
+        _ => Motion::default(),
+    }
 }
 
 /// Whether `group` shows when the list shows `shown`.
@@ -229,9 +241,11 @@ pub fn resource_marks(shared: &Shared, r: &Resource) -> (String, Role) {
 }
 
 /// An item's marks in its row: a vtlook's origin, whether it is hidden,
-/// whether it names a filter with no shader file, and whether it does not
-/// read; a resource's as [`resource_marks`] gives them; a filter's layer,
-/// and whether vtium draws it and on which paths.
+/// whether it names a filter with no shader file, whether it is animated,
+/// and whether it does not read; a resource's as [`resource_marks`] gives
+/// them; a filter's layer, and whether vtium draws it and on which paths.
+/// A shader's or a filter's row has no room for one more mark, so the
+/// facts beside the list say that it is animated.
 pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
     let effects = &shared.found.effects;
     match item {
@@ -246,6 +260,9 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
             }
             if v.filters.iter().any(|f| f.built == Built::Declared) {
                 parts.push(words::NO_SHADER_FILE);
+            }
+            if v.motion().animated() {
+                parts.push(words::ANIMATED);
             }
             if v.reads.is_err() {
                 parts.push(words::ERROR);

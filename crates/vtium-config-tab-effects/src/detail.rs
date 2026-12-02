@@ -24,6 +24,9 @@
 //!   header, parameters and license.
 //! - ADR-1304 D3, its note of 2026-11-28: a filter with no shader file
 //!   reads in a vtlook, and vtium draws the vtlook without it.
+//! - ADR-1305 D8, its note of 2026-12-01: an animated vtlook, shader or
+//!   filter says what moves it and what that costs, and the picture shows
+//!   its first frame.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -98,11 +101,26 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
         out.push(labelled("", words::HIDES.to_owned(), Role::Dim));
     }
     match &v.reads {
-        Ok(()) => out.push(labelled(
-            words::D_READS,
-            words::READS.to_owned(),
-            Role::Active,
-        )),
+        Ok(()) => {
+            out.push(labelled(
+                words::D_READS,
+                words::READS.to_owned(),
+                Role::Active,
+            ));
+            let moving: Vec<String> = v
+                .filters
+                .iter()
+                .filter(|f| f.motion.animated())
+                .map(|f| canvas::printable(&f.name))
+                .collect();
+            if !moving.is_empty() {
+                out.push(labelled(
+                    words::D_MOTION,
+                    words::vtlook_motion(&moving),
+                    Role::Row,
+                ));
+            }
+        }
         Err(error) => {
             out.push(labelled(
                 words::D_READS,
@@ -138,7 +156,7 @@ fn vtlook(shared: &Shared, v: &Vtlook) -> Vec<Spans> {
             );
             let set = chain::settings(f);
             out.push(match f.built {
-                Built::Drawn(_) => vec![(head, Role::Row), (set, Role::Row)],
+                Built::Drawn(_) => vec![(head, Role::Row), (chain::drawn_settings(f), Role::Row)],
                 Built::Declared => vec![
                     (head, Role::Dim),
                     (
@@ -275,8 +293,15 @@ fn header(header: Option<&Result<Header, Fault>>) -> Vec<Spans> {
         labelled(words::D_HELP, canvas::printable(d.help), Role::Row),
         labelled(words::D_LICENSE, chain::license(h), Role::Row),
         labelled(words::D_PIXELS, words::reads_pixels(h.reads), Role::Row),
-        Vec::new(),
     ];
+    if h.motion.animated() {
+        out.push(labelled(
+            words::D_MOTION,
+            words::shader_motion(h.motion),
+            Role::Row,
+        ));
+    }
+    out.push(Vec::new());
     out.extend(settings(d));
     out
 }
@@ -337,6 +362,13 @@ fn known(shared: &Shared, k: &Known) -> Vec<Spans> {
             if drawn { Role::Active } else { Role::Dim },
         ),
     ];
+    if k.motion.animated() {
+        out.push(labelled(
+            words::D_MOTION,
+            words::shader_motion(k.motion),
+            Role::Row,
+        ));
+    }
     if let Some(file) = &k.file {
         out.push(labelled(
             words::D_FILE,
