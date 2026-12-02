@@ -17,7 +17,9 @@ use vtium_settings::batch::Folder as ListFolder;
 
 use crate::describe::{Description, Face, Format, Group, SCRIPTS, Strike};
 use crate::discover::{Described, Duplicate, Place};
-use crate::found::effects::{Built, Dialect, Filter, From, Header, Paths, Shader, Vtlook, known};
+use crate::found::effects::{
+    Built, Dialect, Filter, From, Header, Motion, Paths, Shader, Vtlook, known,
+};
 use crate::found::fonts::FontFile;
 use crate::found::palettes::Scheme;
 use crate::found::{Effects, Fonts, Found, Kind, Origin, Palettes, Resource};
@@ -248,6 +250,7 @@ fn filter(spatial: bool, name: &str, settings: &[(&str, &str)], built: Built) ->
             .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
             .collect(),
         built,
+        motion: Motion::default(),
     }
 }
 
@@ -318,6 +321,60 @@ pub fn padnoir_effects() -> Effects {
 
 /// The package's shader folder on the fixtures' machines.
 const PACKAGE_SHADERS: &str = "/usr/share/vtium/shaders";
+
+/// A stand-in for the shader `roll`, a band of slightly brighter rows
+/// rolling down the picture, which reads the time.
+pub const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of slightly brighter rows rolls down the picture.\"\n#pragma vtium license MIT\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium time\n#pragma vtium param speed number 0 1000 60 \"Rows the band moves each second.\"\n\nvec4 apply(vec2 at) {\n    vec4 c = SPATIAL_IN(at);\n    if (mod(at.y - vtTime * speed, 64.0) < 4.0) c.rgb = min(c.rgb * 1.2 + 0.05, 1.0);\n    return c;\n}\n"; // not on screen: the fixture's stand-in for a shader file
+
+/// A stand-in for an afterglow, which reads its previous frame.
+pub const TRAIL: &str = "#pragma vtium shader 1\n#pragma vtium help \"Lit pixels fade out slowly.\"\n#pragma vtium license MIT\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium feedback\n\nvec4 apply(vec2 at) {\n    vec4 c = SPATIAL_IN(at);\n    return vec4(max(c.rgb, SPATIAL_PREV().rgb * 0.6), c.a);\n}\n"; // not on screen: the fixture's stand-in for a shader file
+
+/// Adds to `effects` two shaders of the administrator's that move, and a
+/// vtlook of the administrator's for each: `roll`, which reads the time,
+/// and the vtlook `rolling`, which holds it with a tint; and `trail`,
+/// which reads its previous frame, and the vtlook `trails`, which holds
+/// it. The batch file activates both shaders. The filters vtium knows are
+/// listed again with the two.
+pub fn animated(effects: &mut Effects) {
+    for (name, text) in [("roll", ROLL), ("trail", TRAIL)] {
+        let file = format!("/etc/vtium/shaders/{name}.vtshader");
+        effects.shaders.push(Shader {
+            resource: resource(&file, Kind::Shader, Origin::BatchFile),
+            dialect: Dialect::Vtium,
+            header: Some(read_header(name, &file, text)),
+        });
+    }
+    effects.filters = known(&effects.shaders, Some(Path::new(PACKAGE_SHADERS)));
+    let moving = |name: &str, settings: &[(&str, &str)], time| Filter {
+        motion: Motion {
+            time,
+            feedback: !time,
+        },
+        ..filter(
+            true,
+            name,
+            settings,
+            Built::Drawn(Paths {
+                cpu: false,
+                gpu: true,
+            }),
+        )
+    };
+    effects.vtlooks.push(vtlook(
+        "rolling",
+        From::Administrator,
+        vec![moving("roll", &[("speed", "60")], true), tint("255,176,0")],
+        Ok(()),
+        &[],
+    ));
+    effects.vtlooks.push(vtlook(
+        "trails",
+        From::Administrator,
+        vec![moving("trail", &[], false)],
+        Ok(()),
+        &[],
+    ));
+}
 
 /// The package's five shaders, each with the text vtium ships, read as
 /// vtium reads its header, with the activation's origin `origin`.
@@ -746,11 +803,7 @@ fn header(name: &str) -> Option<Result<Header, Fault>> {
 /// vtium reads it, or its first fault.
 fn read_header(name: &str, file: &str, text: &str) -> Result<Header, Fault> {
     vtium_settings::vtlook::read_shader(name, Path::new(file), text.as_bytes())
-        .map(|s| Header {
-            declaration: s.declaration(),
-            license: s.license,
-            reads: s.reads,
-        })
+        .map(Header::of)
         .map_err(|f| {
             f.faults.into_iter().next().unwrap_or(Fault {
                 line: None,
