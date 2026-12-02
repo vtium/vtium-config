@@ -225,7 +225,7 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
    Session and terminal          10  │   font-engine            unset                   default
    Consoles and the VT            4  │   font-ligatures         off                     default
    On-screen display and notices 10  │ Font size and spacing
-   Displays                      12  │   font-size              0                       default
+   Displays                      14  │   font-size              0                       default
    Power and blanking             5  │   font-hinting           unset                   default
    Images                        12  │   font-line-spacing      unset                   default
    Running vtium                  5  │ Box drawing and block characters
