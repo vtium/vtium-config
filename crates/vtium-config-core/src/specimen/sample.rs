@@ -11,12 +11,13 @@
 use std::sync::Arc;
 
 use vtium_font::set::{Set, SetFace, builtin, builtin_name};
-use vtium_font::{Cell, Face, Script, Style};
+use vtium_font::sprite::Range;
+use vtium_font::{Cell, Face, Script, Source, Style};
 
 use crate::made::Made;
 use crate::serve::FritText;
 
-use super::card::{CardAsk, Laid, asks, draw_laid, lay_out_card};
+use super::card::{CardAsk, Laid, asks, draw_laid, frit_braille_source, lay_out_card};
 use super::draw::{lay_out, over};
 use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
@@ -55,6 +56,10 @@ pub struct Sample {
     pub(super) cards: Vec<Laid>,
     /// The frit's glyphs of the cards' cells, each set the helper sent.
     pub(super) card_sets: Vec<Arc<Set>>,
+    /// Where the cards take Braille from, by the configuration's keys,
+    /// else the frit's lines; `None` where neither names a source, which
+    /// leaves it to the built-in font's own policy, as the console does.
+    pub(super) card_braille: Option<Source>,
 }
 
 /// What a size gives, for a terminal that draws no pictures (ADR-1201 D4):
@@ -150,6 +155,10 @@ fn sample_of(
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
     let codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
+    let card_braille = cards
+        .first()
+        .and_then(|c| c.braille)
+        .or_else(|| frit_braille_source(&frit.text));
     let frit = frit.clone();
     let (sets, scripts, made, cell, face_height, (laid, card_sets)) =
         with_helper(helper, move |stdin, stdout| {
@@ -195,6 +204,7 @@ fn sample_of(
         locale: locale.to_owned(),
         cards: laid,
         card_sets,
+        card_braille,
     })
 }
 
@@ -253,6 +263,7 @@ pub fn screen(
         locale: locale.to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     };
     sample.screen(shot)
 }
@@ -300,7 +311,13 @@ impl Sample {
     /// The pictures of the script cards this specimen was asked for with,
     /// in their order: each card's sentences in the frit, as many whole
     /// sentences as the card holds, drawn as the console draws them
-    /// ([`super::lay_out_card`]), or why it has no picture.
+    /// ([`super::lay_out_card`]), or why it has no picture. Braille comes
+    /// from where the configuration or the frit says, else from where the
+    /// built-in font's own policy says, as the console's font takes it
+    /// when neither names a source.
+    ///
+    /// References:
+    /// - crates/vtium/src/head.rs, `font_at`: the configuration's keys over the frit's lines, over the face's own policy.
     pub fn cards(&self) -> Vec<Result<Picture, String>> {
         let own: Vec<SetFace> = self
             .card_sets
@@ -309,9 +326,14 @@ impl Sample {
             .collect();
         let count = own.len();
         let faces = self.with_builtin(own);
+        let braille = self.card_braille.unwrap_or_else(|| {
+            faces.get(count).map_or(Source::Sprites, |f| {
+                f.sprite_policy().source(Range::Braille)
+            })
+        });
         self.cards
             .iter()
-            .map(|laid| draw_laid(&faces, count, laid))
+            .map(|laid| draw_laid(&faces, count, laid, braille))
             .collect()
     }
 

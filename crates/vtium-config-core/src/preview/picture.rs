@@ -46,6 +46,9 @@ pub struct Asked {
     /// The script cards asked for with the detailed specimen, and their
     /// places, so a card that comes, goes or moves asks again.
     pub cards: Vec<super::Card>,
+    /// Where the open document has the console take Braille from, which
+    /// the Braille card draws by, so a change to it asks again.
+    pub braille: Option<vtium_font::Source>,
 }
 
 /// What the line beside a picture says: the display, the size, the cell
@@ -246,6 +249,7 @@ impl Pictures {
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
             graphics: console.graphics,
+            braille: crate::specimen::braille_source(shared.document().text()),
         });
         if asked == self.asked || self.drawing {
             return if after_pointers && !self.drawing {
@@ -289,6 +293,7 @@ impl Pictures {
                     after: c.after,
                     max: c.place.max(preview.facts.cell_px),
                     cluster_width: shared.cluster_width(),
+                    braille: asked.braille,
                 })
                 .collect();
             return Answer::effect(Effect::Specimen {

@@ -11,10 +11,13 @@
 //! [`crate::specimen::lay_out_card`]). A sentence that does not fit whole
 //! in the rows left is left out rather than cut, and a later, shorter one
 //! that fits still shows. The Braille card fills the rows its sentence
-//! leaves with patterns drawn in braille cells ([`card_lines`]).
+//! leaves with patterns drawn in braille cells ([`card_lines`]). Its
+//! picture takes each braille cell from where the open document has the
+//! console take Braille ([`crate::specimen::braille_source`]).
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: the script cards, their order, and their sentences.
+//! - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
 
 use vtium_script_samples::{After, Sample, Sentence};
 
