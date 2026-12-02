@@ -1130,3 +1130,77 @@ fn activate_needed_says_when_every_font_is_active_and_takes_no_path() {
         "the refused flag saves nothing"
     );
 }
+
+/// `activate` judges a resource by the installed batch file, not by the
+/// list of a fresh install. A font of a fresh install that the installed
+/// batch file does not list is not active, so `activate` takes it on, and
+/// here refuses it because the file is not installed; it never says that
+/// the font is already active.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": `activate` compares with the installed batch.conf.
+#[test]
+fn activate_judges_by_the_installed_batch_file_not_the_fresh_list() {
+    let f = fixture("installed-not-fresh");
+    f.desk();
+    std::fs::write(
+        f.path("etc/batch.conf"),
+        format!("{}\n", f.arg("res/other.ttf")),
+    )
+    .expect("the batch file");
+    let terminus = fresh_fonts().into_iter().next().expect("a fresh font");
+    let ran = f.run(&["activate", &terminus]);
+    let said = format!("{}{}", ran.out, ran.err);
+    assert!(
+        !said.contains(vtium_config_core::batch::words::ALREADY_ACTIVE),
+        "{said}"
+    );
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(said.contains(&terminus), "{said}");
+    let active = f.ok(&["active"]);
+    assert!(
+        !active.out.contains(&format!("{terminus}\tactive")),
+        "{}",
+        active.out
+    );
+}
+
+/// The check of a draft counts each resource the draft activates as
+/// active, with `--with-active`, both when vtium-config checks the draft
+/// and when `apply` checks the bundle. A draft whose vtium.conf uses a
+/// resource it activates itself then installs. The stand-in console here
+/// refuses every vtium.conf unless `--with-active` names the font, as the
+/// console refuses a look whose shader is not active.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": the check of a draft that activates a shader.
+#[test]
+fn the_check_accepts_a_draft_that_activates_what_its_vtium_conf_uses() {
+    let f = fixture("with-active");
+    let mine = f.arg("res/mine.ttf");
+    let log = f.path("checks.log");
+    script::executable(
+        &f.path("vtium"),
+        &format!(
+            "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\necho \"$@\" >> '{log}'\nprev=\nfor a in \"$@\"; do\n  [ \"$prev\" = --with-active ] && [ \"$a\" = '{mine}' ] && exit 0\n  prev=$a\ndone\necho \"{mine} is not active\" >&2\nexit 1\n",
+            log = log.display()
+        ),
+    );
+    f.desk();
+    f.ok(&["set", "font-size", "13"]);
+    f.ok(&["activate", &mine]);
+    let install = f.ok(&["install"]);
+    assert!(
+        install.out.contains("wrote\tROOT/etc/batch.conf"),
+        "{}{}",
+        install.out,
+        install.err
+    );
+    assert!(f.listed().contains(&mine), "{:?}", f.batch());
+    let checks = std::fs::read_to_string(&log).expect("the checks ran");
+    let with = format!("--with-active {mine}");
+    assert!(
+        checks.lines().filter(|l| l.contains(&with)).count() >= 2,
+        "the draft's check and apply's check each pass it:\n{checks}"
+    );
+}

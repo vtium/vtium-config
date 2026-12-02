@@ -629,6 +629,7 @@ impl Session<'_> {
     ///
     /// References:
     /// - ADR-1403 D8, "A draft's font set changes": one `--with-frit` for each frit the folder adds or replaces, and one `--without-frit` for each frit it removes, and the same for color schemes with `--with-palette` and `--without-palette`.
+    /// - ADR-1205 D4, "An upgrade activates what the package newly ships": one `--with-active` for each resource the draft activates.
     pub fn check(&self, name: &str, text: &str, shown: &Path) -> Result<Checked, Fail> {
         let copy = crate::apply::Copy::new("vtium.conf", text.as_bytes()).map_err(Fail::File)?;
         let (changes, _) = self.frit_changes(name)?;
@@ -663,6 +664,13 @@ impl Session<'_> {
                     .arg(crate::schemes::file(&schemes_dir, &change.name));
             } else {
                 command.arg("--without-palette").arg(&change.name);
+            }
+        }
+        // a resource the draft activates counts as active, so a look whose
+        // shader the draft activates is checked as it will draw
+        for (path, change) in self.store.batch_changes(name)?.iter() {
+            if change == crate::batch::Change::Activate {
+                command.arg("--with-active").arg(path);
             }
         }
         let ran = command
