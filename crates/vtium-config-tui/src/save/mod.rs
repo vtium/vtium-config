@@ -351,6 +351,14 @@ impl Save {
         self.rows.set(usize::from(area.height));
         let width = usize::from(area.width);
         let lines = self.lines();
+        // the done screen's message lines run as long as the path they
+        // name, so they wrap between words to show all of it; what the
+        // save printed stays one line to a line
+        let lines = if matches!(self.screen, Screen::Done(_)) {
+            wrapped_above_output(lines, width)
+        } else {
+            lines
+        };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
             .iter()
@@ -370,6 +378,39 @@ impl Save {
             );
         }
     }
+}
+
+/// `lines` with those above the done screen's output heading wrapped as
+/// `wrapped` does, and the heading and the lines after it as they were.
+fn wrapped_above_output(mut lines: Vec<(String, Role)>, width: usize) -> Vec<(String, Role)> {
+    let heading = format!(" {}", words::DONE_OUTPUT);
+    let at = lines
+        .iter()
+        .position(|(t, _)| *t == heading)
+        .unwrap_or(lines.len());
+    let output = lines.split_off(at);
+    let mut out = wrapped(lines, width);
+    out.extend(output);
+    out
+}
+
+/// `lines` with each one that is wider than `width` broken between its
+/// words, the parts after the first indented as the line is.
+fn wrapped(lines: Vec<(String, Role)>, width: usize) -> Vec<(String, Role)> {
+    let mut out = Vec::with_capacity(lines.len());
+    for (text, role) in lines {
+        if vtium_config_widgets::canvas::cells(&text) <= width {
+            out.push((text, role));
+            continue;
+        }
+        let body = text.trim_start_matches(' ');
+        let indent = text.len() - body.len();
+        let room = width.saturating_sub(indent).max(1);
+        for part in vtium_config_widgets::canvas::wrap(body, room, usize::MAX) {
+            out.push((format!("{:indent$}{part}", ""), role));
+        }
+    }
+    out
 }
 
 /// The step of PgUp and PgDn.
@@ -813,5 +854,44 @@ mod tests {
         let cut = shown(Path::new(&name));
         assert!(cut.starts_with("…/nnn"), "{cut}");
         assert_eq!(cells(&cut), PATH_CELLS);
+    }
+
+    #[test]
+    fn a_line_wider_than_the_screen_wraps_and_keeps_its_indent() {
+        let long = format!(" /{} is installed, but it was not recorded", "d".repeat(30));
+        let out = super::wrapped(
+            vec![(long, vtium_config_widgets::roles::Role::Problems)],
+            40,
+        );
+        assert!(out.len() > 1, "{out:?}");
+        let all: String = out.iter().map(|(t, _)| t.trim().to_owned() + " ").collect();
+        assert!(all.contains(&"d".repeat(30)), "{all}");
+        assert!(all.contains("not recorded"), "{all}");
+        assert!(out.iter().all(|(t, _)| t.starts_with(' ')), "{out:?}");
+    }
+
+    #[test]
+    fn the_output_section_keeps_its_lines_as_they_were() {
+        let long = "x".repeat(80);
+        let lines = vec![
+            (
+                format!(" /{} is installed, but it was not recorded", "d".repeat(60)),
+                vtium_config_widgets::roles::Role::Problems,
+            ),
+            (String::new(), vtium_config_widgets::roles::Role::Row),
+            (
+                format!(" {}", super::words::DONE_OUTPUT),
+                vtium_config_widgets::roles::Role::Dim,
+            ),
+            (
+                format!("   {long} and more words after it"),
+                vtium_config_widgets::roles::Role::Row,
+            ),
+        ];
+        let out = super::wrapped_above_output(lines.clone(), 40);
+        let tail: Vec<_> = out.iter().rev().take(3).rev().cloned().collect();
+        let kept: Vec<_> = lines.iter().skip(1).cloned().collect();
+        assert_eq!(tail, kept, "{out:?}");
+        assert!(out.len() > lines.len(), "{out:?}");
     }
 }
