@@ -351,6 +351,13 @@ impl Save {
         self.rows.set(usize::from(area.height));
         let width = usize::from(area.width);
         let lines = self.lines();
+        // the done screen's lines run as long as the path they name, so
+        // they wrap between words to show all of it
+        let lines = if matches!(self.screen, Screen::Done(_)) {
+            wrapped(lines, width)
+        } else {
+            lines
+        };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
             .iter()
@@ -370,6 +377,25 @@ impl Save {
             );
         }
     }
+}
+
+/// `lines` with each one that is wider than `width` broken between its
+/// words, the parts after the first indented as the line is.
+fn wrapped(lines: Vec<(String, Role)>, width: usize) -> Vec<(String, Role)> {
+    let mut out = Vec::with_capacity(lines.len());
+    for (text, role) in lines {
+        if vtium_config_widgets::canvas::cells(&text) <= width {
+            out.push((text, role));
+            continue;
+        }
+        let body = text.trim_start_matches(' ');
+        let indent = text.len() - body.len();
+        let room = width.saturating_sub(indent).max(1);
+        for part in vtium_config_widgets::canvas::wrap(body, room, usize::MAX) {
+            out.push((format!("{:indent$}{part}", ""), role));
+        }
+    }
+    out
 }
 
 /// The step of PgUp and PgDn.
@@ -813,5 +839,19 @@ mod tests {
         let cut = shown(Path::new(&name));
         assert!(cut.starts_with("…/nnn"), "{cut}");
         assert_eq!(cells(&cut), PATH_CELLS);
+    }
+
+    #[test]
+    fn a_line_wider_than_the_screen_wraps_and_keeps_its_indent() {
+        let long = format!(" /{} is installed, but it was not recorded", "d".repeat(30));
+        let out = super::wrapped(
+            vec![(long, vtium_config_widgets::roles::Role::Problems)],
+            40,
+        );
+        assert!(out.len() > 1, "{out:?}");
+        let all: String = out.iter().map(|(t, _)| t.trim().to_owned() + " ").collect();
+        assert!(all.contains(&"d".repeat(30)), "{all}");
+        assert!(all.contains("not recorded"), "{all}");
+        assert!(out.iter().all(|(t, _)| t.starts_with(' ')), "{out:?}");
     }
 }
