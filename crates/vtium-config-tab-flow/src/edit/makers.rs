@@ -278,7 +278,8 @@ impl FlowTab {
     }
 
     /// A click on a maker's choice or a picker's value highlights it, and
-    /// a click on the highlighted one chooses it, as Enter does.
+    /// a click on the highlighted one chooses it, as Enter does. A click
+    /// on a device's row under a picker's value acts on the value.
     fn maker_click(&mut self, model: &Model, maker: Maker, action: &Action) -> Vec<Command> {
         let Some((x, y)) = super::clicked(action) else {
             return Vec::new();
@@ -294,9 +295,8 @@ impl FlowTab {
         let rows = usize::from(viewer.height);
         let hit = match &maker.picker {
             Some(p) => {
-                let first = pickers::first_shown(p.line, rows);
-                let at = first.saturating_add(row);
-                (at < pickers::values(&model.flow, maker.stage, p.key).len()).then_some(at)
+                let list = pickers::values(&model.flow, maker.stage, p.key);
+                pickers::line_at(&list, p.line, rows, row)
             }
             None => rows_of(maker.stage, &looks(model))
                 .iter()
