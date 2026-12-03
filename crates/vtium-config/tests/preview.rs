@@ -94,8 +94,9 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
     assert_eq!(status, 0, "{err}");
     let lines: Vec<&str> = out.lines().collect();
     // the detailed specimen's 323 characters (ADR-1201 D4): the built-in
-    // font draws 219 of them at its 8x16 strike, and the CJK line, among
-    // others, is beyond its list; builtin:unscii-8, the spelling frits
+    // font draws 220 of them at its 8x16 strike, U+25A1 as its hollow box,
+    // and the CJK line, among others, is beyond its list; builtin:unscii-8,
+    // the spelling frits
     // wrote before, draws its 8x8 strike, which holds the same list; then
     // how the helper made the superscripts and subscripts (ADR-1202 D14):
     // the 8x16 strike's at its own size scaled, and the 8x8 strike's,
@@ -106,11 +107,11 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
         [
             format!(
                 "vtium-builtin\t{size}\t{}\t{SCALED}",
-                words::cell_summary(8, 16, 219, 323)
+                words::cell_summary(8, 16, 220, 323)
             ),
             format!(
                 "builtin:unscii-8\t{size}\t{}\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
-                words::cell_summary(8, 8, 219, 323)
+                words::cell_summary(8, 8, 220, 323)
             ),
         ]
     );
@@ -205,7 +206,7 @@ fn the_display_s_edid_sets_the_density_and_its_mode_the_grid() {
         format!(
             "vtium-builtin\t{}\t{}\t{SCALED}\n",
             words::points(12),
-            words::cell_summary_on_console(8, 16, 240, 67, 219, 323)
+            words::cell_summary_on_console(8, 16, 240, 67, 220, 323)
         )
     );
 }
