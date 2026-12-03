@@ -455,6 +455,72 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
     }
 }
 
+/// The rows of a picker's value and of the devices under it, from the
+/// value's row, as `(value row, device rows)`.
+fn value_block(text: &str, value: &str) -> (String, Vec<String>) {
+    let rows: Vec<&str> = text.lines().collect();
+    let at = rows
+        .iter()
+        .position(|r| r.contains(value))
+        .unwrap_or_else(|| panic!("{value}\n{text}"));
+    let devices = rows[at + 1..]
+        .iter()
+        .take_while(|r| r.starts_with("       ") && !r.trim().is_empty())
+        .map(|r| (*r).to_owned())
+        .collect();
+    (rows[at].to_owned(), devices)
+}
+
+/// Each device a picker's value matches shows on a row of its own,
+/// indented under the value, and the value's row names no device; Enter
+/// still picks the value, and a click on a device's row reaches its value.
+///
+/// References:
+/// - ADR-1403 D7, "One list for every set of items", its note of
+///   2026-12-03: the maintainer's decision 264.
+#[test]
+fn a_picker_shows_each_device_of_a_value_on_a_row_of_its_own() {
+    // the workstation's monitors: one display under each EDID
+    let shared = fixture::padnoir::shared();
+    let mut t = on_maker(&shared, "display", 100, 30);
+    press(&shared, &mut t, "down.layer.flow-maker");
+    press(&shared, &mut t, "enter.layer.flow-maker");
+    assert_eq!(t.node(), "flow.maker.picker");
+    let text = text_of(&screen(&shared, &t, 100, 30, false));
+    for (value, display) in [("edid:AAA:", "DP-8"), ("edid:BBB:", "HDMI-A-2")] {
+        let (row, devices) = value_block(&text, value);
+        assert!(!row.contains(display), "{row}\n{text}");
+        assert_eq!(devices.len(), 1, "{text}");
+        assert_eq!(devices[0].trim(), display, "{text}");
+    }
+    // Enter on the first value makes the part of its display
+    press(&shared, &mut t, "enter.layer.list");
+    assert_eq!(t.level(), &Level::Page);
+    // the large machine's hub: many keyboards under one USB port
+    let shared = fixture::large::shared();
+    let mut t = on_maker(&shared, "input", 100, 30);
+    for _ in 0..4 {
+        press(&shared, &mut t, "down.layer.flow-maker");
+    }
+    press(&shared, &mut t, "enter.layer.flow-maker");
+    let buf = screen(&shared, &t, 100, 30, false);
+    let text = text_of(&buf);
+    let (row, devices) = value_block(&text, "path:");
+    assert!(!row.contains("Keyboard"), "{row}\n{text}");
+    assert!(devices.len() > 2, "{text}");
+    for d in &devices {
+        assert!(d.contains("Keyboard") && !d.contains(", "), "{d}\n{text}");
+    }
+    // from Other…, a click on a device's row highlights its value
+    press(&shared, &mut t, "end.layer.list");
+    let (_, y) = find(&buf, devices[1].trim()).expect("a device's row");
+    click(&shared, &mut t, "click.layer", 10, y);
+    match t.level() {
+        Level::Maker(m) => assert_eq!(m.picker.as_ref().map(|p| p.line), Some(0)),
+        other => panic!("{other:?}"),
+    }
+}
+
 #[test]
 fn a_choice_makes_a_part_and_a_typed_value_is_checked() {
     let mut shared = fixture::padnoir::shared();

@@ -1,12 +1,17 @@
 //! The filter picker: a part maker's choice that matches by one key, such
 //! as USB port or This monitor, lists every value the connected devices
-//! give for that key, each with the devices it matches now, and Other…
-//! last, where the person types a value. vtium-config checks a typed
-//! value as vtium.conf's parser checks a rule's match.
+//! give for that key, each with the devices it matches now on rows of
+//! their own under it, and Other… last, where the person types a value.
+//! The highlight moves from value to value, and Enter picks the value.
+//! vtium-config checks a typed value as vtium.conf's parser checks a
+//! rule's match.
 //!
 //! References:
 //! - ADR-1403 D7, "Templates and the part makers": the picker, its
 //!   heading and its line, Other…, and the check of a typed value.
+//! - ADR-1403 D7, "One list for every set of items", its note of
+//!   2026-12-03: each device a value matches shows on a row of its own,
+//!   indented under the value, and Enter still picks the value.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
@@ -127,16 +132,53 @@ pub fn check_typed(stage: Stage, key: &str, typed: &str) -> Result<String, Strin
 /// and the heading.
 pub const TOP: usize = 3;
 
-/// The first line the picker shows in a viewer `rows` rows tall with the
-/// cursor on `line`.
-pub fn first_shown(line: usize, rows: usize) -> usize {
+/// The rows a line of the picker takes: a value's own row and a row for
+/// each device it matches, or Other…'s one row.
+pub fn height(pick: &Pick) -> usize {
+    match pick {
+        Pick::Value { devices, .. } => devices.len().saturating_add(1),
+        Pick::Typed => 1,
+    }
+}
+
+/// The row below [`TOP`] where each line of `list` starts, counted over
+/// the whole list.
+pub fn starts(list: &[Pick]) -> Vec<usize> {
+    let mut at = 0usize;
+    list.iter()
+        .map(|p| {
+            let start = at;
+            at = at.saturating_add(height(p));
+            start
+        })
+        .collect()
+}
+
+/// The first row of the list the picker shows in a viewer `rows` rows
+/// tall with the cursor on `line`: the window scrolls just enough to show
+/// the cursor's value with its devices, and where they do not all fit,
+/// the value at the window's top.
+pub fn first_shown(list: &[Pick], line: usize, rows: usize) -> usize {
     let room = rows.saturating_sub(TOP).max(1);
-    line.saturating_add(1).saturating_sub(room)
+    let start = starts(list).get(line).copied().unwrap_or(0);
+    let end = start.saturating_add(list.get(line).map_or(1, height));
+    end.saturating_sub(room).min(start)
+}
+
+/// The line of `list` whose rows hold the row `row` below [`TOP`] of a
+/// viewer `rows` rows tall with the cursor on `line`, so a click on a
+/// device's row reaches its value.
+pub fn line_at(list: &[Pick], line: usize, rows: usize, row: usize) -> Option<usize> {
+    let at = first_shown(list, line, rows).saturating_add(row);
+    starts(list)
+        .iter()
+        .zip(list)
+        .position(|(start, p)| at >= *start && at < start.saturating_add(height(p)))
 }
 
 /// Draws the picker `p` for parts of `stage` into `area`: the heading,
-/// each value with the devices it matches, and Other… last, or the value
-/// being typed there.
+/// each value with the devices it matches on rows of their own under it,
+/// and Other… last, or the value being typed there.
 pub fn draw(flow: &Flow, stage: Stage, p: &Picker, buf: &mut Buffer, area: Rect, color: bool) {
     let list = values(flow, stage, p.key);
     let width = usize::from(area.width);
@@ -160,16 +202,10 @@ pub fn draw(flow: &Flow, stage: Stage, p: &Picker, buf: &mut Buffer, area: Rect,
         .max()
         .unwrap_or(0)
         .min(width / 2);
-    let first = first_shown(p.line, rows);
-    for (i, v) in list.iter().enumerate().skip(first) {
-        let y = TOP.saturating_add(i.saturating_sub(first));
-        if y >= rows {
-            break;
-        }
+    let first = first_shown(&list, p.line, rows);
+    let dx = 5usize.saturating_add(words_w).saturating_add(3);
+    for (i, (v, start)) in list.iter().zip(starts(&list)).enumerate() {
         let cursor = i == p.line;
-        if cursor {
-            s.highlight(y);
-        }
         let role = if cursor {
             Role::RowHighlight
         } else {
@@ -180,29 +216,50 @@ pub fn draw(flow: &Flow, stage: Stage, p: &Picker, buf: &mut Buffer, area: Rect,
         } else {
             Role::Dim
         };
-        s.put(3, y, "○", dim);
-        let (text, about) = match v {
-            Pick::Value { sel, devices } => (sel.clone(), devices.join(", ")),
-            Pick::Typed => (
-                words::OTHER.to_owned(),
-                match &p.typing {
-                    Some(t) => super::entry(t, width.saturating_sub(words_w).saturating_sub(9)),
-                    None => words::TYPE_A_VALUE.to_owned(),
-                },
-            ),
+        let place = |row: usize| {
+            row.checked_sub(first)
+                .map(|r| TOP.saturating_add(r))
+                .filter(|y| *y < rows)
         };
-        s.put(5, y, &fit(&text, words_w), role);
-        let dx = 5usize.saturating_add(words_w).saturating_add(3);
-        s.put(
-            dx,
-            y,
-            &fit(&about, width.saturating_sub(dx).saturating_sub(1)),
-            if p.typing.is_some() && *v == Pick::Typed {
-                role
-            } else {
-                dim
-            },
-        );
+        match v {
+            Pick::Value { sel, devices } => {
+                if let Some(y) = place(start) {
+                    if cursor {
+                        s.highlight(y);
+                    }
+                    s.put(3, y, "○", dim);
+                    s.put(5, y, &fit(sel, width.saturating_sub(6)), role);
+                }
+                // each device the value matches, on a row of its own
+                // under the value
+                for (j, name) in devices.iter().enumerate() {
+                    if let Some(y) = place(start.saturating_add(1).saturating_add(j)) {
+                        s.put(7, y, &fit(name, width.saturating_sub(8)), Role::Dim);
+                    }
+                }
+            }
+            Pick::Typed => {
+                let Some(y) = place(start) else { continue };
+                if cursor {
+                    s.highlight(y);
+                }
+                s.put(3, y, "○", dim);
+                s.put(5, y, &fit(words::OTHER, words_w), role);
+                let (about, about_role) = match &p.typing {
+                    Some(t) => (
+                        super::entry(t, width.saturating_sub(words_w).saturating_sub(9)),
+                        role,
+                    ),
+                    None => (words::TYPE_A_VALUE.to_owned(), dim),
+                };
+                s.put(
+                    dx,
+                    y,
+                    &fit(&about, width.saturating_sub(dx).saturating_sub(1)),
+                    about_role,
+                );
+            }
+        }
     }
     if list.len() == 1 && rows > TOP.saturating_add(2) {
         s.put(3, TOP.saturating_add(2), words::NO_VALUES, Role::Dim);

@@ -36,6 +36,9 @@ pub struct Before {
     pub screen: Vec<String>,
     /// A step waits to be redone.
     pub redo: bool,
+    /// A filter is kept over the tab's list, acting or waiting under what
+    /// is open over the list, and the cursor is not in the search row.
+    pub filter: bool,
 }
 
 impl Before {
@@ -43,6 +46,7 @@ impl Before {
         Before {
             screen: sim.screen(),
             redo: sim.app.shared().documents.history().to_redo().is_some(),
+            filter: sim.app.nav().search().is_some_and(|s| !s.typing()),
         }
     }
 }
@@ -95,7 +99,7 @@ pub fn see(step: &Step, before: &Before, after: &Sim, rows: &[String]) -> Vec<St
     if let Err(e) = keeps_what_it_should(t, step, before) {
         fail(e);
     }
-    if let Err(e) = as_the_tables_say(step) {
+    if let Err(e) = as_the_tables_say(step, before) {
         fail(e);
     }
     out
@@ -450,14 +454,16 @@ fn keeps_what_it_should(t: &Tables, step: &Step, before: &Before) -> Result<(), 
 
 /// Where the key took the TUI, against where the reading of the tables in
 /// `reference.rs` says it goes, for the keys whose effect the tables
-/// decide whatever a tab holds.
-fn as_the_tables_say(step: &Step) -> Result<(), String> {
+/// decide whatever a tab holds. A filter kept before the key, which
+/// `before` says, acts again on the list the key goes back to.
+fn as_the_tables_say(step: &Step, before: &Before) -> Result<(), String> {
     if step.from.kind == StateKind::Left {
         return Ok(());
     }
     let Some(want) = reference::expect(step.from.node, step.key) else {
         return Ok(());
     };
+    let want = reference::under_kept_filter(step.from.node, step.key, want, before.filter);
     let mut agrees = reference::agrees(&want, step.to.node, step.did.exit);
     // a key that keeps the TUI where it was keeps the tab under it too
     if agrees.is_ok()

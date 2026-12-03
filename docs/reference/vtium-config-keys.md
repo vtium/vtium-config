@@ -509,7 +509,7 @@ The filter picker: each value of a match with the devices it matches now, and Ot
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
-| Enter | choose | Shows the devices that each value matches as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| Enter | choose | Picks the highlighted value. Each device the value matches shows on a row of its own, indented under the value. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -682,7 +682,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 ## `looks.look`
 
-A look's card: its name, font set, size, color scheme, vtlook and pointer theme, and below them what the look still misses, by role.
+A look's card: its name, font set, size, color scheme, vtlook and pointer theme, a line that names the character cell and the grid its size gives on the display, and below them what the look still misses, by role.
 
 **Open it:** Enter on a look, or n among the looks, which opens the card with its name being typed.
 
@@ -717,7 +717,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 
 ## `looks.look.list`
 
-The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes.
+The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes. Beside the sizes, a line names the character cell and the grid of the highlighted size.
 
 **Open it:** Enter on a line of the look's card other than its name.
 
@@ -1695,7 +1695,7 @@ The search row over a list box's choices: the entry after a `?` prompt, and the 
 
 A list with a filter kept: the list's own keys act on what matches, and the search row shows the pattern.
 
-**Open it:** Enter in any.search.
+**Open it:** Enter in any.search; Esc or Enter out of what is open over a list with a kept filter, such as a key's value typed from a filtered section, since the filter waits while something is open over its list.
 
 **Leave it:** Esc clears the filter and goes back to the list; Ctrl-F or ? goes back to any.search.
 

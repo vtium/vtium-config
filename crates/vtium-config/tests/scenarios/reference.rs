@@ -17,7 +17,10 @@
 //!   Alt-P the Problems list, Ctrl-S Save's review, F1 the help, and `?`
 //!   the search row where the node's `search` column names fields. Ctrl-F
 //!   opens Find on any screen but a question or an entry.
-//! - In a level, Esc goes where the node's `leave` column sends it.
+//! - In a level, Esc goes where the node's `leave` column sends it. Where
+//!   a filter is kept over the tab's list and Esc goes back to that list,
+//!   the filter acts again, so the TUI is at `any.filter`, as that node's
+//!   `reach` column says.
 //! - `q` and Ctrl-C quit at once, with nothing asked, where their rows say
 //!   so, and at a question Esc and Ctrl-C go back without acting.
 //! - Shrinking the terminal below 80×25 shows the screen below the
@@ -265,6 +268,35 @@ pub fn expect(from: &str, key: &str) -> Option<Expect> {
         return Some(Expect::InTab(tab));
     }
     None
+}
+
+/// Where `key` in the node `from` goes while a filter is kept over the
+/// tab's list, `kept`, where the tables alone say `want`: Esc out of a
+/// level back to a list whose node's `search` column names fields, which
+/// is not a list box with a search of its own, is at `any.filter`, since
+/// the kept filter waited while the level was open and acts again once
+/// the list is in front. The search row's own Esc clears the filter, so
+/// from the search row and the kept filter `want` stands.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-02: a kept filter waits while the
+///   tab shows something over the list, and acts again once the list is
+///   in front.
+pub fn under_kept_filter(from: &str, key: &str, want: Expect, kept: bool) -> Expect {
+    if !kept || key != "Esc" || from.starts_with("any.search") || from == "any.filter" {
+        return want;
+    }
+    let Expect::At(to) = &want else {
+        return want;
+    };
+    let list = tables::tables()
+        .node(to)
+        .is_some_and(|n| !n.search.is_empty() && !n.keys.iter().any(|k| k == "ctrl-f.layer.list"));
+    if list {
+        Expect::At("any.filter".to_owned())
+    } else {
+        want
+    }
 }
 
 /// Whether the TUI after a key agrees with `want`: `to` is the node it is

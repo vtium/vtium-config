@@ -59,6 +59,20 @@ pub fn caption(
     ))
 }
 
+/// The line of `font` at `points` where no picture goes with it, such as
+/// under a look's open card in a terminal that shows no pictures: the cell
+/// and the grid that the font helper's summary `s` gives.
+pub fn size_summary(font: &str, points: u32, s: &Summary) -> Message {
+    let (w, h) = (s.cell.width, s.cell.height);
+    let grid = s
+        .grid
+        .map(|(cols, rows)| format!(", {cols}×{rows} characters"))
+        .unwrap_or_default();
+    line(format!(
+        "{font} at {points} pt: {w}×{h} px character cells{grid}."
+    ))
+}
+
 /// What a box and grey mean in the detailed specimen, and the key that
 /// shows the picture of the console in its place: at the end of the full
 /// text behind the detailed specimen's line, and on the Fonts tab after
