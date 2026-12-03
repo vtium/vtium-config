@@ -13,7 +13,7 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching *mono              2 of 7 fonts │ Cullet Mono Regular
+ Show: All fonts ▾ · matching *mono              2 of 6 fonts │ Cullet Mono Regular
  ○ not all active · Activate needed fonts (1)                 │
  ▾ Outline                        2 fonts · 2 active          │ file    cullet-mono.otf
    ▾ Monospace                    2 fonts · 2 active          │ folder  /usr/share/vtium/fonts
@@ -23,8 +23,8 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
        Regular  DejaVuSansMono.t… ● active                    │ state   ● active
  ▾ Not installed                  a font set names it         │ trust   trusted
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ set by  the vtium-fonts package ac…
-                                                              │ used by My-Look, Evening
-                                                              │
+  ─────────────────────────────────────────────────────────── │ used by My-Look, Evening
+ ▸ Active fonts                   2 fonts                     │
                                                               │ This terminal shows no pictures.
                                                               │
                                                               │
@@ -40,7 +40,7 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
 └───────────────────────────────────────────────────────────┘ │
  ? *mono_                                     ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular  cullet-mono.otf  ● active`, the first match, whose facts the right pane shows.*
@@ -50,7 +50,7 @@ When nothing matches, the list says so in one line and says how to go on.
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga               0 of 7 fonts │ 5 fonts found
+ Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
  No font's family or file name matches $vga.                  │ A filter other than All fonts
  [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font
@@ -77,7 +77,7 @@ When nothing matches, the list says so in one line and says how to go on.
 └───────────────────────────────────────────────────────────┘ │
  ? $vga_                                      ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*

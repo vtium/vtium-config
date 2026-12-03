@@ -13,19 +13,19 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Monospace
+ Show: All fonts ▾                         6 fonts · 3 active │ Monospace
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
+ ▾ Bitmap                         2 fonts · 1 active          │ kind    Outline
    ▸ OpenType bitmaps             1 font · 0 active           │ fonts   2 fonts · 2 active
-   ▸ Built into vtium             2 fonts · 2 active          │ has     2 families
+   ▸ Built into vtium             1 font · 1 active           │ has     2 families
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Space] activates a family or one
    ▸ Sans serif                   1 font · 0 active           │ style, not a whole group, so a font
    ▸ Symbols and glyphs           1 font · 0 active           │ set never takes in every font of a
  ▾ Not installed                  a font set names it         │ kind. [Enter] opens the group.
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
@@ -40,7 +40,7 @@ Space activates fonts or deactivates them, but only a family or a single style. 
 └───────────────────────────────────────────────────────────┘ │
  [Space] activates a family or one style, not a whole group. Open it first.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 9, `▸ Monospace  2 fonts · 2 active`.*
@@ -50,11 +50,11 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Cullet Mono
+ Show: All fonts ▾                         6 fonts · 3 active │ Cullet Mono
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ kind    Outline
+ ▾ Bitmap                         2 fonts · 1 active          │ kind    Outline
    ▸ OpenType bitmaps             1 font · 0 active           │ class   Monospace
-   ▸ Built into vtium             2 fonts · 2 active          │ styles  Regular
+   ▸ Built into vtium             1 font · 1 active           │ styles  Regular
  ▾ Outline                        4 fonts · 2 active          │ files   1 file
    ▾ Monospace                    2 fonts · 2 active          │ state   ● active
      ▸ Cullet Mono                ● active · My-Look · Regula…│ trust   trusted
@@ -63,8 +63,8 @@ Right opens Monospace, and Right again moves to its first family, Cullet Mono. T
    ▸ Symbols and glyphs           1 font · 0 active           │ [Space] deactivates its 1 font
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
@@ -368,7 +368,7 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
    base16-dark            │ │grey red green yellow magenta cyan white         │
    base16-light           │ │Bold text and italic text beside plain text.     │
    paper                  │ └─────────────────────────────────────────────────┘
-   dusk                   │ Saving applies a size to the consoles at once.
+   dusk                   │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
@@ -407,7 +407,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ │└──────────┴──────────┘                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Saving applies a size to the consoles at once.
+   Adwaita                        │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -443,7 +443,7 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
    loose                          │ │├──────────┼──────────┤                                      │
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Saving applies a size to the consoles at once.
+   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
  Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit

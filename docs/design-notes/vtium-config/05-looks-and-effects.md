@@ -431,7 +431,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
    loose                          │ ││ plan.txt │ 1.8 KiB  │                                      │
    broken                         │ │└──────────┴──────────┘                                      │
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Saving applies a size to the consoles at once.
+   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
@@ -486,12 +486,12 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
    Text font          none
    Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Symbols and icons │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji             │ ○ unifont           built in                                │
-   Fallback          │ ○ unscii-8          built in                                │
-   Name              │ ○ Other…                                                    │
-   Add this font set └─────────────────────────────────────────────────────────────┘
+   Scripts           │ ○ Other…                                                    │
+   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Fallback          │ ○ vtium-builtin     built in                                │
+   Name              └─────────────────────────────────────────────────────────────┘
+   Add this font set
 
  vtium tries the fonts in row order; each one supplies what those above lack.
 
@@ -509,7 +509,7 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*

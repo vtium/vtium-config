@@ -204,7 +204,7 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ │└──────────┴──────────┘                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Saving applies a size to the consoles at once.
+   Adwaita                        │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
