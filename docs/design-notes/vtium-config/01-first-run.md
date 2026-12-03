@@ -103,11 +103,11 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+ ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
@@ -115,7 +115,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   4 fonts                     │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
                                                               │
@@ -298,7 +298,7 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
  ○ not a│ Install as a system font… · on a font of your own     │
  ▾ Bitma└───────────────────────────────────────────────────────┘ filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
@@ -306,7 +306,7 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   4 fonts                     │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
                                                               │
