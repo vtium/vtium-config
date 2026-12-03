@@ -14,8 +14,9 @@
 //! The tab's list holds the looks of the open configuration, then the
 //! font sets, the color schemes and the pointer themes. Beside the list
 //! sits the highlighted look's card, a summary of its font set, size,
-//! color scheme, vtlook, pointer theme and fonts, above the preview of
-//! how the console draws it. On a font set, a color scheme or a pointer
+//! color scheme, vtlook, pointer theme and fonts, above the preview: a
+//! picture of the sample drawn with the look where this terminal shows
+//! pictures, and how the console draws it where it shows none. On a font set, a color scheme or a pointer
 //! theme, the same place shows the facts its detail lists, and under a
 //! pointer theme's, a picture of its pointers. Enter opens a look's card to edit it, and each line of the card opens its choices in
 //! the list box under the line. A look whose fonts are not all active
@@ -27,6 +28,7 @@
 //! shared state only. Each change is one command, which the shell's one
 //! change function makes and records as one step that Undo takes back.
 //! [`list`] holds the list, [`card`] a look's lines and their choices,
+//! [`drawn`] the colors and the vtlook its preview draws a look with,
 //! [`sizes`] the sizes a look's fonts supply, [`resources`] the font
 //! sets', color schemes' and pointer themes' facts, [`missing`] the fonts
 //! a look uses and Activate, [`schemes`] where a color scheme comes from,
@@ -48,6 +50,7 @@
 
 pub mod card;
 pub mod draw;
+pub mod drawn;
 pub mod forms;
 pub mod list;
 pub mod missing;
@@ -518,11 +521,15 @@ impl Tab<Shared, Action, Command> for Looks {
         }
     }
 
-    /// The highlighted look's font set at its size, or the highlighted
-    /// font set at vtium.conf's size, as a picture of the console where
-    /// `p` turned it on, or the highlighted pointer theme's pointers,
-    /// while the list is the screen. Nothing on a color scheme, and while
-    /// a card, a detail or a form fills the viewer.
+    /// The highlighted look's font set at its size, in its color
+    /// scheme's colors and through its vtlook, or the highlighted font
+    /// set at vtium.conf's size, colors and vtlook, as a picture of the
+    /// console where `p` turned it on, or the highlighted pointer theme's
+    /// pointers, while the list is the screen. Nothing on a color scheme,
+    /// and while a card, a detail or a form fills the viewer.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
         if !matches!(self.open, Open::Nothing)
             || self.form.is_some()
@@ -547,12 +554,16 @@ impl Tab<Shared, Action, Command> for Looks {
                 .and_then(|s| s.parse::<u32>().ok())
                 .unwrap_or(0)
         };
-        let (font, points) = match self.highlighted(shared)? {
+        let (font, points, look) = match self.highlighted(shared)? {
             Item::Look(name) => {
                 let look = list::look(text, &name)?;
-                (card::font_set(shared, &look), size(look.size.clone()))
+                (
+                    card::font_set(shared, &look),
+                    size(look.size.clone()),
+                    Some(look),
+                )
             }
-            Item::FontSet(name) => (Some(name), size(None)),
+            Item::FontSet(name) => (Some(name), size(None), None),
             _ => return None,
         };
         let document = shared.document();
@@ -563,7 +574,11 @@ impl Tab<Shared, Action, Command> for Looks {
         let shows = if self.picture {
             Shows::Font { detail: false }
         } else {
-            Shows::Size { points }
+            Shows::Size {
+                points,
+                colors: drawn::colors(shared, look.as_ref()),
+                effect: drawn::effect(shared, look.as_ref()),
+            }
         };
         Some(Previewed {
             font,

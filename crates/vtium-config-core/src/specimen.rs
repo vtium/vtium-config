@@ -37,7 +37,7 @@ pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
 pub use sample::{Sample, Summary, detail, draw, drawn_cell, own_cell, sample, screen};
-pub use shot::{Filter, Filtered, Outcome, Shot, shown, through, through_at};
+pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, through_at};
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
 use draw::{MARK, PAPER, outline};

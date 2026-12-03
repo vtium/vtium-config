@@ -195,9 +195,12 @@ fn screen_shot(
         display,
         grid,
         screen: vec![line; grid.1],
-        palette: "legacy".to_owned(),
+        palette: vtium_config::specimen::SchemeColors::of(
+            &vtium_term::Palette::named("legacy").expect("legacy"),
+        ),
         color: true,
         max: (320, 300),
+        fill: false,
         filter: None,
     }
 }

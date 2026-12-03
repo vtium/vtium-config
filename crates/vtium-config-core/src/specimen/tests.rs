@@ -108,9 +108,10 @@ fn shot(
         display,
         grid,
         screen,
-        palette: "vga".to_owned(),
+        palette: SchemeColors::of(&vtium_term::Palette::named("vga").expect("vga")),
         color: true,
         max,
+        fill: false,
         filter: None,
     }
 }
@@ -427,6 +428,62 @@ fn a_picture_of_the_console_is_whole_cells_of_its_content_and_grows_with_the_cel
         .expect("a picture");
     assert_eq!((p.width, p.height), (40, 48));
     assert_eq!(p.rgba.len(), 40 * 48 * 4);
+}
+
+/// A shot that fills its frame, as the Looks tab's picture of a look
+/// does, is the whole of its `max`: the screen's content from the top
+/// left in the palette's colors, and every other pixel the palette's
+/// background, never the specimen's grey paper. Where not one character
+/// cell fits, there is still no picture.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the picture drawn with the look has the look's own background, not the grey of the font preview.
+#[test]
+fn a_picture_that_fills_its_frame_is_the_frame_in_the_palette_s_background() {
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let solarized = vtium_term::Palette::named("solarized").expect("solarized");
+    let bg = solarized.bg();
+    let bg = [bg.r, bg.g, bg.b];
+    assert_ne!(bg, PAPER, "the scheme's background is not the paper");
+    let mut s = sample_shot((300, 100));
+    s.palette = SchemeColors::of(&solarized);
+    s.fill = true;
+    let p = builtin_only(cell).screen(&s).expect("a picture");
+    // the frame's whole 300x100, past the content's 19 columns and 4
+    // rows and past the whole cells that fit
+    assert_eq!((p.width, p.height), (300, 100));
+    assert_eq!(p.rgba.len(), 300 * 100 * 4);
+    let fg = solarized.fg();
+    // the full block in column 3 of row 1 is in the scheme's foreground
+    assert_eq!(px(&p, 28, 24), [fg.r, fg.g, fg.b]);
+    // the content's own blanks, the columns and rows past it, and the
+    // part cell at the right and bottom edges are the background
+    for (x, y) in [(2, 2), (160, 8), (296, 24), (100, 70), (299, 99)] {
+        assert_eq!(px(&p, x, y), bg, "at {x},{y}");
+    }
+    assert!(
+        p.rgba.chunks(4).all(|c| c[..3] != PAPER),
+        "no pixel is the grey paper"
+    );
+    // filled or not, the content's pixels are the same
+    s.fill = false;
+    let cells = builtin_only(cell).screen(&s).expect("whole cells");
+    assert_eq!((cells.width, cells.height), (152, 64));
+    for y in 0..cells.height {
+        for x in 0..cells.width {
+            assert_eq!(px(&p, x, y), px(&cells, x, y), "at {x},{y}");
+        }
+    }
+    // less than one cell high is no picture, filled or not
+    s.fill = true;
+    s.max = (300, 15);
+    assert_eq!(
+        builtin_only(cell).screen(&s),
+        Err(crate::words::NO_LINE_FITS.to_owned())
+    );
 }
 
 /// Where the preview area is less than one line of text high, or less

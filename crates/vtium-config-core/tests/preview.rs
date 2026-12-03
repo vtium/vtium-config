@@ -9,8 +9,8 @@
 use vtium_config_core::fixture::{large, padnoir};
 use vtium_config_core::preview::console::{self, Shown};
 use vtium_config_core::preview::{
-    Applied, Covered, Facts, Machine, Pictures, Place, Preview, Previewed, Shows, Source,
-    Unpictured, readable,
+    Applied, Covered, Facts, Machine, Pictures, Place, Preview, Previewed, SchemeColors, Shows,
+    Source, Unpictured, readable,
 };
 use vtium_config_core::specimen::{Filter, Picture, Shot};
 use vtium_config_core::ui::{Effect, Live, Shared};
@@ -44,6 +44,12 @@ fn facts(grid: (usize, usize)) -> Facts {
 
 /// The fixture `shared` in a terminal that is not a vtium console and
 /// shows pictures.
+/// The colors of the built-in scheme `name`, as the Looks tab hands a
+/// look's colors to its preview.
+fn scheme(name: &str) -> SchemeColors {
+    SchemeColors::of(&vtium_term::Palette::named(name).expect("a built-in scheme"))
+}
+
 fn showing(mut shared: Shared) -> Shared {
     shared.console.live = Live::NotVtium;
     shared.console.graphics = true;
@@ -131,9 +137,12 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
                     display: DISPLAY,
                     grid: (240, 67),
                     screen: Vec::new(),
-                    palette: String::new(),
+                    palette: vtium_config_core::specimen::SchemeColors::of(
+                        &vtium_term::Palette::default()
+                    ),
                     color: true,
                     max,
+                    fill: false,
                     filter: None,
                 },
                 "{grid:?}"
@@ -162,7 +171,12 @@ fn a_picture_of_a_font_set_takes_the_cells_of_today_s_tui() {
 
 /// The Looks tab's picture of a size lays the sample screen out at the
 /// size's cell on its nominal 1024×768 screen, and its caption still
-/// counts the real display's grid.
+/// counts the real display's grid. The picture is drawn in the look's
+/// colors and fills the whole place, so the look's background stands
+/// behind the sample, not the specimen's grey.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: a picture drawn with the look, on the look's own background.
 #[test]
 fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
     let shared = showing(padnoir::shared());
@@ -175,6 +189,8 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
             Source::Size {
                 font: Some("proof"),
                 points: 11,
+                colors: scheme("solarized"),
+                effect: Applied::Nothing,
             },
         );
         let mut pictures = Pictures::default();
@@ -201,6 +217,9 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
         let text = |row: &canvas::Row| row.iter().map(|s| s.text.as_str()).collect::<String>();
         assert!(shot.screen.iter().all(|r| text(r).chars().count() == 146));
         assert!(text(&shot.screen[0]).starts_with("user@desk:~/notes$ ls -l"));
+        assert_eq!(shot.palette, scheme("solarized"), "the look's colors");
+        assert!(shot.fill, "the look's picture fills its place");
+        assert_eq!(shot.max, place.max(facts.cell_px));
         let caption = pictures.caption.as_ref().expect("a caption");
         assert_eq!(caption.grid, (274, 72), "the real display's grid");
     }
@@ -589,7 +608,21 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
             let source = Source::Size {
                 font: Some(font),
                 points: 11,
+                colors: scheme("legacy"),
+                effect: Applied::Nothing,
             };
+            // a console that shows pictures draws the look's picture
+            shared.console.live = Live::On;
+            assert!(shared.console.graphics);
+            let pictured = Preview::of(&shared, &facts, source);
+            assert!(console::lines(&pictured, Shown::Sample).is_empty());
+            let asked = Pictures::default().ask(&pictured, place);
+            assert!(
+                matches!(asked.effects.as_slice(), [Effect::Cell { .. }]),
+                "{asked:?}"
+            );
+            // one that shows none draws the sample in its own font
+            shared.console.graphics = false;
             shared.console.live = Live::NotVtium;
             assert!(
                 console::lines(&Preview::of(&shared, &facts, source), Shown::Sample).is_empty()
@@ -620,6 +653,7 @@ fn a_vtium_console_draws_its_own_preview_lines_in_the_place() {
                 },
             );
             assert!(console::lines(&file, Shown::Detail).is_empty());
+            shared.console.graphics = true;
         }
     }
 }
@@ -667,12 +701,18 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
         )
     );
     assert_eq!(
-        read(&looks(Shows::Size { points: 14 })),
+        read(&looks(Shows::Size {
+            points: 14,
+            colors: scheme("vga"),
+            effect: Applied::Vtlook(effect)
+        })),
         format!(
             "{:?}",
             Source::Size {
                 font: Some("proof"),
-                points: 14
+                points: 14,
+                colors: scheme("vga"),
+                effect: Applied::Vtlook(effect)
             }
         )
     );
@@ -687,7 +727,11 @@ fn what_a_tab_previews_reads_as_the_source_the_previews_take() {
         )
     );
     let facts = facts((100, 30));
-    let size = looks(Shows::Size { points: 14 });
+    let size = looks(Shows::Size {
+        points: 14,
+        colors: scheme("vga"),
+        effect: Applied::Nothing,
+    });
     let preview = size.on(&shared, &facts);
     assert_eq!(preview.in_document, Some("proof"));
     assert_eq!(preview.font(), Some("proof"));

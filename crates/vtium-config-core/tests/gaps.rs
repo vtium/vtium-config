@@ -13,7 +13,9 @@
 #![cfg(feature = "fixture")]
 
 use vtium_config_core::fixture::padnoir;
-use vtium_config_core::preview::{Applied, Facts, Pictures, Place, Preview, Source, words};
+use vtium_config_core::preview::{
+    Applied, Facts, Pictures, Place, Preview, SchemeColors, Source, words,
+};
 use vtium_config_core::specimen::{Outcome, Picture};
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_font::Cell;
@@ -54,6 +56,8 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         Source::Size {
             font: Some("proof"),
             points: 11,
+            colors: SchemeColors::of(&vtium_term::Palette::default()),
+            effect: Applied::Nothing,
         },
     );
     let asked = pictures.ask(&eleven, place);
@@ -82,6 +86,8 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         Source::Size {
             font: Some("proof"),
             points: 0,
+            colors: SchemeColors::of(&vtium_term::Palette::default()),
+            effect: Applied::Nothing,
         },
     );
     assert_eq!(automatic.wanted(), None);

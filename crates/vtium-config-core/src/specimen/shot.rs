@@ -16,11 +16,9 @@ use std::path::PathBuf;
 
 use vtium_font::Cell;
 
-#[cfg(doc)]
-use super::PICTURE_MAX;
-use super::Picture;
 use super::draw::whole_cells;
 use super::gpu::{self, GlAt, Gpu};
+use super::{PICTURE_MAX, Picture};
 
 /// A picture of the console with a change applied (ADR-1201 D4): the TUI's
 /// screen laid out at the grid the change gives on the display, drawn in
@@ -42,16 +40,50 @@ pub struct Shot {
     pub grid: (usize, usize),
     /// The TUI's screen at `grid`.
     pub screen: Vec<vtium_config_widgets::canvas::Row>,
-    /// The palette the draft's `palette` key names, and whether the TUI
-    /// draws color at all.
-    pub palette: String,
+    /// The colors the screen is drawn in: the palette the draft's
+    /// `palette` key names, or the color scheme of the look the Looks tab
+    /// previews; and whether the TUI draws color at all.
+    pub palette: SchemeColors,
     pub color: bool,
     /// The most pixels the picture takes, across and down: the preview
     /// area.
     pub max: (u32, u32),
+    /// Whether the picture takes the whole of `max`, as the Looks tab's
+    /// picture of a look fills its frame: the screen's content from the
+    /// top left, and the rest in the palette's background. Otherwise the
+    /// picture is whole character cells of the content ([`shown`]).
+    pub fill: bool,
     /// The effect the picture is drawn through, which the Effects tab
     /// previews, or none.
     pub filter: Option<Filtered>,
+}
+
+/// The colors a picture of the console is drawn in: a color scheme's
+/// sixteen colors, its foreground and its background, over xterm's cube
+/// and grey ramp. The Looks tab works a look's colors out from the scheme
+/// the look names, so a scheme that only the document adds or changes
+/// shows as the document holds it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SchemeColors {
+    pub sixteen: [vtium_term::Rgb; 16],
+    pub fg: vtium_term::Rgb,
+    pub bg: vtium_term::Rgb,
+}
+
+impl SchemeColors {
+    /// The colors of `palette` that a picture of the console draws.
+    pub fn of(palette: &vtium_term::Palette) -> SchemeColors {
+        SchemeColors {
+            sixteen: std::array::from_fn(|i| palette.color(u8::try_from(i).unwrap_or(0))),
+            fg: palette.fg(),
+            bg: palette.bg(),
+        }
+    }
+
+    /// The palette of these colors, over xterm's cube and grey ramp.
+    pub fn palette(&self) -> vtium_term::Palette {
+        vtium_term::Palette::custom(self.sixteen, self.fg, self.bg)
+    }
 }
 
 /// An effect that a picture of the console is drawn through.
@@ -362,13 +394,19 @@ fn level(x: f32) -> u8 {
 /// whole character cells of the screen's content, from its top left, as
 /// many columns and rows as the shot's `max` holds and at most
 /// [`PICTURE_MAX`] (see `whole_cells`). Each glyph keeps its own pixel
-/// size, so a bigger cell gives a bigger picture.
+/// size, so a bigger cell gives a bigger picture. A shot that fills its
+/// frame takes the whole of `max`, at most [`PICTURE_MAX`], where one
+/// character cell fits in it.
 pub fn shown(shot: &Shot) -> Result<(u32, u32), String> {
     let (cell, (dw, dh)) = (shot.cell, shot.display);
     if cell.width == 0 || cell.height == 0 || dw == 0 || dh == 0 {
         return Err(crate::words::TOO_LARGE_FOR_PREVIEW.to_owned());
     }
-    whole_cells(cell, content(shot), shot.max)
+    let cells = whole_cells(cell, content(shot), shot.max)?;
+    if !shot.fill {
+        return Ok(cells);
+    }
+    Ok((shot.max.0.min(PICTURE_MAX.0), shot.max.1.min(PICTURE_MAX.1)))
 }
 
 /// The columns and rows of `shot`'s screen that hold something to see:
