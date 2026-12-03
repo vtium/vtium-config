@@ -682,6 +682,42 @@ fn every_file_and_actions_item_is_routed() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+/// Esc out of a key's value typed from a filtered section goes back to the
+/// section with its filter, at `any.filter`, and the walk's checks agree;
+/// without a filter it goes back to the section. The 1-switch run found
+/// the first path, which the 0-switch map reaches only without a filter.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-02: a kept filter waits while the
+///   tab shows something over the list, and acts again once the list is
+///   in front.
+#[test]
+fn esc_from_a_value_typed_under_a_kept_filter_goes_back_to_the_filter() {
+    let start = (Term::Vtium, sim::Machine::Map, 80, 25);
+    for (path, after) in [
+        (vec!["Tab", "Ctrl-F", "Enter", "Enter"], "any.filter"),
+        (vec!["Tab", "Enter", "Enter"], "settings.section"),
+    ] {
+        let reached = Sim::reach(start, &path);
+        assert_eq!(reached.app.node(), "settings.section.typing", "{path:?}");
+        let before = checks::Before::of(&reached);
+        let mut sim = Sim::reach(start, &path);
+        let did = sim.press(explore::press_of("Esc"));
+        let buf = sim.draw();
+        let step = Step {
+            from: state::of(&reached),
+            key: "Esc",
+            to: state::of_drawn(&sim, &buf),
+            did,
+            path: path.clone(),
+            start,
+        };
+        assert_eq!(step.to.node, after, "{}", step.scenario());
+        let found = checks::see(&step, &before, &sim, &sim::rows(&buf));
+        assert!(found.is_empty(), "{}", found.join("\n"));
+    }
+}
+
 /// The 1-switch run over questions, typing and leaving: from the state
 /// after each transition into a question or into typing, every key; and
 /// after every transition, the keys that leave, `q` and Ctrl-C. It runs at

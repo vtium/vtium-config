@@ -1695,7 +1695,7 @@ The search row over a list box's choices: the entry after a `?` prompt, and the 
 
 A list with a filter kept: the list's own keys act on what matches, and the search row shows the pattern.
 
-**Open it:** Enter in any.search.
+**Open it:** Enter in any.search; Esc or Enter out of what is open over a list with a kept filter, such as a key's value typed from a filtered section, since the filter waits while something is open over its list.
 
 **Leave it:** Esc clears the filter and goes back to the list; Ctrl-F or ? goes back to any.search.
 
