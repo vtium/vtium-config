@@ -272,9 +272,8 @@ impl Tools {
         let painted = match again {
             Some(picture) => Ok(picture),
             None => {
-                let painted = frit_text(&self.frits, &plain.font).and_then(|frit| {
-                    crate::specimen::screen(&self.helper, &frit, &plain, &self.locale)
-                });
+                let painted = frit_text(&self.frits, &plain.font)
+                    .and_then(|frit| crate::specimen::screen(&self.helper, &frit, &plain));
                 if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
                     k.picture = Some((plain, picture.clone()));
                 }

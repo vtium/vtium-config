@@ -421,7 +421,7 @@ pub fn readable(shared: &Shared, name: &str) -> bool {
         return shared.found.fonts.file(Path::new(name)).is_some();
     }
     if crate::frit::RESERVED.contains(&name) {
-        return vtium_font::set::builtin(name).is_some();
+        return true;
     }
     shared
         .document()

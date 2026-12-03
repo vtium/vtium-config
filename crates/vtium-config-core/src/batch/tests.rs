@@ -135,9 +135,16 @@ fn the_changes_apply_to_the_installed_file_and_keep_its_other_lines() {
 
 #[test]
 fn the_built_in_font_is_named_by_its_names() {
-    for word in ["unifont", "unscii-8", "builtin", "builtin:unifont"] {
+    for word in [
+        "vtium-builtin",
+        "builtin",
+        "builtin:unifont",
+        "builtin:vtium-builtin",
+    ] {
         assert!(builtin(word), "{word}");
     }
+    // Unifont is a font file now, the `unifont` layer, not a built-in font
+    assert!(!builtin("unifont"));
     assert!(!builtin("/usr/share/fonts/unifont.ttf"));
     assert_eq!(plain("/a//b/./c"), Some(PathBuf::from("/a/b/c")));
     assert_eq!(plain("a/b"), None);

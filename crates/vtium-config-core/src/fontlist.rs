@@ -1,10 +1,8 @@
 //! The fonts vtium-config lists: the frits installed and the built-in
-//! fonts, each with its state, and the layers a font set can use. The
+//! font, each with its state, and the layers a font set can use. The
 //! commands and the TUI share them.
 
 use std::path::Path;
-
-use vtium_font::set::builtin;
 
 use crate::frit::{Frit, RESERVED};
 
@@ -20,19 +18,18 @@ pub struct Font {
 pub enum FontState {
     /// A frit that reads.
     Reads,
-    /// One of the console's built-in fonts.
+    /// The console's built-in font.
     BuiltIn,
     /// A frit that does not read, and why.
     Refused(String),
 }
 
-/// The frits in `dir` and in its category folders, and the built-in fonts,
+/// The frits in `dir` and in its category folders, and the built-in font,
 /// sorted by name, each with its state. A frit is read as text with the
 /// layers it names, as the console reads it.
 pub fn fonts(dir: &Path) -> Vec<Font> {
     let mut out: Vec<Font> = RESERVED
         .iter()
-        .filter(|n| builtin(n).is_some())
         .map(|n| Font {
             name: (*n).to_owned(),
             state: FontState::BuiltIn,

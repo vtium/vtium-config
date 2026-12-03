@@ -248,13 +248,7 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
     };
     assert_eq!(
         names(Field::Text),
-        [
-            "DejaVu Sans Mono",
-            "Cullet Mono",
-            "unifont",
-            "unscii-8",
-            "Other…"
-        ]
+        ["DejaVu Sans Mono", "Cullet Mono", "vtium-builtin", "Other…"]
     );
     assert_eq!(names(Field::Emoji), ["None", "Other…"]);
     assert_eq!(
@@ -363,7 +357,7 @@ fn the_form_refuses_a_font_set_without_a_text_font_or_with_a_bad_name() {
     keep_choice(&mut tab, &shared, Field::Text, "Cullet Mono");
     to_field(&mut tab, &shared, Field::Name);
     act(&mut tab, &shared, "enter.layer.new-frit");
-    type_in(&mut tab, &shared, "char.typing", "unifont");
+    type_in(&mut tab, &shared, "char.typing", "vtium-builtin");
     act(&mut tab, &shared, "enter.typing.new-frit");
     let made = act(&mut tab, &shared, "enter.layer.new-frit");
     assert!(said(&made).iter().any(|l| l.contains("name")), "{made:?}");

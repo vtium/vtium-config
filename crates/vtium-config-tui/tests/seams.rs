@@ -348,10 +348,10 @@ fn the_shell_asks_the_pictures_for_what_the_open_tab_previews() {
         press(&mut app, Key::char('j')).is_empty(),
         "the tab previews nothing"
     );
-    seen.borrow_mut().preview = Some(("unifont", Place::new(2, 3, 40, 10)));
+    seen.borrow_mut().preview = Some(("vtium-builtin", Place::new(2, 3, 40, 10)));
     let effects = press(&mut app, Key::char('j'));
     assert!(
-        matches!(effects.as_slice(), [Effect::Summary { font, .. }] if font == "unifont"),
+        matches!(effects.as_slice(), [Effect::Summary { font, .. }] if font == "vtium-builtin"),
         "{effects:?}"
     );
     assert_eq!(
@@ -360,7 +360,7 @@ fn the_shell_asks_the_pictures_for_what_the_open_tab_previews() {
             .asked
             .as_ref()
             .map(|a| a.wanted.font.as_str()),
-        Some("unifont")
+        Some("vtium-builtin")
     );
 }
 
@@ -370,7 +370,7 @@ fn a_sheet_over_the_tab_asks_for_no_preview() {
     shared.console.live = Live::NotVtium;
     let (mut app, seen) = app_on(shared);
     press(&mut app, plain(Code::F(1)));
-    seen.borrow_mut().preview = Some(("unifont", Place::new(2, 3, 40, 10)));
+    seen.borrow_mut().preview = Some(("vtium-builtin", Place::new(2, 3, 40, 10)));
     assert!(press(&mut app, plain(Code::Down)).is_empty());
     assert_eq!(app.shared().pictures.asked, None);
 }

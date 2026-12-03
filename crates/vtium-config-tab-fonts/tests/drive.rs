@@ -485,7 +485,7 @@ fn space_s_button_says_deactivate_only_on_an_active_font_file() {
     assert_eq!(space(&tab, &shared).as_deref(), Some(words::DEACTIVATE));
     go_to(&mut tab, &shared, "ter-u16n.otb");
     assert_eq!(space(&tab, &shared), None, "ter-u16n.otb is not active");
-    go_to(&mut tab, &shared, "unifont");
+    go_to(&mut tab, &shared, "vtium-builtin");
     assert_eq!(space(&tab, &shared), None, "a built-in font is not a file");
 }
 

@@ -107,11 +107,11 @@ fn a_card_whose_look_draws_a_built_in_font_offers_no_fix() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
     let look = list::looks(shared.document().text())[0].name.clone();
     let done = shared.change(Change::new(
-        "unifont",
+        "vtium-builtin",
         Edit::Conf(vec![ConfEdit::LookKey {
             name: look.clone(),
             key: "font-name",
-            value: Some("unifont".to_owned()),
+            value: Some("vtium-builtin".to_owned()),
         }]),
     ));
     assert!(done.is_ok(), "{done:?}");

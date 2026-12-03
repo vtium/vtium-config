@@ -208,7 +208,7 @@ fn a_size_s_picture_lays_the_sample_screen_out_at_its_cell() {
 
 /// A font set that does not read, one that is not text, and a font that
 /// is not installed get no picture, and moving onto one deletes the
-/// picture on the screen. The built-in fonts and the font sets that read
+/// picture on the screen. The built-in font and the font sets that read
 /// are drawn.
 #[test]
 fn the_fonts_the_font_helper_refuses_get_no_picture() {
@@ -216,7 +216,7 @@ fn the_fonts_the_font_helper_refuses_get_no_picture() {
     for name in ["broken", "latin1", "missing", "/no/such/file.ttf"] {
         assert!(!readable(&shared, name), "{name}");
     }
-    for name in ["proof", "minspec-16", "tiny5", "unifont", "unscii-8"] {
+    for name in ["proof", "minspec-16", "tiny5", "vtium-builtin"] {
         assert!(readable(&shared, name), "{name}");
     }
     let facts = facts((100, 30));

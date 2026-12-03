@@ -105,7 +105,8 @@ type Opened = (
 );
 
 /// The App on `machine` at `size`, in another terminal that shows
-/// pictures where `graphics` says so, its Fonts tab previewing unifont;
+/// pictures where `graphics` says so, its Fonts tab previewing the
+/// built-in font;
 /// the font the tab previews, and the tab's log.
 fn app(machine: Machine, (cols, rows): (u16, u16), graphics: bool) -> Opened {
     let mut shared = machine.shared();
@@ -115,7 +116,7 @@ fn app(machine: Machine, (cols, rows): (u16, u16), graphics: bool) -> Opened {
 }
 
 fn app_on(shared: Shared, (cols, rows): (u16, u16)) -> Opened {
-    let font = Rc::new(RefCell::new("unifont"));
+    let font = Rc::new(RefCell::new("vtium-builtin"));
     let log = Rc::default();
     let tabs: Vec<BoxTab> = vec![Box::new(Previewing {
         font: Rc::clone(&font),
@@ -125,7 +126,7 @@ fn app_on(shared: Shared, (cols, rows): (u16, u16)) -> Opened {
     (app, font, log)
 }
 
-/// unifont's character cell at 16 pixels.
+/// The built-in font's character cell at 16 pixels.
 const CELL: Cell = Cell {
     width: 8,
     height: 16,
@@ -140,7 +141,7 @@ fn pixel() -> Picture {
     }
 }
 
-/// What the App asks after the first key: unifont's cell, at the height
+/// What the App asks after the first key: the built-in font's cell, at the height
 /// the density gives the document's size.
 fn asked_cell(app: &mut App) -> (String, u32) {
     let effects = press(app, plain(Code::Down));
@@ -171,7 +172,7 @@ fn the_preview_asks_for_the_cell_then_the_picture_and_shows_it_at_its_place() {
             let what = format!("{} at {size:?}", machine.name());
             let (mut app, _, _) = app(machine, size, true);
             let (font, height) = asked_cell(&mut app);
-            assert_eq!(font, "unifont", "{what}");
+            assert_eq!(font, "vtium-builtin", "{what}");
             let shot = asked_picture(&mut app, font, height);
             // no display is connected, so the cell is counted on the
             // assumed 640×480
@@ -214,11 +215,16 @@ fn a_picture_that_comes_after_the_highlight_moved_on_is_not_shown() {
         let (mut app, previewed, _) = app(machine, (100, 30), true);
         let (font, height) = asked_cell(&mut app);
         asked_picture(&mut app, font, height);
-        *previewed.borrow_mut() = "unscii-8";
+        // a font set the machine installs, which the font helper reads
+        let other = match machine {
+            Machine::Map => "proof",
+            Machine::Large => "set-00",
+        };
+        *previewed.borrow_mut() = other;
         let effects = app.event(Event::Helped(Helped::Pictured(Ok(pixel()))));
         assert!(
-            matches!(effects.as_slice(), [Effect::Cell { font, .. }] if font == "unscii-8"),
-            "{}: the picture of unifont is not shown, and unscii-8's cell is asked for: {effects:?}",
+            matches!(effects.as_slice(), [Effect::Cell { font, .. }] if font == other),
+            "{}: the picture of the built-in font is not shown, and {other}'s cell is asked for: {effects:?}",
             machine.name()
         );
         assert_eq!(app.shared().pictures.shown, None);
@@ -609,7 +615,7 @@ impl Tab<Shared, Action, Command> for Placing {
     }
     fn preview<'a>(&self, _shared: &'a Shared) -> Option<Previewed<'a>> {
         Some(Previewed {
-            font: Some("unifont".to_owned()),
+            font: Some("vtium-builtin".to_owned()),
             shows: Shows::Font { detail: false },
             in_document: None,
             place: self
@@ -682,7 +688,10 @@ fn the_loop_asks_for_a_tab_s_preview_once_the_frame_after_the_key_lays_it_out() 
     port::drive_on(&mut port, &mut machine, placing_app()).expect("the loop runs");
     let asked = asked.borrow();
     assert_eq!(asked.len(), 1, "{asked:?}");
-    assert_eq!(asked.first().map(|(f, _)| f.as_str()), Some("unifont"));
+    assert_eq!(
+        asked.first().map(|(f, _)| f.as_str()),
+        Some("vtium-builtin")
+    );
 }
 
 #[test]
@@ -691,7 +700,7 @@ fn a_vtium_console_s_text_area_and_the_machine_s_facts_reach_the_previews() {
     app.event(Event::Resize(app.size()));
     for reply in [
         Reply::Version("vtium(0.1.0)".into()),
-        Reply::Font("unifont".into()),
+        Reply::Font("vtium-builtin".into()),
         Reply::TextArea((800, 480)),
         Reply::Attributes,
     ] {
