@@ -4,6 +4,7 @@
 //! keys is committed beside this file, one file for each kind of
 //! terminal. README.md says how the map is read and written again.
 
+mod card_lists;
 mod checks;
 mod explore;
 mod fixes;
