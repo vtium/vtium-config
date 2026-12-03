@@ -241,15 +241,15 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
 
    Name           My-Look
    Font set       cullet-mono
-   Size          ┌─────────────────────────┐
-   Color scheme  │ ○ none, from vtium.conf │
-   vtlook        │ ● cullet-mono           │
-   Pointer theme │ ○ minspec-16            │ vtium.conf
-                 │ ○ proof                 │
- Saving applies a│ ○ tiny5                 │ce.
-                 │ ○ unifont, built in     │
- Fonts by role   │ ○ unscii-8, built in    │                       1 font not active · [A] Activate
-   Text          └─────────────────────────┘                     ● active
+   Size          ┌───────────────────────────┐
+   Color scheme  │ ○ none, from vtium.conf   │
+   vtlook        │ ● cullet-mono             │
+   Pointer theme │ ○ minspec-16              │tium.conf
+                 │ ○ proof                   │
+ Saving applies a│ ○ tiny5                   │.
+                 │ ○ vtium-builtin, built in │
+ Fonts by role   └───────────────────────────┘                     1 font not active · [A] Activate
+   Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
    Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why

@@ -387,7 +387,12 @@ mod pictures {
             .arg(&root)
             .arg("--frits")
             .arg(frits())
+            // no display read from this machine, so 12 points are drawn at
+            // the default density and the built-in font takes its 8x16
+            // strike wherever the test runs
             .args([
+                "--sys",
+                "/nonexistent",
                 "preview",
                 "vtium-builtin",
                 "builtin:unscii-8",
