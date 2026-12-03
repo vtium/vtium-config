@@ -826,11 +826,53 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
         Answer::UnknownRequest => {
             format!("The vtium on VT {vt} does not know the request to reload.")
         }
+        Answer::Kept
+        | Answer::NoCandidate
+        | Answer::CandidateInvalid
+        | Answer::NoTrial
+        | Answer::NoSupervisor
+        | Answer::Reverted => trial_said(vt, answer),
         Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
             format!("The vtium on VT {vt} answered the request to reload: {answer}")
         }
     };
     vec![line]
+}
+
+/// What the vtium on VT `vt` said, `answer`, about a trial of a
+/// configuration: that a person kept it, that it went back, or why it
+/// did not start or revert one. An answer that says nothing about a
+/// trial is shown as vtium sent it.
+fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
+    use vtium_settings::control::Answer;
+    match answer {
+        Answer::Kept => format!(
+            "The vtium on VT {vt} keeps the new configuration, because k was pressed at the machine."
+        ),
+        Answer::Reverted => format!(
+            "The vtium on VT {vt} went back to the configuration it ran before, because a key other than k was pressed or none was pressed in time."
+        ),
+        Answer::NoCandidate => format!(
+            "The vtium on VT {vt} found no configuration to try that it trusts: none is staged, or a user other than root can change it. It changed nothing."
+        ),
+        Answer::CandidateInvalid => format!(
+            "The vtium on VT {vt} did not try the new configuration, because it has an error or states an open policy while a closed one runs. It keeps its running configuration."
+        ),
+        Answer::TrialRunning => format!(
+            "A trial of a configuration already runs on VT {vt}, so vtium did not start another. Try again once it ends."
+        ),
+        Answer::NoTrial => {
+            format!("No trial of a configuration runs on VT {vt}, so there was nothing to revert.")
+        }
+        Answer::NoSupervisor => format!(
+            "The vtium on VT {vt} did not try the new configuration. It states a closed policy, so only a restart of vtium could go back to the open one that runs, and vtium found no service manager that would start it again. A service manager that vtium does not know by name counts as none."
+        ),
+        Answer::Ok(_)
+        | Answer::NotApplied(_)
+        | Answer::NotAllowed
+        | Answer::UnknownRequest
+        | Answer::Other(_) => format!("The vtium on VT {vt} answered: {answer}"),
+    }
 }
 
 /// Why a restart is what applies the new file on VT `vt`, whose vtium
@@ -1170,3 +1212,32 @@ pub fn draft_under(dir: impl Display, e: impl Display) -> String {
 /// the form for a font set when one fills its text role: the console
 /// draws such a font in its grid, so the text looks uneven.
 pub const PROPORTIONAL: &str = "Proportional: the console draws each character in its grid cell, so text in this font looks uneven.";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vts::Reload;
+    use vtium_settings::control::{ANSWERS, Answer};
+
+    // Each answer the control socket's protocol knows has a sentence of
+    // its own on the command line, and none is shown as it came. The
+    // answers about a trial have theirs where a trial's outcome is said.
+    #[test]
+    fn each_answer_the_protocol_knows_is_said_in_words() {
+        for line in ANSWERS {
+            let answer = Answer::parse(line);
+            let as_it_came = Answer::Other((*line).to_owned());
+            assert_ne!(
+                reload_said(2, &Reload::Answered(answer.clone())),
+                reload_said(2, &Reload::Answered(as_it_came.clone())),
+                "{line}"
+            );
+            if !matches!(
+                answer,
+                Answer::Ok(_) | Answer::NotApplied(_) | Answer::NotAllowed | Answer::UnknownRequest
+            ) {
+                assert_ne!(trial_said(2, &answer), trial_said(2, &as_it_came), "{line}");
+            }
+        }
+    }
+}

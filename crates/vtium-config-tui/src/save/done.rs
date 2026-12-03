@@ -242,9 +242,16 @@ fn reloaded(vt: u16, reload: &Reload, restarted: bool) -> Vec<(String, Role)> {
         Answer::NotAllowed => words::done_not_allowed(vt),
         Answer::TrialRunning => words::done_trial(vt),
         Answer::UnknownRequest => words::done_unknown(vt),
-        Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
-            words::done_answered(vt, &answer.to_string())
-        }
+        // Answers about a trial, which a reload never gets, are shown as
+        // vtium sent them.
+        Answer::Kept
+        | Answer::NoCandidate
+        | Answer::CandidateInvalid
+        | Answer::NoTrial
+        | Answer::NoSupervisor
+        | Answer::Reverted
+        | Answer::NotApplied(Reason::Other(_))
+        | Answer::Other(_) => words::done_answered(vt, &answer.to_string()),
     };
     vec![(line, Role::Warning)]
 }

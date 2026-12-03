@@ -474,6 +474,12 @@ fn needs_restart(reload: Option<&Reload>) -> bool {
             Answer::NotApplied(_)
             | Answer::NotAllowed
             | Answer::TrialRunning
+            | Answer::Kept
+            | Answer::NoCandidate
+            | Answer::CandidateInvalid
+            | Answer::NoTrial
+            | Answer::NoSupervisor
+            | Answer::Reverted
             | Answer::Other(_) => false,
         },
     }
