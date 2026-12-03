@@ -1,7 +1,7 @@
 == families 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                        14 fonts · 4 active │ Noto Serif Bold                     
+ Show: All fonts ▾                        13 fonts · 3 active │ Noto Serif Bold                     
  ○ not all active · workstation's fonts: 1 missing            │                                     
  ▾ Outline                        11 fonts · 2 active         │ file    NotoSerif-Bold.ttf          
    ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == families 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾            14 fonts · 4 active │ Noto Serif Bold             
+ Show: All fonts ▾            13 fonts · 3 active │ Noto Serif Bold             
  ○ not all active · workstation's fonts: 1 missing│                             
      ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file    NotoSerif-Bold.ttf  
      ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 

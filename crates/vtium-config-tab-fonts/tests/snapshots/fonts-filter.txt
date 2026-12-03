@@ -1,11 +1,11 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found                       
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found                       
  ┌────────────────────────┐tion's fonts: 1 missing            │                                     
- │ ● All fonts            │       3 fonts · 2 active          │ A filter other than All fonts       
+ │ ● All fonts            │       2 fonts · 1 active          │ A filter other than All fonts       
  │ ○ Bitmap fonts         │       1 font · 0 active           │ leaves out each font the font       
- │ ○ Outline fonts        │       2 fonts · 2 active          │ helper has not described.           
+ │ ○ Outline fonts        │       1 font · 1 active           │ helper has not described.           
  │ ○ Monospaced fonts     │       4 fonts · 2 active          │                                     
  │ ○ Proportional fonts   │       2 fonts · 2 active          │ [Enter] lists the filters           
  │ ○ Nerd Fonts           │       1 font · 0 active           │                                     
@@ -13,7 +13,7 @@
  │ ○ Color emoji fonts    │       a font set names it         │                                     
  │ ○ Box-drawing fonts    │       ✗ missing · big             │                                     
  │ ○ Fonts for Latin      │────────────────────────────────── │                                     
- │ ○ Fonts for Greek      │       4 fonts                     │                                     
+ │ ○ Fonts for Greek      │       3 fonts                     │                                     
  │ ○ Fonts for Cyrillic   │                                   │                                     
  │ ○ Fonts for Armenian   │                                   │                                     
  │ ○ Fonts for Hebrew     │                                   │                                     
@@ -63,11 +63,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found               
+ Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found               
  ┌────────────────────────┐tion's fonts: 1 missing│                             
- │ ● All fonts            │ fonts · 2 active      │ A filter other than All     
+ │ ● All fonts            │ fonts · 1 active      │ A filter other than All     
  │ ○ Bitmap fonts         │ font · 0 active       │ fonts leaves out each font  
- │ ○ Outline fonts        │ fonts · 2 active      │ the font helper has not     
+ │ ○ Outline fonts        │ font · 1 active       │ the font helper has not     
  │ ○ Monospaced fonts     │ fonts · 2 active      │ described.                  
  │ ○ Proportional fonts   │ fonts · 2 active      │                             
  │ ○ Nerd Fonts           │ font · 0 active       │ [Enter] lists the filters   
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 902 active │ 3000 fonts found                    
+ Show: All fonts ▾                    3001 fonts · 901 active │ 3000 fonts found                    
  ┌────────────────────────┐onts: 1 missing                    │                                     
- │ ● All fonts            │       1202 fonts · 402 active     │ A filter other than All fonts       
+ │ ● All fonts            │       1201 fonts · 401 active     │ A filter other than All fonts       
  │ ○ Bitmap fonts         │       350 fonts · 300 active      │ leaves out each font the font       
  │ ○ Outline fonts        │       500 fonts · 100 active      │ helper has not described.           
  │ ○ Monospaced fonts     │       350 fonts · 0 active        │                                     
- │ ○ Proportional fonts   │       2 fonts · 2 active          │ [Enter] lists the filters           
+ │ ○ Proportional fonts   │       1 font · 1 active           │ [Enter] lists the filters           
  │ ○ Nerd Fonts           │       1800 fonts · 500 active     │                                     
  │ ○ Powerline fonts      │       400 fonts · 300 active      │                                     
  │ ○ Color emoji fonts    │       1000 fonts · 200 active     │                                     
@@ -129,7 +129,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  │ ○ Fonts for Latin      │       a font set names it         │                                     
  │ ○ Fonts for Greek      │       ✗ missing · card0           │                                     
  │ ○ Fonts for Cyrillic   │────────────────────────────────── │                                     
- │ ○ Fonts for Armenian   │       902 fonts                   │                                     
+ │ ○ Fonts for Armenian   │       901 fonts                   │                                     
  │ ○ Fonts for Hebrew     │                                   │                                     
 ┌│ ○ Fonts for Arabic     │─────────────────────────────────┐ │                                     
 ││ ○ Fonts for Devanagari │                                 │ │                                     
@@ -177,13 +177,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 902 active │ 3000 fonts found            
+ Show: All fonts ▾        3001 fonts · 901 active │ 3000 fonts found            
  ┌────────────────────────┐onts: 1 missing        │                             
- │ ● All fonts            │202 fonts · 402 active │ A filter other than All     
+ │ ● All fonts            │201 fonts · 401 active │ A filter other than All     
  │ ○ Bitmap fonts         │50 fonts · 300 active  │ fonts leaves out each font  
  │ ○ Outline fonts        │00 fonts · 100 active  │ the font helper has not     
  │ ○ Monospaced fonts     │50 fonts · 0 active    │ described.                  
- │ ○ Proportional fonts   │ fonts · 2 active      │                             
+ │ ○ Proportional fonts   │ font · 1 active       │                             
  │ ○ Nerd Fonts           │800 fonts · 500 active │ [Enter] lists the filters   
  │ ○ Powerline fonts      │00 fonts · 300 active  │                             
  │ ○ Color emoji fonts    │000 fonts · 200 active │                             

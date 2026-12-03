@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga               0 of 7 fonts │ 5 fonts found                       
+ Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found                       
  ○ not all active · workstation's fonts: 1 missing            │                                     
  No font's family or file name matches $vga.                  │ A filter other than All fonts       
  [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga   0 of 7 fonts │ 5 fonts found               
+ Show: All fonts ▾ · matching $vga   0 of 6 fonts │ 5 fonts found               
  ○ not all active · workstation's fonts: 1 missing│                             
  No font's family or file name matches $vga.      │ A filter other than All     
  [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga            0 of 3002 fonts │ 3000 fonts found                    
+ Show: All fonts ▾ · matching $vga            0 of 3001 fonts │ 3000 fonts found                    
  ○ not all active · lab's fonts: 1 missing                    │                                     
  No font's family or file name matches $vga.                  │ A filter other than All fonts       
  [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font       
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $v… 0 of 3002 fonts │ 3000 fonts found            
+ Show: All fonts ▾ · matching $v… 0 of 3001 fonts │ 3000 fonts found            
  ○ not all active · lab's fonts: 1 missing        │                             
  No font's family or file name matches $vga.      │ A filter other than All     
  [Backspace] edits the pattern; [Esc] clears it.  │ fonts leaves out each font  

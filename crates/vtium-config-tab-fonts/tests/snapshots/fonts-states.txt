@@ -1,12 +1,12 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 3 active │ Terminus                            
+ Show: All fonts ▾                         6 fonts · 2 active │ Terminus                            
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ kind    Bitmap                      
+ ▾ Bitmap                         2 fonts · 1 active          │ kind    Bitmap                      
    ▾ OpenType bitmaps             1 font · 0 active           │ class   OpenType bitmaps            
      ▸ Terminus                   ○ not active · big · Regula…│ styles  Regular                     
-   ▸ Built into vtium             2 fonts · 2 active          │ files   1 file                      
+   ▸ Built into vtium             1 font · 1 active           │ files   1 file                      
  ▾ Outline                        4 fonts · 1 active          │ state   ○ not active                
    ▾ Monospace                    2 fonts · 1 active          │ trust   trusted                     
      ▸ Cullet Mono                ● active · Regular · 1 file │ used by big                         
@@ -63,12 +63,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 3 active │ Terminus                    
+ Show: All fonts ▾             6 fonts · 2 active │ Terminus                    
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 3 fonts · 2 active      │ kind    Bitmap              
+ ▾ Bitmap                 2 fonts · 1 active      │ kind    Bitmap              
    ▾ OpenType bitmaps     1 font · 0 active       │ class   OpenType bitmaps    
      ▸ Terminus           ○ not active · big · Re…│ styles  Regular             
-   ▸ Built into vtium     2 fonts · 2 active      │ files   1 file              
+   ▸ Built into vtium     1 font · 1 active       │ files   1 file              
  ▾ Outline                4 fonts · 1 active      │ state   ○ not active        
    ▾ Monospace            2 fonts · 1 active      │ trust   trusted             
      ▸ Cullet Mono        ● active · Regular · 1 …│ used by big                 
@@ -115,7 +115,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 901 active │ Family 0005                         
+ Show: All fonts ▾                    3001 fonts · 900 active │ Family 0005                         
  ○ not all active · Activate needed fonts (1)                 │                                     
      ▸ Family 2932                not usable yet · Regular · …│ kind    Outline                     
      ▸ Family 2936                ● active · Regular · 1 file │ class   Sans serif                  
@@ -177,7 +177,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 901 active │ Family 0005                 
+ Show: All fonts ▾        3001 fonts · 900 active │ Family 0005                 
  ○ not all active · Activate needed fonts (1)     │                             
      ▸ Family 2948        ● active · Regular · 1 …│ kind    Outline             
      ▸ Family 2956        ● active · Regular · 1 …│ class   Sans serif          

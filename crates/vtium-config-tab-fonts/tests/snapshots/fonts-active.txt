@@ -1,22 +1,22 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ unscii-8                            
+ Show: All fonts ▾                         6 fonts · 3 active │ Cullet Mono                         
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ kind    bitmap, monospaced, built … 
-   ▸ OpenType bitmaps             1 font · 0 active           │ state   ● always active             
-   ▸ Built into vtium             2 fonts · 2 active          │         needs no file and no batch  
- ▾ Outline                        4 fonts · 2 active          │ set by  vtium itself                
-   ▸ Monospace                    2 fonts · 2 active          │                                     
-   ▸ Sans serif                   1 font · 0 active           │ This font is built into vtium, so   
-   ▸ Symbols and glyphs           1 font · 0 active           │ it is always active.                
- ▾ Not installed                  a font set names it         │                                     
+ ▾ Bitmap                         2 fonts · 1 active          │ styles  Regular                     
+   ▸ OpenType bitmaps             1 font · 0 active           │ files   1 file                      
+   ▸ Built into vtium             1 font · 1 active           │ state   ● active                    
+ ▾ Outline                        4 fonts · 2 active          │ set by  vtium-fonts.conf, the vtiu… 
+   ▸ Monospace                    2 fonts · 2 active          │ trust   trusted                     
+   ▸ Sans serif                   1 font · 0 active           │ used by no look                     
+   ▸ Symbols and glyphs           1 font · 0 active           │                                     
+ ▾ Not installed                  a font set names it         │ [Space] deactivates its 1 font      
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▾ Active fonts                   4 fonts                     │                                     
-   unifont                        ● built into vtium          │                                     
-   unscii-8                       ● built into vtium          │                                     
+ ▾ Active fonts                   3 fonts                     │                                     
+   vtium-builtin                  ● built into vtium          │                                     
    ▸ Cullet Mono                  ● vtium-fonts.conf · Regula…│                                     
+   ▸ DejaVu Sans Mono             ● batch.conf · Regular · 1 …│                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -28,11 +28,11 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit 
+ [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-................................................................bbbbbbbb............................
+................................................................bbbbbbbbbbb.........................
 ....................................................................................................
 ...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
 .....bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
@@ -59,23 +59,23 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr...............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ unscii-8                    
+ Show: All fonts ▾             6 fonts · 3 active │ Cullet Mono                 
  ○ not all active · workstation's fonts: 1 missing│                             
-   ▸ Built into vtium     2 fonts · 2 active      │ kind    bitmap, monospaced… 
- ▾ Outline                4 fonts · 2 active      │ state   ● always active     
-   ▸ Monospace            2 fonts · 2 active      │         needs no file and … 
-   ▸ Sans serif           1 font · 0 active       │ set by  vtium itself        
-   ▸ Symbols and glyphs   1 font · 0 active       │                             
- ▾ Not installed          a font set names it     │ This font is built into     
-   JetBrains Mono         ✗ missing · big         │ vtium, so it is always      
-  ─────────────────────────────────────────────── │ active.                     
- ▾ Active fonts           4 fonts                 │                             
-   unifont                ● built into vtium      │                             
-   unscii-8               ● built into vtium      │                             
+   ▸ Built into vtium     1 font · 1 active       │ styles  Regular             
+ ▾ Outline                4 fonts · 2 active      │ files   1 file              
+   ▸ Monospace            2 fonts · 2 active      │ state   ● active            
+   ▸ Sans serif           1 font · 0 active       │ set by  vtium-fonts.conf, … 
+   ▸ Symbols and glyphs   1 font · 0 active       │ trust   trusted             
+ ▾ Not installed          a font set names it     │ used by no look             
+   JetBrains Mono         ✗ missing · big         │                             
+  ─────────────────────────────────────────────── │ [Space] deactivates its 1 … 
+ ▾ Active fonts           3 fonts                 │                             
+   vtium-builtin          ● built into vtium      │                             
+   ▸ Cullet Mono          ● vtium-fonts.conf · Re…│                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
@@ -85,11 +85,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
-....................................................bbbbbbbb....................
+....................................................bbbbbbbbbbb.................
 ................................................................................
 .....bbbbbbbbbbbbbbbbbbbbb......................................................
 ...bbbbbbbbbbbbbbbbbbbbbbb......................................................
@@ -111,26 +111,26 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 902 active │ unscii-8                            
+ Show: All fonts ▾                    3001 fonts · 901 active │ Family 0000                         
  ○ not all active · lab's fonts: 1 missing                    │                                     
-   ▸ Console fonts (PSF)          350 fonts · 300 active      │ kind    bitmap, monospaced, built … 
-   ▸ Proportional                 500 fonts · 100 active      │ state   ● always active             
-   ▸ Symbols and glyphs           350 fonts · 0 active        │         needs no file and no batch  
-   ▸ Built into vtium             2 fonts · 2 active          │ set by  vtium itself                
- ▾ Outline                        1800 fonts · 500 active     │                                     
-   ▸ Monospace                    400 fonts · 300 active      │ This font is built into vtium, so   
-   ▸ Sans serif                   1000 fonts · 200 active     │ it is always active.                
-   ▸ Symbols and glyphs           400 fonts · 0 active        │                                     
+   ▸ Console fonts (PSF)          350 fonts · 300 active      │ styles  Regular                     
+   ▸ Proportional                 500 fonts · 100 active      │ files   1 file                      
+   ▸ Symbols and glyphs           350 fonts · 0 active        │ state   ● active                    
+   ▸ Built into vtium             1 font · 1 active           │ set by  batch.conf                  
+ ▾ Outline                        1800 fonts · 500 active     │ trust   trusted                     
+   ▸ Monospace                    400 fonts · 300 active      │ used by no look                     
+   ▸ Sans serif                   1000 fonts · 200 active     │                                     
+   ▸ Symbols and glyphs           400 fonts · 0 active        │ [Space] deactivates its 1 font      
  ▾ Not installed                  a font set names it         │                                     
    proof                          ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▾ Active fonts                   902 fonts                   │                                     
-   unifont                        ● built into vtium          │                                     
-   unscii-8                       ● built into vtium          │                                     
+ ▾ Active fonts                   901 fonts                   │                                     
+   vtium-builtin                  ● built into vtium          │                                     
+   ▸ Family 0000                  ● batch.conf · Regular · 1 …│                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -142,11 +142,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit 
+ [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
-................................................................bbbbbbbb............................
+................................................................bbbbbbbbbbb.........................
 ....................................................................................................
 .....bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
 .....bbbbbbbbbbbbbbbbbbbbbbbbbbbbb..................................................................
@@ -173,23 +173,23 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr...............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 902 active │ unscii-8                    
+ Show: All fonts ▾        3001 fonts · 901 active │ Family 0000                 
  ○ not all active · lab's fonts: 1 missing        │                             
-   ▸ Built into vtium     2 fonts · 2 active      │ kind    bitmap, monospaced… 
- ▾ Outline                1800 fonts · 500 active │ state   ● always active     
-   ▸ Monospace            400 fonts · 300 active  │         needs no file and … 
-   ▸ Sans serif           1000 fonts · 200 active │ set by  vtium itself        
-   ▸ Symbols and glyphs   400 fonts · 0 active    │                             
- ▾ Not installed          a font set names it     │ This font is built into     
-   proof                  ✗ missing · card0       │ vtium, so it is always      
-  ─────────────────────────────────────────────── │ active.                     
- ▾ Active fonts           902 fonts               │                             
-   unifont                ● built into vtium      │                             
-   unscii-8               ● built into vtium      │                             
+   ▸ Built into vtium     1 font · 1 active       │ styles  Regular             
+ ▾ Outline                1800 fonts · 500 active │ files   1 file              
+   ▸ Monospace            400 fonts · 300 active  │ state   ● active            
+   ▸ Sans serif           1000 fonts · 200 active │ set by  batch.conf          
+   ▸ Symbols and glyphs   400 fonts · 0 active    │ trust   trusted             
+ ▾ Not installed          a font set names it     │ used by no look             
+   proof                  ✗ missing · card0       │                             
+  ─────────────────────────────────────────────── │ [Space] deactivates its 1 … 
+ ▾ Active fonts           901 fonts               │                             
+   vtium-builtin          ● built into vtium      │                             
+   ▸ Family 0000          ● batch.conf · Regular …│                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
@@ -199,11 +199,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
-....................................................bbbbbbbb....................
+....................................................bbbbbbbbbbb.................
 ................................................................................
 .....bbbbbbbbbbbbbbbbbbbbb......................................................
 ...bbbbbbbbbbbbbbbbbbbbbbb......................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
