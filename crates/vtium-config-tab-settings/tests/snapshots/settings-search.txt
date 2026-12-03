@@ -28,7 +28,7 @@
   display-depth: how many colors or shades each display can show. · “…by their brightness…”         
  ? *bright_                               ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr...........................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
   display-depth · “…by their brightness…”                                       
  ? *bright_           ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                        [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 .b..............................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr.......................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr........................bbbbbbbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
   display-depth: how many colors or shades each display can show. · “…by their brightness…”         
  ? *bright_                               ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr...........................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
   display-depth · “…by their brightness…”                                       
  ? *bright_           ^start  $end  *anywhere · case ignored · key, description 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                        [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B...................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 .b..............................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr.......................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr........................bbbbbbbbrrrrrr

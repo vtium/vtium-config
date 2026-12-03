@@ -203,7 +203,6 @@ impl Manage {
                 }
             }
             "esc.layer.manage" => Act::Close,
-            "question.layer" => Act::Stay,
             _ => Act::Pass,
         }
     }

@@ -105,7 +105,7 @@ pub fn pressed(action: &Action) -> Option<keys::Key> {
         "pgdn" => Code::PageDown,
         "enter" | "list" => Code::Enter,
         "esc" => Code::Escape,
-        "question" => Code::Char('?'),
+        "ctrl-f" => Code::Char('?'),
         _ => return None,
     };
     Some(keys::Key::plain(code))

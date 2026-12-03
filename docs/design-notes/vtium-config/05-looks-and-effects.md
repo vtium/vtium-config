@@ -359,7 +359,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
@@ -396,7 +396,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
@@ -433,7 +433,7 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
    vtium's own pictures           │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `Evening · 3 fonts not active`.*
@@ -552,7 +552,7 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
   color-blind color: CPU+GPU    │
   cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help        [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*

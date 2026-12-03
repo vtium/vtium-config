@@ -1,30 +1,30 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────────────────────────┐
+ Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
  vtlooks                        │ │                                                               │
   No filter  built in           │ │                                                               │
   amber      preset             │ │                                                               │
+  crt        preset             │ │                                                               │
   green      preset, hidden     │ │                                                               │
   green      admin's, error     │ │                                                               │
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ │                                                               │
-  loose.cube not active · trust │ └───────────────────────────────────────────────────────────────┘
+  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
+  loose.cube not active · trust │
   mine.cube  your own           │
- Shaders  none installed        │
+ Shaders                        │
+  curvature.v… ● active         │
+  glow.vtshad… ● active         │
+  mask.vtshad… ● active         │
+  scanlines.v… ● active         │
+  sharpen.vts… ● active         │
  Filters                        │
-  gamma       color, built      │
-  contrast    color, built      │
-  tint        color, built      │
-  color-blind color, built      │
-  cube        color, built      │
-  scanlines   spatial, planned  │
-  sharpen     spatial, planned  │
-  mask        spatial, planned  │
-  curvature   spatial, planned  │
-  crt         spatial, planned  │
-                                │
+  gamma       color: CPU+GPU    │
+  contrast    color: CPU+GPU    │
+  tint        color: CPU+GPU    │
+  color-blind color: CPU+GPU    │
+  cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit

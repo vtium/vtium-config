@@ -22,4 +22,4 @@
 └───────────────────────────────────────────────┘ │
  ?                        ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find
+ [Ctrl+F] Search  [Esc] Clear  [F1] Help

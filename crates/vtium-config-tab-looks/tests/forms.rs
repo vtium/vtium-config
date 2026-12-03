@@ -96,7 +96,7 @@ type Reach<'a> = Box<dyn Fn(&mut Looks) + 'a>;
 
 #[test]
 fn every_row_of_the_form_s_nodes_acts_and_stays_on_the_tab_s_nodes() {
-    let ours = |n: &str| n.starts_with("looks") || n == "any.search";
+    let ours = |n: &str| n.starts_with("looks") || n == "any.search.list";
     for (machine, build) in machines() {
         let shared = build();
         let states: Vec<(&str, Reach<'_>)> = vec![
@@ -284,18 +284,16 @@ fn scripts_take_several_fonts_and_enter_on_a_picked_one_takes_it_out() {
 }
 
 #[test]
-fn a_role_s_long_list_offers_the_search_and_keeps_a_match() {
+fn a_role_s_long_list_offers_the_search_and_enter_picks_a_match() {
     let shared = vtium_config_core::fixture::large::shared();
     let mut tab = form_open(&shared);
     act(&mut tab, &shared, "list.system-fonts");
     screen(&tab, &shared, 80, 25, true);
-    act(&mut tab, &shared, "question.layer.list");
-    assert_eq!(tab.node(), "any.search");
+    act(&mut tab, &shared, "ctrl-f.layer.list");
+    assert_eq!(tab.node(), "any.search.list");
     assert!(tab.search().is_some());
     type_in(&mut tab, &shared, "char.typing", "Family 0044");
-    act(&mut tab, &shared, "enter.typing");
-    assert_eq!(tab.node(), "looks.new-frit.list");
-    act(&mut tab, &shared, "enter.layer.list");
+    act(&mut tab, &shared, "enter.typing.search.list");
     assert_eq!(tab.node(), "looks.new-frit");
     let shown = tab
         .form()

@@ -115,7 +115,7 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.scheme-edit.list",
         "looks.scheme-edit.typing",
     ];
-    let ours = |n: &str| nodes.contains(&n) || n == "any.search";
+    let ours = |n: &str| nodes.contains(&n) || n == "any.search.list";
     for (machine, build) in machines() {
         let shared = build();
         // each state of the tab, reached by its keys

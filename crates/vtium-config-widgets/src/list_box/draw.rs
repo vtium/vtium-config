@@ -3,15 +3,14 @@
 //! and the highlighted row in reverse video. Where choices are hidden
 //! above the rows shown, the top border says how many, as `↑ 12 more`,
 //! and the foot says how many are below, as `↓ 3 more`. Where the box
-//! offers the search, the foot ends with `[?] Search`, which a click
-//! opens. Without color the marks, the counts and the reverse video say
+//! scrolls, the foot ends with `[Ctrl+F] Search`, which a click opens. Without color the marks, the counts and the reverse video say
 //! all of it.
 //!
 //! References:
 //! - ADR-1206 D8: the list box draws in the place the tab gives it, and
 //!   returns the places of its rows.
-//! - ADR-1403 D11, "The list box": the foot's `[?] Search` where the
-//!   line's choices are many.
+//! - ADR-1403 D11, "The list box": the foot's offer of the search where
+//!   the line's choices are many; its note of 2026-12-02 names Ctrl+F.
 //! - ADR-1206 D10: each mark a color would carry is a word or an
 //!   attribute.
 
@@ -26,9 +25,9 @@ use crate::tab::Choices;
 use crate::words;
 
 /// The foot's offer of the search, which a click on it opens.
-const SEARCH: &str = "[?] Search";
+const SEARCH: &str = words::FOOT_SEARCH;
 
-/// Where the foot's `[?] Search` sits in a box drawn in `rect`: at the
+/// Where the foot's `[Ctrl+F] Search` sits in a box drawn in `rect`: at the
 /// right of the bottom border, before a rule cell and the corner. `None`
 /// where the box is too narrow to hold it.
 pub(super) fn search_place(rect: Rect) -> Option<Rect> {
@@ -45,7 +44,7 @@ pub(super) fn search_place(rect: Rect) -> Option<Rect> {
 }
 
 /// The cells inside the border that the foot of a box with `count`
-/// choices needs for the most it can count and its `[?] Search`.
+/// choices needs for the most it can count and its `[Ctrl+F] Search`.
 pub(super) fn foot_cells(count: usize) -> usize {
     canvas::cells(&format!(" {} ", words::more_below(count)))
         .saturating_add(SEARCH.len())

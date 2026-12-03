@@ -388,9 +388,9 @@ fn the_search_opens_on_the_tab_s_highlight_and_a_kept_filter_s_keys_move_among_i
     assert_eq!(lit(&tab), next);
     let text = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(!text.contains("matching"), "{text}");
-    // `?` reaches the tab as a row that does nothing: the shell opens the
-    // search
-    assert!(act(&mut tab, &shared, "question.layer").is_empty());
+    // Ctrl+F reaches the tab as a row that does nothing: the shell opens
+    // the search
+    assert!(act(&mut tab, &shared, "ctrl-f.layer.search").is_empty());
     assert!(tab.search().is_none());
 }
 
@@ -643,15 +643,13 @@ fn every_row_of_each_node_acts_or_does_nothing_and_only_a_pick_changes_the_docum
                 }
                 screen(&tab, &shared, 80, 25, true);
                 assert_eq!(tab.node(), node);
-                // a list box that shows every choice offers no search,
-                // so its bar leaves [?] Search out (ADR-1403 D11)
-                let searches = tab.places(&shared).list.is_some_and(|l| l.search.is_some());
+                // Ctrl+F searches every list box, so its bar keeps every
+                // button (ADR-1403 D11, its note of 2026-12-02)
                 assert_eq!(
                     tab.bar(&shared).iter().map(|r| r.id).collect::<Vec<_>>(),
                     contract::buttons(node)
                         .iter()
                         .map(|r| r.id)
-                        .filter(|id| searches || *id != "question.layer.list")
                         .collect::<Vec<_>>()
                 );
                 for action in [Action::of(row), Action::key(row, Key::Char('a'))] {

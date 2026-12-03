@@ -47,6 +47,8 @@ use crate::{FlowTab, Level, say};
 
 /// The node of the list box under a card's line.
 pub const LIST_NODE: &str = "flow.card.list";
+/// The search row while the person types in the list box's search.
+const SEARCH_NODE: &str = "any.search.list";
 
 /// The cell where a card's values start, after the longest label.
 const VALUE_X: usize = 34;
@@ -117,10 +119,19 @@ impl Card {
     /// The node of the interface tree the card is on.
     pub fn node(&self) -> &'static str {
         match (&self.open, self.editor()) {
+            (Open::List(list), _) if list.filter().is_some_and(|f| f.typing()) => SEARCH_NODE,
             (Open::List(_), _) => LIST_NODE,
             (Open::Typing(_), _) => "flow.card.typing",
             (Open::Nothing, true) => "flow.new-card",
             (Open::Nothing, false) => "flow.card",
+        }
+    }
+
+    /// The card's open list box, where one is open.
+    pub fn list(&self) -> Option<&ListBox> {
+        match &self.open {
+            Open::List(list) => Some(list),
+            _ => None,
         }
     }
 
@@ -391,23 +402,6 @@ fn list_rect(card: &Card, list: &ListBox, c: &LineChoices, count: usize, area: R
         .saturating_add(u16::try_from(VALUE_X).unwrap_or(u16::MAX))
         .saturating_sub(3);
     list.place(c, area, line, x)
-}
-
-/// Whether the list box open on `card` offers the search, drawn in the
-/// viewer `area`: its line has more choices than it shows.
-pub fn list_offers_search(card: &Card, new: &Path, model: &Model, area: Rect) -> bool {
-    let Open::List(list) = &card.open else {
-        return false;
-    };
-    let Some(path) = path_of(card, new, model) else {
-        return false;
-    };
-    let all = lines(&path, card.editor());
-    let Some(line) = all.get(card.line) else {
-        return false;
-    };
-    let c = choices(model, &path, line);
-    list.offers_search(&c, list_rect(card, list, &c, all.len(), area))
 }
 
 impl FlowTab {

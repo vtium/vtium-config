@@ -27,4 +27,4 @@
    stray                          │ Saving applies a size to the consoles at once.
  The console kept vtium-builtin and did not take proof. [F1] says more.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit

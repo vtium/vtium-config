@@ -84,7 +84,7 @@ impl Shell {
 fn tab(shared: &Shared) -> FlowTab {
     let mut t = FlowTab::new(true);
     let _ = screen(shared, &t, 100, 30, true);
-    assert!(press(shared, &mut t, "question.view.flow").is_empty());
+    assert!(press(shared, &mut t, "ctrl-f.view").is_empty());
     t
 }
 

@@ -43,7 +43,8 @@ const MENUS: [&str; 2] = ["any.menu.file", "any.menu.actions"];
 /// The tabs' nodes, in the top row's order. A key that at least five of
 /// them carry works everywhere: the digit that goes to a tab is on every
 /// tab but that one, F1 is on every tab but Help, where it does nothing,
-/// and `?` on every tab but Flow, which offers no search.
+/// and Ctrl+F's search on every tab but Flow, which offers no search, so
+/// Ctrl+F opens Find there.
 const TAB_NODES: [&str; 6] = ["fonts", "effects", "looks", "flow", "settings", "help"];
 
 /// The tabs that carry a key that works everywhere, at the fewest.

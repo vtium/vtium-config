@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
 == map machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
 == large machine, 100×30: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -119,30 +119,30 @@
                                                                                                     
    Name           card0                                                                             
    Font set       proof                                                                             
-   Size          ┌ ↑ 3 more ─────────────────┐                                                      
-   Color scheme  │ ○ set-02                  │                                                      
-   vtlook        │ ○ set-03                  │                                                      
-   Pointer theme │ ○ set-04                  │tium.conf                                             
-                 │ ○ set-05                  │                                                      
- Saving applies a│ ○ set-06                  │.                                                     
-                 │ ○ set-07                  │                                                      
- Fonts by role   │ ○ set-08                  │                                     ○ not all active 
-   Text          │ ○ set-09                  │                   ✗ missing  [Enter] says why        
-                 │ ○ set-10                  │                                                      
-                 │ ○ set-11                  │                                                      
-                 │ ○ set-12                  │                                                      
-                 │ ○ set-13                  │                                                      
-                 │ ○ set-14                  │                                                      
-                 │ ○ set-15                  │                                                      
-                 │ ○ set-16                  │                                                      
-                 │ ○ set-17                  │                                                      
-                 │ ○ set-18                  │                                                      
-                 │ ○ set-19                  │                                                      
-                 │ ○ vtium-builtin, built in │                                                      
-                 │ ● proof, the look's own   │                                                      
-                 └────────────────[?] Search─┘                                                      
+   Size          ┌ ↑ 3 more ──────────────────┐                                                     
+   Color scheme  │ ○ set-02                   │                                                     
+   vtlook        │ ○ set-03                   │                                                     
+   Pointer theme │ ○ set-04                   │ium.conf                                             
+                 │ ○ set-05                   │                                                     
+ Saving applies a│ ○ set-06                   │                                                     
+                 │ ○ set-07                   │                                                     
+ Fonts by role   │ ○ set-08                   │                                    ○ not all active 
+   Text          │ ○ set-09                   │                  ✗ missing  [Enter] says why        
+                 │ ○ set-10                   │                                                     
+                 │ ○ set-11                   │                                                     
+                 │ ○ set-12                   │                                                     
+                 │ ○ set-13                   │                                                     
+                 │ ○ set-14                   │                                                     
+                 │ ○ set-15                   │                                                     
+                 │ ○ set-16                   │                                                     
+                 │ ○ set-17                   │                                                     
+                 │ ○ set-18                   │                                                     
+                 │ ○ set-19                   │                                                     
+                 │ ○ vtium-builtin, built in  │                                                     
+                 │ ● proof, the look's own    │                                                     
+                 └────────────[Ctrl+F] Search─┘                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -170,10 +170,10 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr.......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
 == large machine, 80×25: looks.look.list (keys: 3 Enter Down Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -181,25 +181,25 @@
                                                                                 
    Name           card0                                                         
    Font set       proof                                                         
-   Size          ┌ ↑ 8 more ─────────────────┐                                  
-   Color scheme  │ ○ set-07                  │                                  
-   vtlook        │ ○ set-08                  │                                  
-   Pointer theme │ ○ set-09                  │tium.conf                         
-                 │ ○ set-10                  │                                  
- Saving applies a│ ○ set-11                  │.                                 
-                 │ ○ set-12                  │                                  
- Fonts by role   │ ○ set-13                  │                 ○ not all active 
-   Text          │ ○ set-14                  │     ✗ missing  [Enter] says why  
-                 │ ○ set-15                  │                                  
-                 │ ○ set-16                  │                                  
-                 │ ○ set-17                  │                                  
-                 │ ○ set-18                  │                                  
-                 │ ○ set-19                  │                                  
-                 │ ○ vtium-builtin, built in │                                  
-                 │ ● proof, the look's own   │                                  
-                 └────────────────[?] Search─┘                                  
+   Size          ┌ ↑ 8 more ──────────────────┐                                 
+   Color scheme  │ ○ set-07                   │                                 
+   vtlook        │ ○ set-08                   │                                 
+   Pointer theme │ ○ set-09                   │ium.conf                         
+                 │ ○ set-10                   │                                 
+ Saving applies a│ ○ set-11                   │                                 
+                 │ ○ set-12                   │                                 
+ Fonts by role   │ ○ set-13                   │                ○ not all active 
+   Text          │ ○ set-14                   │    ✗ missing  [Enter] says why  
+                 │ ○ set-15                   │                                 
+                 │ ○ set-16                   │                                 
+                 │ ○ set-17                   │                                 
+                 │ ○ set-18                   │                                 
+                 │ ○ set-19                   │                                 
+                 │ ○ vtium-builtin, built in  │                                 
+                 │ ● proof, the look's own    │                                 
+                 └────────────[Ctrl+F] Search─┘                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -222,7 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr...................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr

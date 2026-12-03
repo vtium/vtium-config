@@ -98,7 +98,7 @@ const NODE_GROUPS: &str = "effects.filter";
 /// The node of an item's detail.
 const NODE_DETAIL: &str = "effects.effect";
 /// The node of the list box's search row while the person types in it.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 
 /// The left pane's width: the list's columns, before the rule.
 pub const LIST_CELLS: u16 = 32;

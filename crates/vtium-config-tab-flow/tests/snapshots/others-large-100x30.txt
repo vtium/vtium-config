@@ -27,4 +27,4 @@
    Power Button 21    rule 101: * -> ignore                                                         
    … and 18 more                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find  [?] Search            [q] Quit 
+ [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find                        [q] Quit 

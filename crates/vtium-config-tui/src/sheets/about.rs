@@ -37,7 +37,6 @@ const EVERYWHERE: &[&str] = &[
     "ctrl-s.view",
     "ctrl-z.view",
     "ctrl-y.view",
-    "ctrl-f.view",
     "f1.view",
     "alt-p.view",
     "tab.view",
@@ -132,9 +131,8 @@ impl About {
                 };
                 Act::Stay
             }
-            // F1 does nothing over its own help, and the sheet offers no
-            // search
-            "f1.layer.about" | "question.layer" => Act::Stay,
+            // F1 does nothing over its own help
+            "f1.layer.about" => Act::Stay,
             _ => Act::Pass,
         }
     }
@@ -242,7 +240,8 @@ mod tests {
         };
         let everywhere = at(EVERYWHERE_HEADING);
         assert!(everywhere < about.lines.len());
-        assert!(at("[Ctrl+F]") > everywhere);
+        // Ctrl+F searches the Fonts list, so it is a key of the screen
+        assert!(at("[Ctrl+F]") < everywhere);
         assert!(at("[Alt+P]") > everywhere);
         assert!(about.lines.iter().take(everywhere).count() > 2);
     }

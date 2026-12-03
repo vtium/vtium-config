@@ -157,33 +157,42 @@ fn five_hundred_choices_scroll_and_offer_the_search() {
     assert_eq!(b.highlight(), 49);
     assert_eq!(press(&mut b, &choices, rect, Code::Down), Outcome::Moved);
     assert_eq!(b.highlight(), 149);
-    // Enter keeps the filter, and Enter again keeps the pick
+    // Enter in the search keeps the highlighted pick, as Enter in the box
+    // does
     assert_eq!(
         press(&mut b, &choices, rect, Code::Enter),
+        Outcome::Kept(Set("choice 149".into()))
+    );
+    // with nothing matching, Enter does nothing and the person types on
+    let mut b = ListBox::open("looks.new-frit.list", &choices);
+    b.key(&Key::char('?'), &choices, rect);
+    typed(&mut b, &choices, rect, "zzz");
+    assert_eq!(press(&mut b, &choices, rect, Code::Enter), Outcome::Ignored);
+    assert!(b.filter().is_some_and(|s| s.typing()));
+    // Esc closes the search, and the box stays open with every choice
+    assert_eq!(
+        press(&mut b, &choices, rect, Code::Escape),
         Outcome::Searched
     );
-    assert!(b.filter().is_some_and(|s| !s.typing()));
-    assert_eq!(press(&mut b, &choices, rect, Code::Down), Outcome::Moved);
-    assert_eq!(b.highlight(), 249);
-    assert_eq!(
-        press(&mut b, &choices, rect, Code::Enter),
-        Outcome::Kept(Set("choice 249".into()))
-    );
+    assert!(b.filter().is_none());
 }
 
 #[test]
-fn a_line_with_few_choices_offers_no_search() {
+fn a_line_with_few_choices_searches_on_its_key_with_nothing_in_its_foot() {
     let sets = font_sets();
     let mut b = ListBox::open("looks.look.list", &sets);
     let rect = b.place(&sets, SCREEN, 5, 17);
-    assert_eq!(b.key(&Key::char('?'), &sets, rect), Outcome::Ignored);
-    assert!(b.filter().is_none());
     assert!(b.places(&sets, rect).search.is_none());
-    // a list box on a node that names no search field offers none either
+    // Ctrl+F, which the shell hands the box as `?`, opens the search on
+    // any list box whose node names fields
+    assert_eq!(b.key(&Key::char('?'), &sets, rect), Outcome::Searched);
+    assert!(b.filter().is_some_and(|s| s.typing()));
+    // a list box on a node that names no search field offers none
     let choices = many();
-    let b = ListBox::open("fonts.filter", &choices);
+    let mut b = ListBox::open("fonts.filter", &choices);
     let rect = b.place(&choices, SCREEN, 5, 17);
     assert!(!b.offers_search(&choices, rect));
+    assert_eq!(b.key(&Key::char('?'), &choices, rect), Outcome::Ignored);
 }
 
 #[test]
@@ -257,7 +266,7 @@ fn the_places_are_where_the_choices_are_drawn_and_a_click_lands_on_what_it_hits(
                 .skip(usize::from(search.x))
                 .take(usize::from(search.width))
                 .collect();
-            assert_eq!(row, "[?] Search");
+            assert_eq!(row, vtium_config_widgets::words::FOOT_SEARCH);
         }
         // a click on another choice picks it, and a click on the picked
         // choice keeps it

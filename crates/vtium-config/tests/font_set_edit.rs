@@ -313,9 +313,10 @@ fn a_ships_with_vtium_set_is_copied_before_the_font_goes_in() {
     bench.typing("NimbusRoman-Regular");
     bench.keys("Enter Esc a");
     assert_eq!(bench.app.node(), "fonts.add-to-set", "{}", bench.screen());
+    // Enter in the list box's search picks the set it found
     bench.keys("?");
     bench.typing("cascadia");
-    bench.keys("Enter Enter");
+    bench.keys("Enter");
     let text_font =
         vtium_config_tab_fonts::words::role_name(vtium_config_core::fontset::SetRole::Text);
     assert!(bench.screen().contains(text_font), "{}", bench.screen());

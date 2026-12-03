@@ -1,25 +1,25 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All ▾         1–15 of 19 │ ┌ the sample screen, with no filter ────────┐
+ Show: All ▾         1–15 of 27 │ ┌ the sample screen, with no filter ────────┐
                                 │ │                                           │
  vtlooks                        │ │                                           │
   No filter  built in           │ │                                           │
   amber      preset             │ │                                           │
+  crt        preset             │ │                                           │
   green      preset, hidden     │ │                                           │
   green      admin's, error     │ │                                           │
   sepia      admin's            │ │                                           │
  Color maps                     │ │                                           │
   sepia.cube ● active           │ │                                           │
-  warm.cube  ○ not active       │ │                                           │
-  loose.cube not active · trust │ └───────────────────────────────────────────┘
+  warm.cube  ○ not active       │ └───────────────────────────────────────────┘
+  loose.cube not active · trust │
   mine.cube  your own           │
- Shaders  none installed        │
+ Shaders                        │
+  curvature.v… ● active         │
+  glow.vtshad… ● active         │
+  mask.vtshad… ● active         │
+  scanlines.v… ● active         │
+  sharpen.vts… ● active         │
  Filters                        │
-  gamma       color, built      │
-  contrast    color, built      │
-  tint        color, built      │
-  color-blind color, built      │
-  cube        color, built      │
-  scanlines   spatial, planned  │
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit

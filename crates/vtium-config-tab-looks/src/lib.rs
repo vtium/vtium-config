@@ -92,7 +92,7 @@ const NODE_PALETTE: &str = "looks.palette";
 /// A pointer theme's detail.
 const NODE_POINTER: &str = "looks.pointer";
 /// The search row while the person types in a list box's search.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 
 /// What a look's card has open over its lines.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -301,25 +301,18 @@ impl Tab<Shared, Action, Command> for Looks {
         words::LOOKS
     }
 
-    /// The node's buttons, less `[?] Search` while a list box shows every
-    /// choice its line has, where `?` does nothing, less a color scheme's
-    /// buttons on a pointer theme, where they do nothing, less
-    /// `[Space] Activate` on a built-in color scheme, which is always
-    /// active, less a card's `[A] Activate` while the look has no font it
-    /// can activate, and with Enter named once on the new font set's form.
+    /// The node's buttons, less a color scheme's buttons on a pointer
+    /// theme, where they do nothing, less `[Space] Activate` on a built-in
+    /// color scheme, which is always active, less a card's `[A] Activate`
+    /// while the look has no font it can activate, and with Enter named
+    /// once on the new font set's form.
     ///
     /// References:
-    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
-    ///   search shows `[?] Search`.
     /// - ADR-1403 D11, "Fonts the configuration uses but has not
     ///   activated": a card's Activate acts on the fonts that are
     ///   installed and trusted but not active.
     fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
         let mut rows = contract::buttons(self.node());
-        let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
-        if !searches {
-            rows.retain(|r| r.id != "question.layer.list");
-        }
         let highlighted = self.highlighted(shared);
         if matches!(highlighted, Some(Item::Pointer(_))) {
             rows.retain(|r| !forms::scheme::ROWS.contains(&r.id));

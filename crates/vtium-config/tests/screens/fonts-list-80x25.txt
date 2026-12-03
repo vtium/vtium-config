@@ -22,4 +22,4 @@
 │                                               │ │
 └───────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit

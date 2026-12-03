@@ -27,4 +27,4 @@
                      │            is in it, or closes it where it is open. On a style or another
                      │            font, opens its detail: its files, what it covers, its sizes, its
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit

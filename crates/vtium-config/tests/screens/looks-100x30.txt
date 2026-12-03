@@ -27,4 +27,4 @@
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │ Saving applies a size to the consoles at once.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
