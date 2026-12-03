@@ -408,7 +408,7 @@ fn a_shader_s_header_is_read_with_its_license_and_parameters() {
     assert_eq!(header.reads, 1);
     assert_eq!(
         header.declaration.help,
-        "Darkens the last row of every period rows of the picture."
+        vtium_render::filter::words::SCANLINES
     );
     let params: Vec<&str> = header.declaration.params.iter().map(|p| p.name).collect();
     assert_eq!(params, ["period", "strength"]);
