@@ -54,6 +54,7 @@ flowchart LR
     any_question_confirm["any.question.confirm"]
     any_question_deactivate["any.question.deactivate"]
     any_question_system_font["any.question.system-font"]
+    any_question_missing_font["any.question.missing-font"]
     any_question_window_ops["any.question.window-ops"]
     any_question_quit["any.question.quit"]
     any_use["any.use"]
@@ -126,6 +127,7 @@ flowchart LR
     any --> any_question_confirm
     any --> any_question_deactivate
     any --> any_question_system_font
+    any --> any_question_missing_font
     any --> any_question_window_ops
     any --> any_question_quit
     any --> any_use
@@ -967,7 +969,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | End | last | Goes to the last row. |
 | PgUp | page up | Moves up by a page. |
 | PgDn | page down | Moves down by a page. |
-| Enter | choose | On a role's field, shows what can fill the role as a list to pick from: the layers of the role, the active fonts that fit it, and Other… to type a font. |
+| Enter | choose | On a role's field, shows what can fill the role as a list to pick from: Other… to type a font first, then the layers of the role and the active fonts that fit it. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |
@@ -1530,6 +1532,26 @@ The question before fonts from your own folders are installed as system fonts, w
 | any other key | - | Does nothing. The question stays until you answer it or cancel it. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 
+## `any.question.missing-font`
+
+The question before Use of a look whose font set names a font this machine lacks: what is missing and in which font set, then use the look anyway, go to the font set, or cancel.
+
+**Open it:** U on a look in looks or on its card in looks.look, where its font set's own sources name a font this machine lacks.
+
+**Leave it:** Enter goes on as u does, to any.use; f goes to looks.new-frit on the font set, with the highlight on the role that names the font; Esc and Ctrl-C go back without acting; every other key does nothing.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Enter | Use anyway | Uses the look anyway, as [u] does with nothing missing. The console draws the look's text from the font set's other fonts, and the font set still names the missing font. |
+| f | Go to the font set | Goes to the font set: its form opens with the highlight on the role that names the missing font, where you pick a font this machine has. Nothing is used. |
+| Esc | cancel | Cancels the question. Nothing changes. |
+| Ctrl-C | cancel | Cancels the question, as [Esc] does. Nothing changes. |
+| q | - | Does nothing. The question stays until you answer it or cancel it. |
+| Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| Shift-Tab | - | Does nothing. The question stays until you answer it or cancel it. |
+| any other key | - | Does nothing. The question stays until you answer it or cancel it. |
+| action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
+
 ## `any.question.window-ops`
 
 "Turn on Text area size set by programs?"
@@ -1951,13 +1973,14 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 **Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
 
-**Leave it:** Ctrl-S or Enter saves and goes to any.save.done; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; Esc goes back without saving.
+**Leave it:** Ctrl-S or Enter saves and goes to any.save.done; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
 | Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels, and changes nothing. |
+| f | Go to the font set | Where a font set the save installs or a look uses names a font this machine lacks, goes to that font set: its form opens with the highlight on the role that names the font. Nothing is saved. |
 | Up, Down, PgUp, PgDn, Home, End | move | Scrolls the review. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |

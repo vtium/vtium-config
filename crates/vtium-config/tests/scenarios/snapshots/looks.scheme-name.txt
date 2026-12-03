@@ -1,12 +1,12 @@
 == map machine, 100×30: looks.scheme-name (keys: 3 Down Down Down Down Down Down c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   big · 1 font not active        │ Copy of legacy                                                  
+   big · 1 font missing           │ Copy of legacy                                                  
  Font sets                        │                                                                 
    broken                         │ Name         legacy-copy                                        
    latin1                         │ Colors from  legacy                                             
    minspec-16                     │                                                                 
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │ [Enter] keeps it, as one change. [Esc] cancels.                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -63,7 +63,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 == map machine, 80×25: looks.scheme-name (keys: 3 Down Down Down Down Down Down c)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
-   proof                  │ Copy of legacy                                      
+   proof · 1 font missing │ Copy of legacy                                      
    tiny5                  │                                                     
  Color schemes            │ Name         legacy-copy                            
    legacy                 │ Colors from  legacy                                 

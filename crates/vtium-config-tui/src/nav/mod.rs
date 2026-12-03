@@ -301,16 +301,20 @@ impl Nav {
             "period.view" | "period.layer" => self.open_menu(Which::More, here),
             // a yes goes where its action's row goes: the tab's question
             // to the tab, a sheet's to the shell
-            "y.question" | "y.question.system-font" => match self.question.take() {
-                Some(q) => self.row_of_item(q.then),
-                None => Step::Nothing,
-            },
+            "y.question" | "y.question.system-font" | crate::live::USE_ANYWAY => {
+                match self.question.take() {
+                    Some(q) => self.row_of_item(q.then),
+                    None => Step::Nothing,
+                }
+            }
             // a question whose `[n]` acts, as the install of a system font
             // that leaves the font not active
-            "n.question.system-font" => match self.question.take().and_then(|q| q.no) {
-                Some(no) => self.row_of_item(no),
-                None => Step::Nothing,
-            },
+            "n.question.system-font" | crate::live::GO_TO_SET => {
+                match self.question.take().and_then(|q| q.no) {
+                    Some(no) => self.row_of_item(no),
+                    None => Step::Nothing,
+                }
+            }
             // the quit question's answers are the shell's
             crate::app::keep::SAVE_THEN_QUIT | crate::app::keep::QUIT_NOW => {
                 self.question = None;

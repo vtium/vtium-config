@@ -87,6 +87,10 @@ use crate::sheets::{Act, Sheet};
 /// check refuses.
 pub const ANYWAY: &str = "y.question.save-anyway";
 
+/// The row of `[f]` on the review, which goes to a font set that names a
+/// font this machine lacks.
+pub const GO_TO_SET: &str = "f.layer.save";
+
 /// The row a yes to Revert's question hands back: start again from the
 /// installed file.
 pub const REVERTED: &str = "y.question.save-revert";
@@ -240,12 +244,14 @@ impl Save {
     }
 
     /// The action bar: the node's buttons, without Update while it cannot
-    /// merge. Save stays on the review whatever the check reports, since
+    /// merge, and without Go to the font set where no font set lacks a
+    /// font. Save stays on the review whatever the check reports, since
     /// it asks before it saves a file the check refuses.
     pub fn bar(&self) -> Bar {
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
             Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),
+            Screen::Review(r) if r.lacking().is_none() => Some(GO_TO_SET),
             _ => None,
         };
         Bar::from_rows(rows.into_iter().filter(|r| Some(r.id) != gone))
@@ -287,6 +293,12 @@ impl Save {
                 Act::Stay
             }
             "esc.layer.save" => Act::Close,
+            // the fix of a font set's missing font opens the set's form on
+            // the role that names the font, and saves nothing
+            GO_TO_SET => match &self.screen {
+                Screen::Review(r) => r.lacking().cloned().map_or(Act::Stay, Act::Fix),
+                _ => Act::Stay,
+            },
             // Esc on the restart question goes back to the review, and
             // nothing is saved
             "esc.layer.save-restart" => {

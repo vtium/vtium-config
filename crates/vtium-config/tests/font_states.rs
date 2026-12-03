@@ -382,8 +382,8 @@ fn none_active(rows: &[String]) -> bool {
 /// The look's row and its card's line of fonts say every font of the
 /// look is active: no mark beside the name, and no count on the card.
 fn look_all_active(row: &str, fonts: &str) -> bool {
-    use vtium_config_core::fontuse::activate::words::not_active;
-    row == "cove" && !(1..=STYLES.len() + 2).any(|n| fonts.contains(&not_active(n)))
+    use vtium_config_tab_looks::words::fonts_not_active;
+    row == "cove" && !(1..=STYLES.len() + 2).any(|n| fonts.contains(&fonts_not_active(n)))
 }
 
 /// The family of the person's own fonts, two of whose styles have a copy
@@ -532,7 +532,7 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
         row,
         format!(
             "cove · {}",
-            vtium_config_core::fontuse::activate::words::not_active(3)
+            vtium_config_tab_looks::words::fonts_not_active(3)
         ),
         "{fonts}"
     );

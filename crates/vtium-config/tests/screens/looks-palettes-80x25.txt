@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
    minspec-16             │ Color scheme paper
-   proof                  │
+   proof · 1 font missing │
    tiny5                  │ File      /usr/share/vtium/palettes/paper.palette
  Color schemes            │ State     ● active · trusted
    legacy                 │ Used by   no look

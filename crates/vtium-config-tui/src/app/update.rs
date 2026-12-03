@@ -45,9 +45,16 @@ use crate::nav::{Here, Step, pressed};
 use crate::save::{self, Press};
 use crate::sheets::{self, Act, Sheet};
 use crate::view;
+use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::versions::merge::Side;
 use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
+
+/// The question before Use of a look whose font set lacks a font.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: [u]se on such a look asks first: Use anyway, Go to the font set, or Cancel.
+pub const LACKS_QUESTION: &str = "any.question.missing-font";
 
 /// Who acts on a row of the key table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +90,11 @@ pub enum Route {
     /// install becomes one change of the document, which activates the
     /// fonts too where it is `true`, the yes.
     InstallFont(bool),
+    /// Enter on the question before Use of a look whose font set lacks a
+    /// font: Use goes on.
+    UseAnyway,
+    /// `[f]` on that question: the fix of the set's missing font plays.
+    GoToSet,
     /// F1: help for what is highlighted.
     About,
     /// Ctrl+F: Find, which closes a menu first.
@@ -141,6 +153,8 @@ pub fn route(id: &str) -> Route {
         actions::READ_DEVICES => Route::Devices,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
+        live::USE_ANYWAY => Route::UseAnyway,
+        live::GO_TO_SET => Route::GoToSet,
         live::INSTALL_FONT => Route::InstallFont(true),
         live::INSTALL_ONLY => Route::InstallFont(false),
         menus::file::NEW => Route::New,
@@ -530,6 +544,14 @@ impl App {
                 Vec::new()
             }
             Route::Fix => self.fix_shown(),
+            Route::UseAnyway => match self.live.lacking.take() {
+                Some((look, _)) => using::use_look(&mut self.shared, &mut self.live, &look),
+                None => Vec::new(),
+            },
+            Route::GoToSet => match self.live.lacking.take() {
+                Some((_, set)) => self.fix(Fix::with(Kind::FontMissing, &set)),
+                None => Vec::new(),
+            },
             Route::Problems => {
                 self.nav
                     .open_sheet(Sheet::Problems(sheets::Problems::of(&self.shared)));
@@ -640,8 +662,22 @@ impl App {
             }
             Change::Say(message) => self.shared.message = Some(message),
             Change::Quiet => self.shared.message = None,
+            // a look whose font set lacks a font asks first, and goes on
+            // only on Enter: the console would draw the set without it
             Change::Use(look) => {
-                return using::use_look(&mut self.shared, &mut self.live, &look);
+                match vtium_config_core::fontuse::lacks::of_look(&self.shared, &look) {
+                    Some((set, fonts)) => {
+                        let question = live::words::use_lacks(&look, &set, &fonts);
+                        self.live.lacking = Some((look, set));
+                        self.nav.ask_with(
+                            LACKS_QUESTION,
+                            question,
+                            Action::of(live::USE_ANYWAY),
+                            Action::of(live::GO_TO_SET),
+                        );
+                    }
+                    None => return using::use_look(&mut self.shared, &mut self.live, &look),
+                }
             }
         }
         Vec::new()

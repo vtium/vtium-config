@@ -30,7 +30,7 @@
 //! - ADR-1206 D2, its note of 2026-11-28: the tab reads the font states from `shared` and keeps no copy.
 
 use vtium_config_core::fixes::{Fix, Kind};
-use vtium_config_core::fontuse::{self, Activated, Counts, Font, State, Used, User};
+use vtium_config_core::fontuse::{Activated, Counts, Font, State, Used, User};
 use vtium_config_core::ui::{Change as UiChange, Command};
 use vtium_config_widgets::roles::Role;
 
@@ -50,10 +50,26 @@ pub fn not_active(counts: &Counts) -> usize {
 }
 
 /// The mark beside a look whose fonts are not all active, as in `2 fonts
-/// not active`; `None` where all are.
+/// not active`, or `1 font missing` where a font its set names is not on
+/// this machine at all, which no Activate can mend; `None` where all are
+/// active.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: a look whose font set lacks a font is marked so on the Looks tab.
 pub fn mark(used: &Used, look: &str) -> Option<String> {
     let counts = counts(used, look);
-    (!counts.all_active()).then(|| fontuse::activate::words::not_active(not_active(&counts)))
+    (!counts.all_active()).then(|| counted(&counts))
+}
+
+/// What `counts` says of fonts that are not active, the missing ones
+/// named apart from the rest.
+pub fn counted(counts: &Counts) -> String {
+    let missing = counts.missing;
+    match (missing, not_active(counts).saturating_sub(missing)) {
+        (0, rest) => words::fonts_not_active(rest),
+        (missing, 0) => words::fonts_missing(missing),
+        (missing, rest) => words::missing_and_not_active(missing, rest),
+    }
 }
 
 /// One row of "Fonts by role": the role, the font, and the font's state,

@@ -156,6 +156,11 @@ A live run starts only from a saved configuration, so its Save installs only wha
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      3  [look My-Look]                                                                           │
 │      4  font-name = cullet-mono                                                                  │
@@ -163,9 +168,8 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │      5 +font-size = 11                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  4 warnings: you can save with them, or fix them first.                                          │
+│  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
@@ -174,13 +178,9 @@ A live run starts only from a saved configuration, so its Save installs only wha
 │  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. The machine that drew this screen plays the run on a configuration in memory, and its top row leaves LIVE out. A real live run's top row also shows LIVE. It starts with Terminus not active, so it lists four warnings where padnoir lists two.*

@@ -4,10 +4,10 @@
 
    Text font          none
    Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Symbols and icons │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji             │ ○ vtium-builtin     built in                                │
-   Fallback          │ ○ Other…                                                    │
+   Scripts           │ ○ Other…                                                    │
+   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Fallback          │ ○ vtium-builtin     built in                                │
    Name              └─────────────────────────────────────────────────────────────┘
    Add this font set
 

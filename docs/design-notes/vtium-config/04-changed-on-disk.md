@@ -62,6 +62,11 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  2 changes · fonts unchanged                                                                     │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      3  [look My-Look]                                                                           │
 │      4  font-name = cullet-mono                                                                  │
@@ -69,9 +74,8 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │      5 +font-size = 12                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  4 warnings: you can save with them, or fix them first.                                          │
+│  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
@@ -80,13 +84,9 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, line 5's `-` row is red and its `+` row green.*
@@ -107,7 +107,7 @@ The undo history survives the save, so File's first step still names the merge: 
 │ Redo · nothing to redo               Ctrl+Y   │  vga
 ├───────────────────────────────────────────────┤  No filter
 │ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
-│ Show changes · none                           │  ○ 3 fonts not active
+│ Show changes · none                           │  ○ 1 font missing, 2 not active
 │ Problems                              Alt+P   │  [Enter] says which and why
 │ Edit as text…                                 │
 ├───────────────────────────────────────────────┤ole draws it ────────────────────────────────────┐

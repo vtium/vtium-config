@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Font set broken                                 used by no look 
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ removed at the next save                                        
    broken · removed at the next … │ No font set of this name is installed or added.                 
    latin1                         │                                                                 
    minspec-16                     │ Fonts by role                                                   
-   proof                          │   No look uses it, so vtium-config does not check its fonts.    
+   proof · 1 font missing         │   No look uses it, so vtium-config does not check its fonts.    
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -64,12 +64,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Font set broken                     used by no look 
-   big · 1 font not acti… │                                                     
+   big · 1 font missing   │                                                     
  Font sets                │ removed at the next save                            
    broken · removed at t… │ No font set of this name is installed or added.     
    latin1                 │                                                     
    minspec-16             │ Fonts by role                                       
-   proof                  │   No look uses it, so vtium-config does not check … 
+   proof · 1 font missing │   No look uses it, so vtium-config does not check … 
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -116,16 +116,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Font set set-00                                 used by no look 
-   card0 · 1 font not active      │                                                                 
-   card1 · 1 font not active      │ removed at the next save                                        
-   card2 · 1 font not active      │ No font set of this name is installed or added.                 
-   card3 · 1 font not active      │                                                                 
-   card4 · 1 font not active      │ Fonts by role                                                   
-   card5 · 1 font not active      │   No look uses it, so vtium-config does not check its fonts.    
-   card6 · 1 font not active      │                                                                 
-   card7 · 1 font not active      │                                                                 
-   card8 · 1 font not active      │                                                                 
-   card9 · 1 font not active      │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card0 · 1 font missing         │                                                                 
+   card1 · 1 font missing         │ removed at the next save                                        
+   card2 · 1 font missing         │ No font set of this name is installed or added.                 
+   card3 · 1 font missing         │                                                                 
+   card4 · 1 font missing         │ Fonts by role                                                   
+   card5 · 1 font missing         │   No look uses it, so vtium-config does not check its fonts.    
+   card6 · 1 font missing         │                                                                 
+   card7 · 1 font missing         │                                                                 
+   card8 · 1 font missing         │                                                                 
+   card9 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
  Font sets                        │ │                                                             │ 
    set-00 · removed at the next … │ │                                                             │ 
    set-01                         │ │                                                             │ 
@@ -178,16 +178,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Font set set-00                     used by no look 
-   card0 · 1 font not ac… │                                                     
-   card1 · 1 font not ac… │ removed at the next save                            
-   card2 · 1 font not ac… │ No font set of this name is installed or added.     
-   card3 · 1 font not ac… │                                                     
-   card4 · 1 font not ac… │ Fonts by role                                       
-   card5 · 1 font not ac… │   No look uses it, so vtium-config does not check … 
-   card6 · 1 font not ac… │                                                     
-   card7 · 1 font not ac… │                                                     
-   card8 · 1 font not ac… │                                                     
-   card9 · 1 font not ac… │ ┌ as the console draws it ────────────────────────┐ 
+   card0 · 1 font missing │                                                     
+   card1 · 1 font missing │ removed at the next save                            
+   card2 · 1 font missing │ No font set of this name is installed or added.     
+   card3 · 1 font missing │                                                     
+   card4 · 1 font missing │ Fonts by role                                       
+   card5 · 1 font missing │   No look uses it, so vtium-config does not check … 
+   card6 · 1 font missing │                                                     
+   card7 · 1 font missing │                                                     
+   card8 · 1 font missing │                                                     
+   card9 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
  Font sets                │ │                                                 │ 
    set-00 · removed at t… │ │                                                 │ 
    set-01                 │ │                                                 │ 

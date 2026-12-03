@@ -349,13 +349,13 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look                used by the terminal console
-   My-Look · 3 fonts not… │
+   My-Look · 1 font miss… │
  Font sets                │ Font set       cullet-mono
    broken                 │ Size           11 pt
-   cullet-mono            │ Color scheme   vga
+   cullet-mono · 1 font … │ Color scheme   vga
    latin1                 │ vtlook         No filter
    minspec-16             │ Pointer theme  vtium's own pictures, from vtium.co…
-   proof                  │ Fonts          ○ 3 fonts not active
+   proof                  │ Fonts          ○ 1 font missing, 2 not active
    tiny5                  │                [Enter] says which and why
  Color schemes            │
    legacy                 │ ┌ as the console draws it ────────────────────────┐
@@ -389,7 +389,7 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 │ Redo · nothing to redo          Ctrl+Y   │heme   vga
 ├──────────────────────────────────────────┤       No filter
 │ Save…                           Ctrl+S   │theme  vtium's own pictures, from vtium.conf
-│ Show changes                             │       ○ 3 fonts not active
+│ Show changes                             │       ○ 1 font missing, 2 not active
 │ Problems                         Alt+P   │       [Enter] says which and why
 │ Edit as text…                            │
 ├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
@@ -420,13 +420,13 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look                            used by the terminal console
-   My-Look · 3 fonts not active   │
+   My-Look · 1 font missing, 2 n… │
  Font sets                        │ Font set       cullet-mono
    broken                         │ Size           10 pt
-   cullet-mono                    │ Color scheme   vga
+   cullet-mono · 1 font missing   │ Color scheme   vga
    latin1                         │ vtlook         No filter
    minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 3 fonts not active
+   proof                          │ Fonts          ○ 1 font missing, 2 not active
    tiny5                          │                [Enter] says which and why
  Color schemes                    │
    legacy                         │ ┌ as the console draws it ────────────────────────────────────┐

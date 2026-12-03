@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ New color scheme                                                
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ Name         new-scheme                                         
    broken                         │ Colors from  legacy                                             
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof                          │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   proof · 1 font missing         │ [Enter] keeps it, as one change. [Esc] cancels.                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -64,12 +64,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ New color scheme                                    
-   big · 1 font not acti… │                                                     
+   big · 1 font missing   │                                                     
  Font sets                │ Name         new-scheme                             
    broken                 │ Colors from  legacy                                 
    latin1                 │                                                     
    minspec-16             │                                                     
-   proof                  │ [Enter] keeps it, as one change. [Esc] cancels.     
+   proof · 1 font missing │ [Enter] keeps it, as one change. [Esc] cancels.     
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -115,9 +115,9 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   card7 · 1 font not active      │ New color scheme                                                
-   card8 · 1 font not active      │                                                                 
-   card9 · 1 font not active      │ Name         new-scheme                                         
+   card7 · 1 font missing         │ New color scheme                                                
+   card8 · 1 font missing         │                                                                 
+   card9 · 1 font missing         │ Name         new-scheme                                         
  Font sets                        │ Colors from  legacy                                             
    set-00                         │                                                                 
    set-01                         │                                                                 

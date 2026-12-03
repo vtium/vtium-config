@@ -601,3 +601,26 @@ pub fn saving_as_root(name: &str, target: &Path) -> String {
     let target = target.display();
     format!("vtium-config apply as root, saving {name} to {target}")
 }
+
+/// The heading at the top of Save's review over the fonts that font sets
+/// name and this machine lacks.
+pub fn lacks(n: usize) -> String {
+    match n {
+        1 => "A font set names a font this machine lacks:".to_owned(),
+        n => format!("Font sets name {n} fonts this machine lacks:"),
+    }
+}
+
+/// One font a font set names and this machine lacks, at the top of Save's
+/// review.
+pub fn lacks_font(font: &str, set: &str) -> String {
+    format!("{font}, in the font set {set}")
+}
+
+/// What the keys of Save's review do about a font set that lacks a font,
+/// under the fonts it lacks, in one line at 80 columns.
+pub const LACKS_CHOICES: &str = "[Enter] Save anyway · [f] Go to the font set · [Esc] Cancel";
+
+/// What saving anyway means for a font set that lacks a font, under the
+/// keys at the top of Save's review.
+pub const LACKS_MEANS: &str = "Saved anyway, vtium draws the set's text from its other fonts.";
