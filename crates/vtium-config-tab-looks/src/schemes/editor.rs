@@ -40,7 +40,7 @@ pub const NODE_LIST: &str = "looks.scheme-edit.list";
 /// The node of a color being typed.
 pub const NODE_TYPING: &str = "looks.scheme-edit.typing";
 /// The search row while the person types in the list box's search.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 
 /// One color the editor sets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

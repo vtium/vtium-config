@@ -106,8 +106,13 @@ fn every_row_of_the_tab_s_nodes_is_answered_without_a_panic() {
                         );
                     }
                     assert!(
-                        ["effects", "effects.filter", "effects.effect", "any.search"]
-                            .contains(&tab.node()),
+                        [
+                            "effects",
+                            "effects.filter",
+                            "effects.effect",
+                            "any.search.list"
+                        ]
+                        .contains(&tab.node()),
                         "{node} {} left the tab's nodes for {}",
                         row.id,
                         tab.node()
@@ -252,7 +257,7 @@ fn a_search_that_matches_nothing_highlights_and_previews_nothing() {
     assert!(matches!(wanted.shows, Shows::Effect(Applied::Nothing)));
     assert!(wanted.place.is_none());
     // the tab's own keys reach it while the row is open, and act on no item
-    assert!(act(&mut tab, &shared, "question.view").is_empty());
+    assert!(act(&mut tab, &shared, "ctrl-f.view.search").is_empty());
     assert_eq!(tab.node(), "effects");
 }
 

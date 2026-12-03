@@ -77,7 +77,7 @@ pub(crate) fn pressed(action: &Action) -> Option<Key> {
         "enter" => Code::Enter,
         "esc" => Code::Escape,
         "backspace" => Code::Backspace,
-        "question" => Code::Char('?'),
+        "ctrl-f" => Code::Char('?'),
         _ => return None,
     };
     Some(Key::plain(code))

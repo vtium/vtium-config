@@ -803,16 +803,27 @@ impl App {
         self.nav.open_sheet(Sheet::About(about));
     }
 
-    /// Ctrl+F: opens Find over what is open, with every tab's items read
-    /// once. Opening a sheet closes a menu first.
+    /// Ctrl+F where nothing in front offers the search, or in a search
+    /// row: opens Find over what is open, with every tab's items read
+    /// once, and with what the search row held typed into Find's entry.
+    /// Opening a sheet closes a menu first.
+    ///
+    /// References:
+    /// - ADR-1403 D11, its note of 2026-12-02: Ctrl+F in the search row opens Find with what was typed.
     fn find(&mut self) {
+        let typed = view::search_shown(self)
+            .filter(|s| s.typing())
+            .map(|s| s.entry().to_owned())
+            .unwrap_or_default();
         let found = self
             .tabs
             .iter()
             .enumerate()
             .map(|(i, t)| (i, t.name(), t.find_items(&self.shared)))
             .collect();
-        self.nav.open_sheet(Sheet::Find(sheets::Find::new(found)));
+        let mut find = sheets::Find::new(found);
+        find.type_in(&typed);
+        self.nav.open_sheet(Sheet::Find(find));
     }
 
     /// File › New…, offering the machine's hostname as the name.

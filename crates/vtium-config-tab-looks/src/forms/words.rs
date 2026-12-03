@@ -155,6 +155,11 @@ pub const OTHER: &str = "Other…";
 /// A font built into vtium, beside its name in the text font's list.
 pub const BUILT_IN: &str = "built in";
 
+/// The note beside an active font in a role's list that the font helper
+/// has not described yet, such as a file found by Read fonts again a
+/// moment ago, so the list cannot yet say which roles it fits.
+pub const WAITING: &str = "waiting for the font helper's description";
+
 /// Where box drawing comes from while the font set has no
 /// `glyph-source-box=` line, on the form's Box drawing row and in its
 /// list.

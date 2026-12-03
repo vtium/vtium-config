@@ -691,7 +691,9 @@ const SCREENS: [Script; 52] = [
     ),
     ("problems", Start::Map, "Alt-P", "any.problems"),
     ("changes", Start::Map, "4 Alt-F c", "any.changes"),
-    ("find", Start::Map, "Ctrl-F", "any.find"),
+    // Ctrl+F searches the Fonts list, so Find opens from the menu bar,
+    // over the Fonts tab as it was
+    ("find", Start::Map, "F10 Ctrl-F", "any.find"),
     ("search", Start::Map, "?", "any.search"),
     ("search-filter", Start::Map, "? Enter", "any.filter"),
     ("about", Start::Map, "F1", "any.about"),
@@ -701,7 +703,7 @@ const SCREENS: [Script; 52] = [
     (
         "fresh-look-fix",
         Start::FreshLook,
-        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter Enter",
+        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
         "looks.look",
     ),
     // the large machine

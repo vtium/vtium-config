@@ -60,6 +60,7 @@ flowchart LR
     any_too_small["any.too-small"]
     any_about["any.about"]
     any_search["any.search"]
+    any_search_list["any.search.list"]
     any_filter["any.filter"]
     any_find["any.find"]
     any_menu_file_manage["any.menu.file.manage"]
@@ -131,6 +132,7 @@ flowchart LR
     any --> any_too_small
     any --> any_about
     any --> any_search
+    any --> any_search_list
     any --> any_filter
     any --> any_find
     any_menu_file_open --> any_menu_file_manage
@@ -213,14 +215,13 @@ The Flow tab: CONFIGURATION, NEW PATH and PARTS.
 | Alt-A | Actions | Opens the Actions menu, which holds what acts at once on this machine or on the console. |
 | Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H | go to tab | Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help. |
 | F10 | Menu | Opens the menu bar on the File menu. |
-| ? | - | Does nothing here. [Ctrl+F] finds a part by its name. |
 | Click on a menu's name | - | Opens that menu. |
 | Click on a button of the action bar | - | Does what the button's key does. |
 | Alt-P | Problems | Opens the Problems screen, as File › Problems does: every problem the check finds, with its place and its whole text. |
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
+| Ctrl-F, ? | Find | Opens Find in the search row: what matches in every tab, listed above it. This screen offers no search of its own. |
 
 ## `flow.detail`
 
@@ -250,8 +251,7 @@ A part's detail on its label line: the part's name and label, with the choices t
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.detail.typing`
 
@@ -276,7 +276,7 @@ A part's label being typed.
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `flow.detail.choices`
 
@@ -308,8 +308,7 @@ A part's narrowing choices: the narrower parts the part's detail offers to pick 
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.info`
 
@@ -335,8 +334,7 @@ The detail of a display or an input of a path in CONFIGURATION, of the roaming i
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.card`
 
@@ -369,8 +367,7 @@ An added path's terminal card, in CONFIGURATION.
 | Wheel down | - | Acts as [Down] does in what is open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.card.list`
 
@@ -399,11 +396,10 @@ The list box under a line of the card: its displays, devices, VTs, font set file
 | Wheel down | - | Acts as [Down] does in what is open. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.card.typing`
 
@@ -428,7 +424,7 @@ A field of a terminal card being typed: the new terminal's name, or a login comm
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `flow.new-card`
 
@@ -461,8 +457,7 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.maker`
 
@@ -494,8 +489,7 @@ A part maker: a template's choices, or an empty place in NEW PATH.
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.maker.picker`
 
@@ -527,8 +521,7 @@ The filter picker: each value of a match with the devices it matches now, and Ot
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `flow.maker.picker.typing`
 
@@ -553,7 +546,7 @@ A value being typed after Other….
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `flow.others`
 
@@ -578,8 +571,7 @@ The folded list of the inputs that are neither keyboards nor pointers.
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks`
 
@@ -597,7 +589,7 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | e | Edit | On a font set of your own, opens the form for a new font set filled in with its roles, read from its file. [Enter] on the form's last row writes the changed font set into the configuration as one change. On a font set that ships with vtium, opens the form filled in from it under a copy's name, so [Enter] adds a copy and the shipped set is never edited in place. On a font set removed at the next save, says why it does not open. On a look, says that Edit acts on a font set. |
 | c | Copy | On a font set, lets you type the name of a copy of it, with a name offered that no font set has. [Enter] makes the copy as one change. On a look, says that Copy acts on a font set. |
 | F2 | Rename | On a font set of your own, lets you type its new name. [Enter] renames it as one change: the font set goes under its new name, and each font-name line of vtium.conf that named the old name names the new one. A name that a font set cannot have, or that a font set has already, is refused with the reason. On a font set that ships with vtium, says why it cannot be renamed. On a look, says that Rename acts on a font set. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | u | use | On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look. |
 | p | picture \| sample | On a look or a font set, switches the preview between the sample characters and the picture of the console. On a font set that vtium cannot read, also says that the font set has no preview. |
 | w | text area size set by programs | Asks whether to turn on Text area size set by programs, the Settings tab's name for allow-window-ops, which lets programs resize the console's grid, while the draft leaves it off. [y] turns allow-window-ops on in the draft, and any other answer changes nothing. When the draft already turns it on, [w] asks nothing and says so. |
@@ -634,7 +626,6 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `looks-resources`
 
@@ -653,7 +644,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | e | Edit | On a color scheme of your own, opens its editor, which sets its 16 colors, foreground, background, cursor and selection, each shown with its swatch. On a built-in or shipped scheme, first lets you type the name of a copy, as [c] does, and opens the editor on the copy, so a shipped scheme is never edited in place. On a scheme removed at the next save, says why it does not open. On a pointer theme, does nothing. |
 | F2 | Rename | On a color scheme of your own, lets you type its new name. [Enter] renames it as one change: the scheme goes under its new name with its activation, and each line of vtium.conf that named the old name names the new one. A name that a color scheme cannot have, or that a scheme has already, is refused with the reason. On a built-in or shipped scheme, says why it cannot be renamed. On a pointer theme, does nothing. |
 | r | Remove | On a color scheme of your own, asks once whether to remove it, naming the looks that use it. [y] removes it as one change, and each line of vtium.conf that named it goes back to vtium.conf's scheme. On a scheme the configuration removes at the next save, takes the mark back. On a built-in or shipped scheme, says why it cannot be removed. On a pointer theme, does nothing. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -688,7 +679,6 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `looks.look`
 
@@ -723,8 +713,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 | Enter | choose | On the look's pointer theme, shows a list: the theme vtium.conf names first, which leaves the look's own unset, then each active pointer theme, with vtium's own pictures first. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.look.list`
 
@@ -750,11 +739,10 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.look.typing`
 
@@ -777,7 +765,7 @@ The look's name being typed.
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `looks.font-set`
 
@@ -802,8 +790,7 @@ A font set's detail, read-only: its fonts by role, what it still misses by role,
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.palette`
 
@@ -827,8 +814,7 @@ A color scheme's detail, read-only: its file, or built in; whether it is active,
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.pointer`
 
@@ -852,8 +838,7 @@ A pointer theme's detail, read-only: its folder, whether the folder is active, i
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.scheme-name`
 
@@ -876,7 +861,7 @@ A color scheme's name being typed: for a new scheme of your own, for a copy of t
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `looks.scheme-edit`
 
@@ -904,8 +889,7 @@ The editor of a color scheme of your own: its 16 colors in two columns, then the
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.scheme-edit.list`
 
@@ -931,11 +915,10 @@ The list box under a color of the color scheme editor: Type a color as #rrggbb�
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.scheme-edit.typing`
 
@@ -958,7 +941,7 @@ A color of the color scheme editor being typed, in the color's place, as # and s
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `looks.new-frit`
 
@@ -988,8 +971,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | About font sets | Opens what a font set is and what each role holds. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.new-frit.typing`
 
@@ -1013,7 +995,7 @@ The font set's name being typed, or a font typed after Other… in a role's list
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `looks.new-frit.list`
 
@@ -1039,11 +1021,10 @@ The list box under a role, with the active fonts that can fill it.
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `looks.font-set-name`
 
@@ -1066,7 +1047,7 @@ A font set's name being typed: for a copy of the highlighted font set, or for a 
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `fonts`
 
@@ -1080,7 +1061,7 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 |---|---|---|
 | Space | activate | On a family, activates every file of it that passes the trust rule, or deactivates them where they are all active, as one change. On a style, activates its file, or deactivates it where it is active. Deactivating asks first when a look uses it. On a family or a style of your own, asks whether to install every file of it that is not installed yet as a system font and activate it, as one change. Under Active fonts, deactivates the style or the family in the same way, as one change, so it leaves the list. On bitmap or outline, on a class and on Active fonts itself, does nothing, since a whole group is too wide to activate, and the action bar does not offer it there. |
 | A | Activate needed fonts | Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Enter | open | On the filter line, shows the filters as a list. On bitmap or outline, a class, a family or Active fonts, opens it to show what is in it, or closes it where it is open. On a style or another font, opens its detail: its files, what it covers, its sizes, its trust mark and the looks that use it. On Activate needed fonts, activates them as [A] does. |
 | Right | open | Opens the highlighted bitmap or outline, class, family or Active fonts, and on an open one moves to its first row. |
 | Left | close | Closes the highlighted bitmap or outline, class, family or Active fonts where it is open, else the one the highlighted row is in, and moves to it. |
@@ -1122,7 +1103,6 @@ The Fonts tab: a line of filters, then the fonts found on this system as a tree 
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `fonts.filter`
 
@@ -1150,8 +1130,7 @@ The shared list of the Fonts tab's filters: bitmap or outline, monospaced or not
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `fonts.add-to-set`
 
@@ -1177,11 +1156,10 @@ The question of Add to a font set: a list box of the font sets, New font set fir
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `fonts.font`
 
@@ -1206,8 +1184,7 @@ A font's detail, read-only: its family and files, what it covers, its sizes, its
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `effects`
 
@@ -1221,7 +1198,7 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 |---|---|---|
 | Space | activate | On a color map, a shader, a color scheme file or a pointer theme, activates it, or deactivates it when it is active. A pointer theme is activated by its folder, with every file in it. Deactivating asks first when a look uses it. On the built-in font or a built-in color scheme, does nothing. On a vtlook or a filter line, says why it does nothing there. Shows on the bar only where it acts. |
 | Enter | open | On the filter line, shows the filters as a list. On a vtlook, a color map or a shader, opens its detail. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -1255,7 +1232,6 @@ The Effects tab: a line of filters, then one list in four groups, with a preview
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `effects.filter`
 
@@ -1283,8 +1259,7 @@ The shared list of the Effects tab's filters, each of which shows one group of t
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `effects.effect`
 
@@ -1308,8 +1283,7 @@ A vtlook's, a color map's, a shader's or a filter's detail, read-only. A vtlook'
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `settings`
 
@@ -1322,7 +1296,7 @@ The Settings view: the sections of vtium.conf's keys, as the shared list, then b
 | Key | Shown as | What it does |
 |---|---|---|
 | Enter | open | Opens the highlighted section, with its keys in titled groups. On Changed settings, opens the changed keys under their sections' titles, and does nothing while no setting has changed. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -1356,7 +1330,6 @@ The Settings view: the sections of vtium.conf's keys, as the shared list, then b
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `settings.section`
 
@@ -1370,7 +1343,7 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 |---|---|---|
 | Enter | change | Lets you type the highlighted key's value, or shows its allowed values as a list. |
 | f | Fix | Plays the fix of the problem the highlighted key's row shows, from the same fixes table as the Problems screen: it goes to the key and says what to do there. Shows only while the key's value is one vtium cannot take. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on what is open, which filters its lines as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | F1 | About this key | Opens the highlighted key's whole help, with its default and its value now. |
 | Esc | back, keep changes | Goes back to the list of sections. Your changes stay, and [Ctrl+S] saves them. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
@@ -1389,7 +1362,6 @@ One section: its groups as headed blocks, with their keys beneath. In Changed se
 | PgDn | page down | Moves down by a page. |
 | Click on a row of a list | - | Highlights the key. A click on the highlighted key acts as [Enter] does. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `settings.section.typing`
 
@@ -1413,7 +1385,7 @@ A key's value being typed.
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `settings.section.list`
 
@@ -1439,11 +1411,10 @@ The list box under a key, with its allowed values.
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
-| ? | Search | While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing. |
+| Ctrl-F, ? | Search | Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `help`
 
@@ -1457,7 +1428,7 @@ The Help view: the Help and About pages.
 |---|---|---|
 | Up | scroll | Moves to the topic above. |
 | Down | scroll | Moves to the topic below. |
-| ? | Search | Opens the search row, which filters the list on this screen as you type. |
+| Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | Ctrl-S | Save | Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. With nothing to undo, says so. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
@@ -1494,7 +1465,6 @@ The Help view: the Help and About pages.
 | Click on the top row's counts | - | A click on the problems count opens the Problems screen, and a click on the count not saved opens Show changes. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. With nothing to redo, says so. |
 | F1 | - | Does nothing here: the topics are in view. |
-| Ctrl-F | Find | Opens Find in the search row: what matches in every tab, listed above it. |
 
 ## `any`
 
@@ -1653,14 +1623,13 @@ The help [F1] opens over a screen: the full text of a line the screen cut to one
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.search`
 
 The search row over a list: the entry after a `?` prompt, and the syntax help at the right.
 
-**Open it:** ? on a screen whose node's `search` column names fields.
+**Open it:** Ctrl-F or ? on a screen whose node's `search` column names fields.
 
 **Leave it:** Enter to any.filter; Esc, or Backspace on an empty entry, closes it and clears the filter.
 
@@ -1676,7 +1645,30 @@ The search row over a list: the entry after a `?` prompt, and the syntax help at
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | Find | Opens Find over every tab with what you typed, its matches listed above the search row. [Esc] from Find comes back to the search row. |
+| Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
+
+## `any.search.list`
+
+The search row over a list box's choices: the entry after a `?` prompt, and the syntax help at the right.
+
+**Open it:** Ctrl-F or ? in a list box.
+
+**Leave it:** Enter picks the highlighted choice and closes the list box; Esc, or Backspace on an empty entry, closes the search row and keeps the list box open.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| any letter | type | Types the character, and the list keeps only what matches. |
+| Up, Down | move | Move the list's highlight, and the cursor stays in the entry. |
+| Enter | pick | Picks the highlighted choice, as [Enter] in the list box does, and closes the list box. With nothing matching, does nothing. |
+| Esc | Close | Closes the search row. The list box stays open, with every choice. |
+| Backspace | - | Deletes the character before the cursor. On an empty entry, closes the search row, and the list box stays open. |
+| Tab | - | Does nothing while you type. |
+| q | - | Types the letter q. |
+| Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
+| Ctrl-Y | - | Does nothing while you type. |
+| F1 | - | Does nothing while you type. |
+| Ctrl-F | Find | Opens Find over every tab with what you typed, its matches listed above the search row. [Esc] from Find comes back to the search row. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 
 ## `any.filter`
@@ -1685,22 +1677,21 @@ A list with a filter kept: the list's own keys act on what matches, and the sear
 
 **Open it:** Enter in any.search.
 
-**Leave it:** Esc clears the filter and goes back to the list; ? goes back to any.search.
+**Leave it:** Esc clears the filter and goes back to the list; Ctrl-F or ? goes back to any.search.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| ? | Search | Puts the cursor back in the search row's entry. |
+| Ctrl-F, ? | Search | Puts the cursor back in the search row's entry. |
 | Esc | Clear | Clears the filter and closes the search row. A second [Esc] does what [Esc] does on this screen. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.find`
 
 Find: the search row with the prompt Find, and the matches from every tab in the rows above it.
 
-**Open it:** Ctrl-F on any screen but a question or an entry; over a menu, once the menu closes.
+**Open it:** Ctrl-F or ? on a screen whose node offers no search of its own, but a question or an entry; over a menu, once the menu closes; Ctrl-F in the search row, with what was typed.
 
 **Leave it:** Enter or a click goes to the item; Esc, or Backspace on an empty entry, closes Find and goes back to what was open.
 
@@ -1716,7 +1707,7 @@ Find: the search row with the prompt Find, and the matches from every tab in the
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 
 ## `any.menu.file.manage`
@@ -1741,8 +1732,7 @@ Manage configurations: each configuration with its state, the open one marked, w
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.menu.file.manage.typing`
 
@@ -1762,7 +1752,7 @@ A configuration's new name being typed.
 | Ctrl-Z | - | Does nothing while you type. [Esc] drops what you typed. |
 | Ctrl-Y | - | Does nothing while you type. |
 | F1 | - | Does nothing while you type. |
-| Ctrl-F | - | Does nothing while you type, in Find too. |
+| Ctrl-F | - | Does nothing while you type a value, or in Find. |
 
 ## `any.history.version`
 
@@ -1783,8 +1773,7 @@ The sheet of a version chosen from History, with View changes and Use this versi
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.history.view`
 
@@ -1805,8 +1794,7 @@ A version against the configuration, read-only, as Show changes shows it.
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.save.settle`
 
@@ -1827,8 +1815,7 @@ The lines both you and the change on disk changed, one at a time, each with your
 | Ctrl-Z | - | Does nothing while you settle the lines both of you changed. |
 | Ctrl-Y | - | Does nothing while you settle the lines both of you changed. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.menu.file`
 
@@ -1855,8 +1842,7 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text
 | Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
 | Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
 | F1 | - | Does nothing while a menu is open. |
-| Ctrl-F | - | Closes the menu and opens Find over the tab. |
-| ? | - | Does nothing while a menu is open. |
+| Ctrl-F, ? | - | Closes the menu and opens Find over the tab. |
 
 ## `any.menu.file.open`
 
@@ -1881,8 +1867,7 @@ Open's submenu: the configurations, the open one marked, and Manage configuratio
 | Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
 | Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
 | F1 | - | Does nothing while a menu is open. |
-| Ctrl-F | - | Closes the menu and opens Find over the tab. |
-| ? | - | Does nothing while a menu is open. |
+| Ctrl-F, ? | - | Closes the menu and opens Find over the tab. |
 
 ## `any.menu.file.history`
 
@@ -1907,8 +1892,7 @@ History's submenu: the versions installed before, newest first.
 | Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
 | Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
 | F1 | - | Does nothing while a menu is open. |
-| Ctrl-F | - | Closes the menu and opens Find over the tab. |
-| ? | - | Does nothing while a menu is open. |
+| Ctrl-F, ? | - | Closes the menu and opens Find over the tab. |
 
 ## `any.menu.actions`
 
@@ -1935,8 +1919,7 @@ The Actions menu: Read devices again and Install as a system font, each greyed o
 | Ctrl-Z | - | Does nothing while a menu is open. File › Undo undoes. |
 | Ctrl-Y | - | Does nothing while a menu is open. File › Redo redoes. |
 | F1 | - | Does nothing while a menu is open. |
-| Ctrl-F | - | Closes the menu and opens Find over the tab. |
-| ? | - | Does nothing while a menu is open. |
+| Ctrl-F, ? | - | Closes the menu and opens Find over the tab. |
 
 ## `any.problems`
 
@@ -1960,8 +1943,7 @@ The Problems screen: every problem the check finds, with its place, as its tab a
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.save`
 
@@ -1985,8 +1967,7 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 | Ctrl-Z | - | Does nothing in Save's review. [Esc] goes back, and [Ctrl+Z] then undoes. |
 | Ctrl-Y | - | Does nothing in Save's review. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.save.changed`
 
@@ -2011,8 +1992,7 @@ Save's review when /etc/vtium/vtium.conf changed on disk after the configuration
 | Ctrl-Z | - | Does nothing here. [Esc] cancels, and [Ctrl+Z] then undoes. |
 | Ctrl-Y | - | Does nothing here. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.save.restart`
 
@@ -2033,8 +2013,7 @@ Save's question before sudo: whether to restart vtium so that the new file appli
 | Ctrl-Z | - | Does nothing here. [Esc] goes back to the review, and [Ctrl+Z] there undoes. |
 | Ctrl-Y | - | Does nothing here. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.save.done`
 
@@ -2057,8 +2036,7 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 | Ctrl-Z | - | Does nothing here. [Enter] goes back to the tab, and [Ctrl+Z] there undoes. |
 | Ctrl-Y | - | Does nothing here. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.changes`
 
@@ -2083,8 +2061,7 @@ Show changes: the configuration's changes against /etc/vtium/vtium.conf as hunks
 | Ctrl-Z | Undo | Undoes the last change, and says what it undid. What is open stays open. |
 | Ctrl-Y | Redo | Redoes the change the last undo took back, and says what it redid. What is open stays open. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
-| Ctrl-F | Find | Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
-| ? | Search | Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing. |
+| Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
 
 ## `any.editor`
 

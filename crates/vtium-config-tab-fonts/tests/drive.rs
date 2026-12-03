@@ -447,7 +447,7 @@ fn the_bar_counts_activate_needed_fonts_while_a_font_waits_and_drops_it_otherwis
 }
 
 #[test]
-fn the_bar_shows_open_search_and_activate_needed_together_at_100_by_30() {
+fn the_bar_shows_search_and_activate_needed_together_at_100_by_30_and_more_holds_open() {
     for (machine, build) in machines() {
         let mut shared = build();
         let mut tab = Fonts::new(true);
@@ -458,16 +458,25 @@ fn the_bar_shows_open_search_and_activate_needed_together_at_100_by_30() {
         let rows = rows_of(&screen(&tab, &shared, 100, 30, true));
         let last = rows.last().cloned().unwrap_or_default();
         let n = tab.known(&shared).counts().not_active;
-        for button in [
-            "[Enter] Open".to_owned(),
-            "[?] Search".to_owned(),
-            format!("[A] {}", activate::words::bar(n)),
-        ] {
+        let search = vtium_config_widgets::contract::row("ctrl-f.view.search")
+            .map(|r| format!("[{}] {}", r.bar_key, r.label))
+            .expect("the key table's Search");
+        for button in [search, format!("[A] {}", activate::words::bar(n))] {
             assert!(
                 last.contains(&button),
                 "{machine}: {button} is not on {last}"
             );
         }
+        // Ctrl+F is wider than `?` was, so Open goes behind More, which
+        // keeps it in reach
+        assert!(last.contains("[.] More"), "{machine}: {last}");
+        assert!(
+            bar(&tab, &shared)
+                .buttons
+                .iter()
+                .any(|b| b.action == Some("enter.view.fonts")),
+            "{machine}: the bar holds Open"
+        );
     }
 }
 
@@ -589,8 +598,8 @@ fn the_search_matches_a_font_s_family_and_its_file_name() {
         panic!("the tab offers no search");
     };
     assert_eq!(s.fields(), ["family", "file"]);
-    // `?` on the list is the shell's, and opens no search of the tab's
-    act(&mut tab, &shared, "question.view");
+    // Ctrl+F on the list is the shell's, and opens no search of the tab's
+    act(&mut tab, &shared, "ctrl-f.view.search");
     assert!(tab.filtered_by().is_none() && tab.search().is_none());
     let mut search = open_search(&mut tab, &shared);
     assert_eq!(

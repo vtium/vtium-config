@@ -356,7 +356,6 @@ impl Problems {
                 Act::Stay
             }
             GO | FIX => self.fix(),
-            "question.layer" => Act::Stay,
             _ => Act::Pass,
         }
     }

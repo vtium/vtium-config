@@ -238,8 +238,12 @@ fn the_fonts_bar_says_activate_needed_and_more_names_it_in_full() {
             "{cols}×{rows}: {bottom}"
         );
         if cols == 100 {
-            // every button of the configuration's row fits at 100 columns
-            for button in ["[?] Search", "[Enter] Open"] {
+            // Search fits beside Activate needed at 100 columns, and More
+            // holds Open
+            let search = vtium_config_widgets::contract::row("ctrl-f.view.search")
+                .map(|r| format!("[{}] {}", r.bar_key, r.label))
+                .expect("the key table's Search");
+            for button in [search.as_str(), "[.] More"] {
                 assert!(bottom.contains(button), "{bottom}");
             }
         }

@@ -369,25 +369,13 @@ impl Tab<Shared, Action, Command> for FlowTab {
         asked
     }
 
-    /// The node's buttons, where a card's list box offers `?` only while
-    /// its line has more choices than it shows.
+    /// The node's buttons, as the key table gives them. A card's list box
+    /// shows `[Ctrl+F] Search` however many choices it holds.
     ///
     /// References:
-    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
-    ///   search shows `[?] Search`.
-    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
-        let mut rows = contract::buttons(self.node());
-        let searches = match &self.level {
-            Level::Card(card) => {
-                let model = self.model(shared);
-                edit::card::list_offers_search(card, &self.state.new, &model, self.viewer())
-            }
-            _ => false,
-        };
-        if !searches {
-            rows.retain(|r| r.id != "question.layer.list");
-        }
-        rows
+    /// - ADR-1403 D11, its note of 2026-12-02: Ctrl+F opens a list box's search on any list box whose node names fields.
+    fn bar(&self, _shared: &Shared) -> Vec<&'static Row> {
+        contract::buttons(self.node())
     }
 
     fn full_text(&self, shared: &Shared) -> Option<String> {
@@ -431,6 +419,15 @@ impl Tab<Shared, Action, Command> for FlowTab {
             Level::Label { .. } => None,
             Level::Card(card) => edit::card::full_text(&model, &self.state.new, card),
             Level::Maker(maker) => edit::makers::full_text(&model, maker),
+        }
+    }
+
+    /// The search of a card's open list box, which the shell draws in the
+    /// search row.
+    fn search(&self) -> Option<&vtium_config_widgets::search::Search> {
+        match &self.level {
+            Level::Card(card) => card.list().and_then(|l| l.filter()),
+            _ => None,
         }
     }
 

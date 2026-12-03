@@ -326,11 +326,12 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     }
 }
 
-/// The search the search row shows: the navigation state's `?` search
-/// over the tab's list, else the search of the list box open in the tab.
-fn search_shown(app: &App) -> Option<&search::Search> {
+/// The search the search row shows: the navigation state's search over
+/// the tab's list while it acts, else the search of the list box open in
+/// the tab.
+pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
     let nav = app.nav();
-    nav.search()
+    nav.live_search(app.tabs())
         .or_else(|| app.tabs().get(nav.tab()).and_then(|t| t.search()))
 }
 
@@ -445,22 +446,13 @@ fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<S
 /// tab gives its buttons, while nothing of the shell is open over it,
 /// otherwise the node's buttons, with Undo only while there is a step to
 /// undo, Redo only while there is one to redo, and `[f] Fix` only while
-/// the open tab's screen shows a problem. `[?] Search` shows only
-/// where the node names the fields the search matches, since `?` does
-/// nothing elsewhere.
+/// the open tab's screen shows a problem.
 ///
 /// References:
-/// - ADR-1403 D11, "Search, on ?": only a screen that offers the search
-///   shows `[?] Search`.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
 fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
-    let mut bar = buttons_of(app, node, tab_node);
-    if contract::search(node).is_empty() {
-        bar.buttons
-            .retain(|b| !matches!(b.action, Some("question.view" | "question.layer")));
-    }
-    bar
+    buttons_of(app, node, tab_node)
 }
 
 /// The buttons of the action bar on `node`, as the sheet on top, the open

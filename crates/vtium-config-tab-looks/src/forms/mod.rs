@@ -123,7 +123,7 @@ pub fn pressed(action: &Action) -> Option<Key> {
         "enter" | "list" => Code::Enter,
         "esc" => Code::Escape,
         "backspace" => Code::Backspace,
-        "question" => Code::Char('?'),
+        "ctrl-f" => Code::Char('?'),
         _ => return None,
     };
     Some(Key::plain(code))
