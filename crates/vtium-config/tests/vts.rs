@@ -1234,9 +1234,9 @@ fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
         std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
     }
     let status = vts::read_status(&laptop().status()).expect("the table");
-    let draft = format!("cluster-width = wcwidth\n{conf}");
+    let draft = format!("display-wait = 9\n{conf}");
     let q = vts::ahead(&draft, &conf, &status, Some(&run));
-    assert_eq!(q.keys, ["cluster-width"]);
+    assert_eq!(q.keys, ["display-wait"]);
     assert_eq!(q.restart, [2, 3]);
     assert!(q.cannot_reload.is_empty());
     assert_eq!(q.reload, [2, 3]);
@@ -1295,9 +1295,9 @@ fn a_save_that_changes_a_heads_mode_or_rules_asks_no_restart() {
     let q = vts::ahead(&rebuilt, &conf, &status, Some(&run));
     assert!(q.is_empty(), "{q:?}");
     assert_eq!(q.reload, [2, 3]);
-    let with_restart = format!("cluster-width = wcwidth\n{rebuilt}");
+    let with_restart = format!("display-wait = 5\n{rebuilt}");
     let q = vts::ahead(&with_restart, &conf, &status, Some(&run));
-    assert_eq!(q.keys, ["cluster-width"]);
+    assert_eq!(q.keys, ["display-wait"]);
     assert_eq!(q.restart, [2, 3]);
 }
 
