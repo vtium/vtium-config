@@ -682,7 +682,7 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 ## `looks.look`
 
-A look's card: its name, font set, size, color scheme, vtlook and pointer theme, and below them what the look still misses, by role.
+A look's card: its name, font set, size, color scheme, vtlook and pointer theme, a line that names the character cell and the grid its size gives on the display, and below them what the look still misses, by role.
 
 **Open it:** Enter on a look, or n among the looks, which opens the card with its name being typed.
 
@@ -717,7 +717,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 
 ## `looks.look.list`
 
-The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes.
+The list box under a line of the look's card: font sets, the sizes the fonts supply, color schemes, vtlooks or active pointer themes. Beside the sizes, a line names the character cell and the grid of the highlighted size.
 
 **Open it:** Enter on a line of the look's card other than its name.
 

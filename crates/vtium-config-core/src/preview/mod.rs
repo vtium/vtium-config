@@ -272,9 +272,14 @@ impl Previewed<'_> {
     }
 
     /// The preview of this on `shared` and `facts`, standing for the font
-    /// set only the document adds.
+    /// set only the document adds. A size whose place holds no cell shows
+    /// its line alone.
     pub fn on<'s>(&'s self, shared: &'s Shared, facts: &'s Facts) -> Preview<'s> {
-        Preview::of(shared, facts, self.source()).in_document(self.in_document.as_deref())
+        let empty = self.place.is_some_and(|p| p.width == 0 || p.height == 0);
+        Preview {
+            line_only: empty && matches!(self.shows, Shows::Size { .. }),
+            ..Preview::of(shared, facts, self.source()).in_document(self.in_document.as_deref())
+        }
     }
 
     /// Whether this is the Looks tab's sample drawn as a picture with the
@@ -565,6 +570,10 @@ pub struct Preview<'a> {
     /// The script cards that follow the detailed specimen, each with its
     /// place, which the tab's `Tab::cards` gives.
     pub cards: &'a [Card],
+    /// A size whose place holds no picture and no text, such as a look's
+    /// open card: only the line beside it shows, which names the cell and
+    /// the grid the size gives, in a vtium console too.
+    pub line_only: bool,
 }
 
 impl<'a> Preview<'a> {
@@ -576,6 +585,7 @@ impl<'a> Preview<'a> {
             source,
             in_document: None,
             cards: &[],
+            line_only: false,
         }
     }
 
@@ -627,7 +637,7 @@ impl<'a> Preview<'a> {
     /// Whether the preview is the console's own text: in a vtium console
     /// vtium-config can switch, for a preview the console can draw.
     pub fn in_console(&self) -> bool {
-        text_preview(&self.shared.console) && !self.pictured_in_console()
+        text_preview(&self.shared.console) && !self.pictured_in_console() && !self.line_only
     }
 
     /// Whether the picture shows the sample screen, which the Looks and
@@ -693,6 +703,9 @@ impl<'a> Preview<'a> {
             Source::Pointers { .. } => return self.pointers_line(pictures),
             Source::Nothing | Source::Font { .. } | Source::Size { .. } => {}
         }
+        if self.line_only {
+            return self.size_line(pictures);
+        }
         if self.in_console() && !self.too_small() {
             return match (self.source, self.in_document) {
                 (Source::Font { .. }, Some(name)) => {
@@ -744,6 +757,30 @@ impl<'a> Preview<'a> {
             .filter(|(f, h, _)| *f == wanted.font && *h == height)
             .map(|(_, _, s)| s);
         Some(words::no_pictures(summary))
+    }
+
+    /// The line of a size whose place holds nothing else: the cell and the
+    /// grid the size gives, once the font helper has measured the font at
+    /// that size, and `None` until then or at an automatic size.
+    fn size_line(&self, pictures: &Pictures) -> Option<Message> {
+        let wanted = self.wanted()?;
+        if self.shared.console.graphics {
+            return pictures
+                .caption
+                .as_ref()
+                .filter(|c| c.font == wanted.font && c.points == wanted.points)
+                .map(Caption::words);
+        }
+        let height = height_of(self.facts, &wanted);
+        match pictures.summary.as_ref() {
+            Some((font, h, Ok(s))) if *font == wanted.font && *h == height => {
+                Some(words::size_summary(&wanted.font, wanted.points, s))
+            }
+            Some((font, h, Err(why))) if *font == wanted.font && *h == height => {
+                Some(words::no_pictures(Some(&Err(why.clone()))))
+            }
+            _ => None,
+        }
     }
 
     /// The line beside the Effects tab's picture: what it shows, and why

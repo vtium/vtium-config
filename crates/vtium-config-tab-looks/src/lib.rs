@@ -68,11 +68,12 @@ use std::cell::{Cell, RefCell};
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::Fix;
-use vtium_config_core::preview::{Previewed, Shows};
+use vtium_config_core::preview::{Place, Previewed, Shows};
 use vtium_config_core::ui::{Action, Command, Shared};
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::list_box::{self, ListBox};
 use vtium_config_widgets::search::Search;
+use vtium_config_widgets::tab::Choices as _;
 use vtium_config_widgets::tab::{FindItem, Searchable, Tab};
 
 use card::Line;
@@ -531,12 +532,13 @@ impl Tab<Shared, Action, Command> for Looks {
     /// References:
     /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look.
     fn preview<'a>(&self, shared: &'a Shared) -> Option<Previewed<'a>> {
-        if !matches!(self.open, Open::Nothing)
-            || self.form.is_some()
-            || self.scheme.is_some()
-            || self.naming.is_some()
-        {
+        if self.form.is_some() || self.scheme.is_some() || self.naming.is_some() {
             return None;
+        }
+        match &self.open {
+            Open::Nothing => {}
+            Open::Card(c) => return card_preview(shared, c, self.seen.get()),
+            Open::Detail { .. } => return None,
         }
         let place = draw::Panes::of(self.seen.get()).place();
         if let Some(Item::Pointer(at)) = self.highlighted(shared) {
@@ -566,11 +568,7 @@ impl Tab<Shared, Action, Command> for Looks {
             Item::FontSet(name) => (Some(name), size(None), None),
             _ => return None,
         };
-        let document = shared.document();
-        let in_document = font.clone().filter(|f| {
-            document.content().font_sets.kept.contains_key(f)
-                && !document.installed().frits.contains_key(f)
-        });
+        let in_document = only_in_document(shared, font.as_deref());
         let shows = if self.picture {
             Shows::Font { detail: false }
         } else {
@@ -587,6 +585,56 @@ impl Tab<Shared, Action, Command> for Looks {
             place,
         })
     }
+}
+
+/// The font set `font`, where only the document adds it, so the console
+/// cannot draw it before Save.
+fn only_in_document(shared: &Shared, font: Option<&str>) -> Option<String> {
+    let document = shared.document();
+    font.filter(|f| {
+        document.content().font_sets.kept.contains_key(*f)
+            && !document.installed().frits.contains_key(*f)
+    })
+    .map(str::to_owned)
+}
+
+/// What a look's open card previews: the look at the size highlighted in
+/// the size list while it is open, else at the look's own size, in a
+/// place at the card's line under its lines that holds no picture, so
+/// the line beside the preview names the cell and the grid that size
+/// gives on the display. The screen of what the look still misses
+/// previews nothing.
+///
+/// References:
+/// - ADR-1201 D4, "Sizes, live on a vtium console": the preview follows the highlight in a look card's size list.
+/// - ADR-1205 D7: a look offers the sizes its fonts supply.
+fn card_preview<'a>(shared: &'a Shared, c: &Card, area: Rect) -> Option<Previewed<'a>> {
+    let text = shared.document().text();
+    let look = list::look(text, &c.name)?;
+    let size = match &c.open {
+        CardOpen::List {
+            list,
+            line: Line::Size,
+        } => card::choices(shared, &look, Line::Size).keep(list.highlight()),
+        CardOpen::Nothing | CardOpen::Typing(_) | CardOpen::List { .. } => look.size.clone(),
+        CardOpen::Missing { .. } => return None,
+    };
+    let points = size
+        .or_else(|| vtium_settings::setting(text, "font-size"))
+        .and_then(|s| s.parse::<u32>().ok())
+        .unwrap_or(0);
+    let font = card::font_set(shared, &look);
+    let at = view::card_caption_at(area);
+    Some(Previewed {
+        in_document: only_in_document(shared, font.as_deref()),
+        font,
+        shows: Shows::Size {
+            points,
+            colors: drawn::colors(shared, Some(&look)),
+            effect: drawn::effect(shared, Some(&look)),
+        },
+        place: Some(Place::new(at.0, at.1, 0, 0)),
+    })
 }
 
 /// The `?` search over the list, by each item's name.

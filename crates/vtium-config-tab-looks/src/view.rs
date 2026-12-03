@@ -54,6 +54,9 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
                     let choices = card::choices(shared, &look, *line);
                     let rect = list_box_rect(c, list, &choices, area);
                     list.draw(&choices, buf, rect, color);
+                    if *line == Line::Size {
+                        sizes_beside(shared, rect, buf, area, color);
+                    }
                 }
                 if let Some(at) = cursor {
                     frame.set_cursor_position(at);
@@ -515,6 +518,53 @@ fn card_rows(area: Rect, roles: usize) -> Vec<(Rect, usize)> {
     out
 }
 
+/// The line that names the cell and the grid of the size the size list
+/// highlights, wrapped into the rows beside the list box at `rect`, since
+/// the list box covers the card's own line under its lines. Where the
+/// font helper has not measured the size yet, nothing shows there.
+///
+/// References:
+/// - ADR-1201 D4, "Sizes, live on a vtium console": the preview follows the highlight in a look card's size list.
+fn sizes_beside(shared: &Shared, rect: Rect, buf: &mut Buffer, area: Rect, color: bool) {
+    let Some(text) = shared.pictures.line.as_ref().map(|m| m.line.as_str()) else {
+        return;
+    };
+    let r = inset(area);
+    let x = rect.right().saturating_add(2);
+    let width = usize::from(r.right().saturating_sub(x));
+    if width < 12 {
+        return;
+    }
+    let most = usize::from(rect.height.saturating_sub(2)).max(1);
+    let style = Role::Dim.style(color).cell();
+    for (i, row) in draw::wrap(text, width, most).iter().enumerate() {
+        let y = rect
+            .y
+            .saturating_add(1)
+            .saturating_add(u16::try_from(i).unwrap_or(u16::MAX));
+        // the gap after the box's border is cleared too, so no letter of
+        // the card under it shows between the box and the line
+        let from = rect.right();
+        let place = Rect::new(from, y, r.right().saturating_sub(from), 1);
+        put(
+            buf,
+            from,
+            y,
+            &" ".repeat(usize::from(place.width)),
+            style,
+            place,
+        );
+        put(buf, x, y, row, style, place);
+    }
+}
+
+/// The cell of a look's card over `area` where the line under its lines
+/// starts: the line that names the cell and the grid of the look's size.
+pub fn card_caption_at(area: Rect) -> (u16, u16) {
+    let r = inset(area);
+    (r.x, r.y.saturating_add(LINES_AT).saturating_add(7))
+}
+
 /// The look's card over the viewer. Returns where the cursor goes while
 /// the name is typed.
 fn card_screen(
@@ -580,12 +630,15 @@ fn card_screen(
             role_row(role, lit, buf, *rect, color);
         }
     }
-    let caption_y = r.y.saturating_add(LINES_AT).saturating_add(7);
+    // the cell and the grid the look's size gives, or at the size the
+    // size list highlights, once the font helper has measured it
+    let (_, caption_y) = card_caption_at(area);
+    let sizes = shared.pictures.line.as_ref().map(|m| m.line.as_str());
     put(
         buf,
         r.x,
         caption_y,
-        words::SIZE_APPLIES,
+        &canvas::fit(sizes.unwrap_or(words::SIZE_APPLIES), usize::from(r.width)),
         Role::Dim.style(color).cell(),
         r,
     );
