@@ -10,7 +10,7 @@
    Session and terminal          10  │   key-zoom-in   <Ctrl>plus,<Ctrl>eq… → none                  
    Consoles and the VT            4  │ Displays                                                     
    On-screen display and notices 10  │   hwaccel       off                  → on                    
-   Displays                      14  │                                                              
+   Displays                      17  │                                                              
    Power and blanking             5  │                                                              
    Images                        12  │                                                              
    Running vtium                  5  │                                                              
@@ -72,7 +72,7 @@
    Session and termi… 10  │   key-zoom-in   <Ctrl>plus,<Ct… → none              
    Consoles and the …  4  │ Displays                                            
    On-screen display… 10  │   hwaccel       off             → on                
-   Displays           14  │                                                     
+   Displays           17  │                                                     
    Power and blanking  5  │                                                     
    Images             12  │                                                     
    Running vtium       5  │                                                     
@@ -124,7 +124,7 @@
    Session and terminal          10  │   key-zoom-in   <Ctrl>plus,<Ctrl>eq… → none                  
    Consoles and the VT            4  │ Displays                                                     
    On-screen display and notices 10  │   hwaccel       off                  → on                    
-   Displays                      14  │                                                              
+   Displays                      17  │                                                              
    Power and blanking             5  │                                                              
    Images                        12  │                                                              
    Running vtium                  5  │                                                              
@@ -186,7 +186,7 @@
    Session and termi… 10  │   key-zoom-in   <Ctrl>plus,<Ct… → none              
    Consoles and the …  4  │ Displays                                            
    On-screen display… 10  │   hwaccel       off             → on                
-   Displays           14  │                                                     
+   Displays           17  │                                                     
    Power and blanking  5  │                                                     
    Images             12  │                                                     
    Running vtium       5  │                                                     
