@@ -22,4 +22,4 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 

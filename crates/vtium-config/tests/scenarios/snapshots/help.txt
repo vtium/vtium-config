@@ -28,7 +28,7 @@
                      │            is in it, or closes it where it is open. On a style or another    
                      │            font, opens its detail: its files, what it covers, its sizes, its 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.....................................bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...............................................bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: help (keys: 6)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -85,7 +85,7 @@
                   │            deactivates the style or the family in the same  
                   │            way, as one change, so it leaves the list. On    
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                  [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...........................bbbbbrrrrrr.bbbrrrrrr
 == large machine, 100×30: help (keys: 6)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -142,7 +142,7 @@
                      │            is in it, or closes it where it is open. On a style or another    
                      │            font, opens its detail: its files, what it covers, its sizes, its 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                                      [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save                                                [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.....................................bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...............................................bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: help (keys: 6)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +199,7 @@
                   │            deactivates the style or the family in the same  
                   │            way, as one change, so it leaves the list. On    
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                  [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B..B.......rXrrrr....................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr...........................bbbbbrrrrrr.bbbrrrrrr

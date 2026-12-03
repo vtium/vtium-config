@@ -22,4 +22,4 @@
                   │            deactivates the style or the family in the same
                   │            way, as one change, so it leaves the list. On
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+F] Find                  [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Ctrl+S] Save                            [F10] Menu  [q] Quit

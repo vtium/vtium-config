@@ -1,4 +1,4 @@
-== map machine, 100×30: any.find (keys: Ctrl-F)
+== map machine, 100×30: any.find (keys: ?)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
@@ -60,7 +60,7 @@
 .bbbb...............................................................................................
 ....................................................................................................
 .bbbbbbbrrrr.bbbbbrrrrrrr.............................................................bbbbbbbbrrrrrr
-== map machine, 80×25: any.find (keys: Ctrl-F)
+== map machine, 80×25: any.find (keys: ?)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active t… 
@@ -112,7 +112,7 @@
 .bbbb...........................................................................
 ................................................................................
 .bbbbbbbrrrr.bbbbbrrrrrrr.........................................bbbbbbbbrrrrrr
-== large machine, 100×30: any.find (keys: Ctrl-F)
+== large machine, 100×30: any.find (keys: ?)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active terminal               
@@ -174,7 +174,7 @@
 .bbbb...............................................................................................
 ....................................................................................................
 .bbbbbbbrrrr.bbbbbrrrrrrr.............................................................bbbbbbbbrrrrrr
-== large machine, 80×25: any.find (keys: Ctrl-F)
+== large machine, 80×25: any.find (keys: ?)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  CONFIGURATION   policy open: a keyboard no rule names types into the active t… 

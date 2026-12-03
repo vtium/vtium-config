@@ -27,4 +27,4 @@
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More           [F10] Menu  [q] Quit
