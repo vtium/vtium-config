@@ -574,7 +574,12 @@ const SCREENS: [Script; 53] = [
     ("looks-card", Start::Map, "3 Enter", "looks.look"),
     // the font set proof names JetBrains Mono, which the machine lacks, so
     // Use asks first, and Enter uses the look anyway
-    ("looks-use-lacks", Start::Map, "3 u", "any.question.missing-font"),
+    (
+        "looks-use-lacks",
+        Start::Map,
+        "3 u",
+        "any.question.missing-font",
+    ),
     ("looks-use", Start::Map, "3 u Enter", "any.use"),
     ("looks-use-refused", Start::Refusing, "3 u Enter", "looks"),
     (
