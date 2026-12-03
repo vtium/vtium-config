@@ -5,7 +5,7 @@ see looks/change-the-font-set-of-a-look
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [look plain]
     font-name = mono
     [head console]

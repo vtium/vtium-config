@@ -4,7 +4,7 @@ intro A path joins a display, a terminal and an input device. vtium writes it as
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [head console]
     vt = 5
 file etc/batch.conf

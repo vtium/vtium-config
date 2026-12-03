@@ -207,7 +207,7 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
     std::fs::create_dir_all(fonts.join("console")).expect("a category folder");
     std::fs::write(fonts.join("console/cat.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     for (name, says) in [
-        ("unifont", "built-in font"),
+        ("vtium-builtin", "built-in font"),
         ("cat", "a font set of vtium's catalog"),
         ("nosuch", "no installed font set has that name"),
         ("../x", "there is no font set named"),
@@ -330,7 +330,7 @@ fn new_frit_keeps_the_frit_in_the_draft_until_install() {
     // refuses and words new does not take are refused, and draft nothing
     for (args, status, says) in [
         (
-            &["new-frit", "x", "--name", "unifont"][..],
+            &["new-frit", "x", "--name", "vtium-builtin"][..],
             1,
             "cannot be a font set's name",
         ),
@@ -655,7 +655,7 @@ fn every_command_acts_in(f: &Fixture, elsewhere: &Path) {
         .lines()
         .filter_map(|l| l.split('\t').next())
         .collect();
-    assert_eq!(names, ["gone", "unifont", "unscii-8"], "{}", listed.out);
+    assert_eq!(names, ["gone", "vtium-builtin"], "{}", listed.out);
     f.kept(
         &run(&["new-frit", "builtin:unscii-8", "--name", "made"]),
         "made.vtfrit",
@@ -875,7 +875,7 @@ fn fonts_lists_each_font_its_state_and_the_sources_this_machine_lacks() {
     let ran = f.run(&["--font-dir", "/nonexistent", "fonts"]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     let lines: Vec<&str> = ran.out.lines().collect();
-    assert_eq!(lines.len(), 11, "{}", ran.out);
+    assert_eq!(lines.len(), 10, "{}", ran.out);
     assert!(
         lines[0].starts_with("broken\tcannot be read: "),
         "{}",
@@ -889,25 +889,24 @@ fn fonts_lists_each_font_its_state_and_the_sources_this_machine_lacks() {
     );
     assert_eq!(lines[3], "spare\treads\t");
     assert_eq!(lines[4], "tiny\treads\t");
-    assert_eq!(lines[5], "unifont\tbuilt in\t");
-    assert_eq!(lines[6], "unscii-8\tbuilt in\t");
+    assert_eq!(lines[5], "vtium-builtin\tbuilt in\t");
     // the report after the list names the font half needs
     assert_eq!(
-        lines[7],
+        lines[6],
         "Font set half needs the font No Such Family Anywhere, and no font of that name is installed."
     );
     // a set with no font left names its fonts as a set with some left
     // does, with the version it asks for and the font's page
     assert_eq!(
-        lines[8],
+        lines[7],
         "Font set none needs the font No Such Family Anywhere, version 2.304 or later, and no font of that name is installed."
     );
     assert_eq!(
-        lines[9],
+        lines[8],
         "You can get the font from https://example.org/nsfa."
     );
     assert_eq!(
-        lines[10],
+        lines[9],
         "To install a font that a font set needs, see https://vtium.github.io/vtium/fonts/#install-a-missing-font."
     );
 }

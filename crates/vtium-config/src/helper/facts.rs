@@ -224,8 +224,8 @@ mod tests {
     #[test]
     fn a_built_in_font_draws_alone_and_a_missing_font_set_says_so() {
         let frits = Path::new("/nonexistent");
-        let frit = frit_text(frits, "unifont").expect("a frit");
-        assert_eq!(frit.text, "source=builtin:unifont\n");
+        let frit = frit_text(frits, "vtium-builtin").expect("a frit");
+        assert_eq!(frit.text, "source=builtin:vtium-builtin\n");
         assert_eq!(frit.name, SPECIMEN_FRIT);
         assert_eq!(
             frit_text(frits, "proof").map(|f| f.text),

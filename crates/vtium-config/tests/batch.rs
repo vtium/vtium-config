@@ -309,7 +309,12 @@ fn an_activation_keeps_the_hand_written_lines_of_the_batch_file() {
 fn the_built_in_font_cannot_be_deactivated() {
     let f = fixture("builtin");
     f.desk();
-    for word in ["unifont", "unscii-8", "builtin:unifont", "builtin"] {
+    for word in [
+        "vtium-builtin",
+        "builtin:vtium-builtin",
+        "builtin:unifont",
+        "builtin",
+    ] {
         let ran = f.run(&["deactivate", word]);
         assert_eq!(ran.status, 1, "{word}: {}{}", ran.out, ran.err);
         assert!(

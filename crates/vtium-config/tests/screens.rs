@@ -52,7 +52,7 @@ use vtium_config_widgets::keys::{Key, Reply};
 use vtium_settings::{Class, Edid, Identity};
 
 /// The font the stand-in console draws when the TUI starts.
-const START_FONT: &str = "unifont";
+const START_FONT: &str = "vtium-builtin";
 
 /// The most effects one key may cause before the test calls it a loop.
 const CASCADE_MAX: usize = 256;

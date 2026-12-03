@@ -39,7 +39,7 @@ fn console(mut master: File, built: &'static [&'static str], ops: bool) -> JoinH
     thread::spawn(move || {
         let mut t = Terminal::new(80, 24, 0);
         t.set_font_ops(ops);
-        assert!(t.set_font_name("unifont"));
+        assert!(t.set_font_name("vtium-builtin"));
         let mut buf = [0u8; 256];
         while let Ok(n @ 1..) = master.read(&mut buf) {
             let mut rest = &buf[..n];
@@ -100,7 +100,7 @@ fn a_frit_the_console_takes_switches_and_the_reply_names_it() {
 fn a_frit_the_console_refuses_leaves_the_name_before() {
     assert_eq!(
         run("tiny", &[], true, WAIT),
-        Answer::Named("unifont".into())
+        Answer::Named("vtium-builtin".into())
     );
 }
 
@@ -168,7 +168,7 @@ fn a_sigterm_during_the_wait_ends_set_with_the_mode_back() {
     // /dev/tty set opens
     let mut child = home::command("setsid")
         .args(["--ctty", env!("CARGO_BIN_EXE_vtium-config")])
-        .args(["use-frit", "unifont"])
+        .args(["use-frit", "vtium-builtin"])
         .stdin(Stdio::from(
             slave.as_fd().try_clone_to_owned().expect("dup"),
         ))

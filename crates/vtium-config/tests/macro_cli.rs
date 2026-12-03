@@ -121,13 +121,13 @@ fn said(out: &Output) -> String {
 
 /// A macro that passes prints each step's line and exits 0, and leaves no
 /// scratch folder behind. The Fonts tab finds the fixture machine's two
-/// fonts and no other, beside vtium's two built-in fonts, which the
-/// fixture's fresh batch keeps active.
+/// fonts and no other, beside vtium's built-in font, which is always
+/// active.
 #[test]
 fn a_macro_plays_headless_and_every_step_passes() {
     let out = play(
         "passes",
-        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"│ 2 fonts found\"\nExpect \"▾ 4 fonts · 2 active\"\n",
+        "# the Fonts tab\nAlt+N\nExpect At fonts\nExpect \"│ 2 fonts found\"\nExpect \"▾ 3 fonts · 1 active\"\n",
         &[],
     );
     let stdout = text(&out.stdout);
@@ -138,7 +138,7 @@ fn a_macro_plays_headless_and_every_step_passes() {
             "passes.vtmacro:2: Alt+N: ok",
             "passes.vtmacro:3: Expect At fonts: ok",
             "passes.vtmacro:4: Expect \"│ 2 fonts found\": ok",
-            "passes.vtmacro:5: Expect \"▾ 4 fonts · 2 active\": ok",
+            "passes.vtmacro:5: Expect \"▾ 3 fonts · 1 active\": ok",
         ],
         "{}",
         said(&out)

@@ -877,7 +877,12 @@ fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
         assert!(refused.err.contains(&said), "{args:?}: {}", refused.err);
         assert_eq!(f.draft(), before, "{args:?}");
     }
-    for font in ["shipped", "unifont", "ter-v16n", "/usr/share/fonts/X/Y.ttf"] {
+    for font in [
+        "shipped",
+        "vtium-builtin",
+        "ter-v16n",
+        "/usr/share/fonts/X/Y.ttf",
+    ] {
         let set = run(&["look", "set", "big", "--frit", font]);
         assert_eq!(set.status, 0, "{font}: {}", set.err);
         assert!(

@@ -889,7 +889,7 @@ fn no_sudo(root: &Path) -> PathBuf {
 fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     let (master, slave) = pair(100, 30);
     let (root, fonts) = fixture("save");
-    let conf = format!("font-frits={}\nfont-name=unifont\n", fonts.display());
+    let conf = format!("font-frits={}\nfont-name=vtium-builtin\n", fonts.display());
     std::fs::write(root.join("vtium.conf"), &conf).expect("vtium.conf");
     let vtium = console_bin::vtium();
     let sudo = no_sudo(&root);
