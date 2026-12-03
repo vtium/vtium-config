@@ -37,7 +37,7 @@ The machine's fonts are few, so each one shows a case:
 - Noto Color Emoji, in `/usr/local/share/fonts`, which fails the trust rule because the file belongs to user 1000 and not to root;
 - Cullet Mono, vtium's own font, active because the vtium-fonts package lists it;
 - Mine, a font in the person's own folder, `~/.local/share/fonts`;
-- unifont and unscii-8, the two fonts built into vtium.
+- vtium built-in, the one font built into vtium, which its lists name `vtium-builtin`.
 
 The person keeps one configuration, padnoir, from chapter to chapter, and [chapter 9](09-history-and-configurations.md) adds travel and kiosk-test beside it. Each chapter opens with the line "Where this chapter starts:" and closes with "Where it leaves you:", so it can be read on its own. The top row's facts and History's entries carry from one chapter to the next.
 

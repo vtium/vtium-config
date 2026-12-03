@@ -125,7 +125,7 @@ The undo history survives the save, so File's first step still names the merge: 
    broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
  Pointer themes                   │ │└──────────┴──────────┘                                      │
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Saving applies a size to the consoles at once.
+   Adwaita                        │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```

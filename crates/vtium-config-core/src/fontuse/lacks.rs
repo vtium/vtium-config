@@ -1,5 +1,5 @@
 //! The fonts a font set's own sources name and this machine lacks: the
-//! problem the font set owns, which [u]se on a look, Save and the Looks
+//! problem the font set owns, which `[u]` Use on a look, Save and the Looks
 //! tab's marks name before the console draws the set without them.
 //!
 //! The check of the configuration, `vtium check-config`, is the one
@@ -16,7 +16,7 @@
 //! the person learns here warns and never blocks.
 //!
 //! References:
-//! - ADR-1403 D11, its note of 2026-12-03: a font set owns the problem of a font it names that this machine lacks, and [u]se and Save say so before they act.
+//! - ADR-1403 D11, its note of 2026-12-03: a font set owns the problem of a font it names that this machine lacks, and `[u]` Use and Save say so before they act.
 //! - ADR-1204 D7: check-config names each missing font, and the set draws through its fallbacks.
 //! - ADR-1204 D8, "A set finds its optional sources": a font only a layer names is no problem of the set's.
 
