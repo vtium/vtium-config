@@ -90,10 +90,15 @@ fn play(sim: &mut Sim, fix: Fix) -> (Outcome, Option<String>) {
 
 /// The machines each kind's macro plays on, and the state it starts from:
 /// the automatic fixes need a font that is not active, which the screen
-/// map's machine holds once its font set proof changes.
+/// map's machine holds once its font set proof changes, and the missing
+/// font's fix needs the font set to exist, which only the screen map's
+/// machine holds.
 fn starts(kind: Kind) -> Vec<(Machine, fn() -> Shared)> {
     match kind {
         Kind::FontsNotActive | Kind::LookFontsNotActive => vec![(Machine::Map, not_active)],
+        // the fix opens the font set's form, and the large machine's looks
+        // name a font set proof that it does not hold
+        Kind::FontMissing => vec![(Machine::Map, || Machine::Map.shared())],
         _ => vec![
             (Machine::Map, || Machine::Map.shared()),
             (Machine::Large, || Machine::Large.shared()),

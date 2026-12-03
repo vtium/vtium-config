@@ -199,9 +199,16 @@ pub fn pick_for(shared: &Shared, field: Field, path: &Path) -> Option<Pick> {
 /// The form on the font set `name`: in place for a set of the person's
 /// own, and for a set that ships with vtium, filled in from it under a
 /// copy's name, so Enter adds a copy. `None` where the document has no
-/// text of that name.
+/// text of that name. Where the set names a font this machine lacks, the
+/// highlight starts on the first role that names it, where the missing
+/// font's fix leaves the person to pick another font.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: the fix of a set's missing font goes to the set's role in the form.
 pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
     let mut frit = read(shared, name)?;
+    let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name);
+    let row = naming(&frit, &lacks).map_or(0, Field::row);
     let editing = if fontset::ships(shared, name) {
         frit.name = set_name::free(shared, &words::copy_name(name));
         None
@@ -212,7 +219,30 @@ pub fn form_on(shared: &Shared, name: &str) -> Option<Form> {
         opened: frit.clone(),
         frit,
         editing,
+        row,
         ..Form::default()
+    })
+}
+
+/// The first of `frit`'s roles, in the form's order, whose font a
+/// `source=` line names by one of `fonts`, the names after the source's
+/// colon.
+pub fn naming(frit: &NewFrit, fonts: &[String]) -> Option<Field> {
+    let names = |pick: &Pick| {
+        pick.lines.iter().any(|line| {
+            line.strip_prefix("source=")
+                .and_then(|s| s.split_once(':'))
+                .is_some_and(|(_, font)| fonts.iter().any(|f| f == font.trim()))
+        })
+    };
+    let one = |pick: &Option<Pick>| pick.as_ref().is_some_and(names);
+    Field::ALL.into_iter().find(|field| match field {
+        Field::Text => one(&frit.text),
+        Field::Scripts => frit.scripts.iter().any(names),
+        Field::Symbols => one(&frit.symbols),
+        Field::Emoji => one(&frit.emoji),
+        Field::Fallback => one(&frit.fallback),
+        Field::Box | Field::Name => false,
     })
 }
 

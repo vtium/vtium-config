@@ -363,7 +363,7 @@ fn answered(app: &mut App, console: &mut Stand, out: Vec<Effect>) -> Vec<Effect>
 /// 11 pt, on the screen map's machine.
 fn used(app: &mut App) -> Vec<Effect> {
     keys(app, &["Alt-L"]);
-    press(app, Key::char('u'))
+    common::use_look(app)
 }
 
 /// A vtium console that answered the questions at start with `font`.
@@ -668,17 +668,11 @@ fn u_below_the_minimum_puts_back_a_kept_look_and_says_so_only_then() {
     assert_eq!(app.node(), "any.too-small");
     let offered = |app: &App| text(app).contains(vtium_config_tui::words::PUT_FONT_BACK);
     assert!(offered(&app), "{}", text(&app));
-    assert_eq!(
-        press(&mut app, Key::char('u')),
-        [Effect::Write(switch(START))]
-    );
+    assert_eq!(common::use_look(&mut app), [Effect::Write(switch(START))]);
     assert!(!app.live().kept, "no kept look is left to give back");
     reply(&mut app, Reply::Font(START.into()));
     assert!(!offered(&app), "{}", text(&app));
-    assert!(
-        press(&mut app, Key::char('u')).is_empty(),
-        "nothing to put back"
-    );
+    assert!(common::use_look(&mut app).is_empty(), "nothing to put back");
 }
 
 #[test]
@@ -1010,7 +1004,7 @@ fn u_says_why_where_the_console_cannot_take_the_look_and_sends_nothing() {
         Some(live_words::kept_its_font(START, "proof"))
     );
     assert_eq!(
-        press(&mut app, Key::char('u')),
+        common::use_look(&mut app),
         [use_switch("11", "proof"), Effect::Wait(using::TICK)]
     );
 }
@@ -1143,7 +1137,7 @@ fn a_console_that_gives_no_answer_in_time_stops_use() {
     assert_eq!(app.event(Event::Timeout), []);
     assert_eq!(app.shared().message, Some(live_words::no_answer()));
     assert_eq!(
-        press(&mut app, Key::char('u')),
+        common::use_look(&mut app),
         [Effect::Wait(using::TICK)],
         "the second switch waits for the first one's answers"
     );
@@ -1458,7 +1452,8 @@ fn the_question_of_use_counts_down_on_the_message_row() {
         "live-use",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             took(app, "proof");
             for _ in 0..3 {
                 app.event(Event::Timeout);
@@ -1481,7 +1476,8 @@ fn the_question_of_use_holds_its_line_at_100_by_30_and_80_by_25() {
         for size in SIZES {
             let (mut app, _) = app_in(machine, size, false);
             started(&mut app, Terminal::Vtium);
-            keys(&mut app, &["Alt-L", "u"]);
+            keys(&mut app, &["Alt-L"]);
+            common::use_look(&mut app);
             took(&mut app, "proof");
             let rows = common::rows(&draw(&app));
             let what = format!("{} at {}×{}", machine.name(), size.0, size.1);
@@ -1500,7 +1496,8 @@ fn a_kept_look_that_was_not_saved_says_so() {
             use vtium_config_tui::save::Came;
             started(app, Terminal::Vtium);
             with_evening(app);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             took(app, "proof");
             keys(app, &["Enter"]);
             let installed = app.shared().document().installed().clone();
@@ -1517,7 +1514,8 @@ fn the_console_refused_the_font() {
         "live-refused",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Font("trial:".into()));
         },
@@ -1531,7 +1529,8 @@ fn use_waits_for_the_console_s_answer() {
         "live-asking",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Asking the console to use"],
     );
@@ -1543,7 +1542,8 @@ fn an_older_console_says_so() {
         "live-older",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Attributes);
         },
@@ -1557,7 +1557,8 @@ fn no_answer_in_time_says_so() {
         "live-no-answer",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             app.event(Event::Timeout);
         },
         &["The console gave no answer in time"],
@@ -1570,7 +1571,8 @@ fn use_refused_outside_a_vtium_console() {
         "live-not-vtium",
         &|app, _| {
             started(app, Terminal::Other);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Use is off: this terminal is not a vtium console."],
     );
@@ -1582,7 +1584,8 @@ fn use_refused_with_allow_font_ops_off() {
         "live-ops-off",
         &|app, _| {
             started(app, Terminal::OpsOff);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Use is off: allow-font-ops is off."],
     );
@@ -1627,7 +1630,8 @@ fn install_as_a_system_font_asks_first() {
 #[test]
 fn the_bar_names_use_s_keys_at_the_minimum_size() {
     let mut app = live(Machine::Map, (80, 25));
-    keys(&mut app, &["Alt-L", "u"]);
+    keys(&mut app, &["Alt-L"]);
+    common::use_look(&mut app);
     took(&mut app, "proof");
     assert_eq!(app.node(), "any.use");
     let rows = common::rows(&draw(&app));

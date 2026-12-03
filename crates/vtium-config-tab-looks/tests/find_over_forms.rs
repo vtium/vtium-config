@@ -25,6 +25,8 @@ fn form_last_row(tab: &mut Looks, shared: &Shared) {
     go_to(tab, shared, |i| matches!(i, Item::FontSet(_)));
     act(tab, shared, "n.view.looks");
     act(tab, shared, "list.system-fonts");
+    // the first font, under Other…
+    act(tab, shared, "down.layer.list");
     act(tab, shared, "enter.layer.list");
     act(tab, shared, "end.layer.new-frit");
 }

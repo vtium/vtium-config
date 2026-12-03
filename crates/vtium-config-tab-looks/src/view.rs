@@ -317,13 +317,7 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
     if counts.all_active() {
         parts.push((words::ALL_ACTIVE.to_owned(), Role::Active));
     } else {
-        parts.push((
-            format!(
-                "○ {}",
-                words::fonts_not_active(missing::not_active(&counts))
-            ),
-            Role::Warning,
-        ));
+        parts.push((format!("○ {}", missing::counted(&counts)), Role::Warning));
     }
     put_parts(buf, r.x, y, &parts, color, r);
     if !counts.all_active() {

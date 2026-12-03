@@ -119,6 +119,22 @@ pub fn fonts_not_active(n: usize) -> String {
     }
 }
 
+/// How many of a look's or a font set's fonts are not on this machine at
+/// all, beside its name in the list and on the card.
+pub fn fonts_missing(n: usize) -> String {
+    match n {
+        1 => "1 font missing".to_owned(),
+        n => format!("{n} fonts missing"),
+    }
+}
+
+/// How many of a look's fonts are missing and how many more are not
+/// active, beside its name in the list and on the card.
+pub fn missing_and_not_active(missing: usize, rest: usize) -> String {
+    let missing = fonts_missing(missing);
+    format!("{missing}, {rest} not active")
+}
+
 /// The card's line that offers Activate.
 pub fn activate_line(n: usize) -> String {
     let not_active = fonts_not_active(n);

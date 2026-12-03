@@ -43,6 +43,8 @@ y.question	y	question	Answers yes, and vtium-config does what the question asks.
 n.question	n	question	Answers no. Nothing changes.	supported		ADR-1403 D7	#412	no	
 y.question.system-font	y	question	Installs the fonts as system fonts and activates them, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then.	supported	the install of a system font	ADR-1205 D5; ADR-1403 D11	#375	install and activate	
 n.question.system-font	n	question	Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then.	supported	the install of a system font	ADR-1205 D5; ADR-1403 D11	#375	install only	
+enter.question.missing-font	Enter	question	Uses the look anyway, as [u] does with nothing missing. The console draws the look's text from the font set's other fonts, and the font set still names the missing font.	supported	the question before Use of a look whose font set lacks a font	ADR-1403 D11; ADR-1204 D7		Use anyway	
+f.question.missing-font	f	question	Goes to the font set: its form opens with the highlight on the role that names the missing font, where you pick a font this machine has. Nothing is used.	supported	the question before Use of a look whose font set lacks a font	ADR-1403 D11		Go to the font set	
 other.question	any other key	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 s.view.help	s	view:help	Does nothing here.	supported	Help's tab bar shows no action	ADR-1403 D7		-	
 i.view.help	i	view:help	Does nothing here.	supported		ADR-1403 D7	#412	-	
@@ -182,7 +184,7 @@ end.layer.new-frit	End	layer:new-frit	Goes to the last row.	supported		ADR-1201 
 pgup.layer.new-frit	PgUp	layer:new-frit	Moves up by a page.	supported		ADR-1201 D3		page up	
 pgdn.layer.new-frit	PgDn	layer:new-frit	Moves down by a page.	supported		ADR-1201 D3		page down	
 move.typing.new-frit	Up, Down, Home, End, PgUp, PgDn	typing:new-frit	Do nothing while you type. [Enter] keeps the value and goes to the next row, and [Esc] drops it.	supported		ADR-1403 D7; ADR-1201 D3	#412	-	
-list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from: the layers of the role, the active fonts that fit it, and Other… to type a font.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose	
+list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from: Other… to type a font first, then the layers of the role and the active fonts that fit it.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose	
 up.layer.flow-choices	Up	layer:flow-choices	Moves to the choice above, and from the first choice back to the label line.	supported		ADR-1403 D7		move	1
 down.layer.flow-choices	Down	layer:flow-choices	Moves to the choice below.	supported		ADR-1403 D7		move	1
 home.layer.flow-choices	Home	layer:flow-choices	Goes to the label line at the top of the detail.	supported		ADR-1403 D7		top	
@@ -305,6 +307,7 @@ click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supp
 ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
+f.layer.save	f	layer:save	Where a font set the save installs or a look uses names a font this machine lacks, goes to that font set: its form opens with the highlight on the role that names the font. Nothing is saved.	supported	Save's review, where the check finds a font set that lacks a font	ADR-1403 D8, D11		Go to the font set	
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move	
 u.layer.save-changed	u	layer:save-changed	Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, it lists them one by one, for you to settle with [m] or [i].	supported		ADR-1403 D8	#479	Update	
 o.layer.save-changed	o	layer:save-changed	Saves yours over the change made on disk. History keeps the version it replaces.	supported		ADR-1403 D8; ADR-1201 D5	#479	Overwrite	

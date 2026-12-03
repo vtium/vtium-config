@@ -228,10 +228,17 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
                     "{machine}: {field:?} offers {path}, which is not active"
                 );
             }
+            // Other… comes first in every role's list, so a person who
+            // types their own font never scrolls for it
             if field != Field::Box {
                 assert_eq!(
-                    c.choices.last().map(|c| &c.value),
+                    c.choices.first().map(|c| &c.value),
                     Some(&Value::Other),
+                    "{machine}: {field:?}"
+                );
+                assert_eq!(
+                    c.choices.iter().filter(|c| c.value == Value::Other).count(),
+                    1,
                     "{machine}: {field:?}"
                 );
             }
@@ -248,13 +255,98 @@ fn each_role_offers_only_the_active_fonts_that_fit_it() {
     };
     assert_eq!(
         names(Field::Text),
-        ["DejaVu Sans Mono", "Cullet Mono", "vtium-builtin", "Other…"]
+        ["Other…", "DejaVu Sans Mono", "Cullet Mono", "vtium-builtin"]
     );
-    assert_eq!(names(Field::Emoji), ["None", "Other…"]);
+    assert_eq!(names(Field::Emoji), ["Other…", "None"]);
     assert_eq!(
         names(Field::Symbols),
-        ["None", "DejaVu Sans Mono", "Cullet Mono", "Other…"]
+        ["Other…", "None", "DejaVu Sans Mono", "Cullet Mono"]
     );
+}
+
+/// Two files of one family whose styles are neither Regular nor bold or
+/// italic, as Atascii's `Mono` and `Basic` on the test laptop: each is an
+/// upright face, offered for the text font under its own style, and
+/// neither comes with the other as a bold or italic face.
+#[test]
+fn faces_whose_style_is_not_regular_are_offered_each_for_the_text_font() {
+    use std::path::Path;
+    use vtium_font_helper::describe::Face;
+    let face = |style: &str| Face {
+        family: "Atascii".to_owned(),
+        style: style.to_owned(),
+        version: Some("1.0".to_owned()),
+        outline: true,
+        monospaced: true,
+        scripts: vec!["Latin"],
+        groups: Vec::new(),
+        strikes: Vec::new(),
+        codepoints: 300,
+        coverage: vec![(0x20, 0x7e)],
+        coverage_cut: false,
+    };
+    let (mono, basic) = ([face("Mono")], [face("Basic")]);
+    let (mono_at, basic_at) = (
+        Path::new("/usr/share/fonts/atascii/Atascii-Mono.ttf"),
+        Path::new("/usr/share/fonts/atascii/Atascii-Basic.ttf"),
+    );
+    let fonts: Vec<(&Path, &[Face], String)> = vec![
+        (basic_at, &basic, format!("outline:{}", basic_at.display())),
+        (mono_at, &mono, format!("outline:{}", mono_at.display())),
+    ];
+    for (faces, spelling, shown) in [
+        (&mono, &fonts[1].2, "Atascii Mono"),
+        (&basic, &fonts[0].2, "Atascii Basic"),
+    ] {
+        let face = &faces[0];
+        assert!(
+            vtium_config_core::fontset::fits(face, vtium_config_core::fontset::SetRole::Text),
+            "{shown}"
+        );
+        let pick = new_frit::text_pick(&fonts, face, spelling);
+        assert_eq!(pick.shown, shown);
+        assert_eq!(pick.lines, [format!("source={spelling}")], "{shown}");
+    }
+}
+
+/// Edit on a font set that names a font this machine lacks opens with
+/// the highlight on the first role that names it, where the fix of the
+/// missing font leaves the person to pick another: here the fallback,
+/// under a text font the machine has.
+#[test]
+fn edit_opens_on_the_role_that_names_a_font_this_machine_lacks() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let text = "name=gone\nsource=builtin:vtium-builtin\nsource=font:Gone Mono\n";
+    apply(
+        &mut shared,
+        &[Command::Change(UiChange::Document(Change::new(
+            "gone",
+            Edit::FontSet {
+                frit: "gone".to_owned(),
+                edit: FontSetEdit::Keep(text.to_owned()),
+            },
+        )))],
+    );
+    apply(
+        &mut shared,
+        &[Command::Change(UiChange::Document(Change::new(
+            "big",
+            Edit::Conf(vec![ConfEdit::LookKey {
+                name: "big".to_owned(),
+                key: "font-name",
+                value: Some("gone".to_owned()),
+            }]),
+        )))],
+    );
+    assert_eq!(
+        vtium_config_core::fontuse::lacks::of_set(&shared, "gone"),
+        ["Gone Mono"]
+    );
+    let form = forms::set_read::form_on(&shared, "gone").expect("the form on gone");
+    assert_eq!(form.row, Field::Fallback.row(), "{:?}", form.frit);
+    // a set that lacks nothing opens on its first row
+    let form = forms::set_read::form_on(&shared, "tiny5").expect("the form on tiny5");
+    assert_eq!(form.row, 0);
 }
 
 #[test]
@@ -310,7 +402,9 @@ fn other_lets_the_person_type_a_font_and_the_name_is_typed() {
     to_field(&mut tab, &shared, Field::Fallback);
     act(&mut tab, &shared, "list.system-fonts");
     screen(&tab, &shared, 100, 30, true);
-    let made = act(&mut tab, &shared, "end.layer.list");
+    // Other… is the first choice, above Leave empty, which the empty role
+    // holds and the list opens on
+    let made = act(&mut tab, &shared, "home.layer.list");
     assert!(made.is_empty());
     let made = act(&mut tab, &shared, "enter.layer.list");
     assert_eq!(tab.node(), "looks.new-frit.typing");
@@ -642,7 +736,9 @@ fn f1_on_the_form_says_what_a_font_set_is_and_each_role_holds() {
     ] {
         assert!(text.contains(&format!("{label}:")), "{label}: {text}");
     }
+    // the list opens on Other…, and the font under it says its file
     act(&mut tab, &shared, "list.system-fonts");
+    act(&mut tab, &shared, "down.layer.list");
     let text = tab.full_text(&shared).unwrap_or_default();
     assert!(
         text.contains("/usr/share/fonts/TTF/DejaVuSansMono.ttf"),

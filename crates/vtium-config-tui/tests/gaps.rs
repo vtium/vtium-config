@@ -142,7 +142,7 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
     let (mut app, _) = app_on(common::console_shared(Machine::Map));
     app.event(Event::Resize(app.size()));
     assert_eq!(app.shared().console.live, Live::Asking);
-    let out = press(&mut app, Key::char('u'));
+    let out = common::use_look(&mut app);
     assert!(
         out.iter()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
@@ -180,7 +180,7 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
     ));
     assert!(done.is_ok(), "{done:?}");
     let mut app = on_vtium(shared);
-    let out = press(&mut app, Key::char('u'));
+    let out = common::use_look(&mut app);
     assert!(
         out.iter()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
@@ -199,7 +199,7 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
 #[test]
 fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
     let mut app = on_vtium(common::console_shared(Machine::Map));
-    let used = press(&mut app, Key::char('u'));
+    let used = common::use_look(&mut app);
     assert!(
         matches!(used.as_slice(), [Effect::Trial { .. }, Effect::Wait(t)] if *t == using::TICK),
         "{used:?}"

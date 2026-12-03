@@ -319,16 +319,24 @@ impl Pane<'_> {
     }
 }
 
-/// The word beside a font set that the document adds or removes.
+/// The words beside a font set: that the document adds or removes it,
+/// and how many of the fonts its own sources name this machine lacks.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: a font set that lacks a font is marked so on the Looks tab.
 fn font_set_mark(shared: &Shared, name: &str) -> Option<String> {
     let document = shared.document();
     let sets = &document.content().font_sets;
     if sets.removed.contains(name) {
-        Some(words::REMOVED_AT_SAVE.to_owned())
-    } else if sets.kept.contains_key(name) && !document.installed().frits.contains_key(name) {
-        Some(words::NEW_NOT_SAVED.to_owned())
-    } else {
-        None
+        return Some(words::REMOVED_AT_SAVE.to_owned());
+    }
+    let new = (sets.kept.contains_key(name) && !document.installed().frits.contains_key(name))
+        .then_some(words::NEW_NOT_SAVED.to_owned());
+    let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name).len();
+    let missing = (lacks > 0).then(|| words::fonts_missing(lacks));
+    match (new, missing) {
+        (Some(new), Some(missing)) => Some(format!("{new} · {missing}")),
+        (new, missing) => new.or(missing),
     }
 }
 

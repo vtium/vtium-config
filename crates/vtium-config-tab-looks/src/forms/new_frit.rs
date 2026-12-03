@@ -5,9 +5,9 @@
 //! set's name comes after them, and the last row adds the font set.
 //!
 //! Enter on a role opens its choices in the list box under the role's
-//! line: the active fonts whose faces the font helper described as
-//! fitting the role, then Other…, which lets the person type a font the
-//! list lacks. A font that is not active is not offered. An active font
+//! line: first Other…, which lets the person type a font the list lacks,
+//! then the active fonts whose faces the font helper described as
+//! fitting the role. A font that is not active is not offered. An active font
 //! the font helper has not described yet, such as one that Read fonts
 //! again found a moment ago, follows the fonts that fit, named by its
 //! file and marked as waiting for its description, so it is never left
@@ -37,6 +37,7 @@
 //! - ADR-1205 D6: the roles and their order, box drawing apart from it.
 //! - ADR-1205 D4: only active fonts are offered.
 //! - ADR-1403 D11, its note of 2026-12-02: a font activated in the session is offered once described, and marked as waiting until then.
+//! - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list, and Edit opened by a missing font's fix highlights the role that names it.
 //! - ADR-1403 D8, "A draft's font set changes": a new font set is a change of the document, kept at once.
 //! - ADR-1403 D11, "The list box": a role's list opens under its line, and the search shows where its choices are many.
 //! - ADR-1403 D11, its note of 2026-11-29: Edit opens this form on a font set, and a proportional text font is said so.
@@ -473,7 +474,7 @@ pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
 /// The text font's pick for the file `spelling` names, whose face is
 /// `face`: its `source=` line, then each active file of the same family
 /// whose face is bold, italic or both, with its `style=` line.
-pub(crate) fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
+pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
     let mut lines = vec![format!("source={spelling}")];
     let mut styles = Vec::new();
     let family = squashed(&face.family);
@@ -514,11 +515,14 @@ fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
         .collect()
 }
 
-/// What can fill `field`'s role, as its list shows it. The roles but the
-/// text start with a choice that leaves the role empty, then come the
-/// active fonts that fit the role, the active fonts that wait for the
-/// font helper's description, marked so, and Other…. The text role
-/// offers the fonts built into vtium too, which are always active.
+/// What can fill `field`'s role, as its list shows it: Other… first, then
+/// for the roles but the text a choice that leaves the role empty, then
+/// the active fonts that fit the role and the active fonts that wait for
+/// the font helper's description, marked so. The text role offers the
+/// fonts built into vtium last, which are always active.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list.
 pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     let choice = |name: String, note: String, value| Choice { name, note, value };
     if field == Field::Box {
@@ -528,7 +532,9 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             .collect();
         return RoleChoices::new(field, out, frit);
     }
-    let mut out = Vec::new();
+    // Other… comes first, so a person who types their own font reaches
+    // it without scrolling a long list
+    let mut out = vec![choice(words::OTHER.to_owned(), String::new(), Value::Other)];
     if field != Field::Text {
         out.push(choice(
             words::LEAVE_EMPTY.to_owned(),
@@ -570,7 +576,6 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             )
         }));
     }
-    out.push(choice(words::OTHER.to_owned(), String::new(), Value::Other));
     RoleChoices::new(field, out, frit)
 }
 
