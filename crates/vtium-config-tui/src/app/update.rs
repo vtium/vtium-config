@@ -53,7 +53,7 @@ use vtium_config_widgets::keys::{Code, Key};
 /// The question before Use of a look whose font set lacks a font.
 ///
 /// References:
-/// - ADR-1403 D11, its note of 2026-12-03: [u]se on such a look asks first: Use anyway, Go to the font set, or Cancel.
+/// - ADR-1403 D11, its note of 2026-12-03: `[u]` Use on such a look asks first: Use anyway, Go to the font set, or Cancel.
 pub const LACKS_QUESTION: &str = "any.question.missing-font";
 
 /// Who acts on a row of the key table.
