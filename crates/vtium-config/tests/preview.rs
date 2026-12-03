@@ -96,8 +96,8 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
     // the detailed specimen's 323 characters (ADR-1201 D4): the built-in
     // font draws 220 of them at its 8x16 strike, U+25A1 as its hollow box,
     // and the CJK line, among others, is beyond its list; builtin:unscii-8,
-    // the spelling frits
-    // wrote before, draws its 8x8 strike, which holds the same list; then
+    // the spelling frits wrote before, draws its 8x8 strike, which holds
+    // the same list; then
     // how the helper made the superscripts and subscripts (ADR-1202 D14):
     // the 8x16 strike's at its own size scaled, and the 8x8 strike's,
     // drawn at 2x in the 16-pixel row, from the strike at 1x
