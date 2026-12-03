@@ -53,6 +53,21 @@ fn trusted_base(test: &str) -> Base {
     Base(base)
 }
 
+/// A run directory of a test's own with a short path, `/tmp` and a name
+/// from the process and a count, removed when the test ends: a control
+/// socket's path in it stays within a Unix socket's 108 bytes wherever the
+/// checkout and the build's target directory sit. A test hands it to
+/// `apply` through `places::with_run_dir`.
+fn short_run() -> Base {
+    use std::os::unix::fs::DirBuilderExt;
+    static COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = PathBuf::from(format!("/tmp/vtium-run-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::DirBuilder::new().mode(0o755).create(&dir).unwrap();
+    Base(dir)
+}
+
 /// A line that vtium ignores and that the installed batch file does
 /// not hold is refused: vtium-config never writes one itself, so it
 /// came from somewhere else.
@@ -1039,7 +1054,20 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
         .create(&runtime_dir)
         .unwrap();
     let runtime = Ok(runtime_dir);
-    let run = etc.join("run");
+    // the control socket's path must fit a Unix socket's, which a run
+    // directory beside the test's binary may not
+    let short = short_run();
+    let run = short.to_path_buf();
+    let install_under = |scratch: Scratch,
+                         plan: &Plan,
+                         targets: &Targets,
+                         helper: &Helper,
+                         runtime: &Result<PathBuf, String>,
+                         out: &mut dyn std::io::Write| {
+        crate::places::with_run_dir(&run, || {
+            install_under(scratch, plan, targets, helper, runtime, out)
+        })
+    };
     let targets = Targets {
         configdir: etc.clone(),
         frits: Ok(fonts.clone()),

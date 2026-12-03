@@ -596,11 +596,7 @@ fn stage_trial(
     batch: Option<&Staged>,
     out: &mut dyn Write,
 ) -> Result<Option<Trial>, String> {
-    let run = if targets.is_system() {
-        crate::places::run_dir()
-    } else {
-        Some(targets.configdir.join("run"))
-    };
+    let run = super::grant::run_dir(targets);
     let own = entries.iter().find_map(|e| match e {
         Entry::TrialVt(vt) => Some(*vt),
         _ => None,

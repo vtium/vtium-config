@@ -402,6 +402,10 @@ pub fn grant_turned_off(path: &str, off: &str) -> String {
     )
 }
 
+/// Why `apply` wrote no grant: this build of vtium-config has no folder
+/// of the VTs' run directories, as a test build that names none.
+pub const NO_RUN_DIR: &str = "vtium-config knows no folder where the running vtium has its control socket, so it wrote no grant.";
+
 /// Why `apply` wrote no grant at `path`, with the error `e`.
 pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
     format!("{path}: the grant of the live trial was not written: {e}")
