@@ -1,7 +1,7 @@
 //! What an install does after it writes `/etc/vtium/vtium.conf`. Each
 //! running vtium reloads the new files when root asks it on its control
 //! socket, and keeps its sessions, screens and scrollback. A change that
-//! only a restart applies, such as `cluster-width`, waits, and so does
+//! only a restart applies, such as `display-wait`, waits, and so does
 //! every change on a VT whose vtium is older than the reload and has no
 //! control socket. A head whose `vt` names VT N appears only on the vtium
 //! of VT N, which runs only where vtium is enabled. So after an install

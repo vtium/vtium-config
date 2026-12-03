@@ -297,7 +297,7 @@ fn the_book_s_laptop_reloads_and_asks_about_a_restart_only_for_a_key_that_waits(
         drafts: vec![
             ("size".to_owned(), book::SAVING_CONF.to_owned()),
             ("login".to_owned(), draft("login = /bin/sh")),
-            ("width".to_owned(), draft("cluster-width = single")),
+            ("wait".to_owned(), draft("display-wait = 9")),
         ],
         ..Setup::chapter_one()
     };
@@ -325,13 +325,13 @@ fn the_book_s_laptop_reloads_and_asks_about_a_restart_only_for_a_key_that_waits(
         )])))
     );
     // a key that waits for a restart asks first, saving nothing yet
-    let width = machine
-        .save("width", &Plan::default())
+    let wait = machine
+        .save("wait", &Plan::default())
         .expect("the question");
-    match &width.step {
+    match &wait.step {
         Step::Asks(q) => {
             assert_eq!(q.restart, [1]);
-            assert_eq!(q.keys, ["cluster-width"]);
+            assert_eq!(q.keys, ["display-wait"]);
             assert_eq!(q.reload, [1]);
         }
         other => panic!("{other:?}"),
@@ -341,7 +341,7 @@ fn the_book_s_laptop_reloads_and_asks_about_a_restart_only_for_a_key_that_waits(
         after: After::Restart,
         ..Plan::default()
     };
-    let restarted = machine.save("width", &yes).expect("the save after a yes");
+    let restarted = machine.save("wait", &yes).expect("the save after a yes");
     match &restarted.step {
         Step::Done(Some(outcome)) => assert_eq!(outcome.applied, Applied::Done(vec![1])),
         other => panic!("{other:?}"),
