@@ -20,7 +20,7 @@ use vtium_config_core::preview::{self, console};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
-use vtium_config_widgets::tab::FindItem;
+use vtium_config_widgets::tab::{FindItem, Tab};
 
 use crate::card::{self, Line};
 use crate::draw::{self, Panes, put, put_parts};
@@ -124,7 +124,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
         Item::Look(name) => {
             if let Some(look) = list::look(shared.document().text(), name) {
                 side_card(shared, &look, used, buf, panes.card, color);
-                look_preview(tab, shared, buf, &panes);
+                look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
                 caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
             }
         }
@@ -153,7 +153,7 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
             side_facts(&d, buf, panes.card, color);
             match item {
                 Item::FontSet(_) => {
-                    look_preview(tab, shared, buf, &panes);
+                    look_preview(tab, shared, buf, &panes, words::SET_PICTURE_TITLE);
                     caption(shared, None, buf, &panes, color);
                 }
                 Item::Scheme(_) => {
@@ -175,14 +175,24 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
     }
 }
 
-/// The preview's box under the card: in a vtium console, the console's
-/// own text in its font; elsewhere the place the picture of the console
-/// goes, which the shell draws there.
-fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes) {
+/// The preview's box under the card: where this terminal shows
+/// pictures, the place the picture of the sample drawn with the look goes,
+/// titled `drawn`, which the shell draws there, in a vtium console too.
+/// Where it shows none, or the look's size is automatic, the console's
+/// own text in its font in a vtium console, and elsewhere an empty box,
+/// whose line says why. With `p`, the picture of the console, as the
+/// console's own text in a vtium console.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look.
+fn look_preview(tab: &Looks, shared: &Shared, buf: &mut Buffer, panes: &Panes, drawn: &str) {
     let Some(rect) = panes.preview else { return };
-    let in_console = preview::text_preview(&shared.console);
+    let pictured = tab.preview(shared).is_some_and(|p| p.pictured(shared));
+    let in_console = preview::text_preview(&shared.console) && !pictured;
     let title = if tab.picture {
         words::PICTURE_TITLE
+    } else if pictured {
+        drawn
     } else {
         words::SAMPLE_TITLE
     };
@@ -317,13 +327,7 @@ fn side_card(shared: &Shared, look: &Look, used: &Used, buf: &mut Buffer, r: Rec
     if counts.all_active() {
         parts.push((words::ALL_ACTIVE.to_owned(), Role::Active));
     } else {
-        parts.push((
-            format!(
-                "○ {}",
-                words::fonts_not_active(missing::not_active(&counts))
-            ),
-            Role::Warning,
-        ));
+        parts.push((format!("○ {}", missing::counted(&counts)), Role::Warning));
     }
     put_parts(buf, r.x, y, &parts, color, r);
     if !counts.all_active() {

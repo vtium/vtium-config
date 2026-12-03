@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Pointer theme vtium's own pictures                              
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ File      /usr/share/vtium/pointers.svg                         
    broken                         │ State     ● active · trusted                                    
    latin1                         │ Used by   no look                                               
    minspec-16                     │                                                                 
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -28,7 +28,7 @@
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
    stray                          │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,14 +59,14 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
    broken                 │ Pointer theme vtium's own pictures                  
    latin1                 │                                                     
    minspec-16             │ File      /usr/share/vtium/pointers.svg             
-   proof                  │ State     ● active · trusted                        
+   proof · 1 font missing │ State     ● active · trusted                        
    tiny5                  │ Used by   no look                                   
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘ 
    Theme-00                       │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 .bbbbbbbbbbbbbb.....................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────

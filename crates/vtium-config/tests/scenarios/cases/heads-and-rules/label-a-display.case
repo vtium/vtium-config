@@ -5,7 +5,7 @@ see heads-and-rules/show-a-terminal-on-a-display
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [head console]
     vt = 5
 file etc/batch.conf

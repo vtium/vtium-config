@@ -1,11 +1,11 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 3 active │ ○ not all active                    
+ Show: All fonts ▾                         6 fonts · 2 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ Activates:                          
+ ▾ Bitmap                         2 fonts · 1 active          │ Activates:                          
    ▸ OpenType bitmaps             1 font · 0 active           │   ter-u16n.otb                      
-   ▸ Built into vtium             2 fonts · 2 active          │                                     
+   ▸ Built into vtium             1 font · 1 active           │                                     
  ▾ Outline                        4 fonts · 1 active          │ Stays off on purpose:               
    ▸ Monospace                    2 fonts · 1 active          │   DejaVuSansMono.ttf                
    ▸ Sans serif                   1 font · 0 active           │                                     
@@ -13,7 +13,7 @@
  ▾ Not installed                  a font set names it         │   JetBrains Mono: not installed     
    JetBrains Mono                 ✗ missing · big             │   NotoColorEmoji.ttf: /usr/local/s… 
   ─────────────────────────────────────────────────────────── │   Mine-Regular.ttf: /home/user/.lo… 
- ▸ Active fonts                   3 fonts                     │                                     
+ ▸ Active fonts                   2 fonts                     │                                     
                                                               │ [A] or [Enter] activates them as o… 
                                                               │                                     
                                                               │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
+ [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,15 +59,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 3 active │ ○ not all active            
+ Show: All fonts ▾             6 fonts · 2 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 3 fonts · 2 active      │ Activates:                  
+ ▾ Bitmap                 2 fonts · 1 active      │ Activates:                  
    ▸ OpenType bitmaps     1 font · 0 active       │   ter-u16n.otb              
-   ▸ Built into vtium     2 fonts · 2 active      │                             
+   ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                4 fonts · 1 active      │ Stays off on purpose:       
    ▸ Monospace            2 fonts · 1 active      │   DejaVuSansMono.ttf        
    ▸ Sans serif           1 font · 0 active       │                             
@@ -75,7 +75,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ▾ Not installed          a font set names it     │   JetBrains Mono: not inst… 
    JetBrains Mono         ✗ missing · big         │   NotoColorEmoji.ttf: /usr… 
   ─────────────────────────────────────────────── │   Mine-Regular.ttf: /home/… 
- ▸ Active fonts           3 fonts                 │                             
+ ▸ Active fonts           2 fonts                 │                             
 ┌ sample characters ────────────────────────────┐ │ [A] or [Enter] activates t… 
 │                                               │ │                             
 │                                               │ │                             
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 901 active │ ○ not all active                    
+ Show: All fonts ▾                    3001 fonts · 900 active │ ○ not all active                    
  ○ not all active · Activate needed fonts (1)                 │                                     
- ▾ Bitmap                         1202 fonts · 402 active     │ Activates:                          
+ ▾ Bitmap                         1201 fonts · 401 active     │ Activates:                          
    ▸ Console fonts (PSF)          350 fonts · 300 active      │   Family0005-Regular.ttf            
    ▸ Proportional                 500 fonts · 100 active      │                                     
    ▸ Symbols and glyphs           350 fonts · 0 active        │ Stays off on purpose:               
-   ▸ Built into vtium             2 fonts · 2 active          │   Family0004-Regular.ttf            
+   ▸ Built into vtium             1 font · 1 active           │   Family0004-Regular.ttf            
  ▾ Outline                        1800 fonts · 499 active     │                                     
    ▸ Monospace                    400 fonts · 299 active      │ Cannot be activated:                
    ▸ Sans serif                   1000 fonts · 200 active     │   Nowhere Mono: not installed       
@@ -129,7 +129,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  ▾ Not installed                  a font set names it         │   Mine-0002.ttf: /home/user/.local… 
    Nowhere Mono                   ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │ [A] or [Enter] activates them as o… 
- ▸ Active fonts                   901 fonts                   │                                     
+ ▸ Active fonts                   900 fonts                   │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
+ [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,17 +173,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrrrrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
+.bbbrrrrrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 901 active │ ○ not all active            
+ Show: All fonts ▾        3001 fonts · 900 active │ ○ not all active            
  ○ not all active · Activate needed fonts (1)     │                             
- ▾ Bitmap                 1202 fonts · 402 active │ Activates:                  
+ ▾ Bitmap                 1201 fonts · 401 active │ Activates:                  
    ▸ Console fonts (PSF)  350 fonts · 300 active  │   Family0005-Regular.ttf    
    ▸ Proportional         500 fonts · 100 active  │                             
    ▸ Symbols and glyphs   350 fonts · 0 active    │ Stays off on purpose:       
-   ▸ Built into vtium     2 fonts · 2 active      │   Family0004-Regular.ttf    
+   ▸ Built into vtium     1 font · 1 active       │   Family0004-Regular.ttf    
  ▾ Outline                1800 fonts · 499 active │                             
    ▸ Monospace            400 fonts · 299 active  │ Cannot be activated:        
    ▸ Sans serif           1000 fonts · 200 active │   Nowhere Mono: not instal… 

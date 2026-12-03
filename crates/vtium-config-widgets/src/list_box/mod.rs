@@ -19,10 +19,12 @@
 //! move it to the ends or by the rows shown, and Enter keeps it. Esc
 //! closes the box and changes nothing. A click on a choice highlights it,
 //! and a click on the choice already highlighted keeps it, as Enter does.
-//! While the line has more choices than the box shows, and the box's node
-//! names fields for the search, `?` or a click on the foot's `[?] Search`
-//! opens the search row on the choices' text. A kept filter's first Esc
-//! clears it.
+//! Where the box's node names fields for the search, Ctrl+F or `?`, which
+//! the shell hands the box as `?`, opens the search row on the choices'
+//! text, and so does a click on the foot's `[Ctrl+F] Search`, which a box
+//! that scrolls shows. While the person types there, Enter keeps the
+//! highlighted choice, as Enter in the box does, and Esc closes the
+//! search and leaves the box open with every choice.
 //!
 //! References:
 //! - ADR-1206 D8: one widget in this crate, drawn in the place a tab
@@ -31,6 +33,8 @@
 //!   choices are many.
 //! - ADR-1403 D11, "The list box": its keys and clicks, and the search
 //!   it offers on a long list.
+//! - ADR-1403 D11, its note of 2026-12-02: Ctrl+F opens the box's search
+//!   on any list box whose node names fields, and Enter in it picks.
 //! - ADR-1206 D10: a list box with many choices scrolls and stays
 //!   readable.
 
@@ -72,7 +76,8 @@ pub struct Places {
     pub rect: Rect,
     /// Each row shown, and the number of the choice it holds.
     pub rows: Vec<(Rect, usize)>,
-    /// The foot's `[?] Search`, where the box offers the search.
+    /// The foot's `[Ctrl+F] Search`, where the box scrolls and offers the
+    /// search.
     pub search: Option<Rect>,
 }
 
@@ -159,11 +164,17 @@ impl ListBox {
         Rect::new(x, top, width, height)
     }
 
-    /// Whether the box, drawn in `rect`, offers the search: its line has
-    /// more choices than the box shows, and its node names the fields the
-    /// search matches.
+    /// Whether the box, drawn in `rect`, shows the search in its foot: its
+    /// line has more choices than the box shows, and its node names the
+    /// fields the search matches.
     pub fn offers_search<C>(&self, choices: &dyn Choices<C>, rect: Rect) -> bool {
-        choices.more_than_shown(rect.height) && !contract::search(self.node).is_empty()
+        choices.more_than_shown(rect.height) && self.searchable()
+    }
+
+    /// Whether the box's search opens on Ctrl+F: its node names the fields
+    /// the search matches, however many choices it holds.
+    pub fn searchable(&self) -> bool {
+        !contract::search(self.node).is_empty()
     }
 
     /// Acts on `key`, for the box drawn in `rect`.
@@ -171,6 +182,14 @@ impl ListBox {
         // the key acts on what the person saw drawn in `rect`
         self.settle(choices, rect);
         if let Some(filter) = self.filter.as_mut().filter(|f| f.typing()) {
+            // Enter in the search keeps the highlighted choice, as Enter
+            // in the box does; with nothing matching it does nothing
+            if *key == Key::plain(Code::Enter) {
+                return match filter.highlighted() {
+                    Some(_) => self.kept(choices),
+                    None => Outcome::Ignored,
+                };
+            }
             return match filter.key(key) {
                 search::Outcome::Typed | search::Outcome::Kept => {
                     self.follow_filter(choices, rect);
@@ -352,14 +371,14 @@ impl ListBox {
         }
     }
 
-    /// `?`: opens the search where the box offers it, or puts the cursor
-    /// back in a kept filter's entry.
-    fn search<C>(&mut self, choices: &dyn Choices<C>, rect: Rect) -> Outcome<C> {
+    /// Ctrl+F or `?`: opens the search where the box's node names fields,
+    /// or puts the cursor back in a kept filter's entry.
+    fn search<C>(&mut self, choices: &dyn Choices<C>, _rect: Rect) -> Outcome<C> {
         if let Some(filter) = self.filter.as_mut() {
             filter.key(&Key::char('?'));
             return Outcome::Searched;
         }
-        if !self.offers_search(choices, rect) {
+        if !self.searchable() {
             return Outcome::Ignored;
         }
         let list = ChoiceList {

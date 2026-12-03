@@ -6,7 +6,7 @@
  @@ settings                                                                                        
    1 -font-size=12                                                                                  
    1 +# mine                                                                                        
-   2 +font-name=unifont                                                                             
+   2 +font-name=vtium-builtin                                                                       
      3  version = 1                                                                                 
                                                                                                     
  @@ [look big]                                                                                      
@@ -68,7 +68,7 @@
  @@ settings                                                                    
    1 -font-size=12                                                              
    1 +# mine                                                                    
-   2 +font-name=unifont                                                         
+   2 +font-name=vtium-builtin                                                   
      3  version = 1                                                             
                                                                                 
  @@ [look big]                                                                  

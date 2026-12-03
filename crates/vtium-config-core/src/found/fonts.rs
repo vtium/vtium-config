@@ -206,13 +206,9 @@ impl Fonts {
     }
 }
 
-/// The fonts built into vtium, by the names a font set gives them.
+/// The font built into vtium, by the name `font-name` gives it.
 fn built_in() -> Vec<&'static str> {
-    crate::frit::RESERVED
-        .iter()
-        .copied()
-        .filter(|n| vtium_font::set::builtin(n).is_some())
-        .collect()
+    crate::frit::RESERVED.to_vec()
 }
 
 /// The font files at `places`, each with its trust mark under the rule of

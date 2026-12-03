@@ -115,7 +115,7 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.scheme-edit.list",
         "looks.scheme-edit.typing",
     ];
-    let ours = |n: &str| nodes.contains(&n) || n == "any.search";
+    let ours = |n: &str| nodes.contains(&n) || n == "any.search.list";
     for (machine, build) in machines() {
         let shared = build();
         // each state of the tab, reached by its keys
@@ -560,7 +560,7 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
     let p = tab.preview(&shared).unwrap_or_else(|| panic!("no preview"));
     assert_eq!(p.font.as_deref(), Some("proof"));
     assert!(
-        matches!(p.shows, Shows::Size { points: 11 }),
+        matches!(p.shows, Shows::Size { points: 11, .. }),
         "{:?}",
         p.shows
     );

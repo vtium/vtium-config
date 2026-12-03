@@ -1,7 +1,7 @@
 == families 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                        14 fonts · 4 active │ Noto Serif Bold                     
+ Show: All fonts ▾                        13 fonts · 3 active │ Noto Serif Bold                     
  ○ not all active · workstation's fonts: 1 missing            │                                     
  ▾ Outline                        11 fonts · 2 active         │ file    NotoSerif-Bold.ttf          
    ▾ Monospace                    6 fonts · 2 active          │ folder  /usr/share/fonts/noto       
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,11 +59,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == families 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾            14 fonts · 4 active │ Noto Serif Bold             
+ Show: All fonts ▾            13 fonts · 3 active │ Noto Serif Bold             
  ○ not all active · workstation's fonts: 1 missing│                             
      ▸ DejaVu Sans Mono   ● active · Regular · 1 …│ file    NotoSerif-Bold.ttf  
      ▾ Liberation Mono    ○ not active · Regular …│ folder  /usr/share/fonts/n… 
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,4 +111,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr................bbbbbrrrrrr.bbbrrrrrr

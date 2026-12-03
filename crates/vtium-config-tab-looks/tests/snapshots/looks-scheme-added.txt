@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme new-scheme                                         
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ new, not saved                                                  
    broken                         │ File      /etc/vtium/palettes/new-scheme.palette                
    latin1                         │ State     ● active                                              
    minspec-16                     │ Used by   no look                                               
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -67,7 +67,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    broken                 │                                                     
    latin1                 │ new, not saved                                      
    minspec-16             │ File      /etc/vtium/palettes/new-scheme.palette    
-   proof                  │ State     ● active                                  
+   proof · 1 font missing │ State     ● active                                  
    tiny5                  │ Used by   no look                                   
  Color schemes            │                                                     
    legacy                 │                                                     

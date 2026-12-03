@@ -95,6 +95,10 @@ struct Console {
 enum Kind {
     /// vtium, with font operations on or off.
     Vtium { ops: bool },
+    /// vtium with font operations on and kitty graphics on, as a console
+    /// built with images draws pictures.
+    #[cfg(feature = "kitty-check")]
+    Pictures,
     /// A terminal that answers DA1 alone.
     Da1Only,
 }
@@ -132,7 +136,24 @@ impl Console {
         let thread = std::thread::spawn(move || {
             let mut t = Terminal::new(cols, rows, 0);
             t.set_version("vtium(test)").expect("printable");
-            t.set_font_ops(matches!(kind, Kind::Vtium { ops: true }));
+            #[cfg(feature = "kitty-check")]
+            if kind == Kind::Pictures {
+                use vtium_term::ImageString;
+                use vtium_term::images::{Kitty, Switches};
+                t.screen_mut().set_image_limit(1 << 26);
+                t.screen_mut().set_image_cell(8, 16).expect("a cell");
+                t.set_image_switches(Switches {
+                    sixel: false,
+                    kitty: true,
+                    iterm2: false,
+                });
+                t.set_image_handler(ImageString::Kitty, Some(Box::new(Kitty::default())));
+            }
+            #[cfg(feature = "kitty-check")]
+            let ops = matches!(kind, Kind::Vtium { ops: true } | Kind::Pictures);
+            #[cfg(not(feature = "kitty-check"))]
+            let ops = matches!(kind, Kind::Vtium { ops: true });
+            t.set_font_ops(ops);
             assert!(t.set_font_name("unifont"));
             // The console keeps the name of the font set it draws in as it
             // takes each switch, rather than asking its terminal with an OSC
@@ -150,7 +171,15 @@ impl Console {
                 let bytes = &kept[..];
                 let mut replies = Vec::new();
                 match kind {
-                    Kind::Vtium { .. } => {
+                    Kind::Da1Only => {
+                        t.input(bytes);
+                        let _ = t.take_replies();
+                        if bytes.windows(3).any(|w| w == b"\x1b[c") {
+                            replies = b"\x1b[?62c".to_vec();
+                        }
+                    }
+                    // vtium, with or without pictures
+                    _ => {
                         let mut rest = bytes;
                         while !rest.is_empty() {
                             let taken = t.input(rest);
@@ -173,13 +202,6 @@ impl Console {
                             rest = &rest[taken..];
                         }
                         replies = t.take_replies();
-                    }
-                    Kind::Da1Only => {
-                        t.input(bytes);
-                        let _ = t.take_replies();
-                        if bytes.windows(3).any(|w| w == b"\x1b[c") {
-                            replies = b"\x1b[?62c".to_vec();
-                        }
                     }
                 }
                 {
@@ -765,6 +787,125 @@ fn the_screen_fits_80x25_and_100x30() {
     }
 }
 
+/// The Looks tab's picture of a look, read from the kitty graphics the
+/// TUI writes. The console's terminal answers kitty graphics' query only
+/// when built with images, under the `kitty-check` feature.
+#[cfg(feature = "kitty-check")]
+mod look_picture {
+    use vtium_config_tab_looks::words::{LOOK_PICTURE_TITLE, SAMPLE_TITLE};
+
+    use super::*;
+
+    /// A look in the built-in font set, which the font helper draws
+    /// wherever the test runs, at a size and in a color scheme of its own,
+    /// so the Looks tab draws its picture.
+    const LOOK_PICTURED: &str = "font-name=unifont\nversion = 1\n[look eight]\nfont-name = vtium-builtin\nfont-size = 12\npalette = solarized\n";
+
+    /// The kitty graphics image id of the preview's picture.
+    const PREVIEW_IMAGE: &str = "i=1201,";
+
+    /// The bytes of standard base64 `text`, padding and all.
+    fn base64(text: &[u8]) -> Vec<u8> {
+        let value = |c: u8| match c {
+            b'A'..=b'Z' => Some(c - b'A'),
+            b'a'..=b'z' => Some(c - b'a' + 26),
+            b'0'..=b'9' => Some(c - b'0' + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        };
+        let sextets: Vec<u8> = text.iter().filter_map(|&c| value(c)).collect();
+        let mut out = Vec::new();
+        for chunk in sextets.chunks(4) {
+            let n = chunk
+                .iter()
+                .enumerate()
+                .fold(0u32, |n, (i, &v)| n | u32::from(v) << (18 - 6 * i));
+            let bytes = n.to_be_bytes();
+            out.extend_from_slice(&bytes[1..chunk.len()]);
+        }
+        out
+    }
+
+    /// The last picture the TUI showed as the preview's image in `written`:
+    /// its width, its height and its RGBA pixels, from the kitty graphics
+    /// commands that carry it, chunk by chunk.
+    fn last_picture(written: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+        let text = String::from_utf8_lossy(written);
+        let start = text.rfind(&format!("\x1b_Ga=T,f=32,t=d,{PREVIEW_IMAGE}"))?;
+        let mut size = (0u32, 0u32);
+        let mut rgba = Vec::new();
+        for command in text[start..].split("\x1b_G").skip(1) {
+            let (keys, rest) = command.split_once(';')?;
+            let payload = rest.split("\x1b\\").next()?;
+            for key in keys.split(',') {
+                match key.split_once('=') {
+                    Some(("s", n)) => size.0 = n.parse().ok()?,
+                    Some(("v", n)) => size.1 = n.parse().ok()?,
+                    _ => {}
+                }
+            }
+            rgba.extend(base64(payload.as_bytes()));
+            if keys.contains("m=0") {
+                let whole = usize::try_from(size.0 * size.1 * 4).ok()?;
+                return (rgba.len() == whole).then_some((size.0, size.1, rgba));
+            }
+        }
+        None
+    }
+
+    /// In a vtium console that shows pictures, the Looks tab's preview of a
+    /// look is a picture of the sample drawn with the look, not the
+    /// console's own text: the font helper draws it in the look's font set at
+    /// its size, the line under the box names them, and the picture fills
+    /// the box on the look's color scheme's background, with the text in its
+    /// foreground and none of the grey paper of the Fonts tab's specimen.
+    ///
+    /// References:
+    /// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look, on the look's own background.
+    #[test]
+    fn in_a_vtium_console_the_looks_preview_is_a_picture_drawn_with_the_look() {
+        if let Some(why) = script::qemu_without_seccomp() {
+            eprintln!("skipped: {why}");
+            return;
+        }
+        let (master, slave) = pair(100, 30);
+        let (root, fonts) = fixture("look-picture");
+        std::fs::write(root.join("vtium.conf"), LOOK_PICTURED).expect("vtium.conf");
+        let mut c = Console::start(master, 100, 30, Kind::Pictures, TAKES);
+        let child = tui(&slave, &root, &fonts);
+        to_looks(&mut c);
+        highlighted(&c, "eight");
+        let screen = c.until("showed the look's picture", |s| {
+            last_picture(&s.written).is_some() && s.screen.contains("vtium-builtin at 12 pt")
+        });
+        assert!(screen.contains(LOOK_PICTURE_TITLE), "{screen}");
+        assert!(!screen.contains(SAMPLE_TITLE), "{screen}");
+        let (width, height, rgba) = last_picture(&c.written()).expect("a picture");
+        // the box's inside is 61 columns of the terminal's assumed 8×16
+        // cells, and the picture fills it in whole rows of them
+        assert_eq!(width, 61 * 8, "{width}×{height}");
+        assert!(height >= 3 * 16 && height % 16 == 0, "{width}×{height}");
+        let solarized = vtium_term::Palette::named("solarized").expect("solarized");
+        let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
+        let pixels: Vec<[u8; 3]> = rgba.chunks(4).map(|p| [p[0], p[1], p[2]]).collect();
+        let (bg, fg) = (rgb(solarized.bg()), rgb(solarized.fg()));
+        // the picture's last pixel is past the sample, on the background
+        assert_eq!(pixels.last(), Some(&bg));
+        let on_bg = pixels.iter().filter(|&&p| p == bg).count();
+        let in_fg = pixels.iter().filter(|&&p| p == fg).count();
+        assert!(on_bg * 2 > pixels.len(), "{on_bg} of {}", pixels.len());
+        assert!(in_fg > 100, "the sample's text in the foreground: {in_fg}");
+        assert!(
+            !pixels.contains(&[0x10, 0x10, 0x10]),
+            "none of the specimen's grey paper"
+        );
+        c.key(b"q");
+        assert_eq!(status(child), 0);
+        c.drained(&slave);
+    }
+}
+
 /// `vtium-config use-frit NAME` on the pty, as its controlling terminal.
 fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
     let (master, slave) = pair(80, 25);
@@ -772,6 +913,8 @@ fn set(name: &str, kind: Kind) -> (i32, String, Vec<String>) {
         Kind::Vtium { ops: true } => "vtium",
         Kind::Vtium { ops: false } => "ops-off",
         Kind::Da1Only => "da1",
+        #[cfg(feature = "kitty-check")]
+        Kind::Pictures => "pictures",
     };
     let (root, fonts) = fixture(&format!("set-{name}-{label}"));
     let c = Console::start(master, 80, 25, kind, TAKES);
@@ -889,7 +1032,7 @@ fn no_sudo(root: &Path) -> PathBuf {
 fn saving_into_directories_not_the_system_s_installs_as_the_user() {
     let (master, slave) = pair(100, 30);
     let (root, fonts) = fixture("save");
-    let conf = format!("font-frits={}\nfont-name=unifont\n", fonts.display());
+    let conf = format!("font-frits={}\nfont-name=vtium-builtin\n", fonts.display());
     std::fs::write(root.join("vtium.conf"), &conf).expect("vtium.conf");
     let vtium = console_bin::vtium();
     let sudo = no_sudo(&root);

@@ -1,7 +1,7 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
    minspec-16             │ Pointer theme Adwaita
-   proof                  │
+   proof · 1 font missing │
    tiny5                  │ Folder    /usr/share/icons/Adwaita
  Color schemes            │           every file in it is active while the fol…
    legacy                 │ State     ○ not active · trusted

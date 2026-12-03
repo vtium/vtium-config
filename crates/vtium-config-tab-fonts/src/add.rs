@@ -455,14 +455,6 @@ pub fn lines(adding: &Adding, width: usize) -> Vec<FactLine> {
     out
 }
 
-/// Whether the question's list box offers its search: where its choices
-/// are more than it shows at once.
-pub fn offers_search(tab: &Fonts, shared: &Shared, adding: &Adding) -> bool {
-    adding
-        .list
-        .offers_search(&Asked::of(adding), rect(tab, shared, adding))
-}
-
 /// Draws the question's list box over the list.
 pub fn draw(tab: &Fonts, adding: &Adding, shared: &Shared, buf: &mut Buffer, color: bool) {
     adding

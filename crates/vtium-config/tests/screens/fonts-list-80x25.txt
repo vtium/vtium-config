@@ -1,10 +1,10 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ DejaVu Sans Mono Regular
+ Show: All fonts ▾             6 fonts · 3 active │ DejaVu Sans Mono Regular
  ○ not all active · workstation's fonts: 1 missing│
- ▾ Bitmap                 3 fonts · 2 active      │ file    DejaVuSansMono.ttf
+ ▾ Bitmap                 2 fonts · 1 active      │ file    DejaVuSansMono.ttf
    ▸ OpenType bitmaps     1 font · 0 active       │ folder  /usr/share/fonts/T…
-   ▸ Built into vtium     2 fonts · 2 active      │ kind    outline, monospace…
+   ▸ Built into vtium     1 font · 1 active       │ kind    outline, monospace…
  ▾ Outline                4 fonts · 2 active      │ covers  Latin, Greek, Cyri…
    ▾ Monospace            2 fonts · 2 active      │ sizes   any
      ▸ Cullet Mono        ● active · Regular · 1 …│ state   ● active
@@ -22,4 +22,4 @@
 │                                               │ │
 └───────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit

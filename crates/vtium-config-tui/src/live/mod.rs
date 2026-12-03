@@ -67,6 +67,14 @@ pub const INSTALL_FONT: &str = "y.question.system-font";
 /// the fonts and leaves them not active.
 pub const INSTALL_ONLY: &str = "n.question.system-font";
 
+/// The action that Enter on the question before Use of a look whose font
+/// set lacks a font hands the shell: Use goes on as if nothing lacked.
+pub const USE_ANYWAY: &str = "enter.question.missing-font";
+
+/// The action that `[f]` on that question hands the shell: the fix of the
+/// set's missing font, which opens the set's form on the role.
+pub const GO_TO_SET: &str = "f.question.missing-font";
+
 /// How long the TUI waits for the terminal's answers at start, and for the
 /// replies still due when it leaves.
 pub const WAIT: Duration = Duration::from_secs(1);
@@ -112,6 +120,9 @@ pub struct State {
     /// The font root just granted a trial of, which the next Use of it
     /// goes ahead with once.
     pub granted: Option<String>,
+    /// The look and its font set, while the question before Use of a look
+    /// whose font set lacks a font is open.
+    pub lacking: Option<(String, String)>,
 }
 
 /// The switch that starts Use, while the console's answers to it are due:

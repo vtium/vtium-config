@@ -4,9 +4,9 @@ The console's font.
 
 The value is the name of a font set (a frit file, `NAME.vtfrit` in `/etc/vtium/fonts`). It can also be the name of a kbd console font, or the absolute path of a font file, such as a PSF, BDF or TrueType font; vtium then uses that one font.
 
-When unset, vtium uses vconsole.conf's font, else the font set `cullet-mono`, then `terminus`. If vtium cannot find the font, it uses its built-in font and logs why.
+When unset, vtium uses the font set `cullet-mono` (outline), else `terminus` (bitmap). If vtium cannot find the font, it uses its built-in font and logs why.
 
-vtium uses `terminus` when it cannot use `cullet-mono`, and the minspec build, the smallest build, uses `terminus` alone.
+vtium does not read the console font that vconsole.conf names. To use that font, name it here. The minspec build, the smallest build, tries `terminus` first and `cullet-mono` after it. Where vtium can use neither set and GNU Unifont is installed, Unifont draws the characters the built-in font lacks, and the font is named `vtium-builtin+unifont`.
 
   Default    unset
   Now        unset, default

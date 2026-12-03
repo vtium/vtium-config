@@ -152,7 +152,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
     }
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
-    for font in ["unifont", "unscii-8", "unifont-icons"] {
+    for font in ["vtium-builtin", "unifont-icons"] {
         let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), 16, back)) {
             Helped::Celled { cell, .. } => cell.unwrap_or_else(|e| panic!("{font}: {e}")),
             other => panic!("{font}: a cell: {other:?}"),
@@ -195,9 +195,12 @@ fn screen_shot(
         display,
         grid,
         screen: vec![line; grid.1],
-        palette: "legacy".to_owned(),
+        palette: vtium_config::specimen::SchemeColors::of(
+            &vtium_term::Palette::named("legacy").expect("legacy"),
+        ),
         color: true,
         max: (320, 300),
+        fill: false,
         filter: None,
     }
 }
@@ -471,12 +474,12 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
-    let (cell, face_height) = match answer(|back| plain_tools.cell("unscii-8".to_owned(), 16, back))
-    {
-        Helped::Celled { cell, .. } => cell.expect("unscii-8's cell"),
-        other => panic!("a cell: {other:?}"),
-    };
-    let shot = screen_shot("unscii-8", cell, face_height);
+    let (cell, face_height) =
+        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), 16, back)) {
+            Helped::Celled { cell, .. } => cell.expect("the built-in font's cell"),
+            other => panic!("a cell: {other:?}"),
+        };
+    let shot = screen_shot("vtium-builtin", cell, face_height);
     let plain = painted(&plain_tools, &shot).expect("a picture");
     assert!(
         plain.rgba.chunks(4).any(|px| px[..3] != [0, 0, 0]),

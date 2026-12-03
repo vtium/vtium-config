@@ -4,12 +4,12 @@
 
    Text font          none
    Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Symbols and icons │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji             │ ○ unifont           built in                                │
-   Fallback          │ ○ unscii-8          built in                                │
-   Name              │ ○ Other…                                                    │
-   Add this font set └─────────────────────────────────────────────────────────────┘
+   Scripts           │ ○ Other…                                                    │
+   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Fallback          │ ○ vtium-builtin     built in                                │
+   Name              └─────────────────────────────────────────────────────────────┘
+   Add this font set
 
  vtium tries the fonts in row order; each one supplies what those above lack.
 
@@ -27,4 +27,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit

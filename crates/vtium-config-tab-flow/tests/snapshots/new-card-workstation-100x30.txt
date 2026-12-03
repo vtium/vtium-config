@@ -27,4 +27,4 @@
                                                                                                     
  Picked terminal-1 into NEW PATH.                                                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Set  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More                [q] Quit 
+ [Esc] Back  [Enter] Set  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find           [q] Quit 

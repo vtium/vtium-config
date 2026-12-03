@@ -5,7 +5,7 @@ see looks/make-a-look-and-use-it-on-the-console
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [look big]
     font-name = mono
     font-size = 24

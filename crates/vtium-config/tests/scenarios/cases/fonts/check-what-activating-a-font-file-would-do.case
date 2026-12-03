@@ -5,7 +5,7 @@ see fonts/use-a-font-file-that-is-not-active
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [head console]
     vt = 5
 file etc/batch.conf

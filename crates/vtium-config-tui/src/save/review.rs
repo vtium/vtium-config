@@ -5,7 +5,9 @@
 //! the active resources it changes, each kind under its own heading, or
 //! "fonts unchanged"; then the problems the check reports, those it
 //! refuses the file for first; then when each part of the change takes
-//! effect. Where the check refuses the file, the review says what the
+//! effect. A font that a font set names and this machine lacks comes
+//! before all of these, with what Enter, `[f]` and Esc do about it: save
+//! anyway, go to the font set, or cancel. Where the check refuses the file, the review says what the
 //! person can do: fix the problems, come back later, since the draft
 //! already keeps every change, or save anyway, and what saving anyway
 //! means for the console. Save stays on the action bar.
@@ -16,6 +18,7 @@
 //!   words that say what the person can do.
 //! - ADR-1403 D11, "The frame": the problems that stop Save first, then
 //!   the warnings, as the Problems list orders them.
+//! - ADR-1403 D11, its note of 2026-12-03: a font set's missing font is named before Save installs, with Save anyway, Go to the font set and Cancel.
 //! - ADR-1201 D5: the step after the install offers to start vtium on
 //!   the VTs the heads name.
 //! - ADR-1406 D9: each running vtium reloads the saved files, the batch
@@ -25,6 +28,7 @@
 use vtium_config_core::batch;
 use vtium_config_core::drafts::{FritEdit, says_no_route};
 use vtium_config_core::effect::{Offer, Parts};
+use vtium_config_core::fixes::{Fix, Kind as FixKind, missing_font};
 use vtium_config_core::found::Kind;
 use vtium_config_core::ui::Shared;
 use vtium_config_core::versions::diff;
@@ -157,6 +161,26 @@ impl Review {
         self.lines_marked().1
     }
 
+    /// The fix of the first font set that names a font this machine
+    /// lacks, among the problems the check finds and does not refuse the
+    /// file for: `[f]` plays it, which opens the set's form on the role
+    /// that names the font. `None` where no set lacks a font.
+    ///
+    /// References:
+    /// - ADR-1403 D11, its note of 2026-12-03: Save names a set's missing font before it installs, with Save anyway, Go to the font set and Cancel.
+    pub fn lacking(&self) -> Option<&Fix> {
+        self.lacks().first().map(|p| &p.fix)
+    }
+
+    /// The problems that say a font set names a font this machine lacks,
+    /// which the review lists first, and which Save does not refuse.
+    fn lacks(&self) -> Vec<&Problem> {
+        self.problems
+            .iter()
+            .filter(|p| p.fix.kind == FixKind::FontMissing && !refuses(p))
+            .collect()
+    }
+
     /// `[w]`: the whole file, or only its changes again.
     pub fn toggle_whole(&mut self) {
         self.whole = !self.whole;
@@ -197,6 +221,25 @@ impl Review {
         if let Some(note) = &self.note {
             out.push((format!(" {note}"), Role::Warning));
         }
+        // a font set that lacks a font is said first, before the changes,
+        // so it is read before Save installs the set
+        let lacks = self.lacks();
+        if !lacks.is_empty() {
+            out.push((String::new(), Role::Row));
+            out.push((format!(" {}", words::lacks(lacks.len())), Role::Warning));
+            // the font and its set, short enough for one line at 80
+            // columns; the Problems list holds the check's whole text
+            out.extend(lacks.iter().map(|p| {
+                let font = missing_font(&p.line).unwrap_or(&p.line);
+                let set = p.fix.item.as_deref().unwrap_or_default();
+                (
+                    format!("   {}", words::lacks_font(font, set)),
+                    Role::Warning,
+                )
+            }));
+            out.push((format!(" {}", words::LACKS_CHOICES), Role::Row));
+            out.push((format!(" {}", words::LACKS_MEANS), Role::Dim));
+        }
         out.push((String::new(), Role::Row));
         if self.whole {
             out.push((format!(" {}", words::WHOLE_FILE), Role::Heading));
@@ -235,9 +278,17 @@ impl Review {
     /// check refuses the file for, where there is one.
     fn problem_lines(&self, out: &mut Lines) -> Option<(usize, usize)> {
         let stop = self.refusing();
-        let warn: Vec<&Problem> = self.problems.iter().filter(|p| !refuses(p)).collect();
+        // the fonts a font set lacks are listed at the top of the review
+        let warn: Vec<&Problem> = self
+            .problems
+            .iter()
+            .filter(|p| !refuses(p) && p.fix.kind != FixKind::FontMissing)
+            .collect();
+        let lacks = self.lacks().len();
         if stop.is_empty() && warn.is_empty() {
-            out.push((format!(" {}", words::NO_PROBLEMS), Role::Dim));
+            if lacks == 0 {
+                out.push((format!(" {}", words::NO_PROBLEMS), Role::Dim));
+            }
             return None;
         }
         let place_w = self

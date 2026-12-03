@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Rename dusk                                                     
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ Name         dusk                                               
    broken                         │ Follows it   vtium.conf                                         
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof                          │ [Enter] keeps it, as one change. [Esc] cancels.                 
+   proof · 1 font missing         │ [Enter] keeps it, as one change. [Esc] cancels.                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -64,12 +64,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Rename dusk                                         
-   big · 1 font not acti… │                                                     
+   big · 1 font missing   │                                                     
  Font sets                │ Name         dusk                                   
    broken                 │ Follows it   vtium.conf                             
    latin1                 │                                                     
    minspec-16             │                                                     
-   proof                  │ [Enter] keeps it, as one change. [Esc] cancels.     
+   proof · 1 font missing │ [Enter] keeps it, as one change. [Esc] cancels.     
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     

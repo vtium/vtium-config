@@ -22,4 +22,4 @@
                           │   glyph-source-legacy    unset              default
   The console's font and its size, who draws box-drawing and block characters,…
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit

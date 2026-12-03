@@ -186,21 +186,21 @@ The Fonts tab's second row offers to activate them, with the count, and so does 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 3 active │ Terminus Regular
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 1 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ○ not active · My-Look      │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ○ not active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │ This terminal shows no pictures.
-                                                              │
+  ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
+ ▸ Active fonts                   3 fonts                     │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
@@ -223,21 +223,21 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 5 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 4 active │ Terminus Regular
  ○ not all active · padnoir's fonts: 1 fails trust, 1 missing │
- ▾ Bitmap                         3 fonts · 3 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 2 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 1 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ● active · My-Look · Regula…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ● active                    │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ● active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │         changed, not saved
    ▸ Symbols and glyphs           1 font · 0 active           │ used by My-Look, Evening
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
@@ -250,7 +250,7 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 └───────────────────────────────────────────────────────────┘ │
  Activated 1 font the configuration uses. 2 more cannot be activated ([F1]).
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ● active`.*
@@ -297,21 +297,21 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 3 active │ Terminus Regular
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 1 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ○ not active · My-Look      │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ○ not active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │ This terminal shows no pictures.
-                                                              │
+  ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
+ ▸ Active fonts                   3 fonts                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
@@ -380,12 +380,16 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  vtium.conf is unchanged.                                                                        │
 │  Fonts it activates or deactivates                                                               │
 │         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
 │                                                                                                  │
-│  2 warnings: you can save with them, or fix them first.                                          │
-│    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
+│  1 warning: you can save with it, or fix it first.                                               │
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
@@ -398,13 +402,9 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*

@@ -5,7 +5,7 @@ see effects/give-a-look-a-vtlook
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [look plain]
     palette = legacy
     [head console]

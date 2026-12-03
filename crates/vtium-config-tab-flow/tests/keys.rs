@@ -41,7 +41,7 @@ fn machines() -> [(&'static str, Shared); 2] {
 fn tab(shared: &Shared) -> FlowTab {
     let mut tab = FlowTab::new(true);
     let _ = screen(shared, &tab, 100, 30, true);
-    assert!(press(shared, &mut tab, "question.view.flow").is_empty());
+    assert!(press(shared, &mut tab, "ctrl-f.view").is_empty());
     tab
 }
 
@@ -450,7 +450,7 @@ fn a_device_that_comes_is_a_new_part_and_one_that_goes_stays_not_connected() {
     mouse.name = Some("Logitech USB Receiver".to_owned());
     mouse.path = Some("pci-0000:15:00.0-usb-0:3.4:1.0".to_owned());
     shared.present.devices.push(mouse);
-    press(&shared, &mut t, "question.view.flow");
+    press(&shared, &mut t, "ctrl-f.view");
     let names: Vec<String> = t.state().parts.iter().map(|p| p.title.clone()).collect();
     assert!(
         names.iter().any(|n| n == "Logitech USB Receiver"),

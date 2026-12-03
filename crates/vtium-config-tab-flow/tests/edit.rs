@@ -54,7 +54,7 @@ fn machine_named(name: &str) -> Shared {
 fn tab_at(shared: &Shared, cols: u16, rows: u16) -> FlowTab {
     let mut tab = FlowTab::new(true);
     let _ = screen(shared, &tab, cols, rows, true);
-    assert!(press(shared, &mut tab, "question.view.flow").is_empty());
+    assert!(press(shared, &mut tab, "ctrl-f.view").is_empty());
     tab
 }
 
@@ -309,7 +309,7 @@ fn a_card_s_list_box_keeps_its_pick_as_one_change() {
 }
 
 #[test]
-fn a_card_s_list_box_offers_search_on_the_bar_only_where_it_scrolls() {
+fn a_card_s_list_box_offers_search_on_the_bar_and_in_the_foot_only_where_it_scrolls() {
     let mut seen = (false, false);
     let many = [("many inputs", large_with_others(40))];
     for (name, mut shared) in machines().into_iter().chain(many) {
@@ -334,11 +334,17 @@ fn a_card_s_list_box_offers_search_on_the_bar_only_where_it_scrolls() {
                 let viewer = rows_of(&buf);
                 let foot = viewer
                     .get(..viewer.len().saturating_sub(1))
-                    .is_some_and(|v| v.iter().any(|r| r.contains("[?] Search")));
-                let bar = t.bar(&shared).iter().any(|r| r.id == "question.layer.list");
-                assert_eq!(
-                    bar, foot,
-                    "{name} at {cols}×{rows}, line {down}: the bar offers ? as the list box does"
+                    .is_some_and(|v| {
+                        v.iter()
+                            .any(|r| r.contains(vtium_config_widgets::words::FOOT_SEARCH))
+                    });
+                // Ctrl+F opens the search on every list box, so the bar
+                // offers it on each, and the foot only where the box
+                // scrolls
+                let bar = t.bar(&shared).iter().any(|r| r.id == "ctrl-f.layer.list");
+                assert!(
+                    bar,
+                    "{name} at {cols}×{rows}, line {down}: the bar offers Ctrl+F"
                 );
                 if foot {
                     seen.0 = true;
@@ -938,12 +944,13 @@ fn shell_row(row: &str) -> bool {
             | "ctrl-z"
             | "ctrl-y"
             | "f1"
-            | "ctrl-f"
             | "period"
             | "key-line"
             | "action"
     ) || (row.ends_with(".typing") && matches!(verb, "click" | "wheel"))
-        || (verb == "question" && row != "question.layer.list")
+        // Ctrl+F and `?` are the shell's, but in a list box, which opens
+        // its own search
+        || (verb == "ctrl-f" && row != "ctrl-f.layer.list")
 }
 
 #[test]

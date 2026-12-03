@@ -27,4 +27,4 @@
                                      │   blink-text             partial                 default
   font-name: the console's font.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Change  [?] Search  [F1] About this key  [Esc] Back, keep changes  [Ctrl+F] Find  [q] Quit
+ [Enter] Change  [Ctrl+F] Search  [F1] About this key  [Esc] Back, keep changes            [q] Quit

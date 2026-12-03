@@ -131,6 +131,23 @@ fn in_a_vtium_console_the_preview_is_the_console_s_own_text() {
     );
 }
 
+/// In a vtium console that shows pictures, the preview's box is the
+/// place of the picture drawn with the look, titled for the look, with
+/// none of the console's own text in it. The large machine's look names a
+/// font set that is not installed, which the font helper cannot draw, so
+/// its box keeps the console's own text.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the preview is a picture drawn with the look.
+#[test]
+fn where_pictures_show_the_preview_is_the_place_of_the_look_s_picture() {
+    check_screen("looks-list-picture", &[], true, |tab, shared, _, _| {
+        shared.console.live = Live::On;
+        shared.console.graphics = true;
+        go_to(tab, shared, a_look);
+    });
+}
+
 #[test]
 fn the_search_filters_the_list_by_name() {
     check_searching(

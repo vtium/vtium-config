@@ -251,23 +251,30 @@ pub fn gather(shared: &Shared) -> Vec<Problem> {
 
 /// `problems` with each problem that says the same and plays the same fix
 /// as an earlier one folded into that one, whose place then counts the
-/// places folded in, as "vtium.conf line 5 and 9 more". So a machine with
-/// dozens of looks that share one missing font lists it once.
+/// other places folded in, as "vtium.conf line 5 and 9 more". So a machine
+/// with dozens of looks that share one missing font lists it once. The
+/// same problem at the same place, as the check says it once for each
+/// source line of a font set that names the missing font, is one problem
+/// at one place.
 fn merged(problems: Vec<Problem>) -> Vec<Problem> {
-    let mut out: Vec<(Problem, usize)> = Vec::new();
+    let mut out: Vec<(Problem, Vec<String>)> = Vec::new();
     for p in problems {
         let same = out.iter_mut().find(|(q, _)| {
             q.stops == p.stops && q.line == p.line && q.more == p.more && q.fix == p.fix
         });
         match same {
-            Some((_, more)) => *more = more.saturating_add(1),
-            None => out.push((p, 0)),
+            Some((first, others)) => {
+                if first.place != p.place && !others.contains(&p.place) {
+                    others.push(p.place);
+                }
+            }
+            None => out.push((p, Vec::new())),
         }
     }
     out.into_iter()
-        .map(|(mut p, more)| {
-            if more > 0 {
-                p.place = words::and_more(&p.place, more);
+        .map(|(mut p, others)| {
+            if !others.is_empty() {
+                p.place = words::and_more(&p.place, others.len());
             }
             p
         })
@@ -356,7 +363,6 @@ impl Problems {
                 Act::Stay
             }
             GO | FIX => self.fix(),
-            "question.layer" => Act::Stay,
             _ => Act::Pass,
         }
     }
@@ -692,6 +698,31 @@ mod tests {
                 words::conf_line(20).as_str()
             ]
         );
+    }
+
+    /// The check says a font set's missing font once for each source line
+    /// that names it, each time at the line of vtium.conf that uses the
+    /// set, as on the test laptop on 2026-12-02, where the form wrote
+    /// `source=font:atascii` for two roles. The list shows it once, at
+    /// that one place, with no count of other places.
+    #[test]
+    fn the_same_problem_twice_at_one_place_lists_once_with_no_count() {
+        let missing = |line: usize| Problem {
+            place: words::conf_line(line),
+            goes: Goes::Line(line),
+            fix: Fix::with(Kind::FontMissing, "atascii"),
+            ..problem(
+                false,
+                "looks",
+                "Font set atascii needs the font no-such-font-xyz.",
+            )
+        };
+        let list = merged(vec![missing(13), missing(13)]);
+        let places: Vec<&str> = list.iter().map(|p| p.place.as_str()).collect();
+        assert_eq!(places, [words::conf_line(13).as_str()]);
+        let list = merged(vec![missing(13), missing(13), missing(20)]);
+        let places: Vec<&str> = list.iter().map(|p| p.place.as_str()).collect();
+        assert_eq!(places, [words::and_more(&words::conf_line(13), 1).as_str()]);
     }
 
     /// The summary says that `[f]` fixes a problem only where its fix

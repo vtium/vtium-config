@@ -359,7 +359,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Color scheme  legacy, from vtium.conf`, row 13, `○ nord`.*
@@ -396,7 +396,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
@@ -407,13 +407,13 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Evening                                     used by no terminal
-   My-Look · 3 fonts not active   │
-   Evening · 3 fonts not active   │ Font set       cullet-mono
+   My-Look · 1 font missing, 2 n… │
+   Evening · 1 font missing, 2 n… │ Font set       cullet-mono
  Font sets                        │ Size           automatic, from vtium.conf
    broken · removed at the next … │ Color scheme   nord
-   cullet-mono                    │ vtlook         sepia
+   cullet-mono · 1 font missing   │ vtlook         sepia
    latin1                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   minspec-16                     │ Fonts          ○ 3 fonts not active
+   minspec-16                     │ Fonts          ○ 1 font missing, 2 not active
    proof                          │                [Enter] says which and why
    tiny5                          │
  Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
@@ -431,9 +431,9 @@ Each choice adds a line to the look, so the top row counts 6 not saved. Esc leav
    loose                          │ ││ plan.txt │ 1.8 KiB  │                                      │
    broken                         │ │└──────────┴──────────┘                                      │
  Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Saving applies a size to the consoles at once.
+   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `Evening · 3 fonts not active`.*
@@ -477,7 +477,7 @@ The Looks tab also makes font sets: `n` among the font sets opens the form. A fo
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-Enter on a role opens the active fonts that can fill it, then Other….
+Enter on a role opens Other… first, then the active fonts that can fill it, the font built into vtium among them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
@@ -486,12 +486,12 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
    Text font          none
    Box drawing       ┌─────────────────────────────────────────────────────────────┐
-   Scripts           │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Symbols and icons │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji             │ ○ unifont           built in                                │
-   Fallback          │ ○ unscii-8          built in                                │
-   Name              │ ○ Other…                                                    │
-   Add this font set └─────────────────────────────────────────────────────────────┘
+   Scripts           │ ○ Other…                                                    │
+   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Fallback          │ ○ vtium-builtin     built in                                │
+   Name              └─────────────────────────────────────────────────────────────┘
+   Add this font set
 
  vtium tries the fonts in row order; each one supplies what those above lack.
 
@@ -509,7 +509,7 @@ Enter on a role opens the active fonts that can fill it, then Other….
 
 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [F1] Help  [Ctrl+F] Find                         [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [F1] Help                       [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
@@ -552,7 +552,7 @@ The list has four groups: the vtlooks, the color maps, the shaders and the filte
   color-blind color: CPU+GPU    │
   cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [F1] Help        [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*
@@ -691,6 +691,11 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  6 changes · 1 font set change                                                                   │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  @@ [look Evening]                                                                               │
 │      7 +[look Evening]                                                                           │
 │      8 +vtlook = sepia                                                                           │
@@ -700,22 +705,17 @@ The person presses Ctrl+S. Save's review counts the six changes, shows the new l
 │  Font sets it changes                                                                            │
 │         -broken  (removed)                                                                       │
 │                                                                                                  │
-│  4 warnings: you can save with them, or fix them first.                                          │
+│  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
 │  Running vtiums reload the new vtium.conf and font sets.                                         │
 │  Before saving, vtium-config offers a restart where a change needs one.                          │
-│  sudo asks for your password once.                                                               │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab.*

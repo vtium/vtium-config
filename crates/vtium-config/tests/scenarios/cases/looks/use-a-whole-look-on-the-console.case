@@ -6,7 +6,7 @@ see looks/make-a-look-and-use-it-on-the-console
 # The console lets programs resize its grid.
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     allow-window-ops
     [head console]
     vt = 5
@@ -36,4 +36,4 @@ check screen shows "Keep this look?"
 12. Press Esc.
 note Esc puts the console back as it was and writes nothing.
 at the console put back
-check console draws unifont
+check console draws vtium-builtin

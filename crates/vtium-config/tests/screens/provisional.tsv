@@ -21,6 +21,8 @@ looks-100x30	the Looks tab as it opens, the look big highlighted, at 100×30; pr
 looks-80x25	the Looks tab as it opens, the look big highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-card-100x30	the look big's card, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-card-80x25	the look big's card, at 80×25; provisional until the maintainer accepts the new TUI's layout
+looks-use-lacks-100x30	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 100×30; provisional until the maintainer accepts the new TUI's layout
+looks-use-lacks-80x25	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-use-100x30	Use's question on the look big, counting down on the message row, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-use-80x25	Use's question on the look big, counting down on the message row, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-use-refused-100x30	the Looks tab after the console refuses the look big's font set, at 100×30; provisional until the maintainer accepts the new TUI's layout

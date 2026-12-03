@@ -43,6 +43,8 @@ y.question	y	question	Answers yes, and vtium-config does what the question asks.
 n.question	n	question	Answers no. Nothing changes.	supported		ADR-1403 D7	#412	no	
 y.question.system-font	y	question	Installs the fonts as system fonts and activates them, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then.	supported	the install of a system font	ADR-1205 D5; ADR-1403 D11	#375	install and activate	
 n.question.system-font	n	question	Installs the fonts as system fonts and leaves them not active, as one change. Save copies the fonts with sudo, and [Ctrl+Z] takes the change back before then.	supported	the install of a system font	ADR-1205 D5; ADR-1403 D11	#375	install only	
+enter.question.missing-font	Enter	question	Uses the look anyway, as [u] does with nothing missing. The console draws the look's text from the font set's other fonts, and the font set still names the missing font.	supported	the question before Use of a look whose font set lacks a font	ADR-1403 D11; ADR-1204 D7		Use anyway	
+f.question.missing-font	f	question	Goes to the font set: its form opens with the highlight on the role that names the missing font, where you pick a font this machine has. Nothing is used.	supported	the question before Use of a look whose font set lacks a font	ADR-1403 D11		Go to the font set	
 other.question	any other key	question	Does nothing. The question stays until you answer it or cancel it.	supported		ADR-1403 D7	#412	-	
 s.view.help	s	view:help	Does nothing here.	supported	Help's tab bar shows no action	ADR-1403 D7		-	
 i.view.help	i	view:help	Does nothing here.	supported		ADR-1403 D7	#412	-	
@@ -182,7 +184,7 @@ end.layer.new-frit	End	layer:new-frit	Goes to the last row.	supported		ADR-1201 
 pgup.layer.new-frit	PgUp	layer:new-frit	Moves up by a page.	supported		ADR-1201 D3		page up	
 pgdn.layer.new-frit	PgDn	layer:new-frit	Moves down by a page.	supported		ADR-1201 D3		page down	
 move.typing.new-frit	Up, Down, Home, End, PgUp, PgDn	typing:new-frit	Do nothing while you type. [Enter] keeps the value and goes to the next row, and [Esc] drops it.	supported		ADR-1403 D7; ADR-1201 D3	#412	-	
-list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from: the layers of the role, the active fonts that fit it, and Other… to type a font.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose	
+list.system-fonts	Enter	layer:new-frit	On a role's field, shows what can fill the role as a list to pick from: Other… to type a font first, then the layers of the role and the active fonts that fit it.	supported		ADR-1205 D6; ADR-1403 D10	#379	choose	
 up.layer.flow-choices	Up	layer:flow-choices	Moves to the choice above, and from the first choice back to the label line.	supported		ADR-1403 D7		move	1
 down.layer.flow-choices	Down	layer:flow-choices	Moves to the choice below.	supported		ADR-1403 D7		move	1
 home.layer.flow-choices	Home	layer:flow-choices	Goes to the label line at the top of the detail.	supported		ADR-1403 D7		top	
@@ -234,20 +236,24 @@ f1.layer.menu	F1	layer:menu	Does nothing while a menu is open.	supported		ADR-14
 f1.layer.about	F1	layer:about	Does nothing: the help is open.	supported		ADR-1403 D11	#479	-	
 scroll.layer.about	Up, Down, PgUp, PgDn, Home, End	layer:about	Scroll the help.	supported		ADR-1403 D11	#479	move	
 esc.layer.about	Esc	layer:about	Closes the help, back where you were.	supported		ADR-1403 D11	#479	Close	
-question.layer	?	layer	Where what is open offers the search, such as a section's keys or a list box with many choices, opens the search row on it. Elsewhere does nothing.	supported		ADR-1403 D11; ADR-1206 D3	#479	Search	
-question.view.flow	?	view:flow	Does nothing here. [Ctrl+F] finds a part by its name.	supported		ADR-1403 D11	#479	-	
-question.layer.menu	?	layer:menu	Does nothing while a menu is open.	supported		ADR-1403 D11	#479	-	
 char.typing.search	any letter	typing:search	Types the character, and the list keeps only what matches.	supported		ADR-1403 D11; ADR-1206 D3	#479	type	
 updown.typing.search	Up, Down	typing:search	Move the list's highlight, and the cursor stays in the entry.	supported		ADR-1403 D11	#479	move	
 enter.typing.search	Enter	typing:search	Keeps the filter and goes back to the list, with the row still showing the pattern.	supported		ADR-1403 D11	#479	Keep	
 esc.typing.search	Esc	typing:search	Closes the search row and clears the filter.	supported		ADR-1403 D11	#479	Clear	
 backspace.typing.search	Backspace	typing:search	Deletes the character before the cursor. On an empty entry, closes the search row and clears the filter.	supported		ADR-1403 D11	#479	-	
-question.layer.filter	?	layer:filter	Puts the cursor back in the search row's entry.	supported		ADR-1403 D11	#479	Search	
+enter.typing.search.list	Enter	typing:search-list	Picks the highlighted choice, as [Enter] in the list box does, and closes the list box. With nothing matching, does nothing.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	pick	
+esc.typing.search.list	Esc	typing:search-list	Closes the search row. The list box stays open, with every choice.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Close	
+backspace.typing.search.list	Backspace	typing:search-list	Deletes the character before the cursor. On an empty entry, closes the search row, and the list box stays open.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	-	
 esc.layer.filter	Esc	layer:filter	Clears the filter and closes the search row. A second [Esc] does what [Esc] does on this screen.	supported		ADR-1403 D11	#479	Clear	
-ctrl-f.view	Ctrl-F	view	Opens Find in the search row: what matches in every tab, listed above it.	supported		ADR-1403 D11; ADR-1206 D2, D3	#479	Find	
-ctrl-f.layer	Ctrl-F	layer	Opens Find above what is open here. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	Find	
-ctrl-f.layer.menu	Ctrl-F	layer:menu	Closes the menu and opens Find over the tab.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
-ctrl-f.typing	Ctrl-F	typing	Does nothing while you type, in Find too.	supported		ADR-1403 D11	#479	-	
+ctrl-f.view	Ctrl-F, ?	view	Opens Find in the search row: what matches in every tab, listed above it. This screen offers no search of its own.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Find	
+ctrl-f.layer	Ctrl-F, ?	layer	Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Find	
+ctrl-f.layer.menu	Ctrl-F, ?	layer:menu	Closes the menu and opens Find over the tab.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
+ctrl-f.typing	Ctrl-F	typing	Does nothing while you type a value, or in Find.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	-	
+ctrl-f.view.search	Ctrl-F, ?	view	Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Search	
+ctrl-f.layer.search	Ctrl-F, ?	layer	Opens the search row on what is open, which filters its lines as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Search	
+ctrl-f.layer.list	Ctrl-F, ?	layer:list	Opens the search row on the list box's choices, which filters them as you type. [Enter] there picks the highlighted choice, and [Esc] closes the search and keeps the list box open.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Search	
+ctrl-f.layer.filter	Ctrl-F, ?	layer:filter	Puts the cursor back in the search row's entry.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Search	
+ctrl-f.typing.search	Ctrl-F	typing:search	Opens Find over every tab with what you typed, its matches listed above the search row. [Esc] from Find comes back to the search row.	supported		ADR-1403 D11, its note of 2026-12-02; ADR-1206 D3	#479	Find	
 char.typing.find	any letter	typing:find	Types the character, and the list keeps only what matches.	supported		ADR-1403 D11	#479	type	
 move.typing.find	Up, Down, PgUp, PgDn	typing:find	Move the highlight through the matches.	supported		ADR-1403 D11	#479	Match	
 enter.typing.find	Enter, Click on a match	typing:find	Goes to the highlighted item in its tab, and closes Find. With nothing found, does nothing.	supported		ADR-1403 D11	#479	Go	
@@ -276,13 +282,11 @@ enter.layer.save-done	Enter, Esc	layer:save-done	Goes back to the tab. The line 
 shift-a.view.fonts	A	view:fonts	Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate needed fonts	
 shift-a.layer.look	A	layer:look	Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate	
 click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as [Enter] does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-	
-question.layer.list	?	layer:list	While the line has more choices than the list box shows, opens the search row on them. Otherwise does nothing.	supported		ADR-1403 D11; ADR-1206 D3, D8	#479	Search	
 alt-f.view	Alt-F	view	Opens the File menu, which holds what you do with the configuration as a document.	supported		ADR-1403 D11; ADR-1206 D2	#479	File	
 alt-a.view	Alt-A	view	Opens the Actions menu, which holds what acts at once on this machine or on the console.	supported		ADR-1403 D11; ADR-1206 D2	#479	Actions	
 alt-tab.view	Alt-N, Alt-E, Alt-L, Alt-O, Alt-S, Alt-H	view	Goes straight to the tab whose letter is underlined: Fonts, Effects, Looks, Flow, Settings or Help.	supported		ADR-1403 D11; ADR-1206 D2	#479	go to tab	
 f10.view	F10	view	Opens the menu bar on the File menu.	supported		ADR-1403 D11; ADR-1206 D2	#479	Menu	
 ctrl-s.view	Ctrl-S	view	Opens Save's review of what saving changes in /etc/vtium/vtium.conf. [Ctrl+S] there saves.	supported		ADR-1403 D8, D11; ADR-1206 D2	#479	Save	
-question.view	?	view	Opens the search row, which filters the list on this screen as you type.	supported		ADR-1403 D11; ADR-1206 D3	#479	Search	
 click-menu.view	Click on a menu's name	view	Opens that menu.	supported		ADR-1403 D11	#479	-	
 click-tab.view	Click on a tab's name	view	Goes to that tab.	supported		ADR-1403 D11	#479	-	
 click-row.view	Click on a row of a list	view	Highlights the row. A click on the highlighted row opens it, as [Enter] does.	supported		ADR-1403 D11	#479	-	
@@ -303,6 +307,7 @@ click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supp
 ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
+f.layer.save	f	layer:save	Where a font set the save installs or a look uses names a font this machine lacks, goes to that font set: its form opens with the highlight on the role that names the font. Nothing is saved.	supported	Save's review, where the check finds a font set that lacks a font	ADR-1403 D8, D11		Go to the font set	
 scroll.layer.save	Up, Down, PgUp, PgDn, Home, End	layer:save	Scrolls the review.	supported		ADR-1403 D8	#479	move	
 u.layer.save-changed	u	layer:save-changed	Brings the change made on disk into yours, then shows the review again. Where both of you changed the same lines, it lists them one by one, for you to settle with [m] or [i].	supported		ADR-1403 D8	#479	Update	
 o.layer.save-changed	o	layer:save-changed	Saves yours over the change made on disk. History keeps the version it replaces.	supported		ADR-1403 D8; ADR-1201 D5	#479	Overwrite	

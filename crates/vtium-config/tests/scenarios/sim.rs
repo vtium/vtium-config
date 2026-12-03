@@ -116,7 +116,7 @@ impl Machine {
 const FIX_STEPS: usize = 1000;
 
 /// The font the stand-in console draws when the TUI starts.
-pub const START_FONT: &str = "unifont";
+pub const START_FONT: &str = "vtium-builtin";
 
 /// The six tabs, in the top row's order, each from its own crate, as the
 /// binary builds them for the shell (ADR-1206 D9).

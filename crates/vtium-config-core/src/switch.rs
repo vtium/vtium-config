@@ -29,7 +29,6 @@ use std::time::{Duration, Instant};
 use rustix::termios::{
     OptionalActions, QueueSelector, SpecialCodeIndex, Termios, tcflush, tcgetattr, tcsetattr,
 };
-use vtium_font::set::builtin;
 use vtium_platform::calloop::signals::{Signal, Signals};
 
 use crate::frit::{RESERVED, valid_name};
@@ -346,7 +345,7 @@ pub fn frit_files(frits: &Path) -> Vec<(String, PathBuf)> {
 /// Whether the console takes `name`: a built-in font, or a frit's name
 /// whose file in `frits` is a regular file.
 fn known(name: &str, frits: &Path) -> bool {
-    (RESERVED.contains(&name) && builtin(name).is_some())
+    RESERVED.contains(&name)
         || frit_file(frits, name).is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.is_file()))
 }
 
@@ -365,7 +364,7 @@ pub fn font_found(
     console_fonts: &[PathBuf],
 ) -> bool {
     name.starts_with('/')
-        || (RESERVED.contains(&name) && builtin(name).is_some())
+        || RESERVED.contains(&name)
         || draft.kept.contains_key(name)
         || (!draft.removed.contains(name) && frits.is_some_and(|f| frit_file(f, name).is_some()))
         || console_fonts.iter().any(|folder| kbd_font(name, folder))
@@ -500,8 +499,7 @@ mod tests {
         let found = |name: &str| font_found(name, Some(&dir), &draft, std::slice::from_ref(&kbd));
         for name in [
             "/any/font.ttf",
-            "unifont",
-            "unscii-8",
+            "vtium-builtin",
             "new",
             "terminus",
             "both",

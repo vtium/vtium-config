@@ -33,6 +33,7 @@
 pub mod activate;
 pub mod checked;
 pub mod copies;
+pub mod lacks;
 pub mod states;
 pub mod table;
 pub mod words;

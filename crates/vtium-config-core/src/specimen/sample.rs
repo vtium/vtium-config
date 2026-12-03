@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use vtium_font::set::{Set, SetFace, builtin, builtin_name};
+use vtium_font::set::{Set, SetFace};
 use vtium_font::sprite::Range;
 use vtium_font::{Cell, Face, Script, Source, Style};
 
@@ -48,9 +48,6 @@ pub struct Sample {
     /// How the helper made each of those glyphs (ADR-1202 D14), by its
     /// script and its codepoint.
     pub(super) made: Vec<(Script, u32, Made)>,
-    /// The locale, which chooses the built-in font that draws what the
-    /// frit lacks, as the console chooses it.
-    pub(super) locale: String,
     /// The script cards' sentences, each laid out at the cell the faces
     /// draw, as the detailed specimen was asked for with them.
     pub(super) cards: Vec<Laid>,
@@ -97,14 +94,7 @@ pub fn sample(
     height: u32,
     locale: &str,
 ) -> Result<Sample, String> {
-    sample_of(
-        helper,
-        frit,
-        height,
-        locale,
-        (lines(locale), false),
-        Vec::new(),
-    )
+    sample_of(helper, frit, height, (lines(locale), false), Vec::new())
 }
 
 /// The detailed specimen of `frit` at `height` pixels, [`DETAIL`] and the
@@ -125,14 +115,7 @@ pub fn detail(
     locale: &str,
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
-    sample_of(
-        helper,
-        frit,
-        height,
-        locale,
-        (detail_lines(locale), true),
-        cards,
-    )
+    sample_of(helper, frit, height, (detail_lines(locale), true), cards)
 }
 
 /// `lines` of `frit` at `height` pixels, as the helper at `helper` draws
@@ -150,7 +133,6 @@ fn sample_of(
     helper: &Helper,
     frit: &FritText,
     height: u32,
-    locale: &str,
     (lines, script_line): (Vec<&'static str>, bool),
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
@@ -201,7 +183,6 @@ fn sample_of(
         script_line,
         scripts,
         made,
-        locale: locale.to_owned(),
         cards: laid,
         card_sets,
         card_braille,
@@ -229,13 +210,8 @@ pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
 }
 
 /// The picture `shot` asks for, its glyphs drawn by the helper at
-/// `helper` in `locale`.
-pub fn screen(
-    helper: &Helper,
-    frit: &FritText,
-    shot: &Shot,
-    locale: &str,
-) -> Result<Picture, String> {
+/// `helper`.
+pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, String> {
     let mut chars: Vec<char> = Vec::new();
     for row in &shot.screen {
         for span in row {
@@ -260,7 +236,6 @@ pub fn screen(
         script_line: false,
         scripts: Vec::new(),
         made: Vec::new(),
-        locale: locale.to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
         card_braille: None,
@@ -299,11 +274,15 @@ impl Sample {
     /// References:
     /// - ADR-1200 D7: the built-in font draws what the frit lacks.
     fn with_builtin(&self, mut faces: Vec<SetFace>) -> Vec<SetFace> {
-        let cell_height = faces.first().map_or(self.face_height, |f| f.cell().height);
-        if let Some(face) = builtin(builtin_name(cell_height, &self.locale))
-            .and_then(|set| SetFace::new(set, self.face_height))
-        {
-            faces.push(face);
+        let cell = faces.first().map_or(
+            Cell {
+                width: (self.face_height / 2).max(8),
+                height: self.face_height,
+            },
+            Face::cell,
+        );
+        if let Some(face) = vtium_font::set::own::face(cell) {
+            faces.push(face.set_face().clone());
         }
         faces
     }
@@ -399,17 +378,19 @@ impl Sample {
     }
 
     /// The picture `shot` asks for: its screen laid out cell by cell in its
-    /// cell on its display, each cell in its colors from the palette the
-    /// shot names, the rest of the display in the palette's background.
+    /// cell on its display, each cell in its colors from the shot's
+    /// palette, the rest of the display in the palette's background.
     /// One pixel of the console is one pixel of the picture, and the
     /// picture is as many whole character cells of the screen's content,
     /// from its top left, as the shot's `max` holds: the sizing of the
-    /// detailed specimen, [`shown`] (ADR-1201 D4).
+    /// detailed specimen, [`shown`] (ADR-1201 D4). A shot that fills its
+    /// frame is the whole of `max`, its content from the top left and the
+    /// rest in the palette's background.
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
         let faces = self.faces();
         let cell = shot.cell;
-        let palette = vtium_term::Palette::named(&shot.palette).unwrap_or_default();
+        let palette = shot.palette.palette();
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are
         // the background, as is a cell the screen has no text for

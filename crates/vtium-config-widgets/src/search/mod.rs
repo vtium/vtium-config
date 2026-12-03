@@ -1,5 +1,6 @@
-//! The search component, which every list's `?` search and Ctrl+F's Find
-//! use. It owns the row stacked on the action bar, the entry, the syntax
+//! The search component, which every list's search and Find use. Ctrl+F,
+//! or `?`, opens the search over the list in front, and Find where
+//! nothing in front offers a search of its own. It owns the row stacked on the action bar, the entry, the syntax
 //! help and the row's keys, and [`matcher`] turns the entry into a
 //! pattern. A list hands it anything [`Searchable`], and the component
 //! reads every item's fields once, when the row opens, into a haystack.
@@ -21,6 +22,9 @@
 //! highlight while the cursor stays in the entry, and in Find PgUp and
 //! PgDn move it by a page. With the filter kept, `?` puts the cursor back
 //! in the entry, Esc clears the filter, and every other key is the list's.
+//! A list box reads Enter in its search itself, as the pick of the
+//! highlighted choice, and the shell reads Ctrl+F in the row, which
+//! opens Find with what was typed.
 //!
 //! References:
 //! - ADR-1206 D3, "One search component": the component owns the row,
@@ -29,6 +33,7 @@
 //! - ADR-1206 D10: filtering as the person types on a small board.
 //! - ADR-1403 D11, "Search, on ?" and "Find, on Ctrl+F": the keys of the
 //!   row and of Find, and Find's prompt.
+//! - ADR-1403 D11, its note of 2026-12-02: Ctrl+F is the one search key, and `?` does what it does.
 
 pub mod matcher;
 pub mod row;
@@ -44,7 +49,7 @@ use matcher::Pattern;
 /// The prompt before the entry, which names what the row does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Prompt {
-    /// `?`: the row filters the list on screen.
+    /// `?`: the row filters the list on screen, opened by Ctrl+F or `?`.
     Search,
     /// `Find`: the row finds items across the tabs.
     Find,

@@ -145,7 +145,9 @@ fn a_change_that_cannot_be_made_is_refused_with_its_reason() {
         .change(remove("nowhere"))
         .expect_err("no such font set");
     assert!(refused.contains("nothing to remove"), "{refused}");
-    let refused = docs.change(remove("unifont")).expect_err("a built-in font");
+    let refused = docs
+        .change(remove("vtium-builtin"))
+        .expect_err("a built-in font");
     assert!(refused.contains("built-in font"), "{refused}");
     let refused = docs.change(remove("a/b")).expect_err("a bad name");
     assert!(refused.contains("cannot be named"), "{refused}");

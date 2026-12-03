@@ -64,11 +64,19 @@ const BUNDLE: &str = "/var/tmp/vtium-config-bundle-4242";
 /// The macro: Use a look and keep it, which the saved configuration
 /// already gives the console's terminal, Install as a system font, then a
 /// change and Save. The comments keep the steps' lines apart from the line
-/// numbers of the file, as a macro's own comments do.
-const MACRO: &str = "\
+/// numbers of the file, as a macro's own comments do. On the screen map's
+/// machine, the look's font set proof names JetBrains Mono, which the
+/// machine lacks, so Use asks first and the Enter on line 4 answers it;
+/// the large machine's looks name a font set it does not hold, which
+/// asks nothing, and its line 4 is empty.
+fn macro_on(machine: Machine) -> String {
+    let answer = if machine == Machine::Map { "Enter" } else { "" };
+    format!(
+        "\
 # Use, Install as a system font, and Save, in a live run.
 Set Live
 u
+{answer}
 Enter
 Alt+N
 Alt+A
@@ -77,7 +85,16 @@ y
 Space
 Ctrl+S
 Enter
-";
+"
+    )
+}
+
+/// The line of [`macro_on`] whose key makes Use go on and log its switch:
+/// the Enter that answers the question on the screen map's machine, `u`
+/// on the large one.
+fn use_line(machine: Machine) -> usize {
+    if machine == Machine::Map { 4 } else { 3 }
+}
 
 /// The macro's name, as the log's lines give it.
 const FILE: &str = "live-log.vtmacro";
@@ -343,7 +360,7 @@ fn saved(machine: Machine) -> Shared {
     shared
 }
 
-/// Plays [`MACRO`] live on `machine` at `size`, with a log that refuses
+/// Plays [`macro_on`] live on `machine` at `size`, with a log that refuses
 /// every line where `refuse` holds. Returns the player and what was done,
 /// in order.
 fn play(machine: Machine, size: (u16, u16), refuse: bool) -> (Player, Vec<String>) {
@@ -355,7 +372,7 @@ fn play(machine: Machine, size: (u16, u16), refuse: bool) -> (Player, Vec<String
         did: Rc::clone(&did),
         refuse,
     }));
-    let m = parse(MACRO).expect("the macro parses");
+    let m = parse(&macro_on(machine)).expect("the macro parses");
     let mut player = Player::new(&m, options).expect("a player");
     let grid = Size::grid(size.0, size.1);
     let tabs: Vec<BoxTab> = vec![Box::new(Looks), Box::new(Fonts)];
@@ -388,10 +405,13 @@ fn a_live_run_logs_use_and_save_s_folder_before_each_acts_and_the_font_s_install
             assert_eq!(
                 did,
                 vec![
-                    logged(3, &vtium_config_tui::live::words::use_command(USED)),
+                    logged(
+                        use_line(machine),
+                        &vtium_config_tui::live::words::use_command(USED)
+                    ),
                     format!("console trial:{points}:{USED}"),
                     format!("console keep:{USED}"),
-                    logged(11, &format!("sudo vtium-config apply {BUNDLE}")),
+                    logged(12, &format!("sudo vtium-config apply {BUNDLE}")),
                     format!("save {name}"),
                 ],
                 "{what}"
@@ -409,9 +429,15 @@ fn a_switch_of_use_that_cannot_be_logged_leaves_the_console_as_it_was_and_fails_
             let Outcome::Failed { report, .. } = player.outcome() else {
                 panic!("{what}: the run did not fail: {:?}", player.outcome());
             };
+            let key = if machine == Machine::Map {
+                "Enter"
+            } else {
+                "u"
+            };
+            let line = use_line(machine);
             assert!(
                 report.starts_with(&format!(
-                    "{FILE}:3: u: vtium-config cannot log the command, so it does not run it: the journal is gone"
+                    "{FILE}:{line}: {key}: vtium-config cannot log the command, so it does not run it: the journal is gone"
                 )),
                 "{what}: {report}"
             );

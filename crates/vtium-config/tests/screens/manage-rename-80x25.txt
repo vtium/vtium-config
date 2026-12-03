@@ -12,7 +12,7 @@
  ▾ Not installed          a font set names it     │
    JetBrains Mono         ✗ missing · big         │
   ─────────────────────────────────────────────── │
- ▸ Active fonts           4 fonts                 │
+ ▸ Active fonts           3 fonts                 │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
 │                                               │ │

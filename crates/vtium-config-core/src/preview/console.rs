@@ -7,8 +7,10 @@
 //! specimen's lines for the locale ([`crate::specimen::detail_lines`]).
 //! The console draws them in the font it draws now, so after `u` they show
 //! the look's font, and the sample screen's colors are the console's own
-//! palette. Another terminal draws none of them: there the preview is a
-//! picture, or a line that describes the font.
+//! palette. The Looks tab's sample is drawn so only in a vtium console that
+//! shows no pictures, or at an automatic size. Another terminal draws none
+//! of them: there the preview is a picture, or a line that describes the
+//! font.
 //!
 //! References:
 //! - ADR-1201 D4: the preview as text in a vtium console.

@@ -8,9 +8,8 @@ Expect At looks
 Enter
 Down
 Enter
-Type "?"
+Ctrl+F
 Type "^jetbrains-mono"
-Enter
 Enter
 Expect "jetbrains-mono"
 Expect "3 fonts not active"

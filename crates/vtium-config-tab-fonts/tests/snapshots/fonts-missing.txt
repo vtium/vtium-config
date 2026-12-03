@@ -1,11 +1,11 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ JetBrains Mono                      
+ Show: All fonts ▾                         6 fonts · 3 active │ JetBrains Mono                      
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ named   font:JetBrains Mono         
+ ▾ Bitmap                         2 fonts · 1 active          │ named   font:JetBrains Mono         
    ▸ OpenType bitmaps             1 font · 0 active           │ state   ✗ missing                   
-   ▸ Built into vtium             2 fonts · 2 active          │         not installed               
+   ▸ Built into vtium             1 font · 1 active           │         not installed               
  ▾ Outline                        4 fonts · 2 active          │ used by big                         
    ▸ Monospace                    2 fonts · 2 active          │                                     
    ▸ Sans serif                   1 font · 0 active           │ No font file is installed for       
@@ -13,7 +13,7 @@
  ▾ Not installed                  a font set names it         │ this, make the font files available 
    JetBrains Mono                 ✗ missing · big             │ on this machine. Install the        
   ─────────────────────────────────────────────────────────── │ package ttf-jetbrains-mono.         
- ▸ Active fonts                   4 fonts                     │                                     
+ ▸ Active fonts                   3 fonts                     │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,15 +59,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ JetBrains Mono              
+ Show: All fonts ▾             6 fonts · 3 active │ JetBrains Mono              
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 3 fonts · 2 active      │ named   font:JetBrains Mono 
+ ▾ Bitmap                 2 fonts · 1 active      │ named   font:JetBrains Mono 
    ▸ OpenType bitmaps     1 font · 0 active       │ state   ✗ missing           
-   ▸ Built into vtium     2 fonts · 2 active      │         not installed       
+   ▸ Built into vtium     1 font · 1 active       │         not installed       
  ▾ Outline                4 fonts · 2 active      │ used by big                 
    ▸ Monospace            2 fonts · 2 active      │                             
    ▸ Sans serif           1 font · 0 active       │ No font file is installed   
@@ -75,7 +75,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ▾ Not installed          a font set names it     │ resolve this, make the font 
    JetBrains Mono         ✗ missing · big         │ files available on this     
   ─────────────────────────────────────────────── │ machine. Install the        
- ▸ Active fonts           4 fonts                 │ package ttf-jetbrains-mono. 
+ ▸ Active fonts           3 fonts                 │ package ttf-jetbrains-mono. 
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,17 +111,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr................bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 902 active │ proof                               
+ Show: All fonts ▾                    3001 fonts · 901 active │ proof                               
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         1202 fonts · 402 active     │ named   proof                       
+ ▾ Bitmap                         1201 fonts · 401 active     │ named   proof                       
    ▸ Console fonts (PSF)          350 fonts · 300 active      │ state   ✗ missing                   
    ▸ Proportional                 500 fonts · 100 active      │         not installed               
    ▸ Symbols and glyphs           350 fonts · 0 active        │ used by card0, card1, card2 and 7 … 
-   ▸ Built into vtium             2 fonts · 2 active          │                                     
+   ▸ Built into vtium             1 font · 1 active           │                                     
  ▾ Outline                        1800 fonts · 500 active     │ No font file is installed for       
    ▸ Monospace                    400 fonts · 300 active      │ proof. To resolve this, make the    
    ▸ Sans serif                   1000 fonts · 200 active     │ font files available on this        
@@ -129,7 +129,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  ▾ Not installed                  a font set names it         │                                     
    proof                          ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   902 fonts                   │                                     
+ ▸ Active fonts                   901 fonts                   │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More      [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,17 +173,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 902 active │ proof                       
+ Show: All fonts ▾        3001 fonts · 901 active │ proof                       
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 1202 fonts · 402 active │ named   proof               
+ ▾ Bitmap                 1201 fonts · 401 active │ named   proof               
    ▸ Console fonts (PSF)  350 fonts · 300 active  │ state   ✗ missing           
    ▸ Proportional         500 fonts · 100 active  │         not installed       
    ▸ Symbols and glyphs   350 fonts · 0 active    │ used by card0, card1, card… 
-   ▸ Built into vtium     2 fonts · 2 active      │                             
+   ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                1800 fonts · 500 active │ No font file is installed   
    ▸ Monospace            400 fonts · 300 active  │ for proof. To resolve this, 
    ▸ Sans serif           1000 fonts · 200 active │ make the font files         
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [?] Search  [Ctrl+S] Save  [.] More     [F10] Menu  [q] Quit 
+ [Space] Activate  [Ctrl+S] Save  [.] More                 [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr................bbbbbrrrrrr.bbbrrrrrr

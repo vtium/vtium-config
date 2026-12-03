@@ -497,3 +497,23 @@ pub const NO_PASSWORD: &str = "sudo did not get the password, so root wrote no g
 /// Why root wrote no grant when the root step failed and printed nothing.
 pub const ROOT_SAID_NOTHING: &str =
     "the root step failed and said nothing, so root wrote no grant.";
+
+/// The question before Use of the look `look` whose font set `set` names
+/// the fonts `fonts`, which this machine lacks: what is missing and in
+/// which font set, in one line on the message row. Enter uses the look
+/// anyway, and the console then draws its text from the set's other
+/// fonts.
+pub fn use_lacks(look: &str, set: &str, fonts: &[String]) -> String {
+    match fonts {
+        [rest @ .., last] if !rest.is_empty() => {
+            let rest = rest.join(", ");
+            format!(
+                "Font set {set} names {rest} and {last}, which are not installed. Use {look} anyway?"
+            )
+        }
+        _ => {
+            let font = fonts.join(", ");
+            format!("Font set {set} names {font}, which is not installed. Use {look} anyway?")
+        }
+    }
+}

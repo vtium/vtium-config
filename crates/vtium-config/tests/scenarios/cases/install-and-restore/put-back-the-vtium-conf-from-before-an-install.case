@@ -5,7 +5,7 @@ see install-and-restore/save-on-quit-and-install-from-the-command-line
 
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [head console]
     vt = 5
 file etc/batch.conf
@@ -24,4 +24,4 @@ check installed has "font-name = mono"
 note vtium-config asks before it replaces the draft.
 6. Press y for yes.
 at the restore
-check draft has "font-name = unifont"
+check draft has "font-name = vtium-builtin"

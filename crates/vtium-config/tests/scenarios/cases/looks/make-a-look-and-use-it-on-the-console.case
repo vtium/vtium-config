@@ -9,7 +9,7 @@ see install-and-restore/save-on-quit-and-install-from-the-command-line
 # installed and active.
 file etc/vtium.conf
     version = 1
-    font-name = unifont
+    font-name = vtium-builtin
     [head console]
     vt = 5
 file etc/batch.conf

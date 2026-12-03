@@ -16,14 +16,24 @@ use vtium_config::words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
-/// How the font helper makes unifont's superscripts and subscripts at
-/// 12 points: its own characters, scaled. vtium-config-core's preview
+/// How the font helper makes the built-in font's superscripts and
+/// subscripts at 12 points: its own characters, scaled. vtium-config-core's preview
 /// words say it.
 const SCALED: &str = "Superscripts and subscripts are this font's own characters, scaled to two thirds of their size. Each pixel stays fully on or fully off, so the edges stay sharp.";
 
-/// The start of unifont's line at 12 points, with its 8x16 cell.
-fn unifont_cell() -> String {
-    format!("unifont\t{}\tcharacter cell 8x16", words::points(12))
+/// The start of the built-in font's line at 12 points, with its 8x16
+/// cell.
+fn builtin_cell() -> String {
+    format!("vtium-builtin\t{}\tcharacter cell 8x16", words::points(12))
+}
+
+/// GNU Unifont as a font source, read from the tree's unifont.hex: a font
+/// that draws every character of the specimen.
+fn tree_unifont() -> String {
+    format!(
+        "hex:{}/../vtium-font/data/unifont.hex",
+        env!("CARGO_MANIFEST_DIR")
+    )
 }
 
 /// A configuration directory holding `conf` as vtium.conf, if any, and the
@@ -77,25 +87,31 @@ fn away_from_a_terminal_each_font_is_a_line_of_text() {
         return;
     }
     let root = fixture("text", None);
-    let (status, out, err) = preview(&root, &["unifont", "unscii-8", "--size", "12"]);
+    let (status, out, err) = preview(
+        &root,
+        &["vtium-builtin", "builtin:unscii-8", "--size", "12"],
+    );
     assert_eq!(status, 0, "{err}");
     let lines: Vec<&str> = out.lines().collect();
-    // the detailed specimen's 323 characters (ADR-1201 D4): unifont draws
-    // them all, and unscii-8 lacks 27, the CJK line's among them; then how
-    // the helper made the superscripts and subscripts (ADR-1202 D14):
-    // unifont's at its own size scaled, and unscii-8's, drawn at 2x in the
-    // 16-pixel row, from unscii-8 at 1x
+    // the detailed specimen's 323 characters (ADR-1201 D4): the built-in
+    // font draws 220 of them at its 8x16 strike, U+25A1 as its hollow box,
+    // and the CJK line, among others, is beyond its list; builtin:unscii-8,
+    // the spelling frits wrote before, draws its 8x8 strike, which holds
+    // the same list; then
+    // how the helper made the superscripts and subscripts (ADR-1202 D14):
+    // the 8x16 strike's at its own size scaled, and the 8x8 strike's,
+    // drawn at 2x in the 16-pixel row, from the strike at 1x
     let size = words::points(12);
     assert_eq!(
         lines,
         [
             format!(
-                "unifont\t{size}\t{}\t{SCALED}",
-                words::cell_summary(8, 16, 323, 323)
+                "vtium-builtin\t{size}\t{}\t{SCALED}",
+                words::cell_summary(8, 16, 220, 323)
             ),
             format!(
-                "unscii-8\t{size}\t{}\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
-                words::cell_summary(8, 8, 296, 323)
+                "builtin:unscii-8\t{size}\t{}\tSuperscripts and subscripts come from this font at its own size, a smaller size than its other characters, which are drawn at 2 times its size.",
+                words::cell_summary(8, 8, 220, 323)
             ),
         ]
     );
@@ -108,12 +124,24 @@ fn the_size_is_vtium_conf_s_font_size_else_twelve_points() {
         eprintln!("skipped: {why}");
         return;
     }
-    let (_, out, _) = preview(&fixture("conf-size", Some("font-size=20\n")), &["unifont"]);
+    let (_, out, _) = preview(
+        &fixture("conf-size", Some("font-size=20\n")),
+        &["vtium-builtin"],
+    );
     let size = words::points(20);
-    assert!(out.starts_with(&format!("unifont\t{size}\t")), "{out}");
-    let (_, out, _) = preview(&fixture("auto-size", Some("font-size=0\n")), &["unifont"]);
+    assert!(
+        out.starts_with(&format!("vtium-builtin\t{size}\t")),
+        "{out}"
+    );
+    let (_, out, _) = preview(
+        &fixture("auto-size", Some("font-size=0\n")),
+        &["vtium-builtin"],
+    );
     let size = words::points(12);
-    assert!(out.starts_with(&format!("unifont\t{size}\t")), "{out}");
+    assert!(
+        out.starts_with(&format!("vtium-builtin\t{size}\t")),
+        "{out}"
+    );
 }
 
 #[test]
@@ -123,14 +151,14 @@ fn a_font_this_machine_lacks_fails_and_the_others_still_draw() {
         return;
     }
     let root = fixture("missing", None);
-    let (status, out, _) = preview(&root, &["No Such Family Anywhere", "unifont"]);
+    let (status, out, _) = preview(&root, &["No Such Family Anywhere", "vtium-builtin"]);
     assert_eq!(status, 1, "{out}");
     let lines: Vec<&str> = out.lines().collect();
     assert!(
         lines[0].starts_with("failed\tNo Such Family Anywhere\t"),
         "{out}"
     );
-    assert!(lines[1].starts_with("unifont\t"), "{out}");
+    assert!(lines[1].starts_with("vtium-builtin\t"), "{out}");
 }
 
 /// A sysfs holding one connected display of `pixels` whose EDID states
@@ -168,22 +196,24 @@ fn the_display_s_edid_sets_the_density_and_its_mode_the_grid() {
     let sys = sys.to_str().expect("a path");
     // 1080 pixels over 170 mm is 161 dpi, so 12 pt is 27 pixels: the
     // outline cell the W rule gives is what a bitmap frit cannot follow,
-    // so unifont keeps its 8x16 and the grid is 240x67; 27 pixels hold
-    // unifont at 1x alone, so its superscripts and subscripts are scaled
-    let (status, out, err) = preview(&root, &["--sys", sys, "unifont"]);
+    // so the built-in font keeps its 8x16 and the grid is 240x67; 27
+    // pixels hold the 8x16 strike at 1x alone, so its superscripts and
+    // subscripts are scaled
+    let (status, out, err) = preview(&root, &["--sys", sys, "vtium-builtin"]);
     assert_eq!(status, 0, "{err}");
     assert_eq!(
         out,
         format!(
-            "unifont\t{}\t{}\t{SCALED}\n",
+            "vtium-builtin\t{}\t{}\t{SCALED}\n",
             words::points(12),
-            words::cell_summary_on_console(8, 16, 240, 67, 323, 323)
+            words::cell_summary_on_console(8, 16, 240, 67, 220, 323)
         )
     );
 }
 
 /// The locale adds a line in its script to the specimen, which a font
-/// with no glyph for it draws less of.
+/// with no glyph for it draws less of: GNU Unifont, read from the tree's
+/// unifont.hex, draws it whole, and the built-in font draws none of it.
 #[test]
 fn the_locale_adds_a_line_in_its_script() {
     if let Some(why) = vtium_testscript::qemu_without_seccomp() {
@@ -196,7 +226,13 @@ fn the_locale_adds_a_line_in_its_script() {
         .arg(&root)
         .arg("--frits")
         .arg(frits())
-        .args(["--sys", "/nonexistent", "preview", "unifont", "unscii-8"])
+        .args([
+            "--sys",
+            "/nonexistent",
+            "preview",
+            &tree_unifont(),
+            "vtium-builtin",
+        ])
         .env("LANG", "ru_RU.UTF-8")
         .env_remove("LC_ALL")
         .env_remove("LC_CTYPE")
@@ -220,7 +256,11 @@ fn the_locale_adds_a_line_in_its_script() {
 #[test]
 fn preview_s_usage_errors_exit_2() {
     let root = fixture("usage", None);
-    for args in [&[][..], &["--size", "0", "unifont"], &["--bold", "unifont"]] {
+    for args in [
+        &[][..],
+        &["--size", "0", "vtium-builtin"],
+        &["--bold", "vtium-builtin"],
+    ] {
         let (status, _, err) = preview(&root, args);
         assert_eq!(status, 2, "{args:?}: {err}");
         assert!(err.contains("--help"), "{args:?}: {err}");
@@ -243,7 +283,7 @@ fn pair() -> (File, File) {
     (File::from(master), slave)
 }
 
-/// `preview unifont` on a pty whose other end answers nothing, or DA1
+/// `preview vtium-builtin` on a pty whose other end answers nothing, or DA1
 /// alone: its status and every byte it wrote.
 fn on_a_terminal(answers_da1: bool) -> (i32, String) {
     use std::io::{Read, Write};
@@ -259,7 +299,7 @@ fn on_a_terminal(answers_da1: bool) -> (i32, String) {
         .arg(&root)
         .arg("--frits")
         .arg(frits())
-        .args(["--sys", "/nonexistent", "preview", "unifont"])
+        .args(["--sys", "/nonexistent", "preview", "vtium-builtin"])
         .env("LANG", "C")
         .stdin(io())
         .stdout(io())
@@ -298,7 +338,7 @@ fn a_terminal_that_answers_nothing_or_da1_alone_gets_no_picture() {
             written.contains("\x1b_Gi=31,s=1,v=1,a=q"),
             "asked: {written:?}"
         );
-        assert!(written.contains(&unifont_cell()), "{written:?}");
+        assert!(written.contains(&builtin_cell()), "{written:?}");
         assert!(!written.contains("a=T"), "no picture: {written:?}");
     }
 }
@@ -347,7 +387,18 @@ mod pictures {
             .arg(&root)
             .arg("--frits")
             .arg(frits())
-            .args(["preview", "unifont", "unscii-8", "--size", "12"])
+            // no display read from this machine, so 12 points are drawn at
+            // the default density and the built-in font takes its 8x16
+            // strike wherever the test runs
+            .args([
+                "--sys",
+                "/nonexistent",
+                "preview",
+                "vtium-builtin",
+                "builtin:unscii-8",
+                "--size",
+                "12",
+            ])
             .env("LANG", "C")
             .stdin(io())
             .stdout(io())
@@ -383,6 +434,6 @@ mod pictures {
             assert!(!keys.contains("C=1"), "the cursor moves: {keys}");
         }
         assert_eq!(t.screen().placements().len(), 2);
-        assert!(text.contains(&unifont_cell()), "{text:?}");
+        assert!(text.contains(&builtin_cell()), "{text:?}");
     }
 }
