@@ -542,7 +542,7 @@ const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 52] = [
+const SCREENS: [Script; 53] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
@@ -572,8 +572,11 @@ const SCREENS: [Script; 52] = [
     // the Looks tab
     ("looks", Start::Map, "3", "looks"),
     ("looks-card", Start::Map, "3 Enter", "looks.look"),
-    ("looks-use", Start::Map, "3 u", "any.use"),
-    ("looks-use-refused", Start::Refusing, "3 u", "looks"),
+    // the font set proof names JetBrains Mono, which the machine lacks, so
+    // Use asks first, and Enter uses the look anyway
+    ("looks-use-lacks", Start::Map, "3 u", "any.question.missing-font"),
+    ("looks-use", Start::Map, "3 u Enter", "any.use"),
+    ("looks-use-refused", Start::Refusing, "3 u Enter", "looks"),
     (
         "looks-card-name",
         Start::Map,
