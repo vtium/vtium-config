@@ -180,13 +180,13 @@ Alt+L opens Looks. Its one list holds the looks, the font sets, the color scheme
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look                            used by the terminal console
-   My-Look · 3 fonts not active   │
+   My-Look · 1 font missing, 2 n… │
  Font sets                        │ Font set       cullet-mono
    broken                         │ Size           10 pt
-   cullet-mono                    │ Color scheme   vga
+   cullet-mono · 1 font missing   │ Color scheme   vga
    latin1                         │ vtlook         No filter
    minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 3 fonts not active
+   proof                          │ Fonts          ○ 1 font missing, 2 not active
    tiny5                          │                [Enter] says which and why
  Color schemes                    │
    legacy                         │ ┌ as the console draws it ────────────────────────────────────┐

@@ -1,12 +1,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme paper
-   big · 1 font not active        │
+   big · 1 font missing           │
  Font sets                        │ File      /usr/share/vtium/palettes/paper.palette
    broken                         │ State     ● active · trusted
    latin1                         │ Used by   no look
    minspec-16                     │
-   proof                          │
+   proof · 1 font missing         │
    tiny5                          │
  Color schemes                    │
    legacy                         │

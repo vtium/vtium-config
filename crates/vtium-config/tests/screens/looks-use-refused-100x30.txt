@@ -1,13 +1,13 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   big · 1 font not active        │ big                                   used by the terminal desk
+   big · 1 font missing           │ big                                   used by the terminal desk
  Font sets                        │
    broken                         │ Font set       proof
    latin1                         │ Size           11 pt
    minspec-16                     │ Color scheme   legacy, from vtium.conf
-   proof                          │ vtlook         No filter
+   proof · 1 font missing         │ vtlook         No filter
    tiny5                          │ Pointer theme  vtium's own pictures, from vtium.conf
- Color schemes                    │ Fonts          ○ 1 font not active
+ Color schemes                    │ Fonts          ○ 1 font missing
    legacy                         │                [Enter] says which and why
    vga                            │
    nord                           │ ┌ as the console draws it ────────────────────────────────────┐

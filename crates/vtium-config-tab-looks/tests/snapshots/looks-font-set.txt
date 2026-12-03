@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Font set broken                                 used by no look 
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ It does not read: broken.vtfrit:2: antialias= takes auto or no  
    broken                         │                                                                 
    latin1                         │ Fonts by role                                                   
    minspec-16                     │   No look uses it, so vtium-config does not check its fonts.    
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -64,12 +64,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Font set broken                     used by no look 
-   big · 1 font not acti… │                                                     
+   big · 1 font missing   │                                                     
  Font sets                │ It does not read: broken.vtfrit:2: antialias= take… 
    broken                 │                                                     
    latin1                 │ Fonts by role                                       
    minspec-16             │   No look uses it, so vtium-config does not check … 
-   proof                  │                                                     
+   proof · 1 font missing │                                                     
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -116,16 +116,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Font set set-00                                 used by no look 
-   card0 · 1 font not active      │                                                                 
-   card1 · 1 font not active      │ The console reads it without errors.                            
-   card2 · 1 font not active      │                                                                 
-   card3 · 1 font not active      │ Fonts by role                                                   
-   card4 · 1 font not active      │   Text          unifont                                         
-   card5 · 1 font not active      │   No look uses it, so vtium-config does not check its fonts.    
-   card6 · 1 font not active      │                                                                 
-   card7 · 1 font not active      │                                                                 
-   card8 · 1 font not active      │                                                                 
-   card9 · 1 font not active      │ ┌ as the console draws it ────────────────────────────────────┐ 
+   card0 · 1 font missing         │                                                                 
+   card1 · 1 font missing         │ The console reads it without errors.                            
+   card2 · 1 font missing         │                                                                 
+   card3 · 1 font missing         │ Fonts by role                                                   
+   card4 · 1 font missing         │   Text          unifont                                         
+   card5 · 1 font missing         │   No look uses it, so vtium-config does not check its fonts.    
+   card6 · 1 font missing         │                                                                 
+   card7 · 1 font missing         │                                                                 
+   card8 · 1 font missing         │                                                                 
+   card9 · 1 font missing         │ ┌ as the console draws it ────────────────────────────────────┐ 
  Font sets                        │ │                                                             │ 
    set-00                         │ │                                                             │ 
    set-01                         │ │                                                             │ 
@@ -178,16 +178,16 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Font set set-00                     used by no look 
-   card0 · 1 font not ac… │                                                     
-   card1 · 1 font not ac… │ The console reads it without errors.                
-   card2 · 1 font not ac… │                                                     
-   card3 · 1 font not ac… │ Fonts by role                                       
-   card4 · 1 font not ac… │   Text          unifont                             
-   card5 · 1 font not ac… │   No look uses it, so vtium-config does not check … 
-   card6 · 1 font not ac… │                                                     
-   card7 · 1 font not ac… │                                                     
-   card8 · 1 font not ac… │                                                     
-   card9 · 1 font not ac… │ ┌ as the console draws it ────────────────────────┐ 
+   card0 · 1 font missing │                                                     
+   card1 · 1 font missing │ The console reads it without errors.                
+   card2 · 1 font missing │                                                     
+   card3 · 1 font missing │ Fonts by role                                       
+   card4 · 1 font missing │   Text          unifont                             
+   card5 · 1 font missing │   No look uses it, so vtium-config does not check … 
+   card6 · 1 font missing │                                                     
+   card7 · 1 font missing │                                                     
+   card8 · 1 font missing │                                                     
+   card9 · 1 font missing │ ┌ as the console draws it ────────────────────────┐ 
  Font sets                │ │                                                 │ 
    set-00                 │ │                                                 │ 
    set-01                 │ │                                                 │ 

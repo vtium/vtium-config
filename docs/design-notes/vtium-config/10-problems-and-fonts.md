@@ -380,12 +380,16 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  vtium.conf is unchanged.                                                                        │
 │  Fonts it activates or deactivates                                                               │
 │         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
 │                                                                                                  │
-│  2 warnings: you can save with them, or fix them first.                                          │
-│    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
+│  1 warning: you can save with it, or fix it first.                                               │
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
@@ -398,13 +402,9 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*

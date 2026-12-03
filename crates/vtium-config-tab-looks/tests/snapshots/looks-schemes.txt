@@ -2,12 +2,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme vga                                                
-   big · 1 font not active        │                                                                 
+   big · 1 font missing           │                                                                 
  Font sets                        │ File      built in                                              
    broken                         │ State     ● always active                                       
    latin1                         │ Used by   no look                                               
    minspec-16                     │                                                                 
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │                                                                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -64,12 +64,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Color scheme vga                                    
-   big · 1 font not acti… │                                                     
+   big · 1 font missing   │                                                     
  Font sets                │ File      built in                                  
    broken                 │ State     ● always active                           
    latin1                 │ Used by   no look                                   
    minspec-16             │                                                     
-   proof                  │                                                     
+   proof · 1 font missing │                                                     
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │                                                     
@@ -115,8 +115,8 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   card8 · 1 font not active      │ Color scheme vga                                                
-   card9 · 1 font not active      │                                                                 
+   card8 · 1 font missing         │ Color scheme vga                                                
+   card9 · 1 font missing         │                                                                 
  Font sets                        │ File      built in                                              
    set-00                         │ State     ● always active                                       
    set-01                         │ Used by   no look                                               
