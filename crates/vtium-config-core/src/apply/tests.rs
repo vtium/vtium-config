@@ -247,7 +247,10 @@ fn a_fifo_named_like_a_font_is_refused_at_once() {
     let got = read
         .recv_timeout(std::time::Duration::from_secs(10))
         .expect("reading a FIFO waited on a writer");
-    assert!(got.unwrap_err().contains("not a regular file"));
+    assert!(
+        got.unwrap_err()
+            .contains(vtium_font_helper::words::REGULAR_FILE)
+    );
 }
 
 /// A font that a package installed is a system font already, also

@@ -497,7 +497,7 @@ fn new_frit_warns_of_each_line_vtium_ignores() {
         "role=symbols\nsource=font:S\nfrob=1\ncell=8x16\n",
     )
     .expect("a layer");
-    let ignored = "vtium ignores this line and reads the rest of the font set.";
+    let ignored = vtium_font_helper::words::VTIUM_IGNORES_LINE;
     let ran = f.run(&["new-frit", "T", "--layer", "sym", "--name", "mine"]);
     f.kept(&ran, "mine.vtfrit");
     let sym = layers.join("sym.vtlayer");
