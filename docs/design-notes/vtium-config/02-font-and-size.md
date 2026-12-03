@@ -232,7 +232,7 @@ Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card ho
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Name  My-Look`.*
 
-Down moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then the fonts built into vtium, with ● at the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
+Down moves to Font set, and Enter opens its list box. Its first line leaves the font set to vtium.conf's own `font-name`, and padnoir's vtium.conf names none. The font sets that vtium can read follow, then `vtium-builtin`, the font built into vtium, and ● marks the one My-Look uses now. The person wants to keep cullet-mono, so Esc closes the list box and changes nothing.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

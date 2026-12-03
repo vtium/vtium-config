@@ -477,7 +477,7 @@ The Looks tab also makes font sets: `n` among the font sets opens the form. A fo
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `Text font  none`.*
 
-Enter on a role opens the active fonts that can fill it, then Other….
+Enter on a role opens Other… first, then the active fonts that can fill it, the font built into vtium among them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
