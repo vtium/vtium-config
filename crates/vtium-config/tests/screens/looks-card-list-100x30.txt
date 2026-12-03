@@ -4,14 +4,14 @@
 
    Name           big
    Font set       proof
-   Size          ┌─────────────────────────┐
-   Color scheme  │ ○ none, from vtium.conf │
-   vtlook        │ ○ minspec-16            │
-   Pointer theme │ ● proof                 │ vtium.conf
-                 │ ○ tiny5                 │
- Saving applies a│ ○ unifont, built in     │ce.
-                 │ ○ unscii-8, built in    │
- Fonts by role   └─────────────────────────┘                                       ○ not all active
+   Size          ┌───────────────────────────┐
+   Color scheme  │ ○ none, from vtium.conf   │
+   vtlook        │ ○ minspec-16              │
+   Pointer theme │ ● proof                   │tium.conf
+                 │ ○ tiny5                   │
+ Saving applies a│ ○ vtium-builtin, built in │.
+                 └───────────────────────────┘
+ Fonts by role                                                                     ○ not all active
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why
 
 

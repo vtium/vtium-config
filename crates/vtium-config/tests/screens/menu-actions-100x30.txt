@@ -1,10 +1,10 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing            │
- ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+ ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
@@ -12,7 +12,7 @@
  ▾ Not installed                  a font set names it         │
    JetBrains Mono                 ✗ missing · big             │
   ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   4 fonts                     │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
                                                               │

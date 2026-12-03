@@ -25,6 +25,6 @@
    vtium's own pictures           │ ││ plan.txt │ 1.8 KiB  │                                      │
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │ Saving applies a size to the consoles at once.
- The console kept unifont and did not take proof. [F1] says more.
+ The console kept vtium-builtin and did not take proof. [F1] says more.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit

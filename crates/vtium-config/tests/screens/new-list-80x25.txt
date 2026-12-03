@@ -6,10 +6,10 @@
    Box drawing   ┌─────────────────────────────────────────────────────────────┐
    Scripts       │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
    Symbols and ic│ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji         │ ○ unifont           built in                                │
-   Fallback      │ ○ unscii-8          built in                                │
-   Name          │ ○ Other…                                                    │
-   Add this font └─────────────────────────────────────────────────────────────┘
+   Emoji         │ ○ vtium-builtin     built in                                │
+   Fallback      │ ○ Other…                                                    │
+   Name          └─────────────────────────────────────────────────────────────┘
+   Add this font set
 
  vtium tries the fonts in row order; each one supplies what those above lack.
 

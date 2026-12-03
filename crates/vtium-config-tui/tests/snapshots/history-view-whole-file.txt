@@ -5,7 +5,7 @@
                                                                                                     
    1 -font-size=12                                                                                  
    1 +# mine                                                                                        
-   2 +font-name=unifont                                                                             
+   2 +font-name=vtium-builtin                                                                       
      3  version = 1                                                                                 
    4 -[look big]                                                                                    
    4 +[look proof]                                                                                  
@@ -67,7 +67,7 @@
                                                                                 
    1 -font-size=12                                                              
    1 +# mine                                                                    
-   2 +font-name=unifont                                                         
+   2 +font-name=vtium-builtin                                                   
      3  version = 1                                                             
    4 -[look big]                                                                
    4 +[look proof]                                                              

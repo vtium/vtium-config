@@ -20,6 +20,6 @@
    paper                  │ │grey red green yellow magenta cyan white         │
    dusk                   │ └─────────────────────────────────────────────────┘
    loose                  │ Saving applies a size to the consoles at once.
- The console kept unifont and did not take proof. [F1] says more.
+ The console kept vtium-builtin and did not take proof. [F1] says more.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit

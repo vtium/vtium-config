@@ -1,10 +1,10 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
  ┌────────────────────────┐tion's fonts: 1 missing            │
- │ ● All fonts            │       3 fonts · 2 active          │ A filter other than All fonts
+ │ ● All fonts            │       2 fonts · 1 active          │ A filter other than All fonts
  │ ○ Bitmap fonts         │       1 font · 0 active           │ leaves out each font the font
- │ ○ Outline fonts        │       2 fonts · 2 active          │ helper has not described.
+ │ ○ Outline fonts        │       1 font · 1 active           │ helper has not described.
  │ ○ Monospaced fonts     │       4 fonts · 2 active          │
  │ ○ Proportional fonts   │       2 fonts · 2 active          │ [Enter] lists the filters
  │ ○ Nerd Fonts           │       1 font · 0 active           │
@@ -12,7 +12,7 @@
  │ ○ Color emoji fonts    │       a font set names it         │
  │ ○ Box-drawing fonts    │       ✗ missing · big             │
  │ ○ Fonts for Latin      │────────────────────────────────── │
- │ ○ Fonts for Greek      │       4 fonts                     │
+ │ ○ Fonts for Greek      │       3 fonts                     │
  │ ○ Fonts for Cyrillic   │                                   │
  │ ○ Fonts for Armenian   │                                   │
  │ ○ Fonts for Hebrew     │                                   │

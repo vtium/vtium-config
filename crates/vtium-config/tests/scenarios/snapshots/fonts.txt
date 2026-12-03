@@ -1,11 +1,11 @@
 == map machine, 100×30: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found                       
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found                       
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts       
+ ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts       
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font       
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.           
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.           
  ▾ Outline                        4 fonts · 2 active          │                                     
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters           
    ▸ Sans serif                   1 font · 0 active           │                                     
@@ -13,7 +13,7 @@
  ▾ Not installed                  a font set names it         │                                     
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   4 fonts                     │                                     
+ ▸ Active fonts                   3 fonts                     │                                     
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -63,11 +63,11 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == map machine, 80×25: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found               
+ Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found               
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 3 fonts · 2 active      │ A filter other than All     
+ ▾ Bitmap                 2 fonts · 1 active      │ A filter other than All     
    ▸ OpenType bitmaps     1 font · 0 active       │ fonts leaves out each font  
-   ▸ Built into vtium     2 fonts · 2 active      │ the font helper has not     
+   ▸ Built into vtium     1 font · 1 active       │ the font helper has not     
  ▾ Outline                4 fonts · 2 active      │ described.                  
    ▸ Monospace            2 fonts · 2 active      │                             
    ▸ Sans serif           1 font · 0 active       │ [Enter] lists the filters   
@@ -75,7 +75,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
  ▾ Not installed          a font set names it     │                             
    JetBrains Mono         ✗ missing · big         │                             
   ─────────────────────────────────────────────── │                             
- ▸ Active fonts           4 fonts                 │                             
+ ▸ Active fonts           3 fonts                 │                             
 ┌ sample characters ────────────────────────────┐ │                             
 │                                               │ │                             
 │                                               │ │                             
@@ -115,13 +115,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 == large machine, 100×30: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 902 active │ 3000 fonts found                    
+ Show: All fonts ▾                    3001 fonts · 901 active │ 3000 fonts found                    
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         1202 fonts · 402 active     │ A filter other than All fonts       
+ ▾ Bitmap                         1201 fonts · 401 active     │ A filter other than All fonts       
    ▸ Console fonts (PSF)          350 fonts · 300 active      │ leaves out each font the font       
    ▸ Proportional                 500 fonts · 100 active      │ helper has not described.           
    ▸ Symbols and glyphs           350 fonts · 0 active        │                                     
-   ▸ Built into vtium             2 fonts · 2 active          │ [Enter] lists the filters           
+   ▸ Built into vtium             1 font · 1 active           │ [Enter] lists the filters           
  ▾ Outline                        1800 fonts · 500 active     │                                     
    ▸ Monospace                    400 fonts · 300 active      │                                     
    ▸ Sans serif                   1000 fonts · 200 active     │                                     
@@ -129,7 +129,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
  ▾ Not installed                  a font set names it         │                                     
    proof                          ✗ missing · card0           │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   902 fonts                   │                                     
+ ▸ Active fonts                   901 fonts                   │                                     
                                                               │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
@@ -177,13 +177,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 == large machine, 80×25: fonts (keys: 1)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 902 active │ 3000 fonts found            
+ Show: All fonts ▾        3001 fonts · 901 active │ 3000 fonts found            
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 1202 fonts · 402 active │ A filter other than All     
+ ▾ Bitmap                 1201 fonts · 401 active │ A filter other than All     
    ▸ Console fonts (PSF)  350 fonts · 300 active  │ fonts leaves out each font  
    ▸ Proportional         500 fonts · 100 active  │ the font helper has not     
    ▸ Symbols and glyphs   350 fonts · 0 active    │ described.                  
-   ▸ Built into vtium     2 fonts · 2 active      │                             
+   ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                1800 fonts · 500 active │ [Enter] lists the filters   
    ▸ Monospace            400 fonts · 300 active  │                             
    ▸ Sans serif           1000 fonts · 200 active │                             

@@ -7905,7 +7905,7 @@ vtium looks.look.list(=minspec-16) +unsaved	Click button	vtium looks.look(big; u
 vtium looks.look.list(=minspec-16) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=minspec-16) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium looks.look.list(=minspec-16) +unsaved	Down	vtium looks.look.list(=proof) +unsaved	
-vtium looks.look.list(=minspec-16) +unsaved	End	vtium looks.look.list(=unscii-8,) +unsaved	
+vtium looks.look.list(=minspec-16) +unsaved	End	vtium looks.look.list(=vtium-builtin,) +unsaved	
 vtium looks.look.list(=minspec-16) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=minspec-16) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=minspec-16) +unsaved	F1	vtium any.about +unsaved	
@@ -7921,7 +7921,7 @@ vtium looks.look.list(=minspec-16; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=minspec-16; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look.list(=minspec-16; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=minspec-16) +unsaved	change
 vtium looks.look.list(=minspec-16; undo) +unsaved	Down	vtium looks.look.list(=proof; undo) +unsaved	
-vtium looks.look.list(=minspec-16; undo) +unsaved	End	vtium looks.look.list(=unscii-8,; undo) +unsaved	
+vtium looks.look.list(=minspec-16; undo) +unsaved	End	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
 vtium looks.look.list(=minspec-16; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=minspec-16; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=minspec-16; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
@@ -7936,7 +7936,7 @@ vtium looks.look.list(=none,) +unsaved	Click button	vtium looks.look(big; undo) 
 vtium looks.look.list(=none,) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=none,) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium looks.look.list(=none,) +unsaved	Down	vtium looks.look.list(=minspec-16) +unsaved	
-vtium looks.look.list(=none,) +unsaved	End	vtium looks.look.list(=unscii-8,) +unsaved	
+vtium looks.look.list(=none,) +unsaved	End	vtium looks.look.list(=vtium-builtin,) +unsaved	
 vtium looks.look.list(=none,) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=none,) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=none,) +unsaved	F1	vtium any.about +unsaved	
@@ -7949,7 +7949,7 @@ vtium looks.look.list(=none,; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=none,; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look.list(=none,; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=none,) +unsaved	change
 vtium looks.look.list(=none,; undo) +unsaved	Down	vtium looks.look.list(=minspec-16; undo) +unsaved	
-vtium looks.look.list(=none,; undo) +unsaved	End	vtium looks.look.list(=unscii-8,; undo) +unsaved	
+vtium looks.look.list(=none,; undo) +unsaved	End	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
 vtium looks.look.list(=none,; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=none,; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=none,; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
@@ -7961,7 +7961,7 @@ vtium looks.look.list(=proof) +unsaved	Click button	vtium looks.look(big) +unsav
 vtium looks.look.list(=proof) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=proof) +unsaved	Ctrl-F	vtium any.find +unsaved	
 vtium looks.look.list(=proof) +unsaved	Down	vtium looks.look.list(=tiny5) +unsaved	
-vtium looks.look.list(=proof) +unsaved	End	vtium looks.look.list(=unscii-8,) +unsaved	
+vtium looks.look.list(=proof) +unsaved	End	vtium looks.look.list(=vtium-builtin,) +unsaved	
 vtium looks.look.list(=proof) +unsaved	Enter	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=proof) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=proof) +unsaved	F1	vtium any.about +unsaved	
@@ -7977,7 +7977,7 @@ vtium looks.look.list(=proof; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=proof; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look.list(=proof; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=proof) +unsaved	change
 vtium looks.look.list(=proof; undo) +unsaved	Down	vtium looks.look.list(=tiny5; undo) +unsaved	
-vtium looks.look.list(=proof; undo) +unsaved	End	vtium looks.look.list(=unscii-8,; undo) +unsaved	
+vtium looks.look.list(=proof; undo) +unsaved	End	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
 vtium looks.look.list(=proof; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=proof; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=proof; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
@@ -7991,13 +7991,13 @@ vtium looks.look.list(=tiny5) +unsaved	?	vtium any.search +unsaved
 vtium looks.look.list(=tiny5) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=tiny5) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=tiny5) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.look.list(=tiny5) +unsaved	Down	vtium looks.look.list(=unifont,) +unsaved	
-vtium looks.look.list(=tiny5) +unsaved	End	vtium looks.look.list(=unscii-8,) +unsaved	
+vtium looks.look.list(=tiny5) +unsaved	Down	vtium looks.look.list(=vtium-builtin,) +unsaved	
+vtium looks.look.list(=tiny5) +unsaved	End	vtium looks.look.list(=vtium-builtin,) +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=tiny5) +unsaved	Esc	vtium looks.look(big) +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	F1	vtium any.about +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	Home	vtium looks.look.list(=none,) +unsaved	
-vtium looks.look.list(=tiny5) +unsaved	PgDn	vtium looks.look.list(=unifont,) +unsaved	
+vtium looks.look.list(=tiny5) +unsaved	PgDn	vtium looks.look.list(=vtium-builtin,) +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	PgUp	vtium looks.look.list(=proof) +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.look.list(=tiny5) +unsaved	Up	vtium looks.look.list(=proof) +unsaved	
@@ -8007,73 +8007,42 @@ vtium looks.look.list(=tiny5; undo) +unsaved	Click button	vtium looks.look(big; 
 vtium looks.look.list(=tiny5; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.look.list(=tiny5; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=tiny5) +unsaved	change
-vtium looks.look.list(=tiny5; undo) +unsaved	Down	vtium looks.look.list(=unifont,; undo) +unsaved	
-vtium looks.look.list(=tiny5; undo) +unsaved	End	vtium looks.look.list(=unscii-8,; undo) +unsaved	
+vtium looks.look.list(=tiny5; undo) +unsaved	Down	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
+vtium looks.look.list(=tiny5; undo) +unsaved	End	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
 vtium looks.look.list(=tiny5; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	Home	vtium looks.look.list(=none,; undo) +unsaved	
-vtium looks.look.list(=tiny5; undo) +unsaved	PgDn	vtium looks.look.list(=unifont,; undo) +unsaved	
+vtium looks.look.list(=tiny5; undo) +unsaved	PgDn	vtium looks.look.list(=vtium-builtin,; undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	PgUp	vtium looks.look.list(=proof; undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	Up	vtium looks.look.list(=proof; undo) +unsaved	
 vtium looks.look.list(=tiny5; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	?	vtium any.search +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unifont,) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.look.list(=unifont,) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Down	vtium looks.look.list(=unscii-8,) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	End	vtium looks.look.list(=unscii-8,) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unifont,) +unsaved	Esc	vtium looks.look(big) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Home	vtium looks.look.list(=none,) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	PgDn	vtium looks.look.list(=unscii-8,) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	PgUp	vtium looks.look.list(=tiny5) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	Up	vtium looks.look.list(=tiny5) +unsaved	
-vtium looks.look.list(=unifont,) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	?	vtium any.search(undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unifont,; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.look.list(=unifont,; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=unifont,) +unsaved	change
-vtium looks.look.list(=unifont,; undo) +unsaved	Down	vtium looks.look.list(=unscii-8,; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	End	vtium looks.look.list(=unscii-8,; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unifont,; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Home	vtium looks.look.list(=none,; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	PgDn	vtium looks.look.list(=unscii-8,; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	PgUp	vtium looks.look.list(=tiny5; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	Up	vtium looks.look.list(=tiny5; undo) +unsaved	
-vtium looks.look.list(=unifont,; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	?	vtium any.search +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unscii-8,) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.look.list(=unscii-8,) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unscii-8,) +unsaved	Esc	vtium looks.look(big) +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	Home	vtium looks.look.list(=none,) +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	PgUp	vtium looks.look.list(=unifont,) +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	Up	vtium looks.look.list(=unifont,) +unsaved	
-vtium looks.look.list(=unscii-8,) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	?	vtium any.search(undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=unscii-8,) +unsaved	change
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Home	vtium looks.look.list(=none,; undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	PgUp	vtium looks.look.list(=unifont,; undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	Up	vtium looks.look.list(=unifont,; undo) +unsaved	
-vtium looks.look.list(=unscii-8,; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	?	vtium any.search +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
+vtium looks.look.list(=vtium-builtin,) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.look.list(=vtium-builtin,) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
+vtium looks.look.list(=vtium-builtin,) +unsaved	Esc	vtium looks.look(big) +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	F1	vtium any.about +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	Home	vtium looks.look.list(=none,) +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	PgUp	vtium looks.look.list(=tiny5) +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	Up	vtium looks.look.list(=tiny5) +unsaved	
+vtium looks.look.list(=vtium-builtin,) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	?	vtium any.search(undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Click button	vtium looks.look(big; undo) +unsaved	change
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Ctrl-Z	vtium looks.look.list(=vtium-builtin,) +unsaved	change
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Enter	vtium looks.look(big; undo) +unsaved	change
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Esc	vtium looks.look(big; undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Home	vtium looks.look.list(=none,; undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	PgUp	vtium looks.look.list(=tiny5; undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	Up	vtium looks.look.list(=tiny5; undo) +unsaved	
+vtium looks.look.list(=vtium-builtin,; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.look.typing(big)	Click button	vtium looks.look(big)	
 vtium looks.look.typing(big)	Ctrl-C	vtium left	exit 0
 vtium looks.look.typing(big)	Enter	vtium looks.look(big)	
@@ -8128,7 +8097,7 @@ vtium looks.new-frit(New; undo) +unsaved	q	vtium any.question.quit(yes s.questio
 vtium looks.new-frit(Used)	Click button	vtium looks(^Color)	
 vtium looks.new-frit(Used)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit(Used)	Ctrl-F	vtium any.find	
-vtium looks.new-frit(Used)	Enter	vtium looks.new-frit.list(=unifont)	
+vtium looks.new-frit(Used)	Enter	vtium looks.new-frit.list(=DejaVu)	
 vtium looks.new-frit(Used)	Esc	vtium looks(^Color)	
 vtium looks.new-frit(Used)	F1	vtium any.about	
 vtium looks.new-frit(Used)	Shrink	vtium any.too-small	
@@ -8146,7 +8115,7 @@ vtium looks.new-frit(Used; undo)	Click button	vtium looks(^Color; undo)
 vtium looks.new-frit(Used; undo)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit(Used; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.new-frit(Used; undo)	Ctrl-Z	vtium looks.new-frit(Used) +unsaved	change
-vtium looks.new-frit(Used; undo)	Enter	vtium looks.new-frit.list(=unifont; undo)	
+vtium looks.new-frit(Used; undo)	Enter	vtium looks.new-frit.list(=DejaVu; undo)	
 vtium looks.new-frit(Used; undo)	Esc	vtium looks(^Color; undo)	
 vtium looks.new-frit(Used; undo)	F1	vtium any.about(undo)	
 vtium looks.new-frit(Used; undo)	Shrink	vtium any.too-small(undo)	
@@ -8155,13 +8124,13 @@ vtium looks.new-frit.list(=Cullet)	?	vtium any.search
 vtium looks.new-frit.list(=Cullet)	Click button	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=Cullet)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=Cullet)	Ctrl-F	vtium any.find	
-vtium looks.new-frit.list(=Cullet)	Down	vtium looks.new-frit.list(=unifont)	
+vtium looks.new-frit.list(=Cullet)	Down	vtium looks.new-frit.list(=vtium-builtin)	
 vtium looks.new-frit.list(=Cullet)	End	vtium looks.new-frit.list(=Other…)	
 vtium looks.new-frit.list(=Cullet)	Enter	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=Cullet)	Esc	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=Cullet)	F1	vtium any.about	
 vtium looks.new-frit.list(=Cullet)	Home	vtium looks.new-frit.list(=DejaVu)	
-vtium looks.new-frit.list(=Cullet)	PgDn	vtium looks.new-frit.list(=unifont)	
+vtium looks.new-frit.list(=Cullet)	PgDn	vtium looks.new-frit.list(=vtium-builtin)	
 vtium looks.new-frit.list(=Cullet)	PgUp	vtium looks.new-frit.list(=DejaVu)	
 vtium looks.new-frit.list(=Cullet)	Shrink	vtium any.too-small	
 vtium looks.new-frit.list(=Cullet)	Up	vtium looks.new-frit.list(=DejaVu)	
@@ -8169,7 +8138,7 @@ vtium looks.new-frit.list(=Cullet)	q	vtium left	exit 0
 vtium looks.new-frit.list(=Cullet) +unsaved	Click button	vtium looks.new-frit(Used) +unsaved	
 vtium looks.new-frit.list(=Cullet) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=Cullet) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.new-frit.list(=Cullet) +unsaved	Down	vtium looks.new-frit.list(=unifont) +unsaved	
+vtium looks.new-frit.list(=Cullet) +unsaved	Down	vtium looks.new-frit.list(=vtium-builtin) +unsaved	
 vtium looks.new-frit.list(=Cullet) +unsaved	End	vtium looks.new-frit.list(=Other…) +unsaved	
 vtium looks.new-frit.list(=Cullet) +unsaved	Enter	vtium looks.new-frit(Used) +unsaved	
 vtium looks.new-frit.list(=Cullet) +unsaved	Esc	vtium looks.new-frit(Used) +unsaved	
@@ -8185,13 +8154,13 @@ vtium looks.new-frit.list(=Cullet; undo)	Click button	vtium looks.new-frit(Used;
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Ctrl-Z	vtium looks.new-frit.list(=Cullet) +unsaved	change
-vtium looks.new-frit.list(=Cullet; undo)	Down	vtium looks.new-frit.list(=unifont; undo)	
+vtium looks.new-frit.list(=Cullet; undo)	Down	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	End	vtium looks.new-frit.list(=Other…; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Enter	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Esc	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	F1	vtium any.about(undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Home	vtium looks.new-frit.list(=DejaVu; undo)	
-vtium looks.new-frit.list(=Cullet; undo)	PgDn	vtium looks.new-frit.list(=unifont; undo)	
+vtium looks.new-frit.list(=Cullet; undo)	PgDn	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	PgUp	vtium looks.new-frit.list(=DejaVu; undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Shrink	vtium any.too-small(undo)	
 vtium looks.new-frit.list(=Cullet; undo)	Up	vtium looks.new-frit.list(=DejaVu; undo)	
@@ -8200,7 +8169,7 @@ vtium looks.new-frit.list(=Cullet; undo) +unsaved	Click button	vtium looks.new-f
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Ctrl-Z	vtium looks.new-frit.list(=Cullet) +unsaved	change
-vtium looks.new-frit.list(=Cullet; undo) +unsaved	Down	vtium looks.new-frit.list(=unifont; undo) +unsaved	
+vtium looks.new-frit.list(=Cullet; undo) +unsaved	Down	vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	End	vtium looks.new-frit.list(=Other…; undo) +unsaved	
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Enter	vtium looks.new-frit(New; undo) +unsaved	
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Esc	vtium looks.new-frit(New; undo) +unsaved	
@@ -8212,13 +8181,13 @@ vtium looks.new-frit.list(=Cullet; undo) +unsaved	Shrink	vtium any.too-small(und
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	Up	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
 vtium looks.new-frit.list(=Cullet; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.new-frit.list(=DejaVu)	?	vtium any.search	
-vtium looks.new-frit.list(=DejaVu)	Click button	vtium looks.new-frit(New)	
+vtium looks.new-frit.list(=DejaVu)	Click button	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=DejaVu)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=DejaVu)	Ctrl-F	vtium any.find	
 vtium looks.new-frit.list(=DejaVu)	Down	vtium looks.new-frit.list(=Cullet)	
 vtium looks.new-frit.list(=DejaVu)	End	vtium looks.new-frit.list(=Other…)	
-vtium looks.new-frit.list(=DejaVu)	Enter	vtium looks.new-frit(New)	
-vtium looks.new-frit.list(=DejaVu)	Esc	vtium looks.new-frit(New)	
+vtium looks.new-frit.list(=DejaVu)	Enter	vtium looks.new-frit(Used)	
+vtium looks.new-frit.list(=DejaVu)	Esc	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=DejaVu)	F1	vtium any.about	
 vtium looks.new-frit.list(=DejaVu)	PgDn	vtium looks.new-frit.list(=Cullet)	
 vtium looks.new-frit.list(=DejaVu)	Shrink	vtium any.too-small	
@@ -8235,14 +8204,14 @@ vtium looks.new-frit.list(=DejaVu) +unsaved	PgDn	vtium looks.new-frit.list(=Othe
 vtium looks.new-frit.list(=DejaVu) +unsaved	Shrink	vtium any.too-small +unsaved	
 vtium looks.new-frit.list(=DejaVu) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium looks.new-frit.list(=DejaVu; undo)	?	vtium any.search(undo)	
-vtium looks.new-frit.list(=DejaVu; undo)	Click button	vtium looks.new-frit(New; undo)	
+vtium looks.new-frit.list(=DejaVu; undo)	Click button	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-F	vtium any.find(undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Ctrl-Z	vtium looks.new-frit.list(=DejaVu) +unsaved	change
 vtium looks.new-frit.list(=DejaVu; undo)	Down	vtium looks.new-frit.list(=Cullet; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	End	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit.list(=DejaVu; undo)	Enter	vtium looks.new-frit(New; undo)	
-vtium looks.new-frit.list(=DejaVu; undo)	Esc	vtium looks.new-frit(New; undo)	
+vtium looks.new-frit.list(=DejaVu; undo)	Enter	vtium looks.new-frit(Used; undo)	
+vtium looks.new-frit.list(=DejaVu; undo)	Esc	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	F1	vtium any.about(undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	PgDn	vtium looks.new-frit.list(=Cullet; undo)	
 vtium looks.new-frit.list(=DejaVu; undo)	Shrink	vtium any.too-small(undo)	
@@ -8267,9 +8236,9 @@ vtium looks.new-frit.list(=Other…)	Enter	vtium looks.new-frit.typing(Used)
 vtium looks.new-frit.list(=Other…)	Esc	vtium looks.new-frit(Used)	
 vtium looks.new-frit.list(=Other…)	F1	vtium any.about	
 vtium looks.new-frit.list(=Other…)	Home	vtium looks.new-frit.list(=DejaVu)	
-vtium looks.new-frit.list(=Other…)	PgUp	vtium looks.new-frit.list(=unscii-8)	
+vtium looks.new-frit.list(=Other…)	PgUp	vtium looks.new-frit.list(=vtium-builtin)	
 vtium looks.new-frit.list(=Other…)	Shrink	vtium any.too-small	
-vtium looks.new-frit.list(=Other…)	Up	vtium looks.new-frit.list(=unscii-8)	
+vtium looks.new-frit.list(=Other…)	Up	vtium looks.new-frit.list(=vtium-builtin)	
 vtium looks.new-frit.list(=Other…)	q	vtium left	exit 0
 vtium looks.new-frit.list(=Other…) +unsaved	Click button	vtium looks.new-frit.typing(Used) +unsaved	
 vtium looks.new-frit.list(=Other…) +unsaved	Ctrl-C	vtium left	exit 0
@@ -8280,7 +8249,7 @@ vtium looks.new-frit.list(=Other…) +unsaved	F1	vtium any.about +unsaved
 vtium looks.new-frit.list(=Other…) +unsaved	Home	vtium looks.new-frit.list(=DejaVu) +unsaved	
 vtium looks.new-frit.list(=Other…) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu) +unsaved	
 vtium looks.new-frit.list(=Other…) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.new-frit.list(=Other…) +unsaved	Up	vtium looks.new-frit.list(=unscii-8) +unsaved	
+vtium looks.new-frit.list(=Other…) +unsaved	Up	vtium looks.new-frit.list(=vtium-builtin) +unsaved	
 vtium looks.new-frit.list(=Other…) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium looks.new-frit.list(=Other…; undo)	?	vtium any.search(undo)	
 vtium looks.new-frit.list(=Other…; undo)	Click button	vtium looks.new-frit.typing(Used; undo)	
@@ -8291,9 +8260,9 @@ vtium looks.new-frit.list(=Other…; undo)	Enter	vtium looks.new-frit.typing(Use
 vtium looks.new-frit.list(=Other…; undo)	Esc	vtium looks.new-frit(Used; undo)	
 vtium looks.new-frit.list(=Other…; undo)	F1	vtium any.about(undo)	
 vtium looks.new-frit.list(=Other…; undo)	Home	vtium looks.new-frit.list(=DejaVu; undo)	
-vtium looks.new-frit.list(=Other…; undo)	PgUp	vtium looks.new-frit.list(=unscii-8; undo)	
+vtium looks.new-frit.list(=Other…; undo)	PgUp	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Other…; undo)	Shrink	vtium any.too-small(undo)	
-vtium looks.new-frit.list(=Other…; undo)	Up	vtium looks.new-frit.list(=unscii-8; undo)	
+vtium looks.new-frit.list(=Other…; undo)	Up	vtium looks.new-frit.list(=vtium-builtin; undo)	
 vtium looks.new-frit.list(=Other…; undo)	q	vtium left	exit 0
 vtium looks.new-frit.list(=Other…; undo) +unsaved	Click button	vtium looks.new-frit.typing(New; undo) +unsaved	
 vtium looks.new-frit.list(=Other…; undo) +unsaved	Ctrl-C	vtium left	exit 0
@@ -8305,128 +8274,68 @@ vtium looks.new-frit.list(=Other…; undo) +unsaved	F1	vtium any.about(undo) +un
 vtium looks.new-frit.list(=Other…; undo) +unsaved	Home	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
 vtium looks.new-frit.list(=Other…; undo) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
 vtium looks.new-frit.list(=Other…; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.new-frit.list(=Other…; undo) +unsaved	Up	vtium looks.new-frit.list(=unscii-8; undo) +unsaved	
+vtium looks.new-frit.list(=Other…; undo) +unsaved	Up	vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	
 vtium looks.new-frit.list(=Other…; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.new-frit.list(=unifont)	?	vtium any.search	
-vtium looks.new-frit.list(=unifont)	Click button	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unifont)	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unifont)	Ctrl-F	vtium any.find	
-vtium looks.new-frit.list(=unifont)	Down	vtium looks.new-frit.list(=unscii-8)	
-vtium looks.new-frit.list(=unifont)	End	vtium looks.new-frit.list(=Other…)	
-vtium looks.new-frit.list(=unifont)	Enter	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unifont)	Esc	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unifont)	F1	vtium any.about	
-vtium looks.new-frit.list(=unifont)	Home	vtium looks.new-frit.list(=DejaVu)	
-vtium looks.new-frit.list(=unifont)	PgDn	vtium looks.new-frit.list(=unscii-8)	
-vtium looks.new-frit.list(=unifont)	PgUp	vtium looks.new-frit.list(=Cullet)	
-vtium looks.new-frit.list(=unifont)	Shrink	vtium any.too-small	
-vtium looks.new-frit.list(=unifont)	Up	vtium looks.new-frit.list(=Cullet)	
-vtium looks.new-frit.list(=unifont)	q	vtium left	exit 0
-vtium looks.new-frit.list(=unifont) +unsaved	Click button	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unifont) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Down	vtium looks.new-frit.list(=unscii-8) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	End	vtium looks.new-frit.list(=Other…) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Enter	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Esc	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Home	vtium looks.new-frit.list(=DejaVu) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	PgDn	vtium looks.new-frit.list(=Other…) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	Up	vtium looks.new-frit.list(=Cullet) +unsaved	
-vtium looks.new-frit.list(=unifont) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium looks.new-frit.list(=unifont; undo)	?	vtium any.search(undo)	
-vtium looks.new-frit.list(=unifont; undo)	Click button	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unifont; undo)	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unifont; undo)	Ctrl-F	vtium any.find(undo)	
-vtium looks.new-frit.list(=unifont; undo)	Ctrl-Z	vtium looks.new-frit.list(=unifont) +unsaved	change
-vtium looks.new-frit.list(=unifont; undo)	Down	vtium looks.new-frit.list(=unscii-8; undo)	
-vtium looks.new-frit.list(=unifont; undo)	End	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit.list(=unifont; undo)	Enter	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unifont; undo)	Esc	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unifont; undo)	F1	vtium any.about(undo)	
-vtium looks.new-frit.list(=unifont; undo)	Home	vtium looks.new-frit.list(=DejaVu; undo)	
-vtium looks.new-frit.list(=unifont; undo)	PgDn	vtium looks.new-frit.list(=unscii-8; undo)	
-vtium looks.new-frit.list(=unifont; undo)	PgUp	vtium looks.new-frit.list(=Cullet; undo)	
-vtium looks.new-frit.list(=unifont; undo)	Shrink	vtium any.too-small(undo)	
-vtium looks.new-frit.list(=unifont; undo)	Up	vtium looks.new-frit.list(=Cullet; undo)	
-vtium looks.new-frit.list(=unifont; undo)	q	vtium left	exit 0
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Click button	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Ctrl-Z	vtium looks.new-frit.list(=unifont) +unsaved	change
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Down	vtium looks.new-frit.list(=unscii-8; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	End	vtium looks.new-frit.list(=Other…; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Enter	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Esc	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Home	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	PgDn	vtium looks.new-frit.list(=Other…; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	Up	vtium looks.new-frit.list(=Cullet; undo) +unsaved	
-vtium looks.new-frit.list(=unifont; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8)	?	vtium any.search	
-vtium looks.new-frit.list(=unscii-8)	Click button	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unscii-8)	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8)	Ctrl-F	vtium any.find	
-vtium looks.new-frit.list(=unscii-8)	Down	vtium looks.new-frit.list(=Other…)	
-vtium looks.new-frit.list(=unscii-8)	End	vtium looks.new-frit.list(=Other…)	
-vtium looks.new-frit.list(=unscii-8)	Enter	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unscii-8)	Esc	vtium looks.new-frit(Used)	
-vtium looks.new-frit.list(=unscii-8)	F1	vtium any.about	
-vtium looks.new-frit.list(=unscii-8)	Home	vtium looks.new-frit.list(=DejaVu)	
-vtium looks.new-frit.list(=unscii-8)	PgDn	vtium looks.new-frit.list(=Other…)	
-vtium looks.new-frit.list(=unscii-8)	PgUp	vtium looks.new-frit.list(=unifont)	
-vtium looks.new-frit.list(=unscii-8)	Shrink	vtium any.too-small	
-vtium looks.new-frit.list(=unscii-8)	Up	vtium looks.new-frit.list(=unifont)	
-vtium looks.new-frit.list(=unscii-8)	q	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8) +unsaved	Click button	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8) +unsaved	Ctrl-F	vtium any.find +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Down	vtium looks.new-frit.list(=Other…) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	End	vtium looks.new-frit.list(=Other…) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Enter	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Esc	vtium looks.new-frit(Used) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	F1	vtium any.about +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Home	vtium looks.new-frit.list(=DejaVu) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	PgDn	vtium looks.new-frit.list(=Other…) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Shrink	vtium any.too-small +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	Up	vtium looks.new-frit.list(=unifont) +unsaved	
-vtium looks.new-frit.list(=unscii-8) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo)	?	vtium any.search(undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Click button	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8; undo)	Ctrl-F	vtium any.find(undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Ctrl-Z	vtium looks.new-frit.list(=unscii-8) +unsaved	change
-vtium looks.new-frit.list(=unscii-8; undo)	Down	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	End	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Enter	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Esc	vtium looks.new-frit(Used; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	F1	vtium any.about(undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Home	vtium looks.new-frit.list(=DejaVu; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	PgDn	vtium looks.new-frit.list(=Other…; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	PgUp	vtium looks.new-frit.list(=unifont; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Shrink	vtium any.too-small(undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	Up	vtium looks.new-frit.list(=unifont; undo)	
-vtium looks.new-frit.list(=unscii-8; undo)	q	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Click button	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-C	vtium left	exit 0
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Ctrl-Z	vtium looks.new-frit.list(=unscii-8) +unsaved	change
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Down	vtium looks.new-frit.list(=Other…; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	End	vtium looks.new-frit.list(=Other…; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Enter	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Esc	vtium looks.new-frit(New; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Home	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	PgDn	vtium looks.new-frit.list(=Other…; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	Up	vtium looks.new-frit.list(=unifont; undo) +unsaved	
-vtium looks.new-frit.list(=unscii-8; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin)	?	vtium any.search	
+vtium looks.new-frit.list(=vtium-builtin)	Click button	vtium looks.new-frit(Used)	
+vtium looks.new-frit.list(=vtium-builtin)	Ctrl-C	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin)	Ctrl-F	vtium any.find	
+vtium looks.new-frit.list(=vtium-builtin)	Down	vtium looks.new-frit.list(=Other…)	
+vtium looks.new-frit.list(=vtium-builtin)	End	vtium looks.new-frit.list(=Other…)	
+vtium looks.new-frit.list(=vtium-builtin)	Enter	vtium looks.new-frit(Used)	
+vtium looks.new-frit.list(=vtium-builtin)	Esc	vtium looks.new-frit(Used)	
+vtium looks.new-frit.list(=vtium-builtin)	F1	vtium any.about	
+vtium looks.new-frit.list(=vtium-builtin)	Home	vtium looks.new-frit.list(=DejaVu)	
+vtium looks.new-frit.list(=vtium-builtin)	PgDn	vtium looks.new-frit.list(=Other…)	
+vtium looks.new-frit.list(=vtium-builtin)	PgUp	vtium looks.new-frit.list(=Cullet)	
+vtium looks.new-frit.list(=vtium-builtin)	Shrink	vtium any.too-small	
+vtium looks.new-frit.list(=vtium-builtin)	Up	vtium looks.new-frit.list(=Cullet)	
+vtium looks.new-frit.list(=vtium-builtin)	q	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Click button	vtium looks.new-frit(Used) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Ctrl-F	vtium any.find +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Down	vtium looks.new-frit.list(=Other…) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	End	vtium looks.new-frit.list(=Other…) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Enter	vtium looks.new-frit(Used) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Esc	vtium looks.new-frit(Used) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	F1	vtium any.about +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Home	vtium looks.new-frit.list(=DejaVu) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	PgDn	vtium looks.new-frit.list(=Other…) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Shrink	vtium any.too-small +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	Up	vtium looks.new-frit.list(=Cullet) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo)	?	vtium any.search(undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Click button	vtium looks.new-frit(Used; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-C	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-F	vtium any.find(undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Ctrl-Z	vtium looks.new-frit.list(=vtium-builtin) +unsaved	change
+vtium looks.new-frit.list(=vtium-builtin; undo)	Down	vtium looks.new-frit.list(=Other…; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	End	vtium looks.new-frit.list(=Other…; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Enter	vtium looks.new-frit(Used; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Esc	vtium looks.new-frit(Used; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	F1	vtium any.about(undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Home	vtium looks.new-frit.list(=DejaVu; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	PgDn	vtium looks.new-frit.list(=Other…; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	PgUp	vtium looks.new-frit.list(=Cullet; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Shrink	vtium any.too-small(undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	Up	vtium looks.new-frit.list(=Cullet; undo)	
+vtium looks.new-frit.list(=vtium-builtin; undo)	q	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Click button	vtium looks.new-frit(New; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Ctrl-C	vtium left	exit 0
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Ctrl-F	vtium any.find(undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Ctrl-Z	vtium looks.new-frit.list(=vtium-builtin) +unsaved	change
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Down	vtium looks.new-frit.list(=Other…; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	End	vtium looks.new-frit.list(=Other…; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Enter	vtium looks.new-frit(New; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Esc	vtium looks.new-frit(New; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	F1	vtium any.about(undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Home	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	PgDn	vtium looks.new-frit.list(=Other…; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	PgUp	vtium looks.new-frit.list(=DejaVu; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Shrink	vtium any.too-small(undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	Up	vtium looks.new-frit.list(=Cullet; undo) +unsaved	
+vtium looks.new-frit.list(=vtium-builtin; undo) +unsaved	q	vtium any.question.quit(yes s.question.quit; undo) +unsaved	
 vtium looks.new-frit.typing(New) +unsaved	Click button	vtium looks.new-frit(New) +unsaved	
 vtium looks.new-frit.typing(New) +unsaved	Ctrl-C	vtium left	exit 0
 vtium looks.new-frit.typing(New) +unsaved	Enter	vtium looks.new-frit(New) +unsaved	

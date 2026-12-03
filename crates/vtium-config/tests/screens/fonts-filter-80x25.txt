@@ -1,10 +1,10 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found
+ Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found
  ┌────────────────────────┐tion's fonts: 1 missing│
- │ ● All fonts            │ fonts · 2 active      │ A filter other than All
+ │ ● All fonts            │ fonts · 1 active      │ A filter other than All
  │ ○ Bitmap fonts         │ font · 0 active       │ fonts leaves out each font
- │ ○ Outline fonts        │ fonts · 2 active      │ the font helper has not
+ │ ○ Outline fonts        │ font · 1 active       │ the font helper has not
  │ ○ Monospaced fonts     │ fonts · 2 active      │ described.
  │ ○ Proportional fonts   │ fonts · 2 active      │
  │ ○ Nerd Fonts           │ font · 0 active       │ [Enter] lists the filters
