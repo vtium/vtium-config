@@ -843,7 +843,7 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
 /// configuration: that a person kept it, that it went back, or why it
 /// did not start or revert one. An answer that says nothing about a
 /// trial is shown as vtium sent it.
-fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
+pub(crate) fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
     use vtium_settings::control::Answer;
     match answer {
         Answer::Kept => format!(

@@ -407,6 +407,74 @@ pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
     format!("{path}: the grant of the live trial was not written: {e}")
 }
 
-/// Why `apply` writes no grant into a VT's run directory that another
-/// user owns or that others can write.
+/// Why `apply` writes no grant into a VT's run directory, and stages no
+/// trial in its `trial/` folder, where another user owns it or others can
+/// write it.
 pub const GRANT_FOLDER_UNSAFE: &str = "the folder is not one that only root can write.";
+
+/// Why `apply` staged no configuration to try in the folder `path`, with
+/// the error `e`; nothing was installed.
+pub fn trial_not_staged(path: impl Display, e: impl Display) -> String {
+    format!("{path}: the configuration to try was not staged: {e}")
+}
+
+/// What `apply` says once it has asked the vtium on VT `vt` to try the
+/// new configuration, while that VT is not on screen: the trial's
+/// countdown starts once the VT is shown.
+pub fn trial_switch(vt: u16) -> String {
+    format!(
+        "Switch to VT {vt} to try the new configuration there. Ctrl-C here ends the trial and installs nothing."
+    )
+}
+
+/// What `apply` says once the vtium on VT `vt` shows the trial: the
+/// person has `seconds` to keep it.
+pub fn trial_shown(vt: u16, seconds: u64) -> String {
+    format!(
+        "VT {vt} runs the new configuration. Press k there within {seconds} s to keep it. Any other key, or none, goes back to the configuration it ran before."
+    )
+}
+
+/// What `apply` says each second of the trial's countdown: `seconds`
+/// are left to press k.
+pub fn trial_left(seconds: u64) -> String {
+    format!("{seconds} s left to press k.")
+}
+
+/// What `apply` says when the vtium on VT `vt` does not know the trial,
+/// as a vtium older than it: the install goes on without a trial.
+pub fn trial_older(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} is older than the trial of a configuration, so the new configuration is installed without one."
+    )
+}
+
+/// What `apply` says when no vtium with a control socket runs: the
+/// install goes on without a trial.
+pub const TRIAL_NO_CONSOLE: &str =
+    "No vtium with a control socket runs, so the new configuration is installed without a trial.";
+
+/// Why `apply` installed nothing when the connection to the vtium on VT
+/// `vt` closed during the trial, as when vtium stopped.
+pub fn trial_closed(vt: u16) -> String {
+    format!(
+        "The trial on VT {vt} ended without k, because the connection to its vtium closed. vtium runs the configuration it ran before."
+    )
+}
+
+/// Why `apply` installed nothing when Ctrl-C, or a signal that ends it,
+/// stopped the trial on VT `vt`.
+pub fn trial_stopped(vt: u16) -> String {
+    format!(
+        "The trial on VT {vt} was stopped before k was pressed, so the vtium there went back to the configuration it ran before."
+    )
+}
+
+/// What `apply` says when a file could not be written after k kept the
+/// trial on VT `vt`: the vtium there goes back, so it never runs a
+/// configuration that `/etc/vtium` does not hold.
+pub fn trial_not_installed(vt: u16) -> String {
+    format!(
+        "A file of the new configuration could not be written, so the vtium on VT {vt} went back to the configuration it ran before."
+    )
+}

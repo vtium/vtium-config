@@ -255,6 +255,20 @@ impl Folder {
         }
     }
 
+    /// Unlinks the scheme at `target` in the held folder, keeping nothing:
+    /// a scheme an install added, taken back after a trial that ended
+    /// without `k`.
+    pub fn unlink(&self, target: &Path) -> io::Result<()> {
+        match &self.held {
+            Held::Open(dir) => {
+                let name = Self::name(target)?;
+                rustix::fs::unlinkat(dir, name, rustix::fs::AtFlags::empty())
+                    .map_err(io::Error::from)
+            }
+            Held::Missing(_) => Err(io::Error::from(io::ErrorKind::NotFound)),
+        }
+    }
+
     /// Removes each scheme of `targets` by renaming it to `NAME.bak` in the
     /// held folder, as the install keeps every file it replaces. Prints
     /// `removed PATH` for each, `failed PATH` with the reason, and `not

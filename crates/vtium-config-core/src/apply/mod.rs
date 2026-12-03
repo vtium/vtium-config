@@ -16,7 +16,9 @@
 //! --force`. A line `after` and `enable` or `restart` records the
 //! person's answer to Save's question in the TUI: once every file is
 //! written, `apply` enables vtium on each VT a head names, and after a yes
-//! starts and restarts it there ([`crate::vts::after_apply`]).
+//! starts and restarts it there ([`crate::vts::after_apply`]). A line
+//! `trial` and a VT, as `tty3`, names the VT of the console the draft was
+//! saved from, where the trial of the install runs first.
 //!
 //! `apply` runs as root through `sudo vtium-config apply DIR`, and takes
 //! no option that names a path or a program (`crate::cli::root_refusal`).
@@ -57,7 +59,13 @@
 //!    root made of the font's bytes ([`SystemFont`]). A draft that holds
 //!    only system fonts runs no `check-config`, and the batch file's check
 //!    counts each system font the draft writes as there;
-//! 4. writes the system fonts, then the color schemes, then the frits,
+//! 4. when the draft writes vtium.conf or the batch file and a vtium with a
+//!    control socket runs, first tries the candidate there (`trial`): it
+//!    stages vtium.conf and the batch file under the VT's run directory,
+//!    writes the files the draft adds, and writes the rest only once a
+//!    person presses `k` at the machine; without `k` it writes nothing
+//!    more, takes back the files it added, and fails with why. It
+//!    writes the system fonts, then the color schemes, then the frits,
 //!    then the batch file, then
 //!    vtium.conf, so the batch file never activates a scheme and
 //!    vtium.conf never names a frit or a resource that is not yet there,
@@ -78,7 +86,9 @@
 //! 6. for the system's directories, when the manifest records Save's
 //!    answer and it wrote vtium.conf, a frit or a color scheme, takes the
 //!    step on the VTs that answer chose, with the console the build names,
-//!    and prints what became of it in lines `crate::vts` reads back.
+//!    and prints what became of it in lines `crate::vts` reads back. The
+//!    vtium that ran a kept trial already runs the files, and each other
+//!    running vtium reloads them.
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
@@ -91,6 +101,7 @@
 //! - ADR-1205 D4, its note of 2026-11-30: the draft that asks root for a trial's grant.
 //! - ADR-1205 D5: the system font's draft, its folder, and the trust check after the write.
 //! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
+//! - ADR-1401 D12, its note of 2026-12-03: the trial of an install onto a running vtium.
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
@@ -104,6 +115,7 @@ mod install;
 mod manifest;
 mod owners;
 mod system_font;
+mod trial;
 
 use std::ffi::OsString;
 use std::io::{self, Write};

@@ -144,7 +144,7 @@ impl Machine {
                 let reloaded = self
                     .run_dir
                     .as_deref()
-                    .map(vts::reload_all)
+                    .map(|run| vts::reload_all(run, None))
                     .unwrap_or_default();
                 let mut as_root = |argv: &[OsString]| {
                     let mut argv = argv.to_vec();

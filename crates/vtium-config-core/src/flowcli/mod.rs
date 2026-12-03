@@ -11,6 +11,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+mod live;
 mod restore;
 pub mod words;
 
@@ -354,8 +355,28 @@ impl Command<'_, '_> {
             Unrouted::Refuse
         };
         let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
+        // at a terminal, the lines apply prints while it tries the install
+        // on a running vtium are shown as they come
+        if !std::io::IsTerminal::is_terminal(&std::io::stdout()) {
+            return self.session.install_over(
+                name,
+                text,
+                over,
+                unrouted,
+                &mut run_child,
+                ask,
+                self.out,
+            );
+        }
+        let _ = self.out.flush();
+        let shown = std::cell::RefCell::new(Vec::new());
+        let mut run = |argv: &[std::ffi::OsString]| live::run(argv, &mut std::io::stdout(), &shown);
+        let mut out = live::Unshown {
+            out: self.out,
+            shown: &shown,
+        };
         self.session
-            .install_over(name, text, over, unrouted, &mut run_child, ask, self.out)
+            .install_over(name, text, over, unrouted, &mut run, ask, &mut out)
     }
 
     /// Prints a note for each look in the draft `text` that no head vtium

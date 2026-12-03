@@ -58,6 +58,21 @@ pub(super) enum Entry {
     GrantTrial { tty: String, font: String },
     /// A font file that the trial of a grant may draw beyond the batch.
     GrantPath(PathBuf),
+    /// The VT of the console the person saved from, where the trial of
+    /// the install runs when a vtium runs there ([`super::trial`]).
+    TrialVt(u16),
+}
+
+/// The manifest line's word that names the VT of the console the person
+/// saved from, followed by that VT, as `tty3`.
+const TRIAL_VT: &str = "trial";
+
+/// The manifest line that names the VT of the console the person saved
+/// from, `vtnr` being the value of `XDG_VTNR` that vtium, or the login,
+/// gives each session; `None` where that names no VT.
+pub(super) fn trial_vt_line(vtnr: Option<&str>) -> Option<String> {
+    let tty = format!("tty{}", vtnr?.trim());
+    super::trial::vt_of(&tty).map(|_| format!("{TRIAL_VT}\t{tty}\n"))
 }
 
 /// The draft's name for the batch file.
@@ -194,6 +209,9 @@ pub fn write_draft(root: &Path, plan: &Plan, targets: &Targets) -> io::Result<Pa
             manifest.push('\n');
         }
     }
+    if let Some(line) = trial_vt_line(std::env::var("XDG_VTNR").ok().as_deref()) {
+        manifest.push_str(&line);
+    }
     match plan.after {
         After::Caller => {}
         After::Enable => {
@@ -261,6 +279,9 @@ pub(super) fn entries(text: &str) -> Result<Vec<Entry>, String> {
             ["grant", "path", path] if vtium_settings::fontpath::plain(path) => {
                 Entry::GrantPath(PathBuf::from(path))
             }
+            [TRIAL_VT, tty] => Entry::TrialVt(
+                super::trial::vt_of(tty).ok_or_else(|| words::bad_manifest_line(MANIFEST, n))?,
+            ),
             ["remove", name, was] if known(name) && removable(name) => Entry::Remove {
                 name: (*name).to_owned(),
                 was: (*was).to_owned(),

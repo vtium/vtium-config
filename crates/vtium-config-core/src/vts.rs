@@ -495,19 +495,23 @@ fn older(reload: Option<&Reload>) -> bool {
 }
 
 /// Asks the vtium on each VT that has a control socket under `run` to
-/// reload, one after another, and waits for each answer. A socket where
-/// no vtium listens, as a crashed vtium leaves it, is passed over. Root
-/// runs this once the new files are written, since a vtium takes the
-/// request from root whoever logged in on it.
+/// reload, one after another, and waits for each answer, passing over
+/// `tried`, the VT whose vtium ran the install's kept trial and already
+/// runs the new files. A socket where no vtium listens, as a crashed vtium
+/// leaves it, is passed over too. Root runs this once the new files are
+/// written, since a vtium takes the request from root whoever logged in
+/// on it.
 ///
 /// References:
 /// - ADR-1406 D7: who may ask for a reload, and the answer.
-pub fn reload_all(run: &Path) -> BTreeMap<u16, Reload> {
+/// - ADR-1401 D12, "The trial runs on one VT": the other VTs reload after `k`.
+pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
     let mut vts: Vec<u16> = std::fs::read_dir(run)
         .into_iter()
         .flatten()
         .flatten()
         .filter_map(|e| e.file_name().to_str()?.strip_prefix("tty")?.parse().ok())
+        .filter(|vt| Some(*vt) != tried)
         .collect();
     vts.sort_unstable();
     vts.into_iter()

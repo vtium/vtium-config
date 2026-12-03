@@ -1,9 +1,11 @@
 //! `apply DIR` itself: the draft read and checked, file by file, then
-//! written in its order, and the step on the VTs after it: each running
-//! vtium reloads, and vtium starts and restarts where the person chose.
+//! tried on a running vtium, written in its order once a person keeps
+//! the trial, and the step on the VTs after it: each other running vtium
+//! reloads, and vtium starts and restarts where the person chose.
 //!
 //! References:
 //! - ADR-1201 D5: `apply` as the privileged step that checks a draft and installs it.
+//! - ADR-1401 D12, its note of 2026-12-03: the trial before `/etc/vtium` changes, the files the draft adds put in place first and taken back on a revert.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the step `apply` takes on the VTs as root.
 //! - ADR-1406 D9: root asks each running vtium to reload once the files are written.
 
@@ -12,6 +14,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 use rustix::fs::{Mode, OFlags};
+use vtium_settings::control::Answer;
 
 use crate::draft::Accepts;
 use crate::frit::{FRIT_BYTES_MAX, Frit};
@@ -26,6 +29,7 @@ use super::manifest::{
 };
 use super::owners::{owned, owners, read_at};
 use super::system_font::{described, install_system_font};
+use super::trial::{Console, Ran, Trial};
 use super::words;
 use super::{CONF_MODE, Staged, Targets, hash};
 
@@ -153,7 +157,7 @@ pub(super) fn apply(
         |e: &Entry| matches!(e, Entry::Write { name, .. } if system_font_name(name).is_some());
     let fonts_only = entries
         .iter()
-        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_)));
+        .all(|e| is_system_font(e) || matches!(e, Entry::Accept(_) | Entry::TrialVt(_)));
     let new_fonts: Vec<PathBuf> = entries
         .iter()
         .filter_map(|e| match e {
@@ -166,9 +170,11 @@ pub(super) fn apply(
     // and whether or not the bundle holds vtium.conf
     let frits_dir = if entries.iter().any(|e| match e {
         Entry::Write { name, .. } | Entry::Remove { name, .. } => name.starts_with("fonts/"),
-        Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
-            false
-        }
+        Entry::Accept(_)
+        | Entry::After(_)
+        | Entry::GrantTrial { .. }
+        | Entry::GrantPath(_)
+        | Entry::TrialVt(_) => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -183,9 +189,11 @@ pub(super) fn apply(
         Entry::Write { name, .. } | Entry::Remove { name, .. } => {
             schemes::draft_name(name).is_some()
         }
-        Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
-            false
-        }
+        Entry::Accept(_)
+        | Entry::After(_)
+        | Entry::GrantTrial { .. }
+        | Entry::GrantPath(_)
+        | Entry::TrialVt(_) => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -203,7 +211,11 @@ pub(super) fn apply(
         let (name, was) = match entry {
             Entry::Write { name, was } => (name, was.clone()),
             Entry::Remove { name, was } => (name, Some(was.clone())),
-            Entry::Accept(_) | Entry::After(_) | Entry::GrantTrial { .. } | Entry::GrantPath(_) => {
+            Entry::Accept(_)
+            | Entry::After(_)
+            | Entry::GrantTrial { .. }
+            | Entry::GrantPath(_)
+            | Entry::TrialVt(_) => {
                 continue;
             }
         };
@@ -392,10 +404,71 @@ pub(super) fn apply(
         || !removals.is_empty()
         || !scheme_writes.is_empty()
         || !scheme_removals.is_empty();
-    // step 4: system fonts, color schemes, frits, the batch file,
-    // vtium.conf, then the frits' removals and the schemes' removals
+    // the trial: an install that writes vtium.conf or the batch file is
+    // tried on a running vtium before anything under /etc/vtium changes
+    let mut trial = if conf.is_some() || batch.is_some() {
+        stage_trial(&entries, targets, conf.as_ref(), batch.as_ref(), out)?
+    } else {
+        None
+    };
+    // the files the draft adds, which nothing running names, go in before
+    // the trial, since the candidate may name them; the others wait for k
+    let added: Vec<PathBuf> = if trial.is_some() {
+        entries
+            .iter()
+            .filter_map(|e| match e {
+                Entry::Write { name, was: None } if name != "vtium.conf" && name != BATCH => {
+                    target(targets, name).ok()
+                }
+                _ => None,
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let early = |path: &Path| added.iter().any(|a| a == path);
+    let (early_fonts, late_fonts): (Vec<Staged>, Vec<Staged>) =
+        system_fonts.into_iter().partition(|f| early(&f.target));
+    let (early_schemes, late_schemes): (Vec<_>, Vec<_>) =
+        scheme_writes.into_iter().partition(|(path, _)| early(path));
+    let (early_frits, late_frits): (Vec<Staged>, Vec<Staged>) =
+        frits.into_iter().partition(|f| early(&f.target));
     let batch_target = batch.as_ref().map(|b| b.target.clone());
-    let order: Vec<Staged> = frits
+    let record = batch_from_fresh(batch_target.as_deref(), targets);
+    let mut failed = false;
+    for font in &early_fonts {
+        install_system_font(font, &mut failed, out);
+    }
+    if let Some(held) = &mut schemes_dir {
+        held.write_each(&early_schemes, &mut failed, out);
+    }
+    for frit in &early_frits {
+        write_one(frit, frits_dir.as_ref(), &mut failed, out);
+    }
+    if let Some(mut running) = trial.take() {
+        if failed {
+            running.end();
+        } else {
+            match running.run(super::trial::COUNT, out) {
+                Ran::Kept => trial = Some(running),
+                Ran::Older => running.end(),
+                Ran::Ended(why) => {
+                    running.end();
+                    let added = Added {
+                        fonts: &early_fonts,
+                        schemes: &early_schemes,
+                        frits: &early_frits,
+                    };
+                    added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
+                    return Err(why);
+                }
+            }
+        }
+    }
+    // the rest of step 4, once k kept the trial or where none ran: system
+    // fonts, color schemes, frits, the batch file, vtium.conf, then the
+    // frits' removals and the schemes' removals
+    let order: Vec<Staged> = late_frits
         .into_iter()
         .chain(batch)
         .chain(conf)
@@ -405,43 +478,14 @@ pub(super) fn apply(
             frit: true,
         }))
         .collect();
-    let record = batch_from_fresh(batch_target.as_deref(), targets);
-    let mut failed = false;
-    for font in &system_fonts {
+    for font in &late_fonts {
         install_system_font(font, &mut failed, out);
     }
     if let Some(held) = &mut schemes_dir {
-        held.write_each(&scheme_writes, &mut failed, out);
+        held.write_each(&late_schemes, &mut failed, out);
     }
-    for staged in order {
-        let path = staged.target.display();
-        if failed {
-            let _ = writeln!(out, "{}", words::not_written(&path));
-            continue;
-        }
-        let result = match (&staged.bytes, staged.frit.then_some(frits_dir.as_ref())) {
-            (Some(bytes), None) => {
-                vtium_settings::install_file(&staged.target, bytes, CONF_MODE).map(|()| "wrote")
-            }
-            (Some(bytes), Some(Some(held))) => {
-                held.install(&staged.target, bytes).map(|()| "wrote")
-            }
-            (None, Some(Some(held))) => held.remove(&staged.target).map(|()| "removed"),
-            // apply holds the frits' directory whenever it writes or
-            // removes a frit, so neither of these happens
-            (None, None) | (_, Some(None)) => {
-                Err(io::Error::other("the frits' directory is not open")) // not on screen: apply never reaches this case, as the comment above says
-            }
-        };
-        match result {
-            Ok(done) => {
-                let _ = writeln!(out, "{done}\t{path}");
-            }
-            Err(e) => {
-                let _ = writeln!(out, "failed\t{path}\t{e}");
-                failed = true;
-            }
-        }
+    for staged in &order {
+        write_one(staged, frits_dir.as_ref(), &mut failed, out);
     }
     if let Some(held) = &schemes_dir {
         held.remove_each(&scheme_removals, &mut failed, out);
@@ -453,16 +497,31 @@ pub(super) fn apply(
             out,
         );
     }
+    // a kept trial ends once /etc/vtium holds the candidate, or goes back
+    // when it could not all be written
+    let tried = trial.as_ref().map(|t| (t.vt, t.first.clone()));
+    if let Some(kept) = trial {
+        if failed {
+            kept.revert(out);
+        } else {
+            kept.installed();
+        }
+    }
     // step 6: only the system's files are read by vtium on the VTs. Each
     // running vtium reloads them, whatever the person answered, since a
-    // reload ends no session; the answer decides only the start and the
-    // restart, and with no answer recorded the caller takes that step
+    // reload ends no session, but the one that ran the trial already runs
+    // them; the answer decides only the start and the restart, and with no
+    // answer recorded the caller takes that step
     if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
-        let reloaded = crate::places::run_dir()
-            .map(|run| crate::vts::reload_all(&run))
+        let mut reloaded = crate::places::run_dir()
+            .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
             .unwrap_or_default();
+        if let Some((vt, first)) = tried {
+            let first = first.unwrap_or_else(|| Answer::Ok(Vec::new()));
+            reloaded.insert(vt, crate::vts::Reload::Answered(first));
+        }
         // the person runs the commands it prints for later as a user,
         // through the tool that ran apply
         let shown: Vec<std::ffi::OsString> = super::invoking_tool(|k| std::env::var(k).ok())
@@ -480,4 +539,137 @@ pub(super) fn apply(
         );
     }
     Ok(!failed)
+}
+
+/// Writes or removes one file of step 4, `staged`, a frit through the
+/// held frits' directory `frits_dir`, and prints `wrote PATH`, `removed
+/// PATH` or `failed PATH` with the reason; once `failed` is set, it
+/// writes nothing and prints `not written PATH`.
+fn write_one(
+    staged: &Staged,
+    frits_dir: Option<&FritsDir>,
+    failed: &mut bool,
+    out: &mut dyn Write,
+) {
+    let path = staged.target.display();
+    if *failed {
+        let _ = writeln!(out, "{}", words::not_written(&path));
+        return;
+    }
+    let result = match (&staged.bytes, staged.frit.then_some(frits_dir)) {
+        (Some(bytes), None) => {
+            vtium_settings::install_file(&staged.target, bytes, CONF_MODE).map(|()| "wrote")
+        }
+        (Some(bytes), Some(Some(held))) => held.install(&staged.target, bytes).map(|()| "wrote"),
+        (None, Some(Some(held))) => held.remove(&staged.target).map(|()| "removed"),
+        // apply holds the frits' directory whenever it writes or removes
+        // a frit, so neither of these happens
+        (None, None) | (_, Some(None)) => {
+            Err(io::Error::other("the frits' directory is not open")) // not on screen: apply never reaches this case, as the comment above says
+        }
+    };
+    match result {
+        Ok(done) => {
+            let _ = writeln!(out, "{done}\t{path}");
+        }
+        Err(e) => {
+            let _ = writeln!(out, "failed\t{path}\t{e}");
+            *failed = true;
+        }
+    }
+}
+
+/// The trial of an install that writes vtium.conf, `conf`, or the batch
+/// file, `batch`, for `targets`: the candidate staged for the vtium the
+/// trial runs on, of those under the run directory, the VT the manifest's
+/// `entries` name first. The system's run directory is the one
+/// [`crate::places::run_dir`] names, which a test build never takes from
+/// the host; other targets have theirs in their configuration directory,
+/// as a test's fake console does. Each of the two files the draft does not
+/// write is staged as installed, so the candidate is whole. `None`, said
+/// on `out` for the system's directories, where no vtium with a control
+/// socket runs. `Err` says why nothing was staged.
+fn stage_trial(
+    entries: &[Entry],
+    targets: &Targets,
+    conf: Option<&Staged>,
+    batch: Option<&Staged>,
+    out: &mut dyn Write,
+) -> Result<Option<Trial>, String> {
+    let run = if targets.is_system() {
+        crate::places::run_dir()
+    } else {
+        Some(targets.configdir.join("run"))
+    };
+    let own = entries.iter().find_map(|e| match e {
+        Entry::TrialVt(vt) => Some(*vt),
+        _ => None,
+    });
+    let found = run
+        .as_deref()
+        .and_then(|run| Some((run, Console::find(run, own)?)));
+    let Some((run, console)) = found else {
+        if targets.is_system() {
+            super::trial::none(out);
+        }
+        return Ok(None);
+    };
+    let staged_or_installed = |staged: Option<&Staged>, installed: PathBuf| match staged {
+        Some(s) => s.bytes.clone(),
+        None => std::fs::read(installed).ok(),
+    };
+    let conf = staged_or_installed(conf, targets.configdir.join("vtium.conf"));
+    let batch = staged_or_installed(batch, crate::batch::batch_file(targets));
+    let files: Vec<(&str, &[u8])> = [
+        (super::trial::CONF, conf.as_deref()),
+        (super::trial::BATCH, batch.as_deref()),
+    ]
+    .into_iter()
+    .filter_map(|(name, bytes)| Some((name, bytes?)))
+    .collect();
+    Trial::stage(console, run, &files).map(Some)
+}
+
+/// The files a draft added before its trial, which nothing running named.
+struct Added<'a> {
+    fonts: &'a [Staged],
+    schemes: &'a [(PathBuf, Vec<u8>)],
+    frits: &'a [Staged],
+}
+
+impl Added<'_> {
+    /// Takes the files back after a trial that ended without k: the
+    /// schemes through the held palette folder `schemes_dir` and the frits
+    /// through the held frits' directory `frits_dir`. Prints `removed
+    /// PATH` for each, or `failed PATH` with the reason.
+    fn take_back(
+        &self,
+        schemes_dir: Option<&schemes::Folder>,
+        frits_dir: Option<&FritsDir>,
+        out: &mut dyn Write,
+    ) {
+        let said = |out: &mut dyn Write, path: &Path, removed: io::Result<()>| {
+            let _ = match removed {
+                Ok(()) => writeln!(out, "removed\t{}", path.display()),
+                Err(e) => writeln!(out, "failed\t{}\t{e}", path.display()),
+            };
+        };
+        for font in self.fonts {
+            said(out, &font.target, std::fs::remove_file(&font.target));
+        }
+        for (path, _) in self.schemes {
+            let removed = schemes_dir.map_or_else(
+                || Err(io::Error::from(io::ErrorKind::NotFound)),
+                |held| held.unlink(path),
+            );
+            said(out, path, removed);
+        }
+        for frit in self.frits {
+            let removed = frits_dir.map_or_else(
+                || Err(io::Error::from(io::ErrorKind::NotFound)),
+                |held| held.unlink(&frit.target),
+            );
+            said(out, &frit.target, removed);
+        }
+    }
 }
