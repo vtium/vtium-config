@@ -378,17 +378,19 @@ impl Sample {
     }
 
     /// The picture `shot` asks for: its screen laid out cell by cell in its
-    /// cell on its display, each cell in its colors from the palette the
-    /// shot names, the rest of the display in the palette's background.
+    /// cell on its display, each cell in its colors from the shot's
+    /// palette, the rest of the display in the palette's background.
     /// One pixel of the console is one pixel of the picture, and the
     /// picture is as many whole character cells of the screen's content,
     /// from its top left, as the shot's `max` holds: the sizing of the
-    /// detailed specimen, [`shown`] (ADR-1201 D4).
+    /// detailed specimen, [`shown`] (ADR-1201 D4). A shot that fills its
+    /// frame is the whole of `max`, its content from the top left and the
+    /// rest in the palette's background.
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
         let faces = self.faces();
         let cell = shot.cell;
-        let palette = vtium_term::Palette::named(&shot.palette).unwrap_or_default();
+        let palette = shot.palette.palette();
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are
         // the background, as is a cell the screen has no text for

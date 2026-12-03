@@ -273,9 +273,18 @@ pub fn user(look: Option<&str>) -> String {
     look.map_or_else(|| "vtium.conf".to_owned(), str::to_owned)
 }
 
-/// The preview's title under the card in a vtium console, over the
-/// console's own text in the look's font.
+/// The preview's title under the card where this terminal shows no
+/// pictures: in a vtium console, over the console's own text in its
+/// current font.
 pub const SAMPLE_TITLE: &str = "as the console draws it";
+
+/// The preview's title under a look's card while it holds the picture of
+/// the sample drawn with the look.
+pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+
+/// The preview's title under a font set's facts while it holds the
+/// picture of the sample drawn with the font set.
+pub const SET_PICTURE_TITLE: &str = "drawn with this font set";
 
 /// The preview's title under the card while it holds a picture of the
 /// console, which the shell draws there.

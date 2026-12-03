@@ -560,7 +560,7 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
     let p = tab.preview(&shared).unwrap_or_else(|| panic!("no preview"));
     assert_eq!(p.font.as_deref(), Some("proof"));
     assert!(
-        matches!(p.shows, Shows::Size { points: 11 }),
+        matches!(p.shows, Shows::Size { points: 11, .. }),
         "{:?}",
         p.shows
     );

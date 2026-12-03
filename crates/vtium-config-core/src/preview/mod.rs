@@ -15,15 +15,20 @@
 //! Where the picture goes is a `Rect` the tab gives, inside the viewer the
 //! frame hands it, never a fixed row.
 //!
-//! In a vtium console that vtium-config can switch, the Fonts and Looks
-//! tabs preview as the console's own text, so a look used with `u` shows
+//! In a vtium console that vtium-config can switch, the Fonts tab
+//! previews as the console's own text, so a look used with `u` shows
 //! there; the Effects tab, a font file and a pointer theme's card still
 //! preview as pictures, since the console's text can show none of them
-//! ([`pointers`] holds the card). Where this terminal shows no
-//! pictures, the preview is a line that describes the font at its size.
+//! ([`pointers`] holds the card). The Looks tab previews a look as a
+//! picture drawn with the look, its font set, size, colors and vtlook,
+//! wherever this terminal shows pictures ([`look_pictured`]), and as the
+//! console's own text in a vtium console that shows none. Where this
+//! terminal shows no pictures, the preview is a line that describes the
+//! font at its size.
 //!
 //! References:
 //! - ADR-1201 D4: a picture of the console with the change applied, which leaves the live console alone, and the console's own text in a vtium console.
+//! - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the Looks tab's preview is a picture drawn with the look, in a vtium console too.
 //! - ADR-1205 D8: the Effects tab previews an effect as a picture of the console with the effect applied.
 //! - ADR-1206 D2: the pictures are part of the shared state, and the loop alone asks the font helper.
 //! - ADR-1206 D4, "What the frame replaces in layout.rs": a picture is placed inside the viewer's Rect.
@@ -43,6 +48,9 @@ use crate::found::{Activation, Origin, Resource};
 use crate::specimen::{Filter, Filtered, Outcome};
 use crate::ui::{Console, Live, Message, Shared};
 
+/// The colors a look's picture is drawn in, which the Looks tab hands its
+/// preview.
+pub use crate::specimen::SchemeColors;
 pub use cards::Card;
 pub use picture::{Answer, Asked, Caption, Pictures, Show, Unpictured};
 pub use place::{Covered, Place};
@@ -227,8 +235,13 @@ pub enum Shows<'a> {
     /// At the document's size: the detailed specimen where `detail` is
     /// set, otherwise vtium-config's screen drawn in it.
     Font { detail: bool },
-    /// At `points` on the sample screen.
-    Size { points: u32 },
+    /// At `points` on the sample screen, in `colors` and drawn through
+    /// `effect`: a look as the Looks tab previews it.
+    Size {
+        points: u32,
+        colors: SchemeColors,
+        effect: Applied<'a>,
+    },
     /// At the document's size on the sample screen, drawn through the
     /// effect.
     Effect(Applied<'a>),
@@ -243,7 +256,16 @@ impl Previewed<'_> {
         let font = self.font.as_deref();
         match self.shows {
             Shows::Font { detail } => Source::Font { font, detail },
-            Shows::Size { points } => Source::Size { font, points },
+            Shows::Size {
+                points,
+                colors,
+                effect,
+            } => Source::Size {
+                font,
+                points,
+                colors,
+                effect,
+            },
             Shows::Effect(effect) => Source::Effect { font, effect },
             Shows::Pointers { theme } => Source::Pointers { theme },
         }
@@ -254,6 +276,27 @@ impl Previewed<'_> {
     pub fn on<'s>(&'s self, shared: &'s Shared, facts: &'s Facts) -> Preview<'s> {
         Preview::of(shared, facts, self.source()).in_document(self.in_document.as_deref())
     }
+
+    /// Whether this is the Looks tab's sample drawn as a picture with the
+    /// look, in a vtium console too ([`look_pictured`]).
+    pub fn pictured(&self, shared: &Shared) -> bool {
+        match self.shows {
+            Shows::Size { points, .. } => look_pictured(shared, self.font.as_deref(), points),
+            Shows::Font { .. } | Shows::Effect(_) | Shows::Pointers { .. } => false,
+        }
+    }
+}
+
+/// Whether the Looks tab's sample of `font` at `points` shows as a
+/// picture drawn with the look, in a vtium console too: where this
+/// terminal shows pictures, for a font the font helper can draw, at a
+/// size other than automatic. Otherwise a vtium console draws the sample
+/// as its own text.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the Looks tab's preview is a picture drawn with the look.
+pub fn look_pictured(shared: &Shared, font: Option<&str>, points: u32) -> bool {
+    shared.console.graphics && points > 0 && font.is_some_and(|f| readable(shared, f))
 }
 
 /// What a tab previews, and in which font: a font set's or a built-in
@@ -267,8 +310,16 @@ pub enum Source<'a> {
     /// it.
     Font { font: Option<&'a str>, detail: bool },
     /// `font` at `points` on the sample screen of [`PREVIEW_SCREEN`]
-    /// pixels. A size of 0 is automatic, which has no preview.
-    Size { font: Option<&'a str>, points: u32 },
+    /// pixels, in `colors` and drawn through `effect`, as a look draws it.
+    /// A size of 0 is automatic, which has no preview. Where this terminal
+    /// shows pictures, the picture fills the preview's place in the
+    /// colors' background, in a vtium console too.
+    Size {
+        font: Option<&'a str>,
+        points: u32,
+        colors: SchemeColors,
+        effect: Applied<'a>,
+    },
     /// `font` at the document's size on the sample screen, drawn through
     /// `effect`.
     Effect {
@@ -398,13 +449,15 @@ fn unusable(shared: &Shared, r: &Resource) -> Option<&'static str> {
 
 /// What a picture of the console shows: the font, its size in points,
 /// whether it is the detailed specimen in place of the picture of the
-/// console, and the effect the picture is drawn through.
+/// console, the effect the picture is drawn through, and the colors of
+/// the look it is drawn in, where it shows a look, which fill its place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Wanted {
     pub font: String,
     pub points: u32,
     pub detail: bool,
     pub filter: Option<Filtered>,
+    pub colors: Option<SchemeColors>,
 }
 
 /// Whether `name` is a font file's path rather than a font set's or a
@@ -560,10 +613,15 @@ impl<'a> Preview<'a> {
     /// where the other tabs preview as the console's own text: the
     /// Effects tab does, since the console's text cannot show an effect,
     /// and so do a font file, which the console cannot draw its own text
-    /// in, and a pointer theme's card.
+    /// in, and a pointer theme's card. So does the Looks tab's picture of
+    /// a look, drawn in the look's font set, size and colors, where this
+    /// terminal shows pictures ([`look_pictured`]); where it shows none,
+    /// the console's own text stands in.
     pub fn pictured_in_console(&self) -> bool {
         matches!(self.source, Source::Effect { .. } | Source::Pointers { .. })
             || self.font().is_some_and(is_file)
+            || matches!(self.source, Source::Size { font, points, .. }
+                if look_pictured(self.shared, font, points))
     }
 
     /// Whether the preview is the console's own text: in a vtium console
@@ -596,12 +654,21 @@ impl<'a> Preview<'a> {
                 points: document_points(self.shared),
                 detail,
                 filter: None,
+                colors: None,
             }),
-            Source::Size { points, .. } => (points > 0).then_some(Wanted {
+            Source::Size {
+                points,
+                colors,
+                effect,
+                ..
+            } => (points > 0).then(|| Wanted {
                 font,
                 points,
                 detail: false,
-                filter: None,
+                // a vtlook vtium cannot use leaves the picture plain, as
+                // the console draws the look without it
+                filter: effect.filter(self.shared).ok().flatten(),
+                colors: Some(colors),
             }),
             Source::Effect { effect, .. } => Some(Wanted {
                 font,
@@ -609,6 +676,7 @@ impl<'a> Preview<'a> {
                 detail: false,
                 // an effect vtium cannot use leaves the picture plain
                 filter: effect.filter(self.shared).ok().flatten(),
+                colors: None,
             }),
             Source::Nothing | Source::Pointers { .. } => None,
         }
@@ -636,9 +704,16 @@ impl<'a> Preview<'a> {
                 (Source::Font { .. }, None) => Some(words::console_font_caption(
                     self.shared.console.shown_font.as_deref(),
                 )),
-                (Source::Size { .. }, None) => Some(Message {
+                // a console that shows pictures draws a size as its own
+                // text only where it is automatic
+                (Source::Size { .. }, None) if self.shared.console.graphics => Some(Message {
                     line: words::CONSOLE_SIZE_CAPTION.to_owned(),
                     more: Some(words::CONSOLE_SIZE_MORE.to_owned()),
+                }),
+                // the look's picture needs a terminal that shows pictures
+                (Source::Size { .. }, None) => Some(Message {
+                    line: words::LOOK_NO_PICTURES.to_owned(),
+                    more: Some(words::LOOK_NO_PICTURES_MORE.to_owned()),
                 }),
                 (Source::Effect { .. } | Source::Pointers { .. } | Source::Nothing, _) => None,
             };

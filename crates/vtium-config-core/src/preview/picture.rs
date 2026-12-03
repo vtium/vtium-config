@@ -29,7 +29,8 @@
 use vtium_font::Cell;
 
 use super::{
-    Covered, GRID_MAX, PREVIEW_SCREEN, Place, Preview, Wanted, console, display, height_of, words,
+    Covered, GRID_MAX, PREVIEW_SCREEN, Place, Preview, SchemeColors, Wanted, console, display,
+    height_of, words,
 };
 use crate::specimen::pointers::Got;
 use crate::specimen::{Outcome, Picture, Shot, Summary};
@@ -406,10 +407,16 @@ impl Pictures {
             display: shown_on,
             grid,
             screen,
-            palette: vtium_settings::setting(preview.shared.document().text(), "palette")
-                .unwrap_or_default(),
+            // a look's own colors, else the palette the document names
+            palette: wanted.colors.unwrap_or_else(|| {
+                let named = vtium_settings::setting(preview.shared.document().text(), "palette")
+                    .and_then(|name| vtium_term::Palette::named(&name));
+                SchemeColors::of(&named.unwrap_or_default())
+            }),
             color: preview.facts.color,
             max: place.max(preview.facts.cell_px),
+            // a look's picture fills its place in the look's background
+            fill: wanted.colors.is_some(),
             filter: wanted.filter,
         };
         Answer::effect(if sample {

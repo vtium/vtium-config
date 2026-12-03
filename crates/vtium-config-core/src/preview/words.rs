@@ -192,14 +192,25 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
     ))
 }
 
-/// The line beside the console's own preview under a list of sizes: the
-/// look card's own sentence, so it fits the row at 80 columns.
+/// The line beside the console's own preview at an automatic size, which
+/// has no picture: the look card's own sentence, so it fits the row at 80
+/// columns.
 pub const CONSOLE_SIZE_CAPTION: &str = "Saving applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
 /// not show the size, and that a Save, which reloads the running
 /// consoles, applies it.
 pub const CONSOLE_SIZE_MORE: &str = "The console draws this preview in its current font and size. Saving applies a new size to the consoles at once.";
+
+/// The line beside the Looks tab's preview in a vtium console that shows
+/// no pictures, where the console's own text stands in for the picture
+/// of the look; short, so it fits the row at 80 columns.
+pub const LOOK_NO_PICTURES: &str = "Pictures need a terminal with kitty graphics.";
+
+/// What F1 opens behind [`LOOK_NO_PICTURES`]: what the preview shows in
+/// place of the picture, what the picture needs, and that a Save, which
+/// reloads the running consoles, applies a size.
+pub const LOOK_NO_PICTURES_MORE: &str = "This console shows no pictures, so the preview is the sample in the console's current font and size. A picture drawn with the look, in its font set, size and color scheme, needs a terminal that draws kitty graphics. Saving applies a new size to the consoles at once.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
