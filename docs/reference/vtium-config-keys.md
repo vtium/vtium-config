@@ -358,8 +358,7 @@ An added path's terminal card, in CONFIGURATION.
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
-| Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| Enter | - | On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the field above. |
@@ -373,9 +372,9 @@ An added path's terminal card, in CONFIGURATION.
 
 ## `flow.card.list`
 
-The list box under a line of the card: its displays, devices, VTs, font set files or terminals.
+The list box under a line of the card: the looks, the VTs or the number of consoles to choose from.
 
-**Open it:** Enter on a field of the card that holds a set of items.
+**Open it:** Enter on a card's look, VTs or consoles.
 
 **Leave it:** Enter picks and Esc closes, both to flow.card.
 
@@ -443,9 +442,8 @@ NEW PATH's terminal card: the new terminal's name, its settings, and the display
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
-| Enter | choose | Shows the card's displays, devices or VTs as a list inside the card. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| Enter | choose | On the card's look, shows the looks to choose from as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
-| Enter | choose | Shows the terminals this configuration defines as a list. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| Enter | - | On the VTs, shows the VTs to choose from as a list box under the line. On a display or an input device, which the card lists one to a line, takes it out of NEW PATH. |
+| Enter | - | On the card's look, shows the looks to choose from as a list box under the line: the default look first, then the draft's looks. |
 | action bar | - | Shows a button for each action here, its key in brackets. Where they do not fit, the bar leaves out the lowest first and ends with [.] More. |
 | . | More | Opens the buttons the action bar has no room for as a small menu. Does nothing where every button fits. |
 | Up | move | Moves to the field above. |
