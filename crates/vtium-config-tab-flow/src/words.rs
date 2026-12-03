@@ -642,9 +642,9 @@ pub const PREVIEW_ASKING: &str =
 /// The message line for `p` on a vtium console, which cannot preview a
 /// whole path yet.
 pub const PREVIEW_LATER: &str =
-    "Previewing a whole path needs the console's control socket, which vtium lacks.";
+    "Previewing a whole path needs vtium to try the path, which it cannot do yet.";
 /// What F1 opens behind [`PREVIEW_LATER`].
-pub const PREVIEW_LATER_MORE: &str = "Previewing a whole path needs the console's control socket, which vtium does not have yet. Enter on a font set shows its preview.";
+pub const PREVIEW_LATER_MORE: &str = "Previewing a whole path needs vtium to apply the path for 10 seconds and then go back, and its control socket cannot ask for that yet. The Looks tab shows a preview of each look.";
 
 /// The place Find gives a part: the section of the page it is in.
 pub fn place(section: &str) -> String {
