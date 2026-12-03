@@ -448,8 +448,8 @@ fn vtium_config_s_source_holds_no_marker() {
 /// so a change to that line fails here first.
 #[test]
 fn each_marker_is_text_its_feature_s_code_carries() {
-    let image = include_str!("../../vtium-platform/src/image_helper/start.rs");
-    let logind = include_str!("../../vtium-platform/src/logind.rs");
+    let image = include_str!("../../vtium-platform/src/image_helper/words.rs");
+    let logind = include_str!("../../vtium-platform/src/logind/words.rs");
     for (feature, cut) in vtium_config::report::MARKERS {
         let marker = marker(cut);
         let source = match feature {

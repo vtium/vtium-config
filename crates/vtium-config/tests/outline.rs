@@ -808,7 +808,11 @@ fn an_answer_reads_back_and_each_malformed_one_is_refused() {
     let mut extra = bytes.clone();
     extra.push(0);
     refused(&extra, &req, "after the last strike");
-    refused(&bytes[..bytes.len() - 1], &req, "cut short");
+    refused(
+        &bytes[..bytes.len() - 1],
+        &req,
+        vtium_font_helper::words::CUT_SHORT,
+    );
     // asked at another cell
     refused(&bytes, &request(&[(0, 12)], &[]), "not asked for");
     refused(&bytes, &request(&[(0, 10), (0, 20)], &[]), "each cell");
@@ -876,7 +880,7 @@ fn the_request_reads_back() {
     other[n - 5] = 3;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown hinting"),
+        Err(vtium_font_helper::words::UNKNOWN_HINTING),
         "a hinting the parser does not know"
     );
     // the synthesis is its fourth byte from the end, bold 1 and italic 2
@@ -896,7 +900,10 @@ fn the_request_reads_back() {
     let mut other = r.encode();
     let n = other.len();
     other[n - 4] = 4;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown synthesis"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_SYNTHESIS)
+    );
     // the script is its third byte from the end, normal 0, superscript 1
     // and subscript 2 (ADR-1202 D2, D5)
     for (script, code) in [
@@ -916,7 +923,10 @@ fn the_request_reads_back() {
     let mut other = r.encode();
     let n = other.len();
     other[n - 3] = 3;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown script"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_SCRIPT)
+    );
     // the cluster width is the byte before its last, double 0 and single
     // 1 (ADR-1006 D8)
     for (rule, code) in [
@@ -936,7 +946,7 @@ fn the_request_reads_back() {
     other[n - 2] = 2;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown cluster width")
+        Err(vtium_font_helper::words::UNKNOWN_CLUSTER_WIDTH)
     );
     let mut long = r.encode();
     long.push(0);
@@ -954,7 +964,10 @@ fn the_parsers_child_rasterises() {
     let mut bad = req.clone();
     bad.font = vec![0; 64].into();
     let e = parser.rasterise(&bad).expect_err("not a font");
-    assert!(e.contains("not a TrueType or OpenType font"), "{e}");
+    assert!(
+        e.contains(vtium_font_helper::words::TRUETYPE_OPENTYPE_FONT),
+        "{e}"
+    );
 }
 
 // A color bitmap is scaled down by vtium-config itself, in premultiplied color,
@@ -1054,7 +1067,7 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
         };
         assert_eq!(
             OutlineRequest::decode(&wrong.encode()),
-            Err("a reach for no cell, or past a cell")
+            Err(vtium_font_helper::words::REACH_NO_CELL_PAST_CELL)
         );
     }
     // a request and an answer under the magics before the reach and the
@@ -1065,16 +1078,25 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
     for magic in [b"VTVOUT6\0", b"VTVOUT7\0", b"VTVOUT8\0", b"VTVOUT9\0"] {
         let mut old = reached.encode();
         old[..8].copy_from_slice(magic);
-        assert_eq!(OutlineRequest::decode(&old), Err("not an outline request"));
+        assert_eq!(
+            OutlineRequest::decode(&old),
+            Err(vtium_font_helper::words::OUTLINE_REQUEST)
+        );
     }
     let mut old = o.encode();
     old[..8].copy_from_slice(b"VTVOUTL3");
-    assert_eq!(Outline::decode(&old, &r), Err("not an outline answer"));
+    assert_eq!(
+        Outline::decode(&old, &r),
+        Err(vtium_font_helper::words::OUTLINE_ANSWER)
+    );
     let mut other = fallback.encode();
     let n = other.len();
     assert_eq!(other[n - 6], 1);
     other[n - 6] = 2;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown fit"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_FIT)
+    );
     // the double width is its last byte, 0 or 1
     let mut other = fallback.encode();
     let n = other.len();
@@ -1082,7 +1104,7 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
     other[n - 1] = 2;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown double width")
+        Err(vtium_font_helper::words::UNKNOWN_DOUBLE_WIDTH)
     );
     let double = OutlineRequest {
         double_width: true,
