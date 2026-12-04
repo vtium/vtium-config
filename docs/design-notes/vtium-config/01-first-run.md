@@ -174,7 +174,7 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone; they cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
+Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -330,37 +330,37 @@ Esc closes the menu, and the Fonts tab is open again.
 
 ## Sizes
 
-vtium-config is designed for a terminal of 100×30, the size of most screens in this book. It runs at 80×25 too. There each screen is shorter, the top row's facts get shorter, and the action bar moves more of its actions under `[.] More`. On Looks at 80×25, `.` opens a menu of the rest, from Remove and Search to Help and Find.
+vtium-config is designed for a terminal of 100×30, the size of most screens in this book. It runs at 80×25 too. There each screen is shorter, the top row's facts get shorter, and the action bar moves more of its actions under `[.] More`. On Looks at 80×25, `.` opens a menu of the rest, from Remove and Copy to Help.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help      4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look                used by the terminal console
-   My-Look · 3 fonts not… │
- Font sets                │ Font set       cullet-mono
-   broken                 │ Size           10 pt
-   cullet-mono            │ Color scheme   vga
-   latin1                 │ vtlook         No filter
-   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.con
-   proof                  │ Fonts          ○ 3 fonts not active
-   tiny5                  │                [Enter] says which and why
- Color schemes            │
-   legacy                 │ ┌ as the console draws it ────────────────────────┐
-   vga                    │ │user@desk:~/notes$ ls -l                         │
-   nord                   │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   solarized              │ │-rw-r--r--┌────────────────────────────┐4 plan.tx│
-   solarized-black        │ │-rwxr-xr-x│ Remove                 r   │0 build.s│
-   solarized-white        │ │user@desk:│ Search                 ?   │         │
-   soft-black             │ │red green │ Use                    u   │         │
-   base16-dark            │ │grey red g│ Picture | sample       p   │         │
-   base16-light           │ │Bold text │ Resize grid            w   │ext.     │
-   paper                  │ └──────────│ Help                  F1   │─────────┘
-   dusk                   │ The console│ Find              Ctrl+F   │t; a size…
-───────────────────────────────────────└────────────────────────────┘───────────
+   default · built in     │
+   vt-console · built in  │ Font set       cullet-mono
+   builtin · built in     │ Size           10 pt
+   My-Look · 1 font miss… │ Color scheme   vga
+ Font sets                │ vtlook         No filter
+   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
+   cullet-mono · 1 font … │ Smallest cell  any
+   latin1                 │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16             │                [Enter] says which and why
+   proof                  │ ┌ as the console draws it ────────────────────────┐
+   tiny5                  │ │user@desk:~/notes$ ls -l                         │
+ Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   legacy                 │ │-rw-r--┌──────────────────────────────────────────┐
+   vga                    │ │-rwxr-x│ Remove                               r   │
+   nord                   │ │user@de│ Copy                                 c   │
+   solarized              │ │red gre│ Search                          Ctrl+F   │
+   solarized-black        │ │grey re│ Use                                  u   │
+   solarized-white        │ │Bold te│ Picture | sample                     p   │
+   soft-black             │ └───────│ Text area size set by programs       w   │
+   base16-dark            │ Pictures│ Help                                F1   │
+────────────────────────────────────└──────────────────────────────────────────┘
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
 
 Below 80×25 no frame fits. The screen says what it needs in one line, and `q` quits. The commands, such as `vtium-config set` and `vtium-config fonts`, work in a terminal of any size. A machine whose own console is smaller can still be configured over ssh, from a larger terminal.
 

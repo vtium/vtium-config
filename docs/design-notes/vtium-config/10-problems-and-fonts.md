@@ -116,7 +116,7 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    Color scheme   vga
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
+   Smallest cell  any
  Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate

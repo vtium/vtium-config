@@ -195,7 +195,7 @@ The question lists what the install copies where, and the install waits for Save
 
 ## Changing My-Look's size
 
-Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card holds one choice. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. The lines under the card name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate`, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[f] Fix` for the card's problem, and `[u] Use`.
+Alt+L opens Looks, where My-Look follows vtium's three built-in looks, and Enter on My-Look opens its card. Each line of the card holds one choice, down to `Smallest cell`, the look's `min-cell`, which My-Look leaves at any. The highlighted line shows ◂ ▸ where it has choices to step through, and Enter opens them in a list box under the line. The lines under the card name each font of My-Look's font set with its state. Terminus, in `ter-u16n.otb`, offers `[A] Activate`, and [chapter 10](10-problems-and-fonts.md) comes back to it. The action bar offers `[f] Fix` for the card's problem, and `[u] Use`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -208,7 +208,7 @@ Alt+L opens Looks, and Enter on My-Look opens its card. Each line of the card ho
    Color scheme   vga
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
+   Smallest cell  any
  Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
@@ -245,7 +245,7 @@ Down moves to Font set, and Enter opens its list box. Its first line leaves the 
    Color scheme  │ ○ none, from vtium.conf   │
    vtlook        │ ● cullet-mono             │
    Pointer theme │ ○ minspec-16              │tium.conf
-                 │ ○ proof                   │
+   Smallest cell │ ○ proof                   │
  Saving applies a│ ○ tiny5                   │.
                  │ ○ vtium-builtin, built in │
  Fonts by role   └───────────────────────────┘                     1 font not active · [A] Activate
@@ -282,7 +282,7 @@ Down moves to Size, and Enter opens the sizes that My-Look's fonts can draw. An 
    Color scheme  ┌──────────────────────────────┐
    vtlook        │ ○ automatic, from vtium.conf │
    Pointer theme │ ○ automatic                  │m.conf
-                 │ ○ 6 pt                       │
+   Smallest cell │ ○ 6 pt                       │
  Saving applies a│ ○ 7 pt                       │
                  │ ○ 8 pt                       │
  Fonts by role   │ ○ 9 pt                       │                  1 font not active · [A] Activate
@@ -319,7 +319,7 @@ Enter keeps 11 pt and closes the list box. That is one change. The top row now m
    Color scheme   vga
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
+   Smallest cell  any
  Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
@@ -349,31 +349,31 @@ Esc goes back to the list and keeps the change. In a terminal of 80×25, the top
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help       ● · 4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look                used by the terminal console
-   My-Look · 1 font miss… │
- Font sets                │ Font set       cullet-mono
-   broken                 │ Size           11 pt
-   cullet-mono · 1 font … │ Color scheme   vga
-   latin1                 │ vtlook         No filter
-   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.co…
-   proof                  │ Fonts          ○ 1 font missing, 2 not active
-   tiny5                  │                [Enter] says which and why
- Color schemes            │
-   legacy                 │ ┌ as the console draws it ────────────────────────┐
-   vga                    │ │user@desk:~/notes$ ls -l                         │
-   nord                   │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   solarized              │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
-   solarized-black        │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
-   solarized-white        │ │user@desk:~/notes$ colors                        │
-   soft-black             │ │red green yellow magenta cyan white              │
-   base16-dark            │ │grey red green yellow magenta cyan white         │
-   base16-light           │ │Bold text and italic text beside plain text.     │
-   paper                  │ └─────────────────────────────────────────────────┘
-   dusk                   │ Pictures need a terminal with kitty graphics.
+   default · built in     │
+   vt-console · built in  │ Font set       cullet-mono
+   builtin · built in     │ Size           11 pt
+   My-Look · 1 font miss… │ Color scheme   vga
+ Font sets                │ vtlook         No filter
+   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
+   cullet-mono · 1 font … │ Smallest cell  any
+   latin1                 │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16             │                [Enter] says which and why
+   proof                  │ ┌ as the console draws it ────────────────────────┐
+   tiny5                  │ │user@desk:~/notes$ ls -l                         │
+ Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   legacy                 │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.tx│
+   vga                    │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.s│
+   nord                   │ │user@desk:~/notes$ colors                        │
+   solarized              │ │red green yellow magenta cyan white              │
+   solarized-black        │ │grey red green yellow magenta cyan white         │
+   solarized-white        │ │Bold text and italic text beside plain text.     │
+   soft-black             │ └─────────────────────────────────────────────────┘
+   base16-dark            │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
 
 ## Undo and Redo
 
@@ -389,25 +389,25 @@ On the list, Alt+F opens File, and the menu names the change Undo would take bac
 │ Redo · nothing to redo          Ctrl+Y   │heme   vga
 ├──────────────────────────────────────────┤       No filter
 │ Save…                           Ctrl+S   │theme  vtium's own pictures, from vtium.conf
-│ Show changes                             │       ○ 1 font missing, 2 not active
-│ Problems                         Alt+P   │       [Enter] says which and why
-│ Edit as text…                            │
+│ Show changes                             │ cell  any
+│ Problems                         Alt+P   │       ○ 1 font missing, 2 not active
+│ Edit as text…                            │       [Enter] says which and why
 ├──────────────────────────────────────────┤ console draws it ────────────────────────────────────┐
 │ Revert to saved…                         │sk:~/notes$ ls -l                                     │
 │ History                                › │r-x  2 user user 4096 Nov 10 09:12 drafts             │
 ├──────────────────────────────────────────┤r--  1 user user 1823 Nov 10 09:14 plan.txt           │
 │ Quit                                 q   │r-x  1 user user  512 Nov  9 17:40 build.sh           │
 └──────────────────────────────────────────┘sk:~/notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ │└──────────┴──────────┘                                      │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Pictures need a terminal with kitty graphics.
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ │└──────────┴──────────┘                                      │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                     [F10] Menu  [q] Quit
 ```
@@ -420,36 +420,36 @@ Esc closes the menu, and Ctrl+Z takes the size back. The card beside the list sh
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look                            used by the terminal console
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Font set       cullet-mono
-   broken                         │ Size           10 pt
-   cullet-mono · 1 font missing   │ Color scheme   vga
-   latin1                         │ vtlook         No filter
-   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 1 font missing, 2 not active
-   tiny5                          │                [Enter] says which and why
- Color schemes                    │
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
-   vga                            │ │user@desk:~/notes$ ls -l                                     │
-   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-white                │ │user@desk:~/notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
+   default · built in             │
+   vt-console · built in          │ Font set       cullet-mono
+   builtin · built in             │ Size           10 pt
+   My-Look · 1 font missing, 2 n… │ Color scheme   vga
+ Font sets                        │ vtlook         No filter
+   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
+   cullet-mono · 1 font missing   │ Smallest cell  any
+   latin1                         │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16                     │                [Enter] says which and why
+   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
+ Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   nord                           │ │user@desk:~/notes$ colors                                    │
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ └─────────────────────────────────────────────────────────────┘
+   loose                          │ Pictures need a terminal with kitty graphics.
  Undid font-size = 11 in My-Look. [Ctrl+Y] redoes it.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
 
 The File menu now offers "Redo font-size = 11 in My-Look", and Ctrl+Y puts 11 pt back. The message line says "Redid font-size = 11 in My-Look. [Ctrl+Z] undoes it.", and the top row counts one change not saved again.
 
