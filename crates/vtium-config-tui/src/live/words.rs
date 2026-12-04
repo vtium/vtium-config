@@ -498,6 +498,20 @@ pub const NO_PASSWORD: &str = "sudo did not get the password, so root wrote no g
 pub const ROOT_SAID_NOTHING: &str =
     "the root step failed and said nothing, so root wrote no grant.";
 
+/// Why Flow's `p` cannot preview a path here: the loop has no root step.
+pub const NO_PREVIEW: &str = "vtium-config cannot ask root to preview a path here.";
+
+/// The line a macro's live run logs where vtium-config, run as root,
+/// previews a path itself.
+pub const PREVIEWING_AS_ROOT: &str = "vtium-config, run as root, previews the path on the console";
+
+/// Why nothing was previewed when the root step printed nothing.
+pub const PREVIEW_SAID_NOTHING: &str = "the root step said nothing, so nothing was previewed.";
+
+/// Why nothing was previewed when sudo still asked for the password on
+/// the terminal handed back to it, as when the person gave none.
+pub const PREVIEW_NO_PASSWORD: &str = "sudo did not get the password, so nothing was previewed.";
+
 /// The question before Use of the look `look` whose font set `set` names
 /// the fonts `fonts`, which this machine lacks: what is missing and in
 /// which font set, in one line on the message row. Enter uses the look

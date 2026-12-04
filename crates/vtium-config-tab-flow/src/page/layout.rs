@@ -326,6 +326,8 @@ pub struct Ctx<'a> {
     pub default: bool,
     /// vtium-config follows devices as they come and go.
     pub hotplug: bool,
+    /// `p` can preview a complete path on the console.
+    pub preview: bool,
 }
 
 /// The page laid out as the document.
@@ -938,19 +940,22 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         words::NEW_PATH.to_owned(),
         NoteKind::Heading,
     );
-    let kind = if ctx.new.complete(ctx.doc) {
+    let complete = ctx.new.complete(ctx.doc);
+    let kind = if complete {
         NoteKind::Ready
     } else {
         NoteKind::Needs
+    };
+    // a complete path names `p` too, where the console can preview it
+    let status = match ctx.new.status(ctx.doc) {
+        s if complete && ctx.preview => words::with_preview(s),
+        s => s.to_owned(),
     };
     note(
         &mut out,
         STATUS_X,
         y,
-        fit(
-            ctx.new.status(ctx.doc),
-            ctx.cols.saturating_sub(STATUS_X).saturating_sub(1),
-        ),
+        fit(&status, ctx.cols.saturating_sub(STATUS_X).saturating_sub(1)),
         kind,
     );
     let name = match &ctx.new.name {

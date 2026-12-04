@@ -398,6 +398,61 @@ pub fn drive_with(
                         };
                         queue.extend(app.event(Event::Granted { font, done }));
                     }
+                    // the Flow tab's preview of a path runs through the
+                    // root step as Save's does: with the TUI on screen,
+                    // drawn while `apply` waits for vtium's answer, Esc or
+                    // Ctrl+C ending it and other keys dropped, so no key
+                    // meant for the console acts here; and while the TUI
+                    // steps aside where sudo needs the password. A command
+                    // the source refuses does not run.
+                    Effect::Preview { text } => {
+                        use crate::live::preview::Previewing;
+                        let name = app.shared().document().name().to_owned();
+                        port.write(&painter.frame(&app)?)?;
+                        let mut before = |command: &str| match source.as_deref_mut() {
+                            Some(s) => s.before_real(command),
+                            None => Ok(()),
+                        };
+                        let mut later = Vec::new();
+                        let mut watching = crate::save::trial::Watching::default();
+                        let mut watch = |line: Option<&str>| {
+                            watched(
+                                line,
+                                &mut watching,
+                                &mut WatchedBy {
+                                    app: &mut app,
+                                    port: &mut *port,
+                                    painter: &mut painter,
+                                    decoder: &mut decoder,
+                                    later: &mut later,
+                                },
+                            )
+                        };
+                        let mut done = machine.preview(&name, &text, &mut before, &mut watch);
+                        for wake in later {
+                            match wake {
+                                Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
+                                Wake::Timeout => queue.extend(app.event(Event::Timeout)),
+                                _ => {}
+                            }
+                        }
+                        if done == Ok(Previewing::Password) {
+                            port.step_aside(&mut || {
+                                let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
+                                done = machine.preview(&name, &text, &mut before, &mut on);
+                                Ok(())
+                            })?;
+                            port.write(&painter.forget()?)?;
+                        }
+                        let done = match done {
+                            Ok(Previewing::Ended(end)) => Ok(end),
+                            Ok(Previewing::Password) => {
+                                Err(crate::live::words::PREVIEW_NO_PASSWORD.to_owned())
+                            }
+                            Err(why) => Err(why),
+                        };
+                        queue.extend(app.event(Event::Previewed(done)));
+                    }
                     // the person's editor takes the terminal, so it runs
                     // while the TUI steps aside, as the install does
                     Effect::Editor { name, text } => {

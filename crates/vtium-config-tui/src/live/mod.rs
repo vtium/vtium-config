@@ -22,7 +22,8 @@
 //! problem of the configuration stops it. [`leave`] gives the console its
 //! start font back as the TUI leaves. Nothing here changes the document:
 //! the shell makes a kept look the configuration's. [`machine`] reads the
-//! machine for the Actions menu's items.
+//! machine for the Actions menu's items, and [`preview`] runs the Flow
+//! tab's preview of a path through the root step.
 //!
 //! Every function here takes the shared state and this module's own
 //! [`State`], and returns the effects for the loop, so the module stays a
@@ -44,6 +45,7 @@ pub mod guard;
 pub mod helper;
 pub mod leave;
 pub mod machine;
+pub mod preview;
 pub mod queue;
 pub mod sheet;
 pub mod using;

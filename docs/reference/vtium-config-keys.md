@@ -208,7 +208,7 @@ The Flow tab: CONFIGURATION, NEW PATH and PARTS.
 | PgUp | scroll | Scrolls up by a window. |
 | PgDn | scroll | Scrolls down by a window. |
 | d | read devices again | Reads the connected displays and input devices again. |
-| p | preview | Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal. Not built yet: see [#453](https://github.com/vtium/vtium/issues/453). |
+| p | preview | Previews the complete path in NEW PATH on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console. |
 | Click on a tab's name | - | Goes to that tab. |
 | Click on a box | - | Highlights the box. A second click on the highlighted box opens it. |
 | Wheel up | - | Moves to the box above, as [Up] does. |

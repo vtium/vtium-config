@@ -3349,6 +3349,7 @@ ops-off flow +unsaved	Tab	ops-off settings(Settings) +unsaved
 ops-off flow +unsaved	Up	ops-off flow(INPUTS) +unsaved	
 ops-off flow +unsaved	a	ops-off flow(TERMINALS) +unsaved	
 ops-off flow +unsaved	d	ops-off flow +unsaved	devices
+ops-off flow +unsaved	p	ops-off flow +unsaved	preview
 ops-off flow +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow(DISPLAYS)	.	ops-off any.menu.actions(item 0)	
 ops-off flow(DISPLAYS)	1	ops-off fonts(=Show:)	
@@ -3737,6 +3738,7 @@ ops-off flow(NEW Input) +unsaved	Tab	ops-off settings(Settings) +unsaved
 ops-off flow(NEW Input) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(NEW Input) +unsaved	a	ops-off flow(TERMINALS) +unsaved	
 ops-off flow(NEW Input) +unsaved	d	ops-off flow(NEW Input) +unsaved	devices
+ops-off flow(NEW Input) +unsaved	p	ops-off flow(NEW Input) +unsaved	preview
 ops-off flow(NEW Input) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow(NEW Input; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off flow(NEW Input; undo)	1	ops-off fonts(=Show:; undo)	
@@ -4026,6 +4028,7 @@ ops-off flow(NEW) +unsaved	Tab	ops-off settings(Settings) +unsaved
 ops-off flow(NEW) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(NEW) +unsaved	a	ops-off flow(TERMINALS) +unsaved	
 ops-off flow(NEW) +unsaved	d	ops-off flow(NEW) +unsaved	devices
+ops-off flow(NEW) +unsaved	p	ops-off flow(NEW) +unsaved	preview
 ops-off flow(NEW) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow(NEW; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off flow(NEW; undo)	1	ops-off fonts(=Show:; undo)	
@@ -4171,6 +4174,7 @@ ops-off flow(PARTS) +unsaved	Tab	ops-off settings(Settings) +unsaved
 ops-off flow(PARTS) +unsaved	Up	ops-off flow +unsaved	
 ops-off flow(PARTS) +unsaved	a	ops-off flow(TERMINALS) +unsaved	
 ops-off flow(PARTS) +unsaved	d	ops-off flow(PARTS) +unsaved	devices
+ops-off flow(PARTS) +unsaved	p	ops-off flow(PARTS) +unsaved	preview
 ops-off flow(PARTS) +unsaved	q	ops-off any.question.quit(yes s.question.quit) +unsaved	
 ops-off flow(PARTS; undo)	.	ops-off any.menu.actions(item 0; undo)	
 ops-off flow(PARTS; undo)	1	ops-off fonts(=Show:; undo)	

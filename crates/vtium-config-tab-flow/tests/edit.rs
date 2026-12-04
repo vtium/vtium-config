@@ -23,8 +23,9 @@ mod common;
 
 use common::*;
 use ratatui_core::style::Modifier;
+use vtium_config_core::apply::preview::Previewed;
 use vtium_config_core::fixture;
-use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
+use vtium_config_core::ui::{Action, Carries, Change, Command, Effect, Live, Request, Shared};
 use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
 use vtium_config_tab_flow::parts::Stage;
@@ -766,21 +767,16 @@ const CONSOLES: &str = "version = 1\n[head desk]\nconsoles = 3\nvt = 1\n[head pa
 /// DP-8's detail: the label Big screen.
 const LABEL: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
 
-#[test]
-fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
-    let mut shared = start();
-    let mut t = tab_at(&shared, 100, 30);
+/// NEW PATH as [`ADDED`] adds it: a new terminal on VT 2, HDMI-A-2 and
+/// the keyboard by its USB port.
+fn build_added(shared: &mut Shared, t: &mut FlowTab) {
     // the terminal first, through the terminal maker, with VT 2 on its card
-    go_obj(&shared, &mut t, &Obj::New(Slot::Empty(Stage::Terminal)));
-    keys(
-        &mut shared,
-        &mut t,
-        &["enter.view.flow", "enter.layer.flow-maker"],
-    );
+    go_obj(shared, t, &Obj::New(Slot::Empty(Stage::Terminal)));
+    keys(shared, t, &["enter.view.flow", "enter.layer.flow-maker"]);
     assert_eq!(t.node(), "flow.new-card");
     keys(
-        &mut shared,
-        &mut t,
+        shared,
+        t,
         &[
             "down.layer.flow-card",
             "down.layer.flow-card",
@@ -794,19 +790,22 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     assert_eq!(t.level(), &Level::Page);
     // HDMI-A-2 by Space, and the keyboard through the input maker's USB
     // port picker
-    assert!(go_to(&shared, &mut t, "HDMI-A-2", "PARTS"));
-    keys(&mut shared, &mut t, &["space.view.flow"]);
-    go_obj(&shared, &mut t, &Obj::New(Slot::Empty(Stage::Input)));
-    keys(&mut shared, &mut t, &["enter.view.flow"]);
+    assert!(go_to(shared, t, "HDMI-A-2", "PARTS"));
+    keys(shared, t, &["space.view.flow"]);
+    go_obj(shared, t, &Obj::New(Slot::Empty(Stage::Input)));
+    keys(shared, t, &["enter.view.flow"]);
     for _ in 0..4 {
-        keys(&mut shared, &mut t, &["down.layer.flow-maker"]);
+        keys(shared, t, &["down.layer.flow-maker"]);
     }
-    keys(
-        &mut shared,
-        &mut t,
-        &["enter.layer.flow-maker", "enter.layer.list"],
-    );
+    keys(shared, t, &["enter.layer.flow-maker", "enter.layer.list"]);
     assert_eq!(t.level(), &Level::Page);
+}
+
+#[test]
+fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
+    let mut shared = start();
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
     let before = shared.document().text().to_owned();
     let out = press(&shared, &mut t, "a.view.flow");
     assert_eq!(
@@ -824,6 +823,110 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     // Undo takes the whole path back as one step
     shared.undo();
     assert_eq!(shared.document().text(), START);
+}
+
+/// How the preview `p` asked for ended, as the loop hands it to the tab.
+fn previewed(shared: &Shared, t: &mut FlowTab, done: Result<Previewed, String>) -> Vec<Command> {
+    t.update(
+        shared,
+        Action {
+            row: "p.view.flow",
+            carries: Carries::Previewed(done),
+        },
+    )
+}
+
+/// The line and the longer text the last message of `commands` says.
+fn said(commands: &[Command]) -> (String, Option<String>) {
+    commands
+        .iter()
+        .rev()
+        .find_map(|c| match c {
+            Command::Change(Change::Say(m)) => Some((m.line.clone(), m.more.clone())),
+            _ => None,
+        })
+        .expect("a message")
+}
+
+/// On a vtium console, NEW PATH's status names `p` once the path is
+/// complete, and `p` asks the loop to preview the configuration with the
+/// path added, as `a` would write it, and changes nothing yet. The path
+/// stays in NEW PATH when the console answers `error reverted` and when
+/// no preview runs, and the message line says which. Where the console
+/// answers `ok`, because `k` was pressed there, the path is added as `a`
+/// adds it, as one change. In another terminal the status does not name
+/// `p`, and `p` says that a preview needs a vtium console.
+///
+/// References:
+/// - ADR-1403 D7, "A complete path can be previewed first".
+/// - ADR-1401 D12, "A preview is a trial that always goes back".
+#[test]
+fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
+    let mut shared = start();
+    shared.console.live = Live::On;
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
+    let status = words::with_preview(words::PATH_COMPLETE);
+    let shown = text_of(&screen(&shared, &t, 100, 30, false));
+    assert!(shown.contains(&status), "{shown}");
+    let out = press(&shared, &mut t, "p.view.flow");
+    let asked: Vec<&str> = out
+        .iter()
+        .filter_map(|c| match c {
+            Command::Effect(Effect::Preview { text }) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(asked, [ADDED], "{out:?}");
+    assert_eq!(said(&out).0, edit_words::PREVIEWING);
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(shared.document().text(), START);
+    // another key on the console, or none: the path stays in NEW PATH
+    let reverted = Previewed::Reverted(2);
+    let out = previewed(&shared, &mut t, Ok(reverted.clone()));
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(
+        said(&out),
+        (
+            edit_words::PREVIEW_NOT_KEPT.to_owned(),
+            Some(reverted.sentence())
+        )
+    );
+    assert!(!t.state().new.is_empty());
+    // no preview ran: the path stays, and F1 says why
+    let why = "sudo said no".to_owned();
+    let out = previewed(&shared, &mut t, Err(why.clone()));
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(
+        said(&out),
+        (edit_words::PREVIEW_NOT_RUN.to_owned(), Some(why))
+    );
+    assert!(!t.state().new.is_empty());
+    assert_eq!(shared.document().text(), START);
+    // k on the console: the path is added as `a` adds it
+    let kept = Previewed::Kept(2);
+    let out = previewed(&shared, &mut t, Ok(kept.clone()));
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), ADDED);
+    assert!(t.state().new.is_empty());
+    assert_eq!(
+        said(&out),
+        (
+            edit_words::preview_kept(&edit_words::path_added("terminal-1")),
+            Some(kept.sentence())
+        )
+    );
+    // in another terminal, `p` asks for no preview
+    let mut shared = start();
+    shared.console.live = Live::NotVtium;
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
+    let shown = text_of(&screen(&shared, &t, 100, 30, false));
+    assert!(!shown.contains(&status), "{shown}");
+    assert!(shown.contains(words::PATH_COMPLETE), "{shown}");
+    let out = press(&shared, &mut t, "p.view.flow");
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);
 }
 
 #[test]

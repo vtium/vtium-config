@@ -639,12 +639,11 @@ pub const PREVIEW_NOT_HERE: &str =
 /// terminal is.
 pub const PREVIEW_ASKING: &str =
     "Previewing a path needs a vtium console: vtium-config is still asking.";
-/// The message line for `p` on a vtium console, which cannot preview a
-/// whole path yet.
-pub const PREVIEW_LATER: &str =
-    "Previewing a whole path needs vtium to try the path, which it cannot do yet.";
-/// What F1 opens behind [`PREVIEW_LATER`].
-pub const PREVIEW_LATER_MORE: &str = "Previewing a whole path needs vtium to apply the path for 10 seconds and then go back, and its control socket cannot ask for that yet. The Looks tab shows a preview of each look.";
+/// NEW PATH's status once its path is complete, on a vtium console where
+/// `p` previews it: `status`, the status that names `a`, and the preview.
+pub fn with_preview(status: &str) -> String {
+    format!("{status} [p] tries it on the console for 10 s first.")
+}
 
 /// The place Find gives a part: the section of the page it is in.
 pub fn place(section: &str) -> String {
@@ -688,7 +687,6 @@ mod tests {
             ACTIVE_UNPICKED,
             PREVIEW_NOT_HERE,
             PREVIEW_ASKING,
-            PREVIEW_LATER,
             template_space(Stage::Terminal),
             &new_terminal_about("terminal-12"),
             &display_no_match("HDMI-A-1"),

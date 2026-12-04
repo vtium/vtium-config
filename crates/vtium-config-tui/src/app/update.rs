@@ -56,6 +56,14 @@ use vtium_config_widgets::keys::{Code, Key};
 /// - ADR-1403 D11, its note of 2026-12-03: `[u]` Use on such a look asks first: Use anyway, Go to the font set, or Cancel.
 pub const LACKS_QUESTION: &str = "any.question.missing-font";
 
+/// The Flow tab's node, which asks for a path's preview and hears how it
+/// ended.
+const FLOW: &str = "flow";
+
+/// The row of the Flow tab's `p`, which carries how the preview ended
+/// back to the tab.
+const FLOW_PREVIEW: &str = "p.view.flow";
+
 /// Who acts on a row of the key table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Route {
@@ -355,6 +363,15 @@ impl App {
             Event::Granted { font, done } => {
                 using::granted(&mut self.shared, &mut self.live, &font, done)
             }
+            // the Flow tab, which asked for the preview, adds the path
+            // where k kept it
+            Event::Previewed(done) => self.request(Request::Hand {
+                tab: FLOW,
+                action: Action {
+                    row: FLOW_PREVIEW,
+                    carries: vtium_config_core::ui::Carries::Previewed(done),
+                },
+            }),
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);

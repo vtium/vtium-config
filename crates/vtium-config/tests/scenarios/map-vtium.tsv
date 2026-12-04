@@ -3939,6 +3939,7 @@ vtium flow +unsaved	Tab	vtium settings(Settings) +unsaved
 vtium flow +unsaved	Up	vtium flow(INPUTS) +unsaved	
 vtium flow +unsaved	a	vtium flow(TERMINALS) +unsaved	
 vtium flow +unsaved	d	vtium flow +unsaved	devices
+vtium flow +unsaved	p	vtium flow +unsaved	preview
 vtium flow +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium flow(DISPLAYS)	.	vtium any.menu.actions(item 0)	
 vtium flow(DISPLAYS)	1	vtium fonts(=Show:)	
@@ -4327,6 +4328,7 @@ vtium flow(NEW Input) +unsaved	Tab	vtium settings(Settings) +unsaved
 vtium flow(NEW Input) +unsaved	Up	vtium flow +unsaved	
 vtium flow(NEW Input) +unsaved	a	vtium flow(TERMINALS) +unsaved	
 vtium flow(NEW Input) +unsaved	d	vtium flow(NEW Input) +unsaved	devices
+vtium flow(NEW Input) +unsaved	p	vtium flow(NEW Input) +unsaved	preview
 vtium flow(NEW Input) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium flow(NEW Input; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium flow(NEW Input; undo)	1	vtium fonts(=Show:; undo)	
@@ -4616,6 +4618,7 @@ vtium flow(NEW) +unsaved	Tab	vtium settings(Settings) +unsaved
 vtium flow(NEW) +unsaved	Up	vtium flow +unsaved	
 vtium flow(NEW) +unsaved	a	vtium flow(TERMINALS) +unsaved	
 vtium flow(NEW) +unsaved	d	vtium flow(NEW) +unsaved	devices
+vtium flow(NEW) +unsaved	p	vtium flow(NEW) +unsaved	preview
 vtium flow(NEW) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium flow(NEW; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium flow(NEW; undo)	1	vtium fonts(=Show:; undo)	
@@ -4761,6 +4764,7 @@ vtium flow(PARTS) +unsaved	Tab	vtium settings(Settings) +unsaved
 vtium flow(PARTS) +unsaved	Up	vtium flow +unsaved	
 vtium flow(PARTS) +unsaved	a	vtium flow(TERMINALS) +unsaved	
 vtium flow(PARTS) +unsaved	d	vtium flow(PARTS) +unsaved	devices
+vtium flow(PARTS) +unsaved	p	vtium flow(PARTS) +unsaved	preview
 vtium flow(PARTS) +unsaved	q	vtium any.question.quit(yes s.question.quit) +unsaved	
 vtium flow(PARTS; undo)	.	vtium any.menu.actions(item 0; undo)	
 vtium flow(PARTS; undo)	1	vtium fonts(=Show:; undo)	

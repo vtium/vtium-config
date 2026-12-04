@@ -54,6 +54,13 @@ pub enum Effect {
     Grant { font: String, paths: Vec<PathBuf> },
     /// Runs the privileged step that installs the plan: Save.
     Install(crate::draft::Plan),
+    /// Runs the privileged step that asks a running vtium to preview
+    /// `text`, the open document's vtium.conf with NEW PATH applied, for
+    /// 10 s, and hands the Flow tab how the preview ended.
+    ///
+    /// References:
+    /// - ADR-1403 D7, "A complete path can be previewed first": `p` hands vtium the draft with the path applied, as a trial.
+    Preview { text: String },
     /// Draws the detailed specimen of the font set `font` at `height`
     /// pixels, at most `max` pixels, its summary counted on the display
     /// `display`, and the picture of each script card of `cards`.

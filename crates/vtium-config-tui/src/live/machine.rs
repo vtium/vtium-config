@@ -152,6 +152,26 @@ pub trait Machine {
         Err(super::words::NO_GRANT.to_owned())
     }
 
+    /// Asks root to preview `text`, the configuration `name`'s vtium.conf
+    /// with NEW PATH applied, on a running vtium, through the step Save
+    /// uses ([`super::preview`]), handing `before` each command exactly
+    /// as it runs it, and `watch` each line it prints, as
+    /// [`Machine::save_watched`] does, so the loop goes on drawing and
+    /// Esc ends the preview. On the TUI's raw terminal sudo may not ask
+    /// for the password, and the step hands back
+    /// [`super::preview::Previewing::Password`]; on the terminal the loop
+    /// handed back, sudo asks there. `Err` says why nothing was
+    /// previewed. A machine with no root step says so.
+    fn preview(
+        &mut self,
+        _name: &str,
+        _text: &str,
+        _before: crate::save::privileged::Before<'_>,
+        _watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<super::preview::Previewing, String> {
+        Err(super::words::NO_PREVIEW.to_owned())
+    }
+
     /// Runs the person's editor on a copy of `text`, the configuration
     /// `name`'s vtium.conf, on the terminal the loop has handed back, then
     /// checks the copy. `Err` says why the editor did not run. A machine
@@ -376,6 +396,34 @@ impl Machine for System {
             crate::save::privileged::Sudo::Quiet
         };
         super::grant::ask_root(&session, &grant, sudo, &mut run, before)
+    }
+
+    fn preview(
+        &mut self,
+        name: &str,
+        text: &str,
+        before: crate::save::privileged::Before<'_>,
+        watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<super::preview::Previewing, String> {
+        let store = vtium_config_core::store::Store::system().map_err(|f| f.text().to_owned())?;
+        let session = vtium_config_core::drafts::Session {
+            store,
+            paths: &self.paths,
+        };
+        let asks = crate::save::privileged::line_mode();
+        let mut run = |argv: &[std::ffi::OsString]| {
+            crate::save::privileged::run_watched(
+                &crate::port::signals::released(argv),
+                asks,
+                &mut *watch,
+            )
+        };
+        let sudo = if asks {
+            crate::save::privileged::Sudo::Asks
+        } else {
+            crate::save::privileged::Sudo::Quiet
+        };
+        super::preview::ask_root(&session, name, text, sudo, &mut run, before)
     }
 
     fn edit(&mut self, name: &str, text: &str) -> Result<crate::editor::Edited, String> {

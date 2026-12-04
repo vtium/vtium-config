@@ -101,6 +101,24 @@ pub fn name_invalid(name: &str) -> String {
     format!("{name:?} cannot name a terminal: use letters, digits, . _ + or -.")
 }
 
+/// What `p` says while the console previews NEW PATH.
+pub const PREVIEWING: &str =
+    "Previewing the path on the console: [k] there within 10 seconds keeps it.";
+
+/// What the message line says once `k`, pressed on the console during
+/// the preview, kept the path, `added` being what `a` says once it added
+/// the path.
+pub fn preview_kept(added: &str) -> String {
+    format!("[k] on the console kept the preview. {added}")
+}
+
+/// What the message line says when the preview ended without `k`.
+pub const PREVIEW_NOT_KEPT: &str = "The preview ended without [k]: the path stays in NEW PATH.";
+
+/// What the message line says when no preview ran, as when sudo refused
+/// or no vtium answered.
+pub const PREVIEW_NOT_RUN: &str = "No preview ran: the path stays in NEW PATH.";
+
 /// The name of the change that adds the path of `head`, which Undo and
 /// the File menu name.
 pub fn adding(head: &str) -> String {

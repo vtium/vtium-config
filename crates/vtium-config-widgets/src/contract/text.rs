@@ -116,7 +116,7 @@ pub(super) static ROWS: &[Row] = &[
     Row { id: "a.view.flow", key: "a", bar_key: "a", state: "view:flow", means: "Adds the path in NEW PATH to the configuration.", label: "add path", supported: true },
     Row { id: "e.view.flow", key: "e", bar_key: "e", state: "view:flow", means: "Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one.", label: "revise", supported: true },
     Row { id: "d.view.flow", key: "d", bar_key: "d", state: "view:flow", means: "Reads the connected displays and input devices again.", label: "read devices again", supported: true },
-    Row { id: "p.view.flow", key: "p", bar_key: "p", state: "view:flow", means: "Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal.", label: "preview", supported: false },
+    Row { id: "p.view.flow", key: "p", bar_key: "p", state: "view:flow", means: "Previews the complete path in NEW PATH on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console.", label: "preview", supported: true },
     Row { id: "up.view", key: "Up", bar_key: "Up", state: "view", means: "Moves to the item above.", label: "move", supported: true },
     Row { id: "down.view", key: "Down", bar_key: "Down", state: "view", means: "Moves to the item below.", label: "move", supported: true },
     Row { id: "home.view", key: "Home", bar_key: "Home", state: "view", means: "Goes to the first item.", label: "first", supported: true },

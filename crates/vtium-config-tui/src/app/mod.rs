@@ -85,6 +85,9 @@ pub enum Event {
         font: String,
         done: Result<(), String>,
     },
+    /// How the preview of the Flow tab's NEW PATH ended, which root's step
+    /// read back from `apply`, or why none ran.
+    Previewed(Result<vtium_config_core::apply::preview::Previewed, String>),
     /// What the loop read or did for Save.
     Save(crate::save::Came),
     /// The person's editor exited: the copy's text and what the check

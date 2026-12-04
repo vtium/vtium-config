@@ -31,6 +31,9 @@ pub enum Carries {
     /// A font to put into a font set, which the Fonts tab's Add to a font
     /// set hands the Looks tab.
     FontSet(Box<crate::fontset::ToFontSet>),
+    /// How the preview of NEW PATH ended, which the loop hands the Flow
+    /// tab: how vtium answered, or why no preview ran.
+    Previewed(Result<crate::apply::preview::Previewed, String>),
 }
 
 impl Action {

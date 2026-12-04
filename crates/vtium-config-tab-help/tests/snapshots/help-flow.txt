@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 30  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
@@ -24,9 +24,9 @@
                      │   [PgUp]        Scrolls up by a window.                                      
                      │   [PgDn]        Scrolls down by a window.                                    
                      │   [d]           Reads the connected displays and input devices again.        
-                     │   [Ctrl+F] [?]  Opens Find in the search row: what matches in every tab,     
-                     │                 listed above it. This screen offers no search of its own.    
-                     │                                                                              
+                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
+                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
+                     │                 path, as [a] adds it. In another terminal it says that a     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -55,7 +55,7 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
-.........................bbbbbbbbbbbb...............................................................
+.........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 40  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 45  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 30  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
@@ -138,9 +138,9 @@
                      │   [PgUp]        Scrolls up by a window.                                      
                      │   [PgDn]        Scrolls down by a window.                                    
                      │   [d]           Reads the connected displays and input devices again.        
-                     │   [Ctrl+F] [?]  Opens Find in the search row: what matches in every tab,     
-                     │                 listed above it. This screen offers no search of its own.    
-                     │                                                                              
+                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
+                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
+                     │                 path, as [a] adds it. In another terminal it says that a     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -169,7 +169,7 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
-.........................bbbbbbbbbbbb...............................................................
+.........................bbb........................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 40  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 45  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             

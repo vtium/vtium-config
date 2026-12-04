@@ -418,6 +418,11 @@ impl Sim {
                         done: Err("no root here".to_owned()),
                     }
                 }
+                // nor does it run Flow's preview of a path
+                Effect::Preview { .. } => {
+                    did.effects.push("preview".into());
+                    Event::Previewed(Err("no root here".to_owned()))
+                }
                 Effect::Desk(Op::Prepare) => {
                     did.effects.push("prepare".into());
                     Event::Save(Came::Read(Ok(self.bench.installed.clone())))

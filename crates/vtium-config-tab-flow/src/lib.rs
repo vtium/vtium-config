@@ -132,10 +132,12 @@ impl FlowTab {
         let text = shared.document().text();
         let revising = self.state.revising.as_ref();
         let mut kept = self.model.borrow_mut();
+        let preview = page::can_preview(shared);
         if let Some(c) = kept.as_ref()
             && c.text == text
             && c.present == shared.present
             && c.revising.as_ref() == revising
+            && c.model.preview == preview
         {
             return Rc::clone(&c.model);
         }
@@ -538,12 +540,12 @@ impl FlowTab {
                 say(words::NEW_PATH_CLEARED)
             }
             "d.view.flow" => vec![Command::Effect(Effect::Desk(Op::Devices))],
-            "p.view.flow" => match shared.console.live {
-                Live::On | Live::OpsOff => {
-                    say_more(words::PREVIEW_LATER, words::PREVIEW_LATER_MORE)
-                }
-                Live::Asking => say(words::PREVIEW_ASKING),
-                Live::NotVtium => say(words::PREVIEW_NOT_HERE),
+            // the loop hands back how the preview `p` asked for ended
+            "p.view.flow" => match (&action.carries, shared.console.live) {
+                (Carries::Previewed(done), _) => self.previewed(shared, model, done),
+                (_, Live::On | Live::OpsOff) => self.preview(shared, model),
+                (_, Live::Asking) => say(words::PREVIEW_ASKING),
+                (_, Live::NotVtium) => say(words::PREVIEW_NOT_HERE),
             },
             "click-box.view.flow" => self.click(model, layout, &action.carries),
             "a.view.flow" => self.add(shared, model),

@@ -108,7 +108,7 @@ space.view.flow	Space	view:flow	Picks the highlighted part into NEW PATH, or tak
 a.view.flow	a	view:flow	Adds the path in NEW PATH to the configuration.	supported		ADR-1403 D7		add path	1
 e.view.flow	e	view:flow	Takes the highlighted path out of the configuration into NEW PATH, to change it. On a box that is not a path, it says how to choose one.	supported		ADR-1403 D7		revise	1
 d.view.flow	d	view:flow	Reads the connected displays and input devices again.	supported		ADR-1403 D7		read devices again	
-p.view.flow	p	view:flow	Shows a preview of the highlighted complete path. Today it only says that the preview is not available yet, or not in this terminal.	planned	today p prints that the preview of a path comes later in a vtium console, and is not available in another terminal	ADR-1403 D7	#453	preview	
+p.view.flow	p	view:flow	Previews the complete path in NEW PATH on the console for 10 seconds, then vtium goes back. [k] pressed there keeps the path, as [a] adds it. In another terminal it says that a preview needs a vtium console.	supported		ADR-1403 D7		preview	
 up.view	Up	view	Moves to the item above.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1
 down.view	Down	view	Moves to the item below.	supported	in Looks, Fonts and Settings	ADR-1403 D7		move	1
 home.view	Home	view	Goes to the first item.	supported	in Looks, Fonts and Settings	ADR-1403 D7		first	

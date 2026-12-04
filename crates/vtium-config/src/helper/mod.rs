@@ -154,6 +154,16 @@ impl Machine for Helper {
         self.system.grant(font, paths, before)
     }
 
+    fn preview(
+        &mut self,
+        name: &str,
+        text: &str,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+        watch: vtium_config_tui::save::privileged::Watch<'_>,
+    ) -> Result<vtium_config_tui::live::preview::Previewing, String> {
+        self.system.preview(name, text, before, watch)
+    }
+
     fn edit(&mut self, name: &str, text: &str) -> Result<vtium_config_tui::editor::Edited, String> {
         self.system.edit(name, text)
     }
