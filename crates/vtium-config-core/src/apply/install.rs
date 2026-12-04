@@ -489,6 +489,14 @@ pub(super) fn apply(
     for frit in &early_frits {
         write_one(frit, frits_dir.as_ref(), &mut failed, out);
     }
+    // the files the draft added go when the trial ends without k, when
+    // one of them could not be written, since then nothing is tried, and
+    // after a preview
+    let added = Added {
+        fonts: &early_fonts,
+        schemes: &early_schemes,
+        frits: &early_frits,
+    };
     // a preview writes nothing more: vtium always goes back, and the files
     // the draft added are taken back, whatever key was pressed
     if preview && let Some(mut running) = trial.take() {
@@ -498,28 +506,19 @@ pub(super) fn apply(
             running.preview(out).map(|()| true)
         };
         running.end();
-        let added = Added {
-            fonts: &early_fonts,
-            schemes: &early_schemes,
-            frits: &early_frits,
-        };
         added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
         return kept;
     }
     if let Some(mut running) = trial.take() {
         if failed {
             running.end();
+            added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
         } else {
             match running.run(super::trial::COUNT, out) {
                 Ran::Kept => trial = Some(running),
                 Ran::Older => running.end(),
                 Ran::Ended(why) => {
                     running.end();
-                    let added = Added {
-                        fonts: &early_fonts,
-                        schemes: &early_schemes,
-                        frits: &early_frits,
-                    };
                     added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
                     return Err(why);
                 }

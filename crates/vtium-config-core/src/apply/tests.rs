@@ -1745,3 +1745,55 @@ fn a_removal_that_fails_after_the_candidate_is_written_keeps_the_trial() {
         "{said}"
     );
 }
+
+/// A file the draft adds that cannot be written before the trial ends
+/// the install: nothing is tried, and the files it added before that one
+/// are taken back, so the next apply of the same draft finds each as the
+/// draft found it.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the files the draft adds put in place first and taken back on a revert.
+#[test]
+fn a_failed_early_write_takes_back_the_files_added_before_it() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("early-fails");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let fonts = targets.frits.clone().unwrap();
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let (first, second) = (fonts.join("a.vtfrit"), fonts.join("b.vtfrit"));
+    let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+    for frit in [&second, &first] {
+        plan.files.insert(
+            0,
+            FileEdit {
+                path: frit.clone(),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+        );
+    }
+    // the second frit's write fails: a folder holds the name it is
+    // written through
+    let staging = fonts.join(format!(".b.vtfrit.{}.new", std::process::id()));
+    std::fs::create_dir_all(staging.join("full")).unwrap();
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 55;
+    let fake = keeping_console(&run, vt, None, |_| ());
+    let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
+    std::fs::remove_dir_all(&staging).unwrap();
+    assert_eq!(got, Ok(false), "{said}");
+    assert!(heard.trial.is_empty(), "{heard:?}");
+    let failed = format!("failed\t{}\t", second.display());
+    assert!(said.lines().any(|l| l.starts_with(&failed)), "{said}");
+    assert!(!first.exists(), "{said}");
+    assert!(
+        said.lines()
+            .any(|l| l == format!("removed\t{}", first.display())),
+        "{said}"
+    );
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=12\n");
+}
