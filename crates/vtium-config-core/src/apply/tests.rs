@@ -943,6 +943,10 @@ enum Console {
     /// It does not know the trial, as a vtium older than it: it answers
     /// `error unknown-request` in place of `ok`.
     Older,
+    /// A preview with `k` pressed: it answers `ok`, its only answer.
+    PreviewKeep,
+    /// A preview that another key ended: it answers `error reverted`.
+    PreviewRevert,
 }
 
 /// What a fake console saw of a trial.
@@ -1007,9 +1011,20 @@ fn fake_console(
         hear(&mut seen);
         seen.staged = std::fs::read_to_string(dir.join("trial").join("vtium.conf")).ok();
         seen.added_in_place = added.exists();
-        if let Console::Older = console {
-            say("error unknown-request");
-            return seen;
+        match console {
+            Console::Older => {
+                say("error unknown-request");
+                return seen;
+            }
+            Console::PreviewKeep => {
+                say("ok");
+                return seen;
+            }
+            Console::PreviewRevert => {
+                say("error reverted");
+                return seen;
+            }
+            Console::Keep | Console::Revert | Console::Close => {}
         }
         say("ok");
         match console {
@@ -1021,7 +1036,9 @@ fn fake_console(
                 say("error reverted");
                 hear(&mut seen);
             }
-            Console::Close | Console::Older => drop(conn),
+            Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
+                drop(conn);
+            }
         }
         seen
     })
@@ -1175,4 +1192,100 @@ fn the_manifest_names_the_vt_of_the_console_saved_from() {
     assert_eq!(trial_vt_line(None), None);
     assert_eq!(entries("trial\ttty3\n"), Ok(vec![Entry::TrialVt(3)]));
     assert!(entries("trial\ttty0\n").is_err());
+}
+
+/// A preview against a fake console: the draft with the path applied is
+/// staged as the candidate and its new frit is in place when `preview`
+/// comes, and after it nothing under the configuration directory has
+/// changed, the frit is gone and nothing staged is left, whether `k` was
+/// pressed or not. `ok` keeps the path; `error reverted` does not, and
+/// apply says why.
+///
+/// References:
+/// - ADR-1401 D12, "A preview is a trial that always goes back".
+#[test]
+fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
+    use super::preview::Previewed;
+    use crate::draft::FileEdit;
+    let base = trusted_base("preview");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let before = "font-size=12\n";
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    let runtime = Ok(runtime_dir);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let targets = Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    let frit = fonts.join("mine.vtfrit");
+    let plan = Plan {
+        after: Default::default(),
+        files: vec![
+            FileEdit {
+                path: frit.clone(),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+            FileEdit {
+                path: etc.join("vtium.conf"),
+                old: Some(before.to_owned()),
+                new: "font-size=13\n".to_owned(),
+            },
+        ],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    let vt = 62;
+    let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+    let preview = |out: &mut Vec<u8>| {
+        let draft = write_preview_draft(&drafts, &plan, &targets).unwrap();
+        crate::places::with_run_dir(&run, || {
+            super::install::apply(&draft, &targets, &no_helper(), &runtime, out)
+        })
+    };
+    // no vtium runs: nothing shows the preview
+    let mut out = Vec::new();
+    assert_eq!(preview(&mut out), Err(words::PREVIEW_NO_CONSOLE.to_owned()));
+    assert_eq!(
+        Previewed::read(&String::from_utf8_lossy(&out)),
+        Some(Previewed::Nothing)
+    );
+    for (console, ended) in [
+        (Console::PreviewRevert, Previewed::Reverted(vt)),
+        (Console::PreviewKeep, Previewed::Kept(vt)),
+    ] {
+        let fake = fake_console(&run, vt, frit.clone(), console);
+        let mut out = Vec::new();
+        let previewed = preview(&mut out);
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert_eq!(seen.heard, ["preview"], "{said}");
+        assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
+        assert!(seen.added_in_place, "{said}");
+        assert_eq!(Previewed::read(&said), Some(ended.clone()), "{said}");
+        match ended {
+            Previewed::Kept(_) => assert_eq!(previewed, Ok(true), "{said}"),
+            _ => assert_eq!(previewed, Err(ended.sentence()), "{said}"),
+        }
+        assert_eq!(
+            std::fs::read(etc.join("vtium.conf")).unwrap(),
+            before.as_bytes(),
+            "{said}"
+        );
+        assert!(!frit.exists(), "{said}");
+        assert!(!folder.exists(), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
 }

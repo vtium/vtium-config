@@ -174,7 +174,8 @@ pub(super) fn apply(
         | Entry::After(_)
         | Entry::GrantTrial { .. }
         | Entry::GrantPath(_)
-        | Entry::TrialVt(_) => false,
+        | Entry::TrialVt(_)
+        | Entry::Preview => false,
     }) {
         Some(FritsDir::open(
             targets.frits.as_ref().map_err(Clone::clone)?,
@@ -193,7 +194,8 @@ pub(super) fn apply(
         | Entry::After(_)
         | Entry::GrantTrial { .. }
         | Entry::GrantPath(_)
-        | Entry::TrialVt(_) => false,
+        | Entry::TrialVt(_)
+        | Entry::Preview => false,
     };
     let mut schemes_dir = if entries.iter().any(is_scheme) {
         Some(schemes::Folder::open(&crate::schemes::folder(targets))?)
@@ -215,7 +217,8 @@ pub(super) fn apply(
             | Entry::After(_)
             | Entry::GrantTrial { .. }
             | Entry::GrantPath(_)
-            | Entry::TrialVt(_) => {
+            | Entry::TrialVt(_)
+            | Entry::Preview => {
                 continue;
             }
         };
@@ -405,12 +408,27 @@ pub(super) fn apply(
         || !scheme_writes.is_empty()
         || !scheme_removals.is_empty();
     // the trial: an install that writes vtium.conf or the batch file is
-    // tried on a running vtium before anything under /etc/vtium changes
+    // tried on a running vtium before anything under /etc/vtium changes.
+    // A preview is such a trial that always goes back, and needs a vtium
+    // to show it
+    let preview = entries.contains(&Entry::Preview);
     let mut trial = if conf.is_some() || batch.is_some() {
-        stage_trial(&entries, targets, conf.as_ref(), batch.as_ref(), out)?
+        stage_trial(
+            &entries,
+            targets,
+            conf.as_ref(),
+            batch.as_ref(),
+            preview,
+            out,
+        )?
+    } else if preview {
+        return Err(words::PREVIEW_NOTHING.to_owned());
     } else {
         None
     };
+    if preview && trial.is_none() {
+        return Err(words::PREVIEW_NO_CONSOLE.to_owned());
+    }
     // the files the draft adds, which nothing running names, go in before
     // the trial, since the candidate may name them; the others wait for k
     let added: Vec<PathBuf> = if trial.is_some() {
@@ -444,6 +462,23 @@ pub(super) fn apply(
     }
     for frit in &early_frits {
         write_one(frit, frits_dir.as_ref(), &mut failed, out);
+    }
+    // a preview writes nothing more: vtium always goes back, and the files
+    // the draft added are taken back, whatever key was pressed
+    if preview && let Some(mut running) = trial.take() {
+        let kept = if failed {
+            Ok(false)
+        } else {
+            running.preview(out).map(|()| true)
+        };
+        running.end();
+        let added = Added {
+            fonts: &early_fonts,
+            schemes: &early_schemes,
+            frits: &early_frits,
+        };
+        added.take_back(schemes_dir.as_ref(), frits_dir.as_ref(), out);
+        return kept;
     }
     if let Some(mut running) = trial.take() {
         if failed {
@@ -588,13 +623,14 @@ fn write_one(
 /// configuration directory, and a test may name a short one, as the fake
 /// console's test does. Each of the two files the draft does not
 /// write is staged as installed, so the candidate is whole. `None`, said
-/// on `out` for the system's directories, where no vtium with a control
-/// socket runs. `Err` says why nothing was staged.
+/// on `out` for the system's directories and for a `preview`, where no
+/// vtium with a control socket runs. `Err` says why nothing was staged.
 fn stage_trial(
     entries: &[Entry],
     targets: &Targets,
     conf: Option<&Staged>,
     batch: Option<&Staged>,
+    preview: bool,
     out: &mut dyn Write,
 ) -> Result<Option<Trial>, String> {
     let run = super::grant::run_dir(targets);
@@ -606,7 +642,9 @@ fn stage_trial(
         .as_deref()
         .and_then(|run| Some((run, Console::find(run, own)?)));
     let Some((run, console)) = found else {
-        if targets.is_system() {
+        if preview {
+            super::trial::no_preview(out);
+        } else if targets.is_system() {
             super::trial::none(out);
         }
         return Ok(None);

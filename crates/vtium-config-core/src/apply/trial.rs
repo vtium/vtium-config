@@ -31,9 +31,16 @@
 //! `trial none` where no vtium with a control socket runs. Each line has
 //! a sentence beside it for the person.
 //!
+//! A preview of a path runs on the same staged candidate, with `preview`
+//! in place of `trial` ([`Trial::preview`]): vtium gives no first answer,
+//! always goes back, and answers `ok` where `k` was pressed. `apply` then
+//! writes nothing more, and prints `preview wait N` and the preview's end
+//! ([`super::preview`]).
+//!
 //! References:
 //! - ADR-1401 D12, its note of 2026-12-03: the trial, the VT it runs on, the count from the notice, `kept` and `installed`, the files the draft adds, and the installs that run it.
 //! - ADR-1401 D10: the trial's folder, which only root can write.
+//! - ADR-1401 D12, "A preview is a trial that always goes back".
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
@@ -67,6 +74,9 @@ const REVERT_WAIT: Duration = Duration::from_secs(2);
 
 /// The first word of each line `apply` prints for the trial.
 const LINE: &str = "trial";
+
+/// The first word of each line `apply` prints for a preview.
+pub(crate) const PREVIEW_LINE: &str = "preview";
 
 /// The longest answer read: `ok` with an item for each key of the key
 /// table, with room to spare.
@@ -517,11 +527,68 @@ impl Trial {
         self.staged.remove();
     }
 
+    /// Runs a preview of the staged candidate, saying on `out` what
+    /// happens: sends `preview`, says which VT to switch to while that VT
+    /// is not on screen, and waits for vtium's answer, which comes once
+    /// its 10 s end or a key is pressed. vtium always goes back. `Ok` where
+    /// `k` was pressed, which vtium answers `ok`; otherwise why the path is
+    /// not kept. Ctrl-C, or a signal that ends `apply`, sends `revert`.
+    ///
+    /// References:
+    /// - ADR-1401 D12, "A preview is a trial that always goes back": `k` answers `ok`, and any other key or the end of the count `error reverted`.
+    pub(super) fn preview(&mut self, out: &mut dyn Write) -> Result<(), String> {
+        let vt = self.vt;
+        if !self.listen.send(Request::Preview) {
+            return Err(self.preview_ended(out, "closed", words::preview_closed(vt)));
+        }
+        line(out, &format!("{PREVIEW_LINE} wait {vt}")); // not on screen: a line of apply's output that vtium-config reads back
+        if shown_vt() != Some(vt) {
+            line(out, &words::preview_switch(vt));
+        }
+        match self.listen.hear(None, &mut |_| {}) {
+            Heard::Said(Answer::Ok(_)) => {
+                line(out, &format!("{PREVIEW_LINE} kept {vt}")); // not on screen: a line of apply's output that vtium-config reads back
+                line(out, &words::preview_kept(vt));
+                Ok(())
+            }
+            Heard::Said(Answer::Reverted) => {
+                Err(self.preview_ended(out, "reverted", words::preview_reverted(vt)))
+            }
+            Heard::Said(Answer::UnknownRequest) => {
+                Err(self.preview_ended(out, "older", words::preview_older(vt)))
+            }
+            Heard::Said(answer) => {
+                line(out, &format!("{PREVIEW_LINE} refused {vt} {answer}")); // not on screen: a line of apply's output that vtium-config reads back
+                Err(crate::words::trial_said(vt, &answer))
+            }
+            Heard::Closed | Heard::Timeout => {
+                Err(self.preview_ended(out, "closed", words::preview_closed(vt)))
+            }
+            Heard::Stopped => {
+                self.go_back();
+                Err(self.preview_ended(out, "stopped", words::preview_stopped(vt)))
+            }
+        }
+    }
+
+    /// Prints the preview's last line, `preview HOW N`, and hands back
+    /// `why`, the sentence that says why the path is not kept.
+    fn preview_ended(&self, out: &mut dyn Write, how: &str, why: String) -> String {
+        line(out, &format!("{PREVIEW_LINE} {how} {}", self.vt)); // not on screen: a line of apply's output that vtium-config reads back
+        why
+    }
+
     /// Ends a trial that `apply` does not go on with, and removes what was
     /// staged. Closing the connection reverts what vtium tried.
     pub(super) fn end(self) {
         self.staged.remove();
     }
+}
+
+/// Says that no vtium with a control socket runs, so nothing can show a
+/// preview.
+pub(super) fn no_preview(out: &mut dyn Write) {
+    line(out, &format!("{PREVIEW_LINE} none")); // not on screen: a line of apply's output that vtium-config reads back
 }
 
 /// Says that no vtium with a control socket runs, so the install runs

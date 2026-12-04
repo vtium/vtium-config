@@ -482,3 +482,67 @@ pub fn trial_not_installed(vt: u16) -> String {
         "A file of the new configuration could not be written, so the vtium on VT {vt} went back to the configuration it ran before."
     )
 }
+
+// A preview of a path, which vtium always takes back.
+
+/// What `apply` says once it has asked the vtium on VT `vt` to preview the
+/// path, while that VT is not on screen: the preview's 10 s start once
+/// the VT is shown.
+pub fn preview_switch(vt: u16) -> String {
+    format!(
+        "Switch to VT {vt} to see the preview there. Ctrl-C here ends the preview, and the path is not kept."
+    )
+}
+
+/// What `apply` says when `k` was pressed during the preview on VT `vt`:
+/// vtium went back, and vtium-config keeps the path among the unsaved
+/// changes.
+pub fn preview_kept(vt: u16) -> String {
+    format!(
+        "k was pressed during the preview on VT {vt}, so the path is kept among your unsaved changes. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why the path is not kept when the preview on VT `vt` ended on another
+/// key or on none.
+pub fn preview_reverted(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} ended without k, so the path is not kept. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why the path is not kept when the connection to the vtium on VT `vt`
+/// closed during the preview, as when vtium stopped.
+pub fn preview_closed(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} ended without k, because the connection to its vtium closed, so the path is not kept."
+    )
+}
+
+/// Why the path is not kept when Ctrl-C, or a signal that ends `apply`,
+/// stopped the preview on VT `vt`.
+pub fn preview_stopped(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} was stopped before k was pressed, so the path is not kept. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why nothing was previewed when the vtium on VT `vt` does not know the
+/// preview, as a vtium older than it.
+pub fn preview_older(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} is older than the preview of a path, so it showed nothing, and the path is not kept."
+    )
+}
+
+/// Why nothing was previewed when no vtium with a control socket runs.
+pub const PREVIEW_NO_CONSOLE: &str = "No vtium with a control socket runs, so nothing can show the preview, and the path is not kept.";
+
+/// Why `apply` refuses a preview whose draft writes neither vtium.conf
+/// nor the batch file: a running vtium reads nothing else to try.
+pub const PREVIEW_NOTHING: &str =
+    "a preview holds vtium.conf or the batch file, which vtium tries; this draft holds neither.";
+
+/// Why there is nothing to preview when the configuration with the path
+/// applied is what is installed already, and changes nothing else.
+pub const PREVIEW_INSTALLED: &str = "The configuration with this path is what is installed already, so a preview would change nothing.";
