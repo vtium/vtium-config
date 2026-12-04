@@ -655,7 +655,7 @@ fn older(reload: Option<&Reload>) -> bool {
 /// Asks the vtium on each VT that has a control socket under `run` to
 /// reload, one after another, and waits for each answer, passing over
 /// `tried`, the VT whose vtium ran the install's kept trial, which the
-/// trial asked to reload as it ended ([`reload`]). A socket where no vtium
+/// trial asked to reload as it ended. A socket where no vtium
 /// listens, as a crashed vtium leaves it, is passed over too. Root runs
 /// this once the new files are written, since a vtium takes the request
 /// from root whoever logged in on it.
