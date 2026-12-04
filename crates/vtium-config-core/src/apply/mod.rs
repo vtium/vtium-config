@@ -36,7 +36,9 @@
 //! 1. reads the draft without following a link, takes only regular files
 //!    with names it knows, and bounds each file's size, since root is
 //!    reading a directory the user owns;
-//! 2. refuses the draft, writing nothing, when a file it replaces has
+//! 2. refuses the draft, writing nothing, when another `apply` runs, which
+//!    holds the configuration directory with an exclusive lock from this
+//!    step to its end; and when a file it replaces has
 //!    changed since the draft was made, naming the file. When the draft
 //!    writes or removes a frit, `apply` first checks the frits' directory
 //!    with the walk the console reads a frit through, and holds it open

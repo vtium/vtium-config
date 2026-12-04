@@ -8,6 +8,7 @@ use super::held::*;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
+use std::os::fd::OwnedFd;
 use std::os::unix::fs::DirBuilderExt;
 
 /// A fresh directory of a test's own under the system's temporary
@@ -1356,4 +1357,268 @@ fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
         assert_eq!(left_out, staged.is_none(), "mode {mode:o}: {said}");
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
+}
+
+/// What a fake console that keeps the trial heard: each request on the
+/// trial's connection, and each on the connections after it.
+#[derive(Debug, Default)]
+struct Heard {
+    trial: Vec<String>,
+    later: Vec<String>,
+}
+
+/// The listening socket of a fake console on VT `vt` under `run`.
+fn console_socket(run: &Path, vt: u16) -> OwnedFd {
+    use rustix::net::{
+        AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
+    };
+    let dir = run.join(format!("tty{vt}"));
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o755)
+        .create(&dir)
+        .unwrap();
+    let path = vtium_settings::control::socket_path(run, vt);
+    let socket = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .unwrap();
+    bind(&socket, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+    listen(&socket, 4).unwrap();
+    socket
+}
+
+/// The next request on `conn`, `None` once it closes or 30 s pass.
+fn request(conn: &OwnedFd) -> Option<String> {
+    use rustix::net::{RecvFlags, recv, sockopt};
+    let wait = Some(std::time::Duration::from_secs(30));
+    sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, wait).unwrap();
+    let mut bytes = [0_u8; 256];
+    match recv(conn, &mut bytes, RecvFlags::empty()) {
+        Ok((n, _)) if n > 0 => {
+            Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
+        }
+        _ => None,
+    }
+}
+
+fn answer(conn: &OwnedFd, line: &str) {
+    let _ = rustix::net::send(conn, line.as_bytes(), rustix::net::SendFlags::NOSIGNAL);
+}
+
+/// A fake console on VT `vt` under `run` that keeps the trial: when
+/// `trial` comes it calls `on_trial` with its listening socket, then
+/// answers `ok` and `kept`, and hears the trial's connection until it
+/// closes. It answers `installed` with `installed`'s line where one is
+/// given, as a vtium that went back at its limit before `installed`
+/// came, and closes the connection; `revert` it answers `ok`. Then it
+/// answers each request on a later connection `ok`, as a vtium answers
+/// `reload`, until one says `done` ([`console_done`]).
+fn keeping_console<R: Send + 'static>(
+    run: &Path,
+    vt: u16,
+    installed: Option<&'static str>,
+    on_trial: impl FnOnce(&OwnedFd) -> R + Send + 'static,
+) -> std::thread::JoinHandle<(Heard, R)> {
+    let socket = console_socket(run, vt);
+    std::thread::spawn(move || {
+        let mut heard = Heard::default();
+        let conn = rustix::net::accept(&socket).unwrap();
+        heard.trial.extend(request(&conn));
+        let r = on_trial(&socket);
+        answer(&conn, "ok");
+        answer(&conn, "kept");
+        while let Some(said) = request(&conn) {
+            match said.as_str() {
+                "installed" => {
+                    if let Some(line) = installed {
+                        answer(&conn, line);
+                    }
+                    heard.trial.push(said);
+                    break;
+                }
+                "revert" => answer(&conn, "ok"),
+                _ => {}
+            }
+            heard.trial.push(said);
+        }
+        drop(conn);
+        loop {
+            let conn = rustix::net::accept(&socket).unwrap();
+            let Some(said) = request(&conn) else {
+                continue;
+            };
+            if said == "done" {
+                break;
+            }
+            answer(&conn, "ok");
+            heard.later.push(said);
+        }
+        (heard, r)
+    })
+}
+
+/// Ends a [`keeping_console`] once the apply under test has ended.
+fn console_done(run: &Path, vt: u16) {
+    use rustix::net::{
+        AddressFamily, SocketAddrUnix, SocketFlags, SocketType, connect, socket_with,
+    };
+    let path = vtium_settings::control::socket_path(run, vt);
+    let conn = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .unwrap();
+    connect(&conn, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+    answer(&conn, "done");
+}
+
+/// A draft's plan that changes the installed vtium.conf at `conf` from
+/// `old` to `new`.
+fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
+    Plan {
+        after: Default::default(),
+        files: vec![crate::draft::FileEdit {
+            path: conf.to_path_buf(),
+            old: Some(old.to_owned()),
+            new: new.to_owned(),
+        }],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    }
+}
+
+/// The folders of an apply test under `base`: the configuration
+/// directory with its frits' directory, the drafts' folder and the
+/// private runtime folder.
+fn apply_folders(base: &Path) -> (Targets, PathBuf, Result<PathBuf, String>) {
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime)
+        .unwrap();
+    let targets = Targets {
+        configdir: etc,
+        frits: Ok(fonts),
+        vtium: "/bin/true".into(),
+    };
+    (targets, drafts, Ok(runtime))
+}
+
+/// `apply` of `plan` with its run directory `run`, a draft under
+/// `drafts`: what it returned, and what it printed.
+fn apply_in(
+    run: &Path,
+    drafts: &Path,
+    plan: &Plan,
+    targets: &Targets,
+    runtime: &Result<PathBuf, String>,
+) -> (Result<bool, String>, String) {
+    let mut out = Vec::new();
+    let scratch = Scratch::new(drafts, &mut scratch_name, euid()).unwrap();
+    let got = crate::places::with_run_dir(run, || {
+        install_under(scratch, plan, targets, &no_helper(), runtime, &mut out)
+    });
+    (got, String::from_utf8_lossy(&out).into_owned())
+}
+
+/// While one `apply` runs, from before it compares the installed files
+/// with the draft's to its end, a second refuses at once and changes
+/// nothing: neither an install with no trial, which the first would
+/// overwrite after k, nor one that tries on the same VT, which would
+/// stage over the first's candidate.
+///
+/// References:
+/// - ADR-1201 D5, step 2: a file changed since the draft was made is never lost.
+/// - ADR-1401 D12: the trial's candidate in the VT's `trial/`.
+#[test]
+fn a_second_apply_refuses_at_once_while_one_runs() {
+    let base = trusted_base("two-applies");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let short = short_run();
+    let run = short.to_path_buf();
+    let empty = short_run();
+    let vt = 57;
+    let theirs = conf_plan(&conf, "font-size=12\n", "font-size=20\n");
+    let (b_run, b_empty, b_drafts, b_targets, b_runtime) = (
+        run.clone(),
+        empty.to_path_buf(),
+        drafts.clone(),
+        targets.clone(),
+        runtime.clone(),
+    );
+    let staged = run
+        .join(format!("tty{vt}"))
+        .join("trial")
+        .join("vtium.conf");
+    let fake = keeping_console(&run, vt, None, move |listener| {
+        // another install where no vtium runs, then one on the same VT
+        let alone = apply_in(&b_empty, &b_drafts, &theirs, &b_targets, &b_runtime);
+        let tried = std::thread::spawn(move || {
+            apply_in(&b_run, &b_drafts, &theirs, &b_targets, &b_runtime)
+        });
+        // a vtium answers a second trial on its VT `error trial-running`
+        let wait = Some(std::time::Duration::from_millis(50));
+        rustix::net::sockopt::set_socket_timeout(
+            listener,
+            rustix::net::sockopt::Timeout::Recv,
+            wait,
+        )
+        .unwrap();
+        let mut others = Vec::new();
+        while !tried.is_finished() {
+            if let Ok(conn) = rustix::net::accept(listener) {
+                others.extend(request(&conn));
+                answer(&conn, "error trial-running");
+            }
+        }
+        rustix::net::sockopt::set_socket_timeout(
+            listener,
+            rustix::net::sockopt::Timeout::Recv,
+            None,
+        )
+        .unwrap();
+        (
+            alone,
+            tried.join().unwrap(),
+            others,
+            std::fs::read_to_string(&staged).ok(),
+        )
+    });
+    let (got, said) = apply_in(
+        &run,
+        &drafts,
+        &conf_plan(&conf, "font-size=12\n", "font-size=13\n"),
+        &targets,
+        &runtime,
+    );
+    console_done(&run, vt);
+    let (heard, (alone, tried, others, staged)) = fake.join().unwrap();
+    assert_eq!(got, Ok(true), "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+    for (other, said) in [&alone, &tried] {
+        assert_eq!(other, &Err(words::ANOTHER_APPLY.to_owned()), "{said}");
+        assert!(
+            !said
+                .lines()
+                .any(|l| l.starts_with("wrote") || l.starts_with("trial")),
+            "{said}"
+        );
+    }
+    assert!(others.is_empty(), "{others:?}");
+    assert_eq!(staged.as_deref(), Some("font-size=13\n"));
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=13\n");
 }

@@ -173,6 +173,12 @@ pub fn full_report(command: &str) -> String {
 /// `apply`'s usage error.
 pub const APPLY_TAKES: &str = "apply takes one draft directory";
 
+/// Why `apply` refuses a draft while another `apply` runs on this
+/// machine: the other may be trying its own install on a VT, and would
+/// write over this one once kept.
+pub const ANOTHER_APPLY: &str =
+    "another install runs on this machine. Wait until it ends, then install again.";
+
 /// The line after `apply`'s failure.
 pub const NOTHING_INSTALLED: &str = "Nothing was installed.";
 

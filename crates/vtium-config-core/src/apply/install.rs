@@ -10,6 +10,7 @@
 //! - ADR-1406 D9: root asks each running vtium to reload once the files are written.
 
 use std::io::{self, Write};
+use std::os::fd::OwnedFd;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
@@ -40,6 +41,28 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
         Ok(bytes) => Ok(Some(hash(&bytes))),
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// Holds the configuration directory of `targets` for this `apply`
+/// alone, with an exclusive lock on the folder itself that ends when the
+/// descriptor returned is dropped, or when `apply` ends however it ends.
+/// `Err` where another `apply` holds it. `None` where there is no
+/// configuration directory, so no file in it can be written over, and a
+/// folder whose file system takes no lock is used without one.
+fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
+    use rustix::fs::{FlockOperation, flock};
+    let Ok(dir) = rustix::fs::open(
+        &targets.configdir,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+    ) else {
+        return Ok(None);
+    };
+    match flock(&dir, FlockOperation::NonBlockingLockExclusive) {
+        Ok(()) => Ok(Some(dir)),
+        Err(rustix::io::Errno::WOULDBLOCK) => Err(words::ANOTHER_APPLY.to_owned()),
+        Err(_) => Ok(None),
     }
 }
 
@@ -134,6 +157,10 @@ pub(super) fn apply(
         super::grant::apply(&grant, targets, out)?;
         return Ok(true);
     }
+    // from step 2's look at the installed files to the end of step 6, no
+    // other apply runs: its install would be written over once a trial is
+    // kept, and its trial would stage over this one's candidate
+    let _alone = alone(targets)?;
     let mut frits = Vec::new();
     let mut batch = None;
     let mut conf = None;
