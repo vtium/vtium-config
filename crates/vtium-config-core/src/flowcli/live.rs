@@ -1,9 +1,9 @@
 //! What each command that installs shows while `apply` runs: `install`
 //! and `restore`, `install --overwrite`, the `--install` forms of the
-//! commands that change a draft, and the batch's own ([`installing`]). `apply` tries an
-//! install on a running vtium before it writes `/etc/vtium`, and says
-//! meanwhile which VT to switch to and how many seconds are left to
-//! press `k` there. So at a terminal, the command shows each line `apply`
+//! commands that change a draft, and the batch's own ([`installing`]).
+//! `apply` tries an install on a running vtium before it writes
+//! `/etc/vtium`, and says meanwhile which VT to switch to and how many
+//! seconds are left to press `k` there. So at a terminal, the command shows each line `apply`
 //! prints as it prints it ([`run`]), and [`Unshown`] keeps the install
 //! from printing those lines a second time once `apply` ends, when it
 //! passes on all `apply` printed.

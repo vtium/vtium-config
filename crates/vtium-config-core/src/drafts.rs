@@ -1527,6 +1527,11 @@ mod tests {
     // - ADR-1201 D5: `apply DIR` as the privileged step, which takes no option as root.
     // - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows the trial.
     #[test]
+    #[expect(
+        clippy::unwrap_used,
+        clippy::panic,
+        reason = "a test fails by panicking"
+    )]
     fn root_s_save_runs_apply_as_a_child_of_its_own() {
         let dir = crate::scratch::Scratch::new("drafts-root-put");
         let etc = dir.join("etc");
