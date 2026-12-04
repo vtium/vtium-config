@@ -1364,8 +1364,9 @@ pub enum From {
 /// What a failed `apply DIR` means, from what it and sudo printed: sudo's
 /// own refusal, before `apply` ran, is exit 4; an installed file that
 /// changed meanwhile is exit 3; a file `apply` could not write is exit 5;
-/// a trial that went back, and anything else `apply` refused, is the
-/// check's, exit 1, the trial's in words of its own.
+/// a trial that went back, one that vtium refused, and anything else
+/// `apply` refused, is the check's, exit 1, each trial's in words of its
+/// own.
 pub fn classify(said: &str, sudo: bool) -> Fail {
     let apply_ran = said.lines().any(|l| {
         l.starts_with("vtium-config:") || l.starts_with("wrote") || l.starts_with("failed")
@@ -1379,14 +1380,17 @@ pub fn classify(said: &str, sudo: bool) -> Fail {
     if said.lines().any(|l| l.starts_with("failed")) {
         return Fail::File(crate::words::NOT_EVERY_FILE_WRITTEN.to_owned());
     }
-    // a trial that went back installed nothing, which is not a refusal
-    if let Some(vt) = crate::vts::Trial::read(said)
-        .filter(crate::vts::Trial::went_back)
-        .and_then(|t| t.vt())
-    {
-        return Fail::Check(crate::words::trial_went_back(vt));
+    // a trial that went back installed nothing, which is not a refusal,
+    // and one that vtium refused says vtium's answer
+    match crate::vts::Trial::read(said) {
+        Some(trial) if trial.went_back() => Fail::Check(crate::words::trial_went_back(
+            trial.vt().unwrap_or_default(),
+        )),
+        Some(trial @ crate::vts::Trial::Refused(..)) => Fail::Check(crate::words::trial_refused(
+            &trial.sentence().unwrap_or_default(),
+        )),
+        _ => Fail::Check(crate::words::APPLY_REFUSED.to_owned()),
     }
-    Fail::Check(crate::words::APPLY_REFUSED.to_owned())
 }
 
 #[cfg(test)]
@@ -1601,6 +1605,17 @@ mod tests {
         );
         assert_eq!(went_back.code(), 1);
         assert_eq!(went_back.text(), crate::words::trial_went_back(3));
+        // a trial vtium refused says vtium's answer, not that it went back
+        let refused = classify(
+            "trial wait 3\ntrial refused 3 error no-supervisor\nvtium-config: The vtium on VT 3 did not try it.\nNothing was installed.\n",
+            true,
+        );
+        assert_eq!(refused.code(), 1);
+        let answer = vtium_settings::control::Answer::NoSupervisor;
+        assert_eq!(
+            refused.text(),
+            crate::words::trial_refused(&crate::words::trial_said(3, &answer))
+        );
     }
 
     #[test]

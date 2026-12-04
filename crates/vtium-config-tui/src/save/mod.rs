@@ -657,12 +657,15 @@ fn saved(
                     .unrecorded(unrecorded),
             )
         }
-        // a trial that went back installed nothing, and says so in words
+        // a trial that went back installed nothing, and says so in words,
+        // and one that vtium refused says vtium's answer
         Err(why) => {
-            let line = match vtium_config_core::vts::Trial::read(&why) {
+            use vtium_config_core::vts::Trial;
+            let line = match Trial::read(&why) {
                 Some(t) if t.went_back() => {
                     words::not_saved(&words::went_back(t.vt().unwrap_or_default()))
                 }
+                Some(t @ Trial::Refused(..)) => words::not_saved(&t.sentence().unwrap_or_default()),
                 _ => words::not_saved(&why),
             };
             (

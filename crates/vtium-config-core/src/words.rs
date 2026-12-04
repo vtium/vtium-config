@@ -684,6 +684,13 @@ pub fn trial_went_back(vt: u16) -> String {
     )
 }
 
+/// Why `vtium config install` installed nothing when the vtium the trial
+/// ran on refused it, as Save's last screen says it: `why`, the answer in
+/// words ([`trial_said`]).
+pub fn trial_refused(why: &str) -> String {
+    format!("nothing was installed, and the draft keeps your changes. {why}")
+}
+
 /// Why an install installs nothing: the privileged step refused the draft.
 pub const APPLY_REFUSED: &str = "apply refused the draft; the draft keeps your changes";
 

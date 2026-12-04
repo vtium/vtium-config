@@ -372,15 +372,12 @@ impl Trial {
         }
     }
 
-    /// Whether the trial ended without `k`, so that nothing was installed.
+    /// Whether the trial ran and ended without `k`, so that nothing was
+    /// installed. A trial vtium refused never ran ([`Trial::Refused`]).
     pub fn went_back(&self) -> bool {
         matches!(
             self,
-            Trial::Reverted(_)
-                | Trial::Closed(_)
-                | Trial::Stopped(_)
-                | Trial::NotInstalled(_)
-                | Trial::Refused(..)
+            Trial::Reverted(_) | Trial::Closed(_) | Trial::Stopped(_) | Trial::NotInstalled(_)
         )
     }
 
@@ -1246,6 +1243,8 @@ mod tests {
         assert_eq!(Trial::read(said), Some(Trial::NotInstalled(3)));
         assert!(Trial::Reverted(3).went_back());
         assert!(!Trial::Kept(3).went_back());
+        // a trial vtium refused never ran, so it did not go back
+        assert!(!Trial::Refused(3, Answer::NoSupervisor).went_back());
         assert!(Trial::Waiting(3).running());
         let outcome = Outcome::read("trial wait 3\ntrial kept 3\nvts applied 3\n", "").unwrap();
         assert_eq!(outcome.trial, Some(Trial::Kept(3)));
