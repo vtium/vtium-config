@@ -1,34 +1,34 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
-  Looks              │   [Space]  Picks the highlighted part into NEW PATH, or takes it out.        
-  Flow               │   [Enter]  Opens the highlighted box: a part's detail, a path's card, a      
-  Settings           │            template's part maker, or the list of other inputs.               
-  Help               │   [a]      Adds the path in NEW PATH to the configuration.                   
-  Menus and Save     │   [e]      Takes the highlighted path out of the configuration into NEW      
-  Mouse              │            PATH, to change it. On a box that is not a path, it says how to   
-  Commands           │            choose one.                                                       
-  About              │   [Esc]    Clears NEW PATH. If you were revising a path, the path leaves the 
-                     │            configuration. While NEW PATH is empty, says that there is        
-                     │            nothing to clear.                                                 
-                     │   [Up]     Moves to the box above.                                           
-                     │   [Down]   Moves to the box below.                                           
-                     │   [Left]   Moves to the box before, and on to the line before.               
-                     │   [Right]  Moves to the box after, and on to the next line.                  
-                     │   [Home]   Goes to the first box.                                            
-                     │   [End]    Goes to the last box.                                             
-                     │   [PgUp]   Scrolls up by a window.                                           
-                     │   [PgDn]   Scrolls down by a window.                                         
-                     │   [d]      Reads the connected displays and input devices again.             
-                     │                                                                              
-                     │ Everywhere                                                                   
-                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next tab            
+  Looks              │   [Space]       Picks the highlighted part into NEW PATH, or takes it out.   
+  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a path's card, a 
+  Settings           │                 template's part maker, or the list of other inputs.          
+  Help               │   [a]           Adds the path in NEW PATH to the configuration.              
+  Menus and Save     │   [e]           Takes the highlighted path out of the configuration into NEW 
+  Mouse              │                 PATH, to change it. On a box that is not a path, it says how 
+  Commands           │                 to choose one.                                               
+  About              │   [Esc]         Clears NEW PATH. If you were revising a path, the path       
+                     │                 leaves the configuration. While NEW PATH is empty, says that 
+                     │                 there is nothing to clear.                                   
+                     │   [Up]          Moves to the box above.                                      
+                     │   [Down]        Moves to the box below.                                      
+                     │   [Left]        Moves to the box before, and on to the line before.          
+                     │   [Right]       Moves to the box after, and on to the next line.             
+                     │   [Home]        Goes to the first box.                                       
+                     │   [End]         Goes to the last box.                                        
+                     │   [PgUp]        Scrolls up by a window.                                      
+                     │   [PgDn]        Scrolls down by a window.                                    
+                     │   [d]           Reads the connected displays and input devices again.        
+                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
+                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
+                     │                 path, as [a] adds it. In another terminal it says that a     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -55,37 +55,37 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
+.........................bbb........................................................................
 ....................................................................................................
-.......................bbbbbbbbbb...................................................................
-.........................bbbbbbbb.......bbbbbbbb.......bbb.bbbbbbbb.......bbbbb.....................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+....................................................................................................
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 45  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
-  Looks           │   [Space]  Picks the highlighted part into NEW PATH, or     
-  Flow            │            takes it out.                                    
-  Settings        │   [Enter]  Opens the highlighted box: a part's detail, a    
-  Help            │            path's card, a template's part maker, or the     
-  Menus and Save  │            list of other inputs.                            
-  Mouse           │   [a]      Adds the path in NEW PATH to the configuration.  
-  Commands        │   [e]      Takes the highlighted path out of the            
-  About           │            configuration into NEW PATH, to change it. On a  
-                  │            box that is not a path, it says how to choose    
-                  │            one.                                             
-                  │   [Esc]    Clears NEW PATH. If you were revising a path,    
-                  │            the path leaves the configuration. While NEW     
-                  │            PATH is empty, says that there is nothing to     
-                  │            clear.                                           
-                  │   [Up]     Moves to the box above.                          
-                  │   [Down]   Moves to the box below.                          
-                  │   [Left]   Moves to the box before, and on to the line      
+  Looks           │   [Space]       Picks the highlighted part into NEW PATH,   
+  Flow            │                 or takes it out.                            
+  Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
+  Help            │                 a path's card, a template's part maker, or  
+  Menus and Save  │                 the list of other inputs.                   
+  Mouse           │   [a]           Adds the path in NEW PATH to the            
+  Commands        │                 configuration.                              
+  About           │   [e]           Takes the highlighted path out of the       
+                  │                 configuration into NEW PATH, to change it.  
+                  │                 On a box that is not a path, it says how to 
+                  │                 choose one.                                 
+                  │   [Esc]         Clears NEW PATH. If you were revising a     
+                  │                 path, the path leaves the configuration.    
+                  │                 While NEW PATH is empty, says that there is 
+                  │                 nothing to clear.                           
+                  │   [Up]          Moves to the box above.                     
+                  │   [Down]        Moves to the box below.                     
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
@@ -99,6 +99,7 @@
 ................................................................................
 ................................................................................
 ......................bbb.......................................................
+................................................................................
 ......................bbb.......................................................
 ................................................................................
 ................................................................................
@@ -109,40 +110,39 @@
 ................................................................................
 ......................bbbb......................................................
 ......................bbbbbb....................................................
-......................bbbbbb....................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Flow  lines 1 to 24 of 28  [PgUp] [PgDn]                                     
+ Help                │ Flow  lines 1 to 24 of 34  [PgUp] [PgDn]                                     
                      │                                                                              
   Fonts              │ The Flow tab: CONFIGURATION, NEW PATH and PARTS                              
   Effects            │                                                                              
-  Looks              │   [Space]  Picks the highlighted part into NEW PATH, or takes it out.        
-  Flow               │   [Enter]  Opens the highlighted box: a part's detail, a path's card, a      
-  Settings           │            template's part maker, or the list of other inputs.               
-  Help               │   [a]      Adds the path in NEW PATH to the configuration.                   
-  Menus and Save     │   [e]      Takes the highlighted path out of the configuration into NEW      
-  Mouse              │            PATH, to change it. On a box that is not a path, it says how to   
-  Commands           │            choose one.                                                       
-  About              │   [Esc]    Clears NEW PATH. If you were revising a path, the path leaves the 
-                     │            configuration. While NEW PATH is empty, says that there is        
-                     │            nothing to clear.                                                 
-                     │   [Up]     Moves to the box above.                                           
-                     │   [Down]   Moves to the box below.                                           
-                     │   [Left]   Moves to the box before, and on to the line before.               
-                     │   [Right]  Moves to the box after, and on to the next line.                  
-                     │   [Home]   Goes to the first box.                                            
-                     │   [End]    Goes to the last box.                                             
-                     │   [PgUp]   Scrolls up by a window.                                           
-                     │   [PgDn]   Scrolls down by a window.                                         
-                     │   [d]      Reads the connected displays and input devices again.             
-                     │                                                                              
-                     │ Everywhere                                                                   
-                     │   [Ctrl+S] Save  [Ctrl+Z] Undo  [q] [Ctrl+C] Quit  [Tab] Next tab            
+  Looks              │   [Space]       Picks the highlighted part into NEW PATH, or takes it out.   
+  Flow               │   [Enter]       Opens the highlighted box: a part's detail, a path's card, a 
+  Settings           │                 template's part maker, or the list of other inputs.          
+  Help               │   [a]           Adds the path in NEW PATH to the configuration.              
+  Menus and Save     │   [e]           Takes the highlighted path out of the configuration into NEW 
+  Mouse              │                 PATH, to change it. On a box that is not a path, it says how 
+  Commands           │                 to choose one.                                               
+  About              │   [Esc]         Clears NEW PATH. If you were revising a path, the path       
+                     │                 leaves the configuration. While NEW PATH is empty, says that 
+                     │                 there is nothing to clear.                                   
+                     │   [Up]          Moves to the box above.                                      
+                     │   [Down]        Moves to the box below.                                      
+                     │   [Left]        Moves to the box before, and on to the line before.          
+                     │   [Right]       Moves to the box after, and on to the next line.             
+                     │   [Home]        Goes to the first box.                                       
+                     │   [End]         Goes to the last box.                                        
+                     │   [PgUp]        Scrolls up by a window.                                      
+                     │   [PgDn]        Scrolls down by a window.                                    
+                     │   [d]           Reads the connected displays and input devices again.        
+                     │   [p]           Previews the complete path in NEW PATH on the console for 10 
+                     │                 seconds, then vtium goes back. [k] pressed there keeps the   
+                     │                 path, as [a] adds it. In another terminal it says that a     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [Ctrl+F] Find        [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -169,37 +169,37 @@
 .........................bbbbbb.....................................................................
 .........................bbbbbb.....................................................................
 .........................bbb........................................................................
+.........................bbb........................................................................
 ....................................................................................................
-.......................bbbbbbbbbb...................................................................
-.........................bbbbbbbb.......bbbbbbbb.......bbb.bbbbbbbb.......bbbbb.....................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+....................................................................................................
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Flow  lines 1 to 19 of 35  [PgUp] [PgDn]                    
+ Help             │ Flow  lines 1 to 19 of 45  [PgUp] [PgDn]                    
                   │                                                             
   Fonts           │ The Flow tab: CONFIGURATION, NEW PATH and PARTS             
   Effects         │                                                             
-  Looks           │   [Space]  Picks the highlighted part into NEW PATH, or     
-  Flow            │            takes it out.                                    
-  Settings        │   [Enter]  Opens the highlighted box: a part's detail, a    
-  Help            │            path's card, a template's part maker, or the     
-  Menus and Save  │            list of other inputs.                            
-  Mouse           │   [a]      Adds the path in NEW PATH to the configuration.  
-  Commands        │   [e]      Takes the highlighted path out of the            
-  About           │            configuration into NEW PATH, to change it. On a  
-                  │            box that is not a path, it says how to choose    
-                  │            one.                                             
-                  │   [Esc]    Clears NEW PATH. If you were revising a path,    
-                  │            the path leaves the configuration. While NEW     
-                  │            PATH is empty, says that there is nothing to     
-                  │            clear.                                           
-                  │   [Up]     Moves to the box above.                          
-                  │   [Down]   Moves to the box below.                          
-                  │   [Left]   Moves to the box before, and on to the line      
+  Looks           │   [Space]       Picks the highlighted part into NEW PATH,   
+  Flow            │                 or takes it out.                            
+  Settings        │   [Enter]       Opens the highlighted box: a part's detail, 
+  Help            │                 a path's card, a template's part maker, or  
+  Menus and Save  │                 the list of other inputs.                   
+  Mouse           │   [a]           Adds the path in NEW PATH to the            
+  Commands        │                 configuration.                              
+  About           │   [e]           Takes the highlighted path out of the       
+                  │                 configuration into NEW PATH, to change it.  
+                  │                 On a box that is not a path, it says how to 
+                  │                 choose one.                                 
+                  │   [Esc]         Clears NEW PATH. If you were revising a     
+                  │                 path, the path leaves the configuration.    
+                  │                 While NEW PATH is empty, says that there is 
+                  │                 nothing to clear.                           
+                  │   [Up]          Moves to the box above.                     
+                  │   [Down]        Moves to the box below.                     
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More        [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
@@ -213,6 +213,7 @@
 ................................................................................
 ................................................................................
 ......................bbb.......................................................
+................................................................................
 ......................bbb.......................................................
 ................................................................................
 ................................................................................
@@ -223,6 +224,5 @@
 ................................................................................
 ......................bbbb......................................................
 ......................bbbbbb....................................................
-......................bbbbbb....................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.......bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

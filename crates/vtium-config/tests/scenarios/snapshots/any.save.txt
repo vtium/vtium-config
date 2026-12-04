@@ -4,20 +4,20 @@
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    JetBrains Mono, in the font set proof                                                         │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  @@ [look big]                                                                                   │
 │      3  [look big]                                                                               │
 │      4  font-name = proof                                                                        │
 │      5 +font-size = 11                                                                           │
 │                                                                                                  │
-│  1 warning: you can save with it, or fix it first.                                               │
-│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no font of that name is… │
-│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
-│                                                                                                  │
-│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -28,7 +28,7 @@
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -59,33 +59,33 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: any.save (keys: Ctrl-S)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
 │                                                                              │
+│  A font set names a font this machine lacks:                                 │
+│    JetBrains Mono, in the font set proof                                     │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                 │
+│  Saved anyway, vtium draws the set's text from its other fonts.              │
+│                                                                              │
 │  @@ [look big]                                                               │
 │      3  [look big]                                                           │
 │      4  font-name = proof                                                    │
 │      5 +font-size = 11                                                       │
 │                                                                              │
-│  1 warning: you can save with it, or fix it first.                           │
-│    vtium.conf line 4  Font set proof needs the font JetBrains Mono, and no … │
-│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
-│  vtium reads vtium.conf when it starts.                                      │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  Running vtiums reload the new vtium.conf.                                   │
+│  Before saving, vtium-config offers a restart where a change needs one.      │
 │  sudo asks for your password once.                                           │
-│                                                                              │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [.] More                 [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -111,12 +111,17 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbrrrrrr................bbbrrrrrr
 == large machine, 100×30: any.save (keys: Ctrl-S)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                                      │
+│                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    JetBrains Mono, in the font set proof                                                         │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
 │                                                                                                  │
 │  @@ [look card0]                                                                                 │
 │      4  [look card0]                                                                             │
@@ -124,15 +129,10 @@
 │      6 -font-size = 10                                                                           │
 │      6 +font-size = 11                                                                           │
 │                                                                                                  │
-│  1 warning: you can save with it, or fix it first.                                               │
-│    vtium.conf line 5 and 9 more  Font set proof needs the font JetBrains Mono, and no font of t… │
-│  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
-│                                                                                                  │
-│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -142,7 +142,7 @@
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B.....rrrXrr.B.........B.......................................
 ....................................................................................................
@@ -173,12 +173,17 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr....................bbbrrrrrr
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbrrrrrrrrrrrrrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: any.save (keys: Ctrl-S)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  1 change · fonts unchanged                                                  │
+│                                                                              │
+│  A font set names a font this machine lacks:                                 │
+│    JetBrains Mono, in the font set proof                                     │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                 │
+│  Saved anyway, vtium draws the set's text from its other fonts.              │
 │                                                                              │
 │  @@ [look card0]                                                             │
 │      4  [look card0]                                                         │
@@ -186,20 +191,15 @@
 │      6 -font-size = 10                                                       │
 │      6 +font-size = 11                                                       │
 │                                                                              │
-│  1 warning: you can save with it, or fix it first.                           │
-│    vtium.conf line 5 and 9 more  Font set proof needs the font JetBrains Mo… │
-│  [Esc] goes back, and [Alt+P] there lists the problems to fix.               │
 │                                                                              │
-│  vtium reads vtium.conf when it starts.                                      │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  Running vtiums reload the new vtium.conf.                                   │
+│  Before saving, vtium-config offers a restart where a change needs one.      │
 │  sudo asks for your password once.                                           │
-│                                                                              │
-│                                                                              │
 │                                                                              │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [.] More      [q] Quit 
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [.] More                 [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B....rrrXrrB........B........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbbrrrrrr.bbbrrrrrrrrrrrr.bbbbbrrrrrrrr.bbbrrrrrr................bbbrrrrrr

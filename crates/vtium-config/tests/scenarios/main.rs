@@ -4,6 +4,7 @@
 //! keys is committed beside this file, one file for each kind of
 //! terminal. README.md says how the map is read and written again.
 
+mod card_lists;
 mod checks;
 mod explore;
 mod fixes;
@@ -567,9 +568,12 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
 
 /// Below the minimum size, `u` puts back the font the console had when
 /// vtium-config started, after a look was used and kept: in a vtium
-/// console that draws unifont, Alt-L, `u` (the console takes the look's
-/// font), Enter (keeps the look and opens Save's review), then the screen
-/// shrinks below 80×25 and `u` switches the console back to unifont. A
+/// console that draws the built-in font, Alt-L, `u` and Enter (Use anyway,
+/// since the look's font set proof names JetBrains Mono, which the machine
+/// lacks; the console takes the look's font), Enter (keeps the look and
+/// opens Save's review), then the
+/// screen shrinks below 80×25 and `u` switches the console back to the
+/// built-in font. A
 /// second `u` has nothing to put back, and the screen says so. Esc on the
 /// review would put the font back itself, since the look is not saved.
 ///
@@ -582,7 +586,7 @@ fn a_pick_that_changes_the_list_closes_the_search_over_it() {
 fn u_below_the_minimum_puts_back_the_start_font_and_then_says_nothing_is_left() {
     let mut sim = Sim::reach(
         (Term::Vtium, sim::Machine::Map, 100, 30),
-        &["Alt-L", "u", "Enter"],
+        &["Alt-L", "u", "Enter", "Enter"],
     );
     assert_ne!(sim.console_font, sim::START_FONT, "the look's font is used");
     sim.press(explore::press_of("Shrink"));
@@ -676,6 +680,42 @@ fn every_file_and_actions_item_is_routed() {
     }
     let failures: Vec<String> = failures.into_iter().collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Esc out of a key's value typed from a filtered section goes back to the
+/// section with its filter, at `any.filter`, and the walk's checks agree;
+/// without a filter it goes back to the section. The 1-switch run found
+/// the first path, which the 0-switch map reaches only without a filter.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-02: a kept filter waits while the
+///   tab shows something over the list, and acts again once the list is
+///   in front.
+#[test]
+fn esc_from_a_value_typed_under_a_kept_filter_goes_back_to_the_filter() {
+    let start = (Term::Vtium, sim::Machine::Map, 80, 25);
+    for (path, after) in [
+        (vec!["Tab", "Ctrl-F", "Enter", "Enter"], "any.filter"),
+        (vec!["Tab", "Enter", "Enter"], "settings.section"),
+    ] {
+        let reached = Sim::reach(start, &path);
+        assert_eq!(reached.app.node(), "settings.section.typing", "{path:?}");
+        let before = checks::Before::of(&reached);
+        let mut sim = Sim::reach(start, &path);
+        let did = sim.press(explore::press_of("Esc"));
+        let buf = sim.draw();
+        let step = Step {
+            from: state::of(&reached),
+            key: "Esc",
+            to: state::of_drawn(&sim, &buf),
+            did,
+            path: path.clone(),
+            start,
+        };
+        assert_eq!(step.to.node, after, "{}", step.scenario());
+        let found = checks::see(&step, &before, &sim, &sim::rows(&buf));
+        assert!(found.is_empty(), "{}", found.join("\n"));
+    }
 }
 
 /// The 1-switch run over questions, typing and leaving: from the state

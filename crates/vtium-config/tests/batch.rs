@@ -118,11 +118,19 @@ impl Fixture {
     }
 }
 
-/// Each font file of a fresh install, as the batch file lists it.
+/// Each font file of a fresh install, as the batch file lists it: in the
+/// package's font folder of the tests' machine, where the test build reads
+/// it ([`home::vars`]).
 fn fresh_fonts() -> Vec<String> {
+    let machine = home::vars()
+        .into_iter()
+        .find(|(var, _)| *var == vtium_config_core::places::SYSTEM_ROOT)
+        .map(|(_, dir)| dir)
+        .expect("the tests' machine");
+    let folder = machine.join(vtium_settings::batch::PACKAGE_FONTS.trim_start_matches('/'));
     vtium_settings::batch::FRESH_FONTS
         .iter()
-        .map(|f| format!("{}/{f}", vtium_settings::batch::PACKAGE_FONTS))
+        .map(|f| folder.join(f).display().to_string())
         .collect()
 }
 
@@ -301,7 +309,12 @@ fn an_activation_keeps_the_hand_written_lines_of_the_batch_file() {
 fn the_built_in_font_cannot_be_deactivated() {
     let f = fixture("builtin");
     f.desk();
-    for word in ["unifont", "unscii-8", "builtin:unifont", "builtin"] {
+    for word in [
+        "vtium-builtin",
+        "builtin:vtium-builtin",
+        "builtin:unifont",
+        "builtin",
+    ] {
         let ran = f.run(&["deactivate", word]);
         assert_eq!(ran.status, 1, "{word}: {}{}", ran.out, ran.err);
         assert!(
@@ -440,7 +453,7 @@ fn deactivating_a_font_that_a_look_uses_warns_and_names_the_look() {
     let ran = f.ok(&["deactivate", &mine]);
     assert!(
         ran.out.contains(
-            "Look big uses this font through the font set monoid. From the next login after the install, look big renders without it."
+            "Look big uses this font through the font set monoid. Once the change is installed, look big renders without it."
         ),
         "{}",
         ran.out
@@ -462,7 +475,7 @@ fn deactivating_a_font_that_a_look_uses_warns_and_names_the_look() {
 
 /// Deactivating the pointer theme that vtium.conf's pointer-theme names
 /// warns that each look that names no pointer theme of its own shows
-/// vtium's own pointer pictures from the next login. The key's value
+/// vtium's own pointer pictures once the change is installed. The key's value
 /// matches the theme's folder with or without its last slash.
 ///
 /// References:
@@ -483,7 +496,7 @@ fn deactivating_the_pointer_theme_vtium_conf_names_warns() {
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
         ran.out.contains(
-            "vtium.conf's pointer-theme names this pointer theme. From the next login after the install, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place."
+            "vtium.conf's pointer-theme names this pointer theme. Once the change is installed, each look that names no pointer theme of its own shows vtium's own pointer pictures in its place."
         ),
         "{}",
         ran.out
@@ -492,7 +505,7 @@ fn deactivating_the_pointer_theme_vtium_conf_names_warns() {
 
 /// Deactivating a pointer theme that a look names in its own
 /// `pointer-theme` line warns that the look shows vtium's own pointer
-/// pictures from the next login.
+/// pictures once the change is installed.
 ///
 /// References:
 /// - ADR-1205 D6: each look picks its own pointer theme.
@@ -514,7 +527,7 @@ fn deactivating_a_pointer_theme_a_look_names_warns_of_that_look() {
     let ran = f.ok(&["deactivate", &theme]);
     assert!(
         ran.out.contains(
-            "Look big uses this pointer theme. From the next login after the install, look big shows vtium's own pointer pictures in its place."
+            "Look big uses this pointer theme. Once the change is installed, look big shows vtium's own pointer pictures in its place."
         ),
         "{}",
         ran.out
@@ -1011,9 +1024,10 @@ mod console;
 /// as the TUI's Activate needed fonts does. A font turned off on purpose stays
 /// off, and a font that is not installed cannot be activated: each gets a
 /// line of its own. The check here is the console this workspace builds.
-/// Until the install it still says `PATH is not active` of a font the
-/// draft activates, as `activate PATH` shows, and `activate --needed`
-/// leaves that line out, because both read the console's own wording.
+/// It counts each font the draft activates as active, through
+/// `--with-active`, so neither `activate PATH` nor `activate --needed`
+/// shows `PATH is not active` of a font the draft activates, while the
+/// font turned off on purpose is still not active.
 ///
 /// References:
 /// - ADR-1205 D4, "Fonts a configuration uses but has not activated": Activate needed fonts through the normal activation path, and fonts turned off on purpose staying off.
@@ -1049,10 +1063,11 @@ fn activate_needed_activates_the_fonts_the_draft_uses_and_lists_the_rest_apart()
     let dry = f.ok(&["activate", "--needed", "--dry-run"]);
     assert_eq!(dry.out, format!("{listed}nothing was saved (--dry-run)\n"));
     assert!(!f.changes("desk").exists(), "a dry run saves nothing");
-    // the console's own words for a font that is not active
+    // the console's own words for a font that is not active, which the
+    // check no longer says of a font the draft activates
     let not_active = "ROOT/res/mine.ttf is not active";
     let one = f.ok(&["activate", &mine]);
-    assert!(one.out.contains(not_active), "{}", one.out);
+    assert!(!one.out.contains(not_active), "{}", one.out);
     f.ok(&["revert"]);
     let ran = f.ok(&["activate", "--needed"]);
     assert!(ran.out.starts_with(listed), "{}", ran.out);
@@ -1120,5 +1135,79 @@ fn activate_needed_says_when_every_font_is_active_and_takes_no_path() {
     assert!(
         !f.changes("desk").exists(),
         "the refused flag saves nothing"
+    );
+}
+
+/// `activate` judges a resource by the installed batch file, not by the
+/// list of a fresh install. A font of a fresh install that the installed
+/// batch file does not list is not active, so `activate` takes it on, and
+/// here refuses it because the file is not installed; it never says that
+/// the font is already active.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": `activate` compares with the installed batch.conf.
+#[test]
+fn activate_judges_by_the_installed_batch_file_not_the_fresh_list() {
+    let f = fixture("installed-not-fresh");
+    f.desk();
+    std::fs::write(
+        f.path("etc/batch.conf"),
+        format!("{}\n", f.arg("res/other.ttf")),
+    )
+    .expect("the batch file");
+    let terminus = fresh_fonts().into_iter().next().expect("a fresh font");
+    let ran = f.run(&["activate", &terminus]);
+    let said = format!("{}{}", ran.out, ran.err);
+    assert!(
+        !said.contains(vtium_config_core::batch::words::ALREADY_ACTIVE),
+        "{said}"
+    );
+    assert_eq!(ran.status, 1, "{said}");
+    assert!(said.contains(&terminus), "{said}");
+    let active = f.ok(&["active"]);
+    assert!(
+        !active.out.contains(&format!("{terminus}\tactive")),
+        "{}",
+        active.out
+    );
+}
+
+/// The check of a draft counts each resource the draft activates as
+/// active, with `--with-active`, both when vtium-config checks the draft
+/// and when `apply` checks the bundle. A draft whose vtium.conf uses a
+/// resource it activates itself then installs. The stand-in console here
+/// refuses every vtium.conf unless `--with-active` names the font, as the
+/// console refuses a look whose shader is not active.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": the check of a draft that activates a shader.
+#[test]
+fn the_check_accepts_a_draft_that_activates_what_its_vtium_conf_uses() {
+    let f = fixture("with-active");
+    let mine = f.arg("res/mine.ttf");
+    let log = f.path("checks.log");
+    script::executable(
+        &f.path("vtium"),
+        &format!(
+            "#!/bin/sh\n[ \"$1\" = check-config ] || exit 9\necho \"$@\" >> '{log}'\nprev=\nfor a in \"$@\"; do\n  [ \"$prev\" = --with-active ] && [ \"$a\" = '{mine}' ] && exit 0\n  prev=$a\ndone\necho \"{mine} is not active\" >&2\nexit 1\n",
+            log = log.display()
+        ),
+    );
+    f.desk();
+    f.ok(&["set", "font-size", "13"]);
+    f.ok(&["activate", &mine]);
+    let install = f.ok(&["install"]);
+    assert!(
+        install.out.contains("wrote\tROOT/etc/batch.conf"),
+        "{}{}",
+        install.out,
+        install.err
+    );
+    assert!(f.listed().contains(&mine), "{:?}", f.batch());
+    let checks = std::fs::read_to_string(&log).expect("the checks ran");
+    let with = format!("--with-active {mine}");
+    assert!(
+        checks.lines().filter(|l| l.contains(&with)).count() >= 2,
+        "the draft's check and apply's check each pass it:\n{checks}"
     );
 }

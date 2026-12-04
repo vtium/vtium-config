@@ -587,9 +587,14 @@ impl Documents {
     /// the save makes an ordinary change, which the next save writes
     /// without the screen for a file changed on disk. The font set changes
     /// and the changes to the active resources that each step keeps are
-    /// counted again against what the save installed. The privileged step
-    /// has already written the draft as it stands after the install, so
-    /// this writes nothing.
+    /// counted again against what the save installed. The history kept
+    /// for each other configuration counts its steps' font sets, color
+    /// schemes and active resources again in the same way, so an Undo
+    /// after it opens again counts against the system as the save left
+    /// it. Those steps keep their own base, the installed file their
+    /// configuration was made from, which the save did not change. The
+    /// privileged step has already written the draft as it stands after
+    /// the install, so this writes nothing.
     ///
     /// References:
     /// - ADR-1403 D11, "Undo and redo": undo goes on past a Save, and what it brings back is then a change not saved.
@@ -598,6 +603,9 @@ impl Documents {
         let base = Base::of(installed.text.as_deref());
         let was = self.open.installed.clone();
         let saved = self.open.content.active.clone();
+        for history in self.kept.values_mut() {
+            history.rebase(|content| undo::rebase(content, &saved, &was, &installed));
+        }
         let rebase = |content: &mut Content| {
             undo::rebase(content, &saved, &was, &installed);
             content.base.clone_from(&base);

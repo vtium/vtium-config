@@ -1,16 +1,24 @@
-//! What an install does after it writes `/etc/vtium/vtium.conf` (ADR-1201
-//! D5). vtium reads vtium.conf only when it starts on a VT, and a head
-//! whose `vt` names VT N appears only on the vtium of VT N (ADR-1401 D2),
-//! which runs only where vtium is enabled (ADR-1500 D7). So after an
-//! install vtium-config reads `vtium console status`, runs `vtium console
-//! enable` on each VT a head names where vtium is not enabled, and asks
-//! whether to start vtium on those VTs and restart it where it runs, so
-//! that the new file applies now.
+//! What an install does after it writes `/etc/vtium/vtium.conf`. Each
+//! running vtium reloads the new files when root asks it on its control
+//! socket, and keeps its sessions, screens and scrollback. A change that
+//! only a restart applies, such as `display-wait`, waits, and so does
+//! every change on a VT whose vtium is older than the reload and has no
+//! control socket. A head whose `vt` names VT N appears only on the vtium
+//! of VT N, which runs only where vtium is enabled. So after an install
+//! root asks each running vtium to reload ([`reload_all`]), then
+//! vtium-config reads `vtium console status`, runs `vtium console enable`
+//! on each VT a head names where vtium is not enabled, and asks whether to
+//! start vtium on those VTs and to restart it where a change waits for a
+//! restart. vtium-config never sends a signal, so it never ends an older
+//! vtium.
 //!
 //! In the TUI, Save asks before sudo instead ([`ahead`] reads what to
-//! ask from the status and the new file), and `apply` takes the step the
-//! answer chose as root ([`after_apply`]), printing what became of it in
-//! lines that [`Outcome::read`] reads back for Save's last screen. Root
+//! ask from the status, the new file and the installed one, and from
+//! which VTs have a control socket), and `apply` takes the step the answer
+//! chose as root ([`after_apply`]), printing what became of it in lines
+//! that [`Outcome::read`] reads back for Save's last screen. Before it
+//! writes, `apply` tries the install on a running vtium, and its `trial`
+//! lines, which [`Trial`] reads back, say how that trial went. Root
 //! runs the step's commands with no route, but the commands it prints for
 //! the person to run later carry the route the person ran `apply`
 //! through, such as sudo, since the person runs them as a user.
@@ -25,10 +33,21 @@
 //! PATH of its own, [`ROOT_PATH`] ([`run_as_root`]), so neither a program
 //! the caller put on PATH nor one that `vtium console` looks up on PATH
 //! runs as root.
+//!
+//! References:
+//! - ADR-1201 D5: the VTs a head names, and the start that applies the file there.
+//! - ADR-1406 D1: vtium-config asks for a reload only on the control socket, never with a signal.
+//! - ADR-1406 D9: Save and restore reload, and the restart question narrows to what waits for a restart.
+//! - ADR-1401 D12, its note of 2026-12-03: `apply` tries the install first, and vtium-config says what became of the trial.
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
+use std::path::Path;
+use std::time::Duration;
+
+use vtium_settings::control::{Answer, Reason, Wait};
+use vtium_settings::keys::reload::Reload as Class;
 
 use crate::apply::{Ask, Runner};
 use crate::draft::After;
@@ -70,22 +89,34 @@ pub fn run_as_root(argv: &[OsString]) -> std::io::Result<(bool, String)> {
     Ok((ran.status.success(), said))
 }
 
-/// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it.
+/// How vtium runs on a VT (ADR-1400 D3), as `vtium console` names it:
+/// its mode, and in seat mode which of the mode's two units it runs on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     /// vtium opens the screen and the keyboards itself, through
     /// `vtium@.service`.
     Direct,
-    /// vtium takes the seat from logind, through `vtium-seat@.service`.
+    /// vtium takes the seat from logind as one process, through
+    /// `vtium-seat@.service`.
     Seat,
+    /// vtium takes the seat from logind split into a root process and a
+    /// drawing process, through `vtium-seat-split@.service`. `vtium
+    /// console enable --seat` turns this unit on where vtium can split.
+    ///
+    /// References:
+    /// - ADR-1400 D4, "Seat mode under the split": the two seat units.
+    SeatSplit,
 }
+
+/// Every unit of vtium's that `vtium console status` can name.
+const MODES: [Mode; 3] = [Mode::Direct, Mode::Seat, Mode::SeatSplit];
 
 impl Mode {
     /// The option of `vtium console enable` that names the mode.
     pub fn flag(self) -> &'static str {
         match self {
             Mode::Direct => "--direct",
-            Mode::Seat => "--seat",
+            Mode::Seat | Mode::SeatSplit => "--seat",
         }
     }
 
@@ -94,6 +125,7 @@ impl Mode {
         match self {
             Mode::Direct => format!("vtium@tty{vt}"),
             Mode::Seat => format!("vtium-seat@tty{vt}"),
+            Mode::SeatSplit => format!("vtium-seat-split@tty{vt}"),
         }
     }
 }
@@ -151,7 +183,7 @@ pub fn read_status(text: &str) -> Option<Status> {
             status.running.insert(vt, mode);
         }
         let others: Vec<&str> = parts(now)
-            .filter(|p| *p != "-" && *p != Mode::Direct.unit(vt) && *p != Mode::Seat.unit(vt))
+            .filter(|p| *p != "-" && MODES.iter().all(|m| *p != m.unit(vt)))
             .collect();
         if !others.is_empty() {
             status.others.insert(vt, others.join(", "));
@@ -168,11 +200,7 @@ fn parts(cell: &str) -> impl Iterator<Item = &str> {
 /// The mode of the unit of vtium's that the cell names for VT `vt`, as a
 /// part of its own: `vtium@tty2 masked` is not one.
 fn mode_in(cell: &str, vt: u16) -> Option<Mode> {
-    parts(cell).find_map(|part| {
-        [Mode::Direct, Mode::Seat]
-            .into_iter()
-            .find(|m| part == m.unit(vt))
-    })
+    parts(cell).find_map(|part| MODES.into_iter().find(|m| part == m.unit(vt)))
 }
 
 /// The VTs the heads of vtium.conf's text `conf` name in their `vt`, each
@@ -202,13 +230,14 @@ pub enum Chosen {
 }
 
 /// The mode vtium-config enables vtium in: the one the VTs vtium is
-/// enabled on use, else direct mode.
+/// enabled on use, else direct mode. Seat mode's two units are one mode,
+/// whose `--seat` lets `vtium console` choose the unit.
 pub fn mode(status: &Status) -> (Mode, Chosen) {
     let mut modes = status.enabled.values();
     let Some(first) = modes.next() else {
         return (Mode::Direct, Chosen::NoVt);
     };
-    if modes.all(|m| m == first) {
+    if modes.all(|m| m.flag() == first.flag()) {
         (*first, Chosen::Shared)
     } else {
         (Mode::Direct, Chosen::Mixed)
@@ -225,6 +254,156 @@ pub struct Outcome {
     /// `vtium console status` failed, so nothing was enabled, started or
     /// restarted.
     pub unread: bool,
+    /// What became of the reload on each VT whose vtium has a control
+    /// socket.
+    pub reloaded: BTreeMap<u16, Reload>,
+    /// What became of the trial `apply` ran before it wrote, `None` where
+    /// it printed no `trial` line, as an install that runs none.
+    pub trial: Option<Trial>,
+}
+
+/// The first word of each line `apply` prints for the trial.
+const TRIAL: &str = "trial";
+
+/// How long the person has to press `k` once vtium shows the trial: the
+/// length of the font trial. `apply` counts it, and Save's screen counts
+/// it down from `trial shown N`.
+///
+/// References:
+/// - ADR-1401 D12, "The countdown starts when the person can see it": 10 s, the length of the font trial (ADR-1201 D4).
+pub const TRIAL_COUNT: Duration = Duration::from_secs(10);
+
+/// Where the trial of an install stands, or how it ended, as `apply`'s
+/// `trial` lines say: `trial wait N` once it asked the vtium on VT N to
+/// try the install, `trial shown N` once that VT shows the trial and its
+/// count runs, then one of `trial kept N`, `trial reverted N`, `trial
+/// closed N`, `trial stopped N`, `trial refused N ANSWER` and `trial older
+/// N`, or `trial none` where no vtium with a control socket runs.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the trial's steps and its ends.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Trial {
+    /// `apply` asked the vtium on the VT to try the install, and waits
+    /// until that VT is shown.
+    Waiting(u16),
+    /// The VT shows the trial, and the count to press `k` runs.
+    Shown(u16),
+    /// `k` kept the trial, and `apply` writes the files.
+    Kept(u16),
+    /// The trial went back: another key, or no key in time, or a file that
+    /// could not be written after `k`. Nothing new runs.
+    Reverted(u16),
+    /// The connection to the vtium closed during the trial, which went
+    /// back.
+    Closed(u16),
+    /// A signal stopped `apply` during the trial, such as Ctrl-C, and the
+    /// trial went back.
+    Stopped(u16),
+    /// `k` kept the trial, then a file could not be written, so `apply`
+    /// sent `revert` and the vtium went back.
+    NotInstalled(u16),
+    /// The vtium refused the trial with the answer.
+    Refused(u16, Answer),
+    /// The vtium is older than the trial: the install ran without one.
+    Older(u16),
+    /// No vtium with a control socket runs: the install ran without a
+    /// trial.
+    Nothing,
+}
+
+impl Trial {
+    /// The trial one line of `apply`'s output names, `None` for a line
+    /// that is not a trial's.
+    pub fn parse(line: &str) -> Option<Trial> {
+        let mut words = line.trim_end().splitn(4, ' ');
+        if words.next() != Some(TRIAL) {
+            return None;
+        }
+        let step = words.next()?;
+        if step == "none" {
+            return Some(Trial::Nothing);
+        }
+        let vt = words.next()?.parse::<u16>().ok()?;
+        let rest = words.next();
+        Some(match (step, rest) {
+            ("wait", None) => Trial::Waiting(vt),
+            ("shown", None) => Trial::Shown(vt),
+            ("kept", None) => Trial::Kept(vt),
+            ("reverted", None) => Trial::Reverted(vt),
+            ("closed", None) => Trial::Closed(vt),
+            ("stopped", None) => Trial::Stopped(vt),
+            ("older", None) => Trial::Older(vt),
+            ("refused", Some(answer)) => Trial::Refused(vt, Answer::parse(answer)),
+            _ => return None,
+        })
+    }
+
+    /// The last step of the trial that `said`, everything `apply`
+    /// printed, names: how the trial ended, or where it stands while
+    /// `apply` runs. `None` where `said` names no trial.
+    pub fn read(said: &str) -> Option<Trial> {
+        let mut kept = false;
+        let mut last = None;
+        for trial in said.lines().filter_map(Trial::parse) {
+            last = Some(match trial {
+                // `apply` reverts a kept trial only when a write failed
+                Trial::Reverted(vt) if kept => Trial::NotInstalled(vt),
+                trial => trial,
+            });
+            kept = matches!(last, Some(Trial::Kept(_)));
+        }
+        last
+    }
+
+    /// The VT the trial runs on, `None` where none ran.
+    pub fn vt(&self) -> Option<u16> {
+        match self {
+            Trial::Waiting(vt)
+            | Trial::Shown(vt)
+            | Trial::Kept(vt)
+            | Trial::Reverted(vt)
+            | Trial::Closed(vt)
+            | Trial::Stopped(vt)
+            | Trial::NotInstalled(vt)
+            | Trial::Refused(vt, _)
+            | Trial::Older(vt) => Some(*vt),
+            Trial::Nothing => None,
+        }
+    }
+
+    /// Whether the trial ran and ended without `k`, so that nothing was
+    /// installed. A trial vtium refused never ran ([`Trial::Refused`]).
+    pub fn went_back(&self) -> bool {
+        matches!(
+            self,
+            Trial::Reverted(_) | Trial::Closed(_) | Trial::Stopped(_) | Trial::NotInstalled(_)
+        )
+    }
+
+    /// How the trial ended, in the sentence `apply` prints beside the
+    /// line, so Save's screen and `vtium config install` say the same;
+    /// `None` while it runs.
+    pub fn sentence(&self) -> Option<String> {
+        use crate::apply::words;
+        Some(match self {
+            Trial::Waiting(_) | Trial::Shown(_) => return None,
+            Trial::Kept(vt) => crate::words::trial_said(*vt, &Answer::Kept),
+            Trial::Reverted(vt) => crate::words::trial_said(*vt, &Answer::Reverted),
+            Trial::Closed(vt) => words::trial_closed(*vt),
+            Trial::Stopped(vt) => words::trial_stopped(*vt),
+            Trial::NotInstalled(vt) => words::trial_not_installed(*vt),
+            Trial::Refused(vt, answer) => crate::words::trial_said(*vt, answer),
+            Trial::Older(vt) => words::trial_older(*vt),
+            Trial::Nothing => words::TRIAL_NO_CONSOLE.to_owned(),
+        })
+    }
+
+    /// Whether `apply` still waits on the trial: for its VT to be shown,
+    /// or for `k`.
+    pub fn running(&self) -> bool {
+        matches!(self, Trial::Waiting(_) | Trial::Shown(_))
+    }
 }
 
 /// The first word of each line [`Outcome::write`] prints.
@@ -232,11 +411,20 @@ const OUTCOME: &str = "vts";
 
 impl Outcome {
     /// Writes what became of the step to `out`, one line each, as
-    /// `apply` prints it after its `wrote PATH` lines: `vts applied 2 12`,
-    /// `vts declined`, `vts failed` or `vts nothing`, then `vts unread`
-    /// where the status could not be read, and `vts refused 7` for each
-    /// VT `vtium console` refused.
+    /// `apply` prints it after its `wrote PATH` lines: `vts reloaded 2 ok
+    /// restart=vt` with the answer of the vtium on each VT that answered,
+    /// and `vts unanswered 3` for each that did not; then `vts applied 2
+    /// 12`, `vts declined`, `vts failed` or `vts nothing`, then `vts
+    /// unread` where the status could not be read, and `vts refused 7`
+    /// for each VT `vtium console` refused.
     pub fn write(&self, out: &mut dyn Write) {
+        for (vt, reload) in &self.reloaded {
+            let line = match reload {
+                Reload::Answered(answer) => format!("{OUTCOME} reloaded {vt} {answer}"), // not on screen: a line of apply's output that the TUI reads back
+                Reload::Unanswered => format!("{OUTCOME} unanswered {vt}"), // not on screen: a line of apply's output that the TUI reads back
+            };
+            say(out, &line);
+        }
         let applied = match &self.applied {
             Applied::Done(vts) => {
                 let vts: Vec<String> = vts.iter().map(u16::to_string).collect();
@@ -257,11 +445,19 @@ impl Outcome {
 
     /// Reads the lines [`Outcome::write`] printed in `said`, with the
     /// heads that name each refused VT read from `conf`, the vtium.conf
-    /// the step applied. `None` where `said` holds none of them, as after
-    /// an install that took no step on the VTs.
+    /// the step applied, and the trial from the `trial` lines ([`Trial`]).
+    /// `None` where `said` holds none of them, as after an install that
+    /// took no step on the VTs and ran no trial.
     pub fn read(said: &str, conf: &str) -> Option<Outcome> {
         let heads = named(conf);
         let mut outcome = None::<Outcome>;
+        let trial = Trial::read(said);
+        if trial.is_some() {
+            outcome = Some(Outcome {
+                trial,
+                ..Outcome::default()
+            });
+        }
         for line in said.lines() {
             let mut words = line.split(' ');
             if words.next() != Some(OUTCOME) {
@@ -272,6 +468,16 @@ impl Outcome {
                 words.map(|w| w.parse::<u16>().ok()).collect()
             };
             match words.next() {
+                Some("reloaded") => {
+                    let vt = words.next()?.parse::<u16>().ok()?;
+                    let answer = words.collect::<Vec<_>>().join(" ");
+                    o.reloaded
+                        .insert(vt, Reload::Answered(Answer::parse(&answer)));
+                }
+                Some("unanswered") => {
+                    let vt = numbers(words)?.first().copied()?;
+                    o.reloaded.insert(vt, Reload::Unanswered);
+                }
                 Some("applied") => o.applied = Applied::Done(numbers(words)?),
                 Some("declined") => o.applied = Applied::Declined,
                 Some("failed") => o.applied = Applied::Failed,
@@ -299,10 +505,21 @@ pub struct Question {
     /// The VTs a yes starts vtium on: those it enables where vtium does
     /// not run yet.
     pub start: Vec<u16>,
-    /// The VTs a yes restarts vtium on: each one it runs on now.
+    /// The VTs a yes restarts vtium on: each one it runs on now whose
+    /// vtium cannot reload, and, where a changed key waits for a restart,
+    /// every one it runs on.
     pub restart: Vec<u16>,
     /// What else runs on a VT to start, which starting vtium stops.
     pub ends: Vec<(u16, String)>,
+    /// The changed keys that a reload leaves for a restart, as vtium.conf
+    /// names them ([`restart_keys`]).
+    pub keys: Vec<String>,
+    /// The VTs where vtium runs with no control socket, a vtium older
+    /// than the reload, which only a restart makes apply the new file.
+    pub cannot_reload: Vec<u16>,
+    /// The VTs where vtium runs and can reload, which reload the new file
+    /// whatever the answer.
+    pub reload: Vec<u16>,
 }
 
 impl Question {
@@ -312,11 +529,13 @@ impl Question {
     }
 }
 
-/// What Save asks before it installs the vtium.conf `conf` on a machine
-/// whose `vtium console status` reads `status`: the same VTs that
-/// [`reach`] enables, starts and restarts, where `vtium console` refuses
-/// none.
-pub fn ahead(conf: &str, status: &Status) -> Question {
+/// What Save asks before it installs the vtium.conf `conf` over the
+/// installed one, `installed`, on a machine whose `vtium console status`
+/// reads `status` and whose VTs keep their control sockets under `run`:
+/// the same VTs that [`reach`] enables and starts, and those it restarts
+/// after a yes, where `vtium console` refuses none and each vtium answers
+/// the reload as the key table says. With no `run`, no vtium can reload.
+pub fn ahead(conf: &str, installed: &str, status: &Status, run: Option<&Path>) -> Question {
     let enable = missing(conf, status);
     let start: Vec<u16> = enable
         .iter()
@@ -327,13 +546,198 @@ pub fn ahead(conf: &str, status: &Status) -> Question {
         .iter()
         .filter_map(|vt| status.others.get(vt).map(|other| (*vt, other.clone())))
         .collect();
+    let keys = restart_keys(installed, conf);
+    let cannot_reload: Vec<u16> = status
+        .running
+        .keys()
+        .copied()
+        .filter(|vt| !run.is_some_and(|run| can_reload(run, *vt)))
+        .collect();
+    let restart = status
+        .running
+        .keys()
+        .copied()
+        .filter(|vt| !keys.is_empty() || cannot_reload.contains(vt))
+        .collect();
+    let reload = status
+        .running
+        .keys()
+        .copied()
+        .filter(|vt| !cannot_reload.contains(vt))
+        .collect();
     Question {
         enable,
         start,
-        restart: status.running.keys().copied().collect(),
+        restart,
         ends,
+        keys,
+        cannot_reload,
+        reload,
     }
 }
+
+/// The keys whose change from the vtium.conf `installed` to `conf` a
+/// reload leaves for a restart, by the class the key table gives each, as
+/// vtium.conf names them, each once. Only a key of the restart class
+/// waits: a reload starts a head again in place for a key such as `mode`
+/// or `mouse`, and for a change to the heads or the rules, so those apply
+/// with the sessions kept.
+///
+/// References:
+/// - ADR-1406 D3: each key's class, and what a reload does for each.
+pub fn restart_keys(installed: &str, conf: &str) -> Vec<String> {
+    let mut keys: Vec<String> = Vec::new();
+    for change in vtium_settings::keys::reload::changes(installed.as_bytes(), conf.as_bytes()) {
+        let waits = change.key.reload == Class::Restart;
+        if waits && !keys.iter().any(|k| k == change.key.name) {
+            keys.push(change.key.name.to_owned());
+        }
+    }
+    keys
+}
+
+/// Whether the vtium on VT `vt` has a control socket under `run`, so it
+/// can reload.
+pub fn can_reload(run: &Path, vt: u16) -> bool {
+    vtium_settings::control::socket_path(run, vt).exists()
+}
+
+/// How long the step after an install waits for each vtium's answer to
+/// the reload. A reload answers once it has applied, well within a
+/// second; the bound only ends the wait on a vtium that stopped
+/// answering.
+const RELOAD_WAIT: Duration = Duration::from_secs(60);
+
+/// What became of the request to reload on one VT.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Reload {
+    /// The vtium there answered.
+    Answered(Answer),
+    /// The vtium there took the request, then closed the connection or
+    /// kept it a minute with no answer.
+    Unanswered,
+}
+
+/// Whether a restart is what applies the new file on a VT where vtium
+/// runs, by what became of its reload, `None` where its vtium has no
+/// control socket: a vtium older than the reload, one that does not know
+/// the request or did not answer, a key that waits for a restart, and a
+/// closed policy that the file would open.
+fn needs_restart(reload: Option<&Reload>) -> bool {
+    match reload {
+        None | Some(Reload::Unanswered) => true,
+        Some(Reload::Answered(answer)) => match answer {
+            Answer::Ok(_) => !answer.restart_keys().is_empty(),
+            Answer::NotApplied(Reason::ClosedPolicy) | Answer::UnknownRequest => true,
+            Answer::NotApplied(_)
+            | Answer::NotAllowed
+            | Answer::TrialRunning
+            | Answer::Kept
+            | Answer::NoCandidate
+            | Answer::CandidateInvalid
+            | Answer::NoTrial
+            | Answer::NoSupervisor
+            | Answer::Reverted
+            | Answer::Other(_) => false,
+        },
+    }
+}
+
+/// Whether the vtium whose reload came to `reload` is older than the
+/// reload: it has no control socket, `None`, or does not know the request.
+fn older(reload: Option<&Reload>) -> bool {
+    matches!(
+        reload,
+        None | Some(Reload::Answered(Answer::UnknownRequest))
+    )
+}
+
+/// Asks the vtium on each VT that has a control socket under `run` to
+/// reload, one after another, and waits for each answer, passing over
+/// `tried`, the VT whose vtium ran the install's kept trial, which the
+/// trial asked to reload as it ended. A socket where no vtium
+/// listens, as a crashed vtium leaves it, is passed over too. Root runs
+/// this once the new files are written, since a vtium takes the request
+/// from root whoever logged in on it.
+///
+/// References:
+/// - ADR-1406 D7: who may ask for a reload, and the answer.
+/// - ADR-1401 D12, "The trial runs on one VT": the other VTs reload after `k`.
+pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
+    let mut vts: Vec<u16> = std::fs::read_dir(run)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.file_name().to_str()?.strip_prefix("tty")?.parse().ok())
+        .filter(|vt| Some(*vt) != tried)
+        .collect();
+    vts.sort_unstable();
+    vts.into_iter()
+        .filter_map(|vt| {
+            let path = vtium_settings::control::socket_path(run, vt);
+            ask_reload(&path, RELOAD_WAIT).map(|reload| (vt, reload))
+        })
+        .collect()
+}
+
+/// Asks the vtium whose control socket is at `path` to reload, as
+/// [`reload_all`] asks each, and waits for its answer. `None` where
+/// nothing listens there.
+pub(crate) fn reload(path: &Path) -> Option<Reload> {
+    ask_reload(path, RELOAD_WAIT)
+}
+
+/// Sends `reload` on the control socket at `path` and waits at most `wait`
+/// for the answer. `None` where nothing listens there.
+fn ask_reload(path: &Path, wait: Duration) -> Option<Reload> {
+    use rustix::io::Errno;
+    use rustix::net::{
+        AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, connect,
+        recv, send, socket_with, sockopt,
+    };
+    let addr = SocketAddrUnix::new(path).ok()?;
+    let Ok(conn) = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    ) else {
+        return Some(Reload::Unanswered);
+    };
+    match connect(&conn, &addr) {
+        Ok(()) => {}
+        Err(_) => return None,
+    }
+    let asked =
+        sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, Some(wait)).and_then(|()| {
+            send(
+                &conn,
+                vtium_settings::control::RELOAD.as_bytes(),
+                SendFlags::NOSIGNAL,
+            )
+        });
+    if asked.is_err() {
+        return Some(Reload::Unanswered);
+    }
+    let mut bytes = vec![0_u8; ANSWER_MAX];
+    let got = loop {
+        match recv(&conn, &mut bytes, RecvFlags::empty()) {
+            Ok((got, _)) => break got,
+            Err(Errno::INTR) => {}
+            Err(_) => return Some(Reload::Unanswered),
+        }
+    };
+    match bytes.get(..got) {
+        Some(b) if !b.is_empty() => {
+            Some(Reload::Answered(Answer::parse(&String::from_utf8_lossy(b))))
+        }
+        _ => Some(Reload::Unanswered),
+    }
+}
+
+/// The longest answer read: `ok` and an item for each key of the key
+/// table, with room to spare.
+const ANSWER_MAX: usize = 16 * 1024;
 
 /// Each VT a head of `conf` names where `status` says vtium is not
 /// enabled, with the heads that name it.
@@ -345,22 +749,32 @@ fn missing(conf: &str, status: &Status) -> Vec<(u16, Vec<String>)> {
 }
 
 /// The step after an install that `apply` takes as root, once it wrote
-/// the system's vtium.conf `conf`, as `after` recorded the person's answer
-/// to Save's question: [`reach`] with the console `vtium` and no route,
+/// the system's vtium.conf `conf` and asked each running vtium to reload,
+/// which answered `reloaded`, as `after` recorded the person's answer to
+/// Save's question: [`reach`] with the console `vtium` and no route,
 /// answering its question with `after`, and then the lines of
-/// [`Outcome::write`]. The commands it prints for the person to run later
-/// carry `shown`, the route the person ran `apply` through, such as
-/// `sudo`. Everything goes to `out`.
+/// [`Outcome::write`]. With [`After::Caller`], whoever ran `apply` takes
+/// the step, so it writes only what became of the reloads. The commands
+/// it prints for the person to run later carry `shown`, the route the
+/// person ran `apply` through, such as `sudo`. Everything goes to `out`.
 pub fn after_apply(
     after: After,
     conf: &str,
     vtium: &OsString,
     shown: &[OsString],
+    reloaded: BTreeMap<u16, Reload>,
     run: Runner<'_>,
     out: &mut dyn Write,
 ) -> Outcome {
     let yes = match after {
-        After::Caller => return Outcome::default(),
+        After::Caller => {
+            let outcome = Outcome {
+                reloaded,
+                ..Outcome::default()
+            };
+            outcome.write(out);
+            return outcome;
+        }
         After::Enable => false,
         After::Restart => true,
     };
@@ -377,7 +791,7 @@ pub fn after_apply(
         run: Vec::new(),
         shown: shown.to_vec(),
     };
-    let outcome = reach(conf, vtium, &route, run, Some(&mut answer), out);
+    let outcome = reach(conf, vtium, &route, reloaded, run, Some(&mut answer), out);
     outcome.write(out);
     outcome
 }
@@ -504,23 +918,35 @@ fn said(out: &mut dyn Write, printed: &str) {
     }
 }
 
-/// After an install wrote `conf` as the system's vtium.conf: reads `vtium
-/// console status` with the console `vtium`, enables vtium on each VT a
-/// head names where it is not enabled, and offers to start vtium on those
-/// VTs and restart it where it runs, asking through `ask`; with no `ask`,
-/// it prints the commands that would. Each command runs through `route`'s
-/// `run`, and each it prints for the person to run later carries its
-/// `shown`. Everything it does and everything the commands print goes to
-/// `out`.
+/// After an install wrote `conf` as the system's vtium.conf and root
+/// asked each running vtium to reload, which answered `reloaded`: says
+/// what each reload did, reads `vtium console status` with the console
+/// `vtium`, enables vtium on each VT a head names where it is not enabled,
+/// and offers to start vtium on those VTs and to restart it where it runs
+/// and a restart is what applies the new file, asking through `ask`; with
+/// no `ask`, it prints the commands that would. The question names each
+/// key that waits for a restart, from the answers. Each command runs
+/// through `route`'s `run`, and each it prints for the person to run
+/// later carries its `shown`. Everything it does and everything the
+/// commands print goes to `out`.
 pub fn reach(
     conf: &str,
     vtium: &OsString,
     route: &Route,
+    reloaded: BTreeMap<u16, Reload>,
     run: Runner<'_>,
     ask: Option<Ask<'_>>,
     out: &mut dyn Write,
 ) -> Outcome {
-    let mut outcome = Outcome::default();
+    for (vt, reload) in &reloaded {
+        for line in crate::words::reload_said(*vt, reload) {
+            say(out, &line);
+        }
+    }
+    let mut outcome = Outcome {
+        reloaded,
+        ..Outcome::default()
+    };
     let argv: Vec<OsString> = vec![vtium.clone(), "console".into(), "status".into()];
     let ran = run(&argv);
     let status = match &ran {
@@ -541,7 +967,12 @@ pub fn reach(
     let mut offer = Offer {
         route: route.clone(),
         start: Vec::new(),
-        restart: status.running.iter().map(|(vt, m)| (*vt, *m)).collect(),
+        restart: status
+            .running
+            .iter()
+            .filter(|(vt, _)| needs_restart(outcome.reloaded.get(vt)))
+            .map(|(vt, m)| (*vt, *m))
+            .collect(),
     };
     if !missing.is_empty() {
         let (mode, chosen) = mode(&status);
@@ -581,18 +1012,18 @@ pub fn reach(
                 offer.start.push((vt, mode));
             }
         }
+        units_enabled(&mut offer.start, vtium, run);
     }
     if offer.is_empty() {
         return outcome;
     }
-    say(out, crate::words::READ_AT_START);
     outcome.applied = match ask {
         None => {
             say(out, &later(&offer));
             Applied::Nothing
         }
         Some(ask) => {
-            if ask(out, &question(&offer, &status)) {
+            if ask(out, &question(&offer, &status, &outcome.reloaded)) {
                 apply(&offer, run, out)
             } else {
                 say(out, crate::words::NOT_RESTARTED);
@@ -602,6 +1033,34 @@ pub fn reach(
         }
     };
     outcome
+}
+
+/// Puts in `start` the unit `vtium console enable` turned on on each VT,
+/// as `vtium console status` reads it now. In seat mode `vtium console`
+/// chooses between the mode's two units by what this machine can do, so
+/// the unit to start is the one it enabled, not the one the other VTs
+/// use. A VT the status does not name keeps the mode asked for.
+///
+/// References:
+/// - ADR-1400 D4, "Seat mode under the split": the two seat units, and
+///   the choice that `vtium console enable --seat` makes.
+fn units_enabled(start: &mut [(u16, Mode)], vtium: &OsString, run: Runner<'_>) {
+    if start.is_empty() {
+        return;
+    }
+    let argv: Vec<OsString> = vec![vtium.clone(), "console".into(), "status".into()];
+    let Some(now) = run(&argv)
+        .ok()
+        .filter(|(ok, _)| *ok)
+        .and_then(|(_, printed)| read_status(&printed))
+    else {
+        return;
+    };
+    for (vt, mode) in start {
+        if let Some(enabled) = now.enabled.get(vt) {
+            *mode = *enabled;
+        }
+    }
 }
 
 /// Runs `offer`'s commands through `run`, showing each and what it
@@ -638,11 +1097,29 @@ fn cannot_run(argv: &[OsString], e: &std::io::Error) -> String {
 }
 
 /// The question that offers the start and restart; `status` says what
-/// else runs on the VTs to start.
-fn question(offer: &Offer, status: &Status) -> String {
+/// else runs on the VTs to start, and `reloaded` why each VT to restart
+/// needs it: the keys that wait for a restart there, or that its vtium
+/// cannot reload.
+fn question(offer: &Offer, status: &Status, reloaded: &BTreeMap<u16, Reload>) -> String {
     let start: Vec<u16> = offer.start.iter().map(|(vt, _)| *vt).collect();
     let restart: Vec<u16> = offer.restart.iter().map(|(vt, _)| *vt).collect();
     let mut text = String::new();
+    // the VTs whose vtium cannot reload share one sentence
+    let old: Vec<u16> = restart
+        .iter()
+        .copied()
+        .filter(|vt| older(reloaded.get(vt)))
+        .collect();
+    if !old.is_empty() {
+        text.push_str(&crate::words::restart_old(&old));
+        text.push(' ');
+    }
+    for vt in restart.iter().filter(|vt| !old.contains(vt)) {
+        if let Some(reload) = reloaded.get(vt) {
+            text.push_str(&crate::words::restart_because(*vt, reload));
+            text.push(' ');
+        }
+    }
     if !restart.is_empty() {
         text.push_str(crate::words::RESTART_KEEPS_SESSIONS);
         text.push(' ');
@@ -676,9 +1153,18 @@ fn later(offer: &Offer) -> String {
 /// The TUI's message after an install of the draft `name` that ran this
 /// step.
 pub fn message(name: &str, outcome: &Outcome) -> String {
+    let reloaded: Vec<u16> = outcome
+        .reloaded
+        .iter()
+        .filter(|(_, r)| matches!(r, Reload::Answered(Answer::Ok(_))))
+        .map(|(vt, _)| *vt)
+        .collect();
     let mut text = match &outcome.applied {
         Applied::Done(vts) => crate::words::installed_running(name, vts),
         Applied::Failed => crate::words::installed_systemctl_failed(name),
+        Applied::Nothing | Applied::Declined if !reloaded.is_empty() => {
+            crate::words::installed_reloaded(name, &reloaded)
+        }
         Applied::Nothing | Applied::Declined => crate::words::installed(name),
     };
     for (vt, heads) in &outcome.refused {
@@ -686,4 +1172,83 @@ pub fn message(name: &str, outcome: &Outcome) -> String {
         text.push_str(&crate::words::not_enabled_so_absent(*vt, heads));
     }
     text
+}
+
+/// The changes that wait on a VT after its reload, sorted by what they
+/// wait for: the keys each console takes at its next session, the keys
+/// that wait for a restart, the heads kept until their sessions end, and
+/// the items of a later vtium, as they came.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Waiting<'a> {
+    pub next_session: Vec<&'a str>,
+    pub restart: Vec<&'a str>,
+    pub sessions_end: Vec<&'a str>,
+    pub other: Vec<&'a str>,
+}
+
+impl<'a> Waiting<'a> {
+    /// The changes `waits` sorted.
+    pub fn of(waits: &'a [Wait]) -> Waiting<'a> {
+        let mut out = Waiting::default();
+        for wait in waits {
+            match wait {
+                Wait::NextSession(key) => out.next_session.push(key),
+                Wait::Restart(key) => out.restart.push(key),
+                Wait::SessionsEnd(head) => out.sessions_end.push(head),
+                Wait::Other(item) => out.other.push(item),
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    // Each line `apply` prints for the trial reads back as the step it
+    // names, the last one counts, and an outcome carries it.
+    #[test]
+    fn apply_s_trial_lines_read_back_as_the_trial() {
+        for (line, trial) in [
+            ("trial wait 3", Trial::Waiting(3)),
+            ("trial shown 3", Trial::Shown(3)),
+            ("trial kept 3", Trial::Kept(3)),
+            ("trial reverted 3", Trial::Reverted(3)),
+            ("trial closed 3", Trial::Closed(3)),
+            ("trial stopped 3", Trial::Stopped(3)),
+            ("trial older 3", Trial::Older(3)),
+            ("trial none", Trial::Nothing),
+            (
+                "trial refused 3 error no-supervisor",
+                Trial::Refused(3, Answer::NoSupervisor),
+            ),
+        ] {
+            assert_eq!(Trial::parse(line), Some(trial), "{line}");
+        }
+        for line in [
+            "trial",
+            "trial wait",
+            "trial wait x",
+            "trials wait 3",
+            "Switch to VT 3",
+        ] {
+            assert_eq!(Trial::parse(line), None, "{line}");
+        }
+        let said = "trial wait 3\nSwitch to VT 3.\ntrial shown 3\n9 s left to press k.\ntrial reverted 3\n";
+        assert_eq!(Trial::read(said), Some(Trial::Reverted(3)));
+        // a revert after `kept` is a write that failed after k
+        let said = "trial wait 3\ntrial shown 3\ntrial kept 3\ntrial reverted 3\n";
+        assert_eq!(Trial::read(said), Some(Trial::NotInstalled(3)));
+        assert!(Trial::Reverted(3).went_back());
+        assert!(!Trial::Kept(3).went_back());
+        // a trial vtium refused never ran, so it did not go back
+        assert!(!Trial::Refused(3, Answer::NoSupervisor).went_back());
+        assert!(Trial::Waiting(3).running());
+        let outcome = Outcome::read("trial wait 3\ntrial kept 3\nvts applied 3\n", "").unwrap();
+        assert_eq!(outcome.trial, Some(Trial::Kept(3)));
+        assert_eq!(outcome.applied, Applied::Done(vec![3]));
+        assert_eq!(Outcome::read("wrote /etc/vtium/vtium.conf\n", ""), None);
+    }
 }

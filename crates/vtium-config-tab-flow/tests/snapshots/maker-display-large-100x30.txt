@@ -27,4 +27,4 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More             [q] Quit 
+ [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find        [q] Quit 

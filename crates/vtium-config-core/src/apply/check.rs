@@ -113,17 +113,21 @@ pub(super) fn scheme_stem(path: &Path) -> String {
 /// error. The check counts the bundle's font sets `frits` as installed or
 /// removed, with one `--with-frit` or `--without-frit` each, and its color
 /// schemes `schemes` the same way, with one `--with-palette` for each copy
-/// root wrote of a scheme and one `--without-palette` for each removal. So
-/// a look that names a font set or a scheme the bundle adds passes. When
-/// the check fails, [`summarize`] says that as root may say it.
+/// root wrote of a scheme and one `--without-palette` for each removal,
+/// and each resource `active` that the bundle's batch file activates with
+/// one `--with-active`. So a look that names a font set or a scheme the
+/// bundle adds, or a shader it activates, passes. When the check fails,
+/// [`summarize`] says that as root may say it.
 ///
 /// References:
 /// - ADR-1403 D8, "What `install` does": the check of `apply DIR` passes `--with-frit` and `--without-frit` for the bundle's font sets, and `--with-palette` and `--without-palette` for its color schemes, so its verdict is the draft's.
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": `--with-active` for each resource the bundle activates.
 fn check_config(
     vtium: &OsString,
     configdir: &Path,
     frits: &CheckFiles,
     schemes: &CheckFiles,
+    active: &[PathBuf],
     file: Option<&Path>,
 ) -> Result<(Verdict, String), String> {
     let cannot = |e: std::io::Error| format!("{}: {e}", vtium.to_string_lossy());
@@ -143,6 +147,9 @@ fn check_config(
     }
     for name in &schemes.without {
         command.arg("--without-palette").arg(name);
+    }
+    for path in active {
+        command.arg("--with-active").arg(path);
     }
     if let Some(file) = file {
         command.arg(file);
@@ -186,6 +193,7 @@ pub(super) fn console_check(
     runtime: &Result<PathBuf, String>,
     (frits, removals): (&[Staged], &[PathBuf]),
     schemes: BundleSchemes<'_>,
+    active: &[PathBuf],
     conf: Option<&Staged>,
     accepts: Accepts,
     out: &mut dyn Write,
@@ -251,6 +259,7 @@ pub(super) fn console_check(
         &targets.configdir,
         &check_frits,
         &check_schemes,
+        active,
         file.as_deref(),
     );
     drop(held);
@@ -295,6 +304,7 @@ pub(super) fn console_check(
                 targets,
                 (frits, removals),
                 schemes,
+                active,
                 theirs.as_deref()
             ))
         )),
@@ -334,7 +344,8 @@ fn installed_conf(path: &Path) -> Result<Option<(Vec<u8>, u32)>, String> {
 /// copies root made of them: `--with-frit DIR/fonts/NAME.vtfrit` for each
 /// frit the bundle writes, `--without-frit NAME` for each frit it removes,
 /// `--with-palette DIR/palettes/NAME.palette` for each color scheme it
-/// writes, `--without-palette NAME` for each scheme it removes, and
+/// writes, `--without-palette NAME` for each scheme it removes,
+/// `--with-active PATH` for each resource it activates, and
 /// `file`, the vtium.conf to check: `DIR/vtium.conf` when the bundle
 /// holds one, else the installed one. Each word is quoted for a shell
 /// where it needs it.
@@ -343,6 +354,7 @@ fn same_check(
     targets: &Targets,
     (frits, removals): (&[Staged], &[PathBuf]),
     schemes: BundleSchemes<'_>,
+    active: &[PathBuf],
     file: Option<&Path>,
 ) -> String {
     let path = |p: &Path| crate::shell::shell(&p.to_string_lossy());
@@ -377,6 +389,10 @@ fn same_check(
     for removal in schemes.removals {
         words.push("--without-palette".to_owned());
         words.push(crate::shell::shell(&scheme_stem(removal)));
+    }
+    for resource in active {
+        words.push("--with-active".to_owned());
+        words.push(path(resource));
     }
     if let Some(file) = file {
         words.push(path(file));
@@ -486,6 +502,23 @@ pub(crate) fn walk_problem(rejected: &vtium_settings::Rejected) -> String {
         }
         _ => words::CANNOT_BE_READ.to_owned(),
     }
+}
+
+/// The resources that the batch file `bytes`, which a draft installs at
+/// `path`, activates and the system does not hold now: what the check of
+/// the bundle counts as active with `--with-active`, so a look that uses
+/// one passes. The system holds what [`check_batch`] says it holds.
+pub(super) fn activated(bytes: &[u8], path: &Path) -> Vec<PathBuf> {
+    let euid = rustix::process::geteuid().as_raw();
+    let base = crate::batch::Installed::read(path, euid).base(&crate::batch::fresh());
+    let read = vtium_settings::batch::Batch::parse(bytes, path);
+    read.batch
+        .entries()
+        .iter()
+        .map(|vtium_settings::batch::Entry::Path(p)| p)
+        .filter(|p| !base.holds(p))
+        .cloned()
+        .collect()
 }
 
 /// Checks the batch file `bytes` that a draft installs at `path` before

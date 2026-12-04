@@ -5,11 +5,16 @@
 //! set's name comes after them, and the last row adds the font set.
 //!
 //! Enter on a role opens its choices in the list box under the role's
-//! line: the active fonts whose faces the font helper described as
-//! fitting the role, then Other…, which lets the person type a font the
-//! list lacks. A font that is not active, or that the font helper has not
-//! described, is not offered, and the list reads only the fonts found
-//! when vtium-config started. The text role offers the fonts built into
+//! line: first Other…, which lets the person type a font the list lacks,
+//! then the active fonts whose faces the font helper described as
+//! fitting the role. A font that is not active is not offered. An active font
+//! the font helper has not described yet, such as one that Read fonts
+//! again found a moment ago, follows the fonts that fit, named by its
+//! file and marked as waiting for its description, so it is never left
+//! out without a word; once described, it shows in the roles it fits.
+//! The list reads the fonts as the TUI holds them at each key, so a font
+//! found and activated after vtium-config started is offered once the
+//! font helper describes it. The text role offers the fonts built into
 //! vtium too, and box drawing offers where its lines come from, which
 //! the font set's `glyph-source-box=` line chooses. The text font brings
 //! its bold and italic faces: each active file of the same family whose
@@ -31,6 +36,8 @@
 //! - ADR-1201 D3, "A new font set": the roles' choices, written in the order of the roles, and typing kept for a font the list lacks.
 //! - ADR-1205 D6: the roles and their order, box drawing apart from it.
 //! - ADR-1205 D4: only active fonts are offered.
+//! - ADR-1403 D11, its note of 2026-12-02: a font activated in the session is offered once described, and marked as waiting until then.
+//! - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list, and Edit opened by a missing font's fix highlights the role that names it.
 //! - ADR-1403 D8, "A draft's font set changes": a new font set is a change of the document, kept at once.
 //! - ADR-1403 D11, "The list box": a role's list opens under its line, and the search shows where its choices are many.
 //! - ADR-1403 D11, its note of 2026-11-29: Edit opens this form on a font set, and a proportional text font is said so.
@@ -64,7 +71,7 @@ const NODE_LIST: &str = "looks.new-frit.list";
 /// The name, or a font after Other…, being typed.
 const NODE_TYPING: &str = "looks.new-frit.typing";
 /// The search row while the person types in a list box's search.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 /// Enter's row on the name and the last row: it types the name, or adds
 /// the font set.
 const ROW_ENTER: &str = "enter.layer.new-frit";
@@ -467,7 +474,7 @@ pub(crate) fn active_fonts(shared: &Shared) -> Vec<(&Path, &[Face], String)> {
 /// The text font's pick for the file `spelling` names, whose face is
 /// `face`: its `source=` line, then each active file of the same family
 /// whose face is bold, italic or both, with its `style=` line.
-pub(crate) fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
+pub fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spelling: &str) -> Pick {
     let mut lines = vec![format!("source={spelling}")];
     let mut styles = Vec::new();
     let family = squashed(&face.family);
@@ -493,10 +500,29 @@ pub(crate) fn text_pick(fonts: &[(&Path, &[Face], String)], face: &Face, spellin
     }
 }
 
-/// What can fill `field`'s role, as its list shows it. The roles but the
-/// text start with a choice that leaves the role empty, then come the
-/// active fonts that fit the role, and Other…. The text role offers the
-/// fonts built into vtium too, which are always active.
+/// The active font files vtium can use that the font helper has not
+/// described yet, each with the `source=` spelling that names it.
+fn waiting_fonts(shared: &Shared) -> Vec<(&Path, String)> {
+    shared
+        .found
+        .fonts
+        .waiting()
+        .filter(|f| {
+            let r = &f.resource;
+            !r.own && !r.hidden && r.trust.is_ok() && card::active(shared, r)
+        })
+        .filter_map(|f| Some((f.path(), vtium_config_core::discover::source_of(f.path())?)))
+        .collect()
+}
+
+/// What can fill `field`'s role, as its list shows it: Other… first, then
+/// for the roles but the text a choice that leaves the role empty, then
+/// the active fonts that fit the role and the active fonts that wait for
+/// the font helper's description, marked so. The text role offers the
+/// fonts built into vtium last, which are always active.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: Other… comes first in each role's list.
 pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
     let choice = |name: String, note: String, value| Choice { name, note, value };
     if field == Field::Box {
@@ -506,7 +532,9 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             .collect();
         return RoleChoices::new(field, out, frit);
     }
-    let mut out = Vec::new();
+    // Other… comes first, so a person who types their own font reaches
+    // it without scrolling a long list
+    let mut out = vec![choice(words::OTHER.to_owned(), String::new(), Value::Other)];
     if field != Field::Text {
         out.push(choice(
             words::LEAVE_EMPTY.to_owned(),
@@ -532,6 +560,13 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
         };
         out.push(choice(face_name(face), note, Value::Pick(pick)));
     }
+    for (path, spelling) in waiting_fonts(shared) {
+        let name = path
+            .file_name()
+            .map_or_else(String::new, |n| canvas::printable(&n.to_string_lossy()));
+        let pick = Pick::source(name.clone(), &spelling);
+        out.push(choice(name, words::WAITING.to_owned(), Value::Pick(pick)));
+    }
     if field == Field::Text {
         out.extend(shared.found.fonts.built_in.iter().map(|name| {
             choice(
@@ -541,7 +576,6 @@ pub fn choices(shared: &Shared, field: Field, frit: &NewFrit) -> RoleChoices {
             )
         }));
     }
-    out.push(choice(words::OTHER.to_owned(), String::new(), Value::Other));
     RoleChoices::new(field, out, frit)
 }
 
@@ -848,7 +882,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         None => words::added(&name),
     };
     tab.form = None;
-    tab.highlight = place_after_add(shared, &name);
+    tab.highlight.set(place_after_add(shared, &name));
     tab.placed = Some(false);
     vec![Command::Change(UiChange::Document(Change::new(
         step,
@@ -865,7 +899,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 pub(crate) fn place_after_add(shared: &Shared, name: &str) -> usize {
     let looks = list::items(shared)
         .iter()
-        .filter(|i| matches!(i, list::Item::Look(_) | list::Item::NoLooks))
+        .filter(|i| matches!(i, list::Item::Look(_)))
         .count();
     let before = list::font_sets(shared)
         .iter()
@@ -930,10 +964,12 @@ pub fn draw(form: &Form, shared: &Shared, frame: &mut Frame<'_>, area: Rect, col
         None => words::FORM_TITLE.to_owned(),
     };
     put(buf, r.x, r.y, &title, Role::Heading.style(color).cell(), r);
-    // an edit in place changes every look that uses the set, so the row
-    // under the title names them before Enter keeps the edit
+    // an edit in place changes every look that uses the set, and the top
+    // level where its font-name names the set, so the row under the title
+    // names them before Enter keeps the edit
     if let Some(name) = &form.editing {
-        let users = words::used_by_looks(&crate::resources::set_users(shared, name));
+        let (top, looks) = crate::resources::set_users(shared, name);
+        let users = words::used_by_set(top, &looks);
         put(
             buf,
             r.x,

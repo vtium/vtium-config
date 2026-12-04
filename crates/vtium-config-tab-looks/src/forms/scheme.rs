@@ -215,7 +215,7 @@ fn back_to(tab: &mut Looks, shared: &Shared) {
             .iter()
             .position(|i| matches!(i, Item::Scheme(s) if schemes::name(shared, s) == name))
     {
-        tab.highlight = at;
+        tab.highlight.set(at);
     }
     tab.offset = view::settled_offset(tab, shared, tab.seen.get());
 }
@@ -278,7 +278,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         Naming::Rename { old } => Some(old.as_str()),
         _ => None,
     };
-    tab.highlight = place_after(shared, &name, old);
+    tab.highlight.set(place_after(shared, &name, old));
     tab.scheme = match act {
         Naming::Copy { edit: true, .. } => Some(Form::Editing(Editor::new(name))),
         _ => None,
@@ -454,8 +454,8 @@ pub fn remove_yes(tab: &mut Looks, shared: &Shared, at: usize) -> Vec<Command> {
     if !conf.is_empty() {
         edits.push(Edit::Conf(conf));
     }
-    if matches!(s, Scheme::Added(_)) && tab.highlight == at {
-        tab.highlight = at.saturating_sub(1);
+    if matches!(s, Scheme::Added(_)) && tab.highlight.get() == at {
+        tab.highlight.set(at.saturating_sub(1));
     }
     vec![Command::Change(UiChange::Document(Change::new(
         words::scheme_removed(&name),

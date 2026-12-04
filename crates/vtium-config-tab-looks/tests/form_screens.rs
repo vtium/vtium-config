@@ -73,7 +73,11 @@ fn n_makes_a_look_and_types_its_name() {
         "looks-new-look",
         &["new-look", "Name", words::LINE_FONT_SET, "[Enter] Keep"],
         |tab, shared| {
-            go_to(tab, shared, |i| matches!(i, Item::Look(_)));
+            go_to(
+                tab,
+                shared,
+                |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+            );
             let made = act(tab, shared, "n.view.looks");
             apply(shared, &made);
         },

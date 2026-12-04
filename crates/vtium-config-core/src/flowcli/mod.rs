@@ -11,6 +11,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
+pub(crate) mod live;
 mod restore;
 pub mod words;
 
@@ -20,9 +21,10 @@ use std::path::{Path, PathBuf};
 
 use vtium_platform::listing::Roots;
 use vtium_settings::Of;
+use vtium_settings::looks::BuiltinLook;
 
 use crate::apply::Ask;
-use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff, run_child};
+use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff};
 use crate::flowmodel::{self, Present};
 use crate::ops::{self, RuleChange, To};
 use crate::outcome::Fail;
@@ -354,29 +356,22 @@ impl Command<'_, '_> {
             Unrouted::Refuse
         };
         let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
-        self.session
-            .install_over(name, text, over, unrouted, &mut run_child, ask, self.out)
+        // at a terminal, the lines apply prints while it tries the install
+        // on a running vtium are shown as they come
+        live::installing(self.out, |run, out| {
+            self.session
+                .install_over(name, text, over, unrouted, run, ask, out)
+        })
     }
 
-    /// Prints a note for each look in the draft `text` that no head vtium
-    /// runs uses. Such a look changes nothing on screen, which a person who
+    /// Prints a note for each look of [`unused_looks`] in the draft
+    /// `text`. Such a look changes nothing on screen, which a person who
     /// just made it or set it would not otherwise learn; the note gives the
-    /// command that gives it to the first head. A draft that defines no
-    /// head and no rule runs vtium's built-in terminal, whose head
-    /// `console` draws the look `default`, so that look is in use and the
-    /// note names `console`.
-    ///
-    /// References:
-    /// - ADR-1401 D3: vtium runs the built-in default terminal when the
-    ///   file defines no head and no rule.
+    /// command that gives it to the first head vtium runs.
     fn unused_looks(&mut self, text: &str) {
-        let flow = flowmodel::build(text, &flowmodel::Present::default(), None);
-        let heads = ops::heads_run(text);
-        let head = heads.first().map(|h| h.name.as_str());
-        for look in &flow.looks {
-            if !heads.iter().any(|h| h.look == look.name) {
-                self.say(&crate::words::no_head_uses(&look.name, head));
-            }
+        let head = ops::heads_run(text).first().map(|h| h.name.clone());
+        for look in unused_looks(text) {
+            self.say(&crate::words::no_head_uses(&look, head.as_deref()));
         }
     }
 
@@ -482,8 +477,10 @@ impl Command<'_, '_> {
         }
         self.unused_looks(new);
         if install {
-            self.session
-                .install(name, new, Unrouted::Refuse, &mut run_child, None, self.out)?;
+            let session = self.session;
+            live::installing(self.out, |run, out| {
+                session.install(name, new, Unrouted::Refuse, run, None, out)
+            })?;
         }
         Ok(())
     }
@@ -725,6 +722,7 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_ADD_TAKES.to_owned()));
                 };
+                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 self.change(&args, |t| ops::look_add(t, name, &keys))
             }
@@ -738,6 +736,7 @@ impl Command<'_, '_> {
                 let [name] = args.words.as_slice() else {
                     return Err(Fail::Usage(words::LOOK_SET_TAKES.to_owned()));
                 };
+                self.font_found(name, &args)?;
                 let keys = look_keys(&args);
                 let rename = args.value("--name").map(str::to_owned);
                 if keys.is_empty() && rename.is_none() {
@@ -761,6 +760,32 @@ impl Command<'_, '_> {
             }
             other => Err(Fail::Usage(words::look_not(other))),
         }
+    }
+
+    /// Refuses the `--frit` of `args` for the look `look` where it names no
+    /// font that the console loads with the current draft's font set
+    /// changes ([`crate::switch::font_found`]): `vtium check-config` warns
+    /// of such a look, and the console draws it in its built-in font. The
+    /// refusal names the places looked in, and exits 2, as the command's
+    /// refusal of a value its key cannot take does.
+    fn font_found(&self, look: &str, args: &Args) -> Result<(), Fail> {
+        let Some(font) = args.value("--frit") else {
+            return Ok(());
+        };
+        let (name, _) = self.session.current()?;
+        let draft = self.session.store.frit_changes(&name)?;
+        let frits = self.session.paths.frits.as_deref().ok();
+        let kbd = crate::places::system_batch_places().console_font_folders;
+        if crate::switch::font_found(font, frits, &draft, &kbd) {
+            return Ok(());
+        }
+        let kbd: Vec<String> = kbd.iter().map(|f| f.display().to_string()).collect();
+        Err(Fail::Usage(words::no_such_font(
+            look,
+            font,
+            frits.map(Path::display),
+            &kbd.join(", "),
+        )))
     }
 
     /// `draft list`, `draft new`, `draft switch` and `draft rm`.
@@ -966,14 +991,10 @@ impl Command<'_, '_> {
             }
         }
         if install {
-            self.session.install(
-                name,
-                &draft,
-                Unrouted::Refuse,
-                &mut run_child,
-                None,
-                self.out,
-            )?;
+            let session = self.session;
+            live::installing(self.out, |run, out| {
+                session.install(name, &draft, Unrouted::Refuse, run, None, out)
+            })?;
         }
         Ok(())
     }
@@ -1029,9 +1050,38 @@ fn look_keys(args: &Args) -> Vec<(&'static str, Option<&str>)> {
         .collect()
 }
 
+/// The looks of the draft `text` that no head vtium runs uses, in the
+/// draft's order. A built-in look is never among them: it is vtium's own,
+/// and a section of its name only adjusts it, so it stays there to choose
+/// whether a head uses it or not.
+///
+/// References:
+/// - ADR-1204 D16: the built-in looks `default`, `vt-console` and
+///   `builtin`, and a section with one of their names.
+fn unused_looks(text: &str) -> Vec<String> {
+    let flow = flowmodel::build(text, &flowmodel::Present::default(), None);
+    let heads = ops::heads_run(text);
+    flow.looks
+        .into_iter()
+        .map(|l| l.name)
+        .filter(|l| BuiltinLook::named(l).is_none())
+        .filter(|l| !heads.iter().any(|h| h.look == *l))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // a built-in look is vtium's, not the draft's: a section of its name
+    // only adjusts it, so no head using it is no news (ADR-1204 D16)
+    #[test]
+    fn a_built_in_look_is_never_reported_as_unused() {
+        let text = "version = 1\n[look big]\nfont-size = 20\n[look default]\nfont-size = 14\n[look vt-console]\nfont-size = 18\n[look builtin]\ncell = 8x16\n[head desk]\nlook = mine\n[rules]\ndisplay * -> desk\n";
+        assert_eq!(unused_looks(text), ["big"]);
+        let used = text.replace("look = mine", "look = big");
+        assert!(unused_looks(&used).is_empty());
+    }
 
     #[test]
     fn the_editor_is_visual_then_editor_then_vi() {

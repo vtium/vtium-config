@@ -212,6 +212,9 @@ pub const LOOK: &str = "look";
 pub const DEFAULT_LOOK_PART: &str = "default look";
 /// The second line of the default look's box, and of its maker's choice.
 pub const DEFAULT_LOOK_DETAIL: &str = "what vtium.conf sets";
+/// The second line of a built-in look's choice in the Look maker: a look
+/// vtium carries, which needs no `[look NAME]` section.
+pub const BUILT_IN_LOOK: &str = "built-in look";
 
 /// The second line of a template's box in PARTS.
 pub fn template_add(stage: Stage) -> &'static str {
@@ -492,6 +495,12 @@ pub const NO_INPUT_NEEDS_TERMINAL: &str =
 /// where to change them.
 pub const DEFAULT_LOOK_ABOUT: &str =
     "The default look is vtium.conf's top-level settings, which Settings changes.";
+/// What Enter on the part of the built-in look `name`, other than the
+/// default look, says: vtium carries it, and a section of its name adjusts
+/// it.
+pub fn built_in_look_about(name: &str) -> String {
+    format!("{name} is built into vtium; a [look {name}] section adjusts it.")
+}
 
 /// A display picked on a VT where a path holds it already, in a line, and
 /// the full sentence behind it.
@@ -639,12 +648,11 @@ pub const PREVIEW_NOT_HERE: &str =
 /// terminal is.
 pub const PREVIEW_ASKING: &str =
     "Previewing a path needs a vtium console: vtium-config is still asking.";
-/// The message line for `p` on a vtium console, which cannot preview a
-/// whole path yet.
-pub const PREVIEW_LATER: &str =
-    "Previewing a whole path needs the console's control socket, which vtium lacks.";
-/// What F1 opens behind [`PREVIEW_LATER`].
-pub const PREVIEW_LATER_MORE: &str = "Previewing a whole path needs the console's control socket, which vtium does not have yet. Enter on a font set shows its preview.";
+/// NEW PATH's status once its path is complete, on a vtium console where
+/// `p` previews it: `status`, the status that names `a`, and the preview.
+pub fn with_preview(status: &str) -> String {
+    format!("{status} [p] tries it on the console for 10 s first.")
+}
 
 /// The place Find gives a part: the section of the page it is in.
 pub fn place(section: &str) -> String {
@@ -688,13 +696,13 @@ mod tests {
             ACTIVE_UNPICKED,
             PREVIEW_NOT_HERE,
             PREVIEW_ASKING,
-            PREVIEW_LATER,
             template_space(Stage::Terminal),
             &new_terminal_about("terminal-12"),
             &display_no_match("HDMI-A-1"),
             &picked.0,
             &taken.0,
             &unfit_rules(12),
+            &built_in_look_about("vt-console"),
         ] {
             assert!(cells(line) <= 79, "{} cells: {line}", cells(line));
         }

@@ -18,7 +18,7 @@ pub struct ValueOption {
 /// an option the parser takes cannot be missed by the refusal or the help. Run as root, vtium-config takes none of the flagged
 /// ones, so `sudo vtium-config` reads and writes only the system's
 /// directories and runs only the console it was built with.
-pub const VALUE_OPTIONS: [ValueOption; 14] = [
+pub const VALUE_OPTIONS: [ValueOption; 12] = [
     ValueOption {
         name: "--configdir",
         value: "DIR",
@@ -90,17 +90,5 @@ pub const VALUE_OPTIONS: [ValueOption; 14] = [
         value: "DIR",
         path: true,
         does: crate::words::ROOT_DOES,
-    },
-    ValueOption {
-        name: "--locale",
-        value: "LOCALE",
-        path: false,
-        does: crate::words::LOCALE_DOES,
-    },
-    ValueOption {
-        name: "--sandbox",
-        value: "on|off",
-        path: false,
-        does: crate::words::SANDBOX_DOES,
     },
 ];

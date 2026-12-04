@@ -1,12 +1,12 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Pointer theme Adwaita
-   big · 1 font not active        │
+   builtin · built in             │ Pointer theme Adwaita
+   big · 1 font missing           │
  Font sets                        │ Folder    /usr/share/icons/Adwaita
    broken                         │           every file in it is active while the folder is
    latin1                         │ State     ○ not active · trusted
    minspec-16                     │ Used by   no look
-   proof                          │
+   proof · 1 font missing         │
    tiny5                          │
  Color schemes                    │
    legacy                         │
@@ -27,4 +27,4 @@
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘
    stray                          │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit

@@ -611,7 +611,7 @@ fn a_question_s_yes_hands_the_tab_its_action_and_no_changes_nothing() {
 }
 
 #[test]
-fn question_view_opens_the_search_only_where_the_node_names_fields() {
+fn question_mark_opens_the_search_where_the_node_names_fields_and_find_elsewhere() {
     let (mut app, ..) = common::app(Machine::Map, MAP);
     press(&mut app, Key::char('?'));
     assert_eq!(app.node(), "any.search");
@@ -623,14 +623,20 @@ fn question_view_opens_the_search_only_where_the_node_names_fields() {
     assert!(text(&app).contains("? cul_"), "{}", text(&app));
     keys(&mut app, &["Esc"]);
     assert_eq!(app.node(), "fonts");
+    // `?` does what Ctrl+F does, which opens Find where the screen in
+    // front offers no search of its own
     keys(&mut app, &["Enter", "?"]);
     assert_eq!(
         app.node(),
-        "fonts.font",
+        "any.find",
         "a font's detail names no fields to search"
     );
-    keys(&mut app, &["Esc", "Alt-L", "?"]);
-    assert_eq!(app.node(), "looks", "Looks names no fields to search");
+    keys(&mut app, &["Esc", "Esc", "Alt-L", "?"]);
+    assert_eq!(
+        app.node(),
+        "any.find",
+        "the stand-in Looks offers no search"
+    );
 }
 
 #[test]

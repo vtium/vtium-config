@@ -12,7 +12,7 @@ use std::path::Path;
 use parser::Parser;
 use vtium_config::frit::Hinting;
 use vtium_config::outline::{
-    Outline, OutlineRequest, baseline, cell_width, decorations, rasterise,
+    Outline, OutlineRequest, baseline, cell_width, decorations, mark_fixed_pitch, rasterise,
 };
 use vtium_config::resample::{self, METHOD};
 
@@ -25,7 +25,7 @@ fn request(cells: &[(u32, u32)], cover: &[(u32, u32)]) -> OutlineRequest {
         fit: false,
         synth: Default::default(),
         script: Default::default(),
-        font: ttf::test_mono().build().into(),
+        font: mark_fixed_pitch(ttf::test_mono().build()).into(),
         family: "Test Mono".to_owned(),
         cells: cells.to_vec(),
         cover: cover.to_vec(),
@@ -75,10 +75,11 @@ fn the_first_outline_font_sets_the_cell() {
 // to the em, 9.3 inked over 10 pixels and 10.85 over 11
 #[test]
 fn an_outline_cell_is_as_wide_as_the_widest_faces_w() {
-    let regular = ttf::test_mono().build();
+    // monospace faces, which the W rule sizes
+    let regular = mark_fixed_pitch(ttf::test_mono().build());
     let mut bold = ttf::test_mono();
     bold.glyphs[3] = ttf::Glyph::rect(700, 0, 0, 700, 700);
-    let bold = bold.build();
+    let bold = mark_fixed_pitch(bold.build());
     let (r, b) = ((&regular[..], "Test Mono"), (&bold[..], "Test Mono"));
     assert_eq!(cell_width(&[r], 16), Ok(10));
     assert_eq!(cell_width(&[b], 16), Ok(11));
@@ -225,7 +226,8 @@ fn a_face_with_no_w_takes_m_then_0_then_half_the_height() {
         f.glyphs.push(ttf::Glyph::rect(700, 0, 0, 700, 700));
         f.glyphs.push(ttf::Glyph::rect(400, 0, 0, 400, 700));
         f.cmap = cmap.to_vec();
-        f.build()
+        // a monospace face, which the W rule sizes
+        mark_fixed_pitch(f.build())
     };
     let (m, zero) = ((0x4d, 8), (0x30, 9));
     let both = face(&[(0x20, 1), zero, m]);
@@ -289,7 +291,7 @@ fn a_glyph_takes_the_cells_the_terminal_gives_its_character() {
     let mut req = request(&[(0, 20)], &[]);
     let mut font = ttf::test_mono();
     font.cmap.push((0x2190, 6));
-    req.font = font.build().into();
+    req.font = mark_fixed_pitch(font.build()).into();
     let o = rasterise(&req).expect("rasterised");
     let wide = glyph(&o, 0, 0x4e00);
     assert!(wide.wide && !wide.color);
@@ -339,7 +341,7 @@ fn overhanging(right: i16) -> OutlineRequest {
     OutlineRequest {
         cluster_width: Default::default(),
         fit: false,
-        font: font.build().into(),
+        font: mark_fixed_pitch(font.build()).into(),
         ..request(&[(0, 20)], &[])
     }
 }
@@ -410,7 +412,7 @@ fn a_glyph_is_placed_by_its_rounded_advance() {
     font.cmap.sort_unstable();
     let o = rasterise(&OutlineRequest {
         cluster_width: Default::default(),
-        font: font.build().into(),
+        font: mark_fixed_pitch(font.build()).into(),
         ..request(&[(0, 20)], &[])
     })
     .expect("rasterised");
@@ -806,7 +808,11 @@ fn an_answer_reads_back_and_each_malformed_one_is_refused() {
     let mut extra = bytes.clone();
     extra.push(0);
     refused(&extra, &req, "after the last strike");
-    refused(&bytes[..bytes.len() - 1], &req, "cut short");
+    refused(
+        &bytes[..bytes.len() - 1],
+        &req,
+        vtium_font_helper::words::CUT_SHORT,
+    );
     // asked at another cell
     refused(&bytes, &request(&[(0, 12)], &[]), "not asked for");
     refused(&bytes, &request(&[(0, 10), (0, 20)], &[]), "each cell");
@@ -874,7 +880,7 @@ fn the_request_reads_back() {
     other[n - 5] = 3;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown hinting"),
+        Err(vtium_font_helper::words::UNKNOWN_HINTING),
         "a hinting the parser does not know"
     );
     // the synthesis is its fourth byte from the end, bold 1 and italic 2
@@ -894,7 +900,10 @@ fn the_request_reads_back() {
     let mut other = r.encode();
     let n = other.len();
     other[n - 4] = 4;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown synthesis"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_SYNTHESIS)
+    );
     // the script is its third byte from the end, normal 0, superscript 1
     // and subscript 2 (ADR-1202 D2, D5)
     for (script, code) in [
@@ -914,7 +923,10 @@ fn the_request_reads_back() {
     let mut other = r.encode();
     let n = other.len();
     other[n - 3] = 3;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown script"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_SCRIPT)
+    );
     // the cluster width is the byte before its last, double 0 and single
     // 1 (ADR-1006 D8)
     for (rule, code) in [
@@ -934,7 +946,7 @@ fn the_request_reads_back() {
     other[n - 2] = 2;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown cluster width")
+        Err(vtium_font_helper::words::UNKNOWN_CLUSTER_WIDTH)
     );
     let mut long = r.encode();
     long.push(0);
@@ -952,7 +964,10 @@ fn the_parsers_child_rasterises() {
     let mut bad = req.clone();
     bad.font = vec![0; 64].into();
     let e = parser.rasterise(&bad).expect_err("not a font");
-    assert!(e.contains("not a TrueType or OpenType font"), "{e}");
+    assert!(
+        e.contains(vtium_font_helper::words::TRUETYPE_OPENTYPE_FONT),
+        "{e}"
+    );
 }
 
 // A color bitmap is scaled down by vtium-config itself, in premultiplied color,
@@ -1052,7 +1067,7 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
         };
         assert_eq!(
             OutlineRequest::decode(&wrong.encode()),
-            Err("a reach for no cell, or past a cell")
+            Err(vtium_font_helper::words::REACH_NO_CELL_PAST_CELL)
         );
     }
     // a request and an answer under the magics before the reach and the
@@ -1063,16 +1078,25 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
     for magic in [b"VTVOUT6\0", b"VTVOUT7\0", b"VTVOUT8\0", b"VTVOUT9\0"] {
         let mut old = reached.encode();
         old[..8].copy_from_slice(magic);
-        assert_eq!(OutlineRequest::decode(&old), Err("not an outline request"));
+        assert_eq!(
+            OutlineRequest::decode(&old),
+            Err(vtium_font_helper::words::OUTLINE_REQUEST)
+        );
     }
     let mut old = o.encode();
     old[..8].copy_from_slice(b"VTVOUTL3");
-    assert_eq!(Outline::decode(&old, &r), Err("not an outline answer"));
+    assert_eq!(
+        Outline::decode(&old, &r),
+        Err(vtium_font_helper::words::OUTLINE_ANSWER)
+    );
     let mut other = fallback.encode();
     let n = other.len();
     assert_eq!(other[n - 6], 1);
     other[n - 6] = 2;
-    assert_eq!(OutlineRequest::decode(&other), Err("an unknown fit"));
+    assert_eq!(
+        OutlineRequest::decode(&other),
+        Err(vtium_font_helper::words::UNKNOWN_FIT)
+    );
     // the double width is its last byte, 0 or 1
     let mut other = fallback.encode();
     let n = other.len();
@@ -1080,7 +1104,7 @@ fn a_request_with_sizes_and_fit_reads_back_and_a_bad_one_is_refused() {
     other[n - 1] = 2;
     assert_eq!(
         OutlineRequest::decode(&other),
-        Err("an unknown double width")
+        Err(vtium_font_helper::words::UNKNOWN_DOUBLE_WIDTH)
     );
     let double = OutlineRequest {
         double_width: true,

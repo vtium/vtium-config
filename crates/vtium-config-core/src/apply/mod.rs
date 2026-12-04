@@ -16,10 +16,14 @@
 //! --force`. A line `after` and `enable` or `restart` records the
 //! person's answer to Save's question in the TUI: once every file is
 //! written, `apply` enables vtium on each VT a head names, and after a yes
-//! starts and restarts it there ([`crate::vts::after_apply`]).
+//! starts and restarts it there ([`crate::vts::after_apply`]). A line
+//! `trial` and a VT, as `tty3`, names the VT of the console the draft was
+//! saved from, where the trial of the install runs first.
 //!
-//! `apply` runs as root through `sudo vtium-config apply DIR`, and takes
-//! no option that names a path or a program (`crate::cli::root_refusal`).
+//! `apply` runs as root through `sudo vtium-config apply DIR`, or, where
+//! vtium-config already runs as root, as a child of its own on a draft in
+//! a folder of root's own ([`RootDraft`]), and takes no option that names
+//! a path or a program (`crate::cli::root_refusal`).
 //! So it writes only these files: `/etc/vtium/vtium.conf`; the batch file
 //! vtium reads; the frits, in the frits' directory that the installed
 //! vtium.conf names in `font-frits`, else the one the build names, read as
@@ -34,7 +38,9 @@
 //! 1. reads the draft without following a link, takes only regular files
 //!    with names it knows, and bounds each file's size, since root is
 //!    reading a directory the user owns;
-//! 2. refuses the draft, writing nothing, when a file it replaces has
+//! 2. refuses the draft, writing nothing, when another `apply` runs, which
+//!    holds the configuration directory with an exclusive lock from this
+//!    step to its end; and when a file it replaces has
 //!    changed since the draft was made, naming the file. When the draft
 //!    writes or removes a frit, `apply` first checks the frits' directory
 //!    with the walk the console reads a frit through, and holds it open
@@ -57,7 +63,13 @@
 //!    root made of the font's bytes ([`SystemFont`]). A draft that holds
 //!    only system fonts runs no `check-config`, and the batch file's check
 //!    counts each system font the draft writes as there;
-//! 4. writes the system fonts, then the color schemes, then the frits,
+//! 4. when the draft writes vtium.conf or the batch file and a vtium with a
+//!    control socket runs, first tries the candidate there (`trial`): it
+//!    stages vtium.conf and the batch file under the VT's run directory,
+//!    writes the files the draft adds, and writes the rest only once a
+//!    person presses `k` at the machine; without `k` it writes nothing
+//!    more, takes back the files it added, and fails with why. It
+//!    writes the system fonts, then the color schemes, then the frits,
 //!    then the batch file, then
 //!    vtium.conf, so the batch file never activates a scheme and
 //!    vtium.conf never names a frit or a resource that is not yet there,
@@ -78,7 +90,10 @@
 //! 6. for the system's directories, when the manifest records Save's
 //!    answer and it wrote vtium.conf, a frit or a color scheme, takes the
 //!    step on the VTs that answer chose, with the console the build names,
-//!    and prints what became of it in lines `crate::vts` reads back.
+//!    and prints what became of it in lines `crate::vts` reads back. The
+//!    vtium that ran a kept trial reloads them as the trial ends, whether
+//!    it kept the candidate or went back before `installed` came, and each
+//!    other running vtium reloads them.
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
@@ -86,11 +101,19 @@
 //! nothing else, and `apply` writes only the grant, under `/run/vtium`
 //! ([`write_grant_draft`], [`TrialGrant`]).
 //!
+//! A draft whose manifest ends with the line `preview` asks for a preview
+//! of a path ([`preview`]): `apply` checks it as in steps 1 to 3, tries it
+//! as in step 4 with `preview` in place of `trial`, then takes back the
+//! files it added and writes nothing under `/etc`, whatever key was
+//! pressed. It exits 0 where `k` was pressed, and 1 otherwise.
+//!
 //! References:
 //! - ADR-1201 D5: the draft a save becomes, and `apply` as the privileged step.
 //! - ADR-1205 D4, its note of 2026-11-30: the draft that asks root for a trial's grant.
 //! - ADR-1205 D5: the system font's draft, its folder, and the trust check after the write.
 //! - ADR-1205 D5, its note of 2026-11-28: a system font travels with the draft that activates it.
+//! - ADR-1401 D12, its note of 2026-12-03: the trial of an install onto a running vtium.
+//! - ADR-1401 D12, "A preview is a trial that always goes back": the draft of a path's preview.
 //! - ADR-1403 D3: the console's own check judges vtium.conf before `apply` writes it.
 //! - ADR-1403 D8: the manifest line that accepts a vtium.conf with no complete route.
 //! - ADR-1403 D8, its note of 2026-11-28 on Save's last screen: the manifest line that records whether to restart vtium, and the step `apply` takes on the VTs as root.
@@ -103,7 +126,9 @@ mod held;
 mod install;
 mod manifest;
 mod owners;
+pub mod preview;
 mod system_font;
+mod trial;
 
 use std::ffi::OsString;
 use std::io::{self, Write};
@@ -118,7 +143,7 @@ pub(crate) use check::walk_problem;
 pub use grant::{TrialGrant, grant_now, run_dir, write_grant_draft};
 pub use held::Copy;
 pub use install::naming;
-pub use manifest::{MANIFEST, write_draft};
+pub use manifest::{MANIFEST, write_draft, write_preview_draft};
 pub use owners::{invoking_tool, invoking_user, owner_trusted, trusted_owners};
 pub use system_font::{
     Installer, Placement, SystemFont, font_name_refusal, local_fonts, owned_font_folders,
@@ -284,39 +309,51 @@ pub fn command(
     }
 }
 
-/// Installs `plan` at once, as root: the draft written into a directory of
-/// root's own under `/tmp`, then applied, so every file goes through the
-/// checks `apply` makes.
-pub fn install_now(
-    plan: &Plan,
-    targets: &Targets,
-    helper: &Helper,
-    out: &mut dyn Write,
-) -> Result<bool, String> {
-    install_under(
-        Scratch::system()?,
-        plan,
-        targets,
-        helper,
-        &runtime_dir(),
-        out,
-    )
+/// A draft for `apply` that root runs as a child of its own: written into
+/// a directory of root's own under `/tmp`, which goes when this is
+/// dropped, whatever the apply did. Root runs `apply` as a child, as a
+/// user runs it through sudo, so the trial's wait and the signals it holds
+/// never reach the process that saves.
+pub struct RootDraft {
+    /// The folder of root's own that holds the draft, removed when it is
+    /// dropped.
+    _folder: Scratch,
+    draft: PathBuf,
 }
 
-/// [`install_now`] with its draft in `scratch`, which goes when it is
-/// dropped, whatever the apply did, and the private folder for the
-/// check's copies made under `runtime`.
-fn install_under(
-    scratch: Scratch,
-    plan: &Plan,
-    targets: &Targets,
-    helper: &Helper,
-    runtime: &Result<PathBuf, String>,
-    out: &mut dyn Write,
-) -> Result<bool, String> {
-    let draft = write_draft(&scratch.path, plan, targets)
-        .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
-    apply(&draft, targets, helper, runtime, out)
+impl RootDraft {
+    /// The draft that installs `plan` into `targets`.
+    pub fn install(plan: &Plan, targets: &Targets) -> Result<RootDraft, String> {
+        RootDraft::write(|dir| write_draft(dir, plan, targets))
+    }
+
+    /// The draft that previews `plan`, a path applied to the configuration
+    /// in `targets` ([`preview`]).
+    pub fn preview(plan: &Plan, targets: &Targets) -> Result<RootDraft, String> {
+        RootDraft::write(|dir| write_preview_draft(dir, plan, targets))
+    }
+
+    fn write(draft: impl FnOnce(&Path) -> io::Result<PathBuf>) -> Result<RootDraft, String> {
+        let scratch = Scratch::system()?;
+        let draft = draft(&scratch.path)
+            .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
+        Ok(RootDraft {
+            _folder: scratch,
+            draft,
+        })
+    }
+
+    /// The draft's directory, which `apply` takes.
+    pub fn path(&self) -> &Path {
+        &self.draft
+    }
+
+    /// The argv root runs `apply` of this draft with, `program` being
+    /// this binary: `apply DIR` and no option, as sudo runs it, since
+    /// `apply` as root takes no option that names a path or a program.
+    pub fn argv(&self, program: &Path) -> Vec<OsString> {
+        vec![program.into(), "apply".into(), self.draft.clone().into()]
+    }
 }
 
 /// A file read from the draft, checked, waiting to be written, or a frit

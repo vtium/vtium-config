@@ -343,7 +343,7 @@ fn file_rows(screen: &str) -> Vec<String> {
 /// The Looks tab's row of the look `cove`, with its mark where its fonts
 /// are not all active, and the side card's line of its fonts.
 fn look_rows(bench: &mut Bench) -> (String, String) {
-    bench.keys("3 Home Down");
+    bench.keys("3 Home Down Down Down Down");
     let screen = bench.screen();
     let row = screen
         .lines()
@@ -382,8 +382,8 @@ fn none_active(rows: &[String]) -> bool {
 /// The look's row and its card's line of fonts say every font of the
 /// look is active: no mark beside the name, and no count on the card.
 fn look_all_active(row: &str, fonts: &str) -> bool {
-    use vtium_config_core::fontuse::activate::words::not_active;
-    row == "cove" && !(1..=STYLES.len() + 2).any(|n| fonts.contains(&not_active(n)))
+    use vtium_config_tab_looks::words::fonts_not_active;
+    row == "cove" && !(1..=STYLES.len() + 2).any(|n| fonts.contains(&fonts_not_active(n)))
 }
 
 /// The family of the person's own fonts, two of whose styles have a copy
@@ -443,7 +443,7 @@ fn a_change_and_its_undo_reach_both_tabs() {
     let mut bench = Bench::new(machine(&dirs, Family::System, true));
     let (tree, _) = family_rows(&mut bench);
     assert!(none_active(&tree), "{tree:#?}");
-    bench.keys("3 Home Down Enter");
+    bench.keys("3 Home Down Down Down Down Enter");
     bench.keys("A");
     bench.keys("Esc");
     let (row, fonts) = look_rows(&mut bench);
@@ -532,7 +532,7 @@ fn the_font_helper_s_descriptions_reach_both_tabs() {
         row,
         format!(
             "cove · {}",
-            vtium_config_core::fontuse::activate::words::not_active(3)
+            vtium_config_tab_looks::words::fonts_not_active(3)
         ),
         "{fonts}"
     );

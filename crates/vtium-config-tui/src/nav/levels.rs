@@ -33,7 +33,7 @@ pub enum Kind {
 pub fn kind(id: &str) -> Kind {
     match id {
         "any.too-small" => Kind::TooSmall,
-        "any.search" | "any.find" => Kind::Typing,
+        "any.search" | "any.search.list" | "any.find" => Kind::Typing,
         _ if id.starts_with("any.question.") => Kind::Question,
         _ if id.starts_with("any.menu.") && !id.starts_with("any.menu.file.manage") => Kind::Menu,
         _ if id.ends_with(".typing") => Kind::Typing,

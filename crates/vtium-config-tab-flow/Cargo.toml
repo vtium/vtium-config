@@ -20,8 +20,8 @@ vtium-config-widgets.workspace = true
 # the flow that a vtium.conf and the devices present make.
 vtium-config-core.workspace = true
 # The glob of a rule's match, by which a part finds the devices it
-# matches, as vtium matches them; the crate vtium-config-core already
-# links.
+# matches, as vtium matches them, and the built-in looks a terminal can
+# choose; the crate vtium-config-core already links.
 vtium-settings.workspace = true
 # The buffer of cells, the Rect and the Frame the tab draws into. Only
 # their `std` feature, as vtium-config builds them.
@@ -41,5 +41,8 @@ test-hooks = []
 # The screen map's machine and the large machine, each a Shared over a
 # desk kept in memory, which the screen tests draw.
 vtium-config-core = { workspace = true, features = ["fixture"] }
+# The listing of the devices in a stand-in sysfs, by which the browser
+# demo's guest is read as vtium reads it.
+vtium-platform.workspace = true
 # The crate's own test hooks, for its integration tests.
 vtium-config-tab-flow = { path = ".", features = ["test-hooks"] }

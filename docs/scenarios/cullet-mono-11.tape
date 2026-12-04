@@ -10,9 +10,8 @@ Expect At looks.look
 Down
 Enter
 Expect At looks.look.list
-Type "?"
+Ctrl+F
 Type "cullet"
-Enter
 Enter
 Expect "cullet-mono"
 Down

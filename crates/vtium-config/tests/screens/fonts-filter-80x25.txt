@@ -1,25 +1,25 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ 5 fonts found
- ┌────────────────────────┐tion's fonts: 1 missing│
- │ ● All fonts            │ fonts · 2 active      │ A filter other than All
- │ ○ Bitmap fonts         │ font · 0 active       │ fonts leaves out each font
- │ ○ Outline fonts        │ fonts · 2 active      │ the font helper has not
- │ ○ Monospaced fonts     │ fonts · 2 active      │ described.
- │ ○ Proportional fonts   │ fonts · 2 active      │
- │ ○ Nerd Fonts           │ font · 0 active       │ [Enter] lists the filters
- │ ○ Powerline fonts      │ font · 0 active       │
- │ ○ Color emoji fonts    │ font set names it     │
- │ ○ Box-drawing fonts    │ missing · big         │
- │ ○ Fonts for Latin      │────────────────────── │
- │ ○ Fonts for Greek      │ fonts                 │
-┌│ ○ Fonts for Cyrillic   │─────────────────────┐ │
-││ ○ Fonts for Armenian   │                     │ │
-││ ○ Fonts for Hebrew     │                     │ │
-││ ○ Fonts for Arabic     │                     │ │
-││ ○ Fonts for Devanagari │                     │ │
-││ ○ Fonts for Bengali    │                     │ │
-││ ○ Fonts for Gurmukhi   │                     │ │
-└└ ↓ 18 more ─────────────┘─────────────────────┘ │
+ Show: All fonts ▾             6 fonts · 3 active │ 5 fonts found
+ ┌────────────────────────────┐'s fonts: 1 missing│
+ │ ● All fonts                │ts · 1 active      │ A filter other than All
+ │ ○ Bitmap fonts             │t · 0 active       │ fonts leaves out each font
+ │ ○ Outline fonts            │t · 1 active       │ the font helper has not
+ │ ○ Monospaced fonts         │ts · 2 active      │ described.
+ │ ○ Proportional fonts       │ts · 2 active      │
+ │ ○ Nerd Fonts               │t · 0 active       │ [Enter] lists the filters
+ │ ○ Powerline fonts          │t · 0 active       │
+ │ ○ Color emoji fonts        │t set names it     │
+ │ ○ Box-drawing fonts        │sing · big         │
+ │ ○ Fonts for Latin          │────────────────── │
+ │ ○ Fonts for Greek          │ts                 │
+┌│ ○ Fonts for Cyrillic       │─────────────────┐ │
+││ ○ Fonts for Armenian       │                 │ │
+││ ○ Fonts for Hebrew         │                 │ │
+││ ○ Fonts for Arabic         │                 │ │
+││ ○ Fonts for Devanagari     │                 │ │
+││ ○ Fonts for Bengali        │                 │ │
+││ ○ Fonts for Gurmukhi       │                 │ │
+└└ ↓ 18 more ─────────────────┘─────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit

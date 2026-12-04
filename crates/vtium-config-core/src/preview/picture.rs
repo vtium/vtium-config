@@ -12,7 +12,10 @@
 //! the step asks for a line of text instead ([`Effect::Summary`]). One
 //! picture is drawn at a time, the one asked for last is not asked for
 //! again, and a picture that comes after the highlight moved on is not
-//! shown: the next is asked for.
+//! shown: the next is asked for. A look's size whose place holds no
+//! picture, such as the line under a look's open card, still asks for the
+//! cell, so the line beside it can name the cell and the grid, and asks
+//! for no picture.
 //!
 //! The steps return an [`Answer`]: the effects for the loop, the picture
 //! to show at its place or the one to delete, and a message for the
@@ -29,7 +32,8 @@
 use vtium_font::Cell;
 
 use super::{
-    Covered, GRID_MAX, PREVIEW_SCREEN, Place, Preview, Wanted, console, display, height_of, words,
+    Covered, GRID_MAX, PREVIEW_SCREEN, Place, Preview, SchemeColors, Wanted, console, display,
+    height_of, words,
 };
 use crate::specimen::pointers::Got;
 use crate::specimen::{Outcome, Picture, Shot, Summary};
@@ -46,6 +50,13 @@ pub struct Asked {
     /// The script cards asked for with the detailed specimen, and their
     /// places, so a card that comes, goes or moves asks again.
     pub cards: Vec<super::Card>,
+    /// Where the open document has the console take Braille from, which
+    /// the Braille card draws by, so a change to it asks again.
+    pub braille: Option<vtium_font::Source>,
+    /// The place holds a picture, so moving from a place that holds one
+    /// to one that holds none, such as from the Looks list to a look's
+    /// card, asks again.
+    pub room: bool,
 }
 
 /// What the line beside a picture says: the display, the size, the cell
@@ -184,6 +195,18 @@ pub struct Pictures {
 }
 
 impl Pictures {
+    /// What grey characters and boxes mean, while the picture asked for
+    /// last is the detailed specimen, which draws them, on its way or on
+    /// the screen: [`words::DETAIL_MARKS`]. `None` while no picture comes,
+    /// or it is another.
+    pub fn marks(&self) -> Option<&'static str> {
+        let detailed = self
+            .asked
+            .as_ref()
+            .is_some_and(|a| a.wanted.detail && a.graphics);
+        (detailed && self.unpictured.is_none()).then_some(words::DETAIL_MARKS)
+    }
+
     /// Deletes the picture on the screen, if one shows.
     pub(super) fn drop_picture(&mut self) -> Answer {
         Answer {
@@ -236,6 +259,8 @@ impl Pictures {
             return self.drop_picture();
         }
         let console = &shared.console;
+        let max = place.max(preview.facts.cell_px);
+        let room = max.0 > 0 && max.1 > 0;
         let asked = preview.wanted().map(|wanted| Asked {
             cards: if wanted.detail {
                 preview.cards.to_vec()
@@ -246,6 +271,8 @@ impl Pictures {
             grid: preview.facts.grid,
             cell_px: preview.facts.cell_px,
             graphics: console.graphics,
+            braille: crate::specimen::braille_source(shared.document().text()),
+            room,
         });
         if asked == self.asked || self.drawing {
             return if after_pointers && !self.drawing {
@@ -272,10 +299,18 @@ impl Pictures {
             self.drawing = true;
             return Answer::effect(Effect::Summary { font, height });
         }
-        let max = place.max(preview.facts.cell_px);
-        if max.0 == 0 || max.1 == 0 {
-            self.caption = None;
+        if !room {
             self.unpictured = Some(Unpictured::NoRoom);
+            // a look's size asks for its cell all the same, for the line
+            // that names the cell and the grid
+            if matches!(preview.source, super::Source::Size { .. }) {
+                self.drawing = true;
+                return Answer {
+                    effects: vec![Effect::Cell { font, height }],
+                    ..self.drop_picture()
+                };
+            }
+            self.caption = None;
             return self.drop_picture();
         }
         self.drawing = true;
@@ -289,6 +324,7 @@ impl Pictures {
                     after: c.after,
                     max: c.place.max(preview.facts.cell_px),
                     cluster_width: shared.cluster_width(),
+                    braille: asked.braille,
                 })
                 .collect();
             return Answer::effect(Effect::Specimen {
@@ -367,6 +403,13 @@ impl Pictures {
             grid,
             outcome: None,
         });
+        // a place that holds no picture keeps the line alone
+        let max = place.max(preview.facts.cell_px);
+        if max.0 == 0 || max.1 == 0 {
+            self.drawing = false;
+            self.unpictured = Some(Unpictured::NoRoom);
+            return self.drop_picture();
+        }
         // the Looks and Effects tabs draw a nominal screen of sample
         // content at the change's cell, and the caption still counts the
         // real display's grid; elsewhere the loop draws vtium-config's own
@@ -389,10 +432,16 @@ impl Pictures {
             display: shown_on,
             grid,
             screen,
-            palette: vtium_settings::setting(preview.shared.document().text(), "palette")
-                .unwrap_or_default(),
+            // a look's own colors, else the palette the document names
+            palette: wanted.colors.unwrap_or_else(|| {
+                let named = vtium_settings::setting(preview.shared.document().text(), "palette")
+                    .and_then(|name| vtium_term::Palette::named(&name));
+                SchemeColors::of(&named.unwrap_or_default())
+            }),
             color: preview.facts.color,
             max: place.max(preview.facts.cell_px),
+            // a look's picture fills its place in the look's background
+            fill: wanted.colors.is_some(),
             filter: wanted.filter,
         };
         Answer::effect(if sample {
@@ -414,10 +463,15 @@ impl Pictures {
         let mut out = self.drop_picture();
         // a picture of a change no longer highlighted is not shown: the
         // next is asked for
-        let current = self
-            .asked
-            .as_ref()
-            .is_some_and(|a| preview.wanted().as_ref() == Some(&a.wanted));
+        // nor is one drawn for a place that held a picture, now that the
+        // place holds none
+        let max = place.max(preview.facts.cell_px);
+        let current = max.0 > 0
+            && max.1 > 0
+            && self
+                .asked
+                .as_ref()
+                .is_some_and(|a| preview.wanted().as_ref() == Some(&a.wanted));
         if !current {
             return out;
         }

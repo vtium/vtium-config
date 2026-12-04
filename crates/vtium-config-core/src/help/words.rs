@@ -115,7 +115,7 @@ pub const INSTALL_DOES: &str = "check the draft and install it as /etc/vtium/vti
 
 /// What `install` does, its arguments and its options, in whole sentences:
 /// the body of `--help install` and of its part of vtium-config(1).
-pub const INSTALL_DETAIL: &str = "Checks the current draft with vtium check-config, then installs it with sudo vtium-config apply DIR, which asks for your password (as root, it installs without sudo). It does not install a draft that fails the check (exit 1), or a draft made before the installed file last changed (exit 3). A missing installed file has not changed, because installing the draft overwrites nothing. --overwrite installs a draft made before the installed file last changed, over that change; vtium-config keeps the file it replaces, as it keeps every file an install replaces. update brings that change into the draft instead. When the check exits 6, because its only warnings are about fonts that a font set needs and this machine lacks, install shows the warnings and installs the draft anyway. It exits 4 when sudo refuses. A draft whose only problem is that it has no complete path, so that no connected keyboard can type into a terminal on a connected display, is the one exception. At a terminal, install asks before it installs that draft. --force installs it without asking. Without a terminal and without --force, install refuses it (exit 1). vtium-config keeps the file it replaces, so restore can bring it back. vtium reads vtium.conf only when it starts on a VT. So after it installs /etc/vtium/vtium.conf, install enables vtium with sudo vtium console enable on each VT a head names where vtium is not enabled, and shows what vtium console says, refusals included. At a terminal, it then asks whether to start vtium on those VTs and restart it where it runs, so the new file applies now. Sessions keep running, but each screen loses its scrollback. Without a terminal, install prints those commands instead.";
+pub const INSTALL_DETAIL: &str = "Checks the current draft with vtium check-config, then installs it with sudo vtium-config apply DIR, which asks for your password (as root, it installs without sudo). It does not install a draft that fails the check (exit 1), or a draft made before the installed file last changed (exit 3). A missing installed file has not changed, because installing the draft overwrites nothing. --overwrite installs a draft made before the installed file last changed, over that change; vtium-config keeps the file it replaces, as it keeps every file an install replaces. update brings that change into the draft instead. When the check exits 6, because its only warnings are about fonts that a font set needs and this machine lacks, install shows the warnings and installs the draft anyway. It exits 4 when sudo refuses. A draft whose only problem is that it has no complete path, so that no connected keyboard can type into a terminal on a connected display, is the one exception. At a terminal, install asks before it installs that draft. --force installs it without asking. Without a terminal and without --force, install refuses it (exit 1). vtium-config keeps the file it replaces, so restore can bring it back. After it installs /etc/vtium/vtium.conf, install asks each running vtium to reload it, and says what each one applied now and what waits for the next session or a restart. The sessions keep running. install then enables vtium with sudo vtium console enable on each VT a head names where vtium is not enabled, and shows what vtium console says, refusals included. At a terminal, it then asks whether to start vtium on those VTs, and to restart it where a changed key waits for a restart or where a vtium runs that cannot reload. A restart keeps the sessions running, but each screen loses its scrollback. Without a terminal, install prints those commands instead.";
 
 /// The example `--help install` and vtium-config(1) give of `install`.
 pub const INSTALL_EXAMPLE: &str = "vtium-config install";
@@ -559,7 +559,7 @@ pub const NEW_FRIT_ASK_DOES: &str = "open the full-screen tool at its new font s
 
 /// What `new-frit` does, its arguments and its options, in whole sentences:
 /// the body of `--help new-frit` and of its part of vtium-config(1).
-pub const NEW_FRIT_DETAIL: &str = "Makes a font set from the fonts, in order: each later font supplies characters the earlier ones lack. A FONT is a family name, or a source as a font set file writes it (kbd:ter-v16n, builtin:unifont). --name names the font set; without it, the name comes from the first font. --cell and --size set the character size. Each --layer adds a layer from the layers folder of the font sets' directory, such as nerd-symbols or noto-emoji. The layers follow the fonts in the order of their roles: scripts, then symbols, then emoji, then the fallback, whatever order you give them in. --from takes a font set file you wrote, and --template prints one to start from. vtium-config checks the font set before it saves anything. The font set then waits in your draft, in ~/.config/vtium/drafts/DRAFT.frits/, and install installs it with the draft. new-frit prints what the check of the draft finds and how the draft stands.";
+pub const NEW_FRIT_DETAIL: &str = "Makes a font set from the fonts, in order: each later font supplies characters the earlier ones lack. A FONT is a family name, or a source as a font set file writes it (kbd:ter-v16n, builtin:vtium-builtin). --name names the font set; without it, the name comes from the first font. --cell and --size set the character size. Each --layer adds a layer from the layers folder of the font sets' directory, such as nerd-symbols or noto-emoji. The layers follow the fonts in the order of their roles: scripts, then symbols, then emoji, then the fallback, whatever order you give them in. --from takes a font set file you wrote, and --template prints one to start from. vtium-config checks the font set before it saves anything. The font set then waits in your draft, in ~/.config/vtium/drafts/DRAFT.frits/, and install installs it with the draft. new-frit prints what the check of the draft finds and how the draft stands.";
 
 /// The example `--help new-frit` and vtium-config(1) give of `new-frit`.
 pub const NEW_FRIT_EXAMPLE: &str = "vtium-config new-frit unifont --name my-font --size 14";
@@ -659,7 +659,7 @@ pub const DEACTIVATE_DOES: &str = "stop vtium using a resource";
 
 /// What `deactivate` does, its arguments and its options, in whole sentences:
 /// the body of `--help deactivate` and of its part of vtium-config(1).
-pub const DEACTIVATE_DETAIL: &str = "Deactivates, in the draft, each resource that a PATH names. From the next login after you install the change, vtium no longer uses the resource: it treats a font as a missing font, and any other resource as a file that does not exist. When a look uses the resource, deactivate names the look. It can tell this for a font that a font set names by its path, for a color scheme, and for a color map or shader that the look's vtlook names. It cannot tell this for a font that a font set names by its family. The built-in font is always active, and deactivate refuses it. The change waits in the draft until you install it, and revert drops it. --dry-run shows the change without saving it, and --install installs the draft afterwards.";
+pub const DEACTIVATE_DETAIL: &str = "Deactivates, in the draft, each resource that a PATH names. Once you install the change, vtium no longer uses the resource: it treats a font as a missing font, and any other resource as a file that does not exist. When a look uses the resource, deactivate names the look. It can tell this for a font that a font set names by its path, for a color scheme, and for a color map or shader that the look's vtlook names. It cannot tell this for a font that a font set names by its family. The built-in font is always active, and deactivate refuses it. The change waits in the draft until you install it, and revert drops it. --dry-run shows the change without saving it, and --install installs the draft afterwards.";
 
 /// The example `--help deactivate` and vtium-config(1) give of `deactivate`.
 pub const DEACTIVATE_EXAMPLE: &str =
@@ -730,21 +730,23 @@ pub const APPLY_DETAIL: &str = "Checks the draft in DIR and installs it. A comma
 /// The example `--help apply` and vtium-config(1) give of `apply`.
 pub const APPLY_EXAMPLE: &str = "sudo vtium-config apply /home/me/.local/state/vtium/drafts/1";
 
-// serve
-/// How `serve` is written, in the usage `--help` prints, `--help serve`,
-/// the Help tab's Commands and vtium-config(1).
-pub const SERVE_FORM: &str = "serve";
+// activate-shipped
+/// How `activate-shipped` is written, in the usage `--help` prints,
+/// `--help activate-shipped`, the Help tab's Commands and vtium-config(1).
+pub const ACTIVATE_SHIPPED_FORM: &str = "activate-shipped";
 
-/// What `serve` does, beside its form in the usage, the Help tab's
-/// Commands and vtium-config(1).
-pub const SERVE_DOES: &str = "draw characters for the console (vtium starts it)";
+/// What `activate-shipped` does, beside its form in the usage, the Help
+/// tab's Commands and vtium-config(1).
+pub const ACTIVATE_SHIPPED_DOES: &str =
+    "after an upgrade, activate what vtium newly ships (as root)";
 
-/// What `serve` does, its arguments and its options, in whole sentences:
-/// the body of `--help serve` and of its part of vtium-config(1).
-pub const SERVE_DETAIL: &str = "Draws a font set's characters for the console: vtium starts it as its font helper. It takes no argument; running it by hand does nothing useful.";
+/// What `activate-shipped` does, in whole sentences: the body of `--help
+/// activate-shipped` and of its part of vtium-config(1).
+pub const ACTIVATE_SHIPPED_DETAIL: &str = "Adds to /etc/vtium/batch.conf each resource that this vtium ships and the version before it did not, such as a new shader or color scheme. The package runs it as root after each upgrade. A resource that root deactivated stays inactive, and so does one that batch.conf turns off with a - line. It replaces batch.conf in one step and keeps the earlier file as /etc/vtium/batch.conf.bak, so copying that file back undoes the change. It keeps the list of the files vtium shipped in /var/lib/vtium/shipped.conf, which tells the next upgrade what is new. Without batch.conf, vtium already uses every resource it ships, so the command writes nothing. It prints nothing when nothing is new.";
 
-/// The example `--help serve` and vtium-config(1) give of `serve`.
-pub const SERVE_EXAMPLE: &str = "vtium-config serve";
+/// The example `--help activate-shipped` and vtium-config(1) give of
+/// `activate-shipped`.
+pub const ACTIVATE_SHIPPED_EXAMPLE: &str = "sudo vtium-config activate-shipped";
 
 // report
 /// How `report` is written, in the usage `--help` prints, `--help report`,

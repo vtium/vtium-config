@@ -1,13 +1,13 @@
 == map machine, 100×30: looks-resources (keys: 3 End)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Pointer theme stray                                             
-   big · 1 font not active        │                                                                 
+   builtin · built in             │ Pointer theme stray                                             
+   big · 1 font missing           │                                                                 
  Font sets                        │ Folder    /usr/share/icons/stray                                
    broken                         │           every file in it is active while the folder is        
    latin1                         │ State     ○ not active · fails trust                            
    minspec-16                     │ Trust     /usr/share/icons/stray/cursors/left_ptr: this symbol… 
-   proof                          │ Used by   no look                                               
+   proof · 1 font missing         │ Used by   no look                                               
    tiny5                          │                                                                 
  Color schemes                    │ vtium treats a theme that fails the trust rule as missing.      
    legacy                         │                                                                 
@@ -28,11 +28,11 @@
    Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
    stray                          │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbb..............................bbbbbbbbbbbbbbbbbbb.............................................
+....................................bbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
@@ -59,12 +59,12 @@
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: looks-resources (keys: 3 End)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
    minspec-16             │ Pointer theme stray                                 
-   proof                  │                                                     
+   proof · 1 font missing │                                                     
    tiny5                  │ Folder    /usr/share/icons/stray                    
  Color schemes            │           every file in it is active while the fol… 
    legacy                 │ State     ○ not active · fails trust                
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
    Theme-38                       │ └─────────────────────────────────────────────────────────────┘ 
    Theme-39                       │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit 
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr....bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: looks-resources (keys: 3 End)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────

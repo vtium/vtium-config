@@ -14,15 +14,25 @@
 //! The tab lists the effects a look can use, in four groups of one list:
 //! the vtlooks, No filter first, then the presets, then the
 //! administrator's; the color maps; the shaders; and the filters vtium
-//! declares, the color filters it builds and the spatial filters it plans,
-//! which show though no vtlook names them. Beside the list sits
+//! knows, the color filters built into it and the spatial filters of the
+//! shader files found, which show though no vtlook names them. Beside the
+//! list sits
 //! the highlighted vtlook's filter chain, left to right in the order vtium
 //! runs it, with a line for each filter's settings under it and the
 //! picture of the sample screen through it after them. On a color map or
 //! a shader the same place shows the facts its detail lists, and on a
-//! filter its settings and the vtlooks that name it. A filter vtium does
-//! not build yet is marked planned, in words: a vtlook can name it, and
-//! vtium reads it and does nothing with it yet.
+//! filter its settings and the vtlooks that name it. Each filter says in
+//! words whether vtium draws it and on which paths: both paths draw the
+//! color filters, the GPU path every spatial filter, and the CPU path the
+//! package's scanlines and mask. A filter vtium declares with no shader
+//! file, `crt`, is marked so: a vtlook can name it, and vtium draws the
+//! vtlook without it. A shader whose header says it reads the time or its
+//! previous frame is animated, and so is a vtlook that holds one. The
+//! vtlook's row and chain mark it, and a line says what it costs: the
+//! console redraws the screen at each refresh while it shows the vtlook.
+//! The picture beside the list is still, the vtlook's first frame at time
+//! 0, and the console shows the motion. A shader's or a filter's facts and
+//! detail say what it reads.
 //!
 //! The filter line above the list opens the list of groups in the list
 //! box, Enter on an item opens its detail, which changes nothing, and
@@ -47,9 +57,13 @@
 //!   beside the list, left to right.
 //! - ADR-1403 D11, "Search, on ?": the Effects list matches its items'
 //!   names.
-//! - ADR-1304 D13: the slices the planned filters wait for.
-//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
-//!   tab before vtium builds them.
+//! - ADR-1304 D11, its note of 2026-11-30: a spatial filter shows as built
+//!   once vtium draws it, and a shader's detail shows its header,
+//!   parameters and license.
+//! - ADR-1304 D3, the maintainer's decision of 2026-11-30: the CPU path
+//!   draws scanlines and the mask.
+//! - ADR-1305 D8, its note of 2026-12-01: the tab draws an animated look's
+//!   picture at time 0 and marks the look as animated.
 
 pub mod chain;
 pub mod detail;
@@ -84,7 +98,7 @@ const NODE_GROUPS: &str = "effects.filter";
 /// The node of an item's detail.
 const NODE_DETAIL: &str = "effects.effect";
 /// The node of the list box's search row while the person types in it.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 
 /// The left pane's width: the list's columns, before the rule.
 pub const LIST_CELLS: u16 = 32;
@@ -256,7 +270,9 @@ impl Effects {
 
     /// The picture's frame in the side pane, under its lines, where the
     /// highlighted item has a picture and the pane has the rows for it: a
-    /// vtlook, a color map, or the filter line's plain sample screen.
+    /// vtlook, a color map, or the filter line's plain sample screen. The
+    /// row under the frame stays free for the line that says what the
+    /// picture shows, such as the filters it leaves out where no GPU works.
     fn picture_frame(&self, shared: &Shared) -> Option<Rect> {
         if self.open != Open::Nothing {
             return None;
@@ -273,7 +289,11 @@ impl Effects {
         let used =
             u16::try_from(self.side(shared, usize::from(side.width)).len()).unwrap_or(u16::MAX);
         let top = if used == 0 { 0 } else { used.saturating_add(1) };
-        let rows = side.height.saturating_sub(top).min(PICTURE_ROWS);
+        let rows = side
+            .height
+            .saturating_sub(top)
+            .saturating_sub(1)
+            .min(PICTURE_ROWS);
         (rows >= PICTURE_MIN)
             .then(|| Rect::new(side.x, side.y.saturating_add(top), side.width, rows))
     }
@@ -440,8 +460,18 @@ impl Tab<Shared, Action, Command> for Effects {
             );
         }
         if let Some(rect) = self.picture_frame(shared) {
+            let effects = &shared.found.effects;
             let title = match self.highlighted(shared) {
-                Some(item) => words::on_sample(&list::name(&shared.found.effects, item)),
+                // an animated vtlook's picture is its first frame, at time 0
+                Some(item @ Item::Vtlook(i))
+                    if effects
+                        .vtlooks
+                        .get(i)
+                        .is_some_and(|v| v.motion().animated()) =>
+                {
+                    words::on_sample_first_frame(&list::name(effects, item))
+                }
+                Some(item) => words::on_sample(&list::name(effects, item)),
                 None => words::SAMPLE_PLAIN.to_owned(),
             };
             Block::bordered()
@@ -504,9 +534,11 @@ impl Tab<Shared, Action, Command> for Effects {
                         .get(i)
                         .map_or_else(String::new, |v| words::find_vtlook(v.from)),
                     Item::Map(_) => words::FIND_MAP.to_owned(),
-                    Item::Shader(_) => words::FIND_SHADER.to_owned(),
-                    Item::Filter(_) => list::known(item).map_or_else(String::new, |k| {
-                        words::find_filter(k.declaration.layer, !list::planned(&k))
+                    Item::Shader(i) => {
+                        words::find_shader(list::shader_motion(effects, i).animated()).to_owned()
+                    }
+                    Item::Filter(_) => list::known(effects, item).map_or_else(String::new, |k| {
+                        words::find_filter(k.declaration.layer, k.built, k.motion.animated())
                     }),
                 };
                 FindItem {

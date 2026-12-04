@@ -35,7 +35,7 @@ use vtium_config_core::apply::Placement;
 use vtium_config_core::flowmodel::Present;
 use vtium_config_core::ui::{Action, Change, Command, Effect, Live, Op, Shared};
 use vtium_config_tui::BoxTab;
-use vtium_config_tui::app::{App, Event, Size};
+use vtium_config_tui::app::{App, Event, MIN_SIZE as MIN, Size};
 use vtium_config_tui::live::machine::{self, Ready};
 use vtium_config_tui::live::{WAIT, using, words as live_words};
 use vtium_config_widgets::keys::{Decoder, Event as Input, Key, Reply};
@@ -363,7 +363,7 @@ fn answered(app: &mut App, console: &mut Stand, out: Vec<Effect>) -> Vec<Effect>
 /// 11 pt, on the screen map's machine.
 fn used(app: &mut App) -> Vec<Effect> {
     keys(app, &["Alt-L"]);
-    press(app, Key::char('u'))
+    common::use_look(app)
 }
 
 /// A vtium console that answered the questions at start with `font`.
@@ -591,22 +591,64 @@ fn esc_any_other_key_or_a_click_puts_the_console_back_and_writes_nothing() {
     }
 }
 
-// Below the minimum size the question cannot show, so the console goes
-// back as Esc would put it, and `q` there quits or asks as on any screen.
+// A look that leaves the console below the minimum size still counts
+// down: the question takes the screen and says the grid the look gives
+// beside the countdown. Enter there keeps the look, and any other key, `q`
+// too, puts the console back, as on any screen of the countdown.
+//
+// References:
+// - ADR-1201 D3: below the minimum size the screen shows only what it needs.
+// - ADR-1201 D4, its note of 2026-11-29: the countdown, Enter keeps the look, any other key puts the console back.
 #[test]
-fn shrinking_below_the_minimum_puts_the_console_back() {
+fn a_look_below_the_minimum_asks_with_the_grid_it_gives() {
+    let small_question = |left: u8| live_words::keep_small_question(left, 64, 20, MIN.0, MIN.1);
+    // the screen's rows joined by spaces, as the question reads across
+    // them
+    let read = |app: &App| {
+        text(app)
+            .lines()
+            .map(str::trim_end)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for (key, keeps) in [("Enter", true), ("q", false), ("Esc", false)] {
+        let mut app = live(Machine::Map, MAP);
+        with_evening(&mut app);
+        used(&mut app);
+        took(&mut app, "proof");
+        let out = app.event(Event::Resize(Size::grid(64, 20)));
+        assert!(out.is_empty(), "{key}: the countdown goes on: {out:?}");
+        assert!(app.live().using.is_some(), "{key}");
+        assert_eq!(app.node(), "any.use", "{key}");
+        let screen = read(&app);
+        assert!(screen.contains(&small_question(using::TICKS)), "{screen}");
+        assert_eq!(app.event(Event::Timeout), [Effect::Wait(using::TICK)]);
+        let screen = read(&app);
+        assert!(
+            screen.contains(&small_question(using::TICKS - 1)),
+            "{screen}"
+        );
+        let out = keys(&mut app, &[key]);
+        assert!(app.live().using.is_none(), "{key}");
+        if keeps {
+            assert_eq!(
+                out.first(),
+                Some(&Effect::Write(kept("proof"))),
+                "{key}: {out:?}"
+            );
+            assert_eq!(look_of(&app, HEAD).as_deref(), Some("evening"));
+            assert_eq!(app.node(), "any.too-small");
+        } else {
+            assert_eq!(out, [Effect::Write(back(START))], "{key}");
+            assert_eq!(look_of(&app, HEAD).as_deref(), Some("big"));
+        }
+    }
+    // at the minimum size the question is the usual one
     let mut app = live(Machine::Map, MAP);
     used(&mut app);
     took(&mut app, "proof");
-    let out = app.event(Event::Resize(Size::grid(79, 24)));
-    assert_eq!(out.first(), Some(&Effect::Write(back(START))), "{out:?}");
-    assert!(app.live().using.is_none());
-    assert_eq!(app.node(), "any.too-small");
-    assert!(press(&mut app, Key::char('q')).is_empty(), "q asks first");
-    assert_eq!(
-        app.nav().question().map(|q| q.node),
-        Some("any.question.quit")
-    );
+    app.event(Event::Resize(Size::grid(80, 25)));
+    assert!(text(&app).contains(&live_words::keep_question(using::TICKS)));
 }
 
 // Below the minimum size, `[u]` puts back the console's font where
@@ -626,17 +668,11 @@ fn u_below_the_minimum_puts_back_a_kept_look_and_says_so_only_then() {
     assert_eq!(app.node(), "any.too-small");
     let offered = |app: &App| text(app).contains(vtium_config_tui::words::PUT_FONT_BACK);
     assert!(offered(&app), "{}", text(&app));
-    assert_eq!(
-        press(&mut app, Key::char('u')),
-        [Effect::Write(switch(START))]
-    );
+    assert_eq!(common::use_look(&mut app), [Effect::Write(switch(START))]);
     assert!(!app.live().kept, "no kept look is left to give back");
     reply(&mut app, Reply::Font(START.into()));
     assert!(!offered(&app), "{}", text(&app));
-    assert!(
-        press(&mut app, Key::char('u')).is_empty(),
-        "nothing to put back"
-    );
+    assert!(common::use_look(&mut app).is_empty(), "nothing to put back");
 }
 
 #[test]
@@ -769,6 +805,66 @@ fn a_kept_look_that_is_not_saved_goes_back_and_stays_in_the_draft() {
     )))));
     assert!(keys(&mut app, &["Enter"]).is_empty(), "the look stays");
     assert_eq!(press(&mut app, Key::char('q')), [Effect::Exit(0)]);
+}
+
+// Once Save's reload applied a kept look, vtium-config resets the
+// console's colors with OSC 104, 110 and 111, so the console draws the
+// scheme the configuration now names, and a later reload reaches it too. A save after
+// which no vtium reloaded leaves the colors as they are.
+//
+// References:
+// - ADR-1406 D9: Use's colors give way to the saved scheme after Save's reload.
+// - ADR-1406 D4: a color a program set stays through a reload until the program resets it.
+#[test]
+fn a_kept_look_s_reload_resets_the_console_s_colors() {
+    use vtium_config_core::vts::{Outcome, Reload};
+    use vtium_config_tui::save::{Came, Saved, Step};
+    use vtium_settings::control::Answer;
+    let kept_and_saved = |outcome: Option<Outcome>| {
+        let mut app = live(Machine::Map, MAP);
+        with_evening(&mut app);
+        used(&mut app);
+        took(&mut app, "proof");
+        keys(&mut app, &["Enter"]);
+        let installed = app.shared().document().installed().clone();
+        app.event(Event::Save(Came::Read(Ok(installed))));
+        press(&mut app, Key::ctrl('s'));
+        let document = app.shared().document();
+        let installed = vtium_config_tui::player::scratch::would_install(
+            document.installed(),
+            document.content(),
+        );
+        app.event(Event::Save(Came::Saved(Ok(Saved {
+            installed,
+            said: String::new(),
+            step: Step::Done(outcome),
+        }))));
+        keys(&mut app, &["Enter"])
+    };
+    let answered = |answer: Answer| Outcome {
+        reloaded: [(1, Reload::Answered(answer))].into_iter().collect(),
+        ..Outcome::default()
+    };
+    assert_eq!(
+        kept_and_saved(Some(answered(Answer::Ok(Vec::new())))),
+        [Effect::Write(
+            b"\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\".to_vec()
+        )],
+        "the reload applied the look"
+    );
+    for outcome in [
+        None,
+        Some(answered(Answer::NotAllowed)),
+        Some(Outcome {
+            reloaded: [(1, Reload::Unanswered)].into_iter().collect(),
+            ..Outcome::default()
+        }),
+    ] {
+        assert!(
+            kept_and_saved(outcome.clone()).is_empty(),
+            "no reload applied: {outcome:?}"
+        );
+    }
 }
 
 // A kept look in the font set the console drew at start, at another size,
@@ -908,7 +1004,7 @@ fn u_says_why_where_the_console_cannot_take_the_look_and_sends_nothing() {
         Some(live_words::kept_its_font(START, "proof"))
     );
     assert_eq!(
-        press(&mut app, Key::char('u')),
+        common::use_look(&mut app),
         [use_switch("11", "proof"), Effect::Wait(using::TICK)]
     );
 }
@@ -1041,7 +1137,7 @@ fn a_console_that_gives_no_answer_in_time_stops_use() {
     assert_eq!(app.event(Event::Timeout), []);
     assert_eq!(app.shared().message, Some(live_words::no_answer()));
     assert_eq!(
-        press(&mut app, Key::char('u')),
+        common::use_look(&mut app),
         [Effect::Wait(using::TICK)],
         "the second switch waits for the first one's answers"
     );
@@ -1356,7 +1452,8 @@ fn the_question_of_use_counts_down_on_the_message_row() {
         "live-use",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             took(app, "proof");
             for _ in 0..3 {
                 app.event(Event::Timeout);
@@ -1379,7 +1476,8 @@ fn the_question_of_use_holds_its_line_at_100_by_30_and_80_by_25() {
         for size in SIZES {
             let (mut app, _) = app_in(machine, size, false);
             started(&mut app, Terminal::Vtium);
-            keys(&mut app, &["Alt-L", "u"]);
+            keys(&mut app, &["Alt-L"]);
+            common::use_look(&mut app);
             took(&mut app, "proof");
             let rows = common::rows(&draw(&app));
             let what = format!("{} at {}×{}", machine.name(), size.0, size.1);
@@ -1398,7 +1496,8 @@ fn a_kept_look_that_was_not_saved_says_so() {
             use vtium_config_tui::save::Came;
             started(app, Terminal::Vtium);
             with_evening(app);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             took(app, "proof");
             keys(app, &["Enter"]);
             let installed = app.shared().document().installed().clone();
@@ -1415,7 +1514,8 @@ fn the_console_refused_the_font() {
         "live-refused",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Font("trial:".into()));
         },
@@ -1429,7 +1529,8 @@ fn use_waits_for_the_console_s_answer() {
         "live-asking",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Asking the console to use"],
     );
@@ -1441,7 +1542,8 @@ fn an_older_console_says_so() {
         "live-older",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             reply(app, Reply::Font(START.into()));
             reply(app, Reply::Attributes);
         },
@@ -1455,7 +1557,8 @@ fn no_answer_in_time_says_so() {
         "live-no-answer",
         &|app, _| {
             started(app, Terminal::Vtium);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
             app.event(Event::Timeout);
         },
         &["The console gave no answer in time"],
@@ -1468,7 +1571,8 @@ fn use_refused_outside_a_vtium_console() {
         "live-not-vtium",
         &|app, _| {
             started(app, Terminal::Other);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Use is off: this terminal is not a vtium console."],
     );
@@ -1480,7 +1584,8 @@ fn use_refused_with_allow_font_ops_off() {
         "live-ops-off",
         &|app, _| {
             started(app, Terminal::OpsOff);
-            keys(app, &["Alt-L", "u"]);
+            keys(app, &["Alt-L"]);
+            common::use_look(app);
         },
         &["Use is off: allow-font-ops is off."],
     );
@@ -1525,7 +1630,8 @@ fn install_as_a_system_font_asks_first() {
 #[test]
 fn the_bar_names_use_s_keys_at_the_minimum_size() {
     let mut app = live(Machine::Map, (80, 25));
-    keys(&mut app, &["Alt-L", "u"]);
+    keys(&mut app, &["Alt-L"]);
+    common::use_look(&mut app);
     took(&mut app, "proof");
     assert_eq!(app.node(), "any.use");
     let rows = common::rows(&draw(&app));

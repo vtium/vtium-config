@@ -1,16 +1,16 @@
-== map machine, 100×30: looks.new-frit.list (keys: 3 Down e Enter)
+== map machine, 100×30: looks.new-frit.list (keys: Alt-P Enter Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Edit the font set broken                                                                           
- Used by no look.                                                                                   
-   Text font          unifont                                                                       
+ Edit the font set proof                                                                            
+ Used by 1 look: big.                                                                               
+   Text font          JetBrains Mono                                                                
    Box drawing       ┌─────────────────────────────────────────────────────────────┐                
-   Scripts           │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │                
-   Symbols and icons │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │                
-   Emoji             │ ● unifont           built in                                │                
-   Fallback          │ ○ unscii-8          built in                                │                
-   Name              │ ○ Other…                                                    │                
-   Keep the changes  └─────────────────────────────────────────────────────────────┘                
+   Scripts           │ ○ Other…                                                    │                
+   Symbols and icons │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │                
+   Emoji             │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │                
+   Fallback          │ ○ vtium-builtin     built in                                │                
+   Name              └─────────────────────────────────────────────────────────────┘                
+   Keep the changes                                                                                 
                                                                                                     
  vtium tries the fonts in row order; each one supplies what those above lack.                       
                                                                                                     
@@ -28,17 +28,17 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbb...........................................................................
-....................................................................................................
-....................................................................................................
+.bbbbbbbbbbbbbbbbbbbbbbb............................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 ....................................................................................................
 ...bbbbbbbbbbbbbbbb.................................................................................
@@ -59,20 +59,20 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
-== map machine, 80×25: looks.new-frit.list (keys: 3 Down e Enter)
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
+== map machine, 80×25: looks.new-frit.list (keys: Alt-P Enter Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Edit the font set broken                                                       
- Used by no look.                                                               
-   Text font          unifont                                                   
+ Edit the font set proof                                                        
+ Used by 1 look: big.                                                           
+   Text font          JetBrains Mono                                            
    Box drawing   ┌─────────────────────────────────────────────────────────────┐
-   Scripts       │ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
-   Symbols and ic│ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
-   Emoji         │ ● unifont           built in                                │
-   Fallback      │ ○ unscii-8          built in                                │
-   Name          │ ○ Other…                                                    │
-   Keep the chang└─────────────────────────────────────────────────────────────┘
+   Scripts       │ ○ Other…                                                    │
+   Symbols and ic│ ○ DejaVu Sans Mono  /usr/share/fonts/TTF/DejaVuSansMono.ttf │
+   Emoji         │ ○ Cullet Mono       /usr/share/vtium/fonts/cullet-mono.otf  │
+   Fallback      │ ○ vtium-builtin     built in                                │
+   Name          └─────────────────────────────────────────────────────────────┘
+   Keep the changes                                                             
                                                                                 
  vtium tries the fonts in row order; each one supplies what those above lack.   
                                                                                 
@@ -85,20 +85,20 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbb.......................................................
-................................................................................
-................................................................................
+.bbbbbbbbbbbbbbbbbbbbbbb........................................................
 ................................................................................
 ................................................................................
 ................................................................................
 ..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
-...bbbbbbbbbbbbbb...............................................................
+................................................................................
+................................................................................
+...bbbbbbbbbbbbbbbb.............................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -111,38 +111,38 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
 == large machine, 100×30: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down n Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  New font set                                                                                       
                                                                                                     
    Text font          none                                                                          
-   Box drawing       ┌─────────────────────────────────────────────────────────────────────┐        
-   Scripts           │ ○ Family 0000  /usr/share/kbd/consolefonts/console-0000.psf.gz      │        
-   Symbols and icons │ ○ Family 0001  /usr/share/vtium/fonts/vtium-0001.otf · proportional │        
-   Emoji             │ ○ Family 0004  /usr/share/fonts/family-000/Family0004-Regular.ttf   │        
-   Fallback          │ ○ Family 0008  /usr/share/fonts/family-000/Family0008-Regular.ttf   │        
-   Name              │ ○ Family 0011  /usr/share/vtium/fonts/vtium-0011.otf · proportional │        
-   Add this font set │ ○ Family 0016  /usr/share/fonts/family-001/Family0016-Regular.ttf   │        
-                     │ ○ Family 0020  /usr/share/kbd/consolefonts/console-0020.psf.gz      │        
- vtium tries the font│ ○ Family 0021  /usr/share/vtium/fonts/vtium-0021.otf · proportional │        
-                     │ ○ Family 0024  /usr/share/fonts/family-002/Family0024-Regular.ttf   │        
-                     │ ○ Family 0028  /usr/share/fonts/family-002/Family0028-Regular.ttf   │        
-                     │ ○ Family 0031  /usr/share/vtium/fonts/vtium-0031.otf · proportional │        
-                     │ ○ Family 0036  /usr/share/fonts/family-003/Family0036-Regular.ttf   │        
-                     │ ○ Family 0040  /usr/share/kbd/consolefonts/console-0040.psf.gz      │        
-                     │ ○ Family 0041  /usr/share/vtium/fonts/vtium-0041.otf · proportional │        
-                     │ ○ Family 0044  /usr/share/fonts/family-004/Family0044-Regular.ttf   │        
-                     │ ○ Family 0048  /usr/share/fonts/family-004/Family0048-Regular.ttf   │        
-                     │ ○ Family 0051  /usr/share/vtium/fonts/vtium-0051.otf · proportional │        
-                     │ ○ Family 0056  /usr/share/fonts/family-005/Family0056-Regular.ttf   │        
-                     │ ○ Family 0060  /usr/share/kbd/consolefonts/console-0060.psf.gz      │        
-                     │ ○ Family 0061  /usr/share/vtium/fonts/vtium-0061.otf · proportional │        
-                     │ ○ Family 0064  /usr/share/fonts/family-006/Family0064-Regular.ttf   │        
-                     └ ↓ 882 more ──────────────────────────────────────────────[?] Search─┘        
+   Box drawing       ┌───────────────────────────────────────────────────────────────────────┐      
+   Scripts           │ ○ Other…                                                              │      
+   Symbols and icons │ ○ Family 0000    /usr/share/kbd/consolefonts/console-0000.psf.gz      │      
+   Emoji             │ ○ Family 0001    /usr/share/vtium/fonts/vtium-0001.otf · proportional │      
+   Fallback          │ ○ Family 0004    /usr/share/fonts/family-000/Family0004-Regular.ttf   │      
+   Name              │ ○ Family 0008    /usr/share/fonts/family-000/Family0008-Regular.ttf   │      
+   Add this font set │ ○ Family 0011    /usr/share/vtium/fonts/vtium-0011.otf · proportional │      
+                     │ ○ Family 0016    /usr/share/fonts/family-001/Family0016-Regular.ttf   │      
+ vtium tries the font│ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │      
+                     │ ○ Family 0021    /usr/share/vtium/fonts/vtium-0021.otf · proportional │      
+                     │ ○ Family 0024    /usr/share/fonts/family-002/Family0024-Regular.ttf   │      
+                     │ ○ Family 0028    /usr/share/fonts/family-002/Family0028-Regular.ttf   │      
+                     │ ○ Family 0031    /usr/share/vtium/fonts/vtium-0031.otf · proportional │      
+                     │ ○ Family 0036    /usr/share/fonts/family-003/Family0036-Regular.ttf   │      
+                     │ ○ Family 0040    /usr/share/kbd/consolefonts/console-0040.psf.gz      │      
+                     │ ○ Family 0041    /usr/share/vtium/fonts/vtium-0041.otf · proportional │      
+                     │ ○ Family 0044    /usr/share/fonts/family-004/Family0044-Regular.ttf   │      
+                     │ ○ Family 0048    /usr/share/fonts/family-004/Family0048-Regular.ttf   │      
+                     │ ○ Family 0051    /usr/share/vtium/fonts/vtium-0051.otf · proportional │      
+                     │ ○ Family 0056    /usr/share/fonts/family-005/Family0056-Regular.ttf   │      
+                     │ ○ Family 0060    /usr/share/kbd/consolefonts/console-0060.psf.gz      │      
+                     │ ○ Family 0061    /usr/share/vtium/fonts/vtium-0061.otf · proportional │      
+                     └ ↓ 881 more ───────────────────────────────────────────[Ctrl+F] Search─┘      
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -150,7 +150,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.........
+......................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.......
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,33 +173,33 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
 == large machine, 80×25: looks.new-frit.list (keys: 3 Down Down Down Down Down Down Down Down Down Down n Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
  New font set                                                                   
                                                                                 
    Text font          none                                                      
-   Box dr┌─────────────────────────────────────────────────────────────────────┐
-   Script│ ○ Family 0000  /usr/share/kbd/consolefonts/console-0000.psf.gz      │
-   Symbol│ ○ Family 0001  /usr/share/vtium/fonts/vtium-0001.otf · proportional │
-   Emoji │ ○ Family 0004  /usr/share/fonts/family-000/Family0004-Regular.ttf   │
-   Fallba│ ○ Family 0008  /usr/share/fonts/family-000/Family0008-Regular.ttf   │
-   Name  │ ○ Family 0011  /usr/share/vtium/fonts/vtium-0011.otf · proportional │
-   Add th│ ○ Family 0016  /usr/share/fonts/family-001/Family0016-Regular.ttf   │
-         │ ○ Family 0020  /usr/share/kbd/consolefonts/console-0020.psf.gz      │
- vtium tr│ ○ Family 0021  /usr/share/vtium/fonts/vtium-0021.otf · proportional │
-         │ ○ Family 0024  /usr/share/fonts/family-002/Family0024-Regular.ttf   │
-         │ ○ Family 0028  /usr/share/fonts/family-002/Family0028-Regular.ttf   │
-         │ ○ Family 0031  /usr/share/vtium/fonts/vtium-0031.otf · proportional │
-         │ ○ Family 0036  /usr/share/fonts/family-003/Family0036-Regular.ttf   │
-         │ ○ Family 0040  /usr/share/kbd/consolefonts/console-0040.psf.gz      │
-         │ ○ Family 0041  /usr/share/vtium/fonts/vtium-0041.otf · proportional │
-         │ ○ Family 0044  /usr/share/fonts/family-004/Family0044-Regular.ttf   │
-         │ ○ Family 0048  /usr/share/fonts/family-004/Family0048-Regular.ttf   │
-         └ ↓ 887 more ──────────────────────────────────────────────[?] Search─┘
+   Box ┌───────────────────────────────────────────────────────────────────────┐
+   Scri│ ○ Other…                                                              │
+   Symb│ ○ Family 0000    /usr/share/kbd/consolefonts/console-0000.psf.gz      │
+   Emoj│ ○ Family 0001    /usr/share/vtium/fonts/vtium-0001.otf · proportional │
+   Fall│ ○ Family 0004    /usr/share/fonts/family-000/Family0004-Regular.ttf   │
+   Name│ ○ Family 0008    /usr/share/fonts/family-000/Family0008-Regular.ttf   │
+   Add │ ○ Family 0011    /usr/share/vtium/fonts/vtium-0011.otf · proportional │
+       │ ○ Family 0016    /usr/share/fonts/family-001/Family0016-Regular.ttf   │
+ vtium │ ○ Family 0020    /usr/share/kbd/consolefonts/console-0020.psf.gz      │
+       │ ○ Family 0021    /usr/share/vtium/fonts/vtium-0021.otf · proportional │
+       │ ○ Family 0024    /usr/share/fonts/family-002/Family0024-Regular.ttf   │
+       │ ○ Family 0028    /usr/share/fonts/family-002/Family0028-Regular.ttf   │
+       │ ○ Family 0031    /usr/share/vtium/fonts/vtium-0031.otf · proportional │
+       │ ○ Family 0036    /usr/share/fonts/family-003/Family0036-Regular.ttf   │
+       │ ○ Family 0040    /usr/share/kbd/consolefonts/console-0040.psf.gz      │
+       │ ○ Family 0041    /usr/share/vtium/fonts/vtium-0041.otf · proportional │
+       │ ○ Family 0044    /usr/share/fonts/family-004/Family0044-Regular.ttf   │
+       └ ↓ 886 more ───────────────────────────────────────────[Ctrl+F] Search─┘
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
@@ -207,17 +207,12 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..........rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+........rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-...bbbbbb.......................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
-................................................................................
+...bbbb.........................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +220,9 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+................................................................................
+................................................................................
+................................................................................
+................................................................................
+................................................................................
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr

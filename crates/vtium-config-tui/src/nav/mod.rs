@@ -13,10 +13,20 @@
 //! changes a tab's state: it asks a tab only for its name, its letter, its
 //! node and its search.
 //!
-//! The `?` search over the open tab's list is the navigation state's. It
+//! Ctrl+F is the one search key, and `?` does what it does. Where a list
+//! box is open, the list box's own search opens over its choices; where
+//! the tab's list in front of the person declares the search, the search
+//! row opens over it; and elsewhere Find opens over every tab. Ctrl+F in
+//! a search row opens Find with what was typed.
+//!
+//! The search over the open tab's list is the navigation state's. It
 //! opens with the highlight on the item the list highlights, takes every
-//! key of the search row, and goes back to that item when `?` resumes a
-//! kept filter. The App hands the tab the search after each key.
+//! key of the search row, and goes back to that item when Ctrl+F or `?`
+//! resumes a kept filter. A kept filter waits while the tab shows
+//! something over the list that offers no search of its own, such as a
+//! form, a card or a list box, so the keys and the search row there are
+//! that level's, and acts again once the list is in front. The App hands
+//! the tab the search after each key.
 //!
 //! References:
 //! - ADR-1206 D3: one navigation module owns where the person is, the
@@ -25,6 +35,8 @@
 //!   queries, and never a tab's state.
 //! - ADR-1403 D11, "Alt letters", "The menus", "The mouse": the keys and
 //!   clicks of the top row, the menus and the action bar.
+//! - ADR-1403 D11, its note of 2026-12-02: Ctrl+F is the one search key,
+//!   targeted where a list is in front, and `?` does what it does.
 
 pub mod levels;
 pub mod menus;
@@ -54,6 +66,10 @@ pub struct Question {
     pub then: Action,
     pub no: Option<Action>,
 }
+
+/// The row whose action opens Find, where nothing in front offers the
+/// search.
+const FIND: &str = "ctrl-f.view";
 
 /// What follows a key or a click once the navigation module has moved.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -126,9 +142,23 @@ impl Nav {
         self.menu.as_ref()
     }
 
-    /// The search row, where one is open.
+    /// The search over the tab's list, where one is open, whether it acts
+    /// now or waits under what the tab opened over the list.
     pub fn search(&self) -> Option<&Search> {
         self.search.as_ref()
+    }
+
+    /// The search over the tab's list while it acts: while the person
+    /// types in it, or while the tab's node in front declares the search
+    /// and is not a list box. While the tab shows something over the list
+    /// that offers no search of its own, such as a form or a card, or a
+    /// list box with its own search, a kept filter waits, and the keys and
+    /// the search row are that level's.
+    pub fn live_search(&self, tabs: &[BoxTab]) -> Option<&Search> {
+        let search = self.search.as_ref()?;
+        let here = self.tab_node(tabs);
+        let list_box = levels::listed(here, "ctrl-f.layer.list").is_some();
+        (search.typing() || !contract::search(here).is_empty() && !list_box).then_some(search)
     }
 
     /// The sheets open over the tab, the top last.
@@ -200,7 +230,7 @@ impl Nav {
         if let Some(sheet) = self.sheets.last() {
             return sheet.node();
         }
-        if let Some(search) = &self.search {
+        if let Some(search) = self.live_search(tabs) {
             return if search.typing() {
                 "any.search"
             } else {
@@ -271,16 +301,20 @@ impl Nav {
             "period.view" | "period.layer" => self.open_menu(Which::More, here),
             // a yes goes where its action's row goes: the tab's question
             // to the tab, a sheet's to the shell
-            "y.question" | "y.question.system-font" => match self.question.take() {
-                Some(q) => self.row_of_item(q.then),
-                None => Step::Nothing,
-            },
+            "y.question" | "y.question.system-font" | crate::live::USE_ANYWAY => {
+                match self.question.take() {
+                    Some(q) => self.row_of_item(q.then),
+                    None => Step::Nothing,
+                }
+            }
             // a question whose `[n]` acts, as the install of a system font
             // that leaves the font not active
-            "n.question.system-font" => match self.question.take().and_then(|q| q.no) {
-                Some(no) => self.row_of_item(no),
-                None => Step::Nothing,
-            },
+            "n.question.system-font" | crate::live::GO_TO_SET => {
+                match self.question.take().and_then(|q| q.no) {
+                    Some(no) => self.row_of_item(no),
+                    None => Step::Nothing,
+                }
+            }
             // the quit question's answers are the shell's
             crate::app::keep::SAVE_THEN_QUIT | crate::app::keep::QUIT_NOW => {
                 self.question = None;
@@ -290,14 +324,12 @@ impl Nav {
                 self.question = None;
                 Step::Nothing
             }
-            // a list box's `?` is its own search, which the tab holds
-            "question.layer.list" => Step::Tab(carrying(id, key)),
-            // `?` opens the search row wherever the node's `search`
-            // column names fields, and does nothing elsewhere
-            _ if id.starts_with("question.") => {
-                self.open_search(here);
-                Step::Nothing
-            }
+            // a list box's Ctrl+F and `?` open its own search, which the
+            // tab holds, as the list box reads the key `?`
+            "ctrl-f.layer.list" => Step::Tab(Action::key(id, input::Key::Char('?'))),
+            // Ctrl+F and `?` open the search row over the list in front,
+            // and Find where nothing in front offers the search
+            "ctrl-f.view.search" | "ctrl-f.layer.search" => self.search_here(here),
             _ if id.starts_with("esc.layer") => {
                 if let Some(levels) = self.levels.get_mut(self.tab) {
                     levels.pop();
@@ -441,15 +473,20 @@ impl Nav {
         }
     }
 
-    /// Opens the search row over the open tab's list, where the node's
-    /// `search` column names fields and the tab offers its search.
-    fn open_search(&mut self, here: &Here<'_>) {
+    /// Ctrl+F, or `?`, where no list box is open and no search row acts:
+    /// the search row over the tab's list in front, where its node's
+    /// `search` column names fields and the tab offers its search, or
+    /// else Find over every tab. A sheet in front offers no search of its
+    /// own, so Find opens over it.
+    fn search_here(&mut self, here: &Here<'_>) -> Step {
         let node = self.tab_node(here.tabs);
-        if contract::search(node).is_empty() {
-            return;
-        }
-        if let Some(list) = here.tabs.get(self.tab).and_then(|t| t.searchable()) {
-            self.search = Some(Search::open(list, list.highlighted()));
+        let list = here.tabs.get(self.tab).and_then(|t| t.searchable());
+        match list {
+            Some(list) if self.sheets.is_empty() && !contract::search(node).is_empty() => {
+                self.search = Some(Search::open(list, list.highlighted()));
+                Step::Nothing
+            }
+            _ => Step::Shell(Action::of(FIND)),
         }
     }
 
@@ -482,7 +519,14 @@ impl Nav {
             return Some(Step::Shell(Action::of("ctrl-c.any")));
         }
         let search = self.search.as_mut()?;
-        match search.key(key) {
+        // Ctrl+F while typing opens Find with what was typed; with the
+        // filter kept, it puts the cursor back in the entry, as `?` does
+        let key = match (*key == Key::ctrl('f'), search.typing()) {
+            (true, true) => return Some(Step::Shell(Action::of("ctrl-f.typing.search"))),
+            (true, false) => Key::char('?'),
+            (false, _) => *key,
+        };
+        match search.key(&key) {
             Outcome::Closed => {
                 self.search = None;
                 Some(Step::Nothing)

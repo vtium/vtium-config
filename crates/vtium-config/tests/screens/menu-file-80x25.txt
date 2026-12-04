@@ -1,10 +1,10 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ┌──────────────────────────────────┐────────────────────────────────────────────
-│ New…                             │ts · 4 active │ 5 fonts found
+│ New…                             │ts · 3 active │ 5 fonts found
 │ Open                           › │nts: 1 missing│
-├──────────────────────────────────┤2 active      │ A filter other than All
+├──────────────────────────────────┤1 active      │ A filter other than All
 │ Undo · nothing to undo  Ctrl+Z   │ active       │ fonts leaves out each font
-│ Redo · nothing to redo  Ctrl+Y   │2 active      │ the font helper has not
+│ Redo · nothing to redo  Ctrl+Y   │ active       │ the font helper has not
 ├──────────────────────────────────┤2 active      │ described.
 │ Save…                   Ctrl+S   │2 active      │
 │ Show changes                     │ active       │ [Enter] lists the filters

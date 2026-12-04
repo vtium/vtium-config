@@ -6,7 +6,7 @@
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         5 │ every font the configuration presents to vtium by family and style, each     
+  Commands         6 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -28,7 +28,7 @@
                      │            font, opens its detail: its files, what it covers, its sizes, its 
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr...........................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -68,7 +68,7 @@
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      5 │ trust mark, then below a divider Active fonts, every font   
+  Commands      6 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     
@@ -85,7 +85,7 @@
                   │            way, as one change, so it leaves the list. On    
  ? *activ_                       ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                        [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 .b..............................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr.......................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr........................bbbbbbbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         5 │ every font the configuration presents to vtium by family and style, each     
+  Commands         6 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -142,7 +142,7 @@
                      │            font, opens its detail: its files, what it covers, its sizes, its 
  ? *activ_                                           ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 .b..................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr...........................................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr............................................bbbbbbbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -182,7 +182,7 @@
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      5 │ trust mark, then below a divider Active fonts, every font   
+  Commands      6 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     
@@ -199,7 +199,7 @@
                   │            way, as one change, so it leaves the list. On    
  ? *activ_                       ^start  $end  *anywhere · case ignored · topic 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                        [Ctrl+C] Quit 
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                         [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B...B........rXrrrr...............
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 .b..............................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrrr.......................................bbbbbbbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrrr.bbbbbbbbrrrrrr........................bbbbbbbbrrrrrr

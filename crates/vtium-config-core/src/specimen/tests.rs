@@ -39,50 +39,6 @@ fn a_helper_started_as_an_account_holds_that_account_alone() {
     assert!(holds_account("Name:\tx\n", account).is_err());
 }
 
-// A vtlook with color filters and spatial filters is drawn in its
-// colors and says it leaves the spatial filters out; one with spatial
-// filters alone leaves the pixels as they are and says the same. This
-// build reads no spatial filter, so the test moves a color filter into
-// the spatial list to stand for one.
-#[test]
-fn a_vtlook_with_spatial_filters_is_drawn_in_its_colors_alone() {
-    use vtium_settings::vtlook::read_text;
-    let tinted = read_text(
-        "amber",
-        std::path::Path::new("/x/amber.vtlook"),
-        b"version = 1\n[color tint]\ncolor = 255,176,0\n",
-    )
-    .expect("a vtlook that reads");
-    let gate = vtium_settings::cullet::Gate::new(
-        vtium_settings::cullet::Rule::running_as(0),
-        None,
-        vtium_settings::batch::Batch::new(Vec::new()),
-    );
-    let white = || Picture {
-        width: 1,
-        height: 1,
-        rgba: vec![255, 255, 255, 255],
-    };
-    let draw = |look: &vtium_settings::vtlook::Vtlook| {
-        let mut picture = white();
-        let outcome = drawn_through(&mut picture, look, std::path::Path::new("/x"), &gate);
-        (outcome, picture.rgba)
-    };
-    let (outcome, rgba) = draw(&tinted);
-    assert_eq!(outcome, Outcome::Applied);
-    assert_ne!(rgba, white().rgba);
-    let mut both = tinted.clone();
-    both.spatial = tinted.color.clone();
-    let (outcome, rgba) = draw(&both);
-    assert_eq!(outcome, Outcome::ColorOnly);
-    assert_ne!(rgba, white().rgba);
-    let mut spatial = tinted.clone();
-    spatial.spatial = std::mem::take(&mut spatial.color);
-    let (outcome, rgba) = draw(&spatial);
-    assert_eq!(outcome, Outcome::ColorOnly);
-    assert_eq!(rgba, white().rgba);
-}
-
 /// A pipe whose reader is gone.
 struct Closed;
 
@@ -129,9 +85,9 @@ fn builtin_only(cell: Cell) -> Sample {
         script_line: false,
         scripts: Vec::new(),
         made: Vec::new(),
-        locale: "C".to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     }
 }
 
@@ -152,9 +108,10 @@ fn shot(
         display,
         grid,
         screen,
-        palette: "vga".to_owned(),
+        palette: SchemeColors::of(&vtium_term::Palette::named("vga").expect("vga")),
         color: true,
         max,
+        fill: false,
         filter: None,
     }
 }
@@ -266,6 +223,98 @@ fn a_missing_character_is_an_empty_box_and_a_built_in_one_is_grey() {
     let p = sample.picture((64, 16)).expect("a picture");
     assert_eq!(px(&p, 4, 8), INK);
     assert_eq!(px(&p, 9, 8), PAPER);
+}
+
+/// The Braille card takes each braille cell from where the console
+/// takes Braille: vtium's own dots in the ink with `sprites`, the faces'
+/// glyph with `font`, and with `auto` the faces' glyph where a face holds
+/// one, here a card set that holds both braille cells, as GNU Unifont
+/// does. With no source named, it follows the built-in font's own policy,
+/// as the console's font does.
+///
+/// References:
+/// - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+#[test]
+fn the_braille_card_takes_braille_from_where_the_console_does() {
+    use vtium_font::sprite::{self, Range};
+    use vtium_font::{Face, Source};
+    use vtium_script_samples::{After, Sentence};
+    const DOTS: [Sentence; 1] = [Sentence {
+        text: "\u{28ff}\u{2847}",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let laid = lay_out_card(
+        &DOTS,
+        After::Nothing,
+        cell,
+        (80, 16),
+        vtium_term::ClusterWidth::Double,
+    );
+    assert_eq!((laid.cols, laid.rows), (2, 1));
+    // a card set whose braille glyphs fill their cell, so they differ
+    // from vtium's dots
+    let mut strike = vtium_font::set::StrikeBuilder::new(
+        vtium_font::set::PixelFormat::R8,
+        cell,
+        Style::default(),
+    );
+    for c in ['\u{28ff}', '\u{2847}'] {
+        let g = strike.glyph(vtium_font::Width::Narrow, vec![0xff; 8 * 16]);
+        strike.map(c, g);
+    }
+    let bytes = vtium_font::set::SetBuilder::new("braille")
+        .strike(strike)
+        .write()
+        .expect("the set writes");
+    let braille_set = Arc::new(Set::from_bytes(bytes).expect("the set reads"));
+    let card = |braille: Option<Source>| {
+        let mut sample = builtin_only(cell);
+        sample.card_sets = vec![Arc::clone(&braille_set)];
+        sample.cards = vec![laid.clone()];
+        sample.card_braille = braille;
+        sample.cards().remove(0).expect("a picture")
+    };
+    // each cell's pixels drawn from `glyph` in `ink`
+    let drawn = |glyphs: [vtium_font::Glyph; 2], ink: [u8; 3]| {
+        let mut want = Vec::new();
+        for y in 0..16u32 {
+            for glyph in &glyphs {
+                for x in 0..8u32 {
+                    want.push(over(glyph, x, y, ink, PAPER));
+                }
+            }
+        }
+        want
+    };
+    let pixels = |p: &Picture| -> Vec<[u8; 3]> {
+        p.rgba.chunks(4).map(|px| [px[0], px[1], px[2]]).collect()
+    };
+    let dots = |c: char| sprite::draw(c, 8, 16, sprite::light_line(16)).expect("a sprite");
+    let set_face = SetFace::new(Arc::clone(&braille_set), 16).expect("a face");
+    let face = |c: char| set_face.draw(&[c], Style::default()).expect("a glyph");
+    let sprites = drawn([dots('\u{28ff}'), dots('\u{2847}')], INK);
+    // the card set's own glyphs, in the ink, where the built-in font's
+    // would draw in the mark's color
+    let font = drawn([face('\u{28ff}'), face('\u{2847}')], INK);
+    assert_ne!(sprites, font, "the card set's glyphs are vtium's dots");
+    assert_eq!(pixels(&card(Some(Source::Sprites))), sprites);
+    assert_eq!(pixels(&card(Some(Source::Font))), font);
+    // the card set holds both braille characters, so auto takes them from
+    // it
+    assert_eq!(pixels(&card(Some(Source::Auto))), font);
+    // with no source named, the built-in font's own policy decides, and
+    // it has vtium draw Braille, as the key table says of no source
+    let builtin = vtium_font::set::own::face(cell).expect("the built-in font");
+    assert_eq!(
+        builtin.sprite_policy().source(Range::Braille),
+        Source::Sprites
+    );
+    assert_eq!(pixels(&card(None)), sprites);
 }
 
 /// A row of the screen: `text` in the default colors.
@@ -381,6 +430,62 @@ fn a_picture_of_the_console_is_whole_cells_of_its_content_and_grows_with_the_cel
     assert_eq!(p.rgba.len(), 40 * 48 * 4);
 }
 
+/// A shot that fills its frame, as the Looks tab's picture of a look
+/// does, is the whole of its `max`: the screen's content from the top
+/// left in the palette's colors, and every other pixel the palette's
+/// background, never the specimen's grey paper. Where not one character
+/// cell fits, there is still no picture.
+///
+/// References:
+/// - ADR-1403 D11, "The tabs' layouts", the Looks bullet's note of 2026-12-02: the picture drawn with the look has the look's own background, not the grey of the font preview.
+#[test]
+fn a_picture_that_fills_its_frame_is_the_frame_in_the_palette_s_background() {
+    let cell = Cell {
+        width: 8,
+        height: 16,
+    };
+    let solarized = vtium_term::Palette::named("solarized").expect("solarized");
+    let bg = solarized.bg();
+    let bg = [bg.r, bg.g, bg.b];
+    assert_ne!(bg, PAPER, "the scheme's background is not the paper");
+    let mut s = sample_shot((300, 100));
+    s.palette = SchemeColors::of(&solarized);
+    s.fill = true;
+    let p = builtin_only(cell).screen(&s).expect("a picture");
+    // the frame's whole 300x100, past the content's 19 columns and 4
+    // rows and past the whole cells that fit
+    assert_eq!((p.width, p.height), (300, 100));
+    assert_eq!(p.rgba.len(), 300 * 100 * 4);
+    let fg = solarized.fg();
+    // the full block in column 3 of row 1 is in the scheme's foreground
+    assert_eq!(px(&p, 28, 24), [fg.r, fg.g, fg.b]);
+    // the content's own blanks, the columns and rows past it, and the
+    // part cell at the right and bottom edges are the background
+    for (x, y) in [(2, 2), (160, 8), (296, 24), (100, 70), (299, 99)] {
+        assert_eq!(px(&p, x, y), bg, "at {x},{y}");
+    }
+    assert!(
+        p.rgba.chunks(4).all(|c| c[..3] != PAPER),
+        "no pixel is the grey paper"
+    );
+    // filled or not, the content's pixels are the same
+    s.fill = false;
+    let cells = builtin_only(cell).screen(&s).expect("whole cells");
+    assert_eq!((cells.width, cells.height), (152, 64));
+    for y in 0..cells.height {
+        for x in 0..cells.width {
+            assert_eq!(px(&p, x, y), px(&cells, x, y), "at {x},{y}");
+        }
+    }
+    // less than one cell high is no picture, filled or not
+    s.fill = true;
+    s.max = (300, 15);
+    assert_eq!(
+        builtin_only(cell).screen(&s),
+        Err(crate::words::NO_LINE_FITS.to_owned())
+    );
+}
+
 /// Where the preview area is less than one line of text high, or less
 /// than one character wide, there is no picture, and the reason says
 /// so.
@@ -491,9 +596,9 @@ fn the_script_line_draws_the_glyphs_the_engine_made() {
         script_line: true,
         scripts: scripts.clone(),
         made,
-        locale: "C".to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     };
     let p = sample.detailed(PICTURE_MAX).expect("a picture");
     assert_eq!(p.height, 16, "the script line alone");
@@ -583,18 +688,381 @@ fn euid() -> u32 {
 
 fn draw(dir: &std::path::Path, filter: Filter, active: &[&str]) -> (Picture, Outcome) {
     let mut picture = three_pixels();
+    let outcome = draw_at(dir, filter, active, &mut picture, GlAt::Machine);
+    (picture, outcome)
+}
+
+/// Draws `picture` through `filter` from `dir`, its `.cube` files and the
+/// shader files of `dir/shaders`, the package's folder, with the files
+/// `active` names active, on a GL context opened `at`.
+fn draw_at(
+    dir: &std::path::Path,
+    filter: Filter,
+    active: &[&str],
+    picture: &mut Picture,
+    at: GlAt,
+) -> Outcome {
     let filtered = Filtered {
         filter,
         active: active.iter().map(|n| dir.join(n)).collect(),
+        shaders: vec![dir.join("shaders")],
     };
-    let outcome = through(
-        &mut picture,
+    through_at(
+        picture,
         &filtered,
         dir,
         &vtium_settings::Trust::running_as(euid()),
         vtium_settings::cullet::Rule::running_as(euid()),
+        at,
+    )
+}
+
+/// The package's five shader files, as the active list names them.
+const SHADERS: [&str; 5] = [
+    "shaders/scanlines.vtshader",
+    "shaders/sharpen.vtshader",
+    "shaders/mask.vtshader",
+    "shaders/curvature.vtshader",
+    "shaders/glow.vtshader",
+];
+
+/// [`effects_folder`] with the package's shader files in `shaders/` and
+/// each vtlook of `looks`, a name and its text.
+fn spatial_folder(name: &str, looks: &[(&str, &str)]) -> PathBuf {
+    let dir = effects_folder(name);
+    let package = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/shaders");
+    std::fs::create_dir_all(dir.join("shaders")).expect("the shader folder");
+    for file in SHADERS {
+        let name = file.trim_start_matches("shaders/");
+        std::fs::copy(package.join(name), dir.join(file)).expect("a shader");
+    }
+    for (name, text) in looks {
+        std::fs::write(dir.join(format!("{name}.vtlook")), text).expect("a vtlook");
+    }
+    dir
+}
+
+/// A picture of 24 by 18 pixels in blocks of 3 by 3, white, grey and
+/// blue in turn.
+fn blocks() -> Picture {
+    let mut rgba = Vec::new();
+    for y in 0..18u32 {
+        for x in 0..24u32 {
+            rgba.extend(match (x / 3 + y / 3) % 3 {
+                0 => [255, 255, 255, 255],
+                1 => [128, 128, 128, 255],
+                _ => [0, 0, 255, 255],
+            });
+        }
+    }
+    Picture {
+        width: 24,
+        height: 18,
+        rgba,
+    }
+}
+
+fn vtlook(dir: &std::path::Path, name: &str) -> Filter {
+    Filter::Vtlook {
+        name: name.to_owned(),
+        file: dir.join(format!("{name}.vtlook")),
+    }
+}
+
+/// The largest difference between two pictures' channels.
+fn worst(a: &Picture, b: &Picture) -> u8 {
+    a.rgba
+        .iter()
+        .zip(&b.rgba)
+        .map(|(x, y)| x.abs_diff(*y))
+        .max()
+        .unwrap_or(0)
+}
+
+/// The vtlooks the tests of the spatial filters draw through: a tint
+/// alone, the tint with curvature and scanlines, the tint with scanlines,
+/// and the tint with crt, which has no shader file, and scanlines.
+const TINT: &str = "version = 1\n[color tint]\ncolor = 255,176,0\namount = 0.5\n";
+const CRTISH: &str = "version = 1\n[spatial curvature]\nhorizontal = 0.1\nvertical = 0.1\n[spatial scanlines]\nperiod = 3\nstrength = 0.5\n[color tint]\ncolor = 255,176,0\namount = 0.5\n";
+const LINES: &str = "version = 1\n[spatial scanlines]\nperiod = 3\nstrength = 0.5\n[color tint]\ncolor = 255,176,0\namount = 0.5\n";
+const WITH_CRT: &str =
+    "version = 1\n[spatial crt]\n[spatial scanlines]\nperiod = 3\nstrength = 0.5\n";
+
+// A vtlook with spatial filters draws through the GPU pipeline on
+// llvmpipe: curvature bends the blocks and scanlines darken every third
+// row, so its pixels differ from the tint's alone, and the outcome says
+// the picture shows the vtlook whole. Each pixel keeps its alpha.
+#[test]
+fn a_spatial_vtlook_draws_through_the_gpu_pipeline_on_llvmpipe() {
+    let dir = spatial_folder("gpu", &[("tinted", TINT), ("crtish", CRTISH)]);
+    let mut tinted = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "tinted"),
+        &SHADERS,
+        &mut tinted,
+        GlAt::Software,
     );
-    (picture, outcome)
+    assert_eq!(outcome, Outcome::Applied);
+    assert_ne!(tinted, blocks());
+    let mut crtish = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "crtish"),
+        &SHADERS,
+        &mut crtish,
+        GlAt::Software,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert!(
+        worst(&crtish, &tinted) > 32,
+        "the spatial filters changed too little"
+    );
+    // a row that scanlines darkens is darker than the tint's alone, in the
+    // middle of the picture where curvature moves the least
+    let at = |p: &Picture, x: u32, y: u32| {
+        let i = usize::try_from((y * p.width + x) * 4).expect("an index");
+        u32::from(p.rgba[i]) + u32::from(p.rgba[i + 1]) + u32::from(p.rgba[i + 2])
+    };
+    assert!(at(&crtish, 12, 8) < at(&tinted, 12, 8));
+    assert!(crtish.rgba.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// Where no GL context opens, the picture is what the CPU path draws:
+// scanlines and the tint, the same bytes the GPU draws for the same
+// filters, and never a blank picture. The outcome names curvature,
+// which only the GPU path draws, as left out because no GPU works here.
+#[test]
+fn with_no_gl_context_the_picture_is_the_cpu_path_s() {
+    let dir = spatial_folder("cpu", &[("crtish", CRTISH), ("lines", LINES)]);
+    let mut cpu = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "crtish"),
+        &SHADERS,
+        &mut cpu,
+        GlAt::Nowhere,
+    );
+    assert_eq!(
+        outcome,
+        Outcome::LeftOut {
+            left_out: vec!["curvature".to_owned()],
+            no_gpu: true
+        }
+    );
+    assert!(cpu.rgba.iter().any(|&c| c > 0), "a blank picture");
+    let mut gpu = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "lines"),
+        &SHADERS,
+        &mut gpu,
+        GlAt::Software,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(worst(&cpu, &gpu), 0, "levels off");
+    // the CPU path draws every filter of lines, so it says nothing left out
+    let mut lines = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "lines"),
+        &SHADERS,
+        &mut lines,
+        GlAt::Nowhere,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(lines, cpu);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// The CPU path's picture works a channel out with GL's arithmetic, as the
+// console's CPU path does. White under a scanline at strength 0.3 is
+// 255 × 0.7 = 178.5 in 32-bit floats, and a half goes to the even level,
+// 178. A channel of 30 under a scanline at 0.35 is 19.5 when the byte is
+// read through the float nearest 1/255, which rounds to 20, and just under
+// 19.5 when the byte is divided by 255, which rounds to 19.
+#[test]
+fn the_cpu_path_s_picture_reads_and_rounds_a_channel_as_gl_does() {
+    let at = |strength: &str| {
+        format!("version = 1\n[spatial scanlines]\nperiod = 3\nstrength = {strength}\n")
+    };
+    let dir = spatial_folder("tie", &[("tie", &at("0.3")), ("read", &at("0.35"))]);
+    // one column of white and one of 30, three rows, so row 2 is a scanline
+    let column = || Picture {
+        width: 2,
+        height: 3,
+        rgba: [[255, 255, 255, 255], [30, 30, 30, 255]].repeat(3).concat(),
+    };
+    let mut tie = column();
+    let outcome = draw_at(&dir, vtlook(&dir, "tie"), &SHADERS, &mut tie, GlAt::Nowhere);
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(px(&tie, 0, 0), [255; 3], "a row that is not a scanline");
+    assert_eq!(px(&tie, 0, 2), [178; 3], "255 × 0.7 on the half");
+    let mut read = column();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "read"),
+        &SHADERS,
+        &mut read,
+        GlAt::Nowhere,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_eq!(px(&read, 1, 2), [20; 3], "30 × 0.65 read as GL reads it");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// crt has no shader file: a vtlook that names it reads, vtium declares
+// it, and the picture leaves it out, on the GPU and on the CPU path,
+// while it draws the rest. A shader file that is installed and not active
+// is an error of the vtlook that names the file, so with no active shader
+// the picture is not drawn.
+#[test]
+fn crt_reads_as_declared_and_the_picture_leaves_it_out() {
+    let dir = spatial_folder("crt", &[("with-crt", WITH_CRT)]);
+    let crt = || vec!["crt".to_owned()];
+    let mut gpu = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "with-crt"),
+        &SHADERS,
+        &mut gpu,
+        GlAt::Software,
+    );
+    assert_eq!(
+        outcome,
+        Outcome::LeftOut {
+            left_out: crt(),
+            no_gpu: false
+        }
+    );
+    assert_ne!(gpu, blocks());
+    let mut cpu = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "with-crt"),
+        &SHADERS,
+        &mut cpu,
+        GlAt::Nowhere,
+    );
+    assert_eq!(
+        outcome,
+        Outcome::LeftOut {
+            left_out: crt(),
+            no_gpu: false
+        }
+    );
+    assert_eq!(worst(&cpu, &gpu), 0, "levels off");
+    let mut none = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "with-crt"),
+        &[],
+        &mut none,
+        GlAt::Software,
+    );
+    let inactive = dir.join("shaders/scanlines.vtshader");
+    assert!(
+        matches!(&outcome, Outcome::Failed(why) if why.contains(&format!("{} is installed but not active", inactive.display()))),
+        "{outcome:?}"
+    );
+    assert_eq!(none, blocks());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A stand-in for the shader `roll`, which reads the time: a band of four
+/// brighter rows that rolls down the picture, at rows 0 to 3 at time 0.
+const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brighter rows rolls down the picture.\"\n#pragma vtium license MIT\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium time\n#pragma vtium param speed number 0 1000 60 \"Rows the band moves each second.\"\n\nvec4 apply(vec2 at) {\n    vec4 c = SPATIAL_IN(at);\n    if (mod(at.y - vtTime * speed, 64.0) < 4.0) c.rgb = min(c.rgb * 1.2 + 0.05, 1.0);\n    return c;\n}\n";
+
+// The picture of a vtlook that holds a shader that reads the time draws
+// on the GPU pipeline at time 0, the picture the console draws with its
+// clock stopped: the band of roll brightens the rows at the top, so the
+// picture is not the built-in vtlook's, and the outcome says the picture
+// shows the vtlook whole.
+#[test]
+fn a_vtlook_that_reads_the_time_draws_its_picture_at_time_0() {
+    let dir = spatial_folder(
+        "roll",
+        &[("rolling", "version = 1\n[spatial roll]\nspeed = 60\n")],
+    );
+    std::fs::write(dir.join("shaders/roll.vtshader"), ROLL).expect("the shader");
+    let mut active: Vec<&str> = SHADERS.to_vec();
+    active.push("shaders/roll.vtshader");
+    let mut rolling = blocks();
+    let outcome = draw_at(
+        &dir,
+        vtlook(&dir, "rolling"),
+        &active,
+        &mut rolling,
+        GlAt::Software,
+    );
+    assert_eq!(outcome, Outcome::Applied);
+    assert_ne!(rolling, blocks(), "the picture is the built-in vtlook's");
+    // the band covers rows 0 to 3 at time 0 and leaves the rows under it
+    let row = |p: &Picture, y: u32| {
+        let w = usize::try_from(p.width * 4).expect("a width");
+        let at = usize::try_from(y).expect("a row") * w;
+        p.rgba[at..at + w].to_vec()
+    };
+    let off = |y| {
+        row(&rolling, y)
+            .iter()
+            .zip(row(&blocks(), y))
+            .map(|(a, b)| a.abs_diff(b))
+            .max()
+            .unwrap_or(0)
+    };
+    assert!(off(1) > 8, "row 1 is {} levels off", off(1));
+    assert!(off(9) <= 1, "row 9 is {} levels off", off(9));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// The picture through an effect is drawn in vtium-config's own process.
+// The font helper runs sandboxed with no access to a GPU, and draws only
+// the picture without the effect: its sources name no GL context, no
+// GPU pipeline and no effect's drawing, and its manifest asks no crate
+// for its `gpu` feature.
+#[test]
+fn the_effect_is_drawn_in_vtium_config_s_process_never_in_the_font_helper() {
+    let helper = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../vtium-font-helper");
+    let manifest = std::fs::read_to_string(helper.join("Cargo.toml")).expect("the manifest");
+    assert!(
+        !manifest.contains("\"gpu\""),
+        "the font helper asks for a GPU feature"
+    );
+    assert!(
+        !manifest.contains("vtium-gpu"),
+        "the font helper depends on the GPU path's adapter"
+    );
+    let mut dirs = vec![helper.join("src")];
+    let mut files = 0usize;
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).expect("a source folder") {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            if path.extension().is_none_or(|e| e != "rs") {
+                continue;
+            }
+            files += 1;
+            let text = std::fs::read_to_string(&path).expect("a source file");
+            for name in [
+                "gpu::",
+                "vtium_gpu",
+                "PlatformGl",
+                "Context::software",
+                "on_render_node",
+                "Pipeline",
+                "through_at",
+                "drawn_through",
+            ] {
+                assert!(!text.contains(name), "{} names {name}", path.display());
+            }
+        }
+    }
+    assert!(files > 10, "the font helper's sources were not found");
 }
 
 // The amber preset turns the picture amber: white and grey lose most

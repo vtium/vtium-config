@@ -57,6 +57,12 @@ fn fixture(name: &str) -> Fixture {
         std::fs::create_dir_all(root.join(dir)).expect("the fixture");
     }
     std::fs::write(root.join("etc/vtium.conf"), INSTALLED).expect("vtium.conf");
+    // the font set the looks of these tests name
+    std::fs::write(
+        root.join("etc/fonts/monoid.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .expect("a font set");
     let checker = root.join("vtium");
     script::executable(&checker, &stand_in());
     Fixture { root }
@@ -328,7 +334,7 @@ fn restore_apply_installs_the_earlier_file_as_install_does() {
     assert_eq!(f.installed(), INSTALLED);
     // the folder --configdir names is not the system's, so nothing
     // restarts, and the install runs as the user
-    let effect = "vtium reads vtium.conf when it starts.\nThe vtium on each VT does not read this folder, so nothing restarts.\n";
+    let effect = "The vtium on each VT does not read this folder, so nothing restarts.\n";
     let at = ran
         .out
         .find(effect)
@@ -529,7 +535,7 @@ fn restore_default_yes_installs_the_default_and_restore_brings_the_replaced_file
     assert_eq!(f.installed(), default);
     assert!(
         ran.out.contains(&format!(
-            "{}\nvtium reads vtium.conf when it starts.\n",
+            "{}\nThe vtium on each VT does not read this folder, so nothing restarts.\n",
             words::default_replaces("ROOT/etc/vtium.conf")
         )),
         "{}",
@@ -823,6 +829,70 @@ fn a_removed_head_keeps_its_rules_and_a_rename_takes_them_along() {
     assert!(f.draft().contains("display * -> panel\n"));
 }
 
+/// `look add` and `look set` refuse a `--frit` that names no font on this
+/// machine, as `vtium check-config` warns of a look that names one: exit
+/// 2, as for a value its key cannot take, with the places looked in, and
+/// the draft as it was. A font set in the font sets' directory or a
+/// category folder inside it, a built-in font, a kbd console font and a
+/// font file's path are taken.
+#[test]
+fn the_look_commands_refuse_a_font_that_this_machine_does_not_have() {
+    let f = fixture("look-no-font");
+    let sysroot = f.path("sysroot");
+    let kbd = sysroot.join("usr/share/kbd/consolefonts");
+    std::fs::create_dir_all(&kbd).expect("kbd's folder");
+    std::fs::write(kbd.join("ter-v16n.psf.gz"), "x").expect("a kbd font");
+    std::fs::create_dir_all(f.path("etc/fonts/console")).expect("a category folder");
+    std::fs::write(
+        f.path("etc/fonts/console/shipped.vtfrit"),
+        "source=builtin:unifont\n",
+    )
+    .expect("a font set");
+    let run = |args: &[&str]| {
+        let mut c = f.command(args);
+        c.env("VTIUM_CONFIG_SYSTEM_ROOT", &sysroot);
+        f.run_with(c, "")
+    };
+    f.desk();
+    let added = run(&["look", "add", "big", "--frit", "monoid"]);
+    assert_eq!(added.status, 0, "{}", added.err);
+    let before = f.draft();
+    let folders: Vec<String> = vtium_settings::batch::CONSOLE_FONT_FOLDERS
+        .iter()
+        .map(|d| format!("ROOT/sysroot{d}"))
+        .collect();
+    for args in [
+        &["look", "set", "big", "--frit", "nosuchset"][..],
+        &["look", "add", "small", "--frit", "nosuchset"],
+    ] {
+        let refused = run(args);
+        assert_eq!(refused.status, 2, "{args:?}: {}", refused.err);
+        let look = args[2];
+        let said = vtium_config_core::flowcli::words::no_such_font(
+            look,
+            "nosuchset",
+            Some("ROOT/etc/fonts"),
+            &folders.join(", "),
+        );
+        assert!(refused.err.contains(&said), "{args:?}: {}", refused.err);
+        assert_eq!(f.draft(), before, "{args:?}");
+    }
+    for font in [
+        "shipped",
+        "vtium-builtin",
+        "ter-v16n",
+        "/usr/share/fonts/X/Y.ttf",
+    ] {
+        let set = run(&["look", "set", "big", "--frit", font]);
+        assert_eq!(set.status, 0, "{font}: {}", set.err);
+        assert!(
+            f.draft().contains(&format!("font-name = {font}\n")),
+            "{font}: {}",
+            f.draft()
+        );
+    }
+}
+
 #[test]
 fn a_look_in_use_is_kept_unless_forced_to_the_default() {
     let f = fixture("look-rm");
@@ -882,11 +952,14 @@ fn the_look_commands_and_install_name_a_look_that_no_head_uses() {
 /// default` says nothing, and the note on another look names `console`.
 /// The command the note gives works: it writes out the built-in terminal's
 /// head and rules, so the draft goes on running the same terminal, with
-/// the look, and the note then names `default` as the look no head uses.
+/// the look. No note then names `default`, which no head uses: it is a
+/// built-in look, which a section only adjusts.
 ///
 /// References:
 /// - ADR-1401 D3: vtium runs the built-in default terminal when the file
 ///   defines no head and no rule.
+/// - ADR-1204 D16: the built-in looks, and a section with one of their
+///   names.
 #[test]
 fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     let f = fixture("look-unused-builtin");
@@ -906,19 +979,11 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
         "{}",
         added.out
     );
-    // once console draws big, the look default is the one no head uses
+    // once console draws big, no head uses the look default, which is
+    // built in and so draws no note
     let given = f.run(&["head", "set", "console", "--look", "big"]);
     assert_eq!(given.status, 0, "{}{}", given.out, given.err);
-    assert!(
-        !given.out.contains("No head uses look big"),
-        "{}",
-        given.out
-    );
-    assert!(
-        given.out.contains("No head uses look default"),
-        "{}",
-        given.out
-    );
+    assert!(!given.out.contains("No head uses"), "{}", given.out);
     let draft = f.draft();
     let read = vtium_settings::sections(draft.as_bytes()).expect("sections");
     let config = read.parsed.config;

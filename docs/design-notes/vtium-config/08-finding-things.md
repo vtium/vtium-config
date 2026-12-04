@@ -2,18 +2,18 @@
 
 Where this chapter starts: padnoir is the file of 2026-11-28 11:30, with no change not saved: `padnoir · 4 problems`. My-Look draws at 12 pt, and History lists four versions.
 
-vtium-config has four ways to find something. `?` filters the list on screen, Ctrl+F finds an item on any tab, F1 explains what is highlighted, and the Help tab lists every key. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 decides all four.
+vtium-config has four ways to find something. Ctrl+F searches the list in front of you, Find finds an item on any tab, F1 explains what is highlighted, and the Help tab lists every key. `?` does what Ctrl+F does. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D11 decides all four.
 
-## `?` filters a list
+## Ctrl+F searches a list
 
-`?` opens one row stacked on the action bar, so the viewer gives up a single row and nothing covers the list. The entry sits at the left after the `?` prompt. The syntax help sits at the right, and ends with the fields this list matches. The patterns ignore case: `^mono` keeps what starts with "mono", `$vga` what ends with "vga", and `*mono` or plain `mono` what holds "mono" anywhere. Enter keeps the filter and returns to the list, and Esc, or Backspace on an empty entry, closes the row and clears it.
+Ctrl+F opens one row stacked on the action bar, so the viewer gives up a single row and nothing covers the list. The entry sits at the left after the `?` prompt. The syntax help sits at the right, and ends with the fields this list matches. The patterns ignore case: `^mono` keeps what starts with "mono", `$vga` what ends with "vga", and `*mono` or plain `mono` what holds "mono" anywhere. Enter keeps the filter and returns to the list, and Esc, or Backspace on an empty entry, closes the row and clears it.
 
 On the Fonts tab the search matches a font's family and its file name. The tab lists the fonts as a tree, and while the search filters it, every branch over a match opens. Here the person types `*mono`, and the two monospaced outline fonts and the font that a font set names but no file provides stay.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching *mono              2 of 7 fonts │ Cullet Mono Regular
+ Show: All fonts ▾ · matching *mono              2 of 6 fonts │ Cullet Mono Regular
  ○ not all active · Activate needed fonts (1)                 │
  ▾ Outline                        2 fonts · 2 active          │ file    cullet-mono.otf
    ▾ Monospace                    2 fonts · 2 active          │ folder  /usr/share/vtium/fonts
@@ -23,8 +23,8 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
        Regular  DejaVuSansMono.t… ● active                    │ state   ● active
  ▾ Not installed                  a font set names it         │ trust   trusted
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ set by  the vtium-fonts package ac…
-                                                              │ used by My-Look, Evening
-                                                              │
+  ─────────────────────────────────────────────────────────── │ used by My-Look, Evening
+ ▸ Active fonts                   2 fonts                     │
                                                               │ This terminal shows no pictures.
                                                               │
                                                               │
@@ -40,7 +40,7 @@ On the Fonts tab the search matches a font's family and its file name. The tab l
 └───────────────────────────────────────────────────────────┘ │
  ? *mono_                                     ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular  cullet-mono.otf  ● active`, the first match, whose facts the right pane shows.*
@@ -50,7 +50,7 @@ When nothing matches, the list says so in one line and says how to go on.
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching $vga               0 of 7 fonts │ 5 fonts found
+ Show: All fonts ▾ · matching $vga               0 of 6 fonts │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
  No font's family or file name matches $vga.                  │ A filter other than All fonts
  [Backspace] edits the pattern; [Esc] clears it.              │ leaves out each font the font
@@ -77,7 +77,7 @@ When nothing matches, the list says so in one line and says how to go on.
 └───────────────────────────────────────────────────────────┘ │
  ? $vga_                                      ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Keep  [Esc] Clear                                                            [Ctrl+C] Quit
+ [Enter] Keep  [Esc] Clear  [Ctrl+F] Find                                             [Ctrl+C] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
@@ -119,11 +119,11 @@ In Settings the search matches each key and its description, so a setting is fou
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, and row 6, `display-depth  auto  default`.*
 
-The Fonts, Effects, Looks, Settings and Help tabs answer `?`, and so does a list box with more choices than it shows. On the Flow page `?` does nothing, so the page stays uncluttered.
+The Fonts, Effects, Looks, Settings and Help tabs search their lists on Ctrl+F, and so does every list box, such as the fonts that can fill a font set's role. In a list box's search, Enter picks the highlighted choice, as Enter in the list box does, and Esc closes the search and keeps the list box open. The Flow page offers no search of its own, so the page stays uncluttered, and Ctrl+F opens Find there.
 
-## Ctrl+F finds anything
+## Find finds anything
 
-Ctrl+F opens Find, the same row with the prompt `Find` and the same patterns. Find searches every tab. It matches the settings by key and description, the fonts, font sets, looks, color schemes and effects by name, and the Flow page's parts by name and label. Its matches take the rows above the search row, each with where it lives, and the line above the prompt counts them. The person types `^term`, and Down moves the highlight from the Terminus font to the setting `term`.
+Where nothing in front offers a search, such as the Flow page, a card or a sheet, Ctrl+F opens Find, the same row with the prompt `Find` and the same patterns. In a search row, Ctrl+F opens Find with what was typed there. Find searches every tab. It matches the settings by key and description, the fonts, font sets, looks, color schemes and effects by name, and the Flow page's parts by name and label. Its matches take the rows above the search row, each with where it lives, and the line above the prompt counts them. The person types `^term`, and Down moves the highlight from the Terminus font to the setting `term`.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
@@ -423,7 +423,7 @@ About shows vtium-config's name and version, and what it sets up.
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Help tab, and row 14, `About`.*
 
-Help answers `?` too. The search matches each topic's lines, and the left pane keeps the topics that match, each with how many of its lines match. The right pane shows the matching lines of the highlighted topic.
+Help answers Ctrl+F too. The search matches each topic's lines, and the left pane keeps the topics that match, each with how many of its lines match. The right pane shows the matching lines of the highlighted topic.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems

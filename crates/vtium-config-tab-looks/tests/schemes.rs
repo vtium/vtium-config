@@ -117,12 +117,9 @@ fn named_by(shared: &mut Shared, look: &str, name: &str) {
     }
 }
 
-/// The first look of `shared`.
+/// The first look of `shared` that the person wrote.
 fn first_look(shared: &Shared) -> String {
-    list::looks(shared.document().text())
-        .first()
-        .map(|l| l.name.clone())
-        .unwrap_or_default()
+    common::own_look(shared).name
 }
 
 #[test]

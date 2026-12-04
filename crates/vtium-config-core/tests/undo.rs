@@ -230,6 +230,65 @@ fn a_save_keeps_the_history_and_undo_past_it_is_a_change_not_saved() {
     assert_eq!(&drafted(&docs), content);
 }
 
+/// A configuration kept while another one is saved takes that save into
+/// its history: when it opens again, an Undo counts against the system as
+/// the save left it, so an activation the save made is no change, and
+/// each step keeps the base of its own configuration.
+#[test]
+fn a_configuration_opened_again_after_another_s_save_undoes_against_the_saved_system() {
+    let mut docs = open();
+    let made = Content {
+        text: INSTALLED.to_owned(),
+        base: Base::of(Some(INSTALLED)),
+        ..Content::default()
+    };
+    docs.make(Document::new("spare", made, installed()))
+        .expect("made");
+    let activate = || {
+        Change::new(
+            "activate Terminus",
+            Edit::Active {
+                path: PathBuf::from(TERMINUS),
+                change: Some(batch::Change::Activate),
+            },
+        )
+    };
+    docs.change(activate()).expect("made");
+    docs.change(Change::new(
+        "osd=minimal",
+        Edit::Text(CHANGED_ON_DISK.to_owned()),
+    ))
+    .expect("made");
+    // padnoir activates Terminus too, and its save installs it
+    let padnoir = drafted(&docs);
+    docs.switch(Document::new("padnoir", padnoir, installed()))
+        .expect("switched");
+    docs.change(activate()).expect("made");
+    docs.change(Change::new(
+        "font-size = 11 in My-Look",
+        Edit::Text(ELEVEN.to_owned()),
+    ))
+    .expect("made");
+    let now = Installed {
+        text: Some(ELEVEN.to_owned()),
+        ..installed()
+    };
+    docs.saved(now.clone());
+    let spare = docs.desk().read("spare").expect("read").expect("there");
+    docs.switch(Document::new("spare", spare, now))
+        .expect("switched");
+    docs.undo().expect("undone");
+    let content = docs.document().content();
+    assert_eq!(content.text, INSTALLED);
+    assert_eq!(
+        content.active.get(std::path::Path::new(TERMINUS)),
+        None,
+        "the save activated Terminus: {content:?}"
+    );
+    assert!(docs.document().review().active.is_empty());
+    assert_eq!(content.base, Base::of(Some(INSTALLED)));
+}
+
 /// The install of a font of the person's own and the activation of its
 /// copy are one step, which Undo takes back whole before a save. After
 /// the save the font stays installed, so undoing past the save takes back

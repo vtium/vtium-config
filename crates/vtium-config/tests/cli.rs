@@ -33,9 +33,7 @@ fn usage_errors_exit_2() {
         &["tui", "x"],
         &["--bogus", "set", "x"],
         &["--frits"],
-        &["serve", "x"],
-        &["serve", "--sandbox", "maybe"],
-        &["serve", "--sandbox"],
+        &["serve"],
     ] {
         let o = home::command(BIN).args(args).output().unwrap();
         assert_eq!(status(&o), 2, "{args:?}: {}", stderr(&o));

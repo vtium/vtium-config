@@ -2,37 +2,40 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme new-scheme                                         
-   big · 1 font not active        │                                                                 
- Font sets                        │ new, not saved                                                  
-   broken                         │ File      /etc/vtium/palettes/new-scheme.palette                
-   latin1                         │ State     ● active                                              
-   minspec-16                     │ Used by   no look                                               
-   proof                          │                                                                 
-   tiny5                          │                                                                 
- Color schemes                    │                                                                 
-   legacy                         │                                                                 
-   vga                            │ ┌ new-scheme's colors ────────────────────────────────────────┐ 
-   nord                           │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00   3 ██ #cdcd00  │ 
-   solarized                      │ │  4 ██ #0000ee   5 ██ #cd00cd   6 ██ #00cdcd   7 ██ #e5e5e5  │ 
-   solarized-black                │ │  8 ██ #7f7f7f   9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00  │ 
-   solarized-white                │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff  15 ██ #ffffff  │ 
+   default · built in             │                                                                 
+   vt-console · built in          │ new, not saved                                                  
+   builtin · built in             │ File      /etc/vtium/palettes/new-scheme.palette                
+   big · 1 font missing           │ State     ● active                                              
+ Font sets                        │ Used by   no look                                               
+   broken                         │                                                                 
+   latin1                         │                                                                 
+   minspec-16                     │                                                                 
+   proof · 1 font missing         │                                                                 
+   tiny5                          │ ┌ new-scheme's colors ────────────────────────────────────────┐ 
+ Color schemes                    │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00   3 ██ #cdcd00  │ 
+   legacy                         │ │  4 ██ #0000ee   5 ██ #cd00cd   6 ██ #00cdcd   7 ██ #e5e5e5  │ 
+   vga                            │ │  8 ██ #7f7f7f   9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00  │ 
+   nord                           │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff  15 ██ #ffffff  │ 
+   solarized                      │ │                                                             │ 
+   solarized-black                │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   solarized-white                │ │                                                             │ 
    soft-black                     │ │                                                             │ 
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   base16-dark                    │ │                                                             │ 
    base16-light                   │ │                                                             │ 
    paper                          │ │                                                             │ 
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
-   broken                         │ │                                                             │ 
-   new-scheme · new, not saved    │ │                                                             │ 
- Pointer themes                   │ │                                                             │ 
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘ 
-   Adwaita                        │                                                                 
+   broken                         │ └─────────────────────────────────────────────────────────────┘ 
+   new-scheme · new, not saved    │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbb..............................bbbbbbbbbbbbbbbbbbbbbbb.........................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
@@ -55,9 +58,6 @@
 ....................................................................................................
 ....................................................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................................................
-.bbbbbbbbbbbbbb.....................................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 .bbbbbbbrrrrrrrrrr.bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
@@ -67,7 +67,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
    broken                 │                                                     
    latin1                 │ new, not saved                                      
    minspec-16             │ File      /etc/vtium/palettes/new-scheme.palette    
-   proof                  │ State     ● active                                  
+   proof · 1 font missing │ State     ● active                                  
    tiny5                  │ Used by   no look                                   
  Color schemes            │                                                     
    legacy                 │                                                     

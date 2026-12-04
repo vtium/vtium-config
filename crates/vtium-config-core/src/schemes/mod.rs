@@ -56,10 +56,12 @@ impl SchemeChanges {
 /// The folder an install to `targets` writes schemes into: the
 /// administrator's palette folder for the system's directories, and
 /// `palettes` in the configuration directory for any other, such as a
-/// test's.
+/// test's. A test build reads the administrator's folder where the test
+/// lays the machine out (`places::test_machine_path`), so a test that
+/// installs to the system's directories writes the test's own folder.
 pub fn folder(targets: &Targets) -> PathBuf {
     if targets.is_system() {
-        PathBuf::from(palette::PALETTES)
+        machine(palette::PALETTES)
     } else {
         targets.configdir.join("palettes")
     }
@@ -70,7 +72,16 @@ pub fn folder(targets: &Targets) -> PathBuf {
 /// install writes and the installed schemes are read from, then the
 /// package's folder.
 pub fn folders(targets: &Targets) -> Vec<PathBuf> {
-    vec![folder(targets), PathBuf::from(palette::PACKAGE_PALETTES)]
+    vec![folder(targets), machine(palette::PACKAGE_PALETTES)]
+}
+
+/// The machine's folder `path`, where this build reads it: a test build
+/// reads it where the test lays the machine out.
+fn machine(path: &str) -> PathBuf {
+    let path = PathBuf::from(path);
+    #[cfg(any(test, feature = "test-hooks"))]
+    let path = crate::places::test_machine_path(&path);
+    path
 }
 
 /// Whether `path` is a color scheme's file, one named `NAME.palette`. Only

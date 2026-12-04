@@ -52,7 +52,7 @@ use vtium_config_widgets::keys::{Key, Reply};
 use vtium_settings::{Class, Edid, Identity};
 
 /// The font the stand-in console draws when the TUI starts.
-const START_FONT: &str = "unifont";
+const START_FONT: &str = "vtium-builtin";
 
 /// The most effects one key may cause before the test calls it a loop.
 const CASCADE_MAX: usize = 256;
@@ -287,6 +287,9 @@ impl Bench {
                             start: vec![12],
                             restart: vec![2, 3, 4, 5, 6],
                             ends: vec![(12, "getty@tty12".to_owned())],
+                            keys: Vec::new(),
+                            cannot_reload: vec![2, 3, 4, 5, 6],
+                            reload: Vec::new(),
                         }),
                     })))
                 }
@@ -300,6 +303,8 @@ impl Bench {
                             refused: Vec::new(),
                             applied: Applied::Done(vec![2, 3, 4, 5, 6, 12]),
                             unread: false,
+                            reloaded: Default::default(),
+                            trial: None,
                         }));
                     }
                     Event::Save(Came::Saved(Ok(saved)))
@@ -538,7 +543,7 @@ const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 52] = [
+const SCREENS: [Script; 53] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
@@ -568,8 +573,16 @@ const SCREENS: [Script; 52] = [
     // the Looks tab
     ("looks", Start::Map, "3", "looks"),
     ("looks-card", Start::Map, "3 Enter", "looks.look"),
-    ("looks-use", Start::Map, "3 u", "any.use"),
-    ("looks-use-refused", Start::Refusing, "3 u", "looks"),
+    // the font set proof names JetBrains Mono, which the machine lacks, so
+    // Use asks first, and Enter uses the look anyway
+    (
+        "looks-use-lacks",
+        Start::Map,
+        "3 u",
+        "any.question.missing-font",
+    ),
+    ("looks-use", Start::Map, "3 u Enter", "any.use"),
+    ("looks-use-refused", Start::Refusing, "3 u Enter", "looks"),
     (
         "looks-card-name",
         Start::Map,
@@ -687,7 +700,9 @@ const SCREENS: [Script; 52] = [
     ),
     ("problems", Start::Map, "Alt-P", "any.problems"),
     ("changes", Start::Map, "4 Alt-F c", "any.changes"),
-    ("find", Start::Map, "Ctrl-F", "any.find"),
+    // Ctrl+F searches the Fonts list, so Find opens from the menu bar,
+    // over the Fonts tab as it was
+    ("find", Start::Map, "F10 Ctrl-F", "any.find"),
     ("search", Start::Map, "?", "any.search"),
     ("search-filter", Start::Map, "? Enter", "any.filter"),
     ("about", Start::Map, "F1", "any.about"),
@@ -697,7 +712,7 @@ const SCREENS: [Script; 52] = [
     (
         "fresh-look-fix",
         Start::FreshLook,
-        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter Enter",
+        "3 Enter Down Enter ? ^ j e t b r a i n s - m o n o Enter",
         "looks.look",
     ),
     // the large machine

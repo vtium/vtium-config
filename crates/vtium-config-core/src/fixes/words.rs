@@ -13,9 +13,10 @@ pub const FAILS_TRUST: &str =
     "No automatic fix: the font's owner or mode must change, and [F1] says how.";
 /// A font in the person's own folder, which installs as a system font.
 pub const OWN_FOLDER: &str = "No automatic fix: [Enter] on the font installs it as a system font.";
-/// A font a font set needs and this machine lacks.
+/// A font a font set needs and this machine lacks, said once its fix has
+/// opened the font set's form on the role that names the font.
 pub const FONT_MISSING: &str =
-    "No automatic fix: install the font's files, or pick another font set.";
+    "No automatic fix: pick a font for this role, or install the font it names.";
 /// A look whose font set this machine lacks.
 pub const FONT_SET_MISSING: &str = "No automatic fix: pick a font set this machine has.";
 /// A head whose look vtium.conf does not have.

@@ -9,8 +9,8 @@
    Color scheme  ┌──────────────────────────┐                                                       
    vtlook        │ ○ 12 pt, from vtium.conf │                                                       
    Pointer theme │ ○ automatic              │vtium.conf                                             
-                 │ ○ 6 pt                   │                                                       
- A size applies w│ ○ 7 pt                   │                                                       
+   Smallest cell │ ○ 6 pt                   │                                                       
+ Saving applies a│ ○ 7 pt                   │e.                                                     
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
    Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -68,24 +68,24 @@
    Name           big                                                           
    Font set       proof                                                         
    Size           11 pt                                                         
-   Color scheme  ┌──────────────────────────┐                                   
-   vtlook        │ ○ 12 pt, from vtium.conf │                                   
-   Pointer theme │ ○ automatic              │vtium.conf                         
-                 │ ○ 6 pt                   │                                   
- A size applies w│ ○ 7 pt                   │                                   
-                 │ ○ 8 pt                   │                                   
- Fonts by role   │ ○ 9 pt                   │                  ○ not all active 
-   Text          │ ○ 10 pt                  │      ✗ missing  [Enter] says why  
-                 │ ● 11 pt                  │                                   
-                 │ ○ 12 pt                  │                                   
-                 │ ○ 13 pt                  │                                   
-                 │ ○ 14 pt                  │                                   
-                 │ ○ 16 pt                  │                                   
-                 │ ○ 18 pt                  │                                   
-                 │ ○ 20 pt                  │                                   
-                 └ ↓ 3 more ─────[?] Search─┘                                   
+   Color scheme  ┌────────────────────────────┐                                 
+   vtlook        │ ○ 12 pt, from vtium.conf   │                                 
+   Pointer theme │ ○ automatic                │ium.conf                         
+   Smallest cell │ ○ 6 pt                     │                                 
+ Saving applies a│ ○ 7 pt                     │                                 
+                 │ ○ 8 pt                     │                                 
+ Fonts by role   │ ○ 9 pt                     │                ○ not all active 
+   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  
+                 │ ● 11 pt                    │                                 
+                 │ ○ 12 pt                    │                                 
+                 │ ○ 13 pt                    │                                 
+                 │ ○ 14 pt                    │                                 
+                 │ ○ 16 pt                    │                                 
+                 │ ○ 18 pt                    │                                 
+                 │ ○ 20 pt                    │                                 
+                 └ ↓ 3 more ──[Ctrl+F] Search─┘                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [.] More         [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -102,7 +102,7 @@
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrr....................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -123,8 +123,8 @@
    Color scheme  ┌──────────────────────────┐                                                       
    vtlook        │ ○ 12 pt, from vtium.conf │                                                       
    Pointer theme │ ○ automatic              │vtium.conf                                             
-                 │ ○ 6 pt                   │                                                       
- A size applies w│ ○ 7 pt                   │                                                       
+   Smallest cell │ ○ 6 pt                   │                                                       
+ Saving applies a│ ○ 7 pt                   │e.                                                     
                  │ ○ 8 pt                   │                                                       
  Fonts by role   │ ○ 9 pt                   │                                      ○ not all active 
    Text          │ ○ 10 pt                  │                    ✗ missing  [Enter] says why        
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -182,24 +182,24 @@
    Name           card0                                                         
    Font set       proof                                                         
    Size           11 pt                                                         
-   Color scheme  ┌──────────────────────────┐                                   
-   vtlook        │ ○ 12 pt, from vtium.conf │                                   
-   Pointer theme │ ○ automatic              │vtium.conf                         
-                 │ ○ 6 pt                   │                                   
- A size applies w│ ○ 7 pt                   │                                   
-                 │ ○ 8 pt                   │                                   
- Fonts by role   │ ○ 9 pt                   │                  ○ not all active 
-   Text          │ ○ 10 pt                  │      ✗ missing  [Enter] says why  
-                 │ ● 11 pt                  │                                   
-                 │ ○ 12 pt                  │                                   
-                 │ ○ 13 pt                  │                                   
-                 │ ○ 14 pt                  │                                   
-                 │ ○ 16 pt                  │                                   
-                 │ ○ 18 pt                  │                                   
-                 │ ○ 20 pt                  │                                   
-                 └ ↓ 3 more ─────[?] Search─┘                                   
+   Color scheme  ┌────────────────────────────┐                                 
+   vtlook        │ ○ 12 pt, from vtium.conf   │                                 
+   Pointer theme │ ○ automatic                │ium.conf                         
+   Smallest cell │ ○ 6 pt                     │                                 
+ Saving applies a│ ○ 7 pt                     │                                 
+                 │ ○ 8 pt                     │                                 
+ Fonts by role   │ ○ 9 pt                     │                ○ not all active 
+   Text          │ ○ 10 pt                    │    ✗ missing  [Enter] says why  
+                 │ ● 11 pt                    │                                 
+                 │ ○ 12 pt                    │                                 
+                 │ ○ 13 pt                    │                                 
+                 │ ○ 14 pt                    │                                 
+                 │ ○ 16 pt                    │                                 
+                 │ ○ 18 pt                    │                                 
+                 │ ○ 20 pt                    │                                 
+                 └ ↓ 3 more ──[Ctrl+F] Search─┘                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [.] More         [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -216,7 +216,7 @@
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrr....................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

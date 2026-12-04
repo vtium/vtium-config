@@ -118,7 +118,7 @@ const NODE_FILTERS: &str = "fonts.filter";
 /// The node of a font's detail.
 const NODE_FONT: &str = "fonts.font";
 /// The search row while the person types in a list box's search.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 /// The row of Activate needed fonts.
 const ROW_ACTIVATE: &str = "shift-a.view.fonts";
 /// The row of Space.
@@ -439,21 +439,15 @@ impl Fonts {
     /// without Space where it acts on nothing, as on a group of the tree,
     /// without Add to set where `a` adds no font, as on the filter line,
     /// without the install as a system font in the detail of a font that
-    /// is not your own, and without the search of Add to a font set's
-    /// list box where its choices all show at once.
+    /// is not your own.
     fn rows_for(&self, shared: &Shared) -> Vec<&'static Row> {
         let known = self.known(shared);
         let missing = known.counts().not_active;
         let space = !matches!(act::space_on(self, shared, &known), act::Space::Off(_));
         let adds = add::adds(self, shared, &known);
         let own = matches!(self.open, Open::Detail { own: true, .. });
-        let search = match &self.open {
-            Open::Adding(adding) => add::offers_search(self, shared, adding),
-            _ => true,
-        };
         contract::buttons(self.node())
             .into_iter()
-            .filter(|r| r.id != "question.layer.list" || search)
             .filter(|r| r.id != ROW_ACTIVATE || missing > 0)
             .filter(|r| r.id != ROW_SPACE || space)
             .filter(|r| r.id != add::ROW || adds)
@@ -593,7 +587,8 @@ impl Tab<Shared, Action, Command> for Fonts {
         };
         facts::draw(&lines, buf, panes.facts, color);
         if let Some(caption) = &shared.pictures.line {
-            facts::draw_caption(&caption.line, &lines, buf, panes.facts, color);
+            let marks = shared.pictures.marks();
+            facts::draw_caption((&caption.line, marks), &lines, buf, panes.facts, color);
         }
         if panes.picture.height > 2 {
             let title = if self.picture {

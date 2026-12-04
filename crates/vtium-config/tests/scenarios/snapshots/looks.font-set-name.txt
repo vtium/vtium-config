@@ -1,12 +1,12 @@
 == map machine, 100×30: looks.font-set-name (keys: 3 Down F2)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   big · 1 font not active        │ Rename broken                                                   
+   big · 1 font missing           │ Rename broken                                                   
  Font sets                        │                                                                 
    broken                         │ Name         broken                                             
    latin1                         │ Follows it   no look                                            
    minspec-16                     │                                                                 
-   proof                          │                                                                 
+   proof · 1 font missing         │                                                                 
    tiny5                          │ [Enter] keeps it, as one change. [Esc] cancels.                 
  Color schemes                    │                                                                 
    legacy                         │                                                                 
@@ -66,7 +66,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
    broken                 │ Rename broken                                       
    latin1                 │                                                     
    minspec-16             │ Name         broken                                 
-   proof                  │ Follows it   no look                                
+   proof · 1 font missing │ Follows it   no look                                
    tiny5                  │                                                     
  Color schemes            │                                                     
    legacy                 │ [Enter] keeps it, as one change. [Esc] cancels.     

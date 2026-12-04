@@ -100,14 +100,6 @@ pub const TUI_NEEDS_TERMINAL: &str = "tui needs a terminal, or --macro FILE to p
 /// last arm, which only works on the draft.
 pub const WORKS_ON_DRAFT: &str = "this command works on the draft";
 
-/// A usage error: `serve` with an argument.
-pub const SERVE_TAKES_NO_ARGUMENT: &str = "serve takes no argument";
-
-/// A usage error: `--sandbox` with `value`, which is neither on nor off.
-pub fn sandbox_on_or_off(value: &str) -> String {
-    format!("--sandbox is on or off, and {value:?} is neither")
-}
-
 /// A usage error of `tui`: the option `option` is given twice.
 pub fn given_twice(option: &str) -> String {
     format!("{option} is given twice")

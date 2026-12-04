@@ -3,7 +3,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium was not restarted. The new file applies on each VT when vtium next starts there.          │
+│  vtium was not restarted. What waits applies at its next start.                                  │
 │  History keeps the file this save replaced.                                                      │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
@@ -65,7 +65,7 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
-│  vtium was not restarted. The new file applies on each VT when vtium next s… │
+│  vtium was not restarted. What waits applies at its next start.              │
 │  History keeps the file this save replaced.                                  │
 │                                                                              │
 │  [o] shows everything the save printed.                                      │
@@ -117,7 +117,7 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                                          │
-│  vtium was not restarted. The new file applies on each VT when vtium next starts there.          │
+│  vtium was not restarted. What waits applies at its next start.                                  │
 │  History keeps the file this save replaced.                                                      │
 │                                                                                                  │
 │  [o] shows everything the save printed.                                                          │
@@ -179,7 +179,7 @@
 ────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────── × ┐
 │  Saved /etc/vtium/vtium.conf: 1 change.                                      │
-│  vtium was not restarted. The new file applies on each VT when vtium next s… │
+│  vtium was not restarted. What waits applies at its next start.              │
 │  History keeps the file this save replaced.                                  │
 │                                                                              │
 │  [o] shows everything the save printed.                                      │

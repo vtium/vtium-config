@@ -39,7 +39,7 @@ use vtium_config_widgets::keys::{Code, Key, Reply};
 use vtium_config_widgets::tab::Tab;
 
 /// The font a vtium console in these tests draws at start.
-const START: &str = "unifont";
+const START: &str = "vtium-builtin";
 
 /// The size the tests run at.
 const MAP: (u16, u16) = (100, 30);
@@ -142,7 +142,7 @@ fn u_while_the_terminal_is_still_being_asked_says_so_and_sends_nothing() {
     let (mut app, _) = app_on(common::console_shared(Machine::Map));
     app.event(Event::Resize(app.size()));
     assert_eq!(app.shared().console.live, Live::Asking);
-    let out = press(&mut app, Key::char('u'));
+    let out = common::use_look(&mut app);
     assert!(
         out.iter()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
@@ -180,7 +180,7 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
     ));
     assert!(done.is_ok(), "{done:?}");
     let mut app = on_vtium(shared);
-    let out = press(&mut app, Key::char('u'));
+    let out = common::use_look(&mut app);
     assert!(
         out.iter()
             .all(|e| !matches!(e, Effect::Write(_) | Effect::Trial { .. })),
@@ -199,7 +199,7 @@ fn u_on_a_look_whose_font_set_only_the_draft_holds_says_save_installs_it_first()
 #[test]
 fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
     let mut app = on_vtium(common::console_shared(Machine::Map));
-    let used = press(&mut app, Key::char('u'));
+    let used = common::use_look(&mut app);
     assert!(
         matches!(used.as_slice(), [Effect::Trial { .. }, Effect::Wait(t)] if *t == using::TICK),
         "{used:?}"
@@ -223,7 +223,7 @@ fn leaving_while_the_switch_back_is_in_flight_sends_it_once() {
     assert_eq!(reply(&mut app, Reply::Attributes), [Effect::Exit(0)]);
 }
 
-/// unifont's character cell at 16 pixels.
+/// The built-in font's character cell at 16 pixels.
 const CELL: Cell = Cell {
     width: 8,
     height: 16,
@@ -272,7 +272,8 @@ fn a_picture_that_replaces_another_deletes_it_first_then_shows() {
         matches!(first.as_slice(), [Effect::Write(b)] if b.starts_with(b"\x1b[4;3H\x1b_Ga=T")),
         "the first picture shows without a delete: {first:?}"
     );
-    *font.borrow_mut() = "unscii-8";
+    // a font set the map's machine installs, which the font helper reads
+    *font.borrow_mut() = "proof";
     let asked = press(&mut app, Key::plain(Code::Down));
     let second = pictured(&mut app, &asked);
     let delete = b"\x1b_Ga=d,d=I,i=1201,q=2\x1b\\".to_vec();

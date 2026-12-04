@@ -7,6 +7,7 @@
 //! columns, and the rest of it moves behind F1.
 //!
 //! References:
+//! - ADR-1201 D3: below the minimum size the screen shows only what it needs, and Use's question says the grid the look gives.
 //! - crates/AGENTS.md, "Strings on screen", rules 7 and 8: one line where
 //!   a paragraph was, and keys in brackets.
 //! - ADR-1201 D4, its note of 2026-11-29: Use's question on the message row, its countdown, and the console put back.
@@ -47,7 +48,7 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
         ),
         Live::NotVtium => (
             "Use is off: this terminal is not a vtium console. [F1] says more.",
-            "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. The console takes a saved look when vtium starts again, and a font you activate at its next login. Run vtium-config on the vtium console to use a look there at once.",
+            "Only a vtium console switches its font when vtium-config asks. You can still change looks and save them. The console takes a saved look and a font you activate as soon as you save them. Run vtium-config on the vtium console to use a look there at once.",
         ),
         Live::OpsOff => (
             "Use is off: allow-font-ops is off. Settings › Fonts and text turns it on.",
@@ -64,6 +65,22 @@ pub fn off(live: vtium_config_core::ui::Live) -> Option<Message> {
 /// `left` seconds to go before the console goes back.
 pub fn keep_question(left: u8) -> String {
     format!("Keep this look? [Enter] Keep  [Esc] Go back  ({left} s)")
+}
+
+/// The question while the console draws a look that leaves it `cols` by
+/// `rows` characters, below the `need_cols` by `need_rows` vtium-config
+/// needs, with `left` seconds to go before the console goes back. It
+/// takes the screen below the minimum size, in place of the size line.
+pub fn keep_small_question(
+    left: u8,
+    cols: u16,
+    rows: u16,
+    need_cols: u16,
+    need_rows: u16,
+) -> String {
+    format!(
+        "Keep this look? It leaves the console {cols}×{rows}, below the {need_cols}×{need_rows} vtium-config needs. [Enter] Keep  [Esc] Go back  ({left} s)"
+    )
 }
 
 /// What Use applies, as the message row names it: the look and its font.
@@ -480,3 +497,33 @@ pub const NO_PASSWORD: &str = "sudo did not get the password, so root wrote no g
 /// Why root wrote no grant when the root step failed and printed nothing.
 pub const ROOT_SAID_NOTHING: &str =
     "the root step failed and said nothing, so root wrote no grant.";
+
+/// Why Flow's `p` cannot preview a path here: the loop has no root step.
+pub const NO_PREVIEW: &str = "vtium-config cannot ask root to preview a path here.";
+
+/// Why nothing was previewed when the root step printed nothing.
+pub const PREVIEW_SAID_NOTHING: &str = "the root step said nothing, so nothing was previewed.";
+
+/// Why nothing was previewed when sudo still asked for the password on
+/// the terminal handed back to it, as when the person gave none.
+pub const PREVIEW_NO_PASSWORD: &str = "sudo did not get the password, so nothing was previewed.";
+
+/// The question before Use of the look `look` whose font set `set` names
+/// the fonts `fonts`, which this machine lacks: what is missing and in
+/// which font set, in one line on the message row. Enter uses the look
+/// anyway, and the console then draws its text from the set's other
+/// fonts.
+pub fn use_lacks(look: &str, set: &str, fonts: &[String]) -> String {
+    match fonts {
+        [rest @ .., last] if !rest.is_empty() => {
+            let rest = rest.join(", ");
+            format!(
+                "Font set {set} names {rest} and {last}, which are not installed. Use {look} anyway?"
+            )
+        }
+        _ => {
+            let font = fonts.join(", ");
+            format!("Font set {set} names {font}, which is not installed. Use {look} anyway?")
+        }
+    }
+}

@@ -116,13 +116,13 @@ A problem also offers its fix where it shows on its own screen: on a look's card
    Color scheme   vga
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
- A size applies when vtium starts again.
+   Smallest cell  any
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                                     1 font not active · [A] Activate
    Text           Cullet Mono                                    ● active
    Text           /usr/share/fonts/misc/ter-u16n.otb             ○ not active  [A] activates it
-   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Enter
+   Text           /usr/local/share/fonts/NotoColorEmoji.ttf      ○ not active · fails trust  [Ente…
    Text           Symbols Nerd Font Mono                         ✗ missing  [Enter] says why
 
 
@@ -186,21 +186,21 @@ The Fonts tab's second row offers to activate them, with the count, and so does 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 3 active │ Terminus Regular
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 1 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ○ not active · My-Look      │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ○ not active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │ This terminal shows no pictures.
-                                                              │
+  ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
+ ▸ Active fonts                   3 fonts                     │
                                                               │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
@@ -223,21 +223,21 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 2 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 5 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 4 active │ Terminus Regular
  ○ not all active · padnoir's fonts: 1 fails trust, 1 missing │
- ▾ Bitmap                         3 fonts · 3 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 2 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 1 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ● active · My-Look · Regula…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ● active                    │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ● active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │         changed, not saved
    ▸ Symbols and glyphs           1 font · 0 active           │ used by My-Look, Evening
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │ This terminal shows no pictures.
-                                                              │
-                                                              │
+  ─────────────────────────────────────────────────────────── │
+ ▸ Active fonts                   4 fonts                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
@@ -250,7 +250,7 @@ The person goes back to the Problems screen and presses `[f]` on its first probl
 └───────────────────────────────────────────────────────────┘ │
  Activated 1 font the configuration uses. 2 more cannot be activated ([F1]).
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, and row 8, `Regular 8×16  ter-u16n.otb ● active`.*
@@ -297,21 +297,21 @@ A fix is a change like any other, so Ctrl+Z takes it back. The message row names
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ Terminus Regular
+ Show: All fonts ▾                         6 fonts · 3 active │ Terminus Regular
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ file    ter-u16n.otb
+ ▾ Bitmap                         2 fonts · 1 active          │ file    ter-u16n.otb
    ▾ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/misc
      ▾ Terminus                   ○ not active · My-Look · Re…│ kind    bitmap, monospaced, box dr…
        Regular 8×16  ter-u16n.otb ○ not active · My-Look      │ covers  Latin, Cyrillic
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   8×16
+   ▸ Built into vtium             1 font · 1 active           │ sizes   8×16
  ▾ Outline                        4 fonts · 2 active          │ state   ○ not active
    ▸ Monospace                    2 fonts · 2 active          │ trust   trusted
    ▸ Sans serif                   1 font · 0 active           │ used by My-Look, Evening
    ▸ Symbols and glyphs           1 font · 0 active           │
  ▾ Not installed                  a font set names it         │ [Space] or [A] activates it
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
-                                                              │ This terminal shows no pictures.
-                                                              │
+  ─────────────────────────────────────────────────────────── │ This terminal shows no pictures.
+ ▸ Active fonts                   3 fonts                     │
 ┌ sample characters ────────────────────────────────────────┐ │
 │                                                           │ │
 │                                                           │ │
@@ -352,14 +352,14 @@ Warnings never stop a save, but an error makes `vtium check-config` refuse the f
 │  To come back later, stop here: your changes are kept and open next time.                        │
 │  To save anyway, press [Ctrl+S] again, and vtium-config asks first.                              │
 │    If vtium cannot use the file, it may fall back to its defaults.                               │
-│    The consoles running now keep their configuration until vtium restarts,                       │
-│    and you can decline the restart that vtium-config offers before saving.                       │
+│    A running vtium does not reload a file it cannot use, and keeps its                           │
+│    configuration; you can decline any restart vtium-config offers.                               │
 │    History keeps the file this replaces, and Use this version puts it back.                      │
 │  1 warning: you can save with it, or fix it first.                                               │
 │    Flow  1 keyboard and 2 pointers are in no path                                                │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -380,21 +380,21 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  1 change · 1 change to the active fonts                                                         │
 │                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
+│                                                                                                  │
 │  vtium.conf is unchanged.                                                                        │
 │  Fonts it activates or deactivates                                                               │
 │         +/usr/share/fonts/misc/ter-u16n.otb                                                      │
 │                                                                                                  │
-│  2 warnings: you can save with them, or fix them first.                                          │
-│    vtium.conf  Font set cullet-mono needs the font Symbols Nerd Font Mono, and no font of that … │
+│  1 warning: you can save with it, or fix it first.                                               │
 │    Fonts       NotoColorEmoji.ttf cannot be activated: it fails the trust rule.                  │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  What it activates or deactivates takes effect at the next login.                                │
+│  What it activates or deactivates takes effect at once.                                          │
 │  sudo asks for your password once.                                                               │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
 │                                                                                                  │
@@ -404,12 +404,12 @@ The person presses Ctrl+S. Save's review says that vtium.conf is unchanged and l
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab.*
 
-Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, which vtium reads at the next login, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change.", Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from the next login.
+Ctrl+S on the review saves, and sudo asks for the password once. The save only activates a font, and a reload applies the list of active fonts at once, so Save asks nothing about a restart. Save's last screen says "Saved /etc/vtium/vtium.conf: 1 change." and that VT 1 reloaded the new files. Esc goes back to the tab with the same words on the message row, and Terminus draws in My-Look from then on, in the sessions that already run.
 
 After the save, vtium-config reads the batch again, because the save activated a font. So the Fonts tab shows Terminus as active, and the top row counts `padnoir · 2 problems`.
 

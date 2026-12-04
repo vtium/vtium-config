@@ -4,11 +4,10 @@
 //! [`words::takes_effect`].
 //!
 //! References:
-//! - ADR-1201 D5: vtium reads vtium.conf when it starts on a VT, and
-//!   after an install of the system's file vtium-config offers to start
-//!   vtium on the VTs the file names and restart it where it runs.
-//! - ADR-1205 D4, its note of 2026-11-19: an activation or a
-//!   deactivation takes effect at the next login, with no restart.
+//! - ADR-1201 D5: after an install of the system's file vtium-config
+//!   offers to start vtium on the VTs the file names.
+//! - ADR-1406 D9: each running vtium reloads the installed files, and
+//!   vtium-config offers a restart only where a change waits for one.
 
 pub mod words;
 

@@ -9,8 +9,10 @@
 //!
 //! [`Found::find`] reads every folder once, when vtium-config starts, and
 //! [`Found::again`] reads them again when the person asks to read the
-//! devices again or installs a font as a system font. Nothing else reads a
-//! folder: a tab filters and searches the lists held here, so a keypress
+//! devices again or installs a font as a system font. The TUI starts from
+//! [`Found::unread`], which holds the places and no resource, so that its
+//! first screen shows before the folders are read, and reads them with
+//! [`Found::again`] once that screen shows. Nothing else reads a folder: a tab filters and searches the lists held here, so a keypress
 //! costs no scan, even on a small board with thousands of fonts.
 //!
 //! Every resource carries the same marks ([`Resource`]): whether it passes
@@ -200,6 +202,10 @@ pub struct Places {
     /// Where vtium reads the batch from: the batch file, the list
     /// folders, and what builds the list of a fresh install.
     pub batch: vtium_settings::batch::Places,
+    /// The font sets' directory, whose category folders hold the sets
+    /// vtium ships, `None` where there is none. It is known from the
+    /// command line at start, before the loop first reads the machine.
+    pub frits: Option<PathBuf>,
     /// The user whose files the trust rule accepts besides root's: root
     /// for an install to the system's folders.
     pub euid: u32,
@@ -208,10 +214,18 @@ pub struct Places {
 impl Places {
     /// This machine's places, with the font folders that `font-paths`
     /// names in vtium.conf's text `conf`, the person's own folders from
-    /// the environment, the color schemes' folders of an install to
-    /// `targets` ([`crate::schemes::folders`]), and the trust rule of the
-    /// user `euid`. So under `--configdir`, the schemes found are those the
+    /// the environment, the color schemes' folders and the font sets'
+    /// directory of an install to `targets` ([`crate::schemes::folders`]),
+    /// and the trust rule of the user `euid`. So under `--configdir`, the schemes found are those the
     /// install writes and the document counts as installed.
+    ///
+    /// A test build reads the machine's folders where the test lays them
+    /// out (`places::test_machine_path`), so a test that runs the binary
+    /// never finds this machine's fonts, effects, color schemes, pointers
+    /// or batch. Each part reads them so itself, for every reader of those
+    /// folders: `discover::Folders::of_user`, `effects::Folders::system`,
+    /// `schemes::folders`, `pointers::Folders::system` and
+    /// `places::system_batch_places`.
     pub fn system(conf: Option<&str>, euid: u32, targets: &crate::apply::Targets) -> Places {
         let config = std::env::var_os("XDG_CONFIG_HOME")
             .filter(|c| !c.is_empty())
@@ -223,7 +237,8 @@ impl Places {
             effects: effects::Folders::system(config),
             palettes: crate::schemes::folders(targets),
             pointers: pointers::Folders::system(),
-            batch: vtium_settings::batch::Places::system(),
+            batch: crate::places::system_batch_places(),
+            frits: targets.frits.as_ref().ok().cloned(),
             euid,
         }
     }
@@ -277,6 +292,9 @@ pub struct Found {
     pub pointers: Vec<Resource>,
     /// Where the resources were found, which [`Found::again`] reads again.
     pub places: Option<Places>,
+    /// Whether the folders at `places` are still to be read, so that the
+    /// lists hold nothing yet ([`Found::unread`]).
+    pub(crate) pending: bool,
 }
 
 impl Found {
@@ -292,7 +310,26 @@ impl Found {
             palettes: palettes::scan(&places, &origin),
             pointers: pointers::scan(&places, &origin),
             places: Some(places),
+            pending: false,
         }
+    }
+
+    /// The resources at `places`, not read yet: every list is empty until
+    /// [`Found::again`] reads the folders. The TUI starts from this, so
+    /// its first screen does not wait for the folders, which take the
+    /// longest of anything at start on a slow machine with many fonts.
+    pub fn unread(places: Places) -> Found {
+        Found {
+            places: Some(places),
+            pending: true,
+            ..Found::default()
+        }
+    }
+
+    /// Whether the folders are still to be read ([`Found::unread`]), so
+    /// that an empty list says nothing yet of what this machine holds.
+    pub fn pending(&self) -> bool {
+        self.pending
     }
 
     /// Reads every resource again at the same places, as Read devices
@@ -354,4 +391,37 @@ fn stem(path: &Path, suffix: &str) -> String {
             n.strip_suffix(suffix).unwrap_or(&n).to_owned()
         })
         .unwrap_or_default()
+}
+
+#[cfg(test)]
+#[expect(clippy::expect_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    /// A test build reads the effects' and the pointers' folders where
+    /// the test lays the machine out, and leaves the person's own folders
+    /// as they are.
+    #[test]
+    fn a_test_build_reads_the_effects_and_pointers_where_the_test_lays_them_out() {
+        let root = Path::new("/m");
+        let at = |p: &Path| root.join(p.strip_prefix("/").expect("absolute"));
+        let own = Some(PathBuf::from("/t/home/.config"));
+        let system = effects::Folders::system(own);
+        let read = system.clone().read_at(&at);
+        for path in [&read.presets, &read.looks]
+            .into_iter()
+            .chain(&read.shaders)
+        {
+            assert!(path.starts_with(root), "{}", path.display());
+        }
+        assert_eq!(read.shaders.len(), system.shaders.len());
+        assert_eq!(read.own_looks, system.own_looks);
+        assert_eq!(read.own_shaders, system.own_shaders);
+        let pointers = pointers::Folders::system();
+        let read = pointers.clone().read_at(&at);
+        for path in std::iter::once(&read.svg).chain(&read.icons) {
+            assert!(path.starts_with(root), "{}", path.display());
+        }
+        assert_eq!(read.icons.len(), pointers.icons.len());
+    }
 }

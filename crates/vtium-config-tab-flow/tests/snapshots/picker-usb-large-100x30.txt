@@ -3,28 +3,28 @@
  Flow › Input                                                                                       
                                                                                                     
  USB PORT   each port lists what is plugged into it now                                             
-   ○ path:pci-0000:40:00.0-usb-0   Keyboard 00, Keyboard 01, Keyboard 02, Keyboard 03, Keyboard 04… 
-   ○ Other…                        type a value                                                     
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
-                                                                                                    
+   ○ path:pci-0000:40:00.0-usb-0                                                                    
+       Keyboard 00                                                                                  
+       Keyboard 01                                                                                  
+       Keyboard 02                                                                                  
+       Keyboard 03                                                                                  
+       Keyboard 04                                                                                  
+       Keyboard 05                                                                                  
+       Keyboard 06                                                                                  
+       Keyboard 07                                                                                  
+       Keyboard 08                                                                                  
+       Keyboard 09                                                                                  
+       Keyboard 10                                                                                  
+       Keyboard 11                                                                                  
+       Keyboard 12                                                                                  
+       Keyboard 13                                                                                  
+       Keyboard 14                                                                                  
+       Keyboard 15                                                                                  
+       Keyboard 16                                                                                  
+       Keyboard 17                                                                                  
+       Keyboard 18                                                                                  
+       Keyboard 19                                                                                  
+       Keyboard 20                                                                                  
+       Keyboard 21                                                                                  
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More               [q] Quit 
+ [Enter] Pick  [Esc] Back  [Enter] Choose  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More          [q] Quit 

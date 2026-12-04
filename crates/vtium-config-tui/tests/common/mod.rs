@@ -273,6 +273,18 @@ pub fn press(app: &mut App, key: Key) -> Vec<Effect> {
     app.event(Event::Key(key))
 }
 
+/// `u` on the Looks tab, then Enter where it asks first because the
+/// look's font set names a font the machine lacks, as proof names
+/// JetBrains Mono on the screen map's machine: what Use does then.
+pub fn use_look(app: &mut App) -> Vec<Effect> {
+    let asked = press(app, Key::char('u'));
+    if app.node() == "any.question.missing-font" {
+        press(app, Key::named("Enter").expect("a key"))
+    } else {
+        asked
+    }
+}
+
 /// Presses each key named in the key table's form, such as `Alt-F`.
 pub fn keys(app: &mut App, names: &[&str]) -> Vec<Effect> {
     names

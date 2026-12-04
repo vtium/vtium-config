@@ -23,8 +23,9 @@ mod common;
 
 use common::*;
 use ratatui_core::style::Modifier;
+use vtium_config_core::apply::preview::Previewed;
 use vtium_config_core::fixture;
-use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
+use vtium_config_core::ui::{Action, Carries, Change, Command, Effect, Live, Request, Shared};
 use vtium_config_tab_flow::edit::words as edit_words;
 use vtium_config_tab_flow::page::layout::{Obj, Slot};
 use vtium_config_tab_flow::parts::Stage;
@@ -54,7 +55,7 @@ fn machine_named(name: &str) -> Shared {
 fn tab_at(shared: &Shared, cols: u16, rows: u16) -> FlowTab {
     let mut tab = FlowTab::new(true);
     let _ = screen(shared, &tab, cols, rows, true);
-    assert!(press(shared, &mut tab, "question.view.flow").is_empty());
+    assert!(press(shared, &mut tab, "ctrl-f.view").is_empty());
     tab
 }
 
@@ -309,7 +310,7 @@ fn a_card_s_list_box_keeps_its_pick_as_one_change() {
 }
 
 #[test]
-fn a_card_s_list_box_offers_search_on_the_bar_only_where_it_scrolls() {
+fn a_card_s_list_box_offers_search_on_the_bar_and_in_the_foot_only_where_it_scrolls() {
     let mut seen = (false, false);
     let many = [("many inputs", large_with_others(40))];
     for (name, mut shared) in machines().into_iter().chain(many) {
@@ -334,11 +335,17 @@ fn a_card_s_list_box_offers_search_on_the_bar_only_where_it_scrolls() {
                 let viewer = rows_of(&buf);
                 let foot = viewer
                     .get(..viewer.len().saturating_sub(1))
-                    .is_some_and(|v| v.iter().any(|r| r.contains("[?] Search")));
-                let bar = t.bar(&shared).iter().any(|r| r.id == "question.layer.list");
-                assert_eq!(
-                    bar, foot,
-                    "{name} at {cols}×{rows}, line {down}: the bar offers ? as the list box does"
+                    .is_some_and(|v| {
+                        v.iter()
+                            .any(|r| r.contains(vtium_config_widgets::words::FOOT_SEARCH))
+                    });
+                // Ctrl+F opens the search on every list box, so the bar
+                // offers it on each, and the foot only where the box
+                // scrolls
+                let bar = t.bar(&shared).iter().any(|r| r.id == "ctrl-f.layer.list");
+                assert!(
+                    bar,
+                    "{name} at {cols}×{rows}, line {down}: the bar offers Ctrl+F"
                 );
                 if foot {
                     seen.0 = true;
@@ -446,6 +453,72 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
                 "{text}"
             );
         }
+    }
+}
+
+/// The rows of a picker's value and of the devices under it, from the
+/// value's row, as `(value row, device rows)`.
+fn value_block(text: &str, value: &str) -> (String, Vec<String>) {
+    let rows: Vec<&str> = text.lines().collect();
+    let at = rows
+        .iter()
+        .position(|r| r.contains(value))
+        .unwrap_or_else(|| panic!("{value}\n{text}"));
+    let devices = rows[at + 1..]
+        .iter()
+        .take_while(|r| r.starts_with("       ") && !r.trim().is_empty())
+        .map(|r| (*r).to_owned())
+        .collect();
+    (rows[at].to_owned(), devices)
+}
+
+/// Each device a picker's value matches shows on a row of its own,
+/// indented under the value, and the value's row names no device; Enter
+/// still picks the value, and a click on a device's row reaches its value.
+///
+/// References:
+/// - ADR-1403 D7, "One list for every set of items", its note of
+///   2026-12-03: the maintainer's decision 264.
+#[test]
+fn a_picker_shows_each_device_of_a_value_on_a_row_of_its_own() {
+    // the workstation's monitors: one display under each EDID
+    let shared = fixture::padnoir::shared();
+    let mut t = on_maker(&shared, "display", 100, 30);
+    press(&shared, &mut t, "down.layer.flow-maker");
+    press(&shared, &mut t, "enter.layer.flow-maker");
+    assert_eq!(t.node(), "flow.maker.picker");
+    let text = text_of(&screen(&shared, &t, 100, 30, false));
+    for (value, display) in [("edid:AAA:", "DP-8"), ("edid:BBB:", "HDMI-A-2")] {
+        let (row, devices) = value_block(&text, value);
+        assert!(!row.contains(display), "{row}\n{text}");
+        assert_eq!(devices.len(), 1, "{text}");
+        assert_eq!(devices[0].trim(), display, "{text}");
+    }
+    // Enter on the first value makes the part of its display
+    press(&shared, &mut t, "enter.layer.list");
+    assert_eq!(t.level(), &Level::Page);
+    // the large machine's hub: many keyboards under one USB port
+    let shared = fixture::large::shared();
+    let mut t = on_maker(&shared, "input", 100, 30);
+    for _ in 0..4 {
+        press(&shared, &mut t, "down.layer.flow-maker");
+    }
+    press(&shared, &mut t, "enter.layer.flow-maker");
+    let buf = screen(&shared, &t, 100, 30, false);
+    let text = text_of(&buf);
+    let (row, devices) = value_block(&text, "path:");
+    assert!(!row.contains("Keyboard"), "{row}\n{text}");
+    assert!(devices.len() > 2, "{text}");
+    for d in &devices {
+        assert!(d.contains("Keyboard") && !d.contains(", "), "{d}\n{text}");
+    }
+    // from Other…, a click on a device's row highlights its value
+    press(&shared, &mut t, "end.layer.list");
+    let (_, y) = find(&buf, devices[1].trim()).expect("a device's row");
+    click(&shared, &mut t, "click.layer", 10, y);
+    match t.level() {
+        Level::Maker(m) => assert_eq!(m.picker.as_ref().map(|p| p.line), Some(0)),
+        other => panic!("{other:?}"),
     }
 }
 
@@ -694,21 +767,16 @@ const CONSOLES: &str = "version = 1\n[head desk]\nconsoles = 3\nvt = 1\n[head pa
 /// DP-8's detail: the label Big screen.
 const LABEL: &str = "version = 1\n[head desk]\nvt = 1\n[head panel]\nvt = 3\n[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ninput path:pci-0:3.3 -> panel\ninput class:keyboard -> roaming\n\n# The person's own names for displays and inputs. vtium shows a\n# display's label when vtium-config identifies the displays.\n[labels]\ndisplay edid:AAA:0x0001:LARGE00001 = Big screen\n";
 
-#[test]
-fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
-    let mut shared = start();
-    let mut t = tab_at(&shared, 100, 30);
+/// NEW PATH as [`ADDED`] adds it: a new terminal on VT 2, HDMI-A-2 and
+/// the keyboard by its USB port.
+fn build_added(shared: &mut Shared, t: &mut FlowTab) {
     // the terminal first, through the terminal maker, with VT 2 on its card
-    go_obj(&shared, &mut t, &Obj::New(Slot::Empty(Stage::Terminal)));
-    keys(
-        &mut shared,
-        &mut t,
-        &["enter.view.flow", "enter.layer.flow-maker"],
-    );
+    go_obj(shared, t, &Obj::New(Slot::Empty(Stage::Terminal)));
+    keys(shared, t, &["enter.view.flow", "enter.layer.flow-maker"]);
     assert_eq!(t.node(), "flow.new-card");
     keys(
-        &mut shared,
-        &mut t,
+        shared,
+        t,
         &[
             "down.layer.flow-card",
             "down.layer.flow-card",
@@ -722,19 +790,22 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     assert_eq!(t.level(), &Level::Page);
     // HDMI-A-2 by Space, and the keyboard through the input maker's USB
     // port picker
-    assert!(go_to(&shared, &mut t, "HDMI-A-2", "PARTS"));
-    keys(&mut shared, &mut t, &["space.view.flow"]);
-    go_obj(&shared, &mut t, &Obj::New(Slot::Empty(Stage::Input)));
-    keys(&mut shared, &mut t, &["enter.view.flow"]);
+    assert!(go_to(shared, t, "HDMI-A-2", "PARTS"));
+    keys(shared, t, &["space.view.flow"]);
+    go_obj(shared, t, &Obj::New(Slot::Empty(Stage::Input)));
+    keys(shared, t, &["enter.view.flow"]);
     for _ in 0..4 {
-        keys(&mut shared, &mut t, &["down.layer.flow-maker"]);
+        keys(shared, t, &["down.layer.flow-maker"]);
     }
-    keys(
-        &mut shared,
-        &mut t,
-        &["enter.layer.flow-maker", "enter.layer.list"],
-    );
+    keys(shared, t, &["enter.layer.flow-maker", "enter.layer.list"]);
     assert_eq!(t.level(), &Level::Page);
+}
+
+#[test]
+fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
+    let mut shared = start();
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
     let before = shared.document().text().to_owned();
     let out = press(&shared, &mut t, "a.view.flow");
     assert_eq!(
@@ -752,6 +823,110 @@ fn a_path_added_through_new_path_writes_what_today_s_flow_tab_writes() {
     // Undo takes the whole path back as one step
     shared.undo();
     assert_eq!(shared.document().text(), START);
+}
+
+/// How the preview `p` asked for ended, as the loop hands it to the tab.
+fn previewed(shared: &Shared, t: &mut FlowTab, done: Result<Previewed, String>) -> Vec<Command> {
+    t.update(
+        shared,
+        Action {
+            row: "p.view.flow",
+            carries: Carries::Previewed(done),
+        },
+    )
+}
+
+/// The line and the longer text the last message of `commands` says.
+fn said(commands: &[Command]) -> (String, Option<String>) {
+    commands
+        .iter()
+        .rev()
+        .find_map(|c| match c {
+            Command::Change(Change::Say(m)) => Some((m.line.clone(), m.more.clone())),
+            _ => None,
+        })
+        .expect("a message")
+}
+
+/// On a vtium console, NEW PATH's status names `p` once the path is
+/// complete, and `p` asks the loop to preview the configuration with the
+/// path added, as `a` would write it, and changes nothing yet. The path
+/// stays in NEW PATH when the console answers `error reverted` and when
+/// no preview runs, and the message line says which. Where the console
+/// answers `ok`, because `k` was pressed there, the path is added as `a`
+/// adds it, as one change. In another terminal the status does not name
+/// `p`, and `p` says that a preview needs a vtium console.
+///
+/// References:
+/// - ADR-1403 D7, "A complete path can be previewed first".
+/// - ADR-1401 D12, "A preview is a trial that always goes back".
+#[test]
+fn p_previews_new_path_and_only_k_on_the_console_adds_it() {
+    let mut shared = start();
+    shared.console.live = Live::On;
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
+    let status = words::with_preview(words::PATH_COMPLETE);
+    let shown = text_of(&screen(&shared, &t, 100, 30, false));
+    assert!(shown.contains(&status), "{shown}");
+    let out = press(&shared, &mut t, "p.view.flow");
+    let asked: Vec<&str> = out
+        .iter()
+        .filter_map(|c| match c {
+            Command::Effect(Effect::Preview { text }) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(asked, [ADDED], "{out:?}");
+    assert_eq!(said(&out).0, edit_words::PREVIEWING);
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(shared.document().text(), START);
+    // another key on the console, or none: the path stays in NEW PATH
+    let reverted = Previewed::Reverted(2);
+    let out = previewed(&shared, &mut t, Ok(reverted.clone()));
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(
+        said(&out),
+        (
+            edit_words::PREVIEW_NOT_KEPT.to_owned(),
+            Some(reverted.sentence())
+        )
+    );
+    assert!(!t.state().new.is_empty());
+    // no preview ran: the path stays, and F1 says why
+    let why = "sudo said no".to_owned();
+    let out = previewed(&shared, &mut t, Err(why.clone()));
+    assert_eq!(apply(&mut shared, &out), 0, "{out:?}");
+    assert_eq!(
+        said(&out),
+        (edit_words::PREVIEW_NOT_RUN.to_owned(), Some(why))
+    );
+    assert!(!t.state().new.is_empty());
+    assert_eq!(shared.document().text(), START);
+    // k on the console: the path is added as `a` adds it
+    let kept = Previewed::Kept(2);
+    let out = previewed(&shared, &mut t, Ok(kept.clone()));
+    assert_eq!(apply(&mut shared, &out), 1, "{out:?}");
+    assert_eq!(shared.document().text(), ADDED);
+    assert!(t.state().new.is_empty());
+    assert_eq!(
+        said(&out),
+        (
+            edit_words::preview_kept(&edit_words::path_added("terminal-1")),
+            Some(kept.sentence())
+        )
+    );
+    // in another terminal, `p` asks for no preview
+    let mut shared = start();
+    shared.console.live = Live::NotVtium;
+    let mut t = tab_at(&shared, 100, 30);
+    build_added(&mut shared, &mut t);
+    let shown = text_of(&screen(&shared, &t, 100, 30, false));
+    assert!(!shown.contains(&status), "{shown}");
+    assert!(shown.contains(words::PATH_COMPLETE), "{shown}");
+    let out = press(&shared, &mut t, "p.view.flow");
+    assert_eq!(out.len(), 1, "{out:?}");
+    assert_eq!(said(&out).0, words::PREVIEW_NOT_HERE);
 }
 
 #[test]
@@ -938,12 +1113,13 @@ fn shell_row(row: &str) -> bool {
             | "ctrl-z"
             | "ctrl-y"
             | "f1"
-            | "ctrl-f"
             | "period"
             | "key-line"
             | "action"
     ) || (row.ends_with(".typing") && matches!(verb, "click" | "wheel"))
-        || (verb == "question" && row != "question.layer.list")
+        // Ctrl+F and `?` are the shell's, but in a list box, which opens
+        // its own search
+        || (verb == "ctrl-f" && row != "ctrl-f.layer.list")
 }
 
 #[test]

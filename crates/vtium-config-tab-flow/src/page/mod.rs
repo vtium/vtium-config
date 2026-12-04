@@ -44,6 +44,8 @@ pub struct Model {
     pub default: bool,
     /// vtium-config can follow devices as they come and go, through udev.
     pub hotplug: bool,
+    /// vtium-config runs on a vtium console, which can preview a path.
+    pub preview: bool,
     /// The match each connected device is picked by.
     pub own: Own,
     /// The parts the flow makes now, enumerated once for the model.
@@ -65,6 +67,7 @@ impl Model {
             own,
             default: paths::is_default(&full),
             hotplug: shared.present.udev,
+            preview: can_preview(shared),
             flow,
             doc,
             full,
@@ -91,8 +94,21 @@ impl Model {
             cols,
             default: self.default,
             hotplug: self.hotplug,
+            preview: self.preview,
         })
     }
+}
+
+/// Whether `p` can preview a path on `shared`'s terminal: a vtium
+/// console, which tries a candidate through its control socket.
+///
+/// References:
+/// - ADR-1403 D7, "A complete path can be previewed first": the status line names `p` where the trial can run.
+pub fn can_preview(shared: &Shared) -> bool {
+    matches!(
+        shared.console.live,
+        vtium_config_core::ui::Live::On | vtium_config_core::ui::Live::OpsOff
+    )
 }
 
 /// Where the highlight is on the page, which row of the document is at the

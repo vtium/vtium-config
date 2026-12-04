@@ -59,10 +59,25 @@ pub fn caption(
     ))
 }
 
+/// The line of `font` at `points` where no picture goes with it, such as
+/// under a look's open card in a terminal that shows no pictures: the cell
+/// and the grid that the font helper's summary `s` gives.
+pub fn size_summary(font: &str, points: u32, s: &Summary) -> Message {
+    let (w, h) = (s.cell.width, s.cell.height);
+    let grid = s
+        .grid
+        .map(|(cols, rows)| format!(", {cols}×{rows} characters"))
+        .unwrap_or_default();
+    line(format!(
+        "{font} at {points} pt: {w}×{h} px character cells{grid}."
+    ))
+}
+
 /// What a box and grey mean in the detailed specimen, and the key that
-/// shows the picture of the console in its place, at the end of the full
-/// text behind the detailed specimen's line.
-const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
+/// shows the picture of the console in its place: at the end of the full
+/// text behind the detailed specimen's line, and on the Fonts tab after
+/// that line, while its sample characters card shows the specimen.
+pub const DETAIL_MARKS: &str = "Characters in grey come from the built-in font, and a box marks a character no font can display. [p] shows a picture of the console.";
 
 /// The line beside the detailed specimen of `font` at `points`, with what
 /// the font helper's summary of it says once that has come.
@@ -191,14 +206,25 @@ pub fn console_font_caption(font: Option<&str>) -> Message {
     ))
 }
 
-/// The line beside the console's own preview under a list of sizes: the
-/// look card's own sentence, so it fits the row at 80 columns.
-pub const CONSOLE_SIZE_CAPTION: &str = "A size applies when vtium starts again.";
+/// The line beside the console's own preview at an automatic size, which
+/// has no picture: the look card's own sentence, so it fits the row at 80
+/// columns.
+pub const CONSOLE_SIZE_CAPTION: &str = "Saving applies a size to the consoles at once.";
 
 /// What F1 opens behind [`CONSOLE_SIZE_CAPTION`]: why the preview does
-/// not show the size.
-pub const CONSOLE_SIZE_MORE: &str =
-    "The console draws this preview in its current font. A size applies when vtium starts again.";
+/// not show the size, and that a Save, which reloads the running
+/// consoles, applies it.
+pub const CONSOLE_SIZE_MORE: &str = "The console draws this preview in its current font and size. Saving applies a new size to the consoles at once.";
+
+/// The line beside the Looks tab's preview in a vtium console that shows
+/// no pictures, where the console's own text stands in for the picture
+/// of the look; short, so it fits the row at 80 columns.
+pub const LOOK_NO_PICTURES: &str = "Pictures need a terminal with kitty graphics.";
+
+/// What F1 opens behind [`LOOK_NO_PICTURES`]: what the preview shows in
+/// place of the picture, what the picture needs, and that a Save, which
+/// reloads the running consoles, applies a size.
+pub const LOOK_NO_PICTURES_MORE: &str = "This console shows no pictures, so the preview is the sample in the console's current font and size. A picture drawn with the look, in its font set, size and color scheme, needs a terminal that draws kitty graphics. Saving applies a new size to the consoles at once.";
 
 /// The line beside the console's own preview of the font set `name`,
 /// which only the document adds. The console reads only installed font
@@ -206,7 +232,7 @@ pub const CONSOLE_SIZE_MORE: &str =
 /// sizes, `sized`, the full text also says when a size takes effect.
 pub fn console_caption_in_document(name: &str, sized: bool) -> Message {
     let size = if sized {
-        " A size takes effect when vtium starts again."
+        " Saving applies a new size to the consoles at once."
     } else {
         ""
     };
@@ -245,15 +271,52 @@ pub fn effect_map(name: &str) -> String {
     format!("The picture shows the sample screen through the color map {name}.")
 }
 
-/// The line beside the picture through the vtlook `name`, whose spatial
-/// filters the picture leaves out.
-pub fn effect_color_only(name: &str) -> Message {
-    with_more(
-        format!("The picture shows the vtlook {name} without its spatial filters."),
-        format!(
-            "The picture shows the sample screen through the vtlook {name}. The picture leaves out the vtlook's spatial filters, which vtium draws only on the GPU."
-        ),
-    )
+/// The line beside the picture through the vtlook `name`, which leaves
+/// out the spatial filters `left_out`. Where `no_gpu` is true, no GL
+/// context opens here, so the picture shows what the console's CPU path
+/// draws; otherwise the filters left out have no active shader file.
+pub fn effect_left_out(name: &str, left_out: &[String], no_gpu: bool) -> Message {
+    let filters = list(left_out);
+    let gpu = !no_gpu;
+    if gpu && left_out.len() == 1 {
+        with_more(
+            format!(
+                "The picture shows the vtlook {name} without {filters}, which has no active shader file."
+            ),
+            format!(
+                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader file for {filters}, so it draws the vtlook without that filter, here and on the console."
+            ),
+        )
+    } else if gpu {
+        with_more(
+            format!(
+                "The picture shows the vtlook {name} without {filters}, which have no active shader files."
+            ),
+            format!(
+                "The picture shows the sample screen through the vtlook {name}. vtium finds no active shader files for {filters}, so it draws the vtlook without those filters, here and on the console."
+            ),
+        )
+    } else {
+        with_more(
+            format!("No GPU here: the picture shows the vtlook {name} without {filters}."),
+            format!(
+                "No GPU works here, so the picture shows the vtlook {name} as the console's CPU path draws it: the color filters, scanlines and the mask. The picture leaves out {filters}."
+            ),
+        )
+    }
+}
+
+/// The names `names` as a sentence lists them: "a", "a and b", "a, b and
+/// c".
+fn list(names: &[String]) -> String {
+    match names.split_last() {
+        None => String::new(),
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => {
+            let rest = rest.join(", ");
+            format!("{rest} and {last}")
+        }
+    }
 }
 
 /// What the full text adds in a vtium console that draws its own vtlook
@@ -263,7 +326,8 @@ pub fn effect_console_vtlook(name: &str) -> String {
 }
 
 /// Why the picture leaves out a shader.
-pub const EFFECT_SHADER: &str = "The picture leaves out this shader: a shader runs only on the GPU, and vtium-config draws the picture on the CPU.";
+pub const EFFECT_SHADER: &str =
+    "The picture leaves out this shader: a shader draws only through a vtlook that names it.";
 
 /// Why vtium cannot use a color map in the person's own folder, after
 /// "it" in the line beside the picture.

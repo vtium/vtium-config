@@ -7,12 +7,28 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 /// This binary, by the path it was installed at: what sudo runs for
-/// `apply`, what the TUI starts its programs through, and the glyph
-/// helper. `None` when the kernel cannot say.
+/// `apply`, what the TUI starts its programs through, and where the font
+/// helper is found beside it ([`font_helper`]). `None` when the kernel
+/// cannot say.
 pub fn this_program() -> Option<PathBuf> {
     std::env::current_exe()
         .ok()
         .map(|exe| installed_at(exe, |p| p.is_file()))
+}
+
+/// The name of the font helper's program, which a package installs
+/// beside vtium-config.
+pub const FONT_HELPER: &str = "vtium-font-helper"; // not on screen: a file name
+
+/// The font helper that vtium-config starts for its previews, its font
+/// lists and the checks of `apply`: `vtium-font-helper` beside this
+/// binary, where a package installs both and cargo builds both. Where the
+/// kernel cannot say where this binary is, the program the console is
+/// built to start ([`vtium_settings::keys::HELPER_PROGRAM`]).
+pub fn font_helper() -> PathBuf {
+    this_program()
+        .and_then(|exe| exe.parent().map(|dir| dir.join(FONT_HELPER)))
+        .unwrap_or_else(|| PathBuf::from(vtium_settings::keys::HELPER_PROGRAM))
 }
 
 /// What the kernel names a running binary that was deleted, after its
@@ -107,6 +123,41 @@ pub fn default_configdir() -> PathBuf {
     PathBuf::from("/etc/vtium")
 }
 
+/// The folder of the VTs' run directories, where each running vtium has
+/// its control socket: [`vtium_settings::grant::RUN_DIR`]. A test build
+/// never reads the host's: it takes the folder that `with_run_dir` names
+/// on this thread, and with none it has no run directory, so no vtium
+/// there can reload, as on a machine whose vtium is older than the
+/// reload.
+pub fn run_dir() -> Option<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    {
+        TEST_RUN_DIR.with(|dir| dir.borrow().clone())
+    }
+    #[cfg(not(any(test, feature = "test-hooks")))]
+    {
+        Some(PathBuf::from(vtium_settings::grant::RUN_DIR))
+    }
+}
+
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static TEST_RUN_DIR: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Runs `f` with `dir` as [`run_dir`] on this thread, in a test build, and
+/// puts back the run directory that was there before.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn with_run_dir<T>(dir: &Path, f: impl FnOnce() -> T) -> T {
+    let was = TEST_RUN_DIR.with(|d| d.replace(Some(dir.to_path_buf())));
+    let out = f();
+    TEST_RUN_DIR.with(|d| *d.borrow_mut() = was);
+    out
+}
+
 /// The font sets' directory the build names, which the console reads
 /// where its vtium.conf names none: [`vtium_settings::keys::FRITS`]. A
 /// test build that names a system configuration directory of its own
@@ -120,15 +171,99 @@ pub fn system_frits() -> PathBuf {
 }
 
 /// The batch file the console reads, the system's:
-/// [`vtium_settings::batch::BATCH_FILE`]. A test build that names a
-/// system configuration directory of its own (`VTIUM_CONFIG_SYSTEM_CONFIGDIR`) takes
-/// `batch.conf` in that directory instead.
+/// [`vtium_settings::batch::BATCH_FILE`], where [`system_batch_places`]
+/// reads it. So a test build that names a system configuration directory
+/// of its own (`VTIUM_CONFIG_SYSTEM_CONFIGDIR`) takes `batch.conf` in that
+/// directory instead.
 pub fn system_batch_file() -> PathBuf {
+    system_batch_places().file
+}
+
+/// Where the console reads what builds the batch on this machine:
+/// [`vtium_settings::batch::Places::system`], the batch file, the files
+/// that name the console font, kbd's folders and the package's fonts,
+/// palettes, shaders, pointers and lists. A test build reads each of them where
+/// the test lays the machine out (`test_machine_path`), so a test never
+/// reads this machine's batch or builds a fresh install from this
+/// machine's package.
+pub fn system_batch_places() -> vtium_settings::batch::Places {
+    let places = vtium_settings::batch::Places::system();
     #[cfg(any(test, feature = "test-hooks"))]
-    if let Some(dir) = test_system() {
-        return dir.join("batch.conf");
+    let places = batch_read_at(places, &test_machine_path);
+    places
+}
+
+/// The record of the files the package shipped, which `activate-shipped`
+/// keeps: [`vtium_settings::batch::RECORD`], or in a test build the path a
+/// test lays the machine out at, as [`system_batch_places`] reads.
+///
+/// References:
+/// - ADR-1205 D4, "An upgrade activates what the package newly ships": the record of known files.
+pub fn system_shipped_record() -> PathBuf {
+    let record = PathBuf::from(vtium_settings::batch::RECORD);
+    #[cfg(any(test, feature = "test-hooks"))]
+    let record = test_machine_path(&record);
+    record
+}
+
+/// The places of the batch `places`, each read at `at` of it, as a test
+/// build reads them.
+#[cfg(any(test, feature = "test-hooks"))]
+fn batch_read_at(
+    places: vtium_settings::batch::Places,
+    at: &dyn Fn(&Path) -> PathBuf,
+) -> vtium_settings::batch::Places {
+    vtium_settings::batch::Places {
+        file: at(&places.file),
+        vconsole_conf: at(&places.vconsole_conf),
+        cmdline: at(&places.cmdline),
+        fonts: at(&places.fonts),
+        palettes: at(&places.palettes),
+        shaders: at(&places.shaders),
+        pointers: at(&places.pointers),
+        console_font_folders: places.console_font_folders.iter().map(|f| at(f)).collect(),
     }
-    PathBuf::from(vtium_settings::batch::BATCH_FILE)
+}
+
+/// The variable that names the folder a test build takes as the root of
+/// this machine's folders, the ones vtium-config finds resources in, such
+/// as `/usr/share/fonts`, kbd's console-font folders and
+/// `/usr/share/icons`. A test that runs the binary lays out the fonts and
+/// files it expects under that folder, so the screen it checks is the
+/// same on every machine that runs it.
+///
+/// References:
+/// - ADR-1515: code that only tests name stays out of the shipped build.
+#[cfg(any(test, feature = "test-hooks"))]
+pub const SYSTEM_ROOT: &str = "VTIUM_CONFIG_SYSTEM_ROOT"; // not on screen: a variable only test builds read
+
+/// The path a test build reads for `path`, an absolute path of this
+/// machine's folders, with the directory `VTIUM_CONFIG_SYSTEM_CONFIGDIR`
+/// names and the folder `VTIUM_CONFIG_SYSTEM_ROOT` names
+/// (`machine_path`).
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn test_machine_path(path: &Path) -> PathBuf {
+    let root = std::env::var_os(SYSTEM_ROOT)
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from);
+    machine_path(path, test_system().as_deref(), root.as_deref())
+}
+
+/// The path a test build reads for `path`, an absolute path of this
+/// machine's folders: under `/etc/vtium`, the same path in `configdir`,
+/// where the test names a system configuration directory; else the same
+/// path under `root`, where the test names a root; else `path` itself.
+#[cfg(any(test, feature = "test-hooks"))]
+fn machine_path(path: &Path, configdir: Option<&Path>, root: Option<&Path>) -> PathBuf {
+    if let Some(dir) = configdir
+        && let Ok(rest) = path.strip_prefix("/etc/vtium")
+    {
+        return dir.join(rest);
+    }
+    match (root, path.strip_prefix("/")) {
+        (Some(root), Ok(rest)) => root.join(rest),
+        _ => path.to_path_buf(),
+    }
 }
 
 /// A configuration file's text, `None` when it does not exist.
@@ -172,5 +307,74 @@ mod tests {
         assert_eq!(installed_at(deleted.clone(), |_| false), deleted);
         let running = PathBuf::from("/usr/bin/vtium-config");
         assert_eq!(installed_at(running.clone(), there), running);
+    }
+
+    /// A test build reads each place of the batch where the test lays
+    /// the machine out, so the folders of lists beside the batch file and
+    /// beside the package's fonts are the test's too.
+    #[test]
+    fn a_test_build_reads_the_batch_where_the_test_lays_the_machine_out() {
+        let system = vtium_settings::batch::Places::system();
+        let etc = Path::new("/t/etc");
+        let root = Path::new("/t/machine");
+        let read = batch_read_at(system.clone(), &|p| machine_path(p, Some(etc), Some(root)));
+        assert_eq!(read.file, etc.join("batch.conf"));
+        assert_eq!(read.admin_lists(), etc.join("batch.d"));
+        assert_eq!(read.vconsole_conf, root.join("etc/vconsole.conf"));
+        assert_eq!(read.cmdline, root.join("proc/cmdline"));
+        for (was, now) in [
+            (&system.fonts, &read.fonts),
+            (&system.palettes, &read.palettes),
+            (&system.pointers, &read.pointers),
+        ]
+        .into_iter()
+        .chain(
+            system
+                .console_font_folders
+                .iter()
+                .zip(&read.console_font_folders),
+        ) {
+            assert_eq!(*now, root.join(was.strip_prefix("/").unwrap_or(was)));
+        }
+        assert_eq!(
+            read.console_font_folders.len(),
+            system.console_font_folders.len()
+        );
+        assert!(read.package_lists().starts_with(root));
+    }
+
+    /// A test build reads a machine's path in the test's system
+    /// configuration directory where the path is under `/etc/vtium`, under
+    /// the test's root otherwise, and as it is where the test names
+    /// neither.
+    #[test]
+    fn a_test_build_reads_the_machine_where_the_test_lays_it_out() {
+        let etc = Path::new("/t/etc");
+        let root = Path::new("/t/machine");
+        let at = |p: &str, c, r| machine_path(Path::new(p), c, r);
+        assert_eq!(
+            at("/usr/share/fonts", None, Some(root)),
+            Path::new("/t/machine/usr/share/fonts")
+        );
+        assert_eq!(
+            at("/etc/vtium/batch.conf", Some(etc), Some(root)),
+            Path::new("/t/etc/batch.conf")
+        );
+        assert_eq!(
+            at("/etc/vtium/batch.conf", None, Some(root)),
+            Path::new("/t/machine/etc/vtium/batch.conf")
+        );
+        assert_eq!(
+            at("/etc/vconsole.conf", Some(etc), Some(root)),
+            Path::new("/t/machine/etc/vconsole.conf")
+        );
+        assert_eq!(
+            at("/usr/share/fonts", Some(etc), None),
+            Path::new("/usr/share/fonts")
+        );
+        assert_eq!(
+            at("/usr/share/fonts", None, None),
+            Path::new("/usr/share/fonts")
+        );
     }
 }

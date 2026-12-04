@@ -9,8 +9,8 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
-                 ┌─────────────────────────────────────────┐                                        
- A size applies w│ ● vtium's own pictures, from vtium.conf │                                        
+   Smallest cell ┌─────────────────────────────────────────┐                                        
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ vtium's own pictures                  │                                        
  Fonts by role   └─────────────────────────────────────────┘                       ○ not all active 
    Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -71,8 +71,8 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
-                 ┌─────────────────────────────────────────┐                    
- A size applies w│ ● vtium's own pictures, from vtium.conf │                    
+   Smallest cell ┌─────────────────────────────────────────┐                    
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ vtium's own pictures                  │                    
  Fonts by role   └─────────────────────────────────────────┘   ○ not all active 
    Text           JetBrains Mono                   ✗ missing  [Enter] says why  
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -123,8 +123,8 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
-                 ┌─────────────────────────────────────────┐                                        
- A size applies w│ ● vtium's own pictures, from vtium.conf │                                        
+   Smallest cell ┌─────────────────────────────────────────┐                                        
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                                        
                  │ ○ Theme-00                              │                                        
  Fonts by role   │ ○ Theme-05                              │                       ○ not all active 
    Text          │ ○ Theme-10                              │     ✗ missing  [Enter] says why        
@@ -142,7 +142,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -185,8 +185,8 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
-                 ┌─────────────────────────────────────────┐                    
- A size applies w│ ● vtium's own pictures, from vtium.conf │                    
+   Smallest cell ┌─────────────────────────────────────────┐                    
+ Saving applies a│ ● vtium's own pictures, from vtium.conf │                    
                  │ ○ Theme-00                              │                    
  Fonts by role   │ ○ Theme-05                              │   ○ not all active 
    Text          │ ○ Theme-10                              │  [Enter] says why  
@@ -199,7 +199,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

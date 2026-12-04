@@ -8,6 +8,7 @@ use super::held::*;
 use super::manifest::*;
 use super::system_font::*;
 use super::*;
+use std::os::fd::OwnedFd;
 use std::os::unix::fs::DirBuilderExt;
 
 /// A fresh directory of a test's own under the system's temporary
@@ -51,6 +52,37 @@ fn trusted_base(test: &str) -> Base {
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir(&base).unwrap();
     Base(base)
+}
+
+/// A run directory of a test's own with a short path, `/tmp` and a name
+/// from the process and a count, removed when the test ends: a control
+/// socket's path in it stays within a Unix socket's 108 bytes wherever the
+/// checkout and the build's target directory sit. A test hands it to
+/// `apply` through `places::with_run_dir`.
+fn short_run() -> Base {
+    use std::os::unix::fs::DirBuilderExt;
+    static COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = PathBuf::from(format!("/tmp/vtium-run-{}-{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::DirBuilder::new().mode(0o755).create(&dir).unwrap();
+    Base(dir)
+}
+
+/// `apply` of `plan` into `targets`, its draft written into `scratch`,
+/// which goes when it is dropped, whatever the apply did, and the private
+/// folder for the check's copies made under `runtime`.
+fn install_under(
+    scratch: Scratch,
+    plan: &Plan,
+    targets: &Targets,
+    helper: &Helper,
+    runtime: &Result<PathBuf, String>,
+    out: &mut dyn std::io::Write,
+) -> Result<bool, String> {
+    let draft = write_draft(&scratch.path, plan, targets)
+        .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
+    apply(&draft, targets, helper, runtime, out)
 }
 
 /// A line that vtium ignores and that the installed batch file does
@@ -247,7 +279,10 @@ fn a_fifo_named_like_a_font_is_refused_at_once() {
     let got = read
         .recv_timeout(std::time::Duration::from_secs(10))
         .expect("reading a FIFO waited on a writer");
-    assert!(got.unwrap_err().contains("not a regular file"));
+    assert!(
+        got.unwrap_err()
+            .contains(vtium_font_helper::words::REGULAR_FILE)
+    );
 }
 
 /// A font that a package installed is a system font already, also
@@ -367,6 +402,46 @@ fn a_system_font_the_font_helper_cannot_describe_is_refused() {
         "{why}"
     );
     assert!(!base.join("local-fonts").exists());
+}
+
+/// A system font that fails the trust check after it is written gives
+/// back the font it replaced, and one that passes keeps no copy of it
+/// beside it.
+#[test]
+fn a_system_font_that_fails_the_trust_check_puts_back_the_one_it_replaced() {
+    use std::os::unix::fs::PermissionsExt;
+    let font = |target: PathBuf| Staged {
+        target,
+        bytes: Some(b"new".to_vec()),
+        frit: false,
+    };
+    // a folder any user can write fails the rule
+    let open = base("system-font-untrusted");
+    let fonts = open.join("fonts");
+    std::fs::create_dir(&fonts).unwrap();
+    std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o777)).unwrap();
+    let path = fonts.join("A.ttf");
+    std::fs::write(&path, b"old").unwrap();
+    let (mut failed, mut out) = (false, Vec::new());
+    install_system_font(&font(path.clone()), &mut failed, &mut out);
+    let said = String::from_utf8(out).unwrap();
+    assert!(failed, "{said}");
+    assert!(
+        said.contains(&format!("\nuntrusted\t{}\t", path.display())),
+        "{said}"
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), b"old", "{said}");
+    assert!(!fonts.join("A.ttf.bak").exists());
+    // a folder only its owner writes passes, and the old font goes
+    let own = trusted_base("system-font-trusted");
+    let path = own.join("A.ttf");
+    std::fs::write(&path, b"old").unwrap();
+    let (mut failed, mut out) = (false, Vec::new());
+    install_system_font(&font(path.clone()), &mut failed, &mut out);
+    let said = String::from_utf8(out).unwrap();
+    assert!(!failed, "{said}");
+    assert_eq!(std::fs::read(&path).unwrap(), b"new");
+    assert!(!own.join("A.ttf.bak").exists());
 }
 
 /// The font helper runs as `nobody` when `apply` runs as root, as
@@ -870,4 +945,918 @@ fn the_system_s_names_are_not_predictable() {
     unique.sort();
     unique.dedup();
     assert_eq!(unique.len(), drawn.len(), "{drawn:?}");
+}
+
+/// What a fake console does once it has taken `trial` and answered its
+/// first `ok`, where no `k` keeps the trial ([`keeping_console`] keeps it).
+#[derive(Clone, Copy)]
+enum Console {
+    /// Another key: it answers `error reverted`.
+    Revert,
+    /// It closes the connection, as a vtium that stopped.
+    Close,
+    /// It does not know the trial, as a vtium older than it: it answers
+    /// `error unknown-request` in place of `ok`.
+    Older,
+    /// A preview with `k` pressed: it answers `ok`, its only answer.
+    PreviewKeep,
+    /// A preview that another key ended: it answers `error reverted`.
+    PreviewRevert,
+}
+
+/// What a fake console saw of a trial.
+#[derive(Debug, Default)]
+struct Seen {
+    /// Each request, in order.
+    heard: Vec<String>,
+    /// The vtium.conf staged in `trial/` when `trial` came.
+    staged: Option<String>,
+    /// Whether the frit the draft adds was in place when `trial` came.
+    added_in_place: bool,
+}
+
+/// A fake console on VT `vt` under the run directory `run`: a thread that
+/// serves the control socket's trial as `console` says, and then answers
+/// what it saw. It looks at `added` when `trial` comes.
+fn fake_console(
+    run: &Path,
+    vt: u16,
+    added: PathBuf,
+    console: Console,
+) -> std::thread::JoinHandle<Seen> {
+    use rustix::net::{
+        AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, accept, bind,
+        listen, recv, send, socket_with, sockopt,
+    };
+    let dir = run.join(format!("tty{vt}"));
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o755)
+        .create(&dir)
+        .unwrap();
+    let path = vtium_settings::control::socket_path(run, vt);
+    let socket = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .unwrap();
+    bind(&socket, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+    listen(&socket, 4).unwrap();
+    let wait = Some(std::time::Duration::from_secs(30));
+    sockopt::set_socket_timeout(&socket, sockopt::Timeout::Recv, wait).unwrap();
+    std::thread::spawn(move || {
+        let mut seen = Seen::default();
+        let conn = accept(&socket).unwrap();
+        sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, wait).unwrap();
+        let hear = |seen: &mut Seen| {
+            let mut bytes = [0_u8; 256];
+            match recv(&conn, &mut bytes, RecvFlags::empty()) {
+                Ok((n, _)) if n > 0 => {
+                    seen.heard.push(
+                        String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned(),
+                    );
+                    true
+                }
+                _ => false,
+            }
+        };
+        let say = |line: &str| send(&conn, line.as_bytes(), SendFlags::NOSIGNAL).unwrap();
+        hear(&mut seen);
+        seen.staged = std::fs::read_to_string(dir.join("trial").join("vtium.conf")).ok();
+        seen.added_in_place = added.exists();
+        match console {
+            Console::Older => {
+                say("error unknown-request");
+                return seen;
+            }
+            Console::PreviewKeep => {
+                say("ok");
+                return seen;
+            }
+            Console::PreviewRevert => {
+                say("error reverted");
+                return seen;
+            }
+            Console::Revert | Console::Close => {}
+        }
+        say("ok");
+        match console {
+            Console::Revert => {
+                say("error reverted");
+                hear(&mut seen);
+            }
+            Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
+                drop(conn);
+            }
+        }
+        seen
+    })
+}
+
+/// The trial against a fake console: the draft's new frit is in place
+/// and its vtium.conf staged when `trial` comes. With `kept`, apply
+/// writes vtium.conf and sends `installed`. With `error reverted`, and
+/// with the connection closed, vtium.conf stays byte for byte as it was,
+/// the frit the draft added is gone, nothing staged is left, and apply
+/// says the trial ended without k. A vtium that does not know the trial
+/// gets the install without one.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `kept` and `installed`, and a trial that ends without `k`.
+#[test]
+fn an_install_is_tried_first_and_written_only_once_kept() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("trial");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let before = "font-size=12\n";
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    let runtime = Ok(runtime_dir);
+    // the control socket's path must fit a Unix socket's, which a run
+    // directory beside the test's binary may not
+    let short = short_run();
+    let run = short.to_path_buf();
+    let install_under = |scratch: Scratch,
+                         plan: &Plan,
+                         targets: &Targets,
+                         helper: &Helper,
+                         runtime: &Result<PathBuf, String>,
+                         out: &mut dyn std::io::Write| {
+        crate::places::with_run_dir(&run, || {
+            install_under(scratch, plan, targets, helper, runtime, out)
+        })
+    };
+    let targets = Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    let frit = fonts.join("mine.vtfrit");
+    let plan = Plan {
+        after: Default::default(),
+        files: vec![
+            FileEdit {
+                path: frit.clone(),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+            FileEdit {
+                path: etc.join("vtium.conf"),
+                old: Some(before.to_owned()),
+                new: "font-size=13\n".to_owned(),
+            },
+        ],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    let vt = 63;
+    let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+    for (console, ended) in [
+        (
+            Console::Revert,
+            crate::words::trial_said(vt, &vtium_settings::control::Answer::Reverted),
+        ),
+        (Console::Close, words::trial_closed(vt)),
+    ] {
+        let fake = fake_console(&run, vt, frit.clone(), console);
+        let mut out = Vec::new();
+        let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+        let tried = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert_eq!(tried, Err(ended), "{said}");
+        assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
+        assert!(seen.added_in_place, "{said}");
+        assert_eq!(seen.heard.first().map(String::as_str), Some("trial"));
+        assert!(!seen.heard.iter().any(|h| h == "installed"), "{seen:?}");
+        assert_eq!(
+            std::fs::read(etc.join("vtium.conf")).unwrap(),
+            before.as_bytes()
+        );
+        assert!(!frit.exists(), "{said}");
+        assert!(!folder.exists(), "{said}");
+        let reverted = match console {
+            Console::Revert => "trial reverted 63",
+            _ => "trial closed 63",
+        };
+        assert!(said.lines().any(|l| l == reverted), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+    // a vtium older than the trial: the install goes on without one
+    let fake = fake_console(&run, vt, frit.clone(), Console::Older);
+    let mut out = Vec::new();
+    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let older = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
+    let seen = fake.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(older, Ok(true), "{said}");
+    assert_eq!(seen.heard, ["trial"], "{said}");
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(!folder.exists(), "{said}");
+    assert!(said.lines().any(|l| l == "trial older 63"), "{said}");
+    std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    std::fs::remove_file(&frit).unwrap();
+    // k keeps the trial: the files are written, then `installed` ends it
+    let fake = keeping_console(&run, vt, None, |_| ());
+    let mut out = Vec::new();
+    let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+    let kept = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
+    let said = String::from_utf8_lossy(&out);
+    assert_eq!(kept, Ok(true), "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+    assert_eq!(
+        std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
+        "font-size=13\n"
+    );
+    assert!(frit.exists(), "{said}");
+    assert!(!folder.exists(), "{said}");
+    assert!(said.lines().any(|l| l == "trial kept 63"), "{said}");
+}
+
+/// The draft names the VT of the console the person saved from, from the
+/// `XDG_VTNR` the session has, and apply reads it back; a line that names
+/// no VT refuses the manifest.
+///
+/// References:
+/// - ADR-1401 D12, "The trial runs on one VT": the console's own VT first.
+#[test]
+fn the_manifest_names_the_vt_of_the_console_saved_from() {
+    assert_eq!(trial_vt_line(Some("3")).as_deref(), Some("trial\ttty3\n"));
+    assert_eq!(trial_vt_line(Some("0")), None);
+    assert_eq!(trial_vt_line(Some("64")), None);
+    assert_eq!(trial_vt_line(None), None);
+    assert_eq!(entries("trial\ttty3\n"), Ok(vec![Entry::TrialVt(3)]));
+    assert!(entries("trial\ttty0\n").is_err());
+}
+
+/// A preview against a fake console: the draft with the path applied is
+/// staged as the candidate and its new frit is in place when `preview`
+/// comes, and after it nothing under the configuration directory has
+/// changed, the frit is gone and nothing staged is left, whether `k` was
+/// pressed or not. `ok` keeps the path; `error reverted` does not, and
+/// apply says why.
+///
+/// References:
+/// - ADR-1401 D12, "A preview is a trial that always goes back".
+#[test]
+fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
+    use super::preview::Previewed;
+    use crate::draft::FileEdit;
+    let base = trusted_base("preview");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let before = "font-size=12\n";
+    std::fs::write(etc.join("vtium.conf"), before).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    let runtime = Ok(runtime_dir);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let targets = Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    let frit = fonts.join("mine.vtfrit");
+    let plan = Plan {
+        after: Default::default(),
+        files: vec![
+            FileEdit {
+                path: frit.clone(),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+            FileEdit {
+                path: etc.join("vtium.conf"),
+                old: Some(before.to_owned()),
+                new: "font-size=13\n".to_owned(),
+            },
+        ],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    let vt = 62;
+    let folder = run.join(format!("tty{vt}")).join(super::trial::FOLDER);
+    let preview = |out: &mut Vec<u8>| {
+        let draft = write_preview_draft(&drafts, &plan, &targets).unwrap();
+        crate::places::with_run_dir(&run, || {
+            super::install::apply(&draft, &targets, &no_helper(), &runtime, out)
+        })
+    };
+    // no vtium runs: nothing shows the preview
+    let mut out = Vec::new();
+    assert_eq!(preview(&mut out), Err(words::PREVIEW_NO_CONSOLE.to_owned()));
+    assert_eq!(
+        Previewed::read(&String::from_utf8_lossy(&out)),
+        Some(Previewed::Nothing)
+    );
+    for (console, ended) in [
+        (Console::PreviewRevert, Previewed::Reverted(vt)),
+        (Console::PreviewKeep, Previewed::Kept(vt)),
+    ] {
+        let fake = fake_console(&run, vt, frit.clone(), console);
+        let mut out = Vec::new();
+        let previewed = preview(&mut out);
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert_eq!(seen.heard, ["preview"], "{said}");
+        assert_eq!(seen.staged.as_deref(), Some("font-size=13\n"), "{said}");
+        assert!(seen.added_in_place, "{said}");
+        assert_eq!(Previewed::read(&said), Some(ended.clone()), "{said}");
+        match ended {
+            Previewed::Kept(_) => assert_eq!(previewed, Ok(true), "{said}"),
+            _ => assert_eq!(previewed, Err(ended.sentence()), "{said}"),
+        }
+        assert_eq!(
+            std::fs::read(etc.join("vtium.conf")).unwrap(),
+            before.as_bytes(),
+            "{said}"
+        );
+        assert!(!frit.exists(), "{said}");
+        assert!(!folder.exists(), "{said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
+/// The trial stages, beside the file the draft writes, the installed one
+/// it does not write only where vtium itself reads that file: an installed
+/// vtium.conf that others can write, which vtium refuses, is left out of
+/// the candidate, and apply says so, while one of the user's own, mode
+/// 0644, is staged as installed.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: each file the draft does not write is staged as installed.
+/// - ADR-1403 D3: vtium never reads a vtium.conf that someone other than root could have written.
+#[test]
+fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
+    use crate::draft::FileEdit;
+    use std::os::unix::fs::PermissionsExt;
+    let base = trusted_base("untrusted-conf");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let conf = etc.join("vtium.conf");
+    let evil = "login=/tmp/evil-login\n";
+    std::fs::write(&conf, evil).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    let runtime = Ok(runtime_dir);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let targets = Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    // a draft that writes the batch file alone
+    let plan = Plan {
+        after: Default::default(),
+        files: vec![FileEdit {
+            path: etc.join("batch.conf"),
+            old: None,
+            new: String::new(),
+        }],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    let vt = 61;
+    for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
+        std::fs::set_permissions(&conf, std::fs::Permissions::from_mode(mode)).unwrap();
+        let fake = fake_console(&run, vt, fonts.join("none.vtfrit"), Console::Revert);
+        let mut out = Vec::new();
+        let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+        let tried = crate::places::with_run_dir(&run, || {
+            install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out)
+        });
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert!(tried.is_err(), "{said}");
+        assert_eq!(seen.staged.as_deref(), staged, "mode {mode:o}: {said}");
+        let left_out = said
+            .lines()
+            .any(|l| l.starts_with(&words::trial_without(conf.display(), "")));
+        assert_eq!(left_out, staged.is_none(), "mode {mode:o}: {said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
+/// What a fake console that keeps the trial heard: each request on the
+/// trial's connection, and each on the connections after it.
+#[derive(Debug, Default)]
+struct Heard {
+    trial: Vec<String>,
+    later: Vec<String>,
+}
+
+/// The listening socket of a fake console on VT `vt` under `run`.
+fn console_socket(run: &Path, vt: u16) -> OwnedFd {
+    use rustix::net::{
+        AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
+    };
+    let dir = run.join(format!("tty{vt}"));
+    std::fs::DirBuilder::new()
+        .recursive(true)
+        .mode(0o755)
+        .create(&dir)
+        .unwrap();
+    let path = vtium_settings::control::socket_path(run, vt);
+    let socket = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .unwrap();
+    bind(&socket, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+    listen(&socket, 4).unwrap();
+    socket
+}
+
+/// The next request on `conn`, `None` once it closes or 30 s pass.
+fn request(conn: &OwnedFd) -> Option<String> {
+    use rustix::net::{RecvFlags, recv, sockopt};
+    let wait = Some(std::time::Duration::from_secs(30));
+    sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, wait).unwrap();
+    let mut bytes = [0_u8; 256];
+    match recv(conn, &mut bytes, RecvFlags::empty()) {
+        Ok((n, _)) if n > 0 => {
+            Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
+        }
+        _ => None,
+    }
+}
+
+fn answer(conn: &OwnedFd, line: &str) {
+    let _ = rustix::net::send(conn, line.as_bytes(), rustix::net::SendFlags::NOSIGNAL);
+}
+
+/// A fake console on VT `vt` under `run` that keeps the trial: when
+/// `trial` comes it calls `on_trial` with its listening socket, then
+/// answers `ok` and `kept`, and hears the trial's connection until it
+/// closes. It answers `installed` with `installed`'s line where one is
+/// given, as a vtium that went back at its limit before `installed`
+/// came, and closes the connection; `revert` it answers `ok`. Then it
+/// answers each request on a later connection `ok`, as a vtium answers
+/// `reload`, until one says `done` ([`console_done`]).
+fn keeping_console<R: Send + 'static>(
+    run: &Path,
+    vt: u16,
+    installed: Option<&'static str>,
+    on_trial: impl FnOnce(&OwnedFd) -> R + Send + 'static,
+) -> std::thread::JoinHandle<(Heard, R)> {
+    let socket = console_socket(run, vt);
+    std::thread::spawn(move || {
+        let mut heard = Heard::default();
+        let conn = rustix::net::accept(&socket).unwrap();
+        heard.trial.extend(request(&conn));
+        let r = on_trial(&socket);
+        answer(&conn, "ok");
+        answer(&conn, "kept");
+        while let Some(said) = request(&conn) {
+            match said.as_str() {
+                "installed" => {
+                    if let Some(line) = installed {
+                        answer(&conn, line);
+                    }
+                    heard.trial.push(said);
+                    break;
+                }
+                "revert" => answer(&conn, "ok"),
+                _ => {}
+            }
+            heard.trial.push(said);
+        }
+        drop(conn);
+        loop {
+            let conn = rustix::net::accept(&socket).unwrap();
+            let Some(said) = request(&conn) else {
+                continue;
+            };
+            if said == "done" {
+                break;
+            }
+            answer(&conn, "ok");
+            heard.later.push(said);
+        }
+        (heard, r)
+    })
+}
+
+/// Ends a [`keeping_console`] once the apply under test has ended.
+fn console_done(run: &Path, vt: u16) {
+    use rustix::net::{
+        AddressFamily, SocketAddrUnix, SocketFlags, SocketType, connect, socket_with,
+    };
+    let path = vtium_settings::control::socket_path(run, vt);
+    let conn = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .unwrap();
+    connect(&conn, &SocketAddrUnix::new(&path).unwrap()).unwrap();
+    answer(&conn, "done");
+}
+
+/// A draft's plan that changes the installed vtium.conf at `conf` from
+/// `old` to `new`.
+fn conf_plan(conf: &Path, old: &str, new: &str) -> Plan {
+    Plan {
+        after: Default::default(),
+        files: vec![crate::draft::FileEdit {
+            path: conf.to_path_buf(),
+            old: Some(old.to_owned()),
+            new: new.to_owned(),
+        }],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    }
+}
+
+/// The folders of an apply test under `base`: the configuration
+/// directory with its frits' directory, the drafts' folder and the
+/// private runtime folder.
+fn apply_folders(base: &Path) -> (Targets, PathBuf, Result<PathBuf, String>) {
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime)
+        .unwrap();
+    let targets = Targets {
+        configdir: etc,
+        frits: Ok(fonts),
+        vtium: "/bin/true".into(),
+    };
+    (targets, drafts, Ok(runtime))
+}
+
+/// `apply` of `plan` with its run directory `run`, a draft under
+/// `drafts`: what it returned, and what it printed.
+fn apply_in(
+    run: &Path,
+    drafts: &Path,
+    plan: &Plan,
+    targets: &Targets,
+    runtime: &Result<PathBuf, String>,
+) -> (Result<bool, String>, String) {
+    let mut out = Vec::new();
+    let scratch = Scratch::new(drafts, &mut scratch_name, euid()).unwrap();
+    let got = crate::places::with_run_dir(run, || {
+        install_under(scratch, plan, targets, &no_helper(), runtime, &mut out)
+    });
+    (got, String::from_utf8_lossy(&out).into_owned())
+}
+
+/// While one `apply` runs, from before it compares the installed files
+/// with the draft's to its end, a second refuses at once and changes
+/// nothing: neither an install with no trial, which the first would
+/// overwrite after k, nor one that tries on the same VT, which would
+/// stage over the first's candidate.
+///
+/// References:
+/// - ADR-1201 D5, step 2: a file changed since the draft was made is never lost.
+/// - ADR-1401 D12: the trial's candidate in the VT's `trial/`.
+#[test]
+fn a_second_apply_refuses_at_once_while_one_runs() {
+    let base = trusted_base("two-applies");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let short = short_run();
+    let run = short.to_path_buf();
+    let empty = short_run();
+    let vt = 57;
+    let theirs = conf_plan(&conf, "font-size=12\n", "font-size=20\n");
+    let (b_run, b_empty, b_drafts, b_targets, b_runtime) = (
+        run.clone(),
+        empty.to_path_buf(),
+        drafts.clone(),
+        targets.clone(),
+        runtime.clone(),
+    );
+    let staged = run
+        .join(format!("tty{vt}"))
+        .join("trial")
+        .join("vtium.conf");
+    let fake = keeping_console(&run, vt, None, move |listener| {
+        // another install where no vtium runs, then one on the same VT
+        let alone = apply_in(&b_empty, &b_drafts, &theirs, &b_targets, &b_runtime);
+        let tried = std::thread::spawn(move || {
+            apply_in(&b_run, &b_drafts, &theirs, &b_targets, &b_runtime)
+        });
+        // a vtium answers a second trial on its VT `error trial-running`
+        let wait = Some(std::time::Duration::from_millis(50));
+        rustix::net::sockopt::set_socket_timeout(
+            listener,
+            rustix::net::sockopt::Timeout::Recv,
+            wait,
+        )
+        .unwrap();
+        let mut others = Vec::new();
+        while !tried.is_finished() {
+            if let Ok(conn) = rustix::net::accept(listener) {
+                others.extend(request(&conn));
+                answer(&conn, "error trial-running");
+            }
+        }
+        rustix::net::sockopt::set_socket_timeout(
+            listener,
+            rustix::net::sockopt::Timeout::Recv,
+            None,
+        )
+        .unwrap();
+        (
+            alone,
+            tried.join().unwrap(),
+            others,
+            std::fs::read_to_string(&staged).ok(),
+        )
+    });
+    let (got, said) = apply_in(
+        &run,
+        &drafts,
+        &conf_plan(&conf, "font-size=12\n", "font-size=13\n"),
+        &targets,
+        &runtime,
+    );
+    console_done(&run, vt);
+    let (heard, (alone, tried, others, staged)) = fake.join().unwrap();
+    assert_eq!(got, Ok(true), "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+    for (other, said) in [&alone, &tried] {
+        assert_eq!(other, &Err(words::ANOTHER_APPLY.to_owned()), "{said}");
+        assert!(
+            !said
+                .lines()
+                .any(|l| l.starts_with("wrote") || l.starts_with("trial")),
+            "{said}"
+        );
+    }
+    assert_eq!(heard.later, ["reload"], "{said}");
+    assert!(others.is_empty(), "{others:?}");
+    assert_eq!(staged.as_deref(), Some("font-size=13\n"));
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=13\n");
+}
+
+/// Once `installed` ends a kept trial, the vtium that ran it reloads, so
+/// it reads the font sets and color schemes written after `k`, which it
+/// tried as they were before. A vtium that went back before `installed`
+/// came, as its time for the trial ran out, answers `error reverted`, and
+/// reloads all the same, and apply says so.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the files that replace installed ones are written after `k`, and vtium never runs a configuration that `/etc/vtium` does not hold.
+#[test]
+fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("kept-reloads");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let frits = targets.frits.clone().unwrap();
+    let frit = frits.join("mine.vtfrit");
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 56;
+    for installed in [None, Some("error reverted")] {
+        std::fs::write(&conf, "font-size=12\n").unwrap();
+        std::fs::write(&frit, "source=builtin:unifont\n").unwrap();
+        let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+        plan.files.insert(
+            0,
+            FileEdit {
+                path: frit.clone(),
+                old: Some("source=builtin:unifont\n".to_owned()),
+                new: "source=builtin:unifont\nsize=20\n".to_owned(),
+            },
+        );
+        let fake = keeping_console(&run, vt, installed, |_| ());
+        let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+        console_done(&run, vt);
+        let (heard, ()) = fake.join().unwrap();
+        assert_eq!(got, Ok(true), "{said}");
+        assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+        assert_eq!(heard.later, ["reload"], "{said}");
+        assert_eq!(
+            std::fs::read_to_string(&frit).unwrap(),
+            "source=builtin:unifont\nsize=20\n"
+        );
+        let back = words::trial_back_before_installed(vt);
+        assert_eq!(
+            said.lines().any(|l| l == back),
+            installed.is_some(),
+            "{said}"
+        );
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
+/// What the step on the VTs records of the trial's VT: the trial's first
+/// answer where vtium kept the candidate and its reload applied, and the
+/// reload's own answer otherwise.
+#[test]
+fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
+    use super::trial::record;
+    use crate::vts::Reload;
+    use vtium_settings::control::{Answer, Wait};
+    let first = Answer::Ok(vec![Wait::Restart("font-size".to_owned())]);
+    let ok = Some(Reload::Answered(Answer::Ok(Vec::new())));
+    assert_eq!(
+        record(true, Some(&first), ok.clone()),
+        Some(Reload::Answered(first.clone()))
+    );
+    assert_eq!(record(false, Some(&first), ok.clone()), ok);
+    let refused = Some(Reload::Answered(Answer::NotAllowed));
+    assert_eq!(record(true, Some(&first), refused.clone()), refused);
+    assert_eq!(record(true, Some(&first), None), None);
+    assert_eq!(record(true, None, ok.clone()), ok);
+}
+
+/// A removal that fails after k, once vtium.conf is written, ends the
+/// kept trial with `installed`, not `revert`: /etc/vtium holds the new
+/// configuration, which vtium then runs, and apply names the file that
+/// was not removed. A write that fails before vtium.conf is written still
+/// sends `revert`.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: vtium never runs a configuration that `/etc/vtium` does not hold.
+#[test]
+fn a_removal_that_fails_after_the_candidate_is_written_keeps_the_trial() {
+    use std::os::unix::fs::PermissionsExt;
+    let base = trusted_base("fail-after-conf");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let fonts = targets.frits.clone().unwrap();
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let old = "source=builtin:unifont\n";
+    let gone = fonts.join("old.vtfrit");
+    std::fs::write(&gone, old).unwrap();
+    let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+    plan.removals = vec![crate::draft::Removal {
+        path: gone.clone(),
+        old: old.as_bytes().to_vec(),
+    }];
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 58;
+    let locked = fonts.clone();
+    let fake = keeping_console(&run, vt, None, move |_| {
+        // the removal after k fails: the frits' directory is read-only
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+    });
+    let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
+    std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(got, Ok(false), "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+    assert_eq!(heard.later, ["reload"], "{said}");
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=13\n");
+    assert!(gone.exists());
+    let failed = format!("failed\t{}\t", gone.display());
+    assert!(said.lines().any(|l| l.starts_with(&failed)), "{said}");
+    assert!(
+        said.lines()
+            .any(|l| l == words::trial_kept_not_all_removed(vt)),
+        "{said}"
+    );
+    assert!(
+        !said.lines().any(|l| l == format!("trial reverted {vt}")),
+        "{said}"
+    );
+}
+
+/// A file the draft adds that cannot be written before the trial ends
+/// the install: nothing is tried, and the files it added before that one
+/// are taken back, so the next apply of the same draft finds each as the
+/// draft found it.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the files the draft adds put in place first and taken back on a revert.
+#[test]
+fn a_failed_early_write_takes_back_the_files_added_before_it() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("early-fails");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let fonts = targets.frits.clone().unwrap();
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let (first, second) = (fonts.join("a.vtfrit"), fonts.join("b.vtfrit"));
+    let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+    for frit in [&second, &first] {
+        plan.files.insert(
+            0,
+            FileEdit {
+                path: frit.clone(),
+                old: None,
+                new: "source=builtin:unifont\n".to_owned(),
+            },
+        );
+    }
+    // the second frit's write fails: a folder holds the name it is
+    // written through
+    let staging = fonts.join(format!(".b.vtfrit.{}.new", std::process::id()));
+    std::fs::create_dir_all(staging.join("full")).unwrap();
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 55;
+    let fake = keeping_console(&run, vt, None, |_| ());
+    let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
+    std::fs::remove_dir_all(&staging).unwrap();
+    assert_eq!(got, Ok(false), "{said}");
+    assert!(heard.trial.is_empty(), "{heard:?}");
+    let failed = format!("failed\t{}\t", second.display());
+    assert!(said.lines().any(|l| l.starts_with(&failed)), "{said}");
+    assert!(!first.exists(), "{said}");
+    assert!(
+        said.lines()
+            .any(|l| l == format!("removed\t{}", first.display())),
+        "{said}"
+    );
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=12\n");
+}
+
+/// A lock on the configuration directory released while apply waits for
+/// it, as when a forked child drops its copy of the descriptor, lets
+/// apply go on; a lock held past the wait refuses.
+#[test]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the test releases the lock a quarter of the wait later, as a forked child would"
+)]
+fn a_lock_released_within_the_wait_lets_apply_go_on() {
+    use rustix::fs::{FlockOperation, Mode, OFlags, flock};
+    let base = trusted_base("lockwait");
+    std::fs::create_dir_all(base.join("etc")).unwrap();
+    let targets = Targets {
+        configdir: base.join("etc"),
+        frits: Ok(base.join("fonts")),
+        vtium: "/bin/true".into(),
+    };
+    let held = || {
+        let fd = rustix::fs::open(
+            base.join("etc"),
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .unwrap();
+        flock(&fd, FlockOperation::NonBlockingLockExclusive).unwrap();
+        fd
+    };
+    let brief = held();
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(super::install::ALONE_WAIT / 4);
+        drop(brief);
+    });
+    let got = super::install::alone(&targets);
+    release.join().unwrap();
+    assert!(
+        matches!(got, Ok(Some(_))),
+        "a lock released within the wait is taken"
+    );
+    drop(got);
+    let _long = held();
+    assert_eq!(
+        super::install::alone(&targets).map(|fd| fd.is_some()),
+        Err(words::ANOTHER_APPLY.to_owned()),
+        "a lock held past the wait refuses"
+    );
 }

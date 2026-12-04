@@ -135,9 +135,16 @@ fn the_changes_apply_to_the_installed_file_and_keep_its_other_lines() {
 
 #[test]
 fn the_built_in_font_is_named_by_its_names() {
-    for word in ["unifont", "unscii-8", "builtin", "builtin:unifont"] {
+    for word in [
+        "vtium-builtin",
+        "builtin",
+        "builtin:unifont",
+        "builtin:vtium-builtin",
+    ] {
         assert!(builtin(word), "{word}");
     }
+    // Unifont is a font file now, the `unifont` layer, not a built-in font
+    assert!(!builtin("unifont"));
     assert!(!builtin("/usr/share/fonts/unifont.ttf"));
     assert_eq!(plain("/a//b/./c"), Some(PathBuf::from("/a/b/c")));
     assert_eq!(plain("a/b"), None);
@@ -199,7 +206,7 @@ fn a_look_that_takes_the_top_level_s_vtlook_uses_its_files() {
     assert_eq!(
         users(sepia, &headed, &places).first().map(String::as_str),
         Some(
-            "Look desk uses this color map through the vtlook sepia. From the next login after the install, look desk renders with no filter."
+            "Look desk uses this color map through the vtlook sepia. Once the change is installed, look desk renders with no filter."
         )
     );
 }
@@ -225,14 +232,14 @@ fn a_look_that_names_a_color_scheme_is_warned_of() {
         vtlook: &none,
     };
     let big = [
-        "Look big uses this color scheme. From the next login after the install, look big renders without it.",
+        "Look big uses this color scheme. Once the change is installed, look big renders without it.",
     ];
     assert_eq!(users(&pkg.join("dracula.palette"), conf, &places), big);
     // the text has no heads, so the console draws the top level
     assert_eq!(
         users(&pkg.join("top.palette"), conf, &places),
         [
-            "The top level of vtium.conf uses this color scheme. From the next login after the install, each head that uses the top level renders without it."
+            "The top level of vtium.conf uses this color scheme. Once the change is installed, each head that uses the top level renders without it."
         ]
     );
     // a path that is not the file vtium reads warns of nothing

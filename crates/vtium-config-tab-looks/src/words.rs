@@ -27,19 +27,9 @@ pub fn group(g: Group) -> &'static str {
     }
 }
 
-/// The looks group's one row while the document has no look.
-pub const NO_LOOKS: &str = "No look yet";
-
-/// What a look is, beside the row that says the document has none.
-pub const NO_LOOKS_NOTE: &str =
-    "A look puts a font set, a size, a color scheme and a vtlook together for a terminal.";
-
 /// `[u]` on an item of the list that is not a look: Use acts on a look,
 /// and a font set reaches the console only through a look.
 pub const USE_A_LOOK: &str = "Use acts on a look. Highlight one under Looks, then press [u].";
-
-/// Enter on the row that says the document has no look.
-pub const NO_LOOK_TO_OPEN: &str = "The configuration has no look to open yet.";
 
 /// The pointer theme of vtium's own pictures.
 pub const POINTER_OWN: &str = "vtium's own pictures";
@@ -76,6 +66,10 @@ pub const LINE_VTLOOK: &str = "vtlook";
 /// The label of the card's line that picks the look's pointer theme.
 pub const LINE_POINTER: &str = "Pointer theme";
 
+/// The label of the card's line that sets the smallest character cell the
+/// look's font may draw in, its `min-cell`.
+pub const LINE_MIN_CELL: &str = "Smallest cell";
+
 /// The label of the card's line that says whether the look's fonts are
 /// active.
 pub const LINE_FONTS: &str = "Fonts";
@@ -83,8 +77,9 @@ pub const LINE_FONTS: &str = "Fonts";
 /// The mark at the right of the highlighted line that Left and Right step.
 pub const STEPS: &str = "◂ ▸";
 
-/// The line under the card about when a size applies.
-pub const SIZE_APPLIES: &str = "A size applies when vtium starts again.";
+/// The line under the card about when a size applies: a Save reloads the
+/// running consoles, which take a new size at once.
+pub const SIZE_APPLIES: &str = "Saving applies a size to the consoles at once.";
 
 /// The heading of a look's fonts.
 pub const FONTS_BY_ROLE: &str = "Fonts by role";
@@ -116,6 +111,22 @@ pub fn fonts_not_active(n: usize) -> String {
         1 => "1 font not active".to_owned(),
         n => format!("{n} fonts not active"),
     }
+}
+
+/// How many of a look's or a font set's fonts are not on this machine at
+/// all, beside its name in the list and on the card.
+pub fn fonts_missing(n: usize) -> String {
+    match n {
+        1 => "1 font missing".to_owned(),
+        n => format!("{n} fonts missing"),
+    }
+}
+
+/// How many of a look's fonts are missing and how many more are not
+/// active, beside its name in the list and on the card.
+pub fn missing_and_not_active(missing: usize, rest: usize) -> String {
+    let missing = fonts_missing(missing);
+    format!("{missing}, {rest} not active")
 }
 
 /// The card's line that offers Activate.
@@ -241,13 +252,20 @@ pub fn drawn_by(terminals: &[String]) -> String {
     }
 }
 
-/// Which looks use a font set.
-pub fn used_by(looks: &[String]) -> String {
-    match looks {
-        [] => "used by no look".to_owned(),
-        many => {
+/// What uses a font set, in its detail and in Find's list: `top` says
+/// whether vtium.conf's top-level settings name it, and `looks` are the
+/// looks that draw it.
+pub fn used_by(top: bool, looks: &[String]) -> String {
+    match (top, looks) {
+        (false, []) => "used by no look".to_owned(),
+        (false, many) => {
             let names = many.join(", ");
             format!("used by {names}")
+        }
+        (true, []) => "used by vtium.conf's top-level settings".to_owned(),
+        (true, many) => {
+            let names = many.join(", ");
+            format!("used by vtium.conf's top-level settings and {names}")
         }
     }
 }
@@ -265,9 +283,18 @@ pub fn user(look: Option<&str>) -> String {
     look.map_or_else(|| "vtium.conf".to_owned(), str::to_owned)
 }
 
-/// The preview's title under the card in a vtium console, over the
-/// console's own text in the look's font.
+/// The preview's title under the card where this terminal shows no
+/// pictures: in a vtium console, over the console's own text in its
+/// current font.
 pub const SAMPLE_TITLE: &str = "as the console draws it";
+
+/// The preview's title under a look's card while it holds the picture of
+/// the sample drawn with the look.
+pub const LOOK_PICTURE_TITLE: &str = "drawn with this look";
+
+/// The preview's title under a font set's facts while it holds the
+/// picture of the sample drawn with the font set.
+pub const SET_PICTURE_TITLE: &str = "drawn with this font set";
 
 /// The preview's title under the card while it holds a picture of the
 /// console, which the shell draws there.
@@ -333,8 +360,89 @@ pub const TRUST: &str = "Trust";
 /// The label of the looks that use a detail's resource.
 pub const USED_BY: &str = "Used by";
 
-/// A scheme built into vtium, after its label.
+/// A scheme built into vtium, after its label; and the mark beside a
+/// look built into vtium in the list, while no section adjusts it.
 pub const BUILT_IN: &str = "built in";
+
+/// The mark beside a look built into vtium in the list, while a
+/// `[look NAME]` section of the configuration sets keys on top of it.
+pub const BUILT_IN_ADJUSTED: &str = "built in, adjusted";
+
+/// The CJK layers `layers`, in their order, as the words of the
+/// partial-stack mark and note list them: `a`, `a and b`, or `a, b, and c`.
+fn listed(layers: &[String]) -> String {
+    match layers {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [rest @ .., last] => format!("{rest}, and {last}", rest = rest.join(", ")),
+    }
+}
+
+/// The mark beside a look in the list whose font set names the CJK
+/// layers `layers` with no `unifont` layer after them.
+pub fn partial_mark(layers: &[String]) -> String {
+    let layers = listed(layers);
+    format!("{layers} without unifont")
+}
+
+/// What F1 on a look says of its font set, whose CJK layers `layers`, in
+/// its order, have no `unifont` layer after them: what the look then
+/// draws, and that adding `unifont` after the last of them completes it,
+/// in the words of `vtium check-config`'s note.
+pub fn partial_stack(layers: &[String]) -> String {
+    let named = listed(layers);
+    let last = layers.last().map(String::as_str).unwrap_or_default();
+    let (layer, it) = match layers {
+        [_] => ("layer", "it"),
+        _ => ("layers", "them"),
+    };
+    format!(
+        "The font set names the {layer} {named} with no unifont layer after {it}, so Han, kana and Hangul draw as hollow boxes wherever {named} cannot draw them. Adding the layer unifont after {last} completes the font set. vtium still installs and draws the look."
+    )
+}
+
+/// A built-in look's font set line where no section names a font: the
+/// fonts vtium compiles in for it, `fonts`, in the order it tries them.
+pub fn chain_shown(fonts: &str) -> String {
+    format!("{fonts}, built in")
+}
+
+/// What goes between two fonts of a built-in look's chain on its font
+/// set line.
+pub const CHAIN_THEN: &str = ", then ";
+
+/// A built-in look's smallest cell line where no section sets one: the
+/// cell, `cell`, that vtium compiles in for its first font.
+pub fn cell_built_in(cell: &str) -> String {
+    format!("{cell}, built in")
+}
+
+/// The smallest cell line's value, and its first choice, where the look
+/// states none: every character cell is large enough.
+pub const CELL_ANY: &str = "any";
+
+/// What the message line says while the smallest cell is typed.
+pub const TYPE_CELL: &str = "Type any, or the smallest character cell as WIDTHxHEIGHT in pixels, such as 8x16, then press [Enter].";
+
+/// Why a typed smallest cell is refused, while it stays typed.
+pub fn not_a_cell(typed: &str) -> String {
+    format!(
+        "{typed:?} is not a character cell. Type any, or a width and a height in pixels, such as 8x16."
+    )
+}
+
+/// Enter on a built-in look's name, which stays as it is.
+pub fn cannot_rename_built_in(name: &str) -> String {
+    format!(
+        "The look {name} is built into vtium, so its name stays. [c] makes a look of your own from it."
+    )
+}
+
+/// Why a look cannot take the name `name`, which a built-in look has.
+pub fn name_is_built_in(name: &str) -> String {
+    format!("{name} is the name of a look built into vtium. Type another name.")
+}
 
 /// A pointer theme's folder, activated with every file in it.
 pub const WHOLE_FOLDER: &str = "          every file in it is active while the folder is";

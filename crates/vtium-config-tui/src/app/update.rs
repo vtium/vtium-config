@@ -45,9 +45,24 @@ use crate::nav::{Here, Step, pressed};
 use crate::save::{self, Press};
 use crate::sheets::{self, Act, Sheet};
 use crate::view;
+use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::versions::merge::Side;
 use vtium_config_widgets::frame::Mode;
 use vtium_config_widgets::keys::{Code, Key};
+
+/// The question before Use of a look whose font set lacks a font.
+///
+/// References:
+/// - ADR-1403 D11, its note of 2026-12-03: `[u]` Use on such a look asks first: Use anyway, Go to the font set, or Cancel.
+pub const LACKS_QUESTION: &str = "any.question.missing-font";
+
+/// The Flow tab's node, which asks for a path's preview and hears how it
+/// ended.
+const FLOW: &str = "flow";
+
+/// The row of the Flow tab's `p`, which carries how the preview ended
+/// back to the tab.
+const FLOW_PREVIEW: &str = "p.view.flow";
 
 /// Who acts on a row of the key table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +98,11 @@ pub enum Route {
     /// install becomes one change of the document, which activates the
     /// fonts too where it is `true`, the yes.
     InstallFont(bool),
+    /// Enter on the question before Use of a look whose font set lacks a
+    /// font: Use goes on.
+    UseAnyway,
+    /// `[f]` on that question: the fix of the set's missing font plays.
+    GoToSet,
     /// F1: help for what is highlighted.
     About,
     /// Ctrl+F: Find, which closes a menu first.
@@ -141,6 +161,8 @@ pub fn route(id: &str) -> Route {
         actions::READ_DEVICES => Route::Devices,
         READ_FONTS => Route::ReadFonts,
         actions::SYSTEM_FONT => Route::SystemFont,
+        live::USE_ANYWAY => Route::UseAnyway,
+        live::GO_TO_SET => Route::GoToSet,
         live::INSTALL_FONT => Route::InstallFont(true),
         live::INSTALL_ONLY => Route::InstallFont(false),
         menus::file::NEW => Route::New,
@@ -308,15 +330,10 @@ impl App {
             Event::Resize(size) => {
                 self.size = size;
                 let grid = (usize::from(size.cols), usize::from(size.rows));
-                // below the minimum size Use's question cannot show, so
-                // the console goes back, as Esc would put it
-                let mut out = if size.too_small() {
-                    using::put_back(&mut self.shared, &mut self.live)
-                } else {
-                    Vec::new()
-                };
-                out.extend(live::resized(&mut self.shared, &mut self.live, grid));
-                out
+                // a look that leaves the console below the minimum size
+                // still counts down: the screen below the minimum asks
+                // whether to keep it, with the grid it gives
+                live::resized(&mut self.shared, &mut self.live, grid)
             }
             Event::Signal(n) => self.quit(u8::try_from(n.saturating_add(128)).unwrap_or(1)),
             Event::Reply(reply) => {
@@ -346,6 +363,15 @@ impl App {
             Event::Granted { font, done } => {
                 using::granted(&mut self.shared, &mut self.live, &font, done)
             }
+            // the Flow tab, which asked for the preview, adds the path
+            // where k kept it
+            Event::Previewed(done) => self.request(Request::Hand {
+                tab: FLOW,
+                action: Action {
+                    row: FLOW_PREVIEW,
+                    carries: vtium_config_core::ui::Carries::Previewed(done),
+                },
+            }),
             Event::Save(came) => {
                 self.save_came(&came);
                 let scratch = self.macro_mode == Some(Mode::ScratchCopy);
@@ -386,6 +412,7 @@ impl App {
                 self.shared.read_fonts(reads);
                 Vec::new()
             }
+            Event::FirstShown(reads) => self.first_shown(reads),
             Event::Facts(machine) => {
                 self.shared.machine = machine;
                 Vec::new()
@@ -534,6 +561,14 @@ impl App {
                 Vec::new()
             }
             Route::Fix => self.fix_shown(),
+            Route::UseAnyway => match self.live.lacking.take() {
+                Some((look, _)) => using::use_look(&mut self.shared, &mut self.live, &look),
+                None => Vec::new(),
+            },
+            Route::GoToSet => match self.live.lacking.take() {
+                Some((_, set)) => self.fix(Fix::with(Kind::FontMissing, &set)),
+                None => Vec::new(),
+            },
             Route::Problems => {
                 self.nav
                     .open_sheet(Sheet::Problems(sheets::Problems::of(&self.shared)));
@@ -644,8 +679,22 @@ impl App {
             }
             Change::Say(message) => self.shared.message = Some(message),
             Change::Quiet => self.shared.message = None,
+            // a look whose font set lacks a font asks first, and goes on
+            // only on Enter: the console would draw the set without it
             Change::Use(look) => {
-                return using::use_look(&mut self.shared, &mut self.live, &look);
+                match vtium_config_core::fontuse::lacks::of_look(&self.shared, &look) {
+                    Some((set, fonts)) => {
+                        let question = live::words::use_lacks(&look, &set, &fonts);
+                        self.live.lacking = Some((look, set));
+                        self.nav.ask_with(
+                            LACKS_QUESTION,
+                            question,
+                            Action::of(live::USE_ANYWAY),
+                            Action::of(live::GO_TO_SET),
+                        );
+                    }
+                    None => return using::use_look(&mut self.shared, &mut self.live, &look),
+                }
             }
         }
         Vec::new()
@@ -807,16 +856,27 @@ impl App {
         self.nav.open_sheet(Sheet::About(about));
     }
 
-    /// Ctrl+F: opens Find over what is open, with every tab's items read
-    /// once. Opening a sheet closes a menu first.
+    /// Ctrl+F where nothing in front offers the search, or in a search
+    /// row: opens Find over what is open, with every tab's items read
+    /// once, and with what the search row held typed into Find's entry.
+    /// Opening a sheet closes a menu first.
+    ///
+    /// References:
+    /// - ADR-1403 D11, its note of 2026-12-02: Ctrl+F in the search row opens Find with what was typed.
     fn find(&mut self) {
+        let typed = view::search_shown(self)
+            .filter(|s| s.typing())
+            .map(|s| s.entry().to_owned())
+            .unwrap_or_default();
         let found = self
             .tabs
             .iter()
             .enumerate()
             .map(|(i, t)| (i, t.name(), t.find_items(&self.shared)))
             .collect();
-        self.nav.open_sheet(Sheet::Find(sheets::Find::new(found)));
+        let mut find = sheets::Find::new(found);
+        find.type_in(&typed);
+        self.nav.open_sheet(Sheet::Find(find));
     }
 
     /// File › New…, offering the machine's hostname as the name.

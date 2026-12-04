@@ -10,13 +10,14 @@
 
 use std::sync::Arc;
 
-use vtium_font::set::{Set, SetFace, builtin, builtin_name};
-use vtium_font::{Cell, Face, Script, Style};
+use vtium_font::set::{Set, SetFace};
+use vtium_font::sprite::Range;
+use vtium_font::{Cell, Face, Script, Source, Style};
 
 use crate::made::Made;
 use crate::serve::FritText;
 
-use super::card::{CardAsk, Laid, asks, draw_laid, lay_out_card};
+use super::card::{CardAsk, Laid, asks, draw_laid, frit_braille_source, lay_out_card};
 use super::draw::{lay_out, over};
 use super::helper::{ask_card_glyphs, ask_cell, ask_glyphs, ask_made, with_helper};
 use super::lines::{characters, detail_lines, lines, plain, script_characters, script_line};
@@ -47,14 +48,15 @@ pub struct Sample {
     /// How the helper made each of those glyphs (ADR-1202 D14), by its
     /// script and its codepoint.
     pub(super) made: Vec<(Script, u32, Made)>,
-    /// The locale, which chooses the built-in font that draws what the
-    /// frit lacks, as the console chooses it.
-    pub(super) locale: String,
     /// The script cards' sentences, each laid out at the cell the faces
     /// draw, as the detailed specimen was asked for with them.
     pub(super) cards: Vec<Laid>,
     /// The frit's glyphs of the cards' cells, each set the helper sent.
     pub(super) card_sets: Vec<Arc<Set>>,
+    /// Where the cards take Braille from, by the configuration's keys,
+    /// else the frit's lines; `None` where neither names a source, which
+    /// leaves it to the built-in font's own policy, as the console does.
+    pub(super) card_braille: Option<Source>,
 }
 
 /// What a size gives, for a terminal that draws no pictures (ADR-1201 D4):
@@ -92,14 +94,7 @@ pub fn sample(
     height: u32,
     locale: &str,
 ) -> Result<Sample, String> {
-    sample_of(
-        helper,
-        frit,
-        height,
-        locale,
-        (lines(locale), false),
-        Vec::new(),
-    )
+    sample_of(helper, frit, height, (lines(locale), false), Vec::new())
 }
 
 /// The detailed specimen of `frit` at `height` pixels, [`DETAIL`] and the
@@ -120,14 +115,7 @@ pub fn detail(
     locale: &str,
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
-    sample_of(
-        helper,
-        frit,
-        height,
-        locale,
-        (detail_lines(locale), true),
-        cards,
-    )
+    sample_of(helper, frit, height, (detail_lines(locale), true), cards)
 }
 
 /// `lines` of `frit` at `height` pixels, as the helper at `helper` draws
@@ -145,11 +133,14 @@ fn sample_of(
     helper: &Helper,
     frit: &FritText,
     height: u32,
-    locale: &str,
     (lines, script_line): (Vec<&'static str>, bool),
     cards: Vec<CardAsk>,
 ) -> Result<Sample, String> {
     let codepoints: Vec<u32> = characters(&lines).into_iter().map(u32::from).collect();
+    let card_braille = cards
+        .first()
+        .and_then(|c| c.braille)
+        .or_else(|| frit_braille_source(&frit.text));
     let frit = frit.clone();
     let (sets, scripts, made, cell, face_height, (laid, card_sets)) =
         with_helper(helper, move |stdin, stdout| {
@@ -192,9 +183,9 @@ fn sample_of(
         script_line,
         scripts,
         made,
-        locale: locale.to_owned(),
         cards: laid,
         card_sets,
+        card_braille,
     })
 }
 
@@ -219,13 +210,8 @@ pub fn drawn_cell(cell: Cell, height: u32) -> Cell {
 }
 
 /// The picture `shot` asks for, its glyphs drawn by the helper at
-/// `helper` in `locale`.
-pub fn screen(
-    helper: &Helper,
-    frit: &FritText,
-    shot: &Shot,
-    locale: &str,
-) -> Result<Picture, String> {
+/// `helper`.
+pub fn screen(helper: &Helper, frit: &FritText, shot: &Shot) -> Result<Picture, String> {
     let mut chars: Vec<char> = Vec::new();
     for row in &shot.screen {
         for span in row {
@@ -250,9 +236,9 @@ pub fn screen(
         script_line: false,
         scripts: Vec::new(),
         made: Vec::new(),
-        locale: locale.to_owned(),
         cards: Vec::new(),
         card_sets: Vec::new(),
+        card_braille: None,
     };
     sample.screen(shot)
 }
@@ -288,11 +274,15 @@ impl Sample {
     /// References:
     /// - ADR-1200 D7: the built-in font draws what the frit lacks.
     fn with_builtin(&self, mut faces: Vec<SetFace>) -> Vec<SetFace> {
-        let cell_height = faces.first().map_or(self.face_height, |f| f.cell().height);
-        if let Some(face) = builtin(builtin_name(cell_height, &self.locale))
-            .and_then(|set| SetFace::new(set, self.face_height))
-        {
-            faces.push(face);
+        let cell = faces.first().map_or(
+            Cell {
+                width: (self.face_height / 2).max(8),
+                height: self.face_height,
+            },
+            Face::cell,
+        );
+        if let Some(face) = vtium_font::set::own::face(cell) {
+            faces.push(face.set_face().clone());
         }
         faces
     }
@@ -300,7 +290,13 @@ impl Sample {
     /// The pictures of the script cards this specimen was asked for with,
     /// in their order: each card's sentences in the frit, as many whole
     /// sentences as the card holds, drawn as the console draws them
-    /// ([`super::lay_out_card`]), or why it has no picture.
+    /// ([`super::lay_out_card`]), or why it has no picture. Braille comes
+    /// from where the configuration or the frit says, else from where the
+    /// built-in font's own policy says, as the console's font takes it
+    /// when neither names a source.
+    ///
+    /// References:
+    /// - crates/vtium/src/head.rs, `font_at`: the configuration's keys over the frit's lines, over the face's own policy.
     pub fn cards(&self) -> Vec<Result<Picture, String>> {
         let own: Vec<SetFace> = self
             .card_sets
@@ -309,9 +305,14 @@ impl Sample {
             .collect();
         let count = own.len();
         let faces = self.with_builtin(own);
+        let braille = self.card_braille.unwrap_or_else(|| {
+            faces.get(count).map_or(Source::Sprites, |f| {
+                f.sprite_policy().source(Range::Braille)
+            })
+        });
         self.cards
             .iter()
-            .map(|laid| draw_laid(&faces, count, laid))
+            .map(|laid| draw_laid(&faces, count, laid, braille))
             .collect()
     }
 
@@ -377,17 +378,19 @@ impl Sample {
     }
 
     /// The picture `shot` asks for: its screen laid out cell by cell in its
-    /// cell on its display, each cell in its colors from the palette the
-    /// shot names, the rest of the display in the palette's background.
+    /// cell on its display, each cell in its colors from the shot's
+    /// palette, the rest of the display in the palette's background.
     /// One pixel of the console is one pixel of the picture, and the
     /// picture is as many whole character cells of the screen's content,
     /// from its top left, as the shot's `max` holds: the sizing of the
-    /// detailed specimen, [`shown`] (ADR-1201 D4).
+    /// detailed specimen, [`shown`] (ADR-1201 D4). A shot that fills its
+    /// frame is the whole of `max`, its content from the top left and the
+    /// rest in the palette's background.
     pub fn screen(&self, shot: &Shot) -> Result<Picture, String> {
         let (width, height) = shown(shot)?;
         let faces = self.faces();
         let cell = shot.cell;
-        let palette = vtium_term::Palette::named(&shot.palette).unwrap_or_default();
+        let palette = shot.palette.palette();
         let rgb = |c: vtium_term::Rgb| [c.r, c.g, c.b];
         // the grid's last column and row, and the display past them, are
         // the background, as is a cell the screen has no text for

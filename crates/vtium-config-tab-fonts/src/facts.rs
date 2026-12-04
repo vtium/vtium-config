@@ -439,15 +439,26 @@ pub fn cut(lines: &[FactLine], cells: usize) -> bool {
     lines.iter().any(|l| canvas::cells(&text(l)) > cells)
 }
 
-/// The line beside the preview, `caption`, wrapped to `rect`'s width,
-/// after `lines` and a blank row, as far as the pane's rows reach.
-pub fn draw_caption(caption: &str, lines: &[FactLine], buf: &mut Buffer, rect: Rect, color: bool) {
+/// The line beside the preview, `caption`, and then `marks`, what grey
+/// characters and boxes mean where the picture draws them, each wrapped
+/// to `rect`'s width, after `lines` and a blank row, as far as the pane's
+/// rows reach.
+pub fn draw_caption(
+    (caption, marks): (&str, Option<&str>),
+    lines: &[FactLine],
+    buf: &mut Buffer,
+    rect: Rect,
+    color: bool,
+) {
     let style = Role::Row.style(color).cell();
     let first = lines.len().saturating_add(1);
-    for (i, part) in canvas::wrap(caption, usize::from(rect.width), usize::MAX)
-        .iter()
-        .enumerate()
-    {
+    let width = usize::from(rect.width);
+    let parts = canvas::wrap(caption, width, usize::MAX).into_iter().chain(
+        marks
+            .into_iter()
+            .flat_map(|m| canvas::wrap(m, width, usize::MAX)),
+    );
+    for (i, part) in parts.enumerate() {
         let Ok(dy) = u16::try_from(first.saturating_add(i)) else {
             break;
         };

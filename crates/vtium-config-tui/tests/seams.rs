@@ -291,25 +291,35 @@ fn the_bar_shows_the_labels_the_tab_gives_its_buttons() {
 }
 
 #[test]
-fn the_bar_shows_search_only_where_the_node_names_search_fields() {
+fn the_bar_names_ctrl_f_search_where_the_node_names_search_fields_and_find_elsewhere() {
     let (mut app, _) = app();
-    let search = |app: &App| {
+    let label = |app: &App| {
         view::layout(app)
             .bar
             .buttons
             .iter()
-            .any(|b| b.action.is_some_and(|a| a.starts_with("question.")))
+            .find(|b| b.action.is_some_and(|a| a.starts_with("ctrl-f.")))
+            .map(|b| (b.key.clone(), b.label.clone()))
     };
     assert_eq!(app.node(), "fonts");
-    assert!(search(&app), "Fonts searches its fonts");
-    // F1's help and the Problems list name no fields, so ? does nothing
+    assert_eq!(
+        label(&app),
+        Some(("Ctrl+F".to_owned(), "Search".to_owned())),
+        "Fonts searches its fonts"
+    );
+    // F1's help and the Problems list name no fields, so Ctrl+F finds
     for (key, node) in [
         (plain(Code::F(1)), "any.about"),
         (Key::alt('p'), "any.problems"),
     ] {
         press(&mut app, key);
         assert_eq!(app.node(), node);
-        assert!(!search(&app), "{node} shows [?] Search: {}", text(&app));
+        let shown = label(&app);
+        assert!(
+            shown.is_none() || shown == Some(("Ctrl+F".to_owned(), "Find".to_owned())),
+            "{node} shows {shown:?}: {}",
+            text(&app)
+        );
         press(&mut app, plain(Code::Escape));
     }
 }
@@ -348,10 +358,10 @@ fn the_shell_asks_the_pictures_for_what_the_open_tab_previews() {
         press(&mut app, Key::char('j')).is_empty(),
         "the tab previews nothing"
     );
-    seen.borrow_mut().preview = Some(("unifont", Place::new(2, 3, 40, 10)));
+    seen.borrow_mut().preview = Some(("vtium-builtin", Place::new(2, 3, 40, 10)));
     let effects = press(&mut app, Key::char('j'));
     assert!(
-        matches!(effects.as_slice(), [Effect::Summary { font, .. }] if font == "unifont"),
+        matches!(effects.as_slice(), [Effect::Summary { font, .. }] if font == "vtium-builtin"),
         "{effects:?}"
     );
     assert_eq!(
@@ -360,7 +370,7 @@ fn the_shell_asks_the_pictures_for_what_the_open_tab_previews() {
             .asked
             .as_ref()
             .map(|a| a.wanted.font.as_str()),
-        Some("unifont")
+        Some("vtium-builtin")
     );
 }
 
@@ -370,7 +380,7 @@ fn a_sheet_over_the_tab_asks_for_no_preview() {
     shared.console.live = Live::NotVtium;
     let (mut app, seen) = app_on(shared);
     press(&mut app, plain(Code::F(1)));
-    seen.borrow_mut().preview = Some(("unifont", Place::new(2, 3, 40, 10)));
+    seen.borrow_mut().preview = Some(("vtium-builtin", Place::new(2, 3, 40, 10)));
     assert!(press(&mut app, plain(Code::Down)).is_empty());
     assert_eq!(app.shared().pictures.asked, None);
 }
@@ -555,12 +565,14 @@ fn the_walk_s_reads_reach_the_shared_state() {
 }
 
 #[test]
-fn a_list_box_s_question_mark_reaches_the_tab_and_opens_no_search_of_the_shell_s() {
-    let (mut app, seen) = app_with(Machine::Map.shared(), "looks.look.list");
-    press(&mut app, plain(Code::Tab));
-    press(&mut app, Key::char('?'));
-    assert!(app.nav().search().is_none());
-    assert_eq!(seen.borrow().looks, ["question.layer.list"]);
+fn a_list_box_s_ctrl_f_and_question_mark_reach_the_tab_and_open_no_search_of_the_shell_s() {
+    for key in [Key::ctrl('f'), Key::char('?')] {
+        let (mut app, seen) = app_with(Machine::Map.shared(), "looks.look.list");
+        press(&mut app, plain(Code::Tab));
+        press(&mut app, key);
+        assert!(app.nav().search().is_none());
+        assert_eq!(seen.borrow().looks, ["ctrl-f.layer.list"]);
+    }
 }
 
 #[test]

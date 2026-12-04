@@ -3,11 +3,11 @@
  Flow › Display                                                                 
                                                                                 
  THIS MONITOR   each monitor lists what matches it now                          
-   ○ edid:AAA:0x0001:LARGE00001   DP-8                                          
-   ○ edid:BBB:0x0002:SMALL00001   HDMI-A-2                                      
+   ○ edid:AAA:0x0001:LARGE00001                                                 
+       DP-8                                                                     
+   ○ edid:BBB:0x0002:SMALL00001                                                 
+       HDMI-A-2                                                                 
    ○ Other…                       AAA:_                                         
-                                                                                
-                                                                                
                                                                                 
                                                                                 
                                                                                 

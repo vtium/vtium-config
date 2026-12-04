@@ -17,8 +17,12 @@
 //!
 //! Saving the system's file asks first, before sudo, whether to restart
 //! vtium so that the new file applies now ([`restart`]), and the answer
-//! goes into the install bundle. Every save ends on the screen that says
-//! what it did ([`done`]), with `[o]` for everything it printed.
+//! goes into the install bundle. Where a vtium with a control socket
+//! runs, `apply` tries the install there before it writes, and the screen
+//! says meanwhile which VT to switch to and the seconds left to press `k`
+//! there ([`trial`]). Every save ends on the screen that says what it did
+//! ([`done`]), with `[o]` for everything it printed. After a trial that
+//! went back, nothing is saved, and the document keeps its changes.
 //!
 //! [`privileged`] is the step that saves: the check, the install bundle
 //! and `vtium-config apply` through sudo. The loop runs it with the TUI on
@@ -53,6 +57,8 @@
 //!   vtium reads the file it writes.
 //! - ADR-1201 D4, its note of 2026-11-28: after a save, leaving gives
 //!   back only what a tryout changed since.
+//! - ADR-1401 D12, its note of 2026-12-03: every install onto a running
+//!   vtium runs the trial, and a trial that goes back installs nothing.
 
 pub mod changed;
 pub mod done;
@@ -60,6 +66,7 @@ pub mod privileged;
 pub mod restart;
 pub mod review;
 pub mod settle;
+pub mod trial;
 pub mod words;
 
 use std::cell::Cell;
@@ -86,6 +93,10 @@ use crate::sheets::{Act, Sheet};
 /// The row a yes to Save anyway's question hands back: save the file the
 /// check refuses.
 pub const ANYWAY: &str = "y.question.save-anyway";
+
+/// The row of `[f]` on the review, which goes to a font set that names a
+/// font this machine lacks.
+pub const GO_TO_SET: &str = "f.layer.save";
 
 /// The row a yes to Revert's question hands back: start again from the
 /// installed file.
@@ -129,7 +140,17 @@ pub enum Came {
     /// The privileged step ended: what is installed after it, or why
     /// nothing was saved.
     Saved(Result<Saved, String>),
+    /// While the privileged step runs, `apply` said the trial went on to
+    /// this step.
+    Trial(vtium_config_core::vts::Trial),
+    /// While the trial's VT shows it, this many seconds are left to press
+    /// `k` there.
+    Left(u64),
 }
+
+/// The trial screen's node of the interface tree, whose keys the loop
+/// reads while `apply` runs ([`trial::Watching`]).
+pub(crate) const TRIAL_NODE: &str = "any.save.trial";
 
 /// What the privileged step hands back when it does not fail: a save
 /// that went through, or what it needs before it saves.
@@ -163,6 +184,13 @@ pub enum Step {
     /// The files are installed. What became of the step on the VTs, which
     /// `apply` took as the answer chose; `None` where it took none.
     Done(Option<Outcome>),
+    /// The files are installed, as with [`Step::Done`], but the records
+    /// after them could not be kept: `why` says which, such as the file
+    /// the save replaced, which History then lacks.
+    Unrecorded {
+        outcome: Option<Outcome>,
+        why: String,
+    },
     /// Nothing is installed yet: Save asks this before sudo.
     Asks(Question),
     /// Nothing is installed yet: sudo needs the password, so the loop
@@ -195,6 +223,8 @@ pub enum Screen {
     Changed(changed::Changed),
     Settle(settle::Settle),
     Restart(restart::Restart),
+    /// The trial, while `apply` runs it.
+    Trial(trial::Trying),
     Done(done::Done),
 }
 
@@ -228,17 +258,22 @@ impl Save {
             Screen::Changed(_) => "any.save.changed",
             Screen::Settle(_) => "any.save.settle",
             Screen::Restart(_) => "any.save.restart",
+            Screen::Trial(_) => TRIAL_NODE,
             Screen::Done(_) => "any.save.done",
         }
     }
 
     /// The action bar: the node's buttons, without Update while it cannot
-    /// merge. Save stays on the review whatever the check reports, since
-    /// it asks before it saves a file the check refuses.
+    /// merge, and without Go to the font set where no font set lacks a
+    /// font. Save stays on the review whatever the check reports, since
+    /// it asks before it saves a file the check refuses. The trial
+    /// screen's node gives none, since the loop reads only the keys that
+    /// end the trial, which the screen names.
     pub fn bar(&self) -> Bar {
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
             Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),
+            Screen::Review(r) if r.lacking().is_none() => Some(GO_TO_SET),
             _ => None,
         };
         Bar::from_rows(rows.into_iter().filter(|r| Some(r.id) != gone))
@@ -251,6 +286,7 @@ impl Save {
             Screen::Changed(c) => c.lines(),
             Screen::Settle(s) => s.lines(),
             Screen::Restart(r) => r.lines(),
+            Screen::Trial(t) => t.lines(),
             Screen::Done(d) => d.lines(),
         }
     }
@@ -280,6 +316,12 @@ impl Save {
                 Act::Stay
             }
             "esc.layer.save" => Act::Close,
+            // the fix of a font set's missing font opens the set's form on
+            // the role that names the font, and saves nothing
+            GO_TO_SET => match &self.screen {
+                Screen::Review(r) => r.lacking().cloned().map_or(Act::Stay, Act::Fix),
+                _ => Act::Stay,
+            },
             // Esc on the restart question goes back to the review, and
             // nothing is saved
             "esc.layer.save-restart" => {
@@ -344,6 +386,15 @@ impl Save {
         self.rows.set(usize::from(area.height));
         let width = usize::from(area.width);
         let lines = self.lines();
+        // the done screen's message lines run as long as the path they
+        // name, so they wrap between words to show all of it; what the
+        // save printed stays one line to a line; the trial's sentences
+        // wrap as they do
+        let lines = match self.screen {
+            Screen::Done(_) => wrapped_above_output(lines, width),
+            Screen::Trial(_) => wrapped(lines, width),
+            _ => lines,
+        };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
             .iter()
@@ -363,6 +414,39 @@ impl Save {
             );
         }
     }
+}
+
+/// `lines` with those above the done screen's output heading wrapped as
+/// `wrapped` does, and the heading and the lines after it as they were.
+fn wrapped_above_output(mut lines: Vec<(String, Role)>, width: usize) -> Vec<(String, Role)> {
+    let heading = format!(" {}", words::DONE_OUTPUT);
+    let at = lines
+        .iter()
+        .position(|(t, _)| *t == heading)
+        .unwrap_or(lines.len());
+    let output = lines.split_off(at);
+    let mut out = wrapped(lines, width);
+    out.extend(output);
+    out
+}
+
+/// `lines` with each one that is wider than `width` broken between its
+/// words, the parts after the first indented as the line is.
+fn wrapped(lines: Vec<(String, Role)>, width: usize) -> Vec<(String, Role)> {
+    let mut out = Vec::with_capacity(lines.len());
+    for (text, role) in lines {
+        if vtium_config_widgets::canvas::cells(&text) <= width {
+            out.push((text, role));
+            continue;
+        }
+        let body = text.trim_start_matches(' ');
+        let indent = text.len() - body.len();
+        let room = width.saturating_sub(indent).max(1);
+        for part in vtium_config_widgets::canvas::wrap(body, room, usize::MAX) {
+            out.push((format!("{:indent$}{part}", ""), role));
+        }
+    }
+    out
 }
 
 /// The step of PgUp and PgDn.
@@ -462,8 +546,34 @@ pub(crate) fn came(
             shared.installs.running = false;
             return saved(done, shared, nav, live, scratch);
         }
+        Came::Trial(trial) => tried(trial, nav),
+        Came::Left(left) => {
+            if let Some(Save {
+                screen: Screen::Trial(t),
+                ..
+            }) = top(nav)
+            {
+                t.count(left);
+            }
+        }
     }
     Vec::new()
+}
+
+/// `apply` said the trial went on to `trial`: Save's sheet shows where it
+/// stands, in place of the review or the restart question it was saved
+/// from.
+fn tried(trial: vtium_config_core::vts::Trial, nav: &mut Nav) {
+    let Some(s) = top(nav) else {
+        return;
+    };
+    match &mut s.screen {
+        Screen::Trial(t) => t.step(trial),
+        screen => {
+            *screen = Screen::Trial(trial::Trying::new(trial));
+            s.top = 0;
+        }
+    }
 }
 
 /// The privileged step handed back `done`: the restart question before
@@ -520,14 +630,20 @@ fn saved(
             // the console now draws the saved configuration's font, so
             // leaving gives back only what a tryout changes after this
             crate::live::leave::saved(&mut shared.console, live);
-            let outcome = match saved.step {
-                Step::Done(outcome) => outcome,
-                Step::Asks(_) | Step::Password => None,
+            let (outcome, unrecorded) = match saved.step {
+                Step::Done(outcome) => (outcome, None),
+                Step::Unrecorded { outcome, why } => (outcome, Some(why)),
+                Step::Asks(_) | Step::Password => (None, None),
             };
             let (line, first) = if scratch {
                 (
                     words::saved_scratch(n, &target),
                     words::done_scratch(n, &target),
+                )
+            } else if unrecorded.is_some() {
+                (
+                    words::saved_unrecorded(n, &target),
+                    words::done_saved(n, &target),
                 )
             } else {
                 (words::saved(n, &target), words::done_saved(n, &target))
@@ -539,16 +655,29 @@ fn saved(
                     more: Some(saved.said.clone()),
                 },
                 done::Done::saved(first, outcome, system, saved.said)
-                    .with_fonts(if scratch { 0 } else { fonts }, activated),
+                    .with_fonts(if scratch { 0 } else { fonts }, activated)
+                    .unrecorded(unrecorded),
             )
         }
-        Err(why) => (
-            Message {
-                line: words::not_saved(&why),
-                more: Some(why.clone()),
-            },
-            done::Done::failed(&why),
-        ),
+        // a trial that went back installed nothing, and says so in words,
+        // and one that vtium refused says vtium's answer
+        Err(why) => {
+            use vtium_config_core::vts::Trial;
+            let line = match Trial::read(&why) {
+                Some(t) if t.went_back() => {
+                    words::not_saved(&words::went_back(t.vt().unwrap_or_default()))
+                }
+                Some(t @ Trial::Refused(..)) => words::not_saved(&t.sentence().unwrap_or_default()),
+                _ => words::not_saved(&why),
+            };
+            (
+                Message {
+                    line,
+                    more: Some(why.clone()),
+                },
+                done::Done::failed(&why),
+            )
+        }
     };
     let installed = shared.document().installed().clone();
     nav.open_sheet(Sheet::Save(Box::new(Save::new(
@@ -799,5 +928,44 @@ mod tests {
         let cut = shown(Path::new(&name));
         assert!(cut.starts_with("…/nnn"), "{cut}");
         assert_eq!(cells(&cut), PATH_CELLS);
+    }
+
+    #[test]
+    fn a_line_wider_than_the_screen_wraps_and_keeps_its_indent() {
+        let long = format!(" /{} is installed, but it was not recorded", "d".repeat(30));
+        let out = super::wrapped(
+            vec![(long, vtium_config_widgets::roles::Role::Problems)],
+            40,
+        );
+        assert!(out.len() > 1, "{out:?}");
+        let all: String = out.iter().map(|(t, _)| t.trim().to_owned() + " ").collect();
+        assert!(all.contains(&"d".repeat(30)), "{all}");
+        assert!(all.contains("not recorded"), "{all}");
+        assert!(out.iter().all(|(t, _)| t.starts_with(' ')), "{out:?}");
+    }
+
+    #[test]
+    fn the_output_section_keeps_its_lines_as_they_were() {
+        let long = "x".repeat(80);
+        let lines = vec![
+            (
+                format!(" /{} is installed, but it was not recorded", "d".repeat(60)),
+                vtium_config_widgets::roles::Role::Problems,
+            ),
+            (String::new(), vtium_config_widgets::roles::Role::Row),
+            (
+                format!(" {}", super::words::DONE_OUTPUT),
+                vtium_config_widgets::roles::Role::Dim,
+            ),
+            (
+                format!("   {long} and more words after it"),
+                vtium_config_widgets::roles::Role::Row,
+            ),
+        ];
+        let out = super::wrapped_above_output(lines.clone(), 40);
+        let tail: Vec<_> = out.iter().rev().take(3).rev().cloned().collect();
+        let kept: Vec<_> = lines.iter().skip(1).cloned().collect();
+        assert_eq!(tail, kept, "{out:?}");
+        assert!(out.len() > lines.len(), "{out:?}");
     }
 }

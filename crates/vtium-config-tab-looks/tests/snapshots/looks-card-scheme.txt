@@ -9,8 +9,8 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook        ┌───────────────────────────┐                                                      
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                                             
-                 │ ○ legacy                  │                                                      
- A size applies w│ ○ vga                     │                                                      
+   Smallest cell │ ○ legacy                  │                                                      
+ Saving applies a│ ○ vga                     │.                                                     
                  │ ○ nord                    │                                                      
  Fonts by role   │ ○ solarized               │                                     ○ not all active 
    Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -71,8 +71,8 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook        ┌───────────────────────────┐                                  
    Pointer theme │ ● legacy, from vtium.conf │tium.conf                         
-                 │ ○ legacy                  │                                  
- A size applies w│ ○ vga                     │                                  
+   Smallest cell │ ○ legacy                  │                                  
+ Saving applies a│ ○ vga                     │.                                 
                  │ ○ nord                    │                                  
  Fonts by role   │ ○ solarized               │                 ○ not all active 
    Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  
@@ -85,7 +85,7 @@
                  │ ○ dusk                    │                                  
                  └───────────────────────────┘                                  
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -121,28 +121,28 @@
    Font set       proof                                                                             
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
-   vtlook        ┌───────────────────────────┐                                                      
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf                                             
-                 │ ○ legacy                  │                                                      
- A size applies w│ ○ vga                     │                                                      
-                 │ ○ nord                    │                                                      
- Fonts by role   │ ○ solarized               │                                     ○ not all active 
-   Text          │ ○ solarized-black         │                   ✗ missing  [Enter] says why        
-                 │ ○ solarized-white         │                                                      
-                 │ ○ soft-black              │                                                      
-                 │ ○ base16-dark             │                                                      
-                 │ ○ base16-light            │                                                      
-                 │ ○ custom                  │                                                      
-                 │ ○ scheme-02               │                                                      
-                 │ ○ scheme-04               │                                                      
-                 │ ○ scheme-08               │                                                      
-                 │ ○ scheme-10               │                                                      
-                 │ ○ scheme-14               │                                                      
-                 │ ○ scheme-16               │                                                      
-                 │ ○ scheme-20               │                                                      
-                 └ ↓ 18 more ─────[?] Search─┘                                                      
+   vtlook        ┌────────────────────────────┐                                                     
+   Pointer theme │ ● legacy, from vtium.conf  │ium.conf                                             
+   Smallest cell │ ○ legacy                   │                                                     
+ Saving applies a│ ○ vga                      │                                                     
+                 │ ○ nord                     │                                                     
+ Fonts by role   │ ○ solarized                │                                    ○ not all active 
+   Text          │ ○ solarized-black          │                  ✗ missing  [Enter] says why        
+                 │ ○ solarized-white          │                                                     
+                 │ ○ soft-black               │                                                     
+                 │ ○ base16-dark              │                                                     
+                 │ ○ base16-light             │                                                     
+                 │ ○ custom                   │                                                     
+                 │ ○ scheme-02                │                                                     
+                 │ ○ scheme-04                │                                                     
+                 │ ○ scheme-08                │                                                     
+                 │ ○ scheme-10                │                                                     
+                 │ ○ scheme-14                │                                                     
+                 │ ○ scheme-16                │                                                     
+                 │ ○ scheme-20                │                                                     
+                 └ ↓ 18 more ─[Ctrl+F] Search─┘                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More   [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -153,7 +153,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr.......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbrrrrrr..bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -183,23 +183,23 @@
    Font set       proof                                                         
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
-   vtlook        ┌───────────────────────────┐                                  
-   Pointer theme │ ● legacy, from vtium.conf │tium.conf                         
-                 │ ○ legacy                  │                                  
- A size applies w│ ○ vga                     │                                  
-                 │ ○ nord                    │                                  
- Fonts by role   │ ○ solarized               │                 ○ not all active 
-   Text          │ ○ solarized-black         │     ✗ missing  [Enter] says why  
-                 │ ○ solarized-white         │                                  
-                 │ ○ soft-black              │                                  
-                 │ ○ base16-dark             │                                  
-                 │ ○ base16-light            │                                  
-                 │ ○ custom                  │                                  
-                 │ ○ scheme-02               │                                  
-                 │ ○ scheme-04               │                                  
-                 └ ↓ 23 more ─────[?] Search─┘                                  
+   vtlook        ┌────────────────────────────┐                                 
+   Pointer theme │ ● legacy, from vtium.conf  │ium.conf                         
+   Smallest cell │ ○ legacy                   │                                 
+ Saving applies a│ ○ vga                      │                                 
+                 │ ○ nord                     │                                 
+ Fonts by role   │ ○ solarized                │                ○ not all active 
+   Text          │ ○ solarized-black          │    ✗ missing  [Enter] says why  
+                 │ ○ solarized-white          │                                 
+                 │ ○ soft-black               │                                 
+                 │ ○ base16-dark              │                                 
+                 │ ○ base16-light             │                                 
+                 │ ○ custom                   │                                 
+                 │ ○ scheme-02                │                                 
+                 │ ○ scheme-04                │                                 
+                 └ ↓ 23 more ─[Ctrl+F] Search─┘                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [.] More         [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -210,7 +210,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrr...................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

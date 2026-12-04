@@ -9,7 +9,7 @@
    Session and terminal          10  │   glyph-source-sextants  unset                   default
    Consoles and the VT            4  │   glyph-source-octants   unset                   default
    On-screen display and notices 10  │   glyph-source-legacy    unset                   default
-   Displays                      12  │ Missing characters
+   Displays                      14  │ Missing characters
    Power and blanking             5  │   missing                box                     default
    Images                        12  │ Blinking
    Running vtium                  5  │   blink                  on                      default
@@ -27,4 +27,4 @@
                                      │   cluster-width          double                  default
   cluster-width: how many character cells a syllable takes when it has a spacing vowel sign or a v…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit

@@ -1,17 +1,17 @@
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾ · matching        7 of 7 fonts │ 5 fonts found
+ Show: All fonts ▾ · matching        6 of 6 fonts │ 5 fonts found
  ○ not all active · workstation's fonts: 1 missing│
- ▾ Bitmap                 3 fonts · 2 active      │ A filter other than All
+ ▾ Bitmap                 2 fonts · 1 active      │ A filter other than All
    ▾ OpenType bitmaps     1 font · 0 active       │ fonts leaves out each font
      ▾ Terminus           ○ not active · Regular …│ the font helper has not
        Regular 8×16  ter… ○ not active            │ described.
-   ▾ Built into vtium     2 fonts · 2 active      │
-     unifont              ● always active         │ [Enter] lists the filters
-     unscii-8             ● always active         │
+   ▾ Built into vtium     1 font · 1 active       │
+     vtium-builtin        ● always active         │ [Enter] lists the filters
  ▾ Outline                4 fonts · 2 active      │
    ▾ Monospace            2 fonts · 2 active      │
      ▾ Cullet Mono        ● active · Regular · 1 …│
+       Regular  cullet-m… ● active                │
 ┌ sample characters ────────────────────────────┐ │
 │                                               │ │
 │                                               │ │
@@ -22,4 +22,4 @@
 └───────────────────────────────────────────────┘ │
  ?                        ^start  $end  *anywhere · case ignored · family, file
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Esc] Clear  [F1] Help  [Ctrl+F] Find
+ [Ctrl+F] Search  [Esc] Clear  [F1] Help

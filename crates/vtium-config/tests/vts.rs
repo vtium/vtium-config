@@ -42,6 +42,13 @@ struct Machine {
     others: BTreeMap<u16, String>,
     /// Every command run, with `root` before it when sudo ran it.
     ran: Vec<String>,
+    /// Whether vtium can split into a root process and a drawing process
+    /// here, so `vtium console enable --seat` turns on the split's seat
+    /// unit, as the real one does.
+    split: bool,
+    /// The folder of the VTs' run directories, where a stand-in vtium
+    /// answers on a control socket; `None` where no vtium can reload.
+    run_dir: Option<PathBuf>,
 }
 
 impl Machine {
@@ -132,6 +139,13 @@ impl Machine {
                 };
                 let conf = std::fs::read_to_string(dir.join("vtium.conf")).unwrap_or_default();
                 let mut out = b"wrote /etc/vtium/vtium.conf\n".to_vec();
+                // root asks each running vtium to reload, as the real
+                // apply does once it wrote the files
+                let reloaded = self
+                    .run_dir
+                    .as_deref()
+                    .map(|run| vts::reload_all(run, None))
+                    .unwrap_or_default();
                 let mut as_root = |argv: &[OsString]| {
                     let mut argv = argv.to_vec();
                     argv.insert(0, "sudo".into());
@@ -142,6 +156,7 @@ impl Machine {
                     &conf,
                     &VTIUM.into(),
                     &["sudo".into()],
+                    reloaded,
                     &mut as_root,
                     &mut out,
                 );
@@ -159,10 +174,10 @@ impl Machine {
                     ));
                 }
                 let n: u16 = n.parse().expect("a VT");
-                let mode = if *flag == "--seat" {
-                    Mode::Seat
-                } else {
-                    Mode::Direct
+                let mode = match (*flag, self.split) {
+                    ("--seat", true) => Mode::SeatSplit,
+                    ("--seat", false) => Mode::Seat,
+                    _ => Mode::Direct,
                 };
                 if let Some(holder) = self.held.get(&n) {
                     return Ok((
@@ -231,6 +246,7 @@ fn mode_words(mode: Mode) -> &'static str {
     match mode {
         Mode::Direct => "direct mode",
         Mode::Seat => "seat mode",
+        Mode::SeatSplit => "seat mode, split into a root process and a drawing process,",
     }
 }
 
@@ -238,6 +254,8 @@ fn mode_words(mode: Mode) -> &'static str {
 fn unit_vt(unit: &str) -> Option<(Mode, u16)> {
     let (mode, n) = if let Some(n) = unit.strip_prefix("vtium-seat@tty") {
         (Mode::Seat, n)
+    } else if let Some(n) = unit.strip_prefix("vtium-seat-split@tty") {
+        (Mode::SeatSplit, n)
     } else {
         (Mode::Direct, unit.strip_prefix("vtium@tty")?)
     };
@@ -259,12 +277,23 @@ fn laptop() -> Machine {
 const CONF: &str = "version = 1\n[look default]\n[head desk]\n[head terminal-1]\nvt = 12\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n";
 
 /// Runs `reach` on `conf` against `machine`, answering `answer`, with no
-/// question when `answer` is `None`: what it printed, the questions it
-/// asked, and what it did.
+/// question when `answer` is `None`, where no vtium could reload: what it
+/// printed, the questions it asked, and what it did.
 fn reach(
     conf: &str,
     machine: &mut Machine,
     answer: Option<bool>,
+) -> (String, Vec<String>, vts::Outcome) {
+    reach_after(conf, machine, answer, BTreeMap::new())
+}
+
+/// [`reach`], after the vtium on each VT of `reloaded` answered the reload
+/// as it says.
+fn reach_after(
+    conf: &str,
+    machine: &mut Machine,
+    answer: Option<bool>,
+    reloaded: BTreeMap<u16, vts::Reload>,
 ) -> (String, Vec<String>, vts::Outcome) {
     let mut out = Vec::new();
     let mut asked = Vec::new();
@@ -283,6 +312,7 @@ fn reach(
         conf,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
+        reloaded,
         &mut run,
         ask,
         &mut out,
@@ -351,7 +381,7 @@ fn a_vt_vtium_is_enabled_on_already_is_not_enabled_again() {
     assert_eq!(
         asked,
         [
-            "A restart keeps the sessions on a VT running, because systemd holds their terminals open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. Restart vtium on VTs 2 and 3?"
+            "The vtium on VTs 2 and 3 cannot reload, so only a restart applies the new file there. A restart keeps the sessions on a VT running, because systemd holds their terminals open while vtium starts again. Each screen is cleared and drawn again, and its scrollback is lost. Restart vtium on VTs 2 and 3?"
         ]
     );
 }
@@ -431,6 +461,53 @@ fn the_mode_is_the_one_vtium_s_vts_use_else_direct_mode() {
     assert_eq!(asked, ["Start vtium on VT 12?"]);
 }
 
+/// Seat mode's two units are one mode: on a machine whose VTs mix them,
+/// vtium-config enables in seat mode, and `vtium console` chooses the
+/// unit. vtium then starts on the unit it enabled, which status reads
+/// back, and restarts on the unit each VT runs (ADR-1400 D4, "Seat mode
+/// under the split").
+#[test]
+fn vtium_starts_on_the_seat_unit_vtium_console_enabled() {
+    let mut m = Machine {
+        split: true,
+        ..Machine::default()
+    };
+    m.enabled.insert(2, Mode::Seat);
+    m.running.insert(2, Mode::Seat);
+    m.enabled.insert(4, Mode::SeatSplit);
+    m.running.insert(4, Mode::SeatSplit);
+    let (out, _, _) = reach(CONF, &mut m, Some(true));
+    assert!(
+        out.contains("vtium-config enables vtium there in seat mode, the mode vtium uses on the VTs it is enabled on now:"),
+        "{out}"
+    );
+    assert_eq!(
+        m.changes(),
+        [
+            "root /usr/bin/vtium console enable --seat 12",
+            "root /usr/bin/systemctl start vtium-seat-split@tty12",
+            "root /usr/bin/systemctl restart vtium-seat@tty2 vtium-seat-split@tty4",
+        ],
+        "{out}"
+    );
+    assert_eq!(m.running.get(&12), Some(&Mode::SeatSplit));
+}
+
+/// A status table that names the split's seat unit reads as vtium's, in
+/// seat mode, and never as another program on the VT.
+#[test]
+fn the_split_seat_unit_reads_as_vtiums_own() {
+    let text = "VT  at boot                                  when switched to       running
+1   getty@tty1                               -                      -
+3   vtium-seat-split@tty3, getty to restore  vtium-seat-split@tty3  vtium-seat-split@tty3
+";
+    let status = vts::read_status(text).expect("the table");
+    assert_eq!(status.enabled, BTreeMap::from([(3, Mode::SeatSplit)]));
+    assert_eq!(status.running, BTreeMap::from([(3, Mode::SeatSplit)]));
+    assert!(status.others.is_empty(), "{:?}", status.others);
+    assert_eq!(vts::mode(&status).0.flag(), "--seat");
+}
+
 #[test]
 fn starting_vtium_where_a_getty_runs_says_it_ends_its_sessions() {
     let mut m = laptop();
@@ -459,6 +536,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         CONF,
         &VTIUM.into(),
         &vts::Route::same(&["sudo".into()]),
+        BTreeMap::new(),
         &mut run,
         None,
         &mut out,
@@ -476,6 +554,7 @@ fn a_status_that_cannot_be_read_enables_nothing_and_says_why() {
         outcome,
         vts::Outcome {
             unread: true,
+            reloaded: Default::default(),
             ..vts::Outcome::default()
         }
     );
@@ -668,6 +747,12 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
     let asked =
         vtium_config_tui::save::privileged::step(&session, "bench", &Plan::default(), &mut run)
             .expect("asked");
+    // the keys that wait for a restart are those the draft changes from
+    // the file this machine has installed
+    let installed = session
+        .installed()
+        .expect("the installed file")
+        .unwrap_or_default();
     drop(run);
     assert_eq!(
         asked.step,
@@ -676,6 +761,9 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
             start: vec![12],
             restart: vec![2, 3],
             ends: Vec::new(),
+            keys: vts::restart_keys(&installed, &text),
+            cannot_reload: vec![2, 3],
+            reload: Vec::new(),
         })
     );
     assert_eq!(m.ran, ["/usr/bin/vtium console status"]);
@@ -696,6 +784,8 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
             refused: Vec::new(),
             applied: Applied::Done(vec![2, 3, 12]),
             unread: false,
+            reloaded: Default::default(),
+            trial: None,
         }))
     );
     let after = &saved.said[saved
@@ -744,6 +834,8 @@ fn a_no_before_the_save_enables_and_restarts_nothing() {
             refused: Vec::new(),
             applied: Applied::Declined,
             unread: false,
+            reloaded: Default::default(),
+            trial: None,
         }))
     );
     assert!(saved.said.contains("vts declined"), "{}", saved.said);
@@ -759,21 +851,29 @@ fn the_outcome_lines_read_back_as_they_were_written() {
             refused: vec![(7, vec!["terminal-1".to_owned()])],
             applied: Applied::Done(vec![2, 3]),
             unread: false,
+            reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Failed,
             unread: false,
+            reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Nothing,
             unread: true,
+            reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Declined,
             unread: false,
+            reloaded: Default::default(),
+            trial: None,
         },
     ] {
         let mut out = b"wrote /etc/vtium/vtium.conf\n".to_vec();
@@ -790,7 +890,7 @@ fn the_question_before_the_save_names_what_a_start_stops() {
     let mut m = laptop();
     m.others.insert(12, "getty@tty12".into());
     let status = vts::read_status(&m.status()).expect("the table");
-    let q = vts::ahead(CONF, &status);
+    let q = vts::ahead(CONF, CONF, &status, None);
     assert_eq!(q.start, [12]);
     assert_eq!(q.restart, [2, 3]);
     assert_eq!(q.ends, [(12, "getty@tty12".to_owned())]);
@@ -799,7 +899,7 @@ fn the_question_before_the_save_names_what_a_start_stops() {
     m.running.insert(12, Mode::Direct);
     m.others.clear();
     let status = vts::read_status(&m.status()).expect("the table");
-    let q = vts::ahead(CONF, &status);
+    let q = vts::ahead(CONF, CONF, &status, None);
     assert!(q.enable.is_empty() && q.start.is_empty(), "{q:?}");
     assert_eq!(q.restart, [2, 3, 12]);
 }
@@ -851,7 +951,10 @@ fn an_install_into_other_directories_leaves_the_vts_alone() {
     let mut m = laptop();
     let mut out = Vec::new();
     let mut run = runner(&mut m, &paths.vtium);
-    assert_eq!(session.after(CONF, &mut run, None, &mut out), None);
+    assert_eq!(
+        session.after(CONF, BTreeMap::new(), &mut run, None, &mut out),
+        None
+    );
     drop(run);
     assert!(m.ran.is_empty(), "{:?}", m.ran);
     assert!(out.is_empty());
@@ -885,15 +988,17 @@ fn the_step_as_root_runs_its_programs_with_a_path_of_its_own() {
         CONF,
         &console.clone().into(),
         &[],
+        BTreeMap::new(),
         &mut vts::run_as_root,
         &mut out,
     );
     let out = String::from_utf8(out).expect("UTF-8");
-    // the status and the enable on VT 12 ran, and nothing started
+    // the status, the enable on VT 12 and the status that reads back the
+    // unit it enabled ran, and nothing started
     assert_eq!(outcome.applied, Applied::Declined, "{out}");
     let paths = std::fs::read_to_string(b.root.join("console.path")).expect("the console ran");
     let paths: Vec<&str> = paths.lines().collect();
-    assert_eq!(paths, [vts::ROOT_PATH; 2], "{out}");
+    assert_eq!(paths, [vts::ROOT_PATH; 3], "{out}");
 }
 
 /// What root's step prints for the person to run later, after a no to
@@ -915,6 +1020,7 @@ fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
         &conf,
         &VTIUM.into(),
         &["sudo".into()],
+        BTreeMap::new(),
         &mut as_root,
         &mut out,
     );
@@ -937,4 +1043,432 @@ fn the_commands_root_s_step_prints_for_later_carry_the_person_s_route() {
         out.contains("To apply the new vtium.conf now, run:\n  sudo /usr/bin/systemctl start vtium@tty12\n  sudo /usr/bin/systemctl restart vtium@tty2 vtium@tty3\n"),
         "{out}"
     );
+}
+
+/// A stand-in vtium's control socket on VT `vt` under the run directory
+/// `run`. Like the real one it takes one connection, reads one request,
+/// and answers `reload` with `answer` and anything else with `error
+/// unknown-request`. The handle gives back the request it read. It waits
+/// at most ten seconds for the connection, so that a step that never asks
+/// fails the test instead of hanging it.
+fn serve(run: &Path, vt: u16, answer: &'static str) -> std::thread::JoinHandle<String> {
+    use rustix::net::{
+        AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, accept, bind,
+        listen, recv, send, socket_with, sockopt,
+    };
+    let path = vtium_settings::control::socket_path(run, vt);
+    std::fs::create_dir_all(path.parent().expect("the VT's run directory")).expect("made");
+    let socket = socket_with(
+        AddressFamily::UNIX,
+        SocketType::SEQPACKET,
+        SocketFlags::CLOEXEC,
+        None,
+    )
+    .expect("a socket");
+    bind(&socket, &SocketAddrUnix::new(&path).expect("a path")).expect("bound");
+    listen(&socket, 4).expect("listening");
+    sockopt::set_socket_timeout(
+        &socket,
+        sockopt::Timeout::Recv,
+        Some(std::time::Duration::from_secs(10)),
+    )
+    .expect("a bound on the wait");
+    std::thread::spawn(move || {
+        let conn = accept(&socket).expect("a connection");
+        let mut bytes = [0_u8; 64];
+        let (got, _) = recv(&conn, &mut bytes, RecvFlags::empty()).expect("a request");
+        let request = String::from_utf8_lossy(bytes.get(..got).unwrap_or_default()).into_owned();
+        let said = if request == vtium_settings::control::RELOAD {
+            answer
+        } else {
+            "error unknown-request"
+        };
+        send(&conn, said.as_bytes(), SendFlags::NOSIGNAL).expect("answered");
+        request
+    })
+}
+
+/// A run directory of the test's own, empty.
+fn run_dir(name: &str) -> PathBuf {
+    let run = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("vts-run")
+        .join(name);
+    if run.exists() {
+        std::fs::remove_dir_all(&run).expect("a fresh run directory");
+    }
+    std::fs::create_dir_all(&run).expect("the run directory");
+    run
+}
+
+/// The answer `line` as the reload on a VT came to it.
+fn answered(line: &str) -> vts::Reload {
+    vts::Reload::Answered(vtium_settings::control::Answer::parse(line))
+}
+
+/// A draft that changes only the look's font size from what this machine
+/// has installed, so that each running vtium applies it at once: the
+/// installed file with one more `font-size` line on top, whose value the
+/// file's own `font-size` line, if it has one, overrides.
+fn look_draft(session: &Session<'_>) -> String {
+    let installed = session
+        .installed()
+        .expect("the installed file")
+        .unwrap_or_default();
+    format!("font-size = 23\n{installed}")
+}
+
+/// A machine where vtium runs on VTs 2 and 3 and on every VT a head of
+/// `conf` names, so Save has nothing to start.
+fn running_for(conf: &str) -> Machine {
+    let mut m = laptop();
+    for vt in vts::named(conf).into_keys() {
+        m.enabled.insert(vt, Mode::Direct);
+        m.running.insert(vt, Mode::Direct);
+    }
+    m
+}
+
+/// Save of a look on consoles that run a vtium that can reload asks no
+/// restart before sudo. Its privileged step sends `reload` to each one,
+/// restarts nothing, and the last screen says that the new file applies
+/// now on each VT.
+///
+/// References:
+/// - ADR-1406 D9: Save reloads in place of `systemctl restart`, and the
+///   last screen says per VT what applied now.
+#[test]
+fn a_save_of_a_look_reloads_each_running_console_and_asks_no_restart() {
+    let b = bench("reload-look");
+    let paths = b.paths();
+    let session = Session {
+        store: b.store(),
+        paths: &paths,
+    };
+    let text = look_draft(&session);
+    b.draft(&text);
+    let run = run_dir("reload-look");
+    let mut m = running_for(&text);
+    let vts_running: Vec<u16> = m.running.keys().copied().collect();
+    let served: Vec<_> = vts_running
+        .iter()
+        .map(|vt| serve(&run, *vt, "ok"))
+        .collect();
+    m.run_dir = Some(run.clone());
+    let mut runner = runner(&mut m, &paths.vtium);
+    let saved = vtium_config::places::with_run_dir(&run, || {
+        vtium_config_tui::save::privileged::step(&session, "bench", &Plan::default(), &mut runner)
+    })
+    .expect("saved");
+    drop(runner);
+    for handle in served {
+        assert_eq!(handle.join().expect("served"), "reload");
+    }
+    // no question, and no systemctl: the reload applied the file
+    let Step::Done(Some(outcome)) = &saved.step else {
+        panic!("{:?}\n{}", saved.step, saved.said);
+    };
+    assert!(
+        !m.ran.iter().any(|c| c.contains("systemctl")),
+        "{:?}",
+        m.ran
+    );
+    assert_eq!(outcome.applied, Applied::Nothing, "{}", saved.said);
+    let reloaded: BTreeMap<u16, vts::Reload> =
+        vts_running.iter().map(|vt| (*vt, answered("ok"))).collect();
+    assert_eq!(outcome.reloaded, reloaded, "{}", saved.said);
+    // the last screen says, for each VT, that the new file applies now
+    let done = vtium_config_tui::save::done::Done::saved(
+        "Saved.".to_owned(),
+        Some(outcome.clone()),
+        true,
+        saved.said.clone(),
+    );
+    let lines: Vec<String> = done.lines().into_iter().map(|(l, _)| l).collect();
+    for vt in &vts_running {
+        let line = format!(" {}", vtium_config_tui::save::words::done_reloaded(*vt));
+        assert!(lines.contains(&line), "{line}\n{lines:#?}");
+    }
+    assert!(
+        !lines
+            .iter()
+            .any(|l| l.contains(vtium_config_tui::save::words::DONE_AT_START)),
+        "{lines:#?}"
+    );
+}
+
+/// A key that waits for a restart makes the restart question name it. The
+/// command line asks after the reload, from the answer: it restarts only
+/// the VT whose vtium named the key, after a yes. The TUI asks before
+/// sudo, naming the keys the key table says wait, and its yes restarts the
+/// VTs whose answer named one.
+///
+/// References:
+/// - ADR-1406 D9: the restart question narrows to the keys that wait for
+///   a restart, and names them.
+#[test]
+fn a_key_that_waits_for_a_restart_is_named_in_the_restart_question() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    // the command line: VT 2 answered restart=cluster-width, VT 3 plain ok
+    let mut m = laptop();
+    let reloaded = BTreeMap::from([
+        (2, answered("ok next-session=login restart=cluster-width")),
+        (3, answered("ok")),
+    ]);
+    let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded.clone());
+    assert_eq!(asked.len(), 1, "{out}");
+    assert!(
+        asked[0].starts_with(
+            "On VT 2, the change to cluster-width takes effect only when vtium restarts."
+        ),
+        "{asked:?}"
+    );
+    assert!(asked[0].ends_with("Restart vtium on VT 2?"), "{asked:?}");
+    assert_eq!(
+        m.changes(),
+        ["root /usr/bin/systemctl restart vtium@tty2"],
+        "{out}"
+    );
+    assert!(
+        out.contains("On VT 2, the change to login takes effect at each console's next session."),
+        "{out}"
+    );
+    assert_eq!(outcome.applied, Applied::Done(vec![2]));
+    // the TUI: the question before sudo names the key from the key table
+    let run = run_dir("restart-key");
+    for vt in [2, 3] {
+        std::fs::create_dir_all(run.join(format!("tty{vt}"))).expect("made");
+        std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
+    }
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let draft = format!("display-wait = 9\n{conf}");
+    let q = vts::ahead(&draft, &conf, &status, Some(&run));
+    assert_eq!(q.keys, ["display-wait"]);
+    assert_eq!(q.restart, [2, 3]);
+    assert!(q.cannot_reload.is_empty());
+    assert_eq!(q.reload, [2, 3]);
+    // a change that applies in place asks nothing
+    let draft = format!("font-size = 23\n{conf}");
+    assert!(vts::ahead(&draft, &conf, &status, Some(&run)).is_empty());
+    // root's yes restarts the VT whose vtium named a key, and no other
+    let mut m = laptop();
+    let mut out = Vec::new();
+    let mut as_root = |argv: &[OsString]| {
+        let mut argv = argv.to_vec();
+        argv.insert(0, "sudo".into());
+        m.run(&argv)
+    };
+    let outcome = vts::after_apply(
+        After::Restart,
+        &conf,
+        &VTIUM.into(),
+        &["sudo".into()],
+        reloaded,
+        &mut as_root,
+        &mut out,
+    );
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert_eq!(outcome.applied, Applied::Done(vec![2]), "{out}");
+    assert_eq!(m.changes(), ["root /usr/bin/systemctl restart vtium@tty2"]);
+}
+
+/// A Save that changes a key whose head a reload starts again in place,
+/// such as `mode`, `mouse` or a head's `consoles`, or that changes the
+/// heads and the rules, asks no restart where vtium can reload: the
+/// reload applies the change and keeps the sessions. A key of the restart
+/// class still asks, and is the only key named.
+///
+/// References:
+/// - ADR-1406 D3: a reload starts a head again in place for these keys.
+/// - ADR-1406 D9: the restart question narrows to the keys that wait for
+///   a restart.
+#[test]
+fn a_save_that_changes_a_heads_mode_or_rules_asks_no_restart() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let run = run_dir("head-rebuilt");
+    for vt in [2, 3] {
+        std::fs::create_dir_all(run.join(format!("tty{vt}"))).expect("made");
+        std::fs::write(vtium_settings::control::socket_path(&run, vt), "").expect("a socket");
+    }
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let rebuilt = format!("mode = 1024x768\nno-mouse\nno-hwaccel\n{conf}")
+        .replace("[head desk]\n", "[head desk]\nconsoles = 3\n")
+        .replace(
+            "display * -> desk",
+            "display connector:HDMI-A-1 -> terminal-1\ndisplay * -> desk",
+        );
+    assert_ne!(rebuilt, conf);
+    assert_eq!(vts::restart_keys(&conf, &rebuilt), Vec::<String>::new());
+    let q = vts::ahead(&rebuilt, &conf, &status, Some(&run));
+    assert!(q.is_empty(), "{q:?}");
+    assert_eq!(q.reload, [2, 3]);
+    let with_restart = format!("display-wait = 5\n{rebuilt}");
+    let q = vts::ahead(&with_restart, &conf, &status, Some(&run));
+    assert_eq!(q.keys, ["display-wait"]);
+    assert_eq!(q.restart, [2, 3]);
+}
+
+/// The answer `sessions-end=head:NAME`, a head the reload kept while its
+/// sessions run, is said in words on the command line, and is no reason
+/// to restart.
+///
+/// References:
+/// - ADR-1406 D6: a head kept for its sessions.
+/// - ADR-1406 D7: vtium-config says each code of the answer in words.
+#[test]
+fn a_head_kept_for_its_sessions_is_said_in_words_and_asks_no_restart() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let kept = answered("ok next-session=login sessions-end=head:desk");
+    let said = vtium_config_core::words::reload_said(2, &kept);
+    assert_eq!(said.len(), 3, "{said:?}");
+    assert!(said[2].contains("desk"), "{said:?}");
+    assert!(!said[2].contains("sessions-end"), "{said:?}");
+    let mut m = laptop();
+    let reloaded = BTreeMap::from([(2, kept), (3, answered("ok"))]);
+    let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded);
+    assert_eq!(asked, Vec::<String>::new(), "{out}");
+    for line in &said {
+        assert!(out.contains(line.as_str()), "{line}\n{out}");
+    }
+    assert!(!out.contains("also answered"), "{out}");
+    assert_eq!(m.changes(), Vec::<String>::new(), "{out}");
+    assert_eq!(outcome.applied, Applied::Nothing);
+}
+
+/// A VT whose vtium has no control socket, one older than the reload,
+/// keeps today's restart question, beside a VT that reloads.
+///
+/// References:
+/// - ADR-1406 D9: the question is asked for a VT whose vtium has no
+///   control socket, as before the reload.
+#[test]
+fn a_vtium_with_no_control_socket_keeps_the_restart_question() {
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let run = run_dir("no-socket");
+    std::fs::create_dir_all(run.join("tty3")).expect("made");
+    std::fs::write(vtium_settings::control::socket_path(&run, 3), "").expect("a socket");
+    let status = vts::read_status(&laptop().status()).expect("the table");
+    let q = vts::ahead(&conf, &conf, &status, Some(&run));
+    assert_eq!(q.cannot_reload, [2]);
+    assert_eq!(q.restart, [2]);
+    assert_eq!(q.reload, [3]);
+    assert!(q.keys.is_empty());
+    // with no run directory, no vtium can reload
+    let q = vts::ahead(&conf, &conf, &status, None);
+    assert_eq!(q.cannot_reload, [2, 3]);
+    // the command line: VT 3 reloaded, VT 2 has no socket
+    let mut m = laptop();
+    let reloaded = BTreeMap::from([(3, answered("ok"))]);
+    let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded);
+    assert_eq!(
+        asked,
+        [format!(
+            "{} {} Restart vtium on VT 2?",
+            vtium_config_core::words::restart_old(&[2]),
+            vtium_config_core::words::RESTART_KEEPS_SESSIONS
+        )],
+        "{out}"
+    );
+    assert_eq!(m.changes(), ["root /usr/bin/systemctl restart vtium@tty2"]);
+    assert_eq!(outcome.applied, Applied::Done(vec![2]));
+}
+
+/// A vtium that refuses the reload, or does not apply the file, keeps its
+/// configuration, and both the command line and Save's last screen say
+/// why; neither is a reason to restart.
+///
+/// References:
+/// - ADR-1406 D7: the answers `not-allowed` and `not-applied` with their
+///   reasons.
+#[test]
+fn a_refused_reload_and_a_file_not_applied_say_why_and_restart_nothing() {
+    use vtium_config_tui::save::words;
+    let conf = CONF.replace("vt = 12", "vt = 3");
+    let reloaded = BTreeMap::from([
+        (2, answered("error not-allowed")),
+        (3, answered("error not-applied invalid")),
+    ]);
+    let mut m = laptop();
+    let (out, asked, outcome) = reach_after(&conf, &mut m, Some(true), reloaded.clone());
+    assert!(asked.is_empty(), "{asked:?}");
+    assert!(m.changes().is_empty(), "{:?}", m.ran);
+    assert!(
+        out.contains("The vtium on VT 2 refused to reload."),
+        "{out}"
+    );
+    assert!(
+        out.contains("The vtium on VT 3 did not reload, because vtium.conf has an error that drops part of it."),
+        "{out}"
+    );
+    assert_eq!(outcome.reloaded, reloaded);
+    let done =
+        vtium_config_tui::save::done::Done::saved("Saved.".to_owned(), Some(outcome), true, out);
+    let lines: Vec<String> = done.lines().into_iter().map(|(l, _)| l).collect();
+    for line in [words::done_not_allowed(2), words::done_invalid(3)] {
+        assert!(lines.contains(&format!(" {line}")), "{line}\n{lines:#?}");
+    }
+}
+
+/// `vtium config restore N --apply` installs through the same install as
+/// `install --overwrite`, so root asks each running vtium to reload, the
+/// command line says what each did, and a reload that applied asks no
+/// restart.
+///
+/// References:
+/// - ADR-1406 D9: restore takes the same step as Save.
+#[test]
+fn restore_s_install_reloads_each_running_console_as_save_does() {
+    let b = bench("restore-reload");
+    let paths = b.paths();
+    let session = Session {
+        store: b.store(),
+        paths: &paths,
+    };
+    let text = look_draft(&session);
+    b.draft(&text);
+    let run = run_dir("restore-reload");
+    let mut m = running_for(&text);
+    let vts_running: Vec<u16> = m.running.keys().copied().collect();
+    let served: Vec<_> = vts_running
+        .iter()
+        .map(|vt| serve(&run, *vt, "ok"))
+        .collect();
+    m.run_dir = Some(run);
+    let mut out = Vec::new();
+    let mut asked = Vec::new();
+    let mut ask = |out: &mut dyn io::Write, q: &str| -> bool {
+        let _ = writeln!(out, "{q}");
+        asked.push(q.to_owned());
+        true
+    };
+    let mut run = runner(&mut m, &paths.vtium);
+    session
+        .install_over(
+            "bench",
+            &text,
+            vtium_config::drafts::Over::Overwrite,
+            Unrouted::Refuse,
+            &mut run,
+            Some(&mut ask),
+            &mut out,
+        )
+        .expect("installed");
+    drop(run);
+    for handle in served {
+        assert_eq!(handle.join().expect("served"), "reload");
+    }
+    let out = String::from_utf8(out).expect("UTF-8");
+    assert!(asked.is_empty(), "{asked:?}\n{out}");
+    assert!(
+        !m.ran.iter().any(|c| c.contains("systemctl")),
+        "{:?}",
+        m.ran
+    );
+    for vt in vts_running {
+        assert!(
+            out.contains(&format!(
+                "The vtium on VT {vt} reloaded the new files, and its sessions keep running."
+            )),
+            "{out}"
+        );
+    }
 }

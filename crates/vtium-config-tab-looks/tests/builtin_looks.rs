@@ -1,0 +1,431 @@
+//! The built-in looks on the Looks tab, a look whose font set has a
+//! partial layer stack, and a look's smallest character cell: the three
+//! built-in looks first in the list and marked so, a `[look default]`
+//! section shown as adjusting the built-in look, neither delete nor
+//! rename on one, Copy making a look of the person's own from a look, the
+//! mark of a partial stack that leaves the look in the draft, and the
+//! card's `min-cell` line.
+//!
+//! References:
+//! - ADR-1204 D16: the built-in looks, the protected names and the partial stack.
+//! - ADR-1304 D7: `min-cell`, the cell a look's font needs.
+
+mod common;
+
+use common::{act, apply, go_to, machines, one_change, rows_of, screen, type_in};
+
+use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
+use vtium_config_core::ui::{Change as UiChange, Command, Request, Shared};
+use vtium_config_tab_looks::card::{self, Line};
+use vtium_config_tab_looks::forms::words as form_words;
+use vtium_config_tab_looks::list::{self, Item};
+use vtium_config_tab_looks::{CardOpen, Looks, words};
+use vtium_config_widgets::tab::Tab;
+use vtium_settings::looks::BUILTIN_LOOKS;
+
+/// What the message line says among `commands`.
+fn said(commands: &[Command]) -> Vec<String> {
+    commands
+        .iter()
+        .filter_map(|c| match c {
+            Command::Change(UiChange::Say(m)) => Some(m.line.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Whether `commands` change the document or ask a question.
+fn acts(commands: &[Command]) -> bool {
+    commands.iter().any(|c| {
+        matches!(
+            c,
+            Command::Change(UiChange::Document(_)) | Command::Request(Request::Ask { .. })
+        )
+    })
+}
+
+/// The tab drawn once at 100×30, with the look `name` highlighted.
+fn on_look(shared: &Shared, name: &str) -> Looks {
+    let mut tab = Looks::new(true);
+    screen(&tab, shared, 100, 30, true);
+    go_to(&mut tab, shared, |i| *i == Item::Look(name.to_owned()));
+    tab
+}
+
+/// The tab with the card of the look `name` open on the line `line`.
+fn card_of(shared: &Shared, name: &str, line: Line) -> Looks {
+    let mut tab = on_look(shared, name);
+    act(&mut tab, shared, "enter.view.looks");
+    let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
+    for _ in 0..at {
+        act(&mut tab, shared, "down.layer.look");
+    }
+    tab
+}
+
+/// `shared` with the change `edit` made, under the name `name`.
+fn changed(mut shared: Shared, name: &str, edit: Edit) -> Shared {
+    let done = shared.change(Change::new(name, edit));
+    assert!(done.is_ok(), "{done:?}");
+    shared
+}
+
+/// The row of the list drawn at 100×30 that names the look `name`.
+fn row_of(tab: &Looks, shared: &Shared, name: &str) -> String {
+    rows_of(&screen(tab, shared, 100, 30, true))
+        .into_iter()
+        .find(|r| {
+            r.get(..34)
+                .unwrap_or(r)
+                .trim_start()
+                .split(' ')
+                .next()
+                .is_some_and(|w| w == name)
+        })
+        .unwrap_or_default()
+}
+
+#[test]
+fn the_built_in_looks_come_first_in_the_list_marked_built_in() {
+    for (machine, build) in machines() {
+        let shared = build();
+        let items = list::items(&shared);
+        let first: Vec<Item> = items.iter().take(3).cloned().collect();
+        let want: Vec<Item> = BUILTIN_LOOKS
+            .iter()
+            .map(|n| Item::Look((*n).to_owned()))
+            .collect();
+        assert_eq!(first, want, "{machine}");
+        // the configuration's own looks follow them
+        assert!(
+            matches!(items.get(3), Some(Item::Look(n)) if list::builtin(n).is_none()),
+            "{machine}: {items:?}"
+        );
+        let tab = Looks::new(true);
+        for name in BUILTIN_LOOKS {
+            let row = row_of(&tab, &shared, name);
+            assert!(row.contains(words::BUILT_IN), "{machine}: {row:?}");
+        }
+    }
+}
+
+#[test]
+fn a_look_default_section_adjusts_the_built_in_look() {
+    let shared = changed(
+        vtium_config_core::fixture::padnoir::shared(),
+        "look default",
+        Edit::Conf(vec![ConfEdit::LookAdd {
+            name: "default".to_owned(),
+            frit: None,
+            size: Some("9".to_owned()),
+            vtlook: None,
+        }]),
+    );
+    let items = list::items(&shared);
+    let defaults = items
+        .iter()
+        .filter(|i| **i == Item::Look("default".to_owned()))
+        .count();
+    assert_eq!(defaults, 1, "{items:?}");
+    assert_eq!(items.first(), Some(&Item::Look("default".to_owned())));
+    let look = list::look(shared.document().text(), "default").unwrap_or_default();
+    assert_eq!(look.size.as_deref(), Some("9"));
+    let row = row_of(&Looks::new(true), &shared, "default");
+    assert!(row.contains(words::BUILT_IN_ADJUSTED), "{row:?}");
+}
+
+#[test]
+fn a_built_in_look_is_neither_deleted_nor_renamed() {
+    for (machine, build) in machines() {
+        let shared = build();
+        for name in BUILTIN_LOOKS {
+            let mut tab = on_look(&shared, name);
+            let made = act(&mut tab, &shared, "r.view.looks");
+            assert!(!acts(&made), "{machine} {name}: {made:?}");
+            assert_eq!(
+                said(&made),
+                [form_words::cannot_delete_built_in(name)],
+                "{machine}"
+            );
+            let mut tab = card_of(&shared, name, Line::Name);
+            let made = act(&mut tab, &shared, "enter.layer.look");
+            assert!(!acts(&made), "{machine} {name}: {made:?}");
+            assert_eq!(said(&made), [words::cannot_rename_built_in(name)]);
+            assert_eq!(tab.node(), "looks.look", "{machine} {name}");
+        }
+    }
+}
+
+#[test]
+fn copy_makes_a_look_of_your_own_from_a_built_in_look() {
+    for (machine, build) in machines() {
+        let mut shared = build();
+        let mut tab = on_look(&shared, "vt-console");
+        let made = act(&mut tab, &shared, "c.view.looks");
+        let change = one_change(&made);
+        assert!(
+            matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookAdd { name, frit: Some(f), size: None, vtlook: None }]
+                if name == "vt-console-copy" && f == "terminus")),
+            "{machine}: {change:?}"
+        );
+        assert_eq!(tab.node(), "looks.look.typing", "{machine}");
+        apply(&mut shared, &made);
+        let copy = list::look(shared.document().text(), "vt-console-copy");
+        assert!(
+            copy.as_ref().is_some_and(|l| l.builtin.is_none()),
+            "{machine}: {copy:?}"
+        );
+        // a second copy takes the next free name
+        act(&mut tab, &shared, "esc.typing");
+        act(&mut tab, &shared, "esc.layer.look");
+        go_to(&mut tab, &shared, |i| *i == Item::Look("vt-console".into()));
+        let made = act(&mut tab, &shared, "c.view.looks");
+        assert!(
+            matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookAdd { name, .. }] if name == "vt-console-copy-2")),
+            "{machine}: {made:?}"
+        );
+    }
+}
+
+#[test]
+fn copy_of_a_look_keeps_its_own_keys() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = on_look(&shared, "big");
+    let made = act(&mut tab, &shared, "c.view.looks");
+    apply(&mut shared, &made);
+    let copy = list::look(shared.document().text(), "big-copy").unwrap_or_default();
+    let big = list::look(shared.document().text(), "big").unwrap_or_default();
+    assert_eq!(
+        (copy.font_set, copy.size),
+        (big.font_set, big.size),
+        "{}",
+        shared.document().text()
+    );
+}
+
+#[test]
+fn a_key_set_on_a_built_in_look_writes_the_section_that_adjusts_it() {
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "builtin", Line::Size);
+    let made = act(&mut tab, &shared, "right.layer.look");
+    let change = one_change(&made);
+    assert!(
+        matches!(&change.edit, Edit::Conf(e) if matches!(e.as_slice(),
+        [ConfEdit::LookAdd { name, frit: None, size: None, vtlook: None },
+         ConfEdit::LookKey { name: n2, key: "font-size", value: Some(_) }]
+            if name == "builtin" && n2 == "builtin")),
+        "{change:?}"
+    );
+    apply(&mut shared, &made);
+    let items = list::items(&shared);
+    assert_eq!(
+        items
+            .iter()
+            .filter(|i| **i == Item::Look("builtin".to_owned()))
+            .count(),
+        1,
+        "{items:?}"
+    );
+    // a key the look leaves unset with no section makes no change
+    let mut shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "vt-console", Line::Size);
+    let made = act(&mut tab, &shared, "left.layer.look");
+    assert!(!acts(&made), "{made:?}");
+    let _ = &mut shared;
+}
+
+#[test]
+fn the_delete_question_names_the_default_look_for_every_look() {
+    let q = form_words::delete_question("default", &["desk".to_owned()]);
+    assert_eq!(
+        q,
+        "Delete the look default? The terminal desk then takes the default look."
+    );
+}
+
+/// The padnoir machine with the font set `stacked`, whose layers are
+/// `layers`, and the look `big` naming it.
+fn stacked(layers: &str) -> Shared {
+    let shared = changed(
+        vtium_config_core::fixture::padnoir::shared(),
+        "font set stacked",
+        Edit::FontSet {
+            frit: "stacked".to_owned(),
+            edit: FontSetEdit::Keep(format!("source=builtin:vtium-builtin\n{layers}")),
+        },
+    );
+    changed(
+        shared,
+        "font-name = stacked in big",
+        Edit::Conf(vec![ConfEdit::LookKey {
+            name: "big".to_owned(),
+            key: "font-name",
+            value: Some("stacked".to_owned()),
+        }]),
+    )
+}
+
+#[test]
+fn a_look_whose_stack_is_partial_is_marked_and_stays_in_the_draft() {
+    let shared = stacked("layer=cjk-jp\n");
+    let tab = Looks::new(true);
+    let row = row_of(&tab, &shared, "big");
+    assert!(
+        row.contains(&words::partial_mark(&["cjk-jp".to_owned()])),
+        "{row:?}"
+    );
+    // the draft keeps the look as it is, so Save installs it
+    let big = list::look(shared.document().text(), "big").unwrap_or_default();
+    assert_eq!(big.font_set.as_deref(), Some("stacked"));
+    // F1 on the look says how to complete the stack
+    let mut tab = on_look(&shared, "big");
+    act(&mut tab, &shared, "down.view");
+    act(&mut tab, &shared, "up.view");
+    let text = tab.full_text(&shared).unwrap_or_default();
+    assert!(
+        text.contains(&words::partial_stack(&["cjk-jp".to_owned()])),
+        "{text}"
+    );
+    // a stack with unifont after its CJK layer is complete
+    let shared = stacked("layer=cjk-jp\nlayer=unifont\n");
+    let row = row_of(&Looks::new(true), &shared, "big");
+    assert!(
+        !row.contains(&words::partial_mark(&["cjk-jp".to_owned()])),
+        "{row:?}"
+    );
+}
+
+// A set that names two CJK layers with no unifont after either is marked
+// with both, and F1 says to add unifont after the last of them, as
+// check-config's note does; a unifont layer between them leaves only the
+// later one partial.
+//
+// References:
+// - ADR-1204 D16, "Looks people write": vtium-config marks a partial
+//   stack in the same words as check-config's note.
+#[test]
+fn the_partial_mark_and_advice_name_every_cjk_layer_no_unifont_follows() {
+    let rows: [(&str, &[&str]); 2] = [
+        ("layer=cjk-jp\nlayer=cjk-kr\n", &["cjk-jp", "cjk-kr"]),
+        ("layer=cjk-jp\nlayer=unifont\nlayer=cjk-kr\n", &["cjk-kr"]),
+    ];
+    for (layers, partial) in rows {
+        let partial: Vec<String> = partial.iter().map(|&l| l.to_owned()).collect();
+        let shared = stacked(layers);
+        // the list's column may cut the mark short, so read it whole
+        let big = list::look(shared.document().text(), "big").unwrap_or_default();
+        let mark = list::look_mark(&shared, &big, None).unwrap_or_default();
+        assert_eq!(mark, words::partial_mark(&partial), "{layers}");
+        let mut tab = on_look(&shared, "big");
+        act(&mut tab, &shared, "down.view");
+        act(&mut tab, &shared, "up.view");
+        let text = tab.full_text(&shared).unwrap_or_default();
+        assert!(
+            text.contains(&words::partial_stack(&partial)),
+            "{layers}: {text}"
+        );
+    }
+}
+
+#[test]
+fn the_card_steps_and_types_the_smallest_cell() {
+    for (machine, build) in machines() {
+        let mut shared = build();
+        let name = list::looks(shared.document().text())
+            .into_iter()
+            .find(|l| l.builtin.is_none())
+            .map(|l| l.name)
+            .unwrap_or_default();
+        let mut tab = card_of(&shared, &name, Line::MinCell);
+        let look = list::look(shared.document().text(), &name).unwrap_or_default();
+        assert_eq!(card::shown(&shared, &look, Line::MinCell), "any");
+        let made = act(&mut tab, &shared, "right.layer.look");
+        assert!(
+            matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookKey { key: "min-cell", value: Some(v), .. }] if v == "8x16")),
+            "{machine}: {made:?}"
+        );
+        apply(&mut shared, &made);
+        let look = list::look(shared.document().text(), &name).unwrap_or_default();
+        assert_eq!(look.min_cell.as_deref(), Some("8x16"), "{machine}");
+        // F1 on the line gives the key's help text
+        let text = tab.full_text(&shared).unwrap_or_default();
+        let first = vtium_settings::keys::MIN_CELL
+            .paragraphs()
+            .next()
+            .unwrap_or_default();
+        assert!(text.contains(first), "{machine}: {text}");
+        // Enter types it; a bad size stays typed with the reason
+        act(&mut tab, &shared, "enter.layer.look");
+        assert_eq!(tab.node(), "looks.look.typing", "{machine}");
+        assert!(matches!(
+            tab.card().map(|c| &c.open),
+            Some(CardOpen::Cell(t)) if t == "8x16"
+        ));
+        for _ in 0.."8x16".len() {
+            act(&mut tab, &shared, "backspace.typing");
+        }
+        type_in(&mut tab, &shared, "char.typing", "big");
+        let made = act(&mut tab, &shared, "enter.typing");
+        assert!(!acts(&made), "{machine}: {made:?}");
+        assert_eq!(said(&made), [words::not_a_cell("big")], "{machine}");
+        for _ in 0.."big".len() {
+            act(&mut tab, &shared, "backspace.typing");
+        }
+        type_in(&mut tab, &shared, "char.typing", "10x20");
+        let made = act(&mut tab, &shared, "enter.typing");
+        assert!(
+            matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookKey { key: "min-cell", value: Some(v), .. }] if v == "10x20")),
+            "{machine}: {made:?}"
+        );
+        apply(&mut shared, &made);
+        assert_eq!(tab.node(), "looks.look", "{machine}");
+        // `any` unsets the key
+        act(&mut tab, &shared, "enter.layer.look");
+        for _ in 0.."10x20".len() {
+            act(&mut tab, &shared, "backspace.typing");
+        }
+        type_in(&mut tab, &shared, "char.typing", "any");
+        let made = act(&mut tab, &shared, "enter.typing");
+        assert!(
+            matches!(&one_change(&made).edit, Edit::Conf(e) if matches!(e.as_slice(),
+            [ConfEdit::LookKey { key: "min-cell", value: None, .. }])),
+            "{machine}: {made:?}"
+        );
+    }
+}
+
+#[test]
+fn the_tab_opens_on_the_configuration_s_own_look_else_on_default() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let tab = Looks::new(true);
+    assert_eq!(tab.highlighted(&shared), Some(Item::Look("big".to_owned())));
+    let shared = changed(
+        vtium_config_core::fixture::padnoir::shared(),
+        "no look",
+        Edit::Text("version = 1\n".to_owned()),
+    );
+    let tab = Looks::new(true);
+    assert_eq!(
+        tab.highlighted(&shared),
+        Some(Item::Look("default".to_owned()))
+    );
+}
+
+#[test]
+fn a_look_of_your_own_cannot_take_a_built_in_look_s_name() {
+    let shared = vtium_config_core::fixture::padnoir::shared();
+    let mut tab = card_of(&shared, "big", Line::Name);
+    act(&mut tab, &shared, "enter.layer.look");
+    for _ in 0.."big".len() {
+        act(&mut tab, &shared, "backspace.typing");
+    }
+    type_in(&mut tab, &shared, "char.typing", "vt-console");
+    let made = act(&mut tab, &shared, "enter.typing");
+    assert!(!acts(&made), "{made:?}");
+    assert_eq!(said(&made), [words::name_is_built_in("vt-console")]);
+    assert_eq!(tab.node(), "looks.look.typing");
+}

@@ -13,7 +13,9 @@
 #![cfg(feature = "fixture")]
 
 use vtium_config_core::fixture::padnoir;
-use vtium_config_core::preview::{Applied, Facts, Pictures, Place, Preview, Source, words};
+use vtium_config_core::preview::{
+    Applied, Facts, Pictures, Place, Preview, SchemeColors, Source, words,
+};
 use vtium_config_core::specimen::{Outcome, Picture};
 use vtium_config_core::ui::{Effect, Live, Shared};
 use vtium_font::Cell;
@@ -54,6 +56,8 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         Source::Size {
             font: Some("proof"),
             points: 11,
+            colors: SchemeColors::of(&vtium_term::Palette::default()),
+            effect: Applied::Nothing,
         },
     );
     let asked = pictures.ask(&eleven, place);
@@ -82,6 +86,8 @@ fn the_automatic_size_asks_for_no_picture_and_deletes_the_one_shown() {
         Source::Size {
             font: Some("proof"),
             points: 0,
+            colors: SchemeColors::of(&vtium_term::Palette::default()),
+            effect: Applied::Nothing,
         },
     );
     assert_eq!(automatic.wanted(), None);
@@ -144,8 +150,23 @@ fn the_line_beside_an_effect_s_picture_says_what_became_of_the_effect() {
         words::effect_failed("vtlook", "the table is too large").line
     );
     let mut pictures = Pictures::default();
-    let color_only = effect_line(&shared, &mut pictures, "sepia", Outcome::ColorOnly);
-    assert_eq!(color_only, words::effect_color_only("sepia").line);
+    let names = ["curvature".to_owned(), "glow".to_owned()];
+    let left_out = Outcome::LeftOut {
+        left_out: names.to_vec(),
+        no_gpu: true,
+    };
+    let no_gpu = effect_line(&shared, &mut pictures, "sepia", left_out);
+    assert_eq!(no_gpu, words::effect_left_out("sepia", &names, true).line);
+    let left_out = Outcome::LeftOut {
+        left_out: names[..1].to_vec(),
+        no_gpu: false,
+    };
+    let mut pictures = Pictures::default();
+    let declared = effect_line(&shared, &mut pictures, "sepia", left_out);
+    assert_eq!(
+        declared,
+        words::effect_left_out("sepia", &names[..1], false).line
+    );
     // a vtlook drawn whole reads the plain line
     let applied = effect_line(&shared, &mut pictures, "amber", Outcome::Applied);
     assert_eq!(applied, words::effect_vtlook("amber"));

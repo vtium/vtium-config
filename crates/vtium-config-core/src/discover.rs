@@ -165,17 +165,46 @@ impl Folders {
     /// The folders of this process's user: [`Folders::system`] with
     /// `$HOME` and `$XDG_DATA_HOME` from the environment, each taken only
     /// as an absolute path.
+    ///
+    /// A test build reads the system's folders where the test lays the
+    /// machine out (`places::test_machine_path`), so a test that runs
+    /// the binary never finds this machine's fonts.
     pub fn of_user(conf: Option<&str>) -> Folders {
         let absolute = |var: &str| {
             std::env::var_os(var)
                 .map(PathBuf::from)
                 .filter(|p| p.is_absolute())
         };
-        Folders::system(
+        let folders = Folders::system(
             conf,
             absolute("HOME").as_deref(),
             absolute("XDG_DATA_HOME").as_deref(),
-        )
+        );
+        #[cfg(any(test, feature = "test-hooks"))]
+        let folders = folders.read_at(&crate::places::test_machine_path);
+        folders
+    }
+
+    /// These folders with each of the system's folders read at `at` of
+    /// it, as a test build reads them. The folders that `font-paths`
+    /// names and the user's own stay as they are.
+    #[cfg(any(test, feature = "test-hooks"))]
+    fn read_at(self, at: &dyn Fn(&Path) -> PathBuf) -> Folders {
+        Folders {
+            folders: self
+                .folders
+                .into_iter()
+                .map(|f| match f.place {
+                    Place::System | Place::Vtium | Place::Console => Folder {
+                        path: at(&f.path),
+                        place: f.place,
+                    },
+                    Place::FontPaths | Place::User => f,
+                })
+                .collect(),
+            packages: at(&self.packages),
+            local: at(&self.local),
+        }
     }
 }
 
@@ -907,6 +936,43 @@ mod tests {
             ]
         );
         assert_eq!(f.folders[0].path, Path::new(PACKAGE_FONTS));
+    }
+
+    /// A test build reads each of the system's font folders where the
+    /// test lays the machine out, and leaves the folders that are the
+    /// test's already as they are: those `font-paths` names and the
+    /// user's own.
+    #[test]
+    fn a_test_build_reads_the_system_s_font_folders_where_the_test_lays_them_out() {
+        let system = Folders::system(
+            Some("font-paths=/t/paths\n"),
+            Some(Path::new("/t/home")),
+            None,
+        );
+        let root = Path::new("/m");
+        let read = system
+            .clone()
+            .read_at(&|p| root.join(p.strip_prefix("/").unwrap()));
+        let mut kept = Vec::new();
+        for (was, now) in system.folders.iter().zip(&read.folders) {
+            assert_eq!(was.place, now.place);
+            match was.place {
+                Place::System | Place::Vtium | Place::Console => {
+                    assert_eq!(now.path, root.join(was.path.strip_prefix("/").unwrap()));
+                }
+                Place::FontPaths | Place::User => kept.push(now.path.clone()),
+            }
+        }
+        assert_eq!(
+            kept,
+            [
+                PathBuf::from("/t/paths"),
+                PathBuf::from("/t/home/.local/share/fonts"),
+                PathBuf::from("/t/home/.fonts"),
+            ]
+        );
+        assert_eq!(read.packages, Path::new("/m/usr/share/fonts"));
+        assert_eq!(read.local, Path::new("/m/usr/local/share/fonts"));
     }
 
     /// A stand-in font helper that answers its first request, that the

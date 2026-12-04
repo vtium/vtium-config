@@ -10,15 +10,20 @@
 //! what came of them ([`App::settle_save`]): whether the privileged step
 //! said the save went through, or nothing is left unsaved. A kept look
 //! whose Save did not go through puts the console back, and the change
-//! stays in the draft.
+//! stays in the draft. Once Save's reload applied a kept look, the shell
+//! resets the console's colors, so the console draws the scheme the
+//! configuration now names.
 //!
 //! References:
 //! - ADR-1201 D4, its note of 2026-11-29: Enter makes the look the configuration's look and opens Save, and a Save that does not go through puts the console back.
 //! - ADR-1403 D11, its note of 2026-11-29 under "Quitting, Ctrl-C and the signals": the quit question, and `[s]` that saves, then quits.
 //! - ADR-1403 D8, its note of 2026-11-29 under "Save: the review, then sudo once": Keep opens the review at once.
+//! - ADR-1406 D9: once Save's reload applied a kept look, vtium-config resets the console's colors.
 
 use vtium_config_core::document::{self, ConfEdit, Edit};
 use vtium_config_core::ui::{Action, Effect};
+use vtium_config_core::vts::Reload;
+use vtium_settings::control::Answer;
 
 use super::{App, words};
 use crate::live::{self, leave, using};
@@ -55,6 +60,8 @@ pub struct AfterSave {
     seen: bool,
     /// Whether the privileged step said the save went through.
     saved: bool,
+    /// Whether a running vtium answered that it reloaded the saved files.
+    reloaded: bool,
 }
 
 impl App {
@@ -96,6 +103,7 @@ impl App {
             then: Then::Back(kept),
             seen: false,
             saved: false,
+            reloaded: false,
         });
         save::press(Press::Open, &mut self.shared, &mut self.nav)
     }
@@ -125,20 +133,27 @@ impl App {
             then: Then::Quit,
             seen: false,
             saved: false,
+            reloaded: false,
         });
         save::press(Press::Open, &mut self.shared, &mut self.nav)
     }
 
     /// Save's answer from the loop came, `came`: its screens open now, or
     /// the read of the installed file failed and nothing opens, or the
-    /// privileged step ended and said whether the save went through.
+    /// privileged step ended and said whether the save went through, and
+    /// whether a running vtium reloaded the saved files.
     pub(super) fn save_came(&mut self, came: &save::Came) {
         if let Some(a) = self.after_save.as_mut() {
             a.seen = true;
             if let save::Came::Saved(Ok(s)) = came
-                && matches!(s.step, save::Step::Done(_))
+                && let save::Step::Done(outcome) = &s.step
             {
                 a.saved = true;
+                a.reloaded = outcome.as_ref().is_some_and(|o| {
+                    o.reloaded
+                        .values()
+                        .any(|r| matches!(r, Reload::Answered(Answer::Ok(_))))
+                });
             }
         }
     }
@@ -146,7 +161,15 @@ impl App {
     /// After each event: once the Save the shell opened has shown and its
     /// screens have closed, the console goes back for a kept look whose
     /// save did not go through, and vtium-config quits after a save that
-    /// `[s]` on the quit question asked for.
+    /// `[s]` on the quit question asked for. Where a running vtium
+    /// reloaded a kept look's save, the console's colors are reset: a
+    /// color set on the console with OSC 4, 10 or 11 is a program's own,
+    /// which stays through a reload, so it would keep the console from
+    /// the saved scheme, and from any later reload's.
+    ///
+    /// References:
+    /// - ADR-1406 D9: Use's colors give way to the saved scheme after Save's reload.
+    /// - ADR-1406 D4: a color a program set stays until the program resets it.
     pub(super) fn settle_save(&mut self) -> Vec<Effect> {
         let open = self.shared.installs.running
             || self
@@ -172,6 +195,7 @@ impl App {
         let saved = a.saved || self.shared.document().count() == 0;
         match a.then {
             Then::Back(kept) if !saved => using::go_back(&mut self.shared, &mut self.live, &kept),
+            Then::Back(_) if a.reloaded => vec![Effect::Write(live::reset_colors())],
             Then::Quit if saved => self.quit(0),
             Then::Back(_) | Then::Quit => Vec::new(),
         }

@@ -1,21 +1,19 @@
-== map machine, 100×30: looks.look.typing (keys: 3 n)
+== map machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       used by no terminal 
+ big-copy                                                                       used by no terminal 
                                                                                                     
-   Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
-   Size           12 pt, from vtium.conf                                                            
+   Name           big-copy                                                                          
+   Font set       proof                                                                             
+   Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Smallest cell  any                                                                               
+ Saving applies a size to the consoles at once.                                                     
                                                                                                     
- A size applies when vtium starts again.                                                            
-                                                                                                    
- Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
-                                                                                                    
-                                                                                                    
+ Fonts by role                                                                     ○ not all active 
+   Text           JetBrains Mono                                 ✗ missing  [Enter] says why        
                                                                                                     
                                                                                                     
                                                                                                     
@@ -26,7 +24,9 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Made the look new-look. Type its name, then press [Enter].                                         
+                                                                                                    
+                                                                                                    
+ Copied the look big into big-copy. Type its name, then press [Enter].                              
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -60,30 +60,30 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== map machine, 80×25: looks.look.typing (keys: 3 n)
+== map machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                   used by no terminal 
+ big-copy                                                   used by no terminal 
                                                                                 
-   Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
-   Size           12 pt, from vtium.conf                                        
+   Name           big-copy                                                      
+   Font set       proof                                                         
+   Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Saving applies a size to the consoles at once.                                 
                                                                                 
- A size applies when vtium starts again.                                        
-                                                                                
- Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
-                                                                                
-                                                                                
+ Fonts by role                                                 ○ not all active 
+   Text           JetBrains Mono                   ✗ missing  [Enter] says why  
                                                                                 
                                                                                 
                                                                                 
                                                                                 
                                                                                 
- Made the look new-look. Type its name, then press [Enter].                     
+                                                                                
+                                                                                
+ Copied the look big into big-copy. Type its name, then press [Enter].          
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -112,24 +112,22 @@
 ................................................................................
 ................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr..................bbbbbbbbrrrrrr
-== large machine, 100×30: looks.look.typing (keys: 3 n)
+== large machine, 100×30: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- new-look                                                                       used by no terminal 
+ card0-copy                                                                     used by no terminal 
                                                                                                     
-   Name           new-look                                                                          
-   Font set       none, from vtium.conf                                                             
-   Size           12 pt, from vtium.conf                                                            
+   Name           card0-copy                                                                        
+   Font set       proof                                                                             
+   Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
+   Smallest cell  any                                                                               
+ Saving applies a size to the consoles at once.                                                     
                                                                                                     
- A size applies when vtium starts again.                                                            
-                                                                                                    
- Fonts by role                                                                         ● all active 
-   The font set names no font file vtium-config can check.                                          
-                                                                                                    
-                                                                                                    
+ Fonts by role                                                                     ○ not all active 
+   Text           proof                                          ✗ missing  [Enter] says why        
                                                                                                     
                                                                                                     
                                                                                                     
@@ -140,13 +138,15 @@
                                                                                                     
                                                                                                     
                                                                                                     
- Made the look new-look. Type its name, then press [Enter].                                         
+                                                                                                    
+                                                                                                    
+ Copied the look card0 into card0-copy. Type its name, then press [Enter].                          
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbb...........................................................................................
+.bbbbbbbbbb.........................................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -174,36 +174,36 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
-== large machine, 80×25: looks.look.typing (keys: 3 n)
+== large machine, 80×25: looks.look.typing (keys: 3 c)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 2 not saved
 ────────────────────────────────────────────────────────────────────────────────
- new-look                                                   used by no terminal 
+ card0-copy                                                 used by no terminal 
                                                                                 
-   Name           new-look                                                      
-   Font set       none, from vtium.conf                                         
-   Size           12 pt, from vtium.conf                                        
+   Name           card0-copy                                                    
+   Font set       proof                                                         
+   Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
+   Smallest cell  any                                                           
+ Saving applies a size to the consoles at once.                                 
                                                                                 
- A size applies when vtium starts again.                                        
-                                                                                
- Fonts by role                                                     ● all active 
-   The font set names no font file vtium-config can check.                      
-                                                                                
-                                                                                
+ Fonts by role                                                 ○ not all active 
+   Text           proof                            ✗ missing  [Enter] says why  
                                                                                 
                                                                                 
                                                                                 
                                                                                 
                                                                                 
- Made the look new-look. Type its name, then press [Enter].                     
+                                                                                
+                                                                                
+ Copied the look card0 into card0-copy. Type its name, then press [Enter].      
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
-.bbbbbbbb.......................................................................
+.bbbbbbbbbb.....................................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................

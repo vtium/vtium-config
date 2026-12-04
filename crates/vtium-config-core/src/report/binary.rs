@@ -19,7 +19,7 @@ const BINARIES: [(&str, bool); 2] = [
 
 /// The features a vtium build adds on top of minspec, as
 /// crates/vtium/Cargo.toml names them (a test holds them equal).
-pub const FEATURES: [&str; 9] = [
+pub const FEATURES: [&str; 10] = [
     "bidi",
     "filters",
     "gpu",
@@ -27,6 +27,7 @@ pub const FEATURES: [&str; 9] = [
     "libseat",
     "logind",
     "scroll-pan",
+    "session-processes",
     "smooth-scroll",
     "split",
 ];

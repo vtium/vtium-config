@@ -457,7 +457,7 @@ checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
 
 [[package]]
 name = "vtium-config-widgets"
-version = "0.1.0-alpha.13"
+version = "0.1.0-alpha.14"
 dependencies = [
  "ratatui-core",
  "vtium-font",
@@ -474,18 +474,18 @@ dependencies = [
 
 [[package]]
 name = "vtium-font"
-version = "0.1.0-alpha.13"
+version = "0.1.0-alpha.14"
 dependencies = [
  "miniz_oxide",
 ]
 
 [[package]]
 name = "vtium-parse"
-version = "0.1.0-alpha.13"
+version = "0.1.0-alpha.14"
 
 [[package]]
 name = "vtium-term"
-version = "0.1.0-alpha.13"
+version = "0.1.0-alpha.14"
 dependencies = [
  "vtium-parse",
 ]

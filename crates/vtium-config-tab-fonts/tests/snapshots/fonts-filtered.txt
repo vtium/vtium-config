@@ -1,16 +1,16 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Monospaced fonts ▾                  5 fonts · 4 active │ OpenType bitmaps                    
+ Show: Monospaced fonts ▾                  4 fonts · 3 active │ OpenType bitmaps                    
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ kind    Bitmap                      
+ ▾ Bitmap                         2 fonts · 1 active          │ kind    Bitmap                      
    ▾ OpenType bitmaps             1 font · 0 active           │ fonts   1 font · 0 active           
      ▸ Terminus                   ○ not active · Regular · 1 …│ has     1 family                    
-   ▸ Built into vtium             2 fonts · 2 active          │                                     
+   ▸ Built into vtium             1 font · 1 active           │                                     
  ▾ Outline                        2 fonts · 2 active          │ [Space] activates a family or one   
    ▸ Monospace                    2 fonts · 2 active          │ style, not a whole group, so a font 
   ─────────────────────────────────────────────────────────── │ set never takes in every font of a  
- ▸ Active fonts                   4 fonts                     │ kind. [Enter] opens the group.      
+ ▸ Active fonts                   3 fonts                     │ kind. [Enter] opens the group.      
                                                               │                                     
                                                               │                                     
                                                               │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,20 +59,20 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr...............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: Monospaced fonts ▾      5 fonts · 4 active │ OpenType bitmaps            
+ Show: Monospaced fonts ▾      4 fonts · 3 active │ OpenType bitmaps            
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 3 fonts · 2 active      │ kind    Bitmap              
+ ▾ Bitmap                 2 fonts · 1 active      │ kind    Bitmap              
    ▾ OpenType bitmaps     1 font · 0 active       │ fonts   1 font · 0 active   
      ▸ Terminus           ○ not active · Regular …│ has     1 family            
-   ▸ Built into vtium     2 fonts · 2 active      │                             
+   ▸ Built into vtium     1 font · 1 active       │                             
  ▾ Outline                2 fonts · 2 active      │ [Space] activates a family  
    ▸ Monospace            2 fonts · 2 active      │ or one style, not a whole   
   ─────────────────────────────────────────────── │ group, so a font set never  
- ▸ Active fonts           4 fonts                 │ takes in every font of a    
+ ▸ Active fonts           3 fonts                 │ takes in every font of a    
                                                   │ kind. [Enter] opens the     
                                                   │ group.                      
                                                   │                             
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,13 +111,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: Monospaced fonts ▾             1502 fonts · 602 active │ Console fonts (PSF)                 
+ Show: Monospaced fonts ▾             1501 fonts · 601 active │ Console fonts (PSF)                 
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         702 fonts · 302 active      │ kind    Bitmap                      
+ ▾ Bitmap                         701 fonts · 301 active      │ kind    Bitmap                      
    ▾ Console fonts (PSF)          350 fonts · 300 active      │ fonts   350 fonts · 300 active      
      ▸ Family 0000                ● active · Regular · 1 file │ has     350 families                
      ▸ Family 0012                not usable yet · Regular · …│                                     
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More                [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [p] Preview  [.] More           [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,13 +173,13 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr...............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrrr.bbbrrrrrr..........bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: Monospaced fonts ▾ 1502 fonts · 602 active │ Console fonts (PSF)         
+ Show: Monospaced fonts ▾ 1501 fonts · 601 active │ Console fonts (PSF)         
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 702 fonts · 302 active  │ kind    Bitmap              
+ ▾ Bitmap                 701 fonts · 301 active  │ kind    Bitmap              
    ▾ Console fonts (PSF)  350 fonts · 300 active  │ fonts   350 fonts · 300 ac… 
      ▸ Family 0000        ● active · Regular · 1 …│ has     350 families        
      ▸ Family 0012        not usable yet · Regula…│                             
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr

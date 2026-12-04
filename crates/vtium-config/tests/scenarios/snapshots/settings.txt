@@ -8,9 +8,9 @@
    Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default     
    Key bindings                  18  │   font-paths             unset                   default     
    Session and terminal          10  │   font-engine            unset                   default     
-   Consoles and the VT            4  │   font-ligatures         off                     default     
+   Consoles and the VT            4  │   font-ligatures         on                      default     
    On-screen display and notices 10  │ Font size and spacing                                        
-   Displays                      12  │   font-size              12                                  
+   Displays                      17  │   font-size              12                                  
    Power and blanking             5  │   font-hinting           unset                   default     
    Images                        12  │   font-line-spacing      unset                   default     
    Running vtium                  5  │ Box drawing and block characters                             
@@ -28,7 +28,7 @@
                                      │   blink-text             partial                 default     
   The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit 
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbbbrrrrrr.bbbrrrrrr
 == map machine, 80×25: settings (keys: 5)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -70,9 +70,9 @@
    Keyboard and mouse 18  │   font-frits             /etc/vtium/fonts   default 
    Key bindings       18  │   font-paths             unset              default 
    Session and termi… 10  │   font-engine            unset              default 
-   Consoles and the …  4  │   font-ligatures         off                default 
+   Consoles and the …  4  │   font-ligatures         on                 default 
    On-screen display… 10  │ Font size and spacing                               
-   Displays           12  │   font-size              12                         
+   Displays           17  │   font-size              12                         
    Power and blanking  5  │   font-hinting           unset              default 
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
@@ -85,7 +85,7 @@
                           │   glyph-source-legacy    unset              default 
   The console's font and its size, who draws box-drawing and block characters,… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large machine, 100×30: settings (keys: 5)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -122,9 +122,9 @@
    Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default     
    Key bindings                  18  │   font-paths             unset                   default     
    Session and terminal          10  │   font-engine            unset                   default     
-   Consoles and the VT            4  │   font-ligatures         off                     default     
+   Consoles and the VT            4  │   font-ligatures         on                      default     
    On-screen display and notices 10  │ Font size and spacing                                        
-   Displays                      12  │   font-size              12                                  
+   Displays                      17  │   font-size              12                                  
    Power and blanking             5  │   font-hinting           unset                   default     
    Images                        12  │   font-line-spacing      unset                   default     
    Running vtium                  5  │ Box drawing and block characters                             
@@ -142,7 +142,7 @@
                                      │   blink-text             partial                 default     
   The console's font and its size, who draws box-drawing and block characters, how blinking text l… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit 
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr............bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr......................bbbbbrrrrrr.bbbrrrrrr
 == large machine, 80×25: settings (keys: 5)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -184,9 +184,9 @@
    Keyboard and mouse 18  │   font-frits             /etc/vtium/fonts   default 
    Key bindings       18  │   font-paths             unset              default 
    Session and termi… 10  │   font-engine            unset              default 
-   Consoles and the …  4  │   font-ligatures         off                default 
+   Consoles and the …  4  │   font-ligatures         on                 default 
    On-screen display… 10  │ Font size and spacing                               
-   Displays           12  │   font-size              12                         
+   Displays           17  │   font-size              12                         
    Power and blanking  5  │   font-hinting           unset              default 
    Images             12  │   font-line-spacing      unset              default 
    Running vtium       5  │ Box drawing and block characters                    
@@ -199,7 +199,7 @@
                           │   glyph-source-legacy    unset              default 
   The console's font and its size, who draws box-drawing and block characters,… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help   [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

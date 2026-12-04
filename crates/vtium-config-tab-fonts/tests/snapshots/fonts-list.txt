@@ -1,11 +1,11 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ DejaVu Sans Mono Regular            
+ Show: All fonts ▾                         6 fonts · 3 active │ DejaVu Sans Mono Regular            
  ○ not all active · workstation's fonts: 1 missing            │                                     
- ▾ Bitmap                         3 fonts · 2 active          │ file    DejaVuSansMono.ttf          
+ ▾ Bitmap                         2 fonts · 1 active          │ file    DejaVuSansMono.ttf          
    ▸ OpenType bitmaps             1 font · 0 active           │ folder  /usr/share/fonts/TTF        
-   ▸ Built into vtium             2 fonts · 2 active          │ kind    outline, monospaced, box d… 
+   ▸ Built into vtium             1 font · 1 active           │ kind    outline, monospaced, box d… 
  ▾ Outline                        4 fonts · 2 active          │ covers  Latin, Greek, Cyrillic      
    ▾ Monospace                    2 fonts · 2 active          │ sizes   any                         
      ▸ Cullet Mono                ● active · Regular · 1 file │ state   ● active                    
@@ -16,7 +16,7 @@
  ▾ Not installed                  a font set names it         │                                     
    JetBrains Mono                 ✗ missing · big             │                                     
   ─────────────────────────────────────────────────────────── │                                     
- ▸ Active fonts                   4 fonts                     │                                     
+ ▸ Active fonts                   3 fonts                     │                                     
 ┌ sample characters ────────────────────────────────────────┐ │                                     
 │                                                           │ │                                     
 │                                                           │ │                                     
@@ -28,7 +28,7 @@
 │                                                           │ │                                     
 └───────────────────────────────────────────────────────────┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -59,15 +59,15 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾             7 fonts · 4 active │ DejaVu Sans Mono Regular    
+ Show: All fonts ▾             6 fonts · 3 active │ DejaVu Sans Mono Regular    
  ○ not all active · workstation's fonts: 1 missing│                             
- ▾ Bitmap                 3 fonts · 2 active      │ file    DejaVuSansMono.ttf  
+ ▾ Bitmap                 2 fonts · 1 active      │ file    DejaVuSansMono.ttf  
    ▸ OpenType bitmaps     1 font · 0 active       │ folder  /usr/share/fonts/T… 
-   ▸ Built into vtium     2 fonts · 2 active      │ kind    outline, monospace… 
+   ▸ Built into vtium     1 font · 1 active       │ kind    outline, monospace… 
  ▾ Outline                4 fonts · 2 active      │ covers  Latin, Greek, Cyri… 
    ▾ Monospace            2 fonts · 2 active      │ sizes   any                 
      ▸ Cullet Mono        ● active · Regular · 1 …│ state   ● active            
@@ -85,7 +85,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └───────────────────────────────────────────────┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -111,17 +111,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..............bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                    3002 fonts · 902 active │ Family 0004 Regular                 
+ Show: All fonts ▾                    3001 fonts · 901 active │ Family 0004 Regular                 
  ○ not all active · lab's fonts: 1 missing                    │                                     
- ▾ Bitmap                         1202 fonts · 402 active     │ file    Family0004-Regular.ttf      
+ ▾ Bitmap                         1201 fonts · 401 active     │ file    Family0004-Regular.ttf      
    ▸ Console fonts (PSF)          350 fonts · 300 active      │ folder  /usr/share/fonts/family-000 
    ▸ Proportional                 500 fonts · 100 active      │ kind    outline, monospaced, Nerd … 
    ▸ Symbols and glyphs           350 fonts · 0 active        │ covers  Hebrew, Arabic              
-   ▸ Built into vtium             2 fonts · 2 active          │ sizes   any                         
+   ▸ Built into vtium             1 font · 1 active           │ sizes   any                         
  ▾ Outline                        1800 fonts · 500 active     │ state   ● active                    
    ▾ Monospace                    400 fonts · 300 active      │ trust   trusted                     
      ▾ Family 0004                ● active · Regular · 1 file │ set by  batch.conf lists it.        
@@ -142,7 +142,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 │                                   ││                      │ │                                     
 └───────────────────────────────────┘└─────── 1 more script ┘ │                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More         [F10] Menu  [q] Quit 
+ [Space] Deactivate  [Ctrl+F] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B.......................................
 ....................................................................................................
@@ -173,17 +173,17 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾        3002 fonts · 902 active │ Family 0004 Regular         
+ Show: All fonts ▾        3001 fonts · 901 active │ Family 0004 Regular         
  ○ not all active · lab's fonts: 1 missing        │                             
- ▾ Bitmap                 1202 fonts · 402 active │ file    Family0004-Regular… 
+ ▾ Bitmap                 1201 fonts · 401 active │ file    Family0004-Regular… 
    ▸ Console fonts (PSF)  350 fonts · 300 active  │ folder  /usr/share/fonts/f… 
    ▸ Proportional         500 fonts · 100 active  │ kind    outline, monospace… 
    ▸ Symbols and glyphs   350 fonts · 0 active    │ covers  Hebrew, Arabic      
-   ▸ Built into vtium     2 fonts · 2 active      │ sizes   any                 
+   ▸ Built into vtium     1 font · 1 active       │ sizes   any                 
  ▾ Outline                1800 fonts · 500 active │ state   ● active            
    ▾ Monospace            400 fonts · 300 active  │ trust   trusted             
      ▾ Family 0004        ● active · Regular · 1 …│ set by  batch.conf lists i… 
@@ -199,7 +199,7 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..................
 │                                               │ │                             
 └─────────────────────────────── 2 more scripts ┘ │                             
 ────────────────────────────────────────────────────────────────────────────────
- [Space] Deactivate  [?] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit 
+ [Space] Deactivate  [Ctrl+S] Save  [.] More               [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B..........rrrXrrr.B........B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrrrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
+.bbbbbbbrrrrrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..............bbbbbrrrrrr.bbbrrrrrr

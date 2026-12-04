@@ -57,6 +57,7 @@ use vtium_config_core::ui::{
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
 use vtium_config_widgets::tab::{FindItem, Tab};
+use vtium_settings::looks::BuiltinLook;
 
 use crate::page::layout::{Layout, Obj, Slot};
 use crate::page::{Model, Move, State};
@@ -132,10 +133,12 @@ impl FlowTab {
         let text = shared.document().text();
         let revising = self.state.revising.as_ref();
         let mut kept = self.model.borrow_mut();
+        let preview = page::can_preview(shared);
         if let Some(c) = kept.as_ref()
             && c.text == text
             && c.present == shared.present
             && c.revising.as_ref() == revising
+            && c.model.preview == preview
         {
             return Rc::clone(&c.model);
         }
@@ -369,25 +372,13 @@ impl Tab<Shared, Action, Command> for FlowTab {
         asked
     }
 
-    /// The node's buttons, where a card's list box offers `?` only while
-    /// its line has more choices than it shows.
+    /// The node's buttons, as the key table gives them. A card's list box
+    /// shows `[Ctrl+F] Search` however many choices it holds.
     ///
     /// References:
-    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
-    ///   search shows `[?] Search`.
-    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
-        let mut rows = contract::buttons(self.node());
-        let searches = match &self.level {
-            Level::Card(card) => {
-                let model = self.model(shared);
-                edit::card::list_offers_search(card, &self.state.new, &model, self.viewer())
-            }
-            _ => false,
-        };
-        if !searches {
-            rows.retain(|r| r.id != "question.layer.list");
-        }
-        rows
+    /// - ADR-1403 D11, its note of 2026-12-02: Ctrl+F opens a list box's search on any list box whose node names fields.
+    fn bar(&self, _shared: &Shared) -> Vec<&'static Row> {
+        contract::buttons(self.node())
     }
 
     fn full_text(&self, shared: &Shared) -> Option<String> {
@@ -431,6 +422,15 @@ impl Tab<Shared, Action, Command> for FlowTab {
             Level::Label { .. } => None,
             Level::Card(card) => edit::card::full_text(&model, &self.state.new, card),
             Level::Maker(maker) => edit::makers::full_text(&model, maker),
+        }
+    }
+
+    /// The search of a card's open list box, which the shell draws in the
+    /// search row.
+    fn search(&self) -> Option<&vtium_config_widgets::search::Search> {
+        match &self.level {
+            Level::Card(card) => card.list().and_then(|l| l.filter()),
+            _ => None,
         }
     }
 
@@ -541,12 +541,12 @@ impl FlowTab {
                 say(words::NEW_PATH_CLEARED)
             }
             "d.view.flow" => vec![Command::Effect(Effect::Desk(Op::Devices))],
-            "p.view.flow" => match shared.console.live {
-                Live::On | Live::OpsOff => {
-                    say_more(words::PREVIEW_LATER, words::PREVIEW_LATER_MORE)
-                }
-                Live::Asking => say(words::PREVIEW_ASKING),
-                Live::NotVtium => say(words::PREVIEW_NOT_HERE),
+            // the loop hands back how the preview `p` asked for ended
+            "p.view.flow" => match (&action.carries, shared.console.live) {
+                (Carries::Previewed(done), _) => self.previewed(shared, model, done),
+                (_, Live::On | Live::OpsOff) => self.preview(shared, model),
+                (_, Live::Asking) => say(words::PREVIEW_ASKING),
+                (_, Live::NotVtium) => say(words::PREVIEW_NOT_HERE),
             },
             "click-box.view.flow" => self.click(model, layout, &action.carries),
             "a.view.flow" => self.add(shared, model),
@@ -642,12 +642,19 @@ impl FlowTab {
                     .find(|x| x.name == l.as_deref().unwrap_or("default"))
                     .map(|x| x.frit.clone())
                     .filter(|f| !f.is_empty());
-                match frit {
-                    Some(frit) => vec![Command::Request(Request::Show {
+                // a built-in look other than `default` names its own font,
+                // which the top level's settings do not change
+                let built_in = l
+                    .as_deref()
+                    .filter(|l| *l != "default")
+                    .and_then(BuiltinLook::named);
+                match (frit, built_in) {
+                    (Some(frit), _) => vec![Command::Request(Request::Show {
                         tab: "looks",
                         name: frit,
                     })],
-                    None => say(words::DEFAULT_LOOK_ABOUT),
+                    (None, Some(look)) => say(words::built_in_look_about(look.name())),
+                    (None, None) => say(words::DEFAULT_LOOK_ABOUT),
                 }
             }
             Obj::Doc(_, Slot::Display(_) | Slot::Input(_))

@@ -8,9 +8,9 @@
    VTs                         ┌────────────────┐
    Consoles                    │ ○ default look │
    Login                       │ ● big          │ogin -p
-   When its screen is unplugged└────────────────┘ns running
-   Switch on Enter                off
-
+   When its screen is unplugged│ ○ vt-console   │ns running
+   Switch on Enter             │ ○ builtin      │
+                               └────────────────┘
    What a path joins changes only when you revise it: [e].
 
  WHAT THIS TERMINAL DRAWS
@@ -22,4 +22,4 @@
 
 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit

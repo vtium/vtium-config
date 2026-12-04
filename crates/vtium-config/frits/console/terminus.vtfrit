@@ -1,7 +1,8 @@
 # terminus: Terminus, a bitmap font drawn for reading on a console, at all
-# nine of its heights from 12 to 32 pixels, regular and bold. This is the
-# font set vtium draws when no font is named. Drawing it needs no outline
-# rendering, so it suits a small or slow machine.
+# nine of its heights from 12 to 32 pixels, regular and bold. With no font
+# named, the minspec builds draw it, and the other builds draw it when
+# Cullet Mono cannot. Drawing it needs no outline rendering, so it suits a
+# small or slow machine.
 #
 # Each source= line and its strike= lines are one font at several heights,
 # and vtium draws each character cell from the tallest strike that fits it.

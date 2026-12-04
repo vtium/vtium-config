@@ -2,7 +2,7 @@
 //! in a frit at the pixel height a size gives, as an RGBA picture.
 //!
 //! The glyph engine runs where the console runs it, in the helper the
-//! console starts, `vtium-config serve`, under the helper's own sandbox:
+//! console starts, `vtium-font-helper`, under the helper's own sandbox:
 //! [`draw`] starts it, asks it for the frit's cell at the height, then for
 //! the specimen's characters at that cell, and lays out the glyphs it
 //! answers with. The TUI's process parses no font, only the glyph chunk
@@ -19,6 +19,7 @@
 
 mod card;
 mod draw;
+mod gpu;
 mod helper;
 mod lines;
 pub mod pointers;
@@ -28,12 +29,15 @@ mod sources;
 
 use std::time::Duration;
 
-pub use card::{CardAsk, Laid, LaidCell, asks, draw_laid, lay_out_card};
+pub use card::{
+    CardAsk, Laid, LaidCell, asks, braille_source, draw_laid, frit_braille_source, lay_out_card,
+};
+pub use gpu::GlAt;
 pub use helper::Helper;
 pub(crate) use helper::{frame, start_as};
 pub use lines::{DETAIL, LINES, SCRIPT_LINE, detail_lines, lines};
 pub use sample::{Sample, Summary, detail, draw, drawn_cell, own_cell, sample, screen};
-pub use shot::{Filter, Filtered, Outcome, Shot, shown, through};
+pub use shot::{Filter, Filtered, Outcome, SchemeColors, Shot, shown, through, through_at};
 pub use sources::{Found, Sources, found_of, sources_through, warnings_of};
 
 use draw::{MARK, PAPER, outline};

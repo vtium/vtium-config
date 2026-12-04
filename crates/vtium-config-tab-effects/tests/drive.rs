@@ -20,7 +20,7 @@ use common::{SIZES, Searching, act, click, machines, repeat, rows_of, screen, sc
 use vtium_config_core::batch::Change as BatchChange;
 use vtium_config_core::document::{Change as DocChange, Edit};
 use vtium_config_core::fixture;
-use vtium_config_core::found::effects::{self, Group};
+use vtium_config_core::found::effects::{Built, Group, Paths};
 use vtium_config_core::preview::{Applied, Previewed, Shows};
 use vtium_config_core::ui::{Action, Change, Command, Request, Shared};
 use vtium_config_tab_effects::list::{self, Item};
@@ -106,8 +106,13 @@ fn every_row_of_the_tab_s_nodes_is_answered_without_a_panic() {
                         );
                     }
                     assert!(
-                        ["effects", "effects.filter", "effects.effect", "any.search"]
-                            .contains(&tab.node()),
+                        [
+                            "effects",
+                            "effects.filter",
+                            "effects.effect",
+                            "any.search.list"
+                        ]
+                        .contains(&tab.node()),
                         "{node} {} left the tab's nodes for {}",
                         row.id,
                         tab.node()
@@ -148,7 +153,7 @@ fn the_large_machine_s_list_scrolls_to_its_last_item_and_back() {
             screen(&tab, &shared, w, h, true);
             assert!(seen(&tab), "the highlighted item left the window");
         }
-        assert!(text.contains("spatial filter · planned"), "{text}");
+        assert!(text.contains("spatial filter · GPU"), "{text}");
         act(&mut tab, &shared, "pgup.view");
         act(&mut tab, &shared, "home.view");
         assert_eq!(tab.highlighted(&shared), None);
@@ -252,7 +257,7 @@ fn a_search_that_matches_nothing_highlights_and_previews_nothing() {
     assert!(matches!(wanted.shows, Shows::Effect(Applied::Nothing)));
     assert!(wanted.place.is_none());
     // the tab's own keys reach it while the row is open, and act on no item
-    assert!(act(&mut tab, &shared, "question.view").is_empty());
+    assert!(act(&mut tab, &shared, "ctrl-f.view.search").is_empty());
     assert_eq!(tab.node(), "effects");
 }
 
@@ -319,21 +324,23 @@ fn the_detail_scrolls_under_its_title_and_esc_goes_back_to_the_same_item() {
     assert_eq!(rows_of(&screen(&tab, &shared, 80, 25, true)), first);
     act(&mut tab, &shared, "esc.layer");
     assert_eq!(tab.node(), "effects");
-    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(6)));
     assert!(
         first.iter().any(|r| r.contains("Filter scanlines")),
         "{first:#?}"
     );
 }
 
-// The group of filters lists every filter vtium declares, though no
-// vtlook of the screen map's machine names a spatial one: the color
-// filters built, then the planned spatial filters, each marked in words.
-// Beside the list, a planned filter says that vtium reads it and does
-// nothing yet, in one line at 80 columns, with its settings and defaults;
-// its detail and F1 give the rest, and Space and Find say what it is.
+// The group of filters lists every filter vtium knows: the color filters,
+// drawn on both paths, then the spatial filters, each marked in words
+// with the paths that draw it. The package's scanlines is drawn on both
+// paths, curvature on the GPU path, and crt, which has no shader file, is
+// declared. Beside the list, a filter says in one line at 80 columns
+// where vtium draws it, with its settings and defaults from its shader's
+// header; its detail and F1 give the rest, and Space and Find say what it
+// is.
 #[test]
-fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
+fn the_group_of_filters_says_which_paths_draw_each_filter() {
     let shared = fixture::padnoir::shared();
     let mut tab = Effects::new(false);
     screen(&tab, &shared, 80, 25, false);
@@ -353,10 +360,12 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
             "tint",
             "color-blind",
             "cube",
+            "levels",
             "scanlines",
             "sharpen",
             "mask",
             "curvature",
+            "glow",
             "crt"
         ]
     );
@@ -367,21 +376,26 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
             .cloned()
             .unwrap_or_else(|| panic!("no row {name}\n{}", text.join("\n")))
     };
-    assert!(row("gamma").contains("color, built"), "{}", row("gamma"));
-    assert!(
-        row("curvature").contains("spatial, planned"),
-        "{}",
-        row("curvature")
-    );
-    repeat(&mut tab, &shared, "down.view", 6);
-    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(5)));
+    let marks = [
+        ("gamma", "color: CPU+GPU"),
+        ("scanlines", "spatial: CPU+GPU"),
+        ("mask", "spatial: CPU+GPU"),
+        ("curvature", "spatial: GPU"),
+        ("crt", "spatial: no file"),
+    ];
+    for (name, said) in marks {
+        assert!(row(name).contains(said), "{}", row(name));
+    }
+    repeat(&mut tab, &shared, "down.view", 7);
+    assert_eq!(tab.highlighted(&shared), Some(Item::Filter(6)));
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
+    let both = Built::Drawn(Paths::BOTH);
     for said in [
         "Show: Filters ▾",
-        "scanlines  spatial filter · planned",
-        words::DOES_PLANNED,
+        "scanlines  spatial filter · CPU+GPU",
+        words::does(both),
         "period     3",
-        "in no vtlook",
+        "in vtlooks crt",
     ] {
         assert!(all.contains(said), "{said:?}\n{all}");
     }
@@ -389,7 +403,9 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
         panic!("no full text");
     };
     assert!(
-        f1.contains("strength   0.3      number, 0 to 1: how much each line darkens"),
+        f1.contains(
+            "strength   0.3      number, 0 to 1: How much each line darkens: 0 leaves it, 1 makes it black."
+        ),
         "{f1}"
     );
     let made = act(&mut tab, &shared, "space.view.resources");
@@ -402,17 +418,25 @@ fn the_group_of_filters_shows_each_planned_filter_though_no_vtlook_names_it() {
     let detail = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
     for said in [
         "Filter scanlines",
-        "spatial: runs on the GPU path only, before the turn",
-        "vtium reads it but does not",
+        "spatial: runs before the turn",
+        words::does(both),
+        "/usr/share/vtium/shaders/scanlines.vtshader",
         words::D_NAMED,
     ] {
         assert!(detail.contains(said), "{said:?}\n{detail}");
     }
     let find = tab.find_items(&shared);
-    let crt = find.iter().find(|i| i.name == "crt");
+    let crt: Vec<Option<&str>> = find
+        .iter()
+        .filter(|i| i.name == "crt")
+        .map(|i| i.description.as_deref())
+        .collect();
     assert_eq!(
-        crt.and_then(|i| i.description.clone()).as_deref(),
-        Some("spatial filter, planned")
+        crt,
+        [
+            Some("vtlook, preset"),
+            Some("spatial filter, declared, no shader file")
+        ]
     );
     // no picture: the filters' group previews nothing
     act(&mut tab, &shared, "esc.layer");
@@ -568,7 +592,7 @@ fn f1_gives_the_highlighted_vtlook_s_error_whole() {
         panic!("no full text");
     };
     assert!(
-        text.contains("needs gamma, contrast, tint, color-blind or cube"),
+        text.contains("needs gamma, contrast, tint, color-blind, cube or levels"),
         "{text}"
     );
 }
@@ -586,7 +610,7 @@ fn find_lists_every_effect_and_its_enter_highlights_one() {
             effects.vtlooks.len()
                 + effects.maps.len()
                 + effects.shaders.len()
-                + effects::known().len(),
+                + effects.filters.len(),
             "{machine}"
         );
         assert!(items.iter().all(|i| i.place == "Effects"));
@@ -677,27 +701,135 @@ fn the_preview_draws_in_the_font_of_the_console_s_terminal_s_look() {
     }
 }
 
+// A vtlook that names a filter vtium declares with no shader file is
+// marked so in words, which show without color: the vtlook reads, so it
+// has no error, and one that also names a spatial filter vtium does not
+// know has both marks.
 #[test]
-fn a_planned_filter_is_marked_planned_without_color() {
+fn a_filter_with_no_shader_file_is_marked_without_color() {
     let shared = fixture::large::shared();
     let mut tab = Effects::new(false);
     screen(&tab, &shared, 80, 25, false);
     let at = index_of(&tab, &shared, "look-004");
     repeat(&mut tab, &shared, "down.view", at + 1);
     let text = rows_of(&screen(&tab, &shared, 80, 25, false));
-    let row = text
-        .iter()
-        .find(|r| r.starts_with("  look-004 "))
-        .unwrap_or_else(|| panic!("no row\n{}", text.join("\n")));
-    // a vtlook that names a planned filter reads, so it has no error; one
-    // that also names a spatial filter vtium does not declare has both
-    assert!(row.contains("planned") && !row.contains("error"), "{row}");
+    let look = Item::Vtlook(at);
+    assert_eq!(
+        list::marks(&shared, look).0,
+        format!("preset, {}", words::NO_SHADER_FILE)
+    );
     let broken = Item::Vtlook(index_of(&tab, &shared, "look-024"));
-    assert_eq!(list::marks(&shared, broken).0, "preset, planned, error");
+    assert_eq!(
+        list::marks(&shared, broken).0,
+        format!("preset, {}, {}", words::NO_SHADER_FILE, words::ERROR)
+    );
     let all = text.join("\n");
-    assert!(all.contains("scanlines (planned)"), "{all}");
-    assert!(all.contains("scanlines  planned"), "{all}");
+    assert!(all.contains(&words::chain_declared("scanlines")), "{all}");
+    assert!(all.contains("scanlines  no shader file"), "{all}");
     act(&mut tab, &shared, "enter.view.effects");
     let all = rows_of(&screen(&tab, &shared, 80, 25, false)).join("\n");
-    assert!(all.contains("scanlines  planned"), "{all}");
+    assert!(all.contains("scanlines  no shader file"), "{all}");
+}
+
+// Find says which vtlooks, shaders and filters are animated: the fact of
+// a vtlook that holds a shader that reads the time or its previous frame
+// carries the mark, as its row does, and the description of each such
+// shader and of its filter says so, as their details do. A still
+// vtlook, shader or filter says nothing of motion, and F1 on an animated
+// vtlook gives its line of cost whole.
+#[test]
+fn find_and_f1_say_what_is_animated() {
+    let mut shared = fixture::padnoir::shared();
+    fixture::found::animated(&mut shared.found.effects);
+    let tab = Effects::new(true);
+    let find = tab.find_items(&shared);
+    let item = |name: &str, kind: &str| {
+        find.iter()
+            .find(|i| i.name == name && i.description.as_deref().is_some_and(|d| d.contains(kind)))
+            .unwrap_or_else(|| panic!("no {kind} {name}"))
+    };
+    for name in ["rolling", "trails"] {
+        assert!(
+            item(name, "vtlook").fact.ends_with(words::ANIMATED),
+            "{name}: {}",
+            item(name, "vtlook").fact
+        );
+    }
+    assert!(!item("amber", "vtlook").fact.contains(words::ANIMATED));
+    assert!(!item("crt", "vtlook").fact.contains(words::ANIMATED));
+    for name in ["roll.vtshader", "trail.vtshader"] {
+        assert_eq!(
+            item(name, "shader").description.as_deref(),
+            Some(words::find_shader(true))
+        );
+    }
+    assert_eq!(
+        item("scanlines.vtshader", "shader").description.as_deref(),
+        Some(words::find_shader(false))
+    );
+    let gpu = Built::Drawn(Paths {
+        cpu: false,
+        gpu: true,
+    });
+    let spatial = vtium_render::filter::Layer::Spatial;
+    assert_eq!(
+        item("roll", "filter").description,
+        Some(words::find_filter(spatial, gpu, true))
+    );
+    assert_eq!(
+        item("curvature", "filter").description,
+        Some(words::find_filter(spatial, gpu, false))
+    );
+    // the detail of the shader roll and of its filter says what it reads
+    // and what it costs, and the detail of a still shader says nothing
+    let effects = &shared.found.effects;
+    let shader = |name: &str| {
+        effects
+            .shaders
+            .iter()
+            .position(|s| s.resource.path.file_name().is_some_and(|n| n == name))
+            .map(Item::Shader)
+            .unwrap_or_else(|| panic!("no shader {name}"))
+    };
+    let filter = |name: &str| {
+        effects
+            .filters
+            .iter()
+            .position(|k| k.declaration.name == name)
+            .map(Item::Filter)
+            .unwrap_or_else(|| panic!("no filter {name}"))
+    };
+    let detail = |item| {
+        let lines = vtium_config_tab_effects::detail::lines(&shared, item, usize::MAX);
+        vtium_config_tab_effects::chain::plain(&lines)
+    };
+    let time = vtium_config_core::found::effects::Motion {
+        time: true,
+        feedback: false,
+    };
+    for item in [shader("roll.vtshader"), filter("roll")] {
+        assert!(
+            detail(item).contains(&words::shader_motion(time)),
+            "{}",
+            detail(item)
+        );
+    }
+    for item in [shader("scanlines.vtshader"), filter("scanlines")] {
+        assert!(!detail(item).contains(words::D_MOTION), "{}", detail(item));
+    }
+    // the facts beside the list of the filter roll say the same in two
+    // short lines
+    let facts = vtium_config_tab_effects::chain::plain(&vtium_config_tab_effects::chain::lines(
+        &shared,
+        Some(filter("roll")),
+        usize::MAX,
+    ));
+    assert!(facts.contains(words::reads_motion(time)), "{facts}");
+    assert!(facts.contains(words::ANIMATED_COST), "{facts}");
+    let rolling = on(&shared, "rolling");
+    let f1 = rolling.full_text(&shared).unwrap_or_default();
+    assert!(f1.contains(words::ANIMATED_COST), "{f1}");
+    let amber = on(&shared, "amber");
+    let f1 = amber.full_text(&shared).unwrap_or_default();
+    assert!(!f1.contains(words::ANIMATED_COST), "{f1}");
 }

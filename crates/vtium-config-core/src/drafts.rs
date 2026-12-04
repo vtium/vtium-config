@@ -4,6 +4,7 @@
 //! hands the draft and its changes to the active resources to `apply DIR`
 //! and keeps the file it replaced in the installed history.
 
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -167,6 +168,28 @@ pub struct Checked {
 }
 
 impl Checked {
+    /// What the check found, from its verdict and the lines it wrote on
+    /// standard error, `stderr`, and on standard output, `stdout`. The
+    /// check exits 0 only when it counts no problem, so a line on standard
+    /// error after a check that passed is a log line of a part the check
+    /// ran, such as the font helper saying that this kernel lacks
+    /// landlock. vtium-config keeps such a line among the notes, before
+    /// the check's own, and counts no problem.
+    pub fn of(verdict: Verdict, stderr: Vec<String>, stdout: Vec<String>) -> Checked {
+        if verdict == Verdict::Passed {
+            return Checked {
+                verdict,
+                problems: Vec::new(),
+                notes: stderr.into_iter().chain(stdout).collect(),
+            };
+        }
+        Checked {
+            verdict,
+            problems: stderr,
+            notes: stdout,
+        }
+    }
+
     /// How many problems the status line counts: each problem line, not
     /// the lines that say what an error drops. Those end with one of
     /// vtium's own words for what an error drops.
@@ -606,6 +629,7 @@ impl Session<'_> {
     ///
     /// References:
     /// - ADR-1403 D8, "A draft's font set changes": one `--with-frit` for each frit the folder adds or replaces, and one `--without-frit` for each frit it removes, and the same for color schemes with `--with-palette` and `--without-palette`.
+    /// - ADR-1205 D4, "An upgrade activates what the package newly ships": one `--with-active` for each resource the draft activates.
     pub fn check(&self, name: &str, text: &str, shown: &Path) -> Result<Checked, Fail> {
         let copy = crate::apply::Copy::new("vtium.conf", text.as_bytes()).map_err(Fail::File)?;
         let (changes, _) = self.frit_changes(name)?;
@@ -642,6 +666,13 @@ impl Session<'_> {
                 command.arg("--without-palette").arg(&change.name);
             }
         }
+        // a resource the draft activates counts as active, so a look whose
+        // shader the draft activates is checked as it will draw
+        for (path, change) in self.store.batch_changes(name)?.iter() {
+            if change == crate::batch::Change::Activate {
+                command.arg("--with-active").arg(path);
+            }
+        }
         let ran = command
             .arg(&copy.path)
             .stdin(std::process::Stdio::null())
@@ -655,11 +686,11 @@ impl Session<'_> {
                 .map(|l| l.replace(&copied, &shown))
                 .collect()
         };
-        Ok(Checked {
-            verdict: Verdict::of(ran.status),
-            problems: lines(&ran.stderr),
-            notes: lines(&ran.stdout),
-        })
+        Ok(Checked::of(
+            Verdict::of(ran.status),
+            lines(&ran.stderr),
+            lines(&ran.stdout),
+        ))
     }
 
     /// Readies the draft `name`, `text`, for an install: refuses it when
@@ -835,28 +866,43 @@ impl Session<'_> {
         }))
     }
 
-    /// Hands `plan` to the privileged step, `apply DIR`: at once as root,
-    /// else through `run`, which runs sudo for the system's directories.
-    /// sudo's own refusal is exit 4; `apply`'s is [`classify`]'s.
+    /// Hands `plan` to the privileged step, `apply DIR`, through `run`:
+    /// through sudo for the system's directories, as the user for others,
+    /// and as root, a child of root's own with its draft in a directory
+    /// of root's own ([`crate::apply::RootDraft`]). sudo's own refusal is
+    /// exit 4; `apply`'s is [`classify`]'s.
     pub fn put(&self, plan: &Plan, run: Runner<'_>, out: &mut dyn Write) -> Result<(), Fail> {
+        self.put_as(rustix::process::geteuid().is_root(), plan, run, out)
+    }
+
+    /// [`Session::put`], with `root` whether it runs as root.
+    fn put_as(
+        &self,
+        root: bool,
+        plan: &Plan,
+        run: Runner<'_>,
+        out: &mut dyn Write,
+    ) -> Result<(), Fail> {
         let targets = self.paths.targets();
-        if rustix::process::geteuid().is_root() {
-            let wrote = crate::apply::install_now(plan, &targets, &self.paths.helper, out)
-                .map_err(Fail::Check)?;
-            if !wrote {
-                return Err(Fail::File(crate::words::not_written(
-                    self.installed_path().display(),
-                )));
-            }
-            return Ok(());
-        }
-        let bundle = crate::apply::write_draft(&self.store.bundles(), plan, &targets)
-            .map_err(|e| Fail::File(format!("{}: {e}", self.store.bundles().display())))?;
         let program =
             crate::places::this_program().unwrap_or_else(|| PathBuf::from("vtium-config"));
-        let route = crate::apply::route(&targets, &self.paths.sudo);
-        let sudo = matches!(route, crate::apply::Route::Sudo(_));
-        let argv = crate::apply::save_argv(&route, &program, &targets, &bundle);
+        // root's draft goes once apply has run, whatever it did
+        let root_draft = root
+            .then(|| crate::apply::RootDraft::install(plan, &targets))
+            .transpose()
+            .map_err(Fail::Check)?;
+        let (argv, sudo) = if let Some(draft) = &root_draft {
+            (draft.argv(&program), false)
+        } else {
+            let bundle = crate::apply::write_draft(&self.store.bundles(), plan, &targets)
+                .map_err(|e| Fail::File(format!("{}: {e}", self.store.bundles().display())))?;
+            let route = crate::apply::route(&targets, &self.paths.sudo);
+            let sudo = matches!(route, crate::apply::Route::Sudo(_));
+            (
+                crate::apply::save_argv(&route, &program, &targets, &bundle),
+                sudo,
+            )
+        };
         let shown = argv
             .first()
             .map(|a| a.to_string_lossy().into_owned())
@@ -879,7 +925,8 @@ impl Session<'_> {
     /// keeps `replaced`, the file it replaced, in the installed history,
     /// makes the draft's base the new installed file, and takes out of
     /// the draft the changes to the active resources that are now
-    /// installed.
+    /// installed. The files are installed whatever this does, so `Err`
+    /// says that they are, and which of these records could not be kept.
     pub fn finish(
         &self,
         name: &str,
@@ -887,17 +934,25 @@ impl Session<'_> {
         replaced: Option<&str>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        if let Some(replaced) = replaced {
-            let keep = self.store.settings()?.history;
-            let saved = self
-                .store
-                .save_history(name, replaced, keep, &self.installed_path())?;
-            let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
-        }
-        self.store.set_base(name, Some(text.as_bytes()))?;
-        self.settle_batch(name)?;
-        self.settle_frits(name)?;
-        self.settle_schemes(name)?;
+        let recorded = (|| {
+            if let Some(replaced) = replaced {
+                let keep = self.store.settings()?.history;
+                let saved =
+                    self.store
+                        .save_history(name, replaced, keep, &self.installed_path())?;
+                let _ = writeln!(out, "{}", crate::words::kept(saved.display()));
+            }
+            self.store.set_base(name, Some(text.as_bytes()))?;
+            self.settle_batch(name)?;
+            self.settle_frits(name)?;
+            self.settle_schemes(name)
+        })();
+        recorded.map_err(|f| {
+            Fail::File(crate::words::unrecorded(
+                self.installed_path().display(),
+                f.text(),
+            ))
+        })?;
         let _ = writeln!(out, "{}", crate::words::installed_draft(name));
         Ok(())
     }
@@ -920,13 +975,16 @@ impl Session<'_> {
         }
     }
 
-    /// After an install wrote `text` as vtium.conf: for the system's
-    /// vtium.conf, enables vtium on the VTs its heads name and offers the
-    /// start and restart that apply it, through `run` and `ask`
-    /// ([`crate::vts::reach`]); `None` for other directories.
+    /// After an install wrote `text` as vtium.conf and each running vtium
+    /// answered the reload as `reloaded` says: for the system's
+    /// vtium.conf, says what each reload did, enables vtium on the VTs its
+    /// heads name, and offers the start and the restart that apply it,
+    /// through `run` and `ask` ([`crate::vts::reach`]); `None` for other
+    /// directories.
     pub fn after(
         &self,
         text: &str,
+        reloaded: BTreeMap<u16, crate::vts::Reload>,
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
@@ -936,6 +994,7 @@ impl Session<'_> {
             text,
             &self.paths.vtium,
             &crate::vts::Route::same(&via),
+            reloaded,
             run,
             ask,
             out,
@@ -978,13 +1037,22 @@ impl Session<'_> {
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
     ) -> Result<(), Fail> {
-        self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)
+        match self.install_after(name, text, over, unrouted, After::Caller, run, ask, out)? {
+            None => Ok(()),
+            Some(unrecorded) => Err(unrecorded),
+        }
     }
 
     /// [`Session::install_over`], with `after` the person's answer to
     /// Save's question in the TUI, which the install bundle records, so
     /// the privileged step itself takes the step on the VTs and this one
     /// takes none. With [`After::Caller`] it is [`Session::install_over`].
+    ///
+    /// `Ok` means the files are installed, or there was nothing to
+    /// install. `Some` then holds why the records after the install
+    /// ([`Session::finish`]) could not be kept: the console's files
+    /// changed all the same, so a caller reports the install as made, with
+    /// that failure beside it, and the step on the VTs still runs.
     #[expect(
         clippy::too_many_arguments,
         reason = "install_over's arguments, and the answer Save asked for"
@@ -999,10 +1067,10 @@ impl Session<'_> {
         run: Runner<'_>,
         ask: Option<Ask<'_>>,
         out: &mut dyn Write,
-    ) -> Result<(), Fail> {
+    ) -> Result<Option<Fail>, Fail> {
         let anyway = matches!(unrouted, Unrouted::Anyway);
         let Some(mut ready) = self.prepare_over(name, text, over, anyway, out)? else {
-            return Ok(());
+            return Ok(None);
         };
         ready.plan.after = after;
         if ready.plan.accepts == Accepts::NoRoute {
@@ -1031,16 +1099,24 @@ impl Session<'_> {
                 }
             }
         }
-        self.put(&ready.plan, &mut *run, out)?;
-        self.finish(name, text, ready.replaced.as_deref(), out)?;
-        // vtium reads the batch file again at each login, so an install
-        // that writes only the batch file needs no step that starts or
-        // restarts vtium; and the bundle that records Save's answer had
-        // the privileged step take it
-        if ready.restarts() && after == After::Caller {
-            self.after(text, run, ask, out);
+        // the privileged step asks each running vtium to reload, and says
+        // what each answered in lines that the step after it reads back
+        let mut put = Vec::new();
+        let wrote = self.put(&ready.plan, &mut *run, &mut Tee(&mut put, out));
+        wrote?;
+        let unrecorded = self
+            .finish(name, text, ready.replaced.as_deref(), out)
+            .err();
+        // the bundle that records Save's answer had the privileged step
+        // take the step on the VTs
+        if ready.reloads() && after == After::Caller {
+            let said = String::from_utf8_lossy(&put);
+            let reloaded = crate::vts::Outcome::read(&said, text)
+                .map(|o| o.reloaded)
+                .unwrap_or_default();
+            self.after(text, reloaded, run, ask, out);
         }
-        Ok(())
+        Ok(unrecorded)
     }
 }
 
@@ -1224,11 +1300,30 @@ pub struct Ready {
 }
 
 impl Ready {
-    /// Whether the running vtium reads what the install writes only when
-    /// it starts again: vtium.conf, a font set or a color scheme. The
-    /// batch file alone it reads again at the next login.
-    pub fn restarts(&self) -> bool {
-        self.conf || self.plan.font_sets() > 0 || self.plan.schemes() > 0
+    /// Whether the install writes something a running vtium reads again
+    /// when it reloads: vtium.conf, the batch, a font set or a color
+    /// scheme.
+    pub fn reloads(&self) -> bool {
+        self.conf
+            || self.plan.writes_batch()
+            || self.plan.font_sets() > 0
+            || self.plan.schemes() > 0
+    }
+}
+
+/// A writer that writes to both of its writers: the second is the one the
+/// person reads, and the first keeps a copy.
+struct Tee<'a>(&'a mut Vec<u8>, &'a mut dyn Write);
+
+impl Write for Tee<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let n = self.1.write(buf)?;
+        self.0.extend_from_slice(buf.get(..n).unwrap_or_default());
+        Ok(n)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.1.flush()
     }
 }
 
@@ -1269,7 +1364,9 @@ pub enum From {
 /// What a failed `apply DIR` means, from what it and sudo printed: sudo's
 /// own refusal, before `apply` ran, is exit 4; an installed file that
 /// changed meanwhile is exit 3; a file `apply` could not write is exit 5;
-/// anything else `apply` refused is the check's, exit 1.
+/// a trial that went back, one that vtium refused, and anything else
+/// `apply` refused, is the check's, exit 1, each trial's in words of its
+/// own.
 pub fn classify(said: &str, sudo: bool) -> Fail {
     let apply_ran = said.lines().any(|l| {
         l.starts_with("vtium-config:") || l.starts_with("wrote") || l.starts_with("failed")
@@ -1283,12 +1380,38 @@ pub fn classify(said: &str, sudo: bool) -> Fail {
     if said.lines().any(|l| l.starts_with("failed")) {
         return Fail::File(crate::words::NOT_EVERY_FILE_WRITTEN.to_owned());
     }
-    Fail::Check(crate::words::APPLY_REFUSED.to_owned())
+    // a trial that went back installed nothing, which is not a refusal,
+    // and one that vtium refused says vtium's answer
+    match crate::vts::Trial::read(said) {
+        Some(trial) if trial.went_back() => Fail::Check(crate::words::trial_went_back(
+            trial.vt().unwrap_or_default(),
+        )),
+        Some(trial @ crate::vts::Trial::Refused(..)) => Fail::Check(crate::words::trial_refused(
+            &trial.sentence().unwrap_or_default(),
+        )),
+        _ => Fail::Check(crate::words::APPLY_REFUSED.to_owned()),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // the browser demo's kernel has no landlock, so the font helper the
+    // check starts logs that line on the check's standard error, while the
+    // check finds no problem and exits 0
+    #[test]
+    fn a_line_a_passed_check_logs_is_a_note_and_not_a_problem() {
+        let log = "The font helper runs without its landlock domain, because this kernel was built without landlock. A seccomp filter refuses in its place the file, signal and tracing calls that the domain refuses.";
+        let note = "/d/demo.conf: vtium starts with this file as written and shows no notice.";
+        let passed = Checked::of(Verdict::Passed, vec![log.to_owned()], vec![note.to_owned()]);
+        assert!(passed.problems.is_empty(), "{:?}", passed.problems);
+        assert_eq!(passed.count(), 0);
+        assert_eq!(passed.notes, [log, note]);
+        // a check that failed keeps its standard error as its problems
+        let failed = Checked::of(Verdict::Failed, vec![note.to_owned()], Vec::new());
+        assert_eq!(failed.problems, [note]);
+    }
 
     // ADR-1403 D8: Install lets the person accept one problem, a missing
     // complete route, and only when it is the check's one problem
@@ -1332,11 +1455,10 @@ mod tests {
         assert!(!says_no_route("BAD is not a key vtium reads"));
     }
 
-    // vtium reads the batch file again at each login, so an install of
-    // the batch file alone offers no restart; vtium.conf and a font set
-    // are read when vtium starts
+    // a running vtium reads the batch file, vtium.conf and the font sets
+    // again when it reloads, so an install of any of them reloads vtium
     #[test]
-    fn only_an_install_of_vtium_conf_or_a_font_set_restarts_vtium() {
+    fn an_install_of_the_batch_vtium_conf_or_a_font_set_reloads_vtium() {
         let edit = |path: &str| FileEdit {
             path: PathBuf::from(path),
             old: None,
@@ -1355,15 +1477,15 @@ mod tests {
         };
         let batch = ready(vec![edit("/etc/vtium/batch.conf")], false);
         assert!(batch.plan.writes_batch());
-        assert!(!batch.restarts());
+        assert!(batch.reloads());
         let frit = ready(vec![edit("/etc/vtium/fonts/mono.vtfrit")], false);
         assert_eq!(frit.plan.font_sets(), 1);
-        assert!(frit.restarts());
+        assert!(frit.reloads());
         let conf = ready(
             vec![edit("/etc/vtium/batch.conf"), edit("/etc/vtium/vtium.conf")],
             true,
         );
-        assert!(conf.restarts());
+        assert!(conf.reloads());
     }
 
     #[test]
@@ -1395,6 +1517,70 @@ mod tests {
         assert_eq!(counts("a\nb\n", "a\nB\nc\n"), (2, 1));
     }
 
+    // As root, the save runs `apply DIR` as a child through the runner,
+    // as a user's save runs it through sudo, with no sudo and no option,
+    // its draft in a folder of root's own that is gone once it ran; so the
+    // process that saves never waits on the trial in its own thread, nor
+    // has the signals it holds taken.
+    //
+    // References:
+    // - ADR-1201 D5: `apply DIR` as the privileged step, which takes no option as root.
+    // - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows the trial.
+    #[test]
+    #[expect(
+        clippy::unwrap_used,
+        clippy::panic,
+        reason = "a test fails by panicking"
+    )]
+    fn root_s_save_runs_apply_as_a_child_of_its_own() {
+        let dir = crate::scratch::Scratch::new("drafts-root-put");
+        let etc = dir.join("etc");
+        std::fs::create_dir_all(&etc).unwrap();
+        let paths = crate::places::Paths {
+            configdir: etc.clone(),
+            frits: Err("no frits".to_owned()),
+            drafts: dir.join("bundles"),
+            sudo: "sudo".into(),
+            vtium: "vtium".into(),
+            helper: crate::specimen::Helper::at(dir.join("no-helper")),
+            sys: dir.join("sys"),
+        };
+        let session = Session {
+            store: crate::store::Store {
+                config: dir.join("config"),
+                state: dir.join("state"),
+            },
+            paths: &paths,
+        };
+        let plan = Plan {
+            files: vec![FileEdit {
+                path: etc.join("vtium.conf"),
+                old: None,
+                new: "font-size=13\n".to_owned(),
+            }],
+            ..Plan::default()
+        };
+        let mut ran = Vec::new();
+        let mut run = |argv: &[OsString]| {
+            let draft = PathBuf::from(argv.get(2).unwrap());
+            assert!(draft.join(crate::apply::MANIFEST).is_file(), "{argv:?}");
+            ran.push(argv.to_vec());
+            Ok((true, "wrote\t/etc/vtium/vtium.conf\n".to_owned()))
+        };
+        let mut out = Vec::new();
+        session.put_as(true, &plan, &mut run, &mut out).unwrap();
+        let [argv] = ran.as_slice() else {
+            panic!("{ran:?}");
+        };
+        assert_eq!(argv.get(1).map(OsString::as_os_str), Some("apply".as_ref()));
+        assert_eq!(argv.len(), 3, "{argv:?}");
+        assert!(!PathBuf::from(argv.get(2).unwrap()).exists(), "{argv:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&out),
+            "wrote\t/etc/vtium/vtium.conf\n"
+        );
+    }
+
     #[test]
     fn sudo_s_refusal_is_exit_4_and_apply_s_is_the_check_s() {
         assert_eq!(
@@ -1416,6 +1602,24 @@ mod tests {
         assert_eq!(
             classify("failed /etc/vtium/vtium.conf: No space left\n", true).code(),
             5
+        );
+        // a trial that went back says so, as Save's last screen does
+        let went_back = classify(
+            "trial wait 3\ntrial shown 3\ntrial reverted 3\nvtium-config: The vtium on VT 3 went back.\nNothing was installed.\n",
+            true,
+        );
+        assert_eq!(went_back.code(), 1);
+        assert_eq!(went_back.text(), crate::words::trial_went_back(3));
+        // a trial vtium refused says vtium's answer, not that it went back
+        let refused = classify(
+            "trial wait 3\ntrial refused 3 error no-supervisor\nvtium-config: The vtium on VT 3 did not try it.\nNothing was installed.\n",
+            true,
+        );
+        assert_eq!(refused.code(), 1);
+        let answer = vtium_settings::control::Answer::NoSupervisor;
+        assert_eq!(
+            refused.text(),
+            crate::words::trial_refused(&crate::words::trial_said(3, &answer))
         );
     }
 

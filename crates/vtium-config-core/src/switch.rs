@@ -29,7 +29,6 @@ use std::time::{Duration, Instant};
 use rustix::termios::{
     OptionalActions, QueueSelector, SpecialCodeIndex, Termios, tcflush, tcgetattr, tcsetattr,
 };
-use vtium_font::set::builtin;
 use vtium_platform::calloop::signals::{Signal, Signals};
 
 use crate::frit::{RESERVED, valid_name};
@@ -346,8 +345,50 @@ pub fn frit_files(frits: &Path) -> Vec<(String, PathBuf)> {
 /// Whether the console takes `name`: a built-in font, or a frit's name
 /// whose file in `frits` is a regular file.
 fn known(name: &str, frits: &Path) -> bool {
-    (RESERVED.contains(&name) && builtin(name).is_some())
+    RESERVED.contains(&name)
         || frit_file(frits, name).is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.is_file()))
+}
+
+/// Whether a `font-name` of `name` gives a font that the console loads,
+/// with a draft's font set changes `draft`, as `vtium check-config` finds
+/// it: a font file's path, which starts with `/`; a built-in font; a frit
+/// the draft adds or replaces; a frit in `frits` or its category folders
+/// that the draft does not remove; or else a kbd console font of that
+/// name in one of `console_fonts`, which the font helper reads for the
+/// frit the console makes on the fly. `frits` is `None` where there is no
+/// frits' directory.
+pub fn font_found(
+    name: &str,
+    frits: Option<&Path>,
+    draft: &crate::store::FritChanges,
+    console_fonts: &[PathBuf],
+) -> bool {
+    name.starts_with('/')
+        || RESERVED.contains(&name)
+        || draft.kept.contains_key(name)
+        || (!draft.removed.contains(name) && frits.is_some_and(|f| frit_file(f, name).is_some()))
+        || console_fonts.iter().any(|folder| kbd_font(name, folder))
+}
+
+/// Whether `folder` holds the kbd console font `name` as the font helper
+/// finds it, which is how kbd's `setfont` finds it: the name, then the
+/// name with each suffix `setfont` tries, each plain and then compressed.
+/// A name with `/` in it names a font in a folder below `folder`, and one
+/// with an empty, `.` or `..` component, which reaches outside it, names
+/// none.
+fn kbd_font(name: &str, folder: &Path) -> bool {
+    use vtium_settings::batch::{COMPRESSED, FONT_SUFFIXES};
+    if name
+        .split('/')
+        .any(|part| part.is_empty() || part == "." || part == "..")
+    {
+        return false;
+    }
+    FONT_SUFFIXES.iter().any(|suffix| {
+        COMPRESSED
+            .iter()
+            .any(|z| is_file(&folder.join(format!("{name}{suffix}{z}"))))
+    })
 }
 
 /// `set` with its words and the frits' directory, writing to `out` and
@@ -435,6 +476,54 @@ mod tests {
             .unwrap();
         }
         dir
+    }
+
+    // A font-name is found as check-config finds it: a path, a built-in
+    // font, a set the draft adds, an installed set the draft does not
+    // remove, or a kbd console font by its name with kbd's suffixes. A
+    // name that reaches outside kbd's folder, a set that only a folder
+    // other than a category holds, and a name nothing gives are not.
+    #[test]
+    fn a_font_name_is_found_as_check_config_finds_it() {
+        let dir = catalog("font-found");
+        let kbd = dir.join("kbd");
+        std::fs::create_dir_all(kbd.join("sub")).unwrap();
+        std::fs::write(kbd.join("ter-v16n.psf.gz"), "x").unwrap();
+        std::fs::write(kbd.join("sub/lat1.psfu"), "x").unwrap();
+        std::fs::write(dir.join("outside.psf"), "x").unwrap();
+        let mut draft = crate::store::FritChanges::default();
+        draft
+            .kept
+            .insert("new".to_owned(), "source=kbd:x\n".to_owned());
+        draft.removed.insert("mine".to_owned());
+        let found = |name: &str| font_found(name, Some(&dir), &draft, std::slice::from_ref(&kbd));
+        for name in [
+            "/any/font.ttf",
+            "vtium-builtin",
+            "new",
+            "terminus",
+            "both",
+            "ter-v16n",
+            "sub/lat1",
+        ] {
+            assert!(found(name), "{name}");
+        }
+        for name in [
+            "mine",
+            "stray",
+            "layered",
+            "nothing",
+            "../outside",
+            "sub//lat1",
+            "",
+        ] {
+            assert!(!found(name), "{name}");
+        }
+        // with no frits' directory, only the other places count
+        let none = font_found("terminus", None, &draft, std::slice::from_ref(&kbd));
+        assert!(!none);
+        assert!(font_found("new", None, &draft, &[]));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     // A set is found by its name in the frits' directory itself, then in

@@ -1,15 +1,15 @@
-== map machine, 100×30: looks.new-frit (keys: 3 Down e)
+== map machine, 100×30: looks.new-frit (keys: Alt-P Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Edit the font set broken                                                                           
- Used by no look.                                                                                   
-   Text font          unifont                                                                       
+ Edit the font set proof                                                                            
+ Used by 1 look: big.                                                                               
+   Text font          JetBrains Mono                                                                
    Box drawing        vtium's own lines, unless the text font has them all                          
    Scripts            none                                                                          
    Symbols and icons  none                                                                          
    Emoji              none                                                                          
    Fallback           none                                                                          
-   Name               broken                                                                        
+   Name               proof                                                                         
    Keep the changes                                                                                 
                                                                                                     
  vtium tries the fonts in row order; each one supplies what those above lack.                       
@@ -26,13 +26,13 @@
                                                                                                     
                                                                                                     
                                                                                                     
-                                                                                                    
+ No automatic fix: pick a font for this role, or install the font it names.                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find                           [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbb...........................................................................
+.bbbbbbbbbbbbbbbbbbbbbbb............................................................................
 ....................................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
@@ -60,18 +60,18 @@
 ....................................................................................................
 ....................................................................................................
 .bbbbbrrrrrr.bbbbbbbrrrrrrrr.bbbbrrrrrrrrrrrrrrrrr.bbbbbbbbrrrrrr..........................bbbrrrrrr
-== map machine, 80×25: looks.new-frit (keys: 3 Down e)
+== map machine, 80×25: looks.new-frit (keys: Alt-P Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
- Edit the font set broken                                                       
- Used by no look.                                                               
-   Text font          unifont                                                   
+ Edit the font set proof                                                        
+ Used by 1 look: big.                                                           
+   Text font          JetBrains Mono                                            
    Box drawing        vtium's own lines, unless the text font has them all      
    Scripts            none                                                      
    Symbols and icons  none                                                      
    Emoji              none                                                      
    Fallback           none                                                      
-   Name               broken                                                    
+   Name               proof                                                     
    Keep the changes                                                             
                                                                                 
  vtium tries the fonts in row order; each one supplies what those above lack.   
@@ -83,13 +83,13 @@
                                                                                 
                                                                                 
                                                                                 
-                                                                                
+ No automatic fix: pick a font for this role, or install the font it names.     
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Back  [Enter] Choose  [F1] About font sets  [Ctrl+F] Find       [q] Quit 
 -- attributes without color --
 .B.......B.............B...B......rXrrrrr..B..B........B........................
 ................................................................................
-.bbbbbbbbbbbbbbbbbbbbbbbb.......................................................
+.bbbbbbbbbbbbbbbbbbbbbbb........................................................
 ................................................................................
 .rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................

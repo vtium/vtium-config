@@ -57,8 +57,8 @@ pub enum Command {
     Preview,
     UseFrit,
     Apply,
-    Serve,
     Report,
+    ActivateShipped,
 }
 
 impl Command {
@@ -94,9 +94,9 @@ impl Command {
         Command::Preview,
         Command::UseFrit,
         Command::Apply,
-        Command::Serve,
         Command::Report,
         Command::Update,
+        Command::ActivateShipped,
     ];
 
     /// The word that runs the command.
@@ -129,8 +129,8 @@ impl Command {
             Command::Preview => "preview",
             Command::UseFrit => "use-frit",
             Command::Apply => "apply",
-            Command::Serve => crate::serve::SERVE_ARG,
             Command::Report => "report",
+            Command::ActivateShipped => "activate-shipped",
         }
     }
 
@@ -392,10 +392,13 @@ const TOPICS: &[Topic] = &[
         example: words::APPLY_EXAMPLE,
     },
     Topic {
-        command: Command::Serve,
-        forms: &[form(words::SERVE_FORM, words::SERVE_DOES)],
-        detail: words::SERVE_DETAIL,
-        example: words::SERVE_EXAMPLE,
+        command: Command::ActivateShipped,
+        forms: &[form(
+            words::ACTIVATE_SHIPPED_FORM,
+            words::ACTIVATE_SHIPPED_DOES,
+        )],
+        detail: words::ACTIVATE_SHIPPED_DETAIL,
+        example: words::ACTIVATE_SHIPPED_EXAMPLE,
     },
     Topic {
         command: Command::Report,

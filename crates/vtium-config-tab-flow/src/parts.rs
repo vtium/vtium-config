@@ -1,7 +1,7 @@
 //! The parts PARTS offers, and a part's detail. A part is what a person
 //! puts into a path: a display or an input, matched the way a rule matches
-//! it; a look of the draft; or a terminal. Each of the four stages of a
-//! path has a template, which is never placed in a path.
+//! it; a look, built in or the draft's; or a terminal. Each of the four
+//! stages of a path has a template, which is never placed in a path.
 //!
 //! The parts come from three sources ([`enumerate`]): every connected
 //! device; every device or match the draft's rules or labels name; and
@@ -24,6 +24,7 @@ use ratatui_core::layout::Rect;
 use vtium_config_core::flow::{Device, Flow, Kind};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::roles::Role;
+use vtium_settings::looks::{BUILTIN_LOOKS, BuiltinLook};
 
 use crate::inputs::{Sort, sort};
 use crate::page::Model;
@@ -166,18 +167,46 @@ pub fn connected(flow: &Flow, piece: &Piece) -> bool {
         .any(|d| d.found && matches(d, sel))
 }
 
-/// Whether the draft holds a `[look NAME]` section named `name` that a
-/// terminal can name. A section named `default` is the default look, which
-/// a terminal takes by naming no look.
+/// Whether a terminal that names the look `name` draws a look vtium has:
+/// one of the built-in looks, which need no section, or a `[look NAME]`
+/// section of the draft.
+pub fn has_look(flow: &Flow, name: &str) -> bool {
+    BuiltinLook::named(name).is_some() || flow.looks.iter().any(|l| l.name == name)
+}
+
+/// Whether `name` is a look a terminal can name as a part of its own. The
+/// look `default` is the default look, which a terminal takes by naming no
+/// look.
 fn holds_look(flow: &Flow, name: &str) -> bool {
-    name != "default" && flow.looks.iter().any(|l| l.name == name)
+    name != "default" && has_look(flow, name)
+}
+
+/// The looks a terminal can choose besides the default look, in the order
+/// the Look maker and a card's Look line list them: the draft's own looks,
+/// then the built-in looks after `default`. The default look heads both
+/// lists, so the person's own looks stay next to it, where they were
+/// before vtium had other built-in looks. A section named for a built-in
+/// look adjusts that look, so it adds no second choice.
+///
+/// References:
+/// - ADR-1204 D16: the built-in looks `default`, `vt-console` and
+///   `builtin`, and a section with one of their names.
+pub fn looks(flow: &Flow) -> Vec<String> {
+    let built_in = BUILTIN_LOOKS.into_iter().filter(|l| *l != "default");
+    flow.looks
+        .iter()
+        .map(|l| l.name.as_str())
+        .filter(|l| BuiltinLook::named(l).is_none())
+        .chain(built_in)
+        .map(str::to_owned)
+        .collect()
 }
 
 /// The parts of the draft's flow `flow`, whose configuration is `doc`:
 /// each connected display, keyboard and pointer, by the match it is picked
 /// by; each display and input the configuration's paths name or label;
-/// the special parts the paths use; and the looks they use that the draft
-/// holds.
+/// the special parts the paths use; and the looks they use that vtium
+/// has.
 pub fn enumerate(flow: &Flow, own: &Own, doc: &Doc) -> Vec<Part> {
     let mut pieces: Vec<Piece> = Vec::new();
     let mut add = |p: Piece| {
@@ -218,8 +247,8 @@ pub fn enumerate(flow: &Flow, own: &Own, doc: &Doc) -> Vec<Part> {
     if !doc.off.is_empty() || !doc.ignored.is_empty() {
         add(Piece::NoTerminal);
     }
-    // a look line that names no section offers nothing: vtium draws that
-    // terminal with the default look
+    // a look line that names neither a built-in look nor a section offers
+    // nothing: vtium draws that terminal with the default look
     for p in &doc.paths {
         if p.look.as_deref().is_none_or(|l| holds_look(flow, l)) {
             add(Piece::Look(p.look.clone()));
@@ -240,8 +269,8 @@ pub fn enumerate(flow: &Flow, own: &Own, doc: &Doc) -> Vec<Part> {
 /// `known`, by each part's match: a part is added only for what is new,
 /// and every part held is marked connected or not by `flow`. A part keeps
 /// its place and, while its device is away, its name. A look's part leaves
-/// once the draft no longer holds that look, because a terminal can name
-/// only a look the draft holds. A part that `now` holds takes what `now`
+/// once vtium no longer has that look, because the draft dropped its
+/// section and it is not a built-in look. A part that `now` holds takes what `now`
 /// worked out for it, so only the parts the flow no longer makes are
 /// worked out again.
 pub fn merge(known: &mut Vec<Part>, flow: &Flow, own: &Own, now: &[Part]) {

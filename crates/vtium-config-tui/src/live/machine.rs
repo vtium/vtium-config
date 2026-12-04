@@ -115,6 +115,26 @@ pub trait Machine {
         self.save(name, plan)
     }
 
+    /// Saves as [`Machine::save_logged`] does, handing `watch` each line
+    /// the privileged step prints as it comes, and `None` at each tick
+    /// with none, so the loop goes on drawing while `apply` tries the
+    /// install on a running vtium; [`crate::save::privileged::Go::Stop`]
+    /// ends the step, and so the trial. A machine with no step that prints
+    /// as it goes saves as [`Machine::save_logged`] does.
+    ///
+    /// References:
+    /// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium
+    ///   shows the trial, and Ctrl-C ends it.
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+        _watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        self.save_logged(name, plan, before)
+    }
+
     /// Asks root to let the console try the font `font`, as OSC 50 names
     /// it, with the font files `paths` that only the draft activates,
     /// through the step Save uses ([`super::grant`]), handing `before`
@@ -130,6 +150,26 @@ pub trait Machine {
         _before: crate::save::privileged::Before<'_>,
     ) -> Result<super::grant::Granted, String> {
         Err(super::words::NO_GRANT.to_owned())
+    }
+
+    /// Asks root to preview `text`, the configuration `name`'s vtium.conf
+    /// with NEW PATH applied, on a running vtium, through the step Save
+    /// uses ([`super::preview`]), handing `before` each command exactly
+    /// as it runs it, and `watch` each line it prints, as
+    /// [`Machine::save_watched`] does, so the loop goes on drawing and
+    /// Esc ends the preview. On the TUI's raw terminal sudo may not ask
+    /// for the password, and the step hands back
+    /// [`super::preview::Previewing::Password`]; on the terminal the loop
+    /// handed back, sudo asks there. `Err` says why nothing was
+    /// previewed. A machine with no root step says so.
+    fn preview(
+        &mut self,
+        _name: &str,
+        _text: &str,
+        _before: crate::save::privileged::Before<'_>,
+        _watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<super::preview::Previewing, String> {
+        Err(super::words::NO_PREVIEW.to_owned())
     }
 
     /// Runs the person's editor on a copy of `text`, the configuration
@@ -314,7 +354,18 @@ impl Machine for System {
         plan: &Plan,
         before: crate::save::privileged::Before<'_>,
     ) -> Result<crate::save::Saved, String> {
-        crate::save::privileged::save(&self.paths, name, plan, before)
+        let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
+        crate::save::privileged::save(&self.paths, name, plan, before, &mut on)
+    }
+
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+        watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        crate::save::privileged::save(&self.paths, name, plan, before, watch)
     }
 
     fn grant(
@@ -345,6 +396,34 @@ impl Machine for System {
             crate::save::privileged::Sudo::Quiet
         };
         super::grant::ask_root(&session, &grant, sudo, &mut run, before)
+    }
+
+    fn preview(
+        &mut self,
+        name: &str,
+        text: &str,
+        before: crate::save::privileged::Before<'_>,
+        watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<super::preview::Previewing, String> {
+        let store = vtium_config_core::store::Store::system().map_err(|f| f.text().to_owned())?;
+        let session = vtium_config_core::drafts::Session {
+            store,
+            paths: &self.paths,
+        };
+        let asks = crate::save::privileged::line_mode();
+        let mut run = |argv: &[std::ffi::OsString]| {
+            crate::save::privileged::run_watched(
+                &crate::port::signals::released(argv),
+                asks,
+                &mut *watch,
+            )
+        };
+        let sudo = if asks {
+            crate::save::privileged::Sudo::Asks
+        } else {
+            crate::save::privileged::Sudo::Quiet
+        };
+        super::preview::ask_root(&session, name, text, sudo, &mut run, before)
     }
 
     fn edit(&mut self, name: &str, text: &str) -> Result<crate::editor::Edited, String> {

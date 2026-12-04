@@ -324,7 +324,7 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
     );
     assert_eq!(
         keys("fonts").get(..7),
-        Some(&["Space", "A", "?", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
+        Some(&["Space", "A", "Ctrl+F", "Enter", "Ctrl+S", "Ctrl+Z", "q"][..])
     );
     // e, c and F2 act on a font set, after r (ADR-1403 D11, its note of
     // 2026-11-29), and the bar leaves them out on a look
@@ -332,7 +332,7 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("looks").get(..12),
         Some(
             &[
-                "Enter", "n", "r", "e", "c", "F2", "?", "u", "p", "w", "Ctrl+S", "Ctrl+Z"
+                "Enter", "n", "r", "e", "c", "F2", "Ctrl+F", "u", "p", "w", "Ctrl+S", "Ctrl+Z"
             ][..]
         )
     );
@@ -349,9 +349,16 @@ fn each_d11_node_gives_its_labelled_rows_in_order() {
         keys("any.menu.file.manage").get(..4),
         Some(&["Enter", "F2", "Del", "Esc"][..])
     );
-    // in the search row q is typed, so Ctrl+C is the bar's Quit
-    assert_eq!(labels("any.search"), ["Keep", "Clear", "Quit"]);
-    assert_eq!(keys("any.search"), ["Enter", "Esc", "Ctrl+C"]);
+    // in the search row q is typed, so Ctrl+C is the bar's Quit, and
+    // Ctrl+F widens the search to Find
+    assert_eq!(labels("any.search"), ["Keep", "Clear", "Find", "Quit"]);
+    assert_eq!(keys("any.search"), ["Enter", "Esc", "Ctrl+F", "Ctrl+C"]);
+    // in a list box's search, Enter picks and Esc keeps the list box open
+    assert_eq!(labels("any.search.list"), ["pick", "Close", "Find", "Quit"]);
+    assert_eq!(
+        keys("any.search.list"),
+        ["Enter", "Esc", "Ctrl+F", "Ctrl+C"]
+    );
     assert_eq!(keys("any.save").get(..3), Some(&["Ctrl+S", "w", "Esc"][..]));
     assert_eq!(
         keys("any.history.version").get(..3),

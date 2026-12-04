@@ -116,7 +116,7 @@ impl Machine {
 const FIX_STEPS: usize = 1000;
 
 /// The font the stand-in console draws when the TUI starts.
-pub const START_FONT: &str = "unifont";
+pub const START_FONT: &str = "vtium-builtin";
 
 /// The six tabs, in the top row's order, each from its own crate, as the
 /// binary builds them for the shell (ADR-1206 D9).
@@ -417,6 +417,11 @@ impl Sim {
                         font,
                         done: Err("no root here".to_owned()),
                     }
+                }
+                // nor does it run Flow's preview of a path
+                Effect::Preview { .. } => {
+                    did.effects.push("preview".into());
+                    Event::Previewed(Err("no root here".to_owned()))
                 }
                 Effect::Desk(Op::Prepare) => {
                     did.effects.push("prepare".into());
@@ -803,14 +808,17 @@ fn heavy_box_heading(buf: &Buffer) -> Option<String> {
 }
 
 /// The stand-in machine's answer to where vtium runs, before Save saves
-/// the system's file: vtium runs on VTs 2 to 6, and a head names VT 12,
-/// where a getty runs.
+/// the system's file: a vtium older than the reload runs on VTs 2 to 6,
+/// and a head names VT 12, where a getty runs.
 pub fn question() -> Question {
     Question {
         enable: vec![(12, vec!["side".to_owned()])],
         start: vec![12],
         restart: vec![2, 3, 4, 5, 6],
         ends: vec![(12, "getty@tty12".to_owned())],
+        keys: Vec::new(),
+        cannot_reload: vec![2, 3, 4, 5, 6],
+        reload: Vec::new(),
     }
 }
 
@@ -826,6 +834,8 @@ pub fn outcome(after: After) -> Option<Outcome> {
         refused: Vec::new(),
         applied,
         unread: false,
+        reloaded: Default::default(),
+        trial: None,
     })
 }
 

@@ -32,7 +32,7 @@ use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
 
 use rustix::fs::{Mode, OFlags};
-use vtium_settings::grant::{FILE, Grant, PATHS_MAX, RUN_DIR, valid_font, valid_tty};
+use vtium_settings::grant::{FILE, Grant, PATHS_MAX, valid_font, valid_tty};
 
 use super::manifest::{Entry, MANIFEST, new_dir};
 use super::{Targets, words};
@@ -69,14 +69,29 @@ pub fn write_grant_draft(root: &Path, grant: &TrialGrant) -> io::Result<PathBuf>
     Ok(dir)
 }
 
-/// The run directory that holds each VT's for `targets`: `/run/vtium` for
-/// the system's directories, and `run` in the configuration directory for
-/// any other, such as a test's.
-pub fn run_dir(targets: &Targets) -> PathBuf {
+/// The run directory that holds each VT's for `targets`: for the system's
+/// directories, [`crate::places::run_dir`], which is `/run/vtium` and
+/// which a test build never takes from the host; for any other, such as a
+/// test's, `run` in the configuration directory. A test build takes the
+/// run directory that `places::with_run_dir` names on this thread first,
+/// for any targets, so that a test's control sockets have paths short
+/// enough for a Unix socket wherever its build sits. `None` where there is
+/// none, as for the system's directories in a test that names none.
+///
+/// References:
+/// - ADR-1401 D12, "A candidate is tried before it is kept": the trial is
+///   staged in `/run/vtium/<tty>/trial/`.
+/// - ADR-1205 D4, its note of 2026-11-30: the grant goes into the VT's run
+///   directory.
+pub fn run_dir(targets: &Targets) -> Option<PathBuf> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if let Some(dir) = crate::places::run_dir() {
+        return Some(dir);
+    }
     if targets.is_system() {
-        PathBuf::from(RUN_DIR)
+        crate::places::run_dir()
     } else {
-        targets.configdir.join("run")
+        Some(targets.configdir.join("run"))
     }
 }
 
@@ -149,7 +164,9 @@ pub(super) fn apply(
         }
         crate::batch::trusted(path, euid)?;
     }
-    let dir = run_dir(targets).join(&grant.tty);
+    let dir = run_dir(targets)
+        .ok_or_else(|| words::NO_RUN_DIR.to_owned())?
+        .join(&grant.tty);
     let written = write_grant(
         &dir,
         euid,
@@ -360,6 +377,29 @@ mod tests {
             words::grant_bad_font(&other.font)
         );
         assert!(!targets.configdir.join("run").exists());
+    }
+
+    // A test build's system targets never reach the host's run directory:
+    // with no run directory named on the thread they have none, and with
+    // one named they have that one, so no test connects to or writes under
+    // a running vtium's `/run/vtium`.
+    #[test]
+    fn a_test_build_s_system_targets_reach_no_host_run_directory() {
+        let system = Targets::system();
+        assert!(system.is_system());
+        assert_eq!(run_dir(&system), None);
+        let base = base("system-run");
+        let named = crate::places::with_run_dir(&base.0, || run_dir(&system));
+        assert_eq!(named.as_deref(), Some(base.0.as_path()));
+        for dir in [run_dir(&system), named].into_iter().flatten() {
+            assert!(!dir.starts_with("/run"), "{}", dir.display());
+        }
+        // a grant for the system's targets with none named writes nothing
+        let (_, font) = setup(&base);
+        assert_eq!(
+            apply(&ask(&font), &system, &mut Vec::new()),
+            Err(words::NO_RUN_DIR.to_owned())
+        );
     }
 
     // A run directory that the group or others can write gets no grant.

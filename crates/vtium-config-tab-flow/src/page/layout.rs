@@ -25,11 +25,11 @@
 
 use std::ops::Range;
 
-use vtium_config_core::flow::{Flow, Kind};
+use vtium_config_core::flow::{Flow, Kind, Special, Target};
 use vtium_config_widgets::canvas::{fit, width, wrap};
 
 use crate::inputs::{self, Sort};
-use crate::parts::{Part, Stage};
+use crate::parts::{self, Part, Stage};
 use crate::paths::{self, Doc, Own, Path, Piece};
 use crate::words;
 
@@ -326,6 +326,8 @@ pub struct Ctx<'a> {
     pub default: bool,
     /// vtium-config follows devices as they come and go.
     pub hotplug: bool,
+    /// `p` can preview a complete path on the console.
+    pub preview: bool,
 }
 
 /// The page laid out as the document.
@@ -486,12 +488,10 @@ fn terminal_words(ctx: &Ctx<'_>, p: &Path, name: &str, empty: bool) -> (String, 
     } else if p.active {
         (name.to_owned(), words::ACTIVE_DETAIL.to_owned())
     } else {
-        // a look line that names a look the draft does not hold is marked
-        // missing
+        // a look line that names a look vtium does not have, neither built
+        // in nor a section of the draft, is marked missing
         let look = match p.look.as_deref() {
-            Some(l) if !ctx.flow.looks.iter().any(|x| x.name == l) => {
-                words::look_words(&words::missing_look(l))
-            }
+            Some(l) if !parts::has_look(ctx.flow, l) => words::look_words(&words::missing_look(l)),
             l => look_words(l),
         };
         (
@@ -938,19 +938,22 @@ pub fn layout(ctx: &Ctx<'_>) -> Layout {
         words::NEW_PATH.to_owned(),
         NoteKind::Heading,
     );
-    let kind = if ctx.new.complete(ctx.doc) {
+    let complete = ctx.new.complete(ctx.doc);
+    let kind = if complete {
         NoteKind::Ready
     } else {
         NoteKind::Needs
+    };
+    // a complete path names `p` too, where the console can preview it
+    let status = match ctx.new.status(ctx.doc) {
+        s if complete && ctx.preview => words::with_preview(s),
+        s => s.to_owned(),
     };
     note(
         &mut out,
         STATUS_X,
         y,
-        fit(
-            ctx.new.status(ctx.doc),
-            ctx.cols.saturating_sub(STATUS_X).saturating_sub(1),
-        ),
+        fit(&status, ctx.cols.saturating_sub(STATUS_X).saturating_sub(1)),
         kind,
     );
     let name = match &ctx.new.name {
@@ -1019,11 +1022,21 @@ fn part_state(ctx: &Ctx<'_>, part: &Part, waiting: &mut Vec<Sort>) -> (String, M
                 || holding(sel, Kind::Display),
                 |d| inputs::holders(&doc.paths, Kind::Display, d),
             );
-            let off = doc
-                .off
-                .iter()
-                .any(|o| o == sel || dev.is_some_and(|d| d.keys.contains(o)));
+            // vtium sends a display by the first rule that matches it, so a
+            // display whose first match turns it off is off on every VT;
+            // one that no path holds is off where a rule to Nowhere
+            // matches it, as `display * -> off` matches every display
+            let first_off = dev
+                .and_then(|d| d.rule)
+                .and_then(|r| flow.rules.get(r))
+                .is_some_and(|r| flow.target(r) == Target::Special(Special::Off));
+            let off = first_off
+                || doc
+                    .off
+                    .iter()
+                    .any(|o| o == sel || dev.is_some_and(|d| parts::matches(d, o)));
             match (held.first(), dev) {
+                _ if first_off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (Some(h), _) => (words::in_terminal(h), Mood::Placed),
                 _ if off => (words::TURNED_OFF.to_owned(), Mood::Aside),
                 (None, Some(d)) => {

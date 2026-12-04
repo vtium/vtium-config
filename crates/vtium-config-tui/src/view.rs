@@ -205,7 +205,7 @@ fn layout_at(app: &App, size: Size) -> Layout {
 /// The node the person is on, on a screen of `size`: Use's countdown
 /// while one runs, as [`App::node`] says at the App's own size.
 fn node_at(app: &App, size: Size) -> &'static str {
-    if app.live().using.is_some() && !size.too_small() {
+    if app.live().using.is_some() {
         return crate::app::USING;
     }
     app.nav().node(app.tabs(), size.too_small())
@@ -326,11 +326,12 @@ fn draw_at(app: &App, size: Size, frame: &mut Frame<'_>) {
     }
 }
 
-/// The search the search row shows: the navigation state's `?` search
-/// over the tab's list, else the search of the list box open in the tab.
-fn search_shown(app: &App) -> Option<&search::Search> {
+/// The search the search row shows: the navigation state's search over
+/// the tab's list while it acts, else the search of the list box open in
+/// the tab.
+pub(crate) fn search_shown(app: &App) -> Option<&search::Search> {
     let nav = app.nav();
-    nav.search()
+    nav.live_search(app.tabs())
         .or_else(|| app.tabs().get(nav.tab()).and_then(|t| t.search()))
 }
 
@@ -364,11 +365,30 @@ fn message(app: &App) -> Option<Message> {
 /// The screen below the minimum size: one line that says how large the
 /// screen must be, then `[u]` where it can put the console's font back,
 /// or else what the last key did there, or the question before quitting.
+/// While Use counts down, its question takes the screen instead.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
-    let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
-    let style = Role::Row.style(app.color()).cell();
     let area = frame.area();
     let width = usize::from(area.width);
+    // while Use counts down, its question takes the screen: the look the
+    // console draws left it this small, and the question says so beside
+    // the countdown, broken between words to the screen's width
+    if let Some(u) = &app.live().using {
+        let text = if u.answered {
+            crate::live::words::keep_small_question(
+                u.left, size.cols, size.rows, MIN_SIZE.0, MIN_SIZE.1,
+            )
+        } else {
+            crate::live::words::asking(&u.what)
+        };
+        let style = Role::Heading.style(app.color()).cell();
+        let rows = joined(text.split(' ').map(str::to_owned), " ", width);
+        for (y, row) in (0..area.height).zip(rows) {
+            frame.buffer_mut().set_stringn(0, y, &row, width, style);
+        }
+        return;
+    }
+    let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
+    let style = Role::Row.style(app.color()).cell();
     frame.buffer_mut().set_stringn(0, 0, &line, width, style);
     // where vtium-config changed the console's font, `u` puts it back,
     // and the second row says so while no question asks there; otherwise
@@ -426,22 +446,13 @@ fn joined(parts: impl Iterator<Item = String>, gap: &str, width: usize) -> Vec<S
 /// tab gives its buttons, while nothing of the shell is open over it,
 /// otherwise the node's buttons, with Undo only while there is a step to
 /// undo, Redo only while there is one to redo, and `[f] Fix` only while
-/// the open tab's screen shows a problem. `[?] Search` shows only
-/// where the node names the fields the search matches, since `?` does
-/// nothing elsewhere.
+/// the open tab's screen shows a problem.
 ///
 /// References:
-/// - ADR-1403 D11, "Search, on ?": only a screen that offers the search
-///   shows `[?] Search`.
 /// - ADR-1403 D11, "Problems and their fixes": a screen offers `[f] Fix`
 ///   while it shows a problem.
 fn bar_of(app: &App, node: &'static str, tab_node: &'static str) -> Bar {
-    let mut bar = buttons_of(app, node, tab_node);
-    if contract::search(node).is_empty() {
-        bar.buttons
-            .retain(|b| !matches!(b.action, Some("question.view" | "question.layer")));
-    }
-    bar
+    buttons_of(app, node, tab_node)
 }
 
 /// The buttons of the action bar on `node`, as the sheet on top, the open

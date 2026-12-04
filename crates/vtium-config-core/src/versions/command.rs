@@ -14,7 +14,7 @@ use std::io::Write;
 
 use crate::apply::Ask;
 use crate::document::{Base, Content, Desk};
-use crate::drafts::{Over, Session, Unrouted, run_child};
+use crate::drafts::{Over, Session, Unrouted};
 use crate::help::Command;
 use crate::outcome::Fail;
 use crate::places::Paths;
@@ -168,15 +168,9 @@ fn install(session: &Session<'_>, args: &[String], out: &mut dyn Write) -> Resul
         Unrouted::Refuse
     };
     let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
-    session.install_over(
-        &name,
-        &text,
-        Over::Overwrite,
-        unrouted,
-        &mut run_child,
-        ask,
-        out,
-    )
+    crate::flowcli::live::installing(out, |run, out| {
+        session.install_over(&name, &text, Over::Overwrite, unrouted, run, ask, out)
+    })
 }
 
 /// One place both sides changed, as `update` lists it: where it is, then

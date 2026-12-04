@@ -16,7 +16,11 @@
 //! The loop reads the machine for the Actions menu's items through
 //! [`crate::live::machine::Machine`], and hands the App what it found as a
 //! message. It reads what the walk of the fonts in use needs at start and
-//! on Read devices again, and runs `vtium check-config` on the open
+//! on Read devices again. Where the App holds the resources on this machine
+//! as still to be read, as the TUI starts, the loop draws the first screen
+//! before it reads them and that walk, and hands the App both at once as
+//! [`Event::FirstShown`], so the first screen shows without waiting for a
+//! scan of the font folders. It runs `vtium check-config` on the open
 //! document once the document changed and the person paused for
 //! [`CHECK_QUIET`], so a run of keys runs no check. It runs the install of a system font while it steps aside, so
 //! sudo can ask for the password on the terminal, and runs the person's
@@ -236,7 +240,9 @@ pub fn drive_with(
     // the fix [f] asked for, while it plays
     let mut fix: Option<Playing> = None;
     let mut queue = app.event(Event::Resize(port.size()));
-    if let Some(reads) = machine.font_reads() {
+    // the reads the first screen does not need wait until it shows
+    let mut first_shown = app.shared().found.pending();
+    if !first_shown && let Some(reads) = machine.font_reads() {
         queue.extend(app.event(Event::FontReads(reads)));
     }
     queue.extend(facts(machine, &mut app));
@@ -319,7 +325,11 @@ pub fn drive_with(
                     // drawn whole. The step hands each command to the
                     // source as it runs it, once the install bundle it
                     // names is built, and a command the source refuses
-                    // does not run.
+                    // does not run. While the step runs, the loop hands
+                    // Save each line `apply` prints about the trial it
+                    // runs and draws the screen, and Esc or Ctrl+C ends
+                    // the trial; other keys are dropped, and the other
+                    // wakes wait for the step's end.
                     Effect::Install(plan) => {
                         let name = app.shared().document().name().to_owned();
                         port.write(&painter.frame(&app)?)?;
@@ -327,7 +337,29 @@ pub fn drive_with(
                             Some(s) => s.before_real(command),
                             None => Ok(()),
                         };
-                        let mut done = machine.save_logged(&name, &plan, &mut before);
+                        let mut later = Vec::new();
+                        let mut watching = crate::save::trial::Watching::default();
+                        let mut watch = |line: Option<&str>| {
+                            watched(
+                                line,
+                                &mut watching,
+                                &mut WatchedBy {
+                                    app: &mut app,
+                                    port: &mut *port,
+                                    painter: &mut painter,
+                                    decoder: &mut decoder,
+                                    later: &mut later,
+                                },
+                            )
+                        };
+                        let mut done = machine.save_watched(&name, &plan, &mut before, &mut watch);
+                        for wake in later {
+                            match wake {
+                                Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
+                                Wake::Timeout => queue.extend(app.event(Event::Timeout)),
+                                _ => {}
+                            }
+                        }
                         if matches!(&done, Ok(s) if s.step == Step::Password) {
                             port.step_aside(&mut || {
                                 done = machine.save_logged(&name, &plan, &mut before);
@@ -365,6 +397,61 @@ pub fn drive_with(
                             Err(why) => Err(why),
                         };
                         queue.extend(app.event(Event::Granted { font, done }));
+                    }
+                    // the Flow tab's preview of a path runs through the
+                    // root step as Save's does: with the TUI on screen,
+                    // drawn while `apply` waits for vtium's answer, Esc or
+                    // Ctrl+C ending it and other keys dropped, so no key
+                    // meant for the console acts here; and while the TUI
+                    // steps aside where sudo needs the password. A command
+                    // the source refuses does not run.
+                    Effect::Preview { text } => {
+                        use crate::live::preview::Previewing;
+                        let name = app.shared().document().name().to_owned();
+                        port.write(&painter.frame(&app)?)?;
+                        let mut before = |command: &str| match source.as_deref_mut() {
+                            Some(s) => s.before_real(command),
+                            None => Ok(()),
+                        };
+                        let mut later = Vec::new();
+                        let mut watching = crate::save::trial::Watching::default();
+                        let mut watch = |line: Option<&str>| {
+                            watched(
+                                line,
+                                &mut watching,
+                                &mut WatchedBy {
+                                    app: &mut app,
+                                    port: &mut *port,
+                                    painter: &mut painter,
+                                    decoder: &mut decoder,
+                                    later: &mut later,
+                                },
+                            )
+                        };
+                        let mut done = machine.preview(&name, &text, &mut before, &mut watch);
+                        for wake in later {
+                            match wake {
+                                Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
+                                Wake::Timeout => queue.extend(app.event(Event::Timeout)),
+                                _ => {}
+                            }
+                        }
+                        if done == Ok(Previewing::Password) {
+                            port.step_aside(&mut || {
+                                let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
+                                done = machine.preview(&name, &text, &mut before, &mut on);
+                                Ok(())
+                            })?;
+                            port.write(&painter.forget()?)?;
+                        }
+                        let done = match done {
+                            Ok(Previewing::Ended(end)) => Ok(end),
+                            Ok(Previewing::Password) => {
+                                Err(crate::live::words::PREVIEW_NO_PASSWORD.to_owned())
+                            }
+                            Err(why) => Err(why),
+                        };
+                        queue.extend(app.event(Event::Previewed(done)));
                     }
                     // the person's editor takes the terminal, so it runs
                     // while the TUI steps aside, as the install does
@@ -421,6 +508,10 @@ pub fn drive_with(
             }
         }
         port.write(&painter.frame(&app)?)?;
+        if std::mem::take(&mut first_shown) {
+            queue.extend(app.event(Event::FirstShown(machine.font_reads())));
+            continue;
+        }
         // a tab the last key opened is laid out by this frame, and only
         // now knows where its preview goes
         if let Some(effects) = app.drawn() {
@@ -511,6 +602,69 @@ pub fn drive_with(
             }
         }
     }
+}
+
+/// What the loop lends the watch on Save's privileged step.
+struct WatchedBy<'a> {
+    app: &'a mut App,
+    port: &'a mut dyn Port,
+    painter: &'a mut Painter,
+    decoder: &'a mut Decoder,
+    /// The wakes that wait for the step's end.
+    later: &'a mut Vec<Wake>,
+}
+
+/// The loop's watch on Save's privileged step: hands Save what `line`,
+/// the next line the step printed, or a tick with none, says of the trial
+/// `apply` runs, reads the terminal without waiting, and draws the screen.
+/// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial while it
+/// runs, and once `k` kept it waits for `apply` to end; a resize
+/// redraws at the new size; other keys are dropped, since a key meant for
+/// the trial's VT is no answer to the TUI; and the other wakes wait in
+/// `later`.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows
+///   the trial, and Ctrl-C ends it.
+fn watched(
+    line: Option<&str>,
+    watching: &mut crate::save::trial::Watching,
+    by: &mut WatchedBy<'_>,
+) -> crate::save::privileged::Go {
+    use crate::save::privileged::Go;
+    for came in watching.heard(line, wake::now()) {
+        let _ = by.app.event(Event::Save(came));
+    }
+    let mut go = Go::On;
+    if by.port.pending(Duration::ZERO).unwrap_or(false) {
+        for wake in by.port.wait().unwrap_or_default() {
+            match wake {
+                Wake::Bytes(bytes) => by.decoder.push(&bytes),
+                Wake::Resize => {
+                    let size = by.port.size();
+                    let _ = by.app.event(Event::Resize(size));
+                }
+                Wake::Signal(n) => {
+                    if watching.ends_on(n) {
+                        go = Go::Stop;
+                    }
+                    by.later.push(Wake::Signal(n));
+                }
+                other => by.later.push(other),
+            }
+        }
+        while let Some(input) = by.decoder.next(by.app.awaiting()) {
+            if let keys::Event::Key(key) = input
+                && watching.stops(&key)
+            {
+                go = Go::Stop;
+            }
+        }
+    }
+    if let Ok(frame) = by.painter.frame(by.app) {
+        let _ = by.port.write(&frame);
+    }
+    go
 }
 
 /// What the previews read of the machine for the open document, handed to

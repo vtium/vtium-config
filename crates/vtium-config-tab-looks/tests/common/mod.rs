@@ -323,6 +323,20 @@ pub fn snapshot(name: &str, text: &str) {
     );
 }
 
+/// The looks of `shared`'s document that the person wrote, in the file's
+/// order, after the built-in looks the list shows first.
+pub fn own_looks(shared: &Shared) -> Vec<list::Look> {
+    list::looks(shared.document().text())
+        .into_iter()
+        .filter(|l| l.builtin.is_none())
+        .collect()
+}
+
+/// The first look of `shared`'s document that the person wrote.
+pub fn own_look(shared: &Shared) -> list::Look {
+    own_looks(shared).into_iter().next().unwrap_or_default()
+}
+
 /// Highlights the first item `pick` keeps, through Find's request, and
 /// returns its place.
 pub fn go_to(tab: &mut Looks, shared: &Shared, pick: impl Fn(&Item) -> bool) -> usize {

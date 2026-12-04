@@ -1,7 +1,7 @@
 //! The list at the left: the filter line, then the vtlooks, the color maps,
 //! the shaders and the filters in their groups, each row with its name and
-//! its marks. The filters are every one vtium declares, built or planned,
-//! so a planned filter shows before any vtlook names it. The list also
+//! its marks. The filters are every one vtium knows, drawn or declared,
+//! so a filter shows before any vtlook names it. The list also
 //! holds what the tab knows of each item: its name, whether a resource is
 //! active once the document's draft is counted, the looks that use it, the
 //! vtlooks that name a filter, and the choices of the list of groups that
@@ -15,15 +15,20 @@
 //!   the left of the chain.
 //! - ADR-1205 D4: a resource the batch does not list, or that fails the
 //!   trust rule, counts as missing.
-//! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
-//!   tab and do nothing until vtium builds them.
+//! - ADR-1304 D11, its note of 2026-11-30: a spatial filter shows as built
+//!   once vtium draws it, with the paths that draw it.
+//! - ADR-1304 D3, its note of 2026-11-28: a filter with no shader file
+//!   shows in the tab, and vtium draws a vtlook without it.
+//! - ADR-1305 D8, its note of 2026-12-01: a vtlook that holds a shader
+//!   that reads the time or its previous frame, and that shader, are
+//!   marked animated.
 
 use std::borrow::Cow;
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::{Change as BatchChange, Through};
-use vtium_config_core::found::effects::{self, Built, Effects, From, Group, Known};
+use vtium_config_core::found::effects::{Built, Effects, From, Group, Known, Motion};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -33,7 +38,7 @@ use vtium_config_widgets::tab::Choices;
 use crate::words;
 
 /// One item of the list: a vtlook, a color map or a shader, by its place
-/// in what was found, or a filter, by its place in what vtium declares.
+/// in what was found, or a filter, by its place among those vtium knows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Item {
     Vtlook(usize),
@@ -55,16 +60,33 @@ impl Item {
 }
 
 /// The filter `item` is, if it is one.
-pub fn known(item: Item) -> Option<Known> {
+pub fn known(effects: &Effects, item: Item) -> Option<&Known> {
     match item {
-        Item::Filter(i) => effects::known().get(i).copied(),
+        Item::Filter(i) => effects.filters.get(i),
         _ => None,
     }
 }
 
-/// Whether vtium plans the filter `k` and does not draw it yet.
-pub const fn planned(k: &Known) -> bool {
-    matches!(k.built, Built::Planned { .. })
+/// Where the shader `i` runs: on the paths that draw its filter, where
+/// vtium reads this file for it, once the shader is active, and nowhere
+/// otherwise.
+pub fn shader_runs(shared: &Shared, i: usize) -> String {
+    let effects = &shared.found.effects;
+    let Some(shader) = effects.shaders.get(i) else {
+        return words::RUNS_NOWHERE.to_owned();
+    };
+    let path = Some(&shader.resource.path);
+    effects
+        .filters
+        .iter()
+        .find(|k| k.file.is_some() && k.file.as_ref() == path)
+        .and_then(|k| match k.built {
+            Built::Drawn(p) => {
+                Some(words::shader_runs(p, active(shared, &shader.resource)).to_owned())
+            }
+            Built::Declared | Built::Unknown => None,
+        })
+        .unwrap_or_else(|| words::RUNS_NOWHERE.to_owned())
 }
 
 /// The vtlooks that name the filter `k` in a section, each once, by the
@@ -82,6 +104,15 @@ pub fn naming(effects: &Effects, k: &Known) -> Vec<String> {
         }
     }
     out
+}
+
+/// What the shader `i` reads besides the picture, as its header declares;
+/// nothing for a shader whose header does not read or that has none.
+pub fn shader_motion(effects: &Effects, i: usize) -> Motion {
+    match effects.shaders.get(i).and_then(|s| s.header.as_ref()) {
+        Some(Ok(h)) => h.motion,
+        _ => Motion::default(),
+    }
 }
 
 /// Whether `group` shows when the list shows `shown`.
@@ -102,7 +133,7 @@ pub fn items(effects: &Effects, group: Group) -> Vec<Item> {
         out.extend((0..effects.shaders.len()).map(Item::Shader));
     }
     if shows(group, Group::Filters) {
-        out.extend((0..effects::known().len()).map(Item::Filter));
+        out.extend((0..effects.filters.len()).map(Item::Filter));
     }
     out
 }
@@ -130,7 +161,9 @@ pub fn name(effects: &Effects, item: Item) -> String {
         Item::Map(_) | Item::Shader(_) => {
             resource(effects, item).map_or_else(String::new, |r| canvas::printable(&r.name()))
         }
-        Item::Filter(_) => known(item).map_or_else(String::new, |k| k.declaration.name.to_owned()),
+        Item::Filter(_) => {
+            known(effects, item).map_or_else(String::new, |k| k.declaration.name.to_owned())
+        }
     }
 }
 
@@ -208,9 +241,11 @@ pub fn resource_marks(shared: &Shared, r: &Resource) -> (String, Role) {
 }
 
 /// An item's marks in its row: a vtlook's origin, whether it is hidden,
-/// whether it names a planned filter, and whether it does not read; a
-/// resource's as [`resource_marks`] gives them; a filter's layer, and
-/// whether vtium draws it or plans it.
+/// whether it names a filter with no shader file, whether it is animated,
+/// and whether it does not read; a resource's as [`resource_marks`] gives
+/// them; a filter's layer, and whether vtium draws it and on which paths.
+/// A shader's or a filter's row has no room for one more mark, so the
+/// facts beside the list say that it is animated.
 pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
     let effects = &shared.found.effects;
     match item {
@@ -223,11 +258,11 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
             if v.hidden {
                 parts.push(words::HIDDEN);
             }
-            if v.filters
-                .iter()
-                .any(|f| matches!(f.built, Built::Planned { .. }))
-            {
-                parts.push(words::PLANNED);
+            if v.filters.iter().any(|f| f.built == Built::Declared) {
+                parts.push(words::NO_SHADER_FILE);
+            }
+            if v.motion().animated() {
+                parts.push(words::ANIMATED);
             }
             if v.reads.is_err() {
                 parts.push(words::ERROR);
@@ -237,10 +272,13 @@ pub fn marks(shared: &Shared, item: Item) -> (String, Role) {
         }
         Item::Map(_) | Item::Shader(_) => resource(effects, item)
             .map_or((String::new(), Role::Dim), |r| resource_marks(shared, r)),
-        Item::Filter(_) => known(item).map_or((String::new(), Role::Dim), |k| {
-            let built = !planned(&k);
-            let role = if built { Role::Row } else { Role::Dim };
-            (words::filter_marks(k.declaration.layer, built), role)
+        Item::Filter(_) => known(effects, item).map_or((String::new(), Role::Dim), |k| {
+            let role = if matches!(k.built, Built::Drawn(_)) {
+                Role::Row
+            } else {
+                Role::Dim
+            };
+            (words::filter_marks(k.declaration.layer, k.built), role)
         }),
     }
 }
@@ -278,7 +316,7 @@ pub fn lines(
         let total = match g {
             Group::Vtlooks => effects.vtlooks.len(),
             Group::ColorMaps => effects.maps.len(),
-            Group::Filters => effects::known().len(),
+            Group::Filters => effects.filters.len(),
             _ => effects.shaders.len(),
         };
         let kept: Vec<Line> = shown
@@ -445,7 +483,7 @@ impl Pane<'_> {
     }
 
     /// A group's heading, with what it adds: none installed for an empty
-    /// group, and the planned mark of the shaders.
+    /// group.
     fn heading(&self, buf: &mut Buffer, area: Rect, y: u16, g: Group, total: usize, color: bool) {
         let name = match g {
             Group::Vtlooks => words::VTLOOKS,
@@ -454,15 +492,16 @@ impl Pane<'_> {
             _ => words::SHADERS,
         };
         let x = put(buf, area, 1, y, name, Role::Heading, color);
-        let note = if total == 0 {
-            Some(words::NONE_INSTALLED.to_owned())
-        } else if g == Group::Shaders {
-            Some(words::PLANNED.to_owned())
-        } else {
-            None
-        };
-        if let Some(note) = note {
-            put(buf, area, x.saturating_add(2), y, &note, Role::Dim, color);
+        if total == 0 {
+            put(
+                buf,
+                area,
+                x.saturating_add(2),
+                y,
+                words::NONE_INSTALLED,
+                Role::Dim,
+                color,
+            );
         }
     }
 

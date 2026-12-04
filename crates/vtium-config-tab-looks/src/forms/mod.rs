@@ -1,7 +1,7 @@
 //! The forms and questions of the Looks tab's second half: `n` makes a
-//! look ([`new_look`]) or opens the form for a new font set
-//! ([`new_frit`]), and `r` marks a font set for removal or asks before it
-//! deletes a look ([`remove`]). Space on an active color scheme file or
+//! look and `c` copies one ([`new_look`]), or `n` opens the form for a
+//! new font set ([`new_frit`]), and `r` marks a font set for removal or
+//! asks before it deletes a look of the person's own ([`remove`]). Space on an active color scheme file or
 //! pointer theme that a look uses asks before it deactivates it
 //! ([`remove`] too). On a color scheme, `n`, `c`, `e`, `F2` and `r` make,
 //! copy, edit, rename and remove one ([`scheme`]), on the screens of
@@ -13,7 +13,7 @@
 //! [`update`] sees each action before the list's own keys do. It answers
 //! every action while the new font set's form, a color scheme's form or
 //! a font set's name is open, and the font another tab hands the tab. On
-//! the list it answers `n`, `r`, a font set's and a color scheme's keys, a
+//! the list it answers `n`, `r`, `c` on a look, a font set's and a color scheme's keys, a
 //! question's yes, and Space where Space must ask first. It leaves every
 //! other action to the list.
 //!
@@ -67,22 +67,20 @@ pub fn update(tab: &mut Looks, shared: &Shared, action: &Action) -> Option<Vec<C
     if !matches!(tab.open, Open::Nothing) {
         return None;
     }
-    let at = tab.highlight;
+    let at = tab.highlight.get();
     let out = match (action.row, tab.highlighted(shared)?) {
-        ("n.view.looks", Item::Look(_) | Item::NoLooks) => new_look::make(tab, shared),
+        ("n.view.looks", Item::Look(_)) => new_look::make(tab, shared),
         ("n.view.looks", Item::FontSet(_)) => {
             tab.form = Some(new_frit::Form::default());
             Vec::new()
         }
         ("r.view.looks", Item::Look(name)) => remove::ask_delete(shared, &name, at),
-        ("r.view.looks", Item::NoLooks) => say(words::NO_LOOK_TO_DELETE),
+        (set_name::COPY, Item::Look(name)) => new_look::copy(tab, shared, &name),
         ("r.view.looks", Item::FontSet(name)) => remove::font_set(shared, &name),
         (row, Item::FontSet(name)) if set_name::ROWS.contains(&row) => {
             set_name::act(tab, shared, action, &name)?
         }
-        (row, Item::Look(_) | Item::NoLooks) if set_name::ROWS.contains(&row) => {
-            say(words::SET_KEYS_ON_LOOK)
-        }
+        (row, Item::Look(_)) if set_name::ROWS.contains(&row) => say(words::SET_KEYS_ON_LOOK),
         ("space.view.resources", item) => remove::ask_deactivate(shared, &item, at)?,
         (row, Item::Scheme(s)) if scheme::ROWS.contains(&row) => {
             scheme::act(tab, shared, action, &s, at)?
@@ -123,7 +121,7 @@ pub fn pressed(action: &Action) -> Option<Key> {
         "enter" | "list" => Code::Enter,
         "esc" => Code::Escape,
         "backspace" => Code::Backspace,
-        "question" => Code::Char('?'),
+        "ctrl-f" => Code::Char('?'),
         _ => return None,
     };
     Some(Key::plain(code))

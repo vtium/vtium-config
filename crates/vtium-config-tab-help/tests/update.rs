@@ -193,7 +193,7 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
             assert!(!item.fact.is_empty());
         }
         // the Fonts tab's keys, a's Add to a font set among them
-        assert_eq!(items[0].fact, words::key_count(35));
+        assert_eq!(items[0].fact, words::key_count(34));
         assert_eq!(items[8].fact, words::command_count(29));
         assert!(
             items[0]
@@ -278,7 +278,7 @@ fn the_shell_s_search_filters_the_topics_lines_and_esc_or_backspace_closes_it() 
                 "Fonts            7",
                 "Effects          2",
                 "Looks            4",
-                "Commands         5"
+                "Commands         6"
             ]
         );
         // Down moves the search's highlight among the lines that match

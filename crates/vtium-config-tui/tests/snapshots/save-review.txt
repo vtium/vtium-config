@@ -11,8 +11,8 @@
 │                                                                                                  │
 │  The check reports no problems.                                                                  │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -73,8 +73,8 @@
 │                                                                              │
 │  The check reports no problems.                                              │
 │                                                                              │
-│  vtium reads vtium.conf when it starts.                                      │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  Running vtiums reload the new vtium.conf.                                   │
+│  Before saving, vtium-config offers a restart where a change needs one.      │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │
@@ -126,8 +126,8 @@
 │                                                                                                  │
 │  The check reports no problems.                                                                  │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
 │                                                                                                  │
 │                                                                                                  │
@@ -188,8 +188,8 @@
 │                                                                              │
 │  The check reports no problems.                                              │
 │                                                                              │
-│  vtium reads vtium.conf when it starts.                                      │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.    │
+│  Running vtiums reload the new vtium.conf.                                   │
+│  Before saving, vtium-config offers a restart where a change needs one.      │
 │  sudo asks for your password once.                                           │
 │                                                                              │
 │                                                                              │

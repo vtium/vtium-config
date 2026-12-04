@@ -1,7 +1,10 @@
 //! A size's specimen (ADR-1201 D4), drawn by the font helper the console
-//! starts, `vtium-config serve`, under its own sandbox, and laid out in
+//! starts, `vtium-font-helper`, under its own sandbox, and laid out in
 //! the TUI's process from the glyphs it answers with: no font is parsed in
 //! the TUI's process.
+
+#[path = "common/font_helper.rs"]
+mod font_helper;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
@@ -20,7 +23,7 @@ fn frit(text: &str) -> FritText {
 }
 
 fn helper() -> Helper {
-    Helper::at(env!("CARGO_BIN_EXE_vtium-config"))
+    Helper::at(font_helper::program())
 }
 
 /// The TUI's font helper steps: the font sets in `frits` drawn by the real
@@ -149,7 +152,7 @@ fn the_painter_draws_a_picture_of_the_console_in_the_built_in_fonts_and_a_frit()
     }
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     let tools = tools(frits, PathBuf::from("/nonexistent"), 0);
-    for font in ["unifont", "unscii-8", "unifont-icons"] {
+    for font in ["vtium-builtin", "unifont-icons"] {
         let (cell, face_height) = match answer(|back| tools.cell(font.to_owned(), 16, back)) {
             Helped::Celled { cell, .. } => cell.unwrap_or_else(|e| panic!("{font}: {e}")),
             other => panic!("{font}: a cell: {other:?}"),
@@ -192,9 +195,12 @@ fn screen_shot(
         display,
         grid,
         screen: vec![line; grid.1],
-        palette: "legacy".to_owned(),
+        palette: vtium_config::specimen::SchemeColors::of(
+            &vtium_term::Palette::named("legacy").expect("legacy"),
+        ),
         color: true,
         max: (320, 300),
+        fill: false,
         filter: None,
     }
 }
@@ -264,12 +270,14 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
             after: After::Nothing,
             max: (80, 64),
             cluster_width: ClusterWidth::Double,
+            braille: None,
         },
         CardAsk {
             sentences: &ETHIOPIC,
             after: After::Nothing,
             max: (80, 64),
             cluster_width: ClusterWidth::Double,
+            braille: None,
         },
     ];
     let sample = detail(
@@ -306,6 +314,7 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
             after: After::Nothing,
             max: (80, 64),
             cluster_width: rule,
+            braille: None,
         };
         let sample = detail(
             &helper(),
@@ -321,6 +330,58 @@ fn a_script_card_draws_its_sentences_in_the_frit_s_cell() {
     let (single, double) = (width(ClusterWidth::Single), width(ClusterWidth::Double));
     assert!(single > 0, "the card draws");
     assert_eq!(double, single * 2, "single {single}, double {double}");
+}
+
+/// The Braille card through the real helper takes Braille from where the
+/// console does: the configuration's key, else the font set's own
+/// `glyph-source-braille=` line, else the built-in font's policy, which
+/// has vtium draw it.
+///
+/// References:
+/// - vtium-settings' key table, `glyph-source-braille`: where the console takes Braille from.
+#[test]
+fn the_braille_card_takes_braille_from_the_configuration_then_the_font_set() {
+    if let Some(why) = vtium_testscript::qemu_without_seccomp() {
+        eprintln!("skipped: {why}");
+        return;
+    }
+    use vtium_config::specimen::{CardAsk, detail};
+    use vtium_font::Source;
+    use vtium_script_samples::{After, Sentence};
+    const DOTS: [Sentence; 1] = [Sentence {
+        text: "\u{28ff}\u{2847}\u{2801}",
+        english: "",
+        source: vtium_script_samples::Source::Vtium,
+    }];
+    let card = |frit_text: &str, braille: Option<Source>| {
+        let ask = CardAsk {
+            sentences: &DOTS,
+            after: After::Nothing,
+            max: (80, 16),
+            cluster_width: vtium_term::ClusterWidth::Double,
+            braille,
+        };
+        detail(&helper(), &frit(frit_text), 16, "C", vec![ask])
+            .expect("a specimen")
+            .cards()
+            .remove(0)
+            .expect("the Braille card")
+            .rgba
+    };
+    const PLAIN: &str = "source=builtin:unifont\n";
+    const OWN: &str = "source=builtin:unifont\nglyph-source-braille=font\n";
+    let dots = card(PLAIN, Some(Source::Sprites));
+    let glyphs = card(PLAIN, Some(Source::Font));
+    assert_ne!(
+        dots, glyphs,
+        "unifont's braille glyphs are not vtium's dots"
+    );
+    // no source named anywhere: vtium draws Braille
+    assert_eq!(card(PLAIN, None), dots);
+    // the font set's own line, where the configuration names none
+    assert_eq!(card(OWN, None), glyphs);
+    // the configuration's key over the font set's line
+    assert_eq!(card(OWN, Some(Source::Sprites)), dots);
 }
 
 #[test]
@@ -407,17 +468,18 @@ fn the_filterer_reads_color_maps_from_its_folder_under_its_user_s_rule() {
             file: looks.join("dark.vtlook"),
         },
         active: vec![looks.join("dark.cube")],
+        shaders: Vec::new(),
     };
     let euid = rustix::process::geteuid().as_raw();
     let frits = Path::new(env!("CARGO_MANIFEST_DIR")).join("frits");
     // the picture the font helper draws with no effect
     let plain_tools = tools(frits.clone(), looks.clone(), euid);
-    let (cell, face_height) = match answer(|back| plain_tools.cell("unscii-8".to_owned(), 16, back))
-    {
-        Helped::Celled { cell, .. } => cell.expect("unscii-8's cell"),
-        other => panic!("a cell: {other:?}"),
-    };
-    let shot = screen_shot("unscii-8", cell, face_height);
+    let (cell, face_height) =
+        match answer(|back| plain_tools.cell("vtium-builtin".to_owned(), 16, back)) {
+            Helped::Celled { cell, .. } => cell.expect("the built-in font's cell"),
+            other => panic!("a cell: {other:?}"),
+        };
+    let shot = screen_shot("vtium-builtin", cell, face_height);
     let plain = painted(&plain_tools, &shot).expect("a picture");
     assert!(
         plain.rgba.chunks(4).any(|px| px[..3] != [0, 0, 0]),

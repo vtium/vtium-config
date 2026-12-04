@@ -3,7 +3,9 @@
 //! line, a vtlook's chain beside the list, a color map's facts, a shader's
 //! facts, a planned filter's facts, the list of groups in the list box, a
 //! vtlook's detail, a vtlook that does not read, a color map's detail, a
-//! filter's detail, and the search. Every screen is checked for rows of the terminal's width,
+//! filter's detail, the search, and an animated vtlook beside the list
+//! and in its detail and an animated shader's facts, on each machine with
+//! the fixtures' animated vtlooks and shaders added. Every screen is checked for rows of the terminal's width,
 //! for what it must still show at 80×25, and for the same text without
 //! color, where the highlight stays in reverse video and each mark is a
 //! word.
@@ -21,6 +23,8 @@
 //!   on the screen map's machine and a large one.
 //! - ADR-1304 D3, its note of 2026-11-28: the planned filters show in the
 //!   tab and do nothing until vtium builds them.
+//! - ADR-1305 D8, its note of 2026-12-01: an animated look is marked, and
+//!   its picture is its first frame.
 
 mod common;
 
@@ -28,12 +32,30 @@ use common::{
     SIZES, Searching, act, check_rows, check_without_color, machines, repeat, rows_of, screen,
     screen_searching, snapshot, snapshot_text,
 };
+use vtium_config_core::found::effects::{Built, Dialect, Paths};
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_effects::{Effects, words};
 use vtium_config_widgets::tab::Tab;
 
 /// Highlights the first item whose name is `name`, with Down from the
 /// filter line, drawing first so the moves act on a drawn screen.
+/// Highlights the filter `name`, whose name a vtlook may share, after
+/// drawing the screen.
+fn highlight_filter(tab: &mut Effects, shared: &Shared, name: &str, w: u16, h: u16) {
+    screen(tab, shared, w, h, true);
+    let at = tab
+        .find_items(shared)
+        .iter()
+        .position(|i| {
+            i.name == name
+                && i.description
+                    .as_deref()
+                    .is_some_and(|d| d.contains("filter"))
+        })
+        .unwrap_or_else(|| panic!("no filter {name}"));
+    repeat(tab, shared, "down.view", at + 1);
+}
+
 fn highlight(tab: &mut Effects, shared: &Shared, name: &str, w: u16, h: u16) {
     screen(tab, shared, w, h, true);
     let at = tab
@@ -121,11 +143,11 @@ fn the_list_opens_on_its_filter_line_with_its_groups() {
                     words::ACTIVE,
                     words::NOT_ACTIVE,
                     "error",
-                    "Shaders  none installed",
+                    "crt",
                     words::SAMPLE_PLAIN,
                 ],
             ),
-            ("large", &["of 263"]),
+            ("large", &["of 274"]),
         ],
         |tab, shared, _, w, h| {
             screen(tab, shared, w, h, true);
@@ -150,7 +172,11 @@ fn a_vtlook_s_chain_reads_left_to_right_beside_the_list() {
             ),
             (
                 "large",
-                &["look-004", "scanlines (planned)", "scanlines  planned"],
+                &[
+                    "look-004",
+                    "scanlines (no shader file)",
+                    "scanlines  no shader file",
+                ],
             ),
         ],
         |tab, shared, machine, w, h| {
@@ -208,7 +234,7 @@ fn the_filter_line_opens_the_groups_in_the_list_box() {
 }
 
 #[test]
-fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
+fn a_vtlook_s_detail_lists_its_layers_and_the_filters_with_no_shader_file() {
     check_screen(
         "effects-detail-vtlook",
         &[
@@ -237,7 +263,7 @@ fn a_vtlook_s_detail_lists_its_layers_and_what_is_planned() {
                 &[
                     "vtlook look-004",
                     words::SPATIAL_LAYER,
-                    "scanlines  planned",
+                    "scanlines  no shader file",
                 ],
             ),
         ],
@@ -270,12 +296,12 @@ fn a_vtlook_that_does_not_read_gives_its_error_whole() {
                     "administrator's",
                     words::HIDES,
                     "needs gamma,",
-                    "color-blind or cube",
+                    "cube or levels",
                 ],
             ),
             (
                 "large",
-                &["vtlook look-024", "found bloom", "curvature or crt"],
+                &["vtlook look-024", "found bloom", "curvature, glow"],
             ),
         ],
         |tab, shared, machine, w, h| {
@@ -325,56 +351,150 @@ fn a_color_map_s_detail_gives_its_state_and_its_trust() {
     );
 }
 
+// A shader's facts beside the list give its dialect, its license and the
+// paths it runs on: the package's scanlines on both paths, once active
+// where it is not. A shader in Ghostty's dialect has no header, and vtium
+// does not read it yet.
 #[test]
-fn a_shader_waits_for_the_spatial_layer_as_planned() {
+fn a_shader_s_facts_give_its_dialect_license_and_paths() {
     check_screen(
         "effects-shader",
         &[
-            ("map", &["Shaders  none installed"]),
+            ("*", &[words::SHADER, words::DIALECT, words::RUNS]),
+            (
+                "map",
+                &[
+                    "Shader scanlines.vtshader",
+                    words::dialect(Dialect::Vtium),
+                    "MIT",
+                    "on the CPU and GPU paths",
+                ],
+            ),
             (
                 "large",
                 &[
                     "Shader shader-03.glsl",
-                    "Shaders  planned",
-                    "planned: Ghostty's",
-                    "planned, GPU only",
+                    "Ghostty's, which vtium does",
+                    words::RUNS_NOWHERE,
                 ],
             ),
         ],
         |tab, shared, machine, w, h| {
-            if machine == "map" {
-                // the last color map, with the empty group of shaders under it
-                highlight(tab, shared, "mine.cube", w, h);
+            let name = if machine == "map" {
+                "scanlines.vtshader"
             } else {
-                highlight(tab, shared, "shader-03.glsl", w, h);
-            }
+                "shader-03.glsl"
+            };
+            highlight(tab, shared, name, w, h);
         },
     );
 }
 
-// A planned filter shows in the group of filters though no vtlook of the
-// screen map's machine names it, and its one line says, at 80 columns,
-// that vtium reads it and does nothing yet.
+// A shader's detail shows its header: its line of help, its license, how
+// many pixels it reads and each parameter with its default, kind and
+// help. A shader that is not active runs once it is.
 #[test]
-fn a_planned_filter_s_facts_say_it_does_nothing_yet() {
+fn a_shader_s_detail_shows_its_header_parameters_and_license() {
     check_screen(
-        "effects-filter",
+        "effects-detail-shader",
         &[
             (
                 "*",
                 &[
-                    "Filters",
-                    "scanlines  spatial filter · planned",
-                    "Darkens the last row of every period rows",
-                    words::DOES_PLANNED,
-                    "period     3",
+                    words::D_HELP,
+                    words::D_LICENSE,
+                    words::D_PIXELS,
+                    words::D_SETTINGS,
                 ],
             ),
-            ("map", &["in no vtlook"]),
-            ("large", &["in vtlooks look-004"]),
+            (
+                "map",
+                &[
+                    "Shader mask.vtshader",
+                    "MIT",
+                    "1 pixel for each pixel it writes",
+                    "kind       grille",
+                    "grille, grille-lite, slot, shadow",
+                    "on the CPU and GPU paths",
+                ],
+            ),
+            (
+                "large",
+                &[
+                    "Shader shader-00.vtshader",
+                    "Passes the picture through.",
+                    words::NO_PARAMS,
+                    "on the GPU path, once active",
+                ],
+            ),
+        ],
+        |tab, shared, machine, w, h| {
+            let name = if machine == "map" {
+                "mask.vtshader"
+            } else {
+                "shader-00.vtshader"
+            };
+            highlight(tab, shared, name, w, h);
+            act(tab, shared, "enter.view.effects");
+            assert_eq!(tab.node(), "effects.effect");
+        },
+    );
+}
+
+// A filter's facts beside the list say, in one line at 80 columns, which
+// paths draw it, with its settings and their defaults from its shader's
+// header: the package's scanlines on both paths on the screen map's
+// machine, and declared with no shader file on the large one, which has
+// no scanlines shader.
+#[test]
+fn a_filter_s_facts_say_which_paths_draw_it() {
+    check_screen(
+        "effects-filter",
+        &[
+            ("*", &["Filters", "period     3"]),
+            (
+                "map",
+                &[
+                    "scanlines  spatial filter · CPU+GPU",
+                    "Darkens the last row of every period rows",
+                    words::does(Built::Drawn(Paths::BOTH)),
+                    "in vtlooks crt",
+                ],
+            ),
+            (
+                "large",
+                &[
+                    "scanlines  spatial filter · no shader file",
+                    words::does(Built::Declared),
+                    "in vtlooks look-004",
+                ],
+            ),
         ],
         |tab, shared, _, w, h| {
-            highlight(tab, shared, "scanlines", w, h);
+            highlight_filter(tab, shared, "scanlines", w, h);
+        },
+    );
+}
+
+// crt has no shader file on either machine: it shows as declared, and
+// its detail says vtium draws a vtlook without it and names no file.
+#[test]
+fn crt_is_declared_with_no_shader_file() {
+    check_screen(
+        "effects-detail-filter-crt",
+        &[(
+            "*",
+            &[
+                "Filter crt",
+                "spatial filter · no shader file",
+                words::does(Built::Declared),
+                "pitch-x",
+            ],
+        )],
+        |tab, shared, _, w, h| {
+            highlight_filter(tab, shared, "crt", w, h);
+            act(tab, shared, "enter.view.effects");
+            assert_eq!(tab.node(), "effects.effect");
         },
     );
 }
@@ -388,13 +508,14 @@ fn a_filter_s_detail_gives_its_settings_and_the_vtlooks_that_name_it() {
                 "*",
                 &[
                     "Filter mask",
-                    "spatial: runs on the GPU path only",
+                    "spatial: runs before the turn",
                     words::D_SETTINGS,
                     "grille",
                     words::D_NAMED,
                 ],
             ),
-            ("map", &["none"]),
+            ("map", &["/usr/share/vtium/shaders/mask.vtshader", "crt"]),
+            ("large", &[words::D_NONE]),
         ],
         |tab, shared, _, w, h| {
             highlight(tab, shared, "mask", w, h);
@@ -422,6 +543,88 @@ fn the_search_keeps_the_items_whose_names_match() {
                 "^admin-01"
             };
             shell.type_in(tab, shared, typed);
+        },
+    );
+}
+
+/// Adds the fixtures' two shaders that move, roll and trail, and the
+/// vtlooks rolling and trails that hold them, to the machine of `shared`.
+fn with_animated(shared: &mut Shared) {
+    vtium_config_core::fixture::found::animated(&mut shared.found.effects);
+}
+
+// A vtlook that holds a shader that reads the time is marked animated in
+// its row, on its shader's line in its chain, and in a line under its
+// filters that says what it costs; its picture's title says the picture
+// is its first frame. The vtlook that holds a shader that reads its
+// previous frame is marked in its row too, and a still vtlook is not.
+#[test]
+fn an_animated_vtlook_is_marked_and_its_picture_is_its_first_frame() {
+    check_screen(
+        "effects-vtlook-animated",
+        &[
+            (
+                "*",
+                &[
+                    "rolling    admin's, animated",
+                    "roll       animated · speed 60",
+                    "animated: redraws the screen at each refresh",
+                    "rolling, first frame, on the sample screen",
+                ],
+            ),
+            (
+                "map",
+                &["trails     admin's, animated", "amber      preset "],
+            ),
+        ],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "rolling", w, h);
+        },
+    );
+}
+
+// An animated vtlook's detail says which filters move it, what that
+// costs, and that the picture beside the list is its first frame.
+#[test]
+fn an_animated_vtlook_s_detail_says_what_moves_it() {
+    check_screen(
+        "effects-detail-vtlook-animated",
+        &[(
+            "*",
+            &[
+                "vtlook rolling",
+                words::D_MOTION,
+                "animated by roll",
+                "1  roll       animated · speed 60",
+            ],
+        )],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "rolling", w, h);
+            act(tab, shared, "enter.view.effects");
+            assert_eq!(tab.node(), "effects.effect");
+        },
+    );
+}
+
+// A shader that reads its previous frame is marked animated in its row,
+// and its facts beside the list say what it reads and what it costs.
+#[test]
+fn an_animated_shader_s_facts_say_what_it_reads() {
+    check_screen(
+        "effects-shader-animated",
+        &[(
+            "*",
+            &[
+                "Shader trail.vtshader",
+                "motion  reads its previous frame",
+                "animated: redraws the screen at each",
+            ],
+        )],
+        |tab, shared, _, w, h| {
+            with_animated(shared);
+            highlight(tab, shared, "trail.vtshader", w, h);
         },
     );
 }

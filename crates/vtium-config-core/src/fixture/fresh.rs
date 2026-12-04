@@ -202,6 +202,7 @@ pub fn start() -> Start {
     let fresh = Batch::fresh_install(
         Path::new(PACKAGE_FONTS),
         Path::new("/nonexistent/vtium-fixture/palettes"),
+        Path::new("/nonexistent/vtium-fixture/shaders"),
         None,
         &[],
         Path::new(PACKAGE_POINTERS),
@@ -247,6 +248,23 @@ pub fn shared() -> Shared {
     );
     shared.found = found();
     shared.read_fonts(reads());
+    shared
+}
+
+/// The fresh machine as the TUI's first frames see it, before the loop
+/// first reads the machine: the places known from the command line, with
+/// the catalog as the font sets' directory, and nothing read through the
+/// walk of the fonts in use yet.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn before_reads() -> Shared {
+    let mut shared = shared();
+    shared.fonts = crate::fontuse::FontStates::default();
+    let targets = crate::apply::Targets {
+        configdir: PathBuf::from("/nonexistent/vtium-fixture/etc"),
+        frits: Ok(catalog()),
+        vtium: "vtium".into(), // not on screen: the fixture's stand-in for a machine
+    };
+    shared.found.places = Some(crate::found::Places::system(None, super::USER, &targets));
     shared
 }
 

@@ -22,7 +22,8 @@
 //! problem of the configuration stops it. [`leave`] gives the console its
 //! start font back as the TUI leaves. Nothing here changes the document:
 //! the shell makes a kept look the configuration's. [`machine`] reads the
-//! machine for the Actions menu's items.
+//! machine for the Actions menu's items, and [`preview`] runs the Flow
+//! tab's preview of a path through the root step.
 //!
 //! Every function here takes the shared state and this module's own
 //! [`State`], and returns the effects for the loop, so the module stays a
@@ -44,6 +45,7 @@ pub mod guard;
 pub mod helper;
 pub mod leave;
 pub mod machine;
+pub mod preview;
 pub mod queue;
 pub mod sheet;
 pub mod using;
@@ -66,6 +68,14 @@ pub const INSTALL_FONT: &str = "y.question.system-font";
 /// The action that the question's `[n]` hands the shell, which installs
 /// the fonts and leaves them not active.
 pub const INSTALL_ONLY: &str = "n.question.system-font";
+
+/// The action that Enter on the question before Use of a look whose font
+/// set lacks a font hands the shell: Use goes on as if nothing lacked.
+pub const USE_ANYWAY: &str = "enter.question.missing-font";
+
+/// The action that `[f]` on that question hands the shell: the fix of the
+/// set's missing font, which opens the set's form on the role.
+pub const GO_TO_SET: &str = "f.question.missing-font";
 
 /// How long the TUI waits for the terminal's answers at start, and for the
 /// replies still due when it leaves.
@@ -112,6 +122,9 @@ pub struct State {
     /// The font root just granted a trial of, which the next Use of it
     /// goes ahead with once.
     pub granted: Option<String>,
+    /// The look and its font set, while the question before Use of a look
+    /// whose font set lacks a font is open.
+    pub lacking: Option<(String, String)>,
 }
 
 /// The switch that starts Use, while the console's answers to it are due:
@@ -194,6 +207,20 @@ fn osc_50(name: &str, pending: Option<Pending>) -> String {
 fn keep(name: &str) -> Vec<u8> {
     let name = carried(name);
     format!("\x1b]50;keep:{name}\x1b\\").into_bytes()
+}
+
+/// The bytes that reset the console's colors to the scheme its
+/// configuration names: OSC 104 for every palette entry, OSC 110 for the
+/// default foreground and OSC 111 for the default background. A color set
+/// on the console with OSC 4, 10 or 11 is a program's own, which a reload
+/// keeps until a reset, so without one the console would not draw a saved
+/// scheme.
+///
+/// References:
+/// - ADR-1406 D9: vtium-config resets Use's colors with OSC 104, 110 and 111 after Save's reload.
+/// - ADR-1406 D4: a color a program set stays through a reload until OSC 104, 110 or 111 resets it.
+pub(crate) fn reset_colors() -> Vec<u8> {
+    b"\x1b]104\x1b\\\x1b]110\x1b\\\x1b]111\x1b\\".to_vec()
 }
 
 /// Asks the terminal what it is, once, on a screen of `grid` cells: the

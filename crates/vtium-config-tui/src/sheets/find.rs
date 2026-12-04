@@ -68,6 +68,14 @@ impl Find {
         &self.search
     }
 
+    /// Types `text` into Find's entry, as Ctrl+F in a search row carries
+    /// what was typed there.
+    pub fn type_in(&mut self, text: &str) {
+        for c in text.chars() {
+            self.search.key(&Key::char(c));
+        }
+    }
+
     /// The highlighted match, with its tab.
     pub fn highlighted(&self) -> Option<(usize, &FindItem)> {
         let i = self.search.highlighted()?;

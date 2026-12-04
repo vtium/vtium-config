@@ -9,12 +9,12 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme ┌────────────────────────┐m vtium.conf                                             
-                 │ ● No filter            │                                                         
- A size applies w│ ○ amber                │                                                         
-                 │ ○ green, does not read │                                                         
- Fonts by role   │ ○ sepia                │                                        ○ not all active 
-   Text          └────────────────────────┘                      ✗ missing  [Enter] says why        
-                                                                                                    
+   Smallest cell │ ● No filter            │                                                         
+ Saving applies a│ ○ amber                │nce.                                                     
+                 │ ○ crt                  │                                                         
+ Fonts by role   │ ○ green, does not read │                                        ○ not all active 
+   Text          │ ○ sepia                │                      ✗ missing  [Enter] says why        
+                 └────────────────────────┘                                                         
                                                                                                     
                                                                                                     
                                                                                                     
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find          [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -71,12 +71,12 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme ┌────────────────────────┐m vtium.conf                         
-                 │ ● No filter            │                                     
- A size applies w│ ○ amber                │                                     
-                 │ ○ green, does not read │                                     
- Fonts by role   │ ○ sepia                │                    ○ not all active 
-   Text          └────────────────────────┘        ✗ missing  [Enter] says why  
-                                                                                
+   Smallest cell │ ● No filter            │                                     
+ Saving applies a│ ○ amber                │nce.                                 
+                 │ ○ crt                  │                                     
+ Fonts by role   │ ○ green, does not read │                    ○ not all active 
+   Text          │ ○ sepia                │        ✗ missing  [Enter] says why  
+                 └────────────────────────┘                                     
                                                                                 
                                                                                 
                                                                                 
@@ -85,7 +85,7 @@
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [.] More      [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.....bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -122,27 +122,27 @@
    Size           11 pt                                                                             
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
-   Pointer theme ┌────────────────────────────┐ium.conf                                             
-                 │ ● No filter                │                                                     
- A size applies w│ ○ look-001                 │                                                     
-                 │ ○ look-002                 │                                                     
- Fonts by role   │ ○ look-003                 │                                    ○ not all active 
-   Text          │ ○ look-004                 │                  ✗ missing  [Enter] says why        
-                 │ ○ look-005                 │                                                     
-                 │ ○ look-006                 │                                                     
-                 │ ○ look-007                 │                                                     
-                 │ ○ look-008                 │                                                     
-                 │ ○ look-009                 │                                                     
-                 │ ○ look-011                 │                                                     
-                 │ ○ look-012                 │                                                     
-                 │ ○ look-013                 │                                                     
-                 │ ○ look-014                 │                                                     
-                 │ ○ look-015                 │                                                     
-                 │ ○ look-016                 │                                                     
-                 │ ○ look-017                 │                                                     
-                 └ ↓ 174 more ─────[?] Search─┘                                                     
+   Pointer theme ┌─────────────────────────────┐um.conf                                             
+   Smallest cell │ ● No filter                 │                                                    
+ Saving applies a│ ○ look-001                  │                                                    
+                 │ ○ look-002                  │                                                    
+ Fonts by role   │ ○ look-003                  │                                   ○ not all active 
+   Text          │ ○ look-004                  │                 ✗ missing  [Enter] says why        
+                 │ ○ look-005                  │                                                    
+                 │ ○ look-006                  │                                                    
+                 │ ○ look-007                  │                                                    
+                 │ ○ look-008                  │                                                    
+                 │ ○ look-009                  │                                                    
+                 │ ○ look-011                  │                                                    
+                 │ ○ look-012                  │                                                    
+                 │ ○ look-013                  │                                                    
+                 │ ○ look-014                  │                                                    
+                 │ ○ look-015                  │                                                    
+                 │ ○ look-016                  │                                                    
+                 │ ○ look-017                  │                                                    
+                 └ ↓ 174 more ─[Ctrl+F] Search─┘                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More   [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help        [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
@@ -154,7 +154,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrr.....................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbbbbbb......................................................................................
@@ -173,7 +173,7 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbrrrrrr..bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.......bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -184,22 +184,22 @@
    Size           11 pt                                                         
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
-   Pointer theme ┌────────────────────────────┐ium.conf                         
-                 │ ● No filter                │                                 
- A size applies w│ ○ look-001                 │                                 
-                 │ ○ look-002                 │                                 
- Fonts by role   │ ○ look-003                 │                ○ not all active 
-   Text          │ ○ look-004                 │    ✗ missing  [Enter] says why  
-                 │ ○ look-005                 │                                 
-                 │ ○ look-006                 │                                 
-                 │ ○ look-007                 │                                 
-                 │ ○ look-008                 │                                 
-                 │ ○ look-009                 │                                 
-                 │ ○ look-011                 │                                 
-                 │ ○ look-012                 │                                 
-                 └ ↓ 179 more ─────[?] Search─┘                                 
+   Pointer theme ┌─────────────────────────────┐um.conf                         
+   Smallest cell │ ● No filter                 │                                
+ Saving applies a│ ○ look-001                  │                                
+                 │ ○ look-002                  │                                
+ Fonts by role   │ ○ look-003                  │               ○ not all active 
+   Text          │ ○ look-004                  │   ✗ missing  [Enter] says why  
+                 │ ○ look-005                  │                                
+                 │ ○ look-006                  │                                
+                 │ ○ look-007                  │                                
+                 │ ○ look-008                  │                                
+                 │ ○ look-009                  │                                
+                 │ ○ look-011                  │                                
+                 │ ○ look-012                  │                                
+                 └ ↓ 179 more ─[Ctrl+F] Search─┘                                
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [?] Search  [Ctrl+Z] Undo  [.] More         [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [Ctrl+Z] Undo  [.] More    [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
@@ -211,7 +211,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-..................rrrrrrrrrrrrrrrrrrrrrrrrrrrr..................................
+..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrr.................................
 ................................................................................
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
@@ -225,4 +225,4 @@
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...bbbrrrrrr

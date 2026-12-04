@@ -84,6 +84,14 @@ fn machine(root: &Path) -> Places {
     put(&pkg_shaders.join("glow.glsl"), "");
     put(&etc_shaders.join("crt.vtshader"), "");
     put(&etc_shaders.join("vhs.glsl"), "");
+    // the package's scanlines, and a shader of the administrator's own
+    // that vtium declares no filter for, with the same header
+    let scanlines = std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/shaders/scanlines.vtshader"),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    put(&pkg_shaders.join("scanlines.vtshader"), &scanlines);
+    put(&etc_shaders.join("ripple.vtshader"), &scanlines);
 
     let (etc_palettes, pkg_palettes) =
         (root.join("etc/palettes"), root.join("share/vtium/palettes"));
@@ -138,7 +146,7 @@ fn machine(root: &Path) -> Places {
         effects: effects::Folders {
             presets,
             looks,
-            shaders: vec![pkg_shaders, etc_shaders],
+            shaders: vec![pkg_shaders.clone(), etc_shaders],
             own_looks: Some(own_looks),
             own_shaders: None,
         },
@@ -153,9 +161,11 @@ fn machine(root: &Path) -> Places {
             cmdline: root.join("cmdline"),
             fonts: vtium,
             palettes: pkg_palettes,
+            shaders: pkg_shaders,
             pointers: root.join("share/vtium/pointers.svg"),
             console_font_folders: Vec::new(),
         },
+        frits: None,
         euid: std::fs::metadata(root).map_or(0, |m| m.uid()),
     }
 }
@@ -299,52 +309,137 @@ fn each_resource_says_where_its_activation_comes_from() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-// Every filter vtium declares is known to the Effects tab, built or
-// planned, though no vtlook names it: the color filters built, then the
-// planned spatial filters, each with the slice that builds it.
+// Every filter vtium knows shows in the Effects tab, though no vtlook
+// names it: the color filters, drawn on both paths; then the spatial
+// filters vtium declares, each drawn where a shader file of its name
+// reads and declared where none does; then the administrator's other
+// shaders. The package's scanlines is drawn on both paths, with its
+// header's declaration and file. glow's and crt's files do not read, so
+// both stay declared, as crt does with no file at all. The
+// administrator's ripple is drawn on the GPU path alone.
 #[test]
-fn every_declared_filter_is_known_built_or_planned() {
-    let known: Vec<(&str, Layer, Built)> = effects::known()
+fn every_filter_vtium_knows_is_drawn_or_declared() {
+    let root = scratch("known");
+    let places = machine(&root);
+    let found = Found::find(places.clone());
+    let known: Vec<(&str, Layer, Built)> = found
+        .effects
+        .filters
         .iter()
         .map(|k| (k.declaration.name, k.declaration.layer, k.built))
         .collect();
-    let planned = |slice| Built::Planned { slice };
+    let both = Built::Drawn(effects::Paths::BOTH);
+    let gpu = Built::Drawn(effects::Paths {
+        cpu: false,
+        gpu: true,
+    });
     assert_eq!(
         known,
         [
-            ("gamma", Layer::Color, Built::Built),
-            ("contrast", Layer::Color, Built::Built),
-            ("tint", Layer::Color, Built::Built),
-            ("color-blind", Layer::Color, Built::Built),
-            ("cube", Layer::Color, Built::Built),
-            ("scanlines", Layer::Spatial, planned(4)),
-            ("sharpen", Layer::Spatial, planned(4)),
-            ("mask", Layer::Spatial, planned(4)),
-            ("curvature", Layer::Spatial, planned(5)),
-            ("crt", Layer::Spatial, planned(11)),
+            ("gamma", Layer::Color, both),
+            ("contrast", Layer::Color, both),
+            ("tint", Layer::Color, both),
+            ("color-blind", Layer::Color, both),
+            ("cube", Layer::Color, both),
+            ("levels", Layer::Color, both),
+            ("scanlines", Layer::Spatial, both),
+            ("sharpen", Layer::Spatial, Built::Declared),
+            ("mask", Layer::Spatial, Built::Declared),
+            ("curvature", Layer::Spatial, Built::Declared),
+            ("glow", Layer::Spatial, Built::Declared),
+            ("crt", Layer::Spatial, Built::Declared),
+            ("ripple", Layer::Spatial, gpu),
         ]
     );
-    // the plan's slices name exactly the planned filters vtium declares
-    let slices: Vec<&str> = effects::PLANNED.iter().map(|(n, _)| *n).collect();
-    let declared: Vec<&str> = vtium_render::filter::PLANNED
+    let scanlines = found
+        .effects
+        .filters
         .iter()
-        .map(|d| d.name)
-        .collect();
-    assert_eq!(slices, declared);
+        .find(|k| k.declaration.name == "scanlines");
+    let pkg = places.effects.shaders.first().cloned().unwrap_or_default();
+    assert_eq!(
+        scanlines.and_then(|k| k.file.clone()),
+        Some(pkg.join("scanlines.vtshader"))
+    );
+    // the declaration is the header's, whose help the file words its own
+    assert_eq!(
+        scanlines.map(|k| k.declaration.params[0].help),
+        Some("Rows from one dark line to the next.")
+    );
+    let crt = found
+        .effects
+        .filters
+        .iter()
+        .find(|k| k.declaration.name == "crt");
+    assert_eq!(crt.and_then(|k| k.file.clone()), None);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+// A shader's header is read as vtium reads it: its line of help, its
+// license, its reads and its parameters. A file whose header does not
+// read gives the first fault, and a Ghostty shader has no header. A pipe
+// that takes a shader's name is not read, so it cannot hold the scan.
+#[test]
+fn a_shader_s_header_is_read_with_its_license_and_parameters() {
+    let root = scratch("headers");
+    let places = machine(&root);
+    let pipe = root.join("etc/shaders/pipe.vtshader");
+    rustix::fs::mknodat(
+        rustix::fs::CWD,
+        &pipe,
+        rustix::fs::FileType::Fifo,
+        rustix::fs::Mode::from(0o644),
+        0,
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let found = Found::find(places);
+    let shader = |name: &str| {
+        found
+            .effects
+            .shaders
+            .iter()
+            .find(|s| s.resource.path.file_name().is_some_and(|n| n == name))
+            .unwrap_or_else(|| panic!("{name}"))
+    };
+    let Some(Ok(header)) = &shader("scanlines.vtshader").header else {
+        panic!("{:?}", shader("scanlines.vtshader").header);
+    };
+    assert_eq!(header.license.as_deref(), Some("MIT"));
+    assert_eq!(header.reads, 1);
+    assert_eq!(
+        header.declaration.help,
+        vtium_render::filter::words::SCANLINES
+    );
+    let params: Vec<&str> = header.declaration.params.iter().map(|p| p.name).collect();
+    assert_eq!(params, ["period", "strength"]);
+    assert!(
+        matches!(&shader("glow.vtshader").header, Some(Err(f)) if !f.message.is_empty()),
+        "{:?}",
+        shader("glow.vtshader").header
+    );
+    assert_eq!(shader("vhs.glsl").header, None);
+    assert_eq!(
+        shader("pipe.vtshader").header,
+        Some(Err(vtium_settings::vtlook::Fault {
+            line: None,
+            message: found::words::NOT_A_REGULAR_FILE.to_owned()
+        }))
+    );
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 // The vtlooks come No filter first, then the presets, then the
 // administrator's, one of which hides the preset of its name; each lists
-// its filters, with a color filter built, a spatial filter planned for its
-// slice of the plan, and a color filter no plan names unknown. A vtlook
-// that names a planned filter reads, with every setting of each filter
-// whatever the order of its layers, and one that names a spatial filter
-// vtium does not declare does not read; the color maps
+// its filters, with a color filter drawn on both paths, a spatial filter
+// drawn where its shader file reads, and a filter vtium does not know
+// unknown. A vtlook reads against the shader files found, with every
+// setting of each filter whatever the order of its layers, and one that
+// names a spatial filter vtium does not know does not read; the color maps
 // leave out a folder named like one; and a packaged shader that the
 // administrator's folder also holds is hidden, as a Ghostty shader is
 // behind a vtium shader of its name
 #[test]
-fn the_effects_are_found_with_their_filters_built_or_planned() {
+fn the_effects_are_found_with_their_filters_drawn_or_declared() {
     let root = scratch("effects");
     let places = machine(&root);
     let found = Found::find(places.clone());
@@ -386,18 +481,18 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
             (
                 Layer::Spatial,
                 "scanlines".to_owned(),
-                Built::Planned { slice: 4 }
+                Built::Drawn(effects::Paths::BOTH)
             ),
-            (Layer::Color, "gamma".to_owned(), Built::Built),
+            (
+                Layer::Color,
+                "gamma".to_owned(),
+                Built::Drawn(effects::Paths::BOTH)
+            ),
         ]
     );
     assert_eq!(
         filters("bloom", From::Administrator),
-        [(
-            Layer::Spatial,
-            "bloom".to_owned(),
-            Built::Planned { slice: 4 }
-        )]
+        [(Layer::Spatial, "bloom".to_owned(), Built::Unknown)]
     );
     assert_eq!(
         filters("green", From::Administrator),
@@ -436,7 +531,7 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
     let said = found.effects.vtlook("bloom").map(|v| v.reads.clone());
     let bloom_file = places.effects.looks.join("bloom.vtlook");
     assert!(
-        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:2:", bloom_file.display())) && e.ends_with("needs scanlines, sharpen, mask, curvature or crt")),
+        matches!(&said, Some(Err(e)) if e.starts_with(&format!("{}:2:", bloom_file.display())) && e.contains("bloom.vtshader")),
         "{said:?}"
     );
     assert_eq!(
@@ -481,7 +576,13 @@ fn the_effects_are_found_with_their_filters_built_or_planned() {
             shader("share/vtium/shaders/crt.vtshader", Dialect::Vtium, true),
             shader("share/vtium/shaders/glow.glsl", Dialect::Ghostty, true),
             shader("share/vtium/shaders/glow.vtshader", Dialect::Vtium, false),
+            shader(
+                "share/vtium/shaders/scanlines.vtshader",
+                Dialect::Vtium,
+                false
+            ),
             shader("etc/shaders/crt.vtshader", Dialect::Vtium, false),
+            shader("etc/shaders/ripple.vtshader", Dialect::Vtium, false),
             shader("etc/shaders/vhs.glsl", Dialect::Ghostty, false),
         ]
     );
@@ -606,6 +707,39 @@ fn no_key_reads_a_folder() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+// The resources at a machine's places, not read yet, read no folder and
+// hold nothing; reading them again reads each folder once and finds what
+// a scan finds, so the TUI can draw its first screen before the folders
+// are read
+#[test]
+fn unread_resources_read_no_folder_until_they_are_read() {
+    let root = scratch("unread");
+    let places = machine(&root);
+    let before = found::scans();
+    let mut found = Found::unread(places.clone());
+    assert_eq!(found::scans(), before);
+    assert!(found.pending());
+    assert!(found.fonts.files().is_empty());
+    assert_eq!(found.places.as_ref(), Some(&places));
+    found.again();
+    let once = Scans {
+        fonts: before.fonts + 1,
+        effects: before.effects + 1,
+        palettes: before.palettes + 1,
+        pointers: before.pointers + 1,
+    };
+    assert_eq!(found::scans(), once);
+    assert!(!found.pending());
+    let scanned = Found::find(places);
+    let paths = |f: &Found| names(f.fonts.files().iter().map(|f| f.path()));
+    assert!(!paths(&found).is_empty());
+    assert_eq!(paths(&found), paths(&scanned));
+    assert_eq!(found.effects, scanned.effects);
+    assert_eq!(found.palettes, scanned.palettes);
+    assert_eq!(found.pointers, scanned.pointers);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 #[cfg(feature = "fixture")]
 mod fixtures {
     use super::*;
@@ -650,12 +784,14 @@ mod fixtures {
             [
                 ("default", From::BuiltIn, false),
                 ("amber", From::Preset, false),
+                ("crt", From::Preset, false),
                 ("green", From::Preset, true),
                 ("green", From::Administrator, false),
                 ("sepia", From::Administrator, false),
             ]
         );
         assert_eq!(found.effects.maps.len(), 4);
+        assert_eq!(found.effects.shaders.len(), 5);
         assert_eq!(found.palettes.files.len(), 5);
         assert_eq!(found.pointers.len(), 3);
         // Monospaced keeps DejaVu Sans Mono, Terminus and Cullet Mono
@@ -695,14 +831,105 @@ mod fixtures {
         assert_eq!(found.effects.vtlooks.len(), LARGE_VTLOOKS + 1);
         assert_eq!(found.fonts.kept(Filter::All).count(), LARGE_FONTS);
         assert!(listed > LARGE_FONTS);
-        let planned = found
+        let declared = found
             .effects
             .vtlooks
             .iter()
             .flat_map(|v| &v.filters)
-            .filter(|f| matches!(f.built, Built::Planned { .. }))
+            .filter(|f| f.built == Built::Declared)
             .count();
-        assert_eq!(planned, LARGE_VTLOOKS / 5 + LARGE_VTLOOKS / 25);
+        assert_eq!(declared, LARGE_VTLOOKS / 5);
         assert!(elapsed < std::time::Duration::from_secs(1), "{elapsed:?}");
     }
+}
+
+/// A shader that reads the time: a band of brighter rows that rolls down
+/// the picture.
+const ROLL: &str = "#pragma vtium shader 1\n#pragma vtium help \"A band of brighter rows rolls down.\"\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium time\n\nvec4 apply(vec2 at) { return SPATIAL_IN(at) * (1.0 + 0.1 * step(mod(at.y - vtTime * 60.0, 64.0), 4.0)); }\n";
+
+/// A shader that reads its previous frame: lit pixels fade out slowly.
+const TRAIL: &str = "#pragma vtium shader 1\n#pragma vtium help \"Lit pixels fade out slowly.\"\n#pragma vtium reach 0\n#pragma vtium reads 1\n#pragma vtium feedback\n\nvec4 apply(vec2 at) { return max(SPATIAL_IN(at), SPATIAL_PREV() * 0.6); }\n";
+
+// A shader's header says whether it reads the time or its previous frame,
+// and the filter vtium knows from it carries the same; a vtlook that
+// reads with such a shader is animated, and its filter of that shader
+// says what it reads. A vtlook with only still filters is not animated,
+// and neither is one that names roll and does not read, since vtium draws
+// the built-in vtlook in its place.
+#[test]
+fn a_shader_that_reads_the_time_or_its_previous_frame_makes_its_vtlook_animated() {
+    let root = scratch("animated");
+    let places = machine(&root);
+    let (etc_shaders, looks) = (root.join("etc/shaders"), root.join("etc/looks"));
+    put(&etc_shaders.join("roll.vtshader"), ROLL);
+    put(&etc_shaders.join("trail.vtshader"), TRAIL);
+    put(
+        &looks.join("rolling.vtlook"),
+        "version = 1\n[spatial scanlines]\n[spatial roll]\n[color tint]\ncolor = 255,176,0\n",
+    );
+    put(
+        &looks.join("trails.vtlook"),
+        "version = 1\n[spatial trail]\n",
+    );
+    put(
+        &looks.join("broken.vtlook"),
+        "version = 1\n[spatial roll]\nspeed = 3\n",
+    );
+    let found = Found::find(places);
+    let motion = |time, feedback| effects::Motion { time, feedback };
+    let header = |name: &str| {
+        let shader = found
+            .effects
+            .shaders
+            .iter()
+            .find(|s| s.resource.path.file_name().is_some_and(|n| n == name))
+            .unwrap_or_else(|| panic!("{name}"));
+        match &shader.header {
+            Some(Ok(h)) => h.motion,
+            other => panic!("{name}: {other:?}"),
+        }
+    };
+    assert_eq!(header("roll.vtshader"), motion(true, false));
+    assert_eq!(header("trail.vtshader"), motion(false, true));
+    assert_eq!(header("scanlines.vtshader"), motion(false, false));
+    let known = |name: &str| {
+        found
+            .effects
+            .filters
+            .iter()
+            .find(|k| k.declaration.name == name)
+            .map(|k| k.motion)
+    };
+    assert_eq!(known("roll"), Some(motion(true, false)));
+    assert_eq!(known("trail"), Some(motion(false, true)));
+    assert_eq!(known("scanlines"), Some(motion(false, false)));
+    assert_eq!(known("tint"), Some(motion(false, false)));
+    let vtlook = |name: &str| {
+        found
+            .effects
+            .vtlook(name)
+            .unwrap_or_else(|| panic!("{name}"))
+    };
+    let rolling = vtlook("rolling");
+    assert_eq!(rolling.reads, Ok(()));
+    assert_eq!(rolling.motion(), motion(true, false));
+    let filters: Vec<(&str, effects::Motion)> = rolling
+        .filters
+        .iter()
+        .map(|f| (f.name.as_str(), f.motion))
+        .collect();
+    assert_eq!(
+        filters,
+        [
+            ("scanlines", motion(false, false)),
+            ("roll", motion(true, false)),
+            ("tint", motion(false, false)),
+        ]
+    );
+    assert_eq!(vtlook("trails").motion(), motion(false, true));
+    assert_eq!(vtlook("film").motion(), motion(false, false));
+    let broken = vtlook("broken");
+    assert!(broken.reads.is_err(), "{:?}", broken.reads);
+    assert_eq!(broken.motion(), motion(false, false));
+    let _ = std::fs::remove_dir_all(&root);
 }

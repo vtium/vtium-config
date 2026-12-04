@@ -1,6 +1,6 @@
 //! The words of Activate needed fonts wherever it shows: the change's name,
 //! the message after it, the action bar's button and its full name in
-//! the More menu, the Fonts list's first item, a look's mark and the
+//! the More menu, the Fonts list's first item and the
 //! Problems list's warning line.
 //!
 //! References:
@@ -87,13 +87,6 @@ pub fn button(n: usize) -> String {
 /// The Fonts list's first item.
 pub fn item(n: usize) -> String {
     format!("Activate needed fonts ({n})")
-}
-
-/// A look's mark beside its name, as in `My-Look · 2 fonts not
-/// active`.
-pub fn not_active(n: usize) -> String {
-    let fonts = fonts(n);
-    format!("{fonts} not active")
 }
 
 /// The Problems list's warning line.

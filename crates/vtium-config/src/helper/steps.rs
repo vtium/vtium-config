@@ -272,9 +272,8 @@ impl Tools {
         let painted = match again {
             Some(picture) => Ok(picture),
             None => {
-                let painted = frit_text(&self.frits, &plain.font).and_then(|frit| {
-                    crate::specimen::screen(&self.helper, &frit, &plain, &self.locale)
-                });
+                let painted = frit_text(&self.frits, &plain.font)
+                    .and_then(|frit| crate::specimen::screen(&self.helper, &frit, &plain));
                 if let (Ok(picture), Ok(mut k)) = (&painted, self.kept.lock()) {
                     k.picture = Some((plain, picture.clone()));
                 }
@@ -328,16 +327,17 @@ fn find_sources(
         .collect()
 }
 
-/// The active fonts of the batch the console reads: the installed batch
-/// file, read as root reads it, or the list of a fresh install where there
-/// is none. The system console runs as root, so the request names account
-/// 0, and a font file the person owns fails here as it fails on the
-/// console.
+/// The active fonts of the batch the console reads, at this machine's
+/// places ([`vtium_config_core::places::system_batch_places`]): the
+/// installed batch file, read as root reads it, or the list of a fresh
+/// install where there is none. The system console runs as root, so the
+/// request names account 0, and a font file the person owns fails here as
+/// it fails on the console.
 ///
 /// References:
 /// - ADR-1205 D4: one batch, which the console reads, and a resource passes the trust rule only when root owns it and every folder above it.
 fn installed_active() -> crate::serve::ActiveAsk {
-    let places = vtium_settings::batch::Places::system();
+    let places = vtium_config_core::places::system_batch_places();
     let read = vtium_settings::batch::Batch::system(&places, &vtium_settings::Trust::running_as(0));
     crate::serve::ActiveAsk::of_batch(0, &read.batch)
 }
@@ -365,6 +365,66 @@ mod tests {
                 Sources::DrawsNothing(words::no_font_set("proof"), Vec::new())
             )]
         );
+    }
+
+    /// The machine's steps read the machine where a test lays it out: the
+    /// administrator's vtlooks, which a picture drawn through an effect
+    /// reads, from the test's system configuration directory, and the
+    /// batch the console reads, whose active fonts the sources step asks
+    /// about, from that directory and the test's root. With no batch file
+    /// there, that batch is the list of a fresh install from the root's
+    /// folders. A test build takes both places from the environment, so
+    /// the test runs itself again in a child that has them set, on a
+    /// machine whose folders are all missing.
+    #[test]
+    fn the_steps_read_the_machine_where_the_test_lays_it_out() {
+        use vtium_config_core::places::{SYSTEM_CONFIGDIR, SYSTEM_ROOT};
+        let exe = std::env::current_exe().expect("the test knows its own path");
+        let root = exe
+            .parent()
+            .expect("a folder")
+            .join("vtium-config-steps-machine");
+        let (etc, machine) = (root.join("etc"), root.join("machine"));
+        if std::env::var_os(SYSTEM_ROOT).is_none() {
+            let test = concat!(
+                module_path!(),
+                "::the_steps_read_the_machine_where_the_test_lays_it_out"
+            );
+            let test = test.split_once("::").map_or(test, |(_, t)| t);
+            let out = std::process::Command::new(&exe)
+                .args([test, "--exact"])
+                .env(SYSTEM_CONFIGDIR, &etc)
+                .env(SYSTEM_ROOT, &machine)
+                .output()
+                .expect("the test binary runs");
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(
+                out.status.success() && said.contains("1 passed"),
+                "{said}{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            return;
+        }
+        let paths = vtium_config_core::places::Paths {
+            configdir: etc.clone(),
+            frits: Ok(etc.join("fonts")),
+            drafts: root.join("drafts"),
+            sudo: "sudo".into(),
+            vtium: "vtium".into(),
+            helper: Helper::at("/nonexistent/vtium-config"),
+            sys: root.join("sys"),
+        };
+        let roots = vtium_platform::listing::Roots {
+            sys: root.join("sys"),
+            udev_data: root.join("udev"),
+        };
+        let machine_helper = crate::helper::Helper::new(paths, roots, root.join("control"), None);
+        assert_eq!(machine_helper.tools.looks, etc.join("looks"));
+        let active = installed_active();
+        assert!(!active.paths.is_empty());
+        for path in &active.paths {
+            assert!(path.starts_with(&machine), "{}", path.display());
+        }
     }
 
     /// A step whose font set does not read answers why through the loop's

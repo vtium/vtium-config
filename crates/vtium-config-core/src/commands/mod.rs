@@ -604,9 +604,10 @@ pub const TEMPLATE: &str = "\
 # file; bdf:PATH, a BDF font; hex:PATH, a font in GNU Unifont's .hex
 # format, uncompressed; outline:PATH, a TrueType or OpenType file; vconsole,
 # the console font vconsole.conf names; console:VT, the font the kernel's
-# console had when vtium started; or builtin:unifont or builtin:unscii-8.
+# console had when vtium started; or builtin:vtium-builtin, vtium's
+# built-in font.
 source=font:DejaVu Sans Mono
-#source=builtin:unifont
+#source=builtin:vtium-builtin
 #
 # A layer: the sources of /etc/vtium/fonts/layers/NAME.vtlayer, put in place
 # of this line. A layer brings a script, symbols, emoji or the fallback, and

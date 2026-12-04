@@ -10,10 +10,10 @@ Back in vtium-config, 11 pt still looks small. On the Looks tab, the person open
 
 ## The review shows the other change
 
-Save reads the installed file again before it shows anything, and that file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's added line 2, then the person's change of `font-size`. A line says whether the two touch the same lines, and here they do not. The top row now counts two changes, because padnoir differs from the file on disk in two places: it lacks root's line, and it holds 12 pt. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
+Save reads the installed file again before it shows anything, and that file is no longer the one padnoir was made from. Every editor meets this case, a file changed on disk while someone edited it. So the review shows that file's change beside the person's own: root's added line 2, then the person's change of `font-size`. A line says whether the two touch the same lines, and here they do not. The top row still counts one change, the one step the person took since the save. [ADR-1403](../../architecture/platform/ADR-1403-vtium-conf-holds-the-configuration-as-one-flow-from-the-displays-to-the-input-devices-and-vtium-config-draws-it.md) D8 sets the choices.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
 │  The file changed on disk since you opened it. Its change:                                       │
@@ -54,13 +54,18 @@ Four choices follow, each a button of the action bar:
 - `[r]` Revert asks first on the message row, counting what is lost, then starts the document again from the installed file and drops the person's changes.
 - Esc cancels and changes nothing.
 
-The person presses `[u]`. The merge is one step of the undo history. The review shows again, against the installed file as root left it. Only the size differs from it now, so the review counts one change, and the top row does too. The line numbers have moved down by one, because root's line sits above My-Look.
+The person presses `[u]`. The merge is one step of the undo history. The review shows again, against the installed file as root left it. Only the size differs from it now, so the review shows one changed line. The review and the top row count the steps since the save, so both count two changes: the size and the merge. The line numbers have moved down by one, because root's line sits above My-Look.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 ┌ Save to /etc/vtium/vtium.conf ──────────────────────────────────────────────────────────────── × ┐
-│  1 change · fonts unchanged                                                                      │
+│  2 changes · fonts unchanged                                                                     │
+│                                                                                                  │
+│  A font set names a font this machine lacks:                                                     │
+│    Symbols Nerd Font Mono, in the font set cullet-mono                                           │
+│  [Enter] Save anyway · [f] Go to the font set · [Esc] Cancel                                     │
+│  Saved anyway, vtium draws the set's text from its other fonts.                                  │
 │                                                                                                  │
 │  @@ [look My-Look]                                                                               │
 │      3  [look My-Look]                                                                           │
@@ -69,31 +74,26 @@ The person presses `[u]`. The merge is one step of the undo history. The review 
 │      5 +font-size = 12                                                                           │
 │      6  palette = vga                                                                            │
 │                                                                                                  │
-│  4 warnings: you can save with them, or fix them first.                                          │
+│  3 warnings: you can save with them, or fix them first.                                          │
 │    cullet-mono.vtfrit line 1  The font /usr/share/fonts/misc/ter-u16n.otb is not active, so vti… │
-│    vtium.conf                 Font set cullet-mono needs the font Symbols Nerd Font Mono, and n… │
 │    Fonts                      1 font the configuration uses is not active                        │
 │    Fonts                      NotoColorEmoji.ttf cannot be activated: it fails the trust rule.   │
 │  [Esc] goes back, and [Alt+P] there lists the problems to fix.                                   │
 │                                                                                                  │
-│  vtium reads vtium.conf when it starts.                                                          │
-│  Before saving, vtium-config asks whether to restart vtium where it runs.                        │
+│  Running vtiums reload the new vtium.conf.                                                       │
+│  Before saving, vtium-config offers a restart where a change needs one.                          │
 │  sudo asks for your password once.                                                               │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
-│                                                                                                  │
 │                                                                                                  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [F1] Help  [Ctrl+F] Find                     [q] Quit
+ [Ctrl+S] Save  [w] Whole file  [Esc] Cancel  [f] Go to the font set  [F1] Help  [.] More  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab. In color, line 5's `-` row is red and its `+` row green.*
 
 The review lists all four problems, as the top row counts them, because it shows what the check found in the merged file.
 
-Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. The person restarts vtium on VT 1, and the console draws 12 pt.
+Ctrl+S saves through sudo, as in [chapter 3](03-saving.md). vtium-config records the installed file as the person saw it, so the root side still refuses a file that changes again after this review. Both changes take effect in place, so Save asks nothing about a restart. The vtium on VT 1 reloads the new file and draws 12 pt. Nothing watches the file, so vtium had not read root's `osd = full` before, and this reload applies it as well.
 
 The undo history survives the save, so File's first step still names the merge: `Undo Update from the installed file`. History keeps each file that a save replaced, listed by when the save replaced it. This save replaced root's file, so History lists that file at 10:20, above the file of 2026-11-12 at 09:40. The file saved at 09:40 is not in it, because root's edit replaced that one outside vtium-config.
 
@@ -107,25 +107,25 @@ The undo history survives the save, so File's first step still names the merge: 
 │ Redo · nothing to redo               Ctrl+Y   │  vga
 ├───────────────────────────────────────────────┤  No filter
 │ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
-│ Show changes · none                           │  ○ 3 fonts not active
-│ Problems                              Alt+P   │  [Enter] says which and why
-│ Edit as text…                                 │
+│ Show changes · none                           │  any
+│ Problems                              Alt+P   │  ○ 1 font missing, 2 not active
+│ Edit as text…                                 │  [Enter] says which and why
 ├───────────────────────────────────────────────┤ole draws it ────────────────────────────────────┐
 │ Revert to saved… · nothing to drop            │┌──────────────────────┐                         │
-│ History                                     › ││ 2026-11-28 10:20     │                         │
-├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │                         │
-│ Quit                                      q   │└──────────────────────┘                         │
-└───────────────────────────────────────────────┘                                                 │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ This terminal shows no pictures.
+│ History                                     › ││ 2026-11-28 10:20     │09:12 drafts             │
+├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │09:14 plan.txt           │
+│ Quit                                      q   │└──────────────────────┘17:40 build.sh           │
+└───────────────────────────────────────────────┘notes$ colors                                    │
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ │└──────────┴──────────┘                                      │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```

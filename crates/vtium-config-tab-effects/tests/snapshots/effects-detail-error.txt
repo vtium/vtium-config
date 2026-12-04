@@ -8,7 +8,7 @@
    Reads     does not read: 1 error                                                                 
                                                                                                     
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found glow, needs gamma,   
-   contrast, tint, color-blind or cube                                                              
+   contrast, tint, color-blind, cube or levels                                                      
                                                                                                     
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
@@ -28,7 +28,7 @@
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find  [?] Search            [q] Quit 
+ [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find                        [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrrrr.B........B...B.........B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@ bbbbbbbbbbbbb...................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr...........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -70,7 +70,7 @@ bbbbbbbbbbbbb...................................................................
    Reads     does not read: 1 error                                             
                                                                                 
    /etc/vtium/looks/green.vtlook:2: color filter 1 of 1, glow: checking: found  
-   glow, needs gamma, contrast, tint, color-blind or cube                       
+   glow, needs gamma, contrast, tint, color-blind, cube or levels               
                                                                                 
  A head that names this vtlook draws the built-in vtlook instead, and its log   
  says where.                                                                    
@@ -85,7 +85,7 @@ bbbbbbbbbbbbb...................................................................
                                                                                 
                                                                                 
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More         [q] Quit 
+ [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrrrr.B........B...B.........B...................
 ................................................................................
@@ -111,7 +111,7 @@ bbbbbbbbbbbbb...................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -121,13 +121,13 @@ bbbbbbbbbbbbb...................................................................
    Reads     does not read: 1 error                                                                 
                                                                                                     
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom: checking: found bloom,   
-   needs scanlines, sharpen, mask, curvature or crt                                                 
+   needs scanlines, sharpen, mask, curvature, glow or crt                                           
                                                                                                     
  A head that names this vtlook draws the built-in vtlook instead, and its log says where.           
                                                                                                     
  Spatial layer, in order                                                                            
-   1  scanlines  planned · period 3 · strength 0.3                                                  
-   2  bloom      planned                                                                            
+   1  scanlines  no shader file · period 3 · strength 0.3                                           
+   2  bloom      not a filter vtium knows                                                           
  Color layer, in order                                                                              
    1  gamma      gamma 1.2                                                                          
    2  tint       color 255,176,0 · amount 1 · floor 0                                               
@@ -142,7 +142,7 @@ bbbbbbbbbbbbb...................................................................
                                                                                                     
                                                                                                     
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find  [?] Search            [q] Quit 
+ [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find                        [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrrrr.B........B...B.........B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@ bbbbbbbbbbbbbbbb................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrrrr...........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
@@ -183,23 +183,23 @@ bbbbbbbbbbbbbbbb................................................................
    Reads     does not read: 1 error                                             
                                                                                 
    /usr/share/vtium/looks/look-024.vtlook:9: spatial filter 2 of 2, bloom:      
-   checking: found bloom, needs scanlines, sharpen, mask, curvature or crt      
+   checking: found bloom, needs scanlines, sharpen, mask, curvature, glow or    
+   crt                                                                          
                                                                                 
  A head that names this vtlook draws the built-in vtlook instead, and its log   
  says where.                                                                    
                                                                                 
  Spatial layer, in order                                                        
-   1  scanlines  planned · period 3 · strength 0.3                              
-   2  bloom      planned                                                        
+   1  scanlines  no shader file · period 3 · strength 0.3                       
+   2  bloom      not a filter vtium knows                                       
  Color layer, in order                                                          
    1  gamma      gamma 1.2                                                      
    2  tint       color 255,176,0 · amount 1 · floor 0                           
                                                                                 
  Requires   in the file's [requires] section, not shown here yet                
  Displays   not shown here yet                                                  
-                                                                                
 ────────────────────────────────────────────────────────────────────────────────
- [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [.] More         [q] Quit 
+ [Esc] Back  [Ctrl+Z] Undo  [Ctrl+Y] Redo  [F1] Help  [Ctrl+F] Find    [q] Quit 
 -- attributes without color --
 .B.......B.............B...rXrrrrrrr.B........B...B.........B...................
 ................................................................................
@@ -225,4 +225,4 @@ bbbbbbbbbbbbbbbb................................................................
 ................................................................................
 ................................................................................
 ................................................................................
-.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbrrrrrr........bbbrrrrrr
+.bbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...bbbrrrrrr

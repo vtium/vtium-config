@@ -10,7 +10,7 @@
    Session and terminal          10  │   glyph-source-sextants  unset                   default     
    Consoles and the VT            4  │   glyph-source-octants   unset                   default     
    On-screen display and notices 10  │   glyph-source-legacy    unset                   default     
-   Displays                      12  │ Missing characters                                           
+   Displays                      17  │ Missing characters                                           
    Power and blanking             5  │   missing                box                     default     
    Images                        12  │ Blinking                                                     
    Running vtium                  5  │   blink                  on                      default     
@@ -28,7 +28,7 @@
                                      │   cluster-width          double                  default     
   cluster-width: how many character cells a syllable takes when it has a spacing vowel sign or a v… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -59,7 +59,7 @@
 ......................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
 == map machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -72,7 +72,7 @@
    Session and termi… 10  │ Blinking                                            
    Consoles and the …  4  │   blink                  on                 default 
    On-screen display… 10  │   blink-text             partial            default 
-   Displays           12  │   blink-decorations      off                default 
+   Displays           17  │   blink-decorations      off                default 
    Power and blanking  5  │ Font switching by programs                          
    Images             12  │   allow-font-ops         on                 default 
    Running vtium       5  │ Text area size set by programs                      
@@ -85,7 +85,7 @@
                           │   cluster-width          double             default 
   cluster-width: how many character cells a syllable takes when it has a spaci… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
@@ -111,7 +111,7 @@
 ...........................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr
 == large machine, 100×30: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help       lab ● 1 not saved · 1 problem
 ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@
    Session and terminal          10  │   glyph-source-sextants  unset                   default     
    Consoles and the VT            4  │   glyph-source-octants   unset                   default     
    On-screen display and notices 10  │   glyph-source-legacy    unset                   default     
-   Displays                      12  │ Missing characters                                           
+   Displays                      17  │ Missing characters                                           
    Power and blanking             5  │   missing                box                     default     
    Images                        12  │ Blinking                                                     
    Running vtium                  5  │   blink                  on                      default     
@@ -142,7 +142,7 @@
                                      │   cluster-width          double                  default     
   cluster-width: how many character cells a syllable takes when it has a spacing vowel sign or a v… 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                                        [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                                      [q] Quit 
 -- attributes without color --
 .B.......B.............B....B........B........B..rXrrrrrrrr.B.......................................
 ....................................................................................................
@@ -173,7 +173,7 @@
 ......................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ....................................................................................................
 ....................................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr.......................................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.....................................bbbrrrrrr
 == large machine, 80×25: settings.section.list (keys: 5 Enter End Enter)
  File ▾  Actions ▾ │ Fonts Effects Looks Flow Settings Help        ● · 1 problem
 ────────────────────────────────────────────────────────────────────────────────
@@ -186,7 +186,7 @@
    Session and termi… 10  │ Blinking                                            
    Consoles and the …  4  │   blink                  on                 default 
    On-screen display… 10  │   blink-text             partial            default 
-   Displays           12  │   blink-decorations      off                default 
+   Displays           17  │   blink-decorations      off                default 
    Power and blanking  5  │ Font switching by programs                          
    Images             12  │   allow-font-ops         on                 default 
    Running vtium       5  │ Text area size set by programs                      
@@ -199,7 +199,7 @@
                           │   cluster-width          double             default 
   cluster-width: how many character cells a syllable takes when it has a spaci… 
 ────────────────────────────────────────────────────────────────────────────────
- [Enter] Pick  [Esc] Back  [F1] Help  [Ctrl+F] Find                    [q] Quit 
+ [Enter] Pick  [Esc] Back  [Ctrl+F] Search  [F1] Help                  [q] Quit 
 -- attributes without color --
 .B.......B.............B...B.......B.......B.rXrrrrrrrrB........................
 ................................................................................
@@ -225,4 +225,4 @@
 ...........................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
 ................................................................................
 ................................................................................
-.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbrrrrrr.bbbbbbbbrrrrrr...................bbbrrrrrr
+.bbbbbbbrrrrrr.bbbbbrrrrrr.bbbbbbbbrrrrrrrr.bbbbrrrrrr.................bbbrrrrrr

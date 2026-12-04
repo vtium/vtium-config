@@ -173,6 +173,12 @@ pub fn full_report(command: &str) -> String {
 /// `apply`'s usage error.
 pub const APPLY_TAKES: &str = "apply takes one draft directory";
 
+/// Why `apply` refuses a draft while another `apply` runs on this
+/// machine: the other may be trying its own install on a VT, and would
+/// write over this one once kept.
+pub const ANOTHER_APPLY: &str =
+    "another install runs on this machine. Wait until it ends, then install again.";
+
 /// The line after `apply`'s failure.
 pub const NOTHING_INSTALLED: &str = "Nothing was installed.";
 
@@ -220,6 +226,15 @@ pub fn not_removed(path: impl Display, by: &str) -> String {
 /// status and the path, separated by a tab.
 pub fn not_written(path: impl Display) -> String {
     format!("not written\t{path}")
+}
+
+/// What `apply` says when it wrote batch.conf from the list of a fresh
+/// install but could not keep the record of the files vtium ships at
+/// `path`, which `error` says why. The install itself succeeded.
+pub fn record_not_written(path: impl Display, error: impl Display) -> String {
+    format!(
+        "vtium-config could not write {path}, the record of the files vtium ships: {error}. The install succeeded. The next upgrade may activate again a resource vtium ships that this install deactivated."
+    )
 }
 
 /// How apply's refusals name the installed vtium.conf.
@@ -393,11 +408,179 @@ pub fn grant_turned_off(path: &str, off: &str) -> String {
     )
 }
 
+/// Why `apply` wrote no grant: this build of vtium-config has no folder
+/// of the VTs' run directories, as a test build that names none.
+pub const NO_RUN_DIR: &str = "vtium-config knows no folder where the running vtium has its control socket, so it wrote no grant.";
+
 /// Why `apply` wrote no grant at `path`, with the error `e`.
 pub fn grant_not_written(path: &str, e: &dyn Display) -> String {
     format!("{path}: the grant of the live trial was not written: {e}")
 }
 
-/// Why `apply` writes no grant into a VT's run directory that another
-/// user owns or that others can write.
+/// Why `apply` writes no grant into a VT's run directory, and stages no
+/// trial in its `trial/` folder, where another user owns it or others can
+/// write it.
 pub const GRANT_FOLDER_UNSAFE: &str = "the folder is not one that only root can write.";
+
+/// Why `apply` staged no configuration to try in the folder `path`, with
+/// the error `e`; nothing was installed.
+pub fn trial_not_staged(path: impl Display, e: impl Display) -> String {
+    format!("{path}: the configuration to try was not staged: {e}")
+}
+
+/// What `apply` says when the installed file at `path`, which the draft
+/// does not write, is one vtium does not read: the trial's candidate
+/// leaves it out, as vtium leaves it out, for `why`, said in vtium's own
+/// words with the command that mends the file.
+pub fn trial_without(path: impl Display, why: impl Display) -> String {
+    format!("The trial leaves out the installed {path}, which vtium does not read: {why}")
+}
+
+/// Why vtium does not read an installed vtium.conf that is not a regular
+/// file it can read, which [`trial_without`] says.
+pub const NOT_READABLE: &str = "it is not a regular file that vtium can read.";
+
+/// What `apply` says once it has asked the vtium on VT `vt` to try the
+/// new configuration, while that VT is not on screen: the trial's
+/// countdown starts once the VT is shown.
+pub fn trial_switch(vt: u16) -> String {
+    format!(
+        "Switch to VT {vt} to try the new configuration there. Ctrl-C here ends the trial and installs nothing."
+    )
+}
+
+/// What `apply` says once the vtium on VT `vt` shows the trial: the
+/// person has `seconds` to keep it.
+pub fn trial_shown(vt: u16, seconds: u64) -> String {
+    format!(
+        "VT {vt} runs the new configuration. Press k there within {seconds} s to keep it. Any other key, or none, goes back to the configuration it ran before."
+    )
+}
+
+/// What `apply` says each second of the trial's countdown: `seconds`
+/// are left to press k.
+pub fn trial_left(seconds: u64) -> String {
+    format!("{seconds} s left to press k.")
+}
+
+/// What `apply` says when the vtium on VT `vt` does not know the trial,
+/// as a vtium older than it: the install goes on without a trial.
+pub fn trial_older(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} is older than the trial of a configuration, so the new configuration is installed without one."
+    )
+}
+
+/// What `apply` says when the vtium on VT `vt` answered `installed` with
+/// `error reverted`: it went back before the install ended, as the
+/// trial's time ran out, and the reload that follows has it run the
+/// installed configuration.
+pub fn trial_back_before_installed(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} went back to the configuration it ran before the trial, before the install ended. It reloads the installed configuration now."
+    )
+}
+
+/// What `apply` says when no vtium with a control socket runs: the
+/// install goes on without a trial.
+pub const TRIAL_NO_CONSOLE: &str =
+    "No vtium with a control socket runs, so the new configuration is installed without a trial.";
+
+/// Why `apply` installed nothing when the connection to the vtium on VT
+/// `vt` closed during the trial, as when vtium stopped.
+pub fn trial_closed(vt: u16) -> String {
+    format!(
+        "The trial on VT {vt} ended without k, because the connection to its vtium closed. vtium runs the configuration it ran before."
+    )
+}
+
+/// Why `apply` installed nothing when Ctrl-C, or a signal that ends it,
+/// stopped the trial on VT `vt`.
+pub fn trial_stopped(vt: u16) -> String {
+    format!(
+        "The trial on VT {vt} was stopped before k was pressed, so the vtium there went back to the configuration it ran before."
+    )
+}
+
+/// What `apply` says when a file could not be written after k kept the
+/// trial on VT `vt`: the vtium there goes back, so it never runs a
+/// configuration that `/etc/vtium` does not hold.
+pub fn trial_not_installed(vt: u16) -> String {
+    format!(
+        "A file of the new configuration could not be written, so the vtium on VT {vt} went back to the configuration it ran before."
+    )
+}
+
+/// What `apply` says when a file it removes after k kept the trial on VT
+/// `vt` could not be removed, once the new vtium.conf and batch file were
+/// written: the trial stays kept, since `/etc/vtium` holds the new
+/// configuration, and the line before it names the file.
+pub fn trial_kept_not_all_removed(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} keeps the new configuration, which /etc/vtium holds, but a file that the install removes is still there, as the line above says."
+    )
+}
+
+// A preview of a path, which vtium always takes back.
+
+/// What `apply` says once it has asked the vtium on VT `vt` to preview the
+/// path, while that VT is not on screen: the preview's 10 s start once
+/// the VT is shown.
+pub fn preview_switch(vt: u16) -> String {
+    format!(
+        "Switch to VT {vt} to see the preview there. Ctrl-C here ends the preview, and the path is not kept."
+    )
+}
+
+/// What `apply` says when `k` was pressed during the preview on VT `vt`:
+/// vtium went back, and vtium-config keeps the path among the unsaved
+/// changes.
+pub fn preview_kept(vt: u16) -> String {
+    format!(
+        "k was pressed during the preview on VT {vt}, so the path is kept among your unsaved changes. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why the path is not kept when the preview on VT `vt` ended on another
+/// key or on none.
+pub fn preview_reverted(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} ended without k, so the path is not kept. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why the path is not kept when the connection to the vtium on VT `vt`
+/// closed during the preview, as when vtium stopped.
+pub fn preview_closed(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} ended without k, because the connection to its vtium closed, so the path is not kept."
+    )
+}
+
+/// Why the path is not kept when Ctrl-C, or a signal that ends `apply`,
+/// stopped the preview on VT `vt`.
+pub fn preview_stopped(vt: u16) -> String {
+    format!(
+        "The preview on VT {vt} was stopped before k was pressed, so the path is not kept. VT {vt} runs the configuration it ran before."
+    )
+}
+
+/// Why nothing was previewed when the vtium on VT `vt` does not know the
+/// preview, as a vtium older than it.
+pub fn preview_older(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} is older than the preview of a path, so it showed nothing, and the path is not kept."
+    )
+}
+
+/// Why nothing was previewed when no vtium with a control socket runs.
+pub const PREVIEW_NO_CONSOLE: &str = "No vtium with a control socket runs, so nothing can show the preview, and the path is not kept.";
+
+/// Why `apply` refuses a preview whose draft writes neither vtium.conf
+/// nor the batch file: a running vtium reads nothing else to try.
+pub const PREVIEW_NOTHING: &str =
+    "a preview holds vtium.conf or the batch file, which vtium tries; this draft holds neither.";
+
+/// Why there is nothing to preview when the configuration with the path
+/// applied is what is installed already, and changes nothing else.
+pub const PREVIEW_INSTALLED: &str = "The configuration with this path is what is installed already, so a preview would change nothing.";

@@ -103,11 +103,11 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All fonts ▾                         7 fonts · 4 active │ 5 fonts found
+ Show: All fonts ▾                         6 fonts · 3 active │ 5 fonts found
  ○ not all active · Activate needed fonts (1)                 │
- ▾ Bitmap                         3 fonts · 2 active          │ A filter other than All fonts
+ ▾ Bitmap                         2 fonts · 1 active          │ A filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
@@ -115,7 +115,7 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   4 fonts                     │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
                                                               │
@@ -130,86 +130,86 @@ Alt+N opens Fonts. The fonts the machine has form a tree. Its first level splits
 │                                                           │ │
 └───────────────────────────────────────────────────────────┘ │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [A] Activate needed (1)  [?] Search  [Enter] Open  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
+ [A] Activate needed (1)  [Ctrl+F] Search  [Ctrl+S] Save  [.] More             [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Fonts tab, row 3, `Show: All fonts ▾`.*
 
 The filter line at the top is highlighted, and the pane at the right describes the highlighted row. The second row belongs to the configuration itself: padnoir uses one font that is installed and trusted but not active, and `[A]` activates it. Under the tree, Not installed lists a font that a font set names but no file was found for. The sample characters box draws the highlighted font. [Chapter 2](02-font-and-size.md) opens the tree.
 
-Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. The filters vtium has built are color filters, and the spatial filters such as scanlines and crt are planned: vtium reads them and does nothing with them yet. [Chapter 5](05-looks-and-effects.md) goes through them.
+Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters), the color maps, the shaders and the filters. Each filter's row says which drawing paths draw it. The color filters draw on both the CPU path and the GPU path. The spatial filters come from the shader files, and the GPU path draws them all, while the CPU path draws only the package's scanlines and mask. vtium ships five shaders, and padnoir has all five active. [Chapter 5](05-looks-and-effects.md) goes through them.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Show: All ▾                    │ ┌ the sample screen, with no filter ────────────────────────────┐
+ Show: All ▾         1–20 of 27 │ ┌ the sample screen, with no filter ────────────────────────────┐
                                 │ │                                                               │
  vtlooks                        │ │                                                               │
   No filter  built in           │ │                                                               │
   amber      preset             │ │                                                               │
+  crt        preset             │ │                                                               │
   green      preset, hidden     │ │                                                               │
   green      admin's, error     │ │                                                               │
   sepia      admin's            │ │                                                               │
  Color maps                     │ │                                                               │
   sepia.cube ● active           │ │                                                               │
-  warm.cube  ○ not active       │ │                                                               │
-  loose.cube not active · trust │ └───────────────────────────────────────────────────────────────┘
-  mine.cube  your own           │ This terminal shows no pictures, so vtium-config cannot show eff…
- Shaders  none installed        │
+  warm.cube  ○ not active       │ └───────────────────────────────────────────────────────────────┘
+  loose.cube not active · trust │ This terminal shows no pictures, so vtium-config cannot show eff…
+  mine.cube  your own           │
+ Shaders                        │
+  curvature.v… ● active         │
+  glow.vtshad… ● active         │
+  mask.vtshad… ● active         │
+  scanlines.v… ● active         │
+  sharpen.vts… ● active         │
  Filters                        │
-  gamma       color, built      │
-  contrast    color, built      │
-  tint        color, built      │
-  color-blind color, built      │
-  cube        color, built      │
-  scanlines   spatial, planned  │
-  sharpen     spatial, planned  │
-  mask        spatial, planned  │
-  curvature   spatial, planned  │
-  crt         spatial, planned  │
-                                │
+  gamma       color: CPU+GPU    │
+  contrast    color: CPU+GPU    │
+  tint        color: CPU+GPU    │
+  color-blind color: CPU+GPU    │
+  cube        color: CPU+GPU    │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. My-Look's row says that three of its fonts are not active: the three that the Problems screen named.
+Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone. They cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look                            used by the terminal console
-   My-Look · 3 fonts not active   │
- Font sets                        │ Font set       cullet-mono
-   broken                         │ Size           10 pt
-   cullet-mono                    │ Color scheme   vga
-   latin1                         │ vtlook         No filter
-   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 3 fonts not active
-   tiny5                          │                [Enter] says which and why
- Color schemes                    │
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
-   vga                            │ │user@desk:~/notes$ ls -l                                     │
-   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-white                │ │user@desk:~/notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ │└──────────┴──────────┘                                      │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ A size applies when vtium starts again.
+   default · built in             │
+   vt-console · built in          │ Font set       cullet-mono
+   builtin · built in             │ Size           10 pt
+   My-Look · 1 font missing, 2 n… │ Color scheme   vga
+ Font sets                        │ vtlook         No filter
+   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
+   cullet-mono · 1 font missing   │ Smallest cell  any
+   latin1                         │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16                     │                [Enter] says which and why
+   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
+ Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   nord                           │ │user@desk:~/notes$ colors                                    │
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ │└──────────┴──────────┘                                      │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [?] Search  [Ctrl+S] Save  [.] More        [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
 
 Alt+S opens Settings, with the sections at the left and the keys of the highlighted section at the right. Each key shows its value, and whether the configuration changes it from vtium's default. The installed file sets its font in My-Look, not at the top of the file, so `font-name` reads unset here. Below a divider, Changed settings lists each key whose value differs from the configuration as vtium-config last loaded it. Nothing has changed yet, so it counts 0. The foot of the viewer describes the highlighted section in one line.
 
@@ -223,9 +223,9 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
    Keyboard and mouse            18  │   font-frits             /etc/vtium/fonts        default
    Key bindings                  18  │   font-paths             unset                   default
    Session and terminal          10  │   font-engine            unset                   default
-   Consoles and the VT            4  │   font-ligatures         off                     default
+   Consoles and the VT            4  │   font-ligatures         on                      default
    On-screen display and notices 10  │ Font size and spacing
-   Displays                      12  │   font-size              0                       default
+   Displays                      17  │   font-size              0                       default
    Power and blanking             5  │   font-hinting           unset                   default
    Images                        12  │   font-line-spacing      unset                   default
    Running vtium                  5  │ Box drawing and block characters
@@ -243,7 +243,7 @@ Alt+S opens Settings, with the sections at the left and the keys of the highligh
                                      │   blink-text             partial                 default
   The console's font and its size, who draws box-drawing and block characters, how blinking text l…
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [?] Search  [Ctrl+S] Save  [F1] Help  [Ctrl+F] Find             [F10] Menu  [q] Quit
+ [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help                       [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Settings tab, row 5, `Fonts and text  24`.*
@@ -298,7 +298,7 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
  ○ not a│ Install as a system font… · on a font of your own     │
  ▾ Bitma└───────────────────────────────────────────────────────┘ filter other than All fonts
    ▸ OpenType bitmaps             1 font · 0 active           │ leaves out each font the font
-   ▸ Built into vtium             2 fonts · 2 active          │ helper has not described.
+   ▸ Built into vtium             1 font · 1 active           │ helper has not described.
  ▾ Outline                        4 fonts · 2 active          │
    ▸ Monospace                    2 fonts · 2 active          │ [Enter] lists the filters
    ▸ Sans serif                   1 font · 0 active           │
@@ -306,7 +306,7 @@ Alt+A opens Actions. Read devices again acts at once, outside the document. It n
  ▾ Not installed                  a font set names it         │
    Symbols Nerd Font Mono         ✗ missing · My-Look         │
   ─────────────────────────────────────────────────────────── │
- ▸ Active fonts                   4 fonts                     │
+ ▸ Active fonts                   3 fonts                     │
                                                               │
                                                               │
                                                               │
@@ -330,37 +330,37 @@ Esc closes the menu, and the Fonts tab is open again.
 
 ## Sizes
 
-vtium-config is designed for a terminal of 100×30, the size of most screens in this book. It runs at 80×25 too. There each screen is shorter, the top row's facts get shorter, and the action bar moves more of its actions under `[.] More`. On Looks at 80×25, `.` opens a menu of the rest, from Remove and Search to Help and Find.
+vtium-config is designed for a terminal of 100×30, the size of most screens in this book. It runs at 80×25 too. There each screen is shorter, the top row's facts get shorter, and the action bar moves more of its actions under `[.] More`. On Looks at 80×25, `.` opens a menu of the rest, from Remove and Copy to Help.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help      4 problems
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ My-Look                used by the terminal console
-   My-Look · 3 fonts not… │
- Font sets                │ Font set       cullet-mono
-   broken                 │ Size           10 pt
-   cullet-mono            │ Color scheme   vga
-   latin1                 │ vtlook         No filter
-   minspec-16             │ Pointer theme  vtium's own pictures, from vtium.con
-   proof                  │ Fonts          ○ 3 fonts not active
-   tiny5                  │                [Enter] says which and why
- Color schemes            │
-   legacy                 │ ┌ as the console draws it ────────────────────────┐
-   vga                    │ │user@desk:~/notes$ ls -l                         │
-   nord                   │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
-   solarized              │ │-rw-r--r--┌────────────────────────────┐4 plan.tx│
-   solarized-black        │ │-rwxr-xr-x│ Remove                 r   │0 build.s│
-   solarized-white        │ │user@desk:│ Search                 ?   │         │
-   soft-black             │ │red green │ Use                    u   │         │
-   base16-dark            │ │grey red g│ Picture | sample       p   │         │
-   base16-light           │ │Bold text │ Resize grid            w   │ext.     │
-   paper                  │ └──────────│ Help                  F1   │─────────┘
-   dusk                   │ The console│ Find              Ctrl+F   │t; a size…
-───────────────────────────────────────└────────────────────────────┘───────────
+   default · built in     │
+   vt-console · built in  │ Font set       cullet-mono
+   builtin · built in     │ Size           10 pt
+   My-Look · 1 font miss… │ Color scheme   vga
+ Font sets                │ vtlook         No filter
+   broken                 │ Pointer theme  vtium's own pictures, from vtium.co…
+   cullet-mono · 1 font … │ Smallest cell  any
+   latin1                 │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16             │                [Enter] says which and why
+   proof                  │ ┌ as the console draws it ────────────────────────┐
+   tiny5                  │ │user@desk:~/notes$ ls -l                         │
+ Color schemes            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts │
+   legacy                 │ │-rw-r--┌──────────────────────────────────────────┐
+   vga                    │ │-rwxr-x│ Remove                               r   │
+   nord                   │ │user@de│ Copy                                 c   │
+   solarized              │ │red gre│ Search                          Ctrl+F   │
+   solarized-black        │ │grey re│ Use                                  u   │
+   solarized-white        │ │Bold te│ Picture | sample                     p   │
+   soft-black             │ └───────│ Text area size set by programs       w   │
+   base16-dark            │ Pictures│ Help                                F1   │
+────────────────────────────────────└──────────────────────────────────────────┘
  [Enter] Open  [n] New  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not…`. Drawn at 80×25.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font miss…`. Drawn at 80×25.*
 
 Below 80×25 no frame fits. The screen says what it needs in one line, and `q` quits. The commands, such as `vtium-config set` and `vtium-config fonts`, work in a terminal of any size. A machine whose own console is smaller can still be configured over ssh, from a larger terminal.
 

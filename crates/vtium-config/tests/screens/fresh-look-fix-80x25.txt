@@ -8,8 +8,8 @@
    Color scheme   legacy, from vtium.conf
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
- A size applies when vtium starts again.
+   Smallest cell  any
+ Saving applies a size to the consoles at once.
 
  Fonts by role                                3 fonts not active · [A] Activate
    Text           JetBrains Mono                   ○ not active  [A] activates…

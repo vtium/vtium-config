@@ -3,6 +3,9 @@
 //! standing in for `/etc/vtium` through the tool's path options, never as
 //! root: each change a user makes is a draft, which `apply` installs.
 
+#[path = "common/font_helper.rs"]
+mod font_helper;
+
 #[path = "common/home.rs"]
 mod home;
 
@@ -204,7 +207,7 @@ fn remove_frit_keeps_the_removal_in_the_draft_until_install() {
     std::fs::create_dir_all(fonts.join("console")).expect("a category folder");
     std::fs::write(fonts.join("console/cat.vtfrit"), "source=builtin:unifont\n").expect("a frit");
     for (name, says) in [
-        ("unifont", "built-in font"),
+        ("vtium-builtin", "built-in font"),
         ("cat", "a font set of vtium's catalog"),
         ("nosuch", "no installed font set has that name"),
         ("../x", "there is no font set named"),
@@ -327,7 +330,7 @@ fn new_frit_keeps_the_frit_in_the_draft_until_install() {
     // refuses and words new does not take are refused, and draft nothing
     for (args, status, says) in [
         (
-            &["new-frit", "x", "--name", "unifont"][..],
+            &["new-frit", "x", "--name", "vtium-builtin"][..],
             1,
             "cannot be a font set's name",
         ),
@@ -494,7 +497,7 @@ fn new_frit_warns_of_each_line_vtium_ignores() {
         "role=symbols\nsource=font:S\nfrob=1\ncell=8x16\n",
     )
     .expect("a layer");
-    let ignored = "vtium ignores this line and reads the rest of the font set.";
+    let ignored = vtium_font_helper::words::VTIUM_IGNORES_LINE;
     let ran = f.run(&["new-frit", "T", "--layer", "sym", "--name", "mine"]);
     f.kept(&ran, "mine.vtfrit");
     let sym = layers.join("sym.vtlayer");
@@ -652,7 +655,7 @@ fn every_command_acts_in(f: &Fixture, elsewhere: &Path) {
         .lines()
         .filter_map(|l| l.split('\t').next())
         .collect();
-    assert_eq!(names, ["gone", "unifont", "unscii-8"], "{}", listed.out);
+    assert_eq!(names, ["gone", "vtium-builtin"], "{}", listed.out);
     f.kept(
         &run(&["new-frit", "builtin:unscii-8", "--name", "made"]),
         "made.vtfrit",
@@ -741,11 +744,12 @@ fn check_passes_the_missing_fonts_status_through() {
         "source=font:Vtium Test Font That No Machine Has\nsource=builtin:unifont\n",
     )
     .expect("a frit");
-    // vtium check-config asks the font helper, this binary, which fonts a
-    // look's font set lacks
+    // vtium check-config asks the font helper, the program beside this
+    // binary, which fonts a look's font set lacks
     let conf = f.root.join("mine.conf");
     let text = format!(
-        "font-helper={BIN}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        "font-helper={}\nfont-frits={}\nversion = 1\n[look big]\nfont-name = lacking\n[head a]\nlook = big\n[rules]\ndisplay * -> a\ninput * -> a\n",
+        font_helper::program().display(),
         f.etc().join("fonts").display()
     );
     std::fs::write(&conf, text).expect("a conf");
@@ -871,7 +875,7 @@ fn fonts_lists_each_font_its_state_and_the_sources_this_machine_lacks() {
     let ran = f.run(&["--font-dir", "/nonexistent", "fonts"]);
     assert_eq!(ran.status, 0, "{}", ran.err);
     let lines: Vec<&str> = ran.out.lines().collect();
-    assert_eq!(lines.len(), 11, "{}", ran.out);
+    assert_eq!(lines.len(), 10, "{}", ran.out);
     assert!(
         lines[0].starts_with("broken\tcannot be read: "),
         "{}",
@@ -885,25 +889,24 @@ fn fonts_lists_each_font_its_state_and_the_sources_this_machine_lacks() {
     );
     assert_eq!(lines[3], "spare\treads\t");
     assert_eq!(lines[4], "tiny\treads\t");
-    assert_eq!(lines[5], "unifont\tbuilt in\t");
-    assert_eq!(lines[6], "unscii-8\tbuilt in\t");
+    assert_eq!(lines[5], "vtium-builtin\tbuilt in\t");
     // the report after the list names the font half needs
     assert_eq!(
-        lines[7],
+        lines[6],
         "Font set half needs the font No Such Family Anywhere, and no font of that name is installed."
     );
     // a set with no font left names its fonts as a set with some left
     // does, with the version it asks for and the font's page
     assert_eq!(
-        lines[8],
+        lines[7],
         "Font set none needs the font No Such Family Anywhere, version 2.304 or later, and no font of that name is installed."
     );
     assert_eq!(
-        lines[9],
+        lines[8],
         "You can get the font from https://example.org/nsfa."
     );
     assert_eq!(
-        lines[10],
+        lines[9],
         "To install a font that a font set needs, see https://vtium.github.io/vtium/fonts/#install-a-missing-font."
     );
 }
@@ -1360,6 +1363,11 @@ fn one_save_installs_a_font_of_yours_and_carries_the_restart_answer() {
     use std::ffi::OsString;
     use vtium_config::draft::{After, Plan};
     let f = fixture("system-font-restart", Some("font-size=12\n"));
+    // an installed batch file, so the save, which this test runs in its
+    // own process on this machine, and the apply, which the binary runs on
+    // the tests' machine, start from the same batch, where each would
+    // otherwise start from the list of a fresh install of its own machine
+    std::fs::write(f.etc().join("batch.conf"), "# the fixture's batch\n").expect("a batch file");
     let mine = f.root.join("home/.local/share/fonts/MyMono.ttf");
     test_font(&mine, "Version 1.0");
     let target = f.etc().join("local-fonts/MyMono.ttf");

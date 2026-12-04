@@ -82,15 +82,23 @@ pub fn no_route_question(added: usize, removed: usize, batch: usize, frits: usiz
 }
 
 /// The TUI's message after an install of the draft `name` that started
-/// or restarted no vtium.
+/// or restarted no vtium, and that no vtium reloaded.
 pub fn installed(name: &str) -> String {
     format!("Installed draft {name}. The console uses it after vtium restarts.")
 }
 
-/// What `apply` says, as root, before it starts and restarts vtium
-/// because the person answered yes to Save's question in the TUI.
-pub const RESTART_CHOSEN: &str =
-    "You chose before saving to start and restart vtium, so vtium-config does that now.";
+/// The TUI's message after an install of the draft `name` that the vtium
+/// on each of the VTs `vts` reloaded, and that started or restarted no
+/// vtium.
+pub fn installed_reloaded(name: &str, vts: &[u16]) -> String {
+    let on = vt_list(vts);
+    format!("Installed draft {name}. vtium applied it now on {on}, and the sessions keep running.")
+}
+
+/// What `apply` says, as root, before it starts vtium and restarts it
+/// where a change waits for a restart, because the person answered yes
+/// to Save's question in the TUI.
+pub const RESTART_CHOSEN: &str = "You chose before saving to start vtium and to restart it where a change waits for a restart, so vtium-config does that now.";
 
 /// What `apply` says, as root, when the person answered no to Save's
 /// question in the TUI.
@@ -258,6 +266,11 @@ pub const COLOR_MAP: &str = "color map";
 /// Why a size has no picture: the font has no cell at that size, or its
 /// cell is taller than the room the specimen is asked for.
 pub const TOO_LARGE_FOR_PREVIEW: &str = "this size is larger than the preview area";
+
+/// Why the Effects tab's picture is not drawn through a vtlook's spatial
+/// filters: the picture the font helper drew holds another count of
+/// pixels than its width and height give.
+pub const PICTURE_NOT_ITS_AREA: &str = "the picture's pixels do not fill its width and height";
 
 /// Why the picture of the console has none: the preview area cannot show
 /// one line of its text at the font's cell, and a sliver of a line would
@@ -598,11 +611,6 @@ pub fn nothing_to_install(name: &str) -> String {
     format!("Nothing to install: draft {name} is the same as the installed vtium.conf.")
 }
 
-/// Why an install as root fails: the file at `path` was not written.
-pub fn not_written(path: impl Display) -> String {
-    format!("{path} could not be written")
-}
-
 /// Why `install` cannot run the privileged step through sudo: `shown` is
 /// the command.
 pub fn cannot_run_sudo(shown: &str, e: impl Display) -> String {
@@ -617,6 +625,17 @@ pub fn kept(path: impl Display) -> String {
 /// What an install as root says once it installed the draft.
 pub fn installed_draft(name: &str) -> String {
     format!("installed draft {name}")
+}
+
+/// Why an install is not complete although its files are written: the
+/// installed vtium.conf at `path` is the new one, and `why` says which
+/// record after it failed, the file it replaced in History, the draft's
+/// base or the changes the draft still holds. `vtium config install`
+/// fails with it, and the TUI's Save shows it beside "Saved".
+pub fn unrecorded(path: impl Display, why: &str) -> String {
+    format!(
+        "{path} is installed, but vtium-config could not record the install in History and the draft: {why}"
+    )
 }
 
 /// The note an install gives when the draft removes a font set that no
@@ -651,6 +670,21 @@ pub const CHANGED_DURING_INSTALL: &str =
 /// and its lines above name each.
 pub const NOT_EVERY_FILE_WRITTEN: &str =
     "apply could not write every file; the lines above name each one";
+
+/// Why `vtium config install` installed nothing when the trial on VT
+/// `vt` went back, as Save's last screen says it.
+pub fn trial_went_back(vt: u16) -> String {
+    format!(
+        "the trial on VT {vt} went back, so nothing was installed; the draft keeps your changes"
+    )
+}
+
+/// Why `vtium config install` installed nothing when the vtium the trial
+/// ran on refused it, as Save's last screen says it: `why`, the answer in
+/// words ([`trial_said`]).
+pub fn trial_refused(why: &str) -> String {
+    format!("nothing was installed, and the draft keeps your changes. {why}")
+}
 
 /// Why an install installs nothing: the privileged step refused the draft.
 pub const APPLY_REFUSED: &str = "apply refused the draft; the draft keeps your changes";
@@ -714,7 +748,7 @@ pub fn mode_chosen(mode: crate::vts::Mode, chosen: crate::vts::Chosen) -> String
     use crate::vts::{Chosen, Mode};
     let mode = match mode {
         Mode::Direct => "direct mode",
-        Mode::Seat => "seat mode",
+        Mode::Seat | Mode::SeatSplit => "seat mode",
     };
     match chosen {
         Chosen::Shared => format!(
@@ -743,8 +777,155 @@ pub fn cannot_run(program: &str, e: impl Display) -> String {
     format!("vtium-config cannot run {program}: {e}.")
 }
 
-/// Why the new file needs vtium to start again.
-pub const READ_AT_START: &str = "vtium reads vtium.conf only when it starts on a VT. The new file applies on each VT when vtium starts there again.";
+/// What the reload on VT `vt` did, `reload`, a line each: that it
+/// applied the new files, then each change that waits for the next session
+/// or for a head's sessions to end; or why it applied nothing. A change
+/// that waits for a restart goes in the question that offers the restart
+/// ([`restart_because`]).
+pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
+    use crate::vts::{Reload, Waiting};
+    use vtium_settings::control::{Answer, Reason};
+    let answer = match reload {
+        Reload::Unanswered => {
+            return vec![format!(
+                "The vtium on VT {vt} gave no answer to the request to reload, so vtium-config cannot tell whether it applied the new files. vtium's log says what happened."
+            )];
+        }
+        Reload::Answered(answer) => answer,
+    };
+    let line = match answer {
+        Answer::Ok(waits) => {
+            let waiting = Waiting::of(waits);
+            let mut lines = vec![format!(
+                "The vtium on VT {vt} reloaded the new files, and its sessions keep running."
+            )];
+            if !waiting.next_session.is_empty() {
+                let keys = key_list(&waiting.next_session);
+                lines.push(format!(
+                    "On VT {vt}, the change to {keys} takes effect at each console's next session."
+                ));
+            }
+            for head in waiting.sessions_end {
+                lines.push(format!(
+                    "On VT {vt}, the head {head} keeps its running configuration until its last session ends."
+                ));
+            }
+            for item in waiting.other {
+                lines.push(format!("The vtium on VT {vt} also answered {item}."));
+            }
+            return lines;
+        }
+        Answer::NotApplied(Reason::Invalid) => format!(
+            "The vtium on VT {vt} did not reload, because vtium.conf has an error that drops part of it. It keeps its running configuration, and vtium check-config names the error."
+        ),
+        Answer::NotApplied(Reason::Untrusted) => format!(
+            "The vtium on VT {vt} did not reload, because it cannot read vtium.conf or does not trust it. It keeps its running configuration, and vtium check-config says why."
+        ),
+        Answer::NotApplied(Reason::Missing) => format!(
+            "The vtium on VT {vt} did not reload, because there is no vtium.conf. It keeps its running configuration."
+        ),
+        Answer::NotApplied(Reason::ClosedPolicy) => format!(
+            "The vtium on VT {vt} did not reload, because vtium.conf states an open policy while a closed one runs. It keeps its running configuration."
+        ),
+        Answer::TrialRunning => format!(
+            "The vtium on VT {vt} did not reload, because a trial of a configuration runs there. Install again once the trial ends."
+        ),
+        Answer::NotAllowed => format!(
+            "The vtium on VT {vt} refused to reload. It takes the request from root, from the user it runs as, and from a user logged in on one of its consoles."
+        ),
+        Answer::UnknownRequest => {
+            format!("The vtium on VT {vt} does not know the request to reload.")
+        }
+        Answer::Kept
+        | Answer::NoCandidate
+        | Answer::CandidateInvalid
+        | Answer::NoTrial
+        | Answer::NoSupervisor
+        | Answer::Reverted => trial_said(vt, answer),
+        Answer::NotApplied(Reason::Other(_)) | Answer::Other(_) => {
+            format!("The vtium on VT {vt} answered the request to reload: {answer}")
+        }
+    };
+    vec![line]
+}
+
+/// What the vtium on VT `vt` said, `answer`, about a trial of a
+/// configuration: that a person kept it, that it went back, or why it
+/// did not start or revert one. An answer that says nothing about a
+/// trial is shown as vtium sent it.
+pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
+    use vtium_settings::control::Answer;
+    match answer {
+        Answer::Kept => format!(
+            "The vtium on VT {vt} keeps the new configuration, because k was pressed at the machine."
+        ),
+        Answer::Reverted => format!(
+            "The vtium on VT {vt} went back to the configuration it ran before, because a key other than k was pressed or none was pressed in time."
+        ),
+        Answer::NoCandidate => format!(
+            "The vtium on VT {vt} found no configuration to try that it trusts: none is staged, or a user other than root can change it. It changed nothing."
+        ),
+        Answer::CandidateInvalid => format!(
+            "The vtium on VT {vt} did not try the new configuration, because it has an error or states an open policy while a closed one runs. It keeps its running configuration."
+        ),
+        Answer::TrialRunning => format!(
+            "A trial of a configuration already runs on VT {vt}, so vtium did not start another. Try again once it ends."
+        ),
+        Answer::NoTrial => {
+            format!("No trial of a configuration runs on VT {vt}, so there was nothing to revert.")
+        }
+        Answer::NoSupervisor => format!(
+            "The vtium on VT {vt} did not try the new configuration. It states a closed policy, so only a restart of vtium could go back to the open one that runs, and vtium found no service manager that would start it again. A service manager that vtium does not know by name counts as none."
+        ),
+        Answer::Ok(_)
+        | Answer::NotApplied(_)
+        | Answer::NotAllowed
+        | Answer::UnknownRequest
+        | Answer::Other(_) => format!("The vtium on VT {vt} answered: {answer}"),
+    }
+}
+
+/// Why a restart is what applies the new file on VT `vt`, whose vtium
+/// can reload, from what became of its reload, `reload`: the start of the
+/// question that offers the restart.
+pub fn restart_because(vt: u16, reload: &crate::vts::Reload) -> String {
+    use crate::vts::Reload;
+    use vtium_settings::control::{Answer, Reason};
+    match reload {
+        Reload::Answered(answer @ Answer::Ok(_)) => {
+            let keys = key_list(&answer.restart_keys());
+            format!("On VT {vt}, the change to {keys} takes effect only when vtium restarts.")
+        }
+        Reload::Answered(Answer::NotApplied(Reason::ClosedPolicy)) => format!(
+            "On VT {vt}, only a restart of vtium moves from the closed policy that runs to the open one the new file states."
+        ),
+        Reload::Answered(_) | Reload::Unanswered => {
+            format!("On VT {vt}, only a restart makes sure that vtium runs with the new file.")
+        }
+    }
+}
+
+/// Why a restart is what applies the new file on the VTs `vts`, whose
+/// vtium is older than the reload: the start of the question that offers
+/// the restart.
+pub fn restart_old(vts: &[u16]) -> String {
+    let on = vt_list(vts);
+    format!("The vtium on {on} cannot reload, so only a restart applies the new file there.")
+}
+
+/// Keys as a person reads them: "login", "login and term", or "login,
+/// term, and vt".
+fn key_list(keys: &[&str]) -> String {
+    match keys {
+        [] => String::new(),
+        [one] => (*one).to_owned(),
+        [a, b] => format!("{a} and {b}"),
+        [first @ .., last] => {
+            let first = first.join(", ");
+            format!("{first}, and {last}")
+        }
+    }
+}
 
 /// The start of the question that offers a restart: what a restart does
 /// to the sessions on a VT.
@@ -1026,18 +1207,11 @@ pub const SYS_DOES: &str = "sysfs, where displays and input devices are read, in
 pub const UDEV_DATA_DOES: &str = "udev's database, instead of /run/udev/data";
 
 /// What `--helper` names, beside it in the usage and vtium-config(1).
-pub const HELPER_DOES: &str = "the font helper to start, instead of this program's serve";
+pub const HELPER_DOES: &str =
+    "the font helper to start, instead of vtium-font-helper beside this program";
 
 /// What `--root` names, beside it in the usage and vtium-config(1).
 pub const ROOT_DOES: &str = "the root directory report reads the machine under, instead of /";
-
-/// What `--locale` names, beside it in the usage and vtium-config(1).
-pub const LOCALE_DOES: &str =
-    "the console's locale, which serve picks the built-in font by, instead of C";
-
-/// What `--sandbox` names, beside it in the usage and vtium-config(1).
-pub const SANDBOX_DOES: &str =
-    "whether serve installs its seccomp filters and enters its landlock domain, on unless off";
 
 /// Why the command cannot read the draft under `dir`.
 pub fn draft_under(dir: impl Display, e: impl Display) -> String {
@@ -1048,3 +1222,32 @@ pub fn draft_under(dir: impl Display, e: impl Display) -> String {
 /// the form for a font set when one fills its text role: the console
 /// draws such a font in its grid, so the text looks uneven.
 pub const PROPORTIONAL: &str = "Proportional: the console draws each character in its grid cell, so text in this font looks uneven.";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vts::Reload;
+    use vtium_settings::control::{ANSWERS, Answer};
+
+    // Each answer the control socket's protocol knows has a sentence of
+    // its own on the command line, and none is shown as it came. The
+    // answers about a trial have theirs where a trial's outcome is said.
+    #[test]
+    fn each_answer_the_protocol_knows_is_said_in_words() {
+        for line in ANSWERS {
+            let answer = Answer::parse(line);
+            let as_it_came = Answer::Other((*line).to_owned());
+            assert_ne!(
+                reload_said(2, &Reload::Answered(answer.clone())),
+                reload_said(2, &Reload::Answered(as_it_came.clone())),
+                "{line}"
+            );
+            if !matches!(
+                answer,
+                Answer::Ok(_) | Answer::NotApplied(_) | Answer::NotAllowed | Answer::UnknownRequest
+            ) {
+                assert_ne!(trial_said(2, &answer), trial_said(2, &as_it_came), "{line}");
+            }
+        }
+    }
+}

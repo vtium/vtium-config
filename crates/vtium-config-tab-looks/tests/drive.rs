@@ -35,7 +35,7 @@ use vtium_config_widgets::tab::{Choices, Searchable, Tab};
 
 /// The first look.
 fn a_look(i: &Item) -> bool {
-    matches!(i, Item::Look(_))
+    matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none())
 }
 
 /// The tab, drawn once at 100×30, with its first look's card open on the
@@ -75,7 +75,7 @@ fn said(commands: &[Command]) -> Vec<String> {
 /// trust rule.
 fn bitmap_machine() -> (Shared, String) {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].name.clone();
+    let look = common::own_look(&shared).name;
     let done = shared.change(Change::new(
         "term",
         Edit::All(vec![
@@ -115,7 +115,7 @@ fn every_row_of_every_node_acts_and_stays_on_the_tab_s_nodes() {
         "looks.scheme-edit.list",
         "looks.scheme-edit.typing",
     ];
-    let ours = |n: &str| nodes.contains(&n) || n == "any.search";
+    let ours = |n: &str| nodes.contains(&n) || n == "any.search.list";
     for (machine, build) in machines() {
         let shared = build();
         // each state of the tab, reached by its keys
@@ -336,7 +336,7 @@ fn a_bitmap_text_font_offers_only_the_sizes_its_strikes_draw() {
     );
     // an outline font offers the usual sizes
     let shared = vtium_config_core::fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].clone();
+    let look = common::own_look(&shared);
     let c = card::choices(&shared, &look, Line::Size);
     assert_eq!(c.count(), 2 + vtium_config_tab_looks::sizes::USUAL.len());
 }
@@ -469,7 +469,7 @@ fn a_look_s_fonts_are_judged_against_the_batch_the_shared_state_holds() {
 #[test]
 fn what_a_look_misses_says_why_for_each_font() {
     let (shared, _) = bitmap_machine();
-    let mut tab = card_on(&shared, 6);
+    let mut tab = card_on(&shared, Line::ALL.len());
     act(&mut tab, &shared, "enter.layer.look");
     let all = common::rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(
@@ -560,7 +560,7 @@ fn p_switches_the_preview_and_the_preview_names_its_font() {
     let p = tab.preview(&shared).unwrap_or_else(|| panic!("no preview"));
     assert_eq!(p.font.as_deref(), Some("proof"));
     assert!(
-        matches!(p.shows, Shows::Size { points: 11 }),
+        matches!(p.shows, Shows::Size { points: 11, .. }),
         "{:?}",
         p.shows
     );
@@ -703,7 +703,7 @@ fn another_tab_s_request_highlights_a_font_set_or_a_look_by_its_name() {
             "{machine}"
         );
         // a look, where no font set has the name
-        let Some(Item::Look(look)) = items.iter().find(|i| matches!(i, Item::Look(_))).cloned()
+        let Some(Item::Look(look)) = items.iter().find(|i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none())).cloned()
         else {
             panic!("{machine} has no look");
         };
@@ -779,9 +779,12 @@ fn clicks_highlight_then_open_and_keep_a_list_box_s_pick() {
             tab.highlighted(&shared),
             list::items(&shared).get(item).cloned()
         );
-        go_to(&mut tab, &shared, a_look);
+        let at = go_to(&mut tab, &shared, a_look);
         screen(&tab, &shared, 100, 30, true);
-        let (rect, _) = tab.places(&shared).items[0];
+        let places = tab.places(&shared);
+        let Some(&(rect, _)) = places.items.iter().find(|(_, i)| *i == at) else {
+            panic!("{machine}: the look's row is not drawn");
+        };
         click(&mut tab, &shared, "click-row.view", rect.x + 3, rect.y);
         assert_eq!(tab.node(), "looks.look", "{machine}");
         screen(&tab, &shared, 100, 30, true);
@@ -837,7 +840,7 @@ fn the_font_set_line_offers_no_font_set_the_document_removes() {
         },
     ));
     assert!(done.is_ok(), "{done:?}");
-    let look = list::looks(shared.document().text())[0].clone();
+    let look = common::own_look(&shared);
     let texts: Vec<String> = card::choices(&shared, &look, Line::FontSet)
         .choices
         .into_iter()

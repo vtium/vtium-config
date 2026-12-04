@@ -30,7 +30,7 @@ pub const DRAFT: &str = "font-size=12\nversion = 1\n[look big]\nfont-name = proo
 
 /// The version in the installed history, which the save before this one
 /// replaced.
-pub const VERSION: &str = "# mine\nfont-name=unifont\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[head desk]\nlook = proof\n[head panel]\n[rules]\ndisplay * -> desk\n"; // not on screen: the fixture's stand-in for a machine
+pub const VERSION: &str = "# mine\nfont-name=vtium-builtin\nversion = 1\n[look proof]\nfont-name = proof\nvtlook = sepia\n[head desk]\nlook = proof\n[head panel]\n[rules]\ndisplay * -> desk\n"; // not on screen: the fixture's stand-in for a machine
 
 /// When that version was replaced, in seconds since 1970: 2026-11-27 at
 /// 09:00 UTC.

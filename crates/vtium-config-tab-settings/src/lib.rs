@@ -93,7 +93,7 @@ const NODE_TYPING: &str = "settings.section.typing";
 /// The node of the list box of a key's values.
 const NODE_LIST: &str = "settings.section.list";
 /// The node of the list box's search row while the person types in it.
-const NODE_SEARCH: &str = "any.search";
+const NODE_SEARCH: &str = "any.search.list";
 
 /// Which pane has the focus.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -486,19 +486,9 @@ impl Tab<Shared, Action, Command> for Settings {
         words::SETTINGS
     }
 
-    /// The node's buttons, less `[?] Search` while a list box shows every
-    /// choice its line has, where `?` does nothing.
-    ///
-    /// References:
-    /// - ADR-1403 D11, "Search, on ?": only a screen that offers the
-    ///   search shows `[?] Search`.
-    fn bar(&self, shared: &Shared) -> Vec<&'static Row> {
-        let mut rows = contract::buttons(self.node());
-        let searches = self.places(shared).list.is_some_and(|l| l.search.is_some());
-        if !searches {
-            rows.retain(|r| r.id != "question.layer.list");
-        }
-        rows
+    /// The node's buttons, as the key table gives them.
+    fn bar(&self, _shared: &Shared) -> Vec<&'static Row> {
+        contract::buttons(self.node())
     }
 
     fn letter(&self) -> char {

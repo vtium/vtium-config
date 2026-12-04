@@ -179,6 +179,14 @@ impl FritsDir {
         bak.push(".bak");
         rustix::fs::renameat(&self.dir, name, &self.dir, &bak).map_err(io::Error::from)
     }
+
+    /// Unlinks the frit at `target` in the held folder, keeping nothing:
+    /// a frit the draft added, taken back after a trial that ended
+    /// without `k`.
+    pub(super) fn unlink(&self, target: &Path) -> io::Result<()> {
+        let name = Self::name(target)?;
+        rustix::fs::unlinkat(&self.dir, name, rustix::fs::AtFlags::empty()).map_err(io::Error::from)
+    }
 }
 
 /// A directory of this process's own for the check's copies: under

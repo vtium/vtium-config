@@ -46,7 +46,7 @@ fn refused(shared: &mut Shared, commands: &[Command], what: &str) {
 #[test]
 fn a_look_s_activate_that_the_document_refuses_says_why() {
     let mut shared = fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].name.clone();
+    let look = common::own_look(&shared).name;
     // Terminus is installed and trusted but not active
     let done = shared.change(Change::new(
         "term",
@@ -132,7 +132,10 @@ fn r_on_a_removed_color_scheme_that_the_document_refuses_says_why() {
 #[test]
 fn n_on_a_look_that_the_document_refuses_says_why() {
     let mut shared = fixture::padnoir::shared();
-    let mut tab = on(&shared, |i| matches!(i, Item::Look(_)));
+    let mut tab = on(
+        &shared,
+        |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+    );
     let made = act(&mut tab, &shared, "n.view.looks");
     refused(&mut shared, &made, "n on a look");
 }

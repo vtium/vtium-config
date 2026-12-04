@@ -279,7 +279,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         ),
     };
     tab.naming = None;
-    tab.highlight = place_after(shared, &name, &act);
+    tab.highlight.set(place_after(shared, &name, &act));
     tab.placed = Some(false);
     vec![Command::Change(UiChange::Document(Change::new(step, edit)))]
 }
@@ -290,7 +290,7 @@ fn keep(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 fn place_after(shared: &Shared, name: &str, act: &Act) -> usize {
     let looks = list::items(shared)
         .iter()
-        .filter(|i| matches!(i, list::Item::Look(_) | list::Item::NoLooks))
+        .filter(|i| matches!(i, list::Item::Look(_)))
         .count();
     let gone = match act {
         Act::Rename { old } if !shared.document().installed().frits.contains_key(old) => {

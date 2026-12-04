@@ -26,7 +26,7 @@ use vtium_config_widgets::tab::Choices;
 
 /// The name of the first look on `shared`.
 fn first_look(shared: &Shared) -> String {
-    list::looks(shared.document().text())[0].name.clone()
+    common::own_look(shared).name
 }
 
 /// Makes `edit` on `shared` as one change.
@@ -40,7 +40,11 @@ fn changed(shared: &mut Shared, edit: Edit) {
 fn card_on(shared: &Shared, line: Line) -> Looks {
     let mut tab = Looks::new(true);
     screen(&tab, shared, 100, 30, true);
-    go_to(&mut tab, shared, |i| matches!(i, Item::Look(_)));
+    go_to(
+        &mut tab,
+        shared,
+        |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+    );
     act(&mut tab, shared, "enter.view.looks");
     let at = Line::ALL.iter().position(|l| *l == line).unwrap_or(0);
     for _ in 0..at {

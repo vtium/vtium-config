@@ -2,37 +2,40 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme vga                                                
-   big · 1 font not active        │                                                                 
- Font sets                        │ File      built in                                              
-   broken                         │ State     ● always active                                       
-   latin1                         │ Used by   no look                                               
+   default · built in             │                                                                 
+   vt-console · built in          │ File      built in                                              
+   builtin · built in             │ State     ● always active                                       
+   big · 1 font missing           │ Used by   no look                                               
+ Font sets                        │                                                                 
+   broken                         │                                                                 
+   latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof                          │                                                                 
-   tiny5                          │                                                                 
- Color schemes                    │                                                                 
-   legacy                         │                                                                 
-   vga                            │ ┌ vga's colors ───────────────────────────────────────────────┐ 
-   nord                           │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00   3 ██ #aa5500  │ 
-   solarized                      │ │  4 ██ #0000aa   5 ██ #aa00aa   6 ██ #00aaaa   7 ██ #aaaaaa  │ 
-   solarized-black                │ │  8 ██ #555555   9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55  │ 
-   solarized-white                │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff  15 ██ #ffffff  │ 
+   proof · 1 font missing         │                                                                 
+   tiny5                          │ ┌ vga's colors ───────────────────────────────────────────────┐ 
+ Color schemes                    │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00   3 ██ #aa5500  │ 
+   legacy                         │ │  4 ██ #0000aa   5 ██ #aa00aa   6 ██ #00aaaa   7 ██ #aaaaaa  │ 
+   vga                            │ │  8 ██ #555555   9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55  │ 
+   nord                           │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff  15 ██ #ffffff  │ 
+   solarized                      │ │                                                             │ 
+   solarized-black                │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   solarized-white                │ │                                                             │ 
    soft-black                     │ │                                                             │ 
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   base16-dark                    │ │                                                             │ 
    base16-light                   │ │                                                             │ 
    paper                          │ │                                                             │ 
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
-   broken                         │ │                                                             │ 
- Pointer themes                   │ │                                                             │ 
-   vtium's own pictures           │ │                                                             │ 
-   Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
-   stray                          │                                                                 
+   broken                         │ └─────────────────────────────────────────────────────────────┘ 
+ Pointer themes                   │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [c] Copy  [e] Edit  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B.......................................
 ....................................................................................................
 .bbbbb..............................bbbbbbbbbbbbbbbb................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 ....................................................................................................
 .bbbbbbbbb..........................................................................................
 ....................................................................................................
@@ -56,40 +59,40 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbbbbbbbb.....................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 .bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr...........bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ Color scheme vga                                    
-   big · 1 font not acti… │                                                     
- Font sets                │ File      built in                                  
-   broken                 │ State     ● always active                           
-   latin1                 │ Used by   no look                                   
+   default · built in     │                                                     
+   vt-console · built in  │ File      built in                                  
+   builtin · built in     │ State     ● always active                           
+   big · 1 font missing   │ Used by   no look                                   
+ Font sets                │                                                     
+   broken                 │                                                     
+   latin1                 │                                                     
    minspec-16             │                                                     
-   proof                  │                                                     
-   tiny5                  │                                                     
- Color schemes            │                                                     
-   legacy                 │                                                     
-   vga                    │ ┌ vga's colors ───────────────────────────────────┐ 
-   nord                   │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00     │ 
-   solarized              │ │  3 ██ #aa5500   4 ██ #0000aa   5 ██ #aa00aa     │ 
-   solarized-black        │ │  6 ██ #00aaaa   7 ██ #aaaaaa   8 ██ #555555     │ 
-   solarized-white        │ │  9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55     │ 
-   soft-black             │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff     │ 
-   base16-dark            │ │ 15 ██ #ffffff                                   │ 
-   base16-light           │ │                                                 │ 
-   paper                  │ │  ~/notes $ ls -l todo.txt error done            │ 
-   dusk                   │ └─────────────────────────────────────────────────┘ 
-   loose                  │                                                     
+   proof · 1 font missing │                                                     
+   tiny5                  │ ┌ vga's colors ───────────────────────────────────┐ 
+ Color schemes            │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00     │ 
+   legacy                 │ │  3 ██ #aa5500   4 ██ #0000aa   5 ██ #aa00aa     │ 
+   vga                    │ │  6 ██ #00aaaa   7 ██ #aaaaaa   8 ██ #555555     │ 
+   nord                   │ │  9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55     │ 
+   solarized              │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff     │ 
+   solarized-black        │ │ 15 ██ #ffffff                                   │ 
+   solarized-white        │ │                                                 │ 
+   soft-black             │ │  ~/notes $ ls -l todo.txt error done            │ 
+   base16-dark            │ └─────────────────────────────────────────────────┘ 
+   base16-light           │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More  [F10] Menu  [q] Quit 
 -- attributes without color --
 .B.......B.............B....B.......rXrrrrr...B...B.........B...................
 ................................................................................
 .bbbbb......................bbbbbbbbbbbbbbbb....................................
+................................................................................
+................................................................................
+................................................................................
 ................................................................................
 .bbbbbbbbb......................................................................
 ................................................................................
@@ -108,15 +111,12 @@ rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
-................................................................................
 .bbbbbbbrrrrrr.bbbrrrrr.bbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr.bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   card8 · 1 font not active      │ Color scheme vga                                                
-   card9 · 1 font not active      │                                                                 
+   card8 · 1 font missing         │ Color scheme vga                                                
+   card9 · 1 font missing         │                                                                 
  Font sets                        │ File      built in                                              
    set-00                         │ State     ● always active                                       
    set-01                         │ Used by   no look                                               

@@ -1,7 +1,8 @@
 //! `r` and the two questions on the way. `r` on a font set marks it for
 //! removal at the next save, and `r` again takes the mark back, each as
-//! one change. `r` on a look asks first, naming the terminals that then
-//! take the default look, and only the yes deletes it. Space on an active
+//! one change. `r` on a look of the person's own asks first, naming the
+//! terminals that then take the default look, and only the yes deletes
+//! it; a built-in look is never deleted. Space on an active
 //! color scheme or pointer theme that a look uses asks first too, naming
 //! those looks, and only the yes deactivates it.
 //!
@@ -52,8 +53,15 @@ fn say(line: String) -> Command {
 }
 
 /// `r` on the look `name`, at `at` in the list: the question before it is
-/// deleted.
+/// deleted. A built-in look is never deleted, and the message line says
+/// so.
+///
+/// References:
+/// - ADR-1204 D16, "The names are protected": vtium-config neither deletes nor renames a built-in look.
 pub fn ask_delete(shared: &Shared, name: &str, at: usize) -> Vec<Command> {
+    if list::builtin(name).is_some() {
+        return vec![say(words::cannot_delete_built_in(name))];
+    }
     let terminals = list::users(shared.document().text(), name);
     vec![Command::Request(Request::Ask {
         question: words::delete_question(name, &terminals),
@@ -66,7 +74,7 @@ pub fn ask_delete(shared: &Shared, name: &str, at: usize) -> Vec<Command> {
 /// look.
 pub fn delete(shared: &Shared, at: usize) -> Vec<Command> {
     match list::items(shared).into_iter().nth(at) {
-        Some(Item::Look(name)) => vec![change(
+        Some(Item::Look(name)) if list::builtin(&name).is_none() => vec![change(
             words::look_deleted(&name),
             Edit::Conf(vec![ConfEdit::LookRm(name)]),
         )],

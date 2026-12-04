@@ -77,7 +77,7 @@ pub fn about() -> String {
 
 /// The Help tab with the About text of the screens, in color or not.
 pub fn tab(color: bool) -> HelpTab {
-    HelpTab::with_about(color, &about())
+    HelpTab::with_about(color, Some(&about()))
 }
 
 /// The tab after `rows`, each an action carrying nothing.
