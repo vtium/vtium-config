@@ -94,6 +94,9 @@ test-hooks = []
 [dev-dependencies]
 # The crate's own test hooks, for its integration tests.
 vtium-config-core = { path = ".", features = ["test-hooks"] }
+# The control socket's answers, which the tests check are each said in
+# words.
+vtium-settings = { workspace = true, features = ["filters", "test-hooks"] }
 # A signal sent to the one thread that runs apply, as a test of the
 # signals apply holds after k.
 nix = { version = "=0.31.3", default-features = false, features = ["user", "signal", "pthread"] }
