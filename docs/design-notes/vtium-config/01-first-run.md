@@ -174,42 +174,42 @@ Alt+E opens Effects. Its groups are the vtlooks (look files that choose filters)
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Effects tab, row 3, `Show: All ▾`.*
 
-Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. My-Look's row says that three of its fonts are not active: the three that the Problems screen named.
+Alt+L opens Looks. Its one list holds the looks, the font sets, the color schemes and the pointer themes, and the highlighted look's card sits beside the list, above a preview. The list starts with vtium's three built-in looks, default, vt-console and builtin, which load with the vtium binary alone; they cannot be removed or renamed, and `[c] Copy` makes a look of the person's own from one. My-Look's row says that one of its fonts is missing and two are not active: the three that the Problems screen named. The card's `Smallest cell` is the look's `min-cell`, which My-Look leaves at any.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ My-Look                            used by the terminal console
-   My-Look · 1 font missing, 2 n… │
- Font sets                        │ Font set       cullet-mono
-   broken                         │ Size           10 pt
-   cullet-mono · 1 font missing   │ Color scheme   vga
-   latin1                         │ vtlook         No filter
-   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
-   proof                          │ Fonts          ○ 1 font missing, 2 not active
-   tiny5                          │                [Enter] says which and why
- Color schemes                    │
-   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
-   vga                            │ │user@desk:~/notes$ ls -l                                     │
-   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-white                │ │user@desk:~/notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ │└──────────┴──────────┘                                      │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Pictures need a terminal with kitty graphics.
+   default · built in             │
+   vt-console · built in          │ Font set       cullet-mono
+   builtin · built in             │ Size           10 pt
+   My-Look · 1 font missing, 2 n… │ Color scheme   vga
+ Font sets                        │ vtlook         No filter
+   broken                         │ Pointer theme  vtium's own pictures, from vtium.conf
+   cullet-mono · 1 font missing   │ Smallest cell  any
+   latin1                         │ Fonts          ○ 1 font missing, 2 not active
+   minspec-16                     │                [Enter] says which and why
+   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
+ Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   nord                           │ │user@desk:~/notes$ colors                                    │
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ │└──────────┴──────────┘                                      │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 3 fonts not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 7, `My-Look · 1 font missing, 2 n…`.*
 
 Alt+S opens Settings, with the sections at the left and the keys of the highlighted section at the right. Each key shows its value, and whether the configuration changes it from vtium's default. The installed file sets its font in My-Look, not at the top of the file, so `font-name` reads unset here. Below a divider, Changed settings lists each key whose value differs from the configuration as vtium-config last loaded it. Nothing has changed yet, so it counts 0. The foot of the viewer describes the highlighted section in one line.
 
