@@ -276,6 +276,8 @@ impl Pane<'_> {
     pub fn draw(&self, buf: &mut Buffer, area: Rect, color: bool) -> Vec<(Rect, usize)> {
         let mut places = Vec::new();
         let width = usize::from(area.width);
+        // what the check found, read once for the font sets drawn
+        let findings = std::cell::OnceCell::new();
         for (dy, row) in (0..area.height).zip(self.rows.iter().skip(self.offset)) {
             let y = area.y.saturating_add(dy);
             match *row {
@@ -302,7 +304,11 @@ impl Pane<'_> {
                     let mut text = item.name(self.shared);
                     let mark = match item {
                         Item::Look(name) => (self.marks)(name),
-                        Item::FontSet(name) => font_set_mark(self.shared, name),
+                        Item::FontSet(name) => font_set_mark(
+                            self.shared,
+                            name,
+                            findings.get_or_init(|| self.shared.findings()).as_deref(),
+                        ),
                         Item::Scheme(s) => crate::schemes::mark(self.shared, s).map(str::to_owned),
                         _ => None,
                     };
@@ -320,11 +326,17 @@ impl Pane<'_> {
 }
 
 /// The words beside a font set: that the document adds or removes it,
-/// and how many of the fonts its own sources name this machine lacks.
+/// and how many of the fonts its own sources name this machine lacks, by
+/// `findings`, what the check found in the open document, which the draw
+/// reads once for every set it lists.
 ///
 /// References:
 /// - ADR-1403 D11, its note of 2026-12-03: a font set that lacks a font is marked so on the Looks tab.
-fn font_set_mark(shared: &Shared, name: &str) -> Option<String> {
+fn font_set_mark(
+    shared: &Shared,
+    name: &str,
+    findings: Option<&[vtium_config_core::ui::shared::Finding]>,
+) -> Option<String> {
     let document = shared.document();
     let sets = &document.content().font_sets;
     if sets.removed.contains(name) {
@@ -332,7 +344,7 @@ fn font_set_mark(shared: &Shared, name: &str) -> Option<String> {
     }
     let new = (sets.kept.contains_key(name) && !document.installed().frits.contains_key(name))
         .then_some(words::NEW_NOT_SAVED.to_owned());
-    let lacks = vtium_config_core::fontuse::lacks::of_set(shared, name).len();
+    let lacks = vtium_config_core::fontuse::lacks::of_set_in(shared, name, findings).len();
     let missing = (lacks > 0).then(|| words::fonts_missing(lacks));
     match (new, missing) {
         (Some(new), Some(missing)) => Some(format!("{new} · {missing}")),

@@ -22,6 +22,7 @@
 
 use crate::fixes::{Fix, Kind, missing_font};
 use crate::ui::Shared;
+use crate::ui::shared::Finding;
 
 use super::checked::answered;
 use super::{State, Used};
@@ -32,13 +33,20 @@ use super::{State, Used};
 /// none, or where the walk did not reach the set because no look and no
 /// top-level `font-name` uses it.
 pub fn of_set(shared: &Shared, set: &str) -> Vec<String> {
+    of_set_in(shared, set, shared.findings().as_deref())
+}
+
+/// [`of_set`], with `findings` what the check found in the open document,
+/// as [`Shared::findings`] gives it: read once for each of many sets, as
+/// the Looks tab draws a mark beside each set it lists.
+pub fn of_set_in(shared: &Shared, set: &str, findings: Option<&[Finding]>) -> Vec<String> {
     let used = shared.fonts.used();
     let mut out: Vec<String> = Vec::new();
-    match shared.findings() {
+    match findings {
         Some(findings) => {
             let wanted = Fix::with(Kind::FontMissing, set);
             for finding in findings {
-                if Fix::of_finding(&finding) != wanted || answered(used, &finding.text) {
+                if Fix::of_finding(finding) != wanted || answered(used, &finding.text) {
                     continue;
                 }
                 if let Some(font) = missing_font(&finding.text) {
