@@ -272,7 +272,10 @@ fn a_look_whose_stack_is_partial_is_marked_and_stays_in_the_draft() {
     let shared = stacked("layer=cjk-jp\n");
     let tab = Looks::new(true);
     let row = row_of(&tab, &shared, "big");
-    assert!(row.contains(&words::partial_mark("cjk-jp")), "{row:?}");
+    assert!(
+        row.contains(&words::partial_mark(&["cjk-jp".to_owned()])),
+        "{row:?}"
+    );
     // the draft keeps the look as it is, so Save installs it
     let big = list::look(shared.document().text(), "big").unwrap_or_default();
     assert_eq!(big.font_set.as_deref(), Some("stacked"));
@@ -281,11 +284,49 @@ fn a_look_whose_stack_is_partial_is_marked_and_stays_in_the_draft() {
     act(&mut tab, &shared, "down.view");
     act(&mut tab, &shared, "up.view");
     let text = tab.full_text(&shared).unwrap_or_default();
-    assert!(text.contains(&words::partial_stack("cjk-jp")), "{text}");
+    assert!(
+        text.contains(&words::partial_stack(&["cjk-jp".to_owned()])),
+        "{text}"
+    );
     // a stack with unifont after its CJK layer is complete
     let shared = stacked("layer=cjk-jp\nlayer=unifont\n");
     let row = row_of(&Looks::new(true), &shared, "big");
-    assert!(!row.contains(&words::partial_mark("cjk-jp")), "{row:?}");
+    assert!(
+        !row.contains(&words::partial_mark(&["cjk-jp".to_owned()])),
+        "{row:?}"
+    );
+}
+
+// A set that names two CJK layers with no unifont after either is marked
+// with both, and F1 says to add unifont after the last of them, as
+// check-config's note does; a unifont layer between them leaves only the
+// later one partial.
+//
+// References:
+// - ADR-1204 D16, "Looks people write": vtium-config marks a partial
+//   stack in the same words as check-config's note.
+#[test]
+fn the_partial_mark_and_advice_name_every_cjk_layer_no_unifont_follows() {
+    let rows: [(&str, &[&str]); 2] = [
+        ("layer=cjk-jp\nlayer=cjk-kr\n", &["cjk-jp", "cjk-kr"]),
+        ("layer=cjk-jp\nlayer=unifont\nlayer=cjk-kr\n", &["cjk-kr"]),
+    ];
+    for (layers, partial) in rows {
+        let partial: Vec<String> = partial.iter().map(|&l| l.to_owned()).collect();
+        let shared = stacked(layers);
+        // the list's column may cut the mark short, so read it whole
+        let big = list::look(shared.document().text(), "big").unwrap_or_default();
+        let mark = list::look_mark(&shared, &big, None).unwrap_or_default();
+        assert_eq!(mark, words::partial_mark(&partial), "{layers}");
+        let mut tab = on_look(&shared, "big");
+        act(&mut tab, &shared, "down.view");
+        act(&mut tab, &shared, "up.view");
+        let text = tab.full_text(&shared).unwrap_or_default();
+        assert!(
+            text.contains(&words::partial_stack(&partial)),
+            "{layers}: {text}"
+        );
+    }
 }
 
 #[test]

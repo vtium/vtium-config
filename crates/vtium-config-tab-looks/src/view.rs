@@ -864,9 +864,10 @@ fn look_text(shared: &Shared, name: &str, used: &Used) -> String {
             card::shown(shared, &look, *line)
         ));
     }
-    for layer in list::partial(shared, &look) {
+    let partial = list::partial(shared, &look);
+    if !partial.is_empty() {
         out.push('\n');
-        out.push_str(&words::partial_stack(&layer));
+        out.push_str(&words::partial_stack(&partial));
         out.push('\n');
     }
     out.push('\n');

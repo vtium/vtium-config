@@ -182,8 +182,9 @@ pub fn look_mark(shared: &Shared, look: &Look, fonts: Option<String>) -> Option<
         (Some(_), true) => parts.push(words::BUILT_IN_ADJUSTED.to_owned()),
         (None, _) => {}
     }
-    if let Some(first) = partial(shared, look).first() {
-        parts.push(words::partial_mark(first));
+    let partial = partial(shared, look);
+    if !partial.is_empty() {
+        parts.push(words::partial_mark(&partial));
     }
     parts.extend(fonts);
     (!parts.is_empty()).then(|| parts.join(" · "))

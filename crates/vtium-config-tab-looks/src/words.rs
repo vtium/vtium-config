@@ -368,18 +368,37 @@ pub const BUILT_IN: &str = "built in";
 /// `[look NAME]` section of the configuration sets keys on top of it.
 pub const BUILT_IN_ADJUSTED: &str = "built in, adjusted";
 
-/// The mark beside a look in the list whose font set names the CJK layer
-/// `layer` with no `unifont` layer after it.
-pub fn partial_mark(layer: &str) -> String {
-    format!("{layer} without unifont")
+/// The CJK layers `layers`, in their order, as the words of the
+/// partial-stack mark and note list them: `a`, `a and b`, or `a, b, and c`.
+fn listed(layers: &[String]) -> String {
+    match layers {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [rest @ .., last] => format!("{rest}, and {last}", rest = rest.join(", ")),
+    }
 }
 
-/// What F1 on a look says of its font set, whose CJK layer `layer` has no
-/// `unifont` layer after it: what the look then draws, and what completes
-/// it.
-pub fn partial_stack(layer: &str) -> String {
+/// The mark beside a look in the list whose font set names the CJK
+/// layers `layers` with no `unifont` layer after them.
+pub fn partial_mark(layers: &[String]) -> String {
+    let layers = listed(layers);
+    format!("{layers} without unifont")
+}
+
+/// What F1 on a look says of its font set, whose CJK layers `layers`, in
+/// its order, have no `unifont` layer after them: what the look then
+/// draws, and that adding `unifont` after the last of them completes it,
+/// in the words of `vtium check-config`'s note.
+pub fn partial_stack(layers: &[String]) -> String {
+    let named = listed(layers);
+    let last = layers.last().map(String::as_str).unwrap_or_default();
+    let (layer, it) = match layers {
+        [_] => ("layer", "it"),
+        _ => ("layers", "them"),
+    };
     format!(
-        "The font set names the layer {layer} with no unifont layer after it, so Han, kana and Hangul draw as hollow boxes wherever {layer} cannot draw them. Adding the layer unifont after {layer} completes the font set. vtium still installs and draws the look."
+        "The font set names the {layer} {named} with no unifont layer after {it}, so Han, kana and Hangul draw as hollow boxes wherever {named} cannot draw them. Adding the layer unifont after {last} completes the font set. vtium still installs and draws the look."
     )
 }
 
