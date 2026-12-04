@@ -617,7 +617,8 @@ struct WatchedBy<'a> {
 /// The loop's watch on Save's privileged step: hands Save what `line`,
 /// the next line the step printed, or a tick with none, says of the trial
 /// `apply` runs, reads the terminal without waiting, and draws the screen.
-/// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial; a resize
+/// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial while it
+/// runs, and once `k` kept it waits for `apply` to end; a resize
 /// redraws at the new size; other keys are dropped, since a key meant for
 /// the trial's VT is no answer to the TUI; and the other wakes wait in
 /// `later`.
@@ -644,7 +645,7 @@ fn watched(
                     let _ = by.app.event(Event::Resize(size));
                 }
                 Wake::Signal(n) => {
-                    if matches!(n, 1 | 2 | 15) {
+                    if watching.ends_on(n) {
                         go = Go::Stop;
                     }
                     by.later.push(Wake::Signal(n));
@@ -654,7 +655,7 @@ fn watched(
         }
         while let Some(input) = by.decoder.next(by.app.awaiting()) {
             if let keys::Event::Key(key) = input
-                && crate::save::trial::stops(&key)
+                && watching.stops(&key)
             {
                 go = Go::Stop;
             }

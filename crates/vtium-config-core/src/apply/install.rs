@@ -562,7 +562,7 @@ pub(super) fn apply(
     // a kept trial ends once /etc/vtium holds the candidate, or goes back
     // when it could not all be written
     let tried = trial.as_ref().map(|t| (t.vt, t.first.clone()));
-    if let Some(kept) = trial {
+    if let Some(kept) = &mut trial {
         if failed {
             kept.revert(out);
         } else {
@@ -600,6 +600,9 @@ pub(super) fn apply(
             out,
         );
     }
+    // a kept trial holds the signals that end apply until here, so none
+    // ends it while it writes or takes the step on the VTs
+    drop(trial);
     Ok(!failed)
 }
 

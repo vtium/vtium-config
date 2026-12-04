@@ -7,9 +7,9 @@
 //! line `apply` prints as it comes, hands Save each step of the trial,
 //! and counts the seconds left from `trial shown N` by the loop's clock.
 //! The screen says which VT to switch to, then the seconds left to press
-//! `k` there, and Esc, or Ctrl+C, ends the trial from the TUI, as Ctrl-C
-//! does at `vtium config install` ([`stops`]). Once `apply` ends, Save's
-//! last screen says how the trial ended.
+//! `k` there, and Esc, or Ctrl+C, ends the trial from the TUI while it
+//! runs, as Ctrl-C does at `vtium config install` ([`Watching::stops`]).
+//! Once `apply` ends, Save's last screen says how the trial ended.
 //!
 //! References:
 //! - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N"
@@ -111,29 +111,46 @@ impl Trying {
     }
 }
 
-/// Whether `key`, read while `apply` runs, ends the trial from the TUI:
-/// Esc, or Ctrl+C, which the TUI's raw terminal reads as a key.
-pub fn stops(key: &Key) -> bool {
-    key.code == Code::Escape || *key == Key::ctrl('c')
-}
-
 /// The loop's watch on what `apply` prints while it runs: the step of the
-/// trial each `trial` line names, and the seconds left to press `k`,
-/// counted from `trial shown N` by the loop's clock.
+/// trial each `trial` line names, the seconds left to press `k`, counted
+/// from `trial shown N` by the loop's clock, and whether a key or a
+/// signal ends the trial now.
 #[derive(Clone, Debug, Default)]
 pub struct Watching {
     /// When the trial's VT showed it, while its count runs.
     shown: Option<Instant>,
     /// The seconds left that Save was last told.
     left: Option<u64>,
+    /// Whether the trial runs: `apply` waits for its VT to be shown, or
+    /// for `k` there.
+    runs: bool,
 }
 
 impl Watching {
+    /// Whether `key`, read while `apply` runs, ends the trial from the
+    /// TUI: Esc, or Ctrl+C, which the TUI's raw terminal reads as a key,
+    /// while the trial runs. Before the trial, and once `k` kept it, no
+    /// key stops `apply`, which then writes the files and takes the step
+    /// on the VTs, and a stop half way through would leave them half
+    /// done.
+    pub fn stops(&self, key: &Key) -> bool {
+        self.runs && (key.code == Code::Escape || *key == Key::ctrl('c'))
+    }
+
+    /// Whether the signal `n` that came to the TUI while `apply` runs ends
+    /// the trial: SIGHUP, SIGINT or SIGTERM, while the trial runs, as a
+    /// key that [`Watching::stops`] it. Otherwise the signal waits for
+    /// `apply` to end.
+    pub fn ends_on(&self, n: i32) -> bool {
+        self.runs && matches!(n, 1 | 2 | 15)
+    }
+
     /// What Save hears of `line`, the next line `apply` printed, or of a
     /// moment with no line where `line` is `None`, at `now`.
     pub fn heard(&mut self, line: Option<&str>, now: Instant) -> Vec<Came> {
         let mut out = Vec::new();
         if let Some(trial) = line.and_then(Trial::parse) {
+            self.runs = trial.running();
             match trial {
                 Trial::Shown(_) => {
                     self.shown = Some(now);
@@ -163,6 +180,43 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
+
+    // Esc, Ctrl+C and the signals that end the TUI end the trial, and k
+    // and other keys do not; and only while it runs: before it, and once k kept it, apply goes on to its
+    // end, since it may be writing the files.
+    //
+    // References:
+    // - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium` and sends `installed`.
+    #[test]
+    fn a_key_or_a_signal_ends_the_trial_only_while_it_runs() {
+        let now = crate::port::wake::now();
+        let esc = Key::ESCAPE;
+        let ends = |w: &Watching| {
+            [
+                w.stops(&esc),
+                w.stops(&Key::ctrl('c')),
+                w.ends_on(1),
+                w.ends_on(2),
+                w.ends_on(15),
+            ]
+        };
+        let mut w = Watching::default();
+        assert_eq!(ends(&w), [false; 5]);
+        w.heard(Some("checking vtium.conf"), now);
+        assert_eq!(ends(&w), [false; 5]);
+        w.heard(Some("trial wait 3"), now);
+        assert_eq!(ends(&w), [true; 5]);
+        for key in [Key::char('k'), Key::char('q'), Key::ctrl('d')] {
+            assert!(!w.stops(&key), "{key:?}");
+        }
+        assert!(!w.ends_on(28));
+        w.heard(Some("trial shown 3"), now);
+        assert_eq!(ends(&w), [true; 5]);
+        w.heard(Some("trial kept 3"), now);
+        assert_eq!(ends(&w), [false; 5]);
+        w.heard(Some("wrote\t/etc/vtium/vtium.conf"), now);
+        assert_eq!(ends(&w), [false; 5]);
+    }
 
     // Each trial line reaches Save as the step it names, and the count
     // from `trial shown N` goes down a second at a time by the clock, and
@@ -197,13 +251,5 @@ mod tests {
             [Came::Trial(Trial::Reverted(3))]
         );
         assert!(w.heard(None, at(10_500)).is_empty());
-    }
-
-    #[test]
-    fn esc_and_ctrl_c_end_the_trial_and_k_does_not() {
-        assert!(stops(&Key::ESCAPE));
-        assert!(stops(&Key::ctrl('c')));
-        assert!(!stops(&Key::char('k')));
-        assert!(!stops(&Key::char('q')));
     }
 }
