@@ -1,4 +1,6 @@
-//! What `install` and `restore` show while `apply` runs. `apply` tries an
+//! What each command that installs shows while `apply` runs: `install`
+//! and `restore`, `install --overwrite`, the `--install` forms of the
+//! commands that change a draft, and the batch's own ([`installing`]). `apply` tries an
 //! install on a running vtium before it writes `/etc/vtium`, and says
 //! meanwhile which VT to switch to and how many seconds are left to
 //! press `k` there. So at a terminal, the command shows each line `apply`
@@ -61,6 +63,41 @@ pub(super) fn run(
     ))
 }
 
+/// Runs `install`, an install that runs `apply`, with the runner each
+/// command that installs passes it: at a terminal, where standard output
+/// is one, [`run`], so the person reads each line `apply` prints as it
+/// comes, "Switch to VT N" and the seconds left to press `k` among them;
+/// otherwise [`crate::drafts::run_child`], which hands back what `apply`
+/// printed once it ends. `out` is where the install writes.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N" and waits until vtium shows the trial.
+pub(crate) fn installing<T>(
+    out: &mut dyn Write,
+    install: impl FnOnce(crate::apply::Runner<'_>, &mut dyn Write) -> T,
+) -> T {
+    let mut stdout = io::stdout();
+    let live = io::IsTerminal::is_terminal(&stdout).then_some(&mut stdout as &mut dyn Write);
+    installing_to(live, out, install)
+}
+
+/// [`installing`], with `live` the terminal the lines `apply` prints go
+/// to as they come, `None` where there is none.
+fn installing_to<T>(
+    live: Option<&mut dyn Write>,
+    out: &mut dyn Write,
+    install: impl FnOnce(crate::apply::Runner<'_>, &mut dyn Write) -> T,
+) -> T {
+    let Some(live) = live else {
+        return install(&mut crate::drafts::run_child, out);
+    };
+    let _ = out.flush();
+    let shown = RefCell::new(Vec::new());
+    let mut run = |argv: &[OsString]| run(argv, &mut *live, &shown);
+    let mut out = Unshown { out, shown: &shown };
+    install(&mut run, &mut out)
+}
+
 /// A writer that passes on to `out` everything but what [`run`] already
 /// showed, which `shown` holds: the install passes on all `apply` printed
 /// once `apply` ends, and the person saw those lines as they came.
@@ -92,6 +129,30 @@ impl Write for Unshown<'_> {
 #[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
 mod tests {
     use super::*;
+
+    // At a terminal, the install's runner shows each line apply prints
+    // as it comes, and the install's copy of those lines once apply ended
+    // is not shown again; with no terminal, the lines come back only once
+    // apply ends, in what the install writes.
+    //
+    // References:
+    // - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N" and waits until vtium shows the trial.
+    #[test]
+    fn an_install_at_a_terminal_shows_apply_s_lines_as_they_come() {
+        let apply = |run: crate::apply::Runner<'_>, out: &mut dyn Write| {
+            let (ok, said) = run(&["sh".into(), "-c".into(), "echo trial wait 3".into()]).unwrap();
+            let _ = write!(out, "{said}");
+            let _ = writeln!(out, "done");
+            ok
+        };
+        let (mut live, mut out) = (Vec::new(), Vec::new());
+        assert!(installing_to(Some(&mut live), &mut out, apply));
+        assert_eq!(String::from_utf8_lossy(&live), "trial wait 3\n");
+        assert_eq!(String::from_utf8_lossy(&out), "done\n");
+        let mut out = Vec::new();
+        assert!(installing_to(None, &mut out, apply));
+        assert_eq!(String::from_utf8_lossy(&out), "trial wait 3\ndone\n");
+    }
 
     // Each line the child prints reaches the person as it comes, both its
     // outputs, and the install's later copy of those lines is not printed

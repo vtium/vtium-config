@@ -11,7 +11,7 @@
 //! route and before it starts and restarts vtium after the install
 //! ([`crate::vts`]). The exit codes are [`Fail`]'s.
 
-mod live;
+pub(crate) mod live;
 mod restore;
 pub mod words;
 
@@ -23,7 +23,7 @@ use vtium_platform::listing::Roots;
 use vtium_settings::Of;
 
 use crate::apply::Ask;
-use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff, run_child};
+use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff};
 use crate::flowmodel::{self, Present};
 use crate::ops::{self, RuleChange, To};
 use crate::outcome::Fail;
@@ -357,26 +357,10 @@ impl Command<'_, '_> {
         let ask: Option<Ask<'_>> = if terminal { Some(&mut restart) } else { None };
         // at a terminal, the lines apply prints while it tries the install
         // on a running vtium are shown as they come
-        if !std::io::IsTerminal::is_terminal(&std::io::stdout()) {
-            return self.session.install_over(
-                name,
-                text,
-                over,
-                unrouted,
-                &mut run_child,
-                ask,
-                self.out,
-            );
-        }
-        let _ = self.out.flush();
-        let shown = std::cell::RefCell::new(Vec::new());
-        let mut run = |argv: &[std::ffi::OsString]| live::run(argv, &mut std::io::stdout(), &shown);
-        let mut out = live::Unshown {
-            out: self.out,
-            shown: &shown,
-        };
-        self.session
-            .install_over(name, text, over, unrouted, &mut run, ask, &mut out)
+        live::installing(self.out, |run, out| {
+            self.session
+                .install_over(name, text, over, unrouted, run, ask, out)
+        })
     }
 
     /// Prints a note for each look in the draft `text` that no head vtium
@@ -503,8 +487,10 @@ impl Command<'_, '_> {
         }
         self.unused_looks(new);
         if install {
-            self.session
-                .install(name, new, Unrouted::Refuse, &mut run_child, None, self.out)?;
+            let session = self.session;
+            live::installing(self.out, |run, out| {
+                session.install(name, new, Unrouted::Refuse, run, None, out)
+            })?;
         }
         Ok(())
     }
@@ -1015,14 +1001,10 @@ impl Command<'_, '_> {
             }
         }
         if install {
-            self.session.install(
-                name,
-                &draft,
-                Unrouted::Refuse,
-                &mut run_child,
-                None,
-                self.out,
-            )?;
+            let session = self.session;
+            live::installing(self.out, |run, out| {
+                session.install(name, &draft, Unrouted::Refuse, run, None, out)
+            })?;
         }
         Ok(())
     }
