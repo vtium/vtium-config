@@ -255,6 +255,7 @@ pub fn shared() -> Shared {
 /// first reads the machine: the places known from the command line, with
 /// the catalog as the font sets' directory, and nothing read through the
 /// walk of the fonts in use yet.
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn before_reads() -> Shared {
     let mut shared = shared();
     shared.fonts = crate::fontuse::FontStates::default();
