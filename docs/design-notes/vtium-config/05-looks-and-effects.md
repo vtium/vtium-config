@@ -6,7 +6,7 @@ A look puts together what the console draws with: a font set and its size, a col
 
 ## The Looks tab's lists
 
-Alt+L opens the Looks tab. Its list holds the looks, then the font sets, the color schemes and the pointer themes, and the card beside it shows the highlighted entry. My-Look's row counts 3 fonts not active, and its card says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
+Alt+L opens the Looks tab. Its list holds the looks, then the font sets, the color schemes and the pointer themes, and the card beside it shows the highlighted entry. The looks start with vtium's three built-in looks, default, vt-console and builtin. My-Look's row counts 1 font missing and 2 not active, and its card says that Enter tells which and why. Enter opens the look's own card, whose `[f] Fix` plays the fix of the problem it shows. [Chapter 10](10-problems-and-fonts.md) uses it.
 
 With a color scheme highlighted, the card shows where the scheme comes from, its state and the looks that use it. Below that come its 16 colors and a line of text in its own foreground and background. vga is built in, so it is always active.
 
@@ -14,36 +14,36 @@ With a color scheme highlighted, the card shows where the scheme comes from, its
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Color scheme vga
-   My-Look · 3 fonts not active   │
- Font sets                        │ File      built in
-   broken                         │ State     ● always active
-   cullet-mono                    │ Used by   My-Look
+   default · built in             │
+   vt-console · built in          │ File      built in
+   builtin · built in             │ State     ● always active
+   My-Look · 1 font missing, 2 n… │ Used by   My-Look
+ Font sets                        │
+   broken                         │
+   cullet-mono · 1 font missing   │
    latin1                         │
    minspec-16                     │
-   proof                          │
-   tiny5                          │
- Color schemes                    │
-   legacy                         │ ┌ vga's colors ───────────────────────────────────────────────┐
-   vga                            │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00   3 ██ #aa5500  │
-   nord                           │ │  4 ██ #0000aa   5 ██ #aa00aa   6 ██ #00aaaa   7 ██ #aaaaaa  │
-   solarized                      │ │  8 ██ #555555   9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55  │
-   solarized-black                │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff  15 ██ #ffffff  │
+   proof                          │ ┌ vga's colors ───────────────────────────────────────────────┐
+   tiny5                          │ │  0 ██ #000000   1 ██ #aa0000   2 ██ #00aa00   3 ██ #aa5500  │
+ Color schemes                    │ │  4 ██ #0000aa   5 ██ #aa00aa   6 ██ #00aaaa   7 ██ #aaaaaa  │
+   legacy                         │ │  8 ██ #555555   9 ██ #ff5555  10 ██ #55ff55  11 ██ #ffff55  │
+   vga                            │ │ 12 ██ #5555ff  13 ██ #ff55ff  14 ██ #55ffff  15 ██ #ffffff  │
+   nord                           │ │                                                             │
+   solarized                      │ │  ~/notes $ ls -l todo.txt error done                        │
+   solarized-black                │ │                                                             │
    solarized-white                │ │                                                             │
-   soft-black                     │ │  ~/notes $ ls -l todo.txt error done                        │
+   soft-black                     │ │                                                             │
    base16-dark                    │ │                                                             │
    base16-light                   │ │                                                             │
    paper                          │ │                                                             │
    dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [c] Copy  [e] Edit  [Ctrl+S] Save  [.] More            [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 14, `vga`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 17, `vga`.*
 
 The built-in schemes run from legacy to base16-light. paper ships with vtium in /usr/share/vtium/palettes, and dusk is the administrator's, in /etc/vtium/palettes. loose fails the trust rule, and broken does not read, so neither can be active. Enter on a scheme opens the same facts as a page of their own.
 
@@ -52,11 +52,11 @@ The pointer themes come last. A pointer theme's card shows its pointers at the c
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Looks                            │ Pointer theme Adwaita
-   My-Look · 3 fonts not active   │
+   builtin · built in             │ Pointer theme Adwaita
+   My-Look · 1 font missing, 2 n… │
  Font sets                        │ Folder    /usr/share/icons/Adwaita
    broken                         │           every file in it is active while the folder is
-   cullet-mono                    │ State     ○ not active · trusted
+   cullet-mono · 1 font missing   │ State     ○ not active · trusted
    latin1                         │ Used by   no look
    minspec-16                     │
    proof                          │
@@ -79,7 +79,7 @@ The pointer themes come last. A pointer theme's card shows its pointers at the c
    vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
    Adwaita                        │ This terminal shows no pictures, so the box names the theme's …
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Space] Activate  [Enter] Open  [?] Search  [Ctrl+S] Save  [.] More           [F10] Menu  [q] Quit
+ [Space] Activate  [Enter] Open  [Ctrl+F] Search  [Ctrl+S] Save  [F1] Help     [F10] Menu  [q] Quit
 ```
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 28, `Adwaita`.*
@@ -100,74 +100,74 @@ Rename and Remove sit behind `[.] More`, with `[e] Edit`. Each act is one change
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   My-Look · 3 fonts not active   │ Copy of nord
- Font sets                        │
-   broken                         │ Name         nord-dark
-   cullet-mono                    │ Colors from  nord
+   builtin · built in             │ Copy of nord
+   My-Look · 1 font missing, 2 n… │
+ Font sets                        │ Name         nord-dark
+   broken                         │ Colors from  nord
+   cullet-mono · 1 font missing   │
    latin1                         │
-   minspec-16                     │
-   proof                          │ [Enter] keeps it, as one change. [Esc] cancels.
+   minspec-16                     │ [Enter] keeps it, as one change. [Esc] cancels.
+   proof                          │
    tiny5                          │
  Color schemes                    │
-   legacy                         │
-   vga                            │ ┌ nord's colors ──────────────────────────────────────────────┐
-   nord                           │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
-   solarized                      │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
-   solarized-black                │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
-   solarized-white                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │
+   legacy                         │ ┌ nord's colors ──────────────────────────────────────────────┐
+   vga                            │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
+   nord                           │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
+   solarized                      │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
+   solarized-black                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │  ~/notes $ ls -l todo.txt error done                        │
+   base16-dark                    │ │                                                             │
    base16-light                   │ │                                                             │
    paper                          │ │                                                             │
    dusk                           │ │                                                             │
    loose                          │ │                                                             │
    broken                         │ │                                                             │
  Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ │                                                             │
-   Adwaita                        │ └─────────────────────────────────────────────────────────────┘
-   stray                          │
+   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
+   Adwaita                        │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 14, `nord`, row 5, `Name  nord-dark`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 15, `nord`, row 5, `Name  nord-dark`.*
 
-Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card gives the file that Save writes. vtium draws a scheme's file only while the batch holds it, so the copy is active from the start. The top row counts two changes, the new scheme and its activation, and one Undo takes back both.
+Enter keeps the copy. The list adds `nord-dark · new, not saved`, and the card gives the file that Save writes. vtium draws a scheme's file only while the batch holds it, so the copy is active from the start. The top row counts one change.
 
 ```text
- File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
+ File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   My-Look · 3 fonts not active   │ Color scheme nord-dark
- Font sets                        │
-   broken                         │ new, not saved
-   cullet-mono                    │ File      /etc/vtium/palettes/nord-dark.palette
-   latin1                         │ State     ● active
-   minspec-16                     │ Used by   no look
+   builtin · built in             │ Color scheme nord-dark
+   My-Look · 1 font missing, 2 n… │
+ Font sets                        │ new, not saved
+   broken                         │ File      /etc/vtium/palettes/nord-dark.palette
+   cullet-mono · 1 font missing   │ State     ● active
+   latin1                         │ Used by   no look
+   minspec-16                     │
    proof                          │
    tiny5                          │
  Color schemes                    │
-   legacy                         │
-   vga                            │ ┌ nord-dark's colors ─────────────────────────────────────────┐
-   nord                           │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
-   solarized                      │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
-   solarized-black                │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
-   solarized-white                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │
+   legacy                         │ ┌ nord-dark's colors ─────────────────────────────────────────┐
+   vga                            │ │  0 ██ #3b4252   1 ██ #bf616a   2 ██ #a3be8c   3 ██ #ebcb8b  │
+   nord                           │ │  4 ██ #81a1c1   5 ██ #b48ead   6 ██ #88c0d0   7 ██ #e5e9f0  │
+   solarized                      │ │  8 ██ #4c566a   9 ██ #bf616a  10 ██ #a3be8c  11 ██ #ebcb8b  │
+   solarized-black                │ │ 12 ██ #81a1c1  13 ██ #b48ead  14 ██ #8fbcbb  15 ██ #eceff4  │
+   solarized-white                │ │                                                             │
+   soft-black                     │ │  ~/notes $ ls -l todo.txt error done                        │
+   base16-dark                    │ │                                                             │
    base16-light                   │ │                                                             │
    paper                          │ │                                                             │
    dusk                           │ │                                                             │
    loose                          │ │                                                             │
    broken                         │ │                                                             │
    nord-dark · new, not saved     │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Space] Activate  [Enter] Open  [n] New  [c] Copy  [Ctrl+S] Save  [.] More    [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 25, `nord-dark · new, not saved`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 26, `nord-dark · new, not saved`.*
 
 `e` opens the editor. A built-in or shipped scheme is copied before it is edited, so `e` on nord would have made the copy too. The editor lists the 16 colors in two columns, then the foreground beside the background and the cursor beside the selection, each with its swatch and its value. The arrows move between the colors. Enter opens the highlighted color's list box: Type a color first, then the scheme's own 16 colors by name, and for the cursor and the selection, Not set. `#` types the color as `#` and six hex digits. Each color kept is one change, which Ctrl+Z takes back.
 
@@ -215,37 +215,37 @@ The person leaves nord-dark's colors as they are for now, and Esc goes back to t
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                padnoir · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   My-Look · 3 fonts not active   │ My-Look                            used by the terminal console
- Font sets                        │
-   broken                         │ Font set       cullet-mono
-   cullet-mono                    │ Size           12 pt
-   latin1                         │ Color scheme   vga
-   minspec-16                     │ vtlook         No filter
-   proof                          │ Pointer theme  vtium's own pictures, from vtium.conf
-   tiny5                          │ Fonts          ○ 3 fonts not active
+   builtin · built in             │ My-Look                            used by the terminal console
+   My-Look · 1 font missing, 2 n… │
+ Font sets                        │ Font set       cullet-mono
+   broken                         │ Size           12 pt
+   cullet-mono · 1 font missing   │ Color scheme   vga
+   latin1                         │ vtlook         No filter
+   minspec-16                     │ Pointer theme  vtium's own pictures, from vtium.conf
+   proof                          │ Smallest cell  any
+   tiny5                          │ Fonts          ○ 1 font missing, 2 not active
  Color schemes                    │                [Enter] says which and why
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │                                                             │
-   solarized                      │ │                                                             │
-   solarized-black                │ │                                                             │
-   solarized-white                │ │                                                             │
-   soft-black                     │ │                                                             │
-   base16-dark                    │ │                                                             │
-   base16-light                   │ │                                                             │
-   paper                          │ │                                                             │
-   dusk                           │ │                                                             │
-   loose                          │ │                                                             │
-   broken                         │ │                                                             │
- Pointer themes                   │ │                                                             │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ This terminal shows no pictures.
- Let programs resize the grid? This sets allow-window-ops = on: a program can then set the console'…
+   legacy                         │ ┌ as the console draws it ────────────────────────────────────┐
+   vga                            │ │user@desk:~/notes$ ls -l                                     │
+   nord                           │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   solarized                      │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   solarized-black                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   solarized-white                │ │user@desk:~/notes$ colors                                    │
+   soft-black                     │ │red green yellow magenta cyan white                          │
+   base16-dark                    │ │grey red green yellow magenta cyan white                     │
+   base16-light                   │ │Bold text and italic text beside plain text.                 │
+   paper                          │ │┌──────────┬──────────┐                                      │
+   dusk                           │ ││ name     │ size     │                                      │
+   loose                          │ │├──────────┼──────────┤                                      │
+   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
+ Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
+   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
+ Turn on Text area size set by programs? This sets allow-window-ops = on, so a program can set the …
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [y] Yes  [Esc] Cancel
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 3, `My-Look · 3 fonts not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `My-Look · 1 font missing, 2 n…`.*
 
 `r` on a look deletes it, so it asks first too: "Delete the look My-Look? The terminal console then takes the default look." The person presses Esc again.
 
@@ -256,41 +256,41 @@ The font set broken does not read: its card says "It does not read: broken.vtfri
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 1 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   My-Look · 3 fonts not active   │ Font set broken                                 used by no look
- Font sets                        │
-   broken · removed at the next … │ removed at the next save
-   cullet-mono                    │ No font set of this name is installed or added.
+ Looks                            │ Font set broken                                 used by no look
+   default · built in             │
+   vt-console · built in          │ removed at the next save
+   builtin · built in             │ No font set of this name is installed or added.
+   My-Look · 1 font missing, 2 n… │
+ Font sets                        │ Fonts by role
+   broken · removed at the next … │   No look uses it, so vtium-config does not check its fonts.
+   cullet-mono · 1 font missing   │
    latin1                         │
-   minspec-16                     │ Fonts by role
-   proof                          │   No look uses it, so vtium-config does not check its fonts.
-   tiny5                          │
- Color schemes                    │
-   legacy                         │
-   vga                            │ ┌ as the console draws it ────────────────────────────────────┐
-   nord                           │ │user@desk:~/notes$ ls -l                                     │
-   solarized                      │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   solarized-black                │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized-white                │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   soft-black                     │ │user@desk:~/notes$ colors                                    │
-   base16-dark                    │ │red green yellow magenta cyan white                          │
-   base16-light                   │ │grey red green yellow magenta cyan white                     │
-   paper                          │ │Bold text and italic text beside plain text.                 │
-   dusk                           │ │┌──────────┬──────────┐                                      │
-   loose                          │ ││ name     │ size     │                                      │
-   broken                         │ │├──────────┼──────────┤                                      │
- Pointer themes                   │ ││ plan.txt │ 1.8 KiB  │                                      │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ The console draws this in its current font; a size takes effec…
+   minspec-16                     │
+   proof                          │ ┌ as the console draws it ────────────────────────────────────┐
+   tiny5                          │ │user@desk:~/notes$ ls -l                                     │
+ Color schemes                    │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+   legacy                         │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   vga                            │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   nord                           │ │user@desk:~/notes$ colors                                    │
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ └─────────────────────────────────────────────────────────────┘
+   loose                          │ Pictures need a terminal with kitty graphics.
  Font set broken is removed at the next save. [r] again takes the mark back.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Enter] Open  [n] New  [r] Remove  [e] Edit  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 5, `broken · removed at the next …`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `broken · removed at the next …`.*
 
 ## A new look
 
-`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 2 not saved while the name is typed: the removal of broken and the new look. Enter keeps the name, which is the third step. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors.
+`n` among the looks makes a look and opens its card with the name being typed. The person replaces new-look with Evening. The top row counts the steps since the last save, so it shows 2 not saved while the name is typed: the removal of broken and the new look. Enter keeps the name, which is the third step. Each choice starts as what vtium.conf gives a look that sets nothing: no font set, the automatic size, and legacy's colors. `c` (Copy) would instead start from the highlighted look, a built-in one included, with every key that look sets.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 2 not saved · 4 problems
@@ -303,7 +303,7 @@ The font set broken does not read: its card says "It does not read: broken.vtfri
    Color scheme   legacy, from vtium.conf
    vtlook         No filter
    Pointer theme  vtium's own pictures, from vtium.conf
-
+   Smallest cell  any
  Saving applies a size to the consoles at once.
 
  Fonts by role                                                                         ● all active
@@ -340,7 +340,7 @@ Enter on Font set opens a list box of the font sets, and the person picks cullet
    Color scheme   legacy, from vtium.conf
    vtlook        ┌───────────────────────────┐
    Pointer theme │ ● legacy, from vtium.conf │tium.conf
-                 │ ○ legacy                  │
+   Smallest cell │ ○ legacy                  │
  Saving applies a│ ○ vga                     │.
                  │ ○ nord                    │
  Fonts by role   │ ○ solarized               │                     1 font not active · [A] Activate
@@ -377,7 +377,7 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
    Color scheme   nord
    vtlook         No filter
    Pointer theme ┌────────────────────────┐m vtium.conf
-                 │ ● No filter            │
+   Smallest cell │ ● No filter            │
  Saving applies a│ ○ amber                │nce.
                  │ ○ crt                  │
  Fonts by role   │ ○ green, does not read │                        1 font not active · [A] Activate
@@ -401,42 +401,42 @@ The vtlook line lists the vtlooks, and the box marks the one that does not read.
 
 *Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 9, `vtlook  No filter`, row 15, `○ sepia`.*
 
-Each choice adds a line to the look, so the top row counts 6 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
+Each choice adds a line to the look, so the top row counts 6 not saved. Esc leaves the card and keeps its changes, and the list now holds Evening below My-Look, after the three built-in looks. The Flow tab gives a look to a terminal, and Evening has none yet. [Chapter 6](06-flow.md) wires the terminals.
 
 ```text
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help  padnoir ● 6 not saved · 4 problems
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ Evening                                     used by no terminal
-   My-Look · 1 font missing, 2 n… │
-   Evening · 1 font missing, 2 n… │ Font set       cullet-mono
- Font sets                        │ Size           automatic, from vtium.conf
-   broken · removed at the next … │ Color scheme   nord
-   cullet-mono · 1 font missing   │ vtlook         sepia
-   latin1                         │ Pointer theme  vtium's own pictures, from vtium.conf
-   minspec-16                     │ Fonts          ○ 1 font missing, 2 not active
-   proof                          │                [Enter] says which and why
-   tiny5                          │
- Color schemes                    │ ┌ as the console draws it ────────────────────────────────────┐
-   legacy                         │ │user@desk:~/notes$ ls -l                                     │
-   vga                            │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
-   nord                           │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
-   solarized                      │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
-   solarized-black                │ │user@desk:~/notes$ colors                                    │
-   solarized-white                │ │red green yellow magenta cyan white                          │
-   soft-black                     │ │grey red green yellow magenta cyan white                     │
-   base16-dark                    │ │Bold text and italic text beside plain text.                 │
-   base16-light                   │ │┌──────────┬──────────┐                                      │
-   paper                          │ ││ name     │ size     │                                      │
-   dusk                           │ │├──────────┼──────────┤                                      │
-   loose                          │ ││ plan.txt │ 1.8 KiB  │                                      │
-   broken                         │ │└──────────┴──────────┘                                      │
- Pointer themes                   │ └─────────────────────────────────────────────────────────────┘
-   vtium's own pictures           │ Pictures need a terminal with kitty graphics.
+   default · built in             │
+   vt-console · built in          │ Font set       cullet-mono
+   builtin · built in             │ Size           automatic, from vtium.conf
+   My-Look · 1 font missing, 2 n… │ Color scheme   nord
+   Evening · 1 font missing, 2 n… │ vtlook         sepia
+ Font sets                        │ Pointer theme  vtium's own pictures, from vtium.conf
+   broken · removed at the next … │ Smallest cell  any
+   cullet-mono · 1 font missing   │ Fonts          ○ 1 font missing, 2 not active
+   latin1                         │                [Enter] says which and why
+   minspec-16                     │ ┌ as the console draws it ────────────────────────────────────┐
+   proof                          │ │user@desk:~/notes$ ls -l                                     │
+   tiny5                          │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
+ Color schemes                    │ │-rw-r--r--  1 user user 1823 Nov 10 09:14 plan.txt           │
+   legacy                         │ │-rwxr-xr-x  1 user user  512 Nov  9 17:40 build.sh           │
+   vga                            │ │user@desk:~/notes$ colors                                    │
+   nord                           │ │red green yellow magenta cyan white                          │
+   solarized                      │ │grey red green yellow magenta cyan white                     │
+   solarized-black                │ │Bold text and italic text beside plain text.                 │
+   solarized-white                │ │┌──────────┬──────────┐                                      │
+   soft-black                     │ ││ name     │ size     │                                      │
+   base16-dark                    │ │├──────────┼──────────┤                                      │
+   base16-light                   │ ││ plan.txt │ 1.8 KiB  │                                      │
+   paper                          │ │└──────────┴──────────┘                                      │
+   dusk                           │ └─────────────────────────────────────────────────────────────┘
+   loose                          │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
 ```
 
-*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 4, `Evening · 3 fonts not active`.*
+*Marks: Bold and underlined, the top row's Alt letters F, A, n, E, L, o, S, H. Highlighted: the Looks tab, row 8, `Evening · 1 font missing, 2 n…`.*
 
 ## A new font set
 

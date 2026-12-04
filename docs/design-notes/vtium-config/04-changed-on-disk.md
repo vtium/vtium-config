@@ -107,25 +107,25 @@ The undo history survives the save, so File's first step still names the merge: 
 │ Redo · nothing to redo               Ctrl+Y   │  vga
 ├───────────────────────────────────────────────┤  No filter
 │ Save… · nothing to save              Ctrl+S   │  vtium's own pictures, from vtium.conf
-│ Show changes · none                           │  ○ 1 font missing, 2 not active
-│ Problems                              Alt+P   │  [Enter] says which and why
-│ Edit as text…                                 │
+│ Show changes · none                           │  any
+│ Problems                              Alt+P   │  ○ 1 font missing, 2 not active
+│ Edit as text…                                 │  [Enter] says which and why
 ├───────────────────────────────────────────────┤ole draws it ────────────────────────────────────┐
 │ Revert to saved… · nothing to drop            │┌──────────────────────┐                         │
 │ History                                     › ││ 2026-11-28 10:20     │09:12 drafts             │
 ├───────────────────────────────────────────────┤│ 2026-11-28 09:40     │09:14 plan.txt           │
 │ Quit                                      q   │└──────────────────────┘17:40 build.sh           │
 └───────────────────────────────────────────────┘notes$ colors                                    │
-   soft-black                     │ │red green yellow magenta cyan white                          │
-   base16-dark                    │ │grey red green yellow magenta cyan white                     │
-   base16-light                   │ │Bold text and italic text beside plain text.                 │
-   paper                          │ │┌──────────┬──────────┐                                      │
-   dusk                           │ ││ name     │ size     │                                      │
-   loose                          │ │├──────────┼──────────┤                                      │
-   broken                         │ ││ plan.txt │ 1.8 KiB  │                                      │
- Pointer themes                   │ │└──────────┴──────────┘                                      │
-   vtium's own pictures           │ └─────────────────────────────────────────────────────────────┘
-   Adwaita                        │ Pictures need a terminal with kitty graphics.
+   solarized                      │ │red green yellow magenta cyan white                          │
+   solarized-black                │ │grey red green yellow magenta cyan white                     │
+   solarized-white                │ │Bold text and italic text beside plain text.                 │
+   soft-black                     │ │┌──────────┬──────────┐                                      │
+   base16-dark                    │ ││ name     │ size     │                                      │
+   base16-light                   │ │├──────────┼──────────┤                                      │
+   paper                          │ ││ plan.txt │ 1.8 KiB  │                                      │
+   dusk                           │ │└──────────┴──────────┘                                      │
+   loose                          │ └─────────────────────────────────────────────────────────────┘
+   broken                         │ Pictures need a terminal with kitty graphics.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Enter] Pick                                                                 [q] Quit
 ```
