@@ -265,7 +265,7 @@ fn nimbus_roman_goes_from_the_fonts_tab_into_a_new_font_set_and_a_look() {
         .unwrap_or_else(|| panic!("no font set {SET}: {}", bench.screen()));
     assert!(text.contains("source="), "{text}");
     // the look's list of font sets offers it, and the look takes it
-    bench.keys("Home Enter Down Enter");
+    bench.keys("Home Down Down Down Enter Down Enter");
     assert_eq!(bench.app.node(), "looks.look.list", "{}", bench.screen());
     assert!(bench.screen().contains(SET), "{}", bench.screen());
     // the list opens on the set the look names, proof, just below the new

@@ -343,7 +343,7 @@ fn file_rows(screen: &str) -> Vec<String> {
 /// The Looks tab's row of the look `cove`, with its mark where its fonts
 /// are not all active, and the side card's line of its fonts.
 fn look_rows(bench: &mut Bench) -> (String, String) {
-    bench.keys("3 Home Down");
+    bench.keys("3 Home Down Down Down Down");
     let screen = bench.screen();
     let row = screen
         .lines()
@@ -443,7 +443,7 @@ fn a_change_and_its_undo_reach_both_tabs() {
     let mut bench = Bench::new(machine(&dirs, Family::System, true));
     let (tree, _) = family_rows(&mut bench);
     assert!(none_active(&tree), "{tree:#?}");
-    bench.keys("3 Home Down Enter");
+    bench.keys("3 Home Down Down Down Down Enter");
     bench.keys("A");
     bench.keys("Esc");
     let (row, fonts) = look_rows(&mut bench);

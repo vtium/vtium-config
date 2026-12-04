@@ -17,32 +17,32 @@ effects-filter-100x30	the Effects tab's list of filters, at 100×30; provisional
 effects-filter-80x25	the Effects tab's list of filters, at 80×25; provisional until the maintainer accepts the new TUI's layout
 effects-effect-100x30	the detail of the preset vtlook amber, at 100×30; provisional until the maintainer accepts the new TUI's layout
 effects-effect-80x25	the detail of the preset vtlook amber, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-100x30	the Looks tab as it opens, the look big highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-80x25	the Looks tab as it opens, the look big highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-card-100x30	the look big's card, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-card-80x25	the look big's card, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-use-lacks-100x30	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-use-lacks-80x25	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-use-100x30	Use's question on the look big, counting down on the message row, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-use-80x25	Use's question on the look big, counting down on the message row, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-use-refused-100x30	the Looks tab after the console refuses the look big's font set, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-use-refused-80x25	the Looks tab after the console refuses the look big's font set, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-card-name-100x30	the look big's card with its name being typed, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-card-name-80x25	the look big's card with its name being typed, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-card-list-100x30	the look big's card with its list of font sets open, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-card-list-80x25	the look big's card with its list of font sets open, at 80×25; provisional until the maintainer accepts the new TUI's layout
+looks-100x30	the Looks tab as it opens, the look big highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-80x25	the Looks tab as it opens, the look big highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-100x30	the look big's card, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-80x25	the look big's card, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-lacks-100x30	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-lacks-80x25	the question before Use of the look big, whose font set proof names JetBrains Mono, which the machine lacks, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-100x30	Use's question on the look big, counting down on the message row, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-80x25	Use's question on the look big, counting down on the message row, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-refused-100x30	the Looks tab after the console refuses the look big's font set, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-use-refused-80x25	the Looks tab after the console refuses the look big's font set, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-name-100x30	the look big's card with its name being typed, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-name-80x25	the look big's card with its name being typed, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-list-100x30	the look big's card with its list of font sets open, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-card-list-80x25	the look big's card with its list of font sets open, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 looks-font-set-100x30	the detail of the font set proof, which lacks JetBrains Mono, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-font-set-80x25	the detail of the font set proof, which lacks JetBrains Mono, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-palettes-100x30	the Looks tab with the color scheme paper highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout
+looks-palettes-100x30	the Looks tab with the color scheme paper highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 looks-palettes-80x25	the Looks tab with the color scheme paper highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-palette-100x30	the detail of the color scheme paper, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-palette-80x25	the detail of the color scheme paper, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-pointers-100x30	the Looks tab with the pointer theme Adwaita highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout
+looks-pointers-100x30	the Looks tab with the pointer theme Adwaita highlighted, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 looks-pointers-80x25	the Looks tab with the pointer theme Adwaita highlighted, at 80×25; provisional until the maintainer accepts the new TUI's layout
 looks-pointer-100x30	the detail of the pointer theme Adwaita, at 100×30; provisional until the maintainer accepts the new TUI's layout
 looks-pointer-80x25	the detail of the pointer theme Adwaita, at 80×25; provisional until the maintainer accepts the new TUI's layout
-looks-remove-100x30	the question before the look big is removed, at 100×30; provisional until the maintainer accepts the new TUI's layout
-looks-remove-80x25	the question before the look big is removed, at 80×25; provisional until the maintainer accepts the new TUI's layout
+looks-remove-100x30	the question before the look big is removed, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+looks-remove-80x25	the question before the look big is removed, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 new-100x30	the form for a new font set, at 100×30; provisional until the maintainer accepts the new TUI's layout
 new-80x25	the form for a new font set, at 80×25; provisional until the maintainer accepts the new TUI's layout
 new-list-100x30	the form for a new font set with its list of text fonts open, at 100×30; provisional until the maintainer accepts the new TUI's layout
@@ -93,8 +93,8 @@ about-100x30	the sheet [F1] opens over the Fonts tab, about the highlighted filt
 about-80x25	the sheet [F1] opens over the Fonts tab, about the highlighted filter line, at 80×25; provisional until the maintainer accepts the new TUI's layout
 new-configuration-100x30	the form for a new configuration, at 100×30; provisional until the maintainer accepts the new TUI's layout
 new-configuration-80x25	the form for a new configuration, at 80×25; provisional until the maintainer accepts the new TUI's layout
-fresh-look-fix-100x30	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 100×30; provisional until the maintainer accepts the new TUI's layout
-fresh-look-fix-80x25	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 80×25; provisional until the maintainer accepts the new TUI's layout
+fresh-look-fix-100x30	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 100×30; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
+fresh-look-fix-80x25	the look my-look's card on a fresh machine, its font set just changed to jetbrains-mono, whose fonts are not active, with [A] Activate and [f] Fix, at 80×25; provisional until the maintainer accepts the new TUI's layout; moved 2026-12-04 by #485 card D1, where the built-in looks lead the Looks list and a look's card gains its smallest cell line
 large-fonts-100x30	the Fonts tab on the large machine, with 3,000 fonts, at 100×30; provisional until the maintainer accepts the new TUI's layout
 large-fonts-80x25	the Fonts tab on the large machine, with 3,000 fonts, at 80×25; provisional until the maintainer accepts the new TUI's layout
 large-flow-100x30	the Flow tab on the large machine, with forty displays and sixty inputs, at 100×30; provisional until the maintainer accepts the new TUI's layout

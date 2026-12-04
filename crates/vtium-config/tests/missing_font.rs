@@ -175,7 +175,7 @@ fn made_and_given(bench: &mut Bench) {
     );
     // the look's card, its font set's list under the name, and the new set
     // picked
-    bench.keys("Home Enter Down Enter Ctrl-F");
+    bench.keys("Home Down Down Down Enter Down Enter Ctrl-F");
     bench.typing(SET);
     bench.keys("Enter Esc");
     assert!(
@@ -208,7 +208,7 @@ fn a_typed_font_no_font_has_is_named_at_use_at_save_and_in_problems() {
         );
 
         // [u] asks first, naming the font and the set
-        bench.keys("Home u");
+        bench.keys("Home Down Down Down u");
         assert_eq!(
             bench.app.node(),
             "any.question.missing-font",

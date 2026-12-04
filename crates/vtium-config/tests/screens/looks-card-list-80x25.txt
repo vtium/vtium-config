@@ -8,7 +8,7 @@
    Color scheme  │ ○ none, from vtium.conf   │
    vtlook        │ ○ minspec-16              │
    Pointer theme │ ● proof                   │tium.conf
-                 │ ○ tiny5                   │
+   Smallest cell │ ○ tiny5                   │
  Saving applies a│ ○ vtium-builtin, built in │.
                  └───────────────────────────┘
  Fonts by role                                                 ○ not all active

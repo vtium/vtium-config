@@ -7,9 +7,9 @@
    minspec-16                     │ Color scheme   legacy, from vtium.conf
    proof · 1 font missing         │ vtlook         No filter
    tiny5                          │ Pointer theme  vtium's own pictures, from vtium.conf
- Color schemes                    │ Fonts          ○ 1 font missing
-   legacy                         │                [Enter] says which and why
-   vga                            │
+ Color schemes                    │ Smallest cell  any
+   legacy                         │ Fonts          ○ 1 font missing
+   vga                            │                [Enter] says which and why
    nord                           │ ┌ as the console draws it ────────────────────────────────────┐
    solarized                      │ │user@desk:~/notes$ ls -l                                     │
    solarized-black                │ │drwxr-xr-x  2 user user 4096 Nov 10 09:12 drafts             │
@@ -27,4 +27,4 @@
    stray                          │ Saving applies a size to the consoles at once.
  The console kept vtium-builtin and did not take proof. [F1] says more.
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- [Enter] Open  [n] New  [r] Remove  [Ctrl+F] Search  [Ctrl+S] Save  [.] More   [F10] Menu  [q] Quit
+ [Enter] Open  [n] New  [r] Remove  [c] Copy  [Ctrl+S] Save  [.] More          [F10] Menu  [q] Quit
