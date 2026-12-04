@@ -78,6 +78,7 @@ fn restarted(app: &App, vts: Vec<u16>) -> Event {
         applied: Applied::Done(vts),
         unread: false,
         reloaded: Default::default(),
+        trial: None,
     }));
     Event::Save(Came::Saved(Ok(saved)))
 }
@@ -195,6 +196,7 @@ fn the_restart_question_names_the_keys_that_wait_and_the_last_screen_each_vt() {
                 ),
             ]
             .into(),
+            trial: None,
         }));
         app.event(Event::Save(Came::Saved(Ok(saved))));
         assert_eq!(app.node(), "any.save.done");
@@ -239,6 +241,7 @@ fn the_last_screen_says_in_words_that_a_head_keeps_its_configuration_until_its_s
                 Reload::Answered(Answer::parse("ok sessions-end=head:desk")),
             )]
             .into(),
+            trial: None,
         }));
         app.event(Event::Save(Came::Saved(Ok(saved))));
         assert_eq!(app.node(), "any.save.done");
@@ -494,4 +497,244 @@ fn the_loop_steps_aside_only_where_sudo_needs_the_password() {
     assert_eq!(left.status, 0);
     assert_eq!(machine.calls, [false, true], "once on screen, once aside");
     assert_eq!(port.script.asides, 1);
+}
+
+/// The screen's words, the rows joined and each run of blanks and the
+/// sheet's frame made one blank, so a sentence wrapped across rows reads
+/// whole.
+fn words_on(app: &App) -> String {
+    text(app)
+        .replace(['│', '┃', '║'], " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// What `apply` printed for a trial on VT 3 that went back after its
+/// count, as the step hands it back after the failure's own line.
+fn went_back_said() -> String {
+    use vtium_config_core::apply::words as apply;
+    [
+        vtium_config_core::words::trial_went_back(3),
+        "trial wait 3".to_owned(),
+        apply::trial_switch(3),
+        "trial shown 3".to_owned(),
+        apply::trial_shown(3, 10),
+        apply::trial_left(1),
+        "trial reverted 3".to_owned(),
+        "vtium-config: The vtium on VT 3 went back.".to_owned(),
+        apply::NOTHING_INSTALLED.to_owned(),
+    ]
+    .join("\n")
+}
+
+/// Save's screen follows the trial `apply` runs before it writes: which
+/// VT to switch to while it waits, the seconds left to press k once that
+/// VT shows it, and Esc that ends it. A trial that went back saves
+/// nothing, says so in the words `vtium config install` prints, and the
+/// document keeps its changes, unsaved; one that k kept says so beside
+/// the save.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", the count, and a trial that goes back installs nothing.
+#[test]
+fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
+    use vtium_config_core::vts::{TRIAL_COUNT, Trial};
+    use vtium_settings::control::Answer;
+    for size in SIZES {
+        let (mut app, ..) = app(Machine::Map, size);
+        assert_eq!(app.shared().document().count(), 1);
+        review_and_save(&mut app);
+        app.event(Event::Save(Came::Trial(Trial::Waiting(3))));
+        assert_eq!(app.node(), "any.save.done");
+        let screen = words_on(&app);
+        for line in [
+            words::trying_title(3),
+            words::trial_switch(3, TRIAL_COUNT.as_secs()),
+            words::TRIAL_ESC.to_owned(),
+        ] {
+            assert!(screen.contains(&line), "{line}\n{}", text(&app));
+        }
+        rows_fit(&draw(&app), "the trial's wait");
+        // the VT shows the trial: the count runs
+        app.event(Event::Save(Came::Trial(Trial::Shown(3))));
+        let screen = words_on(&app);
+        assert!(
+            screen.contains(&vtium_config_core::apply::words::trial_shown(3, 10)),
+            "{}",
+            text(&app)
+        );
+        assert!(screen.contains("10 s left to press k."), "{}", text(&app));
+        app.event(Event::Save(Came::Left(4)));
+        assert!(
+            words_on(&app).contains("4 s left to press k."),
+            "{}",
+            text(&app)
+        );
+        rows_fit(&draw(&app), "the trial's count");
+        // the trial went back: nothing is saved, and the changes stay
+        app.event(Event::Save(Came::Saved(Err(went_back_said()))));
+        assert_eq!(app.node(), "any.save.done");
+        let screen = words_on(&app);
+        for line in [
+            words::done_not_saved(&words::went_back(3)),
+            vtium_config_core::words::trial_said(3, &Answer::Reverted),
+            words::DONE_KEPT.to_owned(),
+        ] {
+            assert!(screen.contains(&line), "{line}\n{}", text(&app));
+        }
+        assert!(
+            !screen.contains("so nothing was installed"),
+            "{}",
+            text(&app)
+        );
+        rows_fit(&draw(&app), "the trial that went back");
+        press(&mut app, plain(Code::Enter));
+        assert_eq!(app.shared().document().count(), 1, "the change is kept");
+        let line = app.shared().message.clone().expect("the done line");
+        assert_eq!(line.line, words::not_saved(&words::went_back(3)));
+        // k keeps the trial: the save goes through, and says so
+        review_and_save(&mut app);
+        app.event(Event::Save(Came::Trial(Trial::Shown(3))));
+        let Event::Save(Came::Saved(Ok(mut saved))) = restarted(&app, vec![3]) else {
+            unreachable!("restarted hands back a save");
+        };
+        if let Step::Done(Some(outcome)) = &mut saved.step {
+            outcome.trial = Some(Trial::Kept(3));
+        }
+        app.event(Event::Save(Came::Saved(Ok(saved))));
+        let screen = words_on(&app);
+        let kept = vtium_config_core::words::trial_said(3, &Answer::Kept);
+        assert!(screen.contains(&kept), "{}", text(&app));
+        assert_eq!(app.shared().document().count(), 0, "saved");
+    }
+}
+
+/// A machine whose privileged step runs a trial on VT 3: it hands the
+/// watch `apply`'s lines, waits while a key comes at the terminal, and
+/// ends as `apply` ends a trial that a signal stopped.
+struct Tried {
+    installed: Installed,
+    /// The key at the terminal, which the port hands over once set.
+    key: std::rc::Rc<std::cell::Cell<bool>>,
+    /// Whether `apply` waits on the trial's VT.
+    waiting: std::rc::Rc<std::cell::Cell<bool>>,
+    /// What the watch answered each time.
+    answers: Vec<privileged::Go>,
+}
+
+impl Loop for Tried {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+    fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
+        Err(String::new())
+    }
+    fn installed(&mut self) -> Result<Installed, String> {
+        Ok(self.installed.clone())
+    }
+    fn save_watched(
+        &mut self,
+        _name: &str,
+        _plan: &Plan,
+        _before: privileged::Before<'_>,
+        watch: privileged::Watch<'_>,
+    ) -> Result<Saved, String> {
+        for line in [Some("checking vtium.conf"), Some("trial wait 3")] {
+            self.answers.push(watch(line));
+        }
+        self.waiting.set(true);
+        self.answers.push(watch(None));
+        // Esc at the terminal while `apply` waits for VT 3
+        self.key.set(true);
+        while self.answers.last() != Some(&privileged::Go::Stop) && self.answers.len() < 10 {
+            self.answers.push(watch(None));
+        }
+        self.answers.push(watch(Some("trial stopped 3")));
+        self.waiting.set(false);
+        Err(format!(
+            "{}\ntrial wait 3\ntrial stopped 3\n{}",
+            vtium_config_core::words::trial_went_back(3),
+            vtium_config_core::apply::words::trial_stopped(3)
+        ))
+    }
+}
+
+/// A port with a key ready at the terminal once the machine sets `key`,
+/// which counts the frames written while `apply` waits.
+struct Keyed {
+    script: common::Script,
+    key: std::rc::Rc<std::cell::Cell<bool>>,
+    waiting: std::rc::Rc<std::cell::Cell<bool>>,
+    drawn_waiting: usize,
+}
+
+impl port::Port for Keyed {
+    fn size(&mut self) -> Size {
+        self.script.size()
+    }
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        if self.waiting.get() {
+            self.drawn_waiting += 1;
+        }
+        self.script.write(bytes)
+    }
+    fn arm(&mut self, after: std::time::Duration) {
+        self.script.arm(after);
+    }
+    fn wait(&mut self) -> std::io::Result<Vec<Wake>> {
+        if self.key.replace(false) {
+            return Ok(vec![Wake::Bytes(b"\x03".to_vec())]);
+        }
+        self.script.wait()
+    }
+    fn pending(&mut self, _within: std::time::Duration) -> std::io::Result<bool> {
+        Ok(self.key.get())
+    }
+    fn step_aside(
+        &mut self,
+        aside: &mut dyn FnMut() -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
+        self.script.step_aside(aside)
+    }
+}
+
+/// The loop goes on drawing while `apply` waits on the trial, Save's
+/// screen saying which VT to switch to, and a key that ends the trial,
+/// Ctrl+C here, ends the privileged step; the last screen then says that
+/// nothing was saved.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows the trial, and Ctrl-C ends it.
+#[test]
+fn the_loop_draws_while_apply_waits_and_ctrl_c_ends_the_trial() {
+    let (app, ..) = app(Machine::Map, (100, 30));
+    let key = std::rc::Rc::new(std::cell::Cell::new(false));
+    let waiting = std::rc::Rc::new(std::cell::Cell::new(false));
+    let mut machine = Tried {
+        installed: installed(&app),
+        key: std::rc::Rc::clone(&key),
+        waiting: std::rc::Rc::clone(&waiting),
+        answers: Vec::new(),
+    };
+    let wake = |bytes: &[u8]| vec![Wake::Bytes(bytes.to_vec())];
+    // Ctrl+S opens the review, Ctrl+S saves, Enter closes the last screen
+    let mut port = Keyed {
+        script: common::Script::new(
+            Size::grid(100, 30),
+            vec![wake(b"\x13"), wake(b"\x13"), wake(b"\r")],
+        ),
+        key,
+        waiting,
+        drawn_waiting: 0,
+    };
+    port::drive_on(&mut port, &mut machine, app).expect("the loop");
+    use privileged::Go;
+    assert_eq!(
+        machine.answers,
+        [Go::On, Go::On, Go::On, Go::Stop, Go::On],
+        "the key read during the wait ends the trial"
+    );
+    // a frame for each tick while apply waits, and the key's
+    assert!(port.drawn_waiting >= 2, "{}", port.drawn_waiting);
 }

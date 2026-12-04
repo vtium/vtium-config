@@ -785,6 +785,7 @@ fn the_tui_s_save_and_the_command_line_install_do_the_same_after_the_install() {
             applied: Applied::Done(vec![2, 3, 12]),
             unread: false,
             reloaded: Default::default(),
+            trial: None,
         }))
     );
     let after = &saved.said[saved
@@ -834,6 +835,7 @@ fn a_no_before_the_save_enables_and_restarts_nothing() {
             applied: Applied::Declined,
             unread: false,
             reloaded: Default::default(),
+            trial: None,
         }))
     );
     assert!(saved.said.contains("vts declined"), "{}", saved.said);
@@ -850,24 +852,28 @@ fn the_outcome_lines_read_back_as_they_were_written() {
             applied: Applied::Done(vec![2, 3]),
             unread: false,
             reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Failed,
             unread: false,
             reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Nothing,
             unread: true,
             reloaded: Default::default(),
+            trial: None,
         },
         Outcome {
             refused: Vec::new(),
             applied: Applied::Declined,
             unread: false,
             reloaded: Default::default(),
+            trial: None,
         },
     ] {
         let mut out = b"wrote /etc/vtium/vtium.conf\n".to_vec();

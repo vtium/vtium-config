@@ -16,7 +16,9 @@
 //! ask from the status, the new file and the installed one, and from
 //! which VTs have a control socket), and `apply` takes the step the answer
 //! chose as root ([`after_apply`]), printing what became of it in lines
-//! that [`Outcome::read`] reads back for Save's last screen. Root
+//! that [`Outcome::read`] reads back for Save's last screen. Before it
+//! writes, `apply` tries the install on a running vtium, and its `trial`
+//! lines, which [`Trial`] reads back, say how that trial went. Root
 //! runs the step's commands with no route, but the commands it prints for
 //! the person to run later carry the route the person ran `apply`
 //! through, such as sudo, since the person runs them as a user.
@@ -36,6 +38,7 @@
 //! - ADR-1201 D5: the VTs a head names, and the start that applies the file there.
 //! - ADR-1406 D1: vtium-config asks for a reload only on the control socket, never with a signal.
 //! - ADR-1406 D9: Save and restore reload, and the restart question narrows to what waits for a restart.
+//! - ADR-1401 D12, its note of 2026-12-03: `apply` tries the install first, and vtium-config says what became of the trial.
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -254,6 +257,156 @@ pub struct Outcome {
     /// What became of the reload on each VT whose vtium has a control
     /// socket.
     pub reloaded: BTreeMap<u16, Reload>,
+    /// What became of the trial `apply` ran before it wrote, `None` where
+    /// it printed no `trial` line, as an install that runs none.
+    pub trial: Option<Trial>,
+}
+
+/// The first word of each line `apply` prints for the trial.
+const TRIAL: &str = "trial";
+
+/// How long the person has to press `k` once vtium shows the trial: the
+/// length of the font trial. `apply` counts it, and Save's screen counts
+/// it down from `trial shown N`.
+///
+/// References:
+/// - ADR-1401 D12, "The countdown starts when the person can see it": 10 s, the length of the font trial (ADR-1201 D4).
+pub const TRIAL_COUNT: Duration = Duration::from_secs(10);
+
+/// Where the trial of an install stands, or how it ended, as `apply`'s
+/// `trial` lines say: `trial wait N` once it asked the vtium on VT N to
+/// try the install, `trial shown N` once that VT shows the trial and its
+/// count runs, then one of `trial kept N`, `trial reverted N`, `trial
+/// closed N`, `trial stopped N`, `trial refused N ANSWER` and `trial older
+/// N`, or `trial none` where no vtium with a control socket runs.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the trial's steps and its ends.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Trial {
+    /// `apply` asked the vtium on the VT to try the install, and waits
+    /// until that VT is shown.
+    Waiting(u16),
+    /// The VT shows the trial, and the count to press `k` runs.
+    Shown(u16),
+    /// `k` kept the trial, and `apply` writes the files.
+    Kept(u16),
+    /// The trial went back: another key, or no key in time, or a file that
+    /// could not be written after `k`. Nothing new runs.
+    Reverted(u16),
+    /// The connection to the vtium closed during the trial, which went
+    /// back.
+    Closed(u16),
+    /// A signal stopped `apply` during the trial, such as Ctrl-C, and the
+    /// trial went back.
+    Stopped(u16),
+    /// `k` kept the trial, then a file could not be written, so `apply`
+    /// sent `revert` and the vtium went back.
+    NotInstalled(u16),
+    /// The vtium refused the trial with the answer.
+    Refused(u16, Answer),
+    /// The vtium is older than the trial: the install ran without one.
+    Older(u16),
+    /// No vtium with a control socket runs: the install ran without a
+    /// trial.
+    Nothing,
+}
+
+impl Trial {
+    /// The trial one line of `apply`'s output names, `None` for a line
+    /// that is not a trial's.
+    pub fn parse(line: &str) -> Option<Trial> {
+        let mut words = line.trim_end().splitn(4, ' ');
+        if words.next() != Some(TRIAL) {
+            return None;
+        }
+        let step = words.next()?;
+        if step == "none" {
+            return Some(Trial::Nothing);
+        }
+        let vt = words.next()?.parse::<u16>().ok()?;
+        let rest = words.next();
+        Some(match (step, rest) {
+            ("wait", None) => Trial::Waiting(vt),
+            ("shown", None) => Trial::Shown(vt),
+            ("kept", None) => Trial::Kept(vt),
+            ("reverted", None) => Trial::Reverted(vt),
+            ("closed", None) => Trial::Closed(vt),
+            ("stopped", None) => Trial::Stopped(vt),
+            ("older", None) => Trial::Older(vt),
+            ("refused", Some(answer)) => Trial::Refused(vt, Answer::parse(answer)),
+            _ => return None,
+        })
+    }
+
+    /// The last step of the trial that `said`, everything `apply`
+    /// printed, names: how the trial ended, or where it stands while
+    /// `apply` runs. `None` where `said` names no trial.
+    pub fn read(said: &str) -> Option<Trial> {
+        let mut kept = false;
+        let mut last = None;
+        for trial in said.lines().filter_map(Trial::parse) {
+            last = Some(match trial {
+                // `apply` reverts a kept trial only when a write failed
+                Trial::Reverted(vt) if kept => Trial::NotInstalled(vt),
+                trial => trial,
+            });
+            kept = matches!(last, Some(Trial::Kept(_)));
+        }
+        last
+    }
+
+    /// The VT the trial runs on, `None` where none ran.
+    pub fn vt(&self) -> Option<u16> {
+        match self {
+            Trial::Waiting(vt)
+            | Trial::Shown(vt)
+            | Trial::Kept(vt)
+            | Trial::Reverted(vt)
+            | Trial::Closed(vt)
+            | Trial::Stopped(vt)
+            | Trial::NotInstalled(vt)
+            | Trial::Refused(vt, _)
+            | Trial::Older(vt) => Some(*vt),
+            Trial::Nothing => None,
+        }
+    }
+
+    /// Whether the trial ended without `k`, so that nothing was installed.
+    pub fn went_back(&self) -> bool {
+        matches!(
+            self,
+            Trial::Reverted(_)
+                | Trial::Closed(_)
+                | Trial::Stopped(_)
+                | Trial::NotInstalled(_)
+                | Trial::Refused(..)
+        )
+    }
+
+    /// How the trial ended, in the sentence `apply` prints beside the
+    /// line, so Save's screen and `vtium config install` say the same;
+    /// `None` while it runs.
+    pub fn sentence(&self) -> Option<String> {
+        use crate::apply::words;
+        Some(match self {
+            Trial::Waiting(_) | Trial::Shown(_) => return None,
+            Trial::Kept(vt) => crate::words::trial_said(*vt, &Answer::Kept),
+            Trial::Reverted(vt) => crate::words::trial_said(*vt, &Answer::Reverted),
+            Trial::Closed(vt) => words::trial_closed(*vt),
+            Trial::Stopped(vt) => words::trial_stopped(*vt),
+            Trial::NotInstalled(vt) => words::trial_not_installed(*vt),
+            Trial::Refused(vt, answer) => crate::words::trial_said(*vt, answer),
+            Trial::Older(vt) => words::trial_older(*vt),
+            Trial::Nothing => words::TRIAL_NO_CONSOLE.to_owned(),
+        })
+    }
+
+    /// Whether `apply` still waits on the trial: for its VT to be shown,
+    /// or for `k`.
+    pub fn running(&self) -> bool {
+        matches!(self, Trial::Waiting(_) | Trial::Shown(_))
+    }
 }
 
 /// The first word of each line [`Outcome::write`] prints.
@@ -295,11 +448,19 @@ impl Outcome {
 
     /// Reads the lines [`Outcome::write`] printed in `said`, with the
     /// heads that name each refused VT read from `conf`, the vtium.conf
-    /// the step applied. `None` where `said` holds none of them, as after
-    /// an install that took no step on the VTs.
+    /// the step applied, and the trial from the `trial` lines ([`Trial`]).
+    /// `None` where `said` holds none of them, as after an install that
+    /// took no step on the VTs and ran no trial.
     pub fn read(said: &str, conf: &str) -> Option<Outcome> {
         let heads = named(conf);
         let mut outcome = None::<Outcome>;
+        let trial = Trial::read(said);
+        if trial.is_some() {
+            outcome = Some(Outcome {
+                trial,
+                ..Outcome::default()
+            });
+        }
         for line in said.lines() {
             let mut words = line.split(' ');
             if words.next() != Some(OUTCOME) {
@@ -1034,5 +1195,54 @@ impl<'a> Waiting<'a> {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "a test fails by panicking")]
+mod tests {
+    use super::*;
+
+    // Each line `apply` prints for the trial reads back as the step it
+    // names, the last one counts, and an outcome carries it.
+    #[test]
+    fn apply_s_trial_lines_read_back_as_the_trial() {
+        for (line, trial) in [
+            ("trial wait 3", Trial::Waiting(3)),
+            ("trial shown 3", Trial::Shown(3)),
+            ("trial kept 3", Trial::Kept(3)),
+            ("trial reverted 3", Trial::Reverted(3)),
+            ("trial closed 3", Trial::Closed(3)),
+            ("trial stopped 3", Trial::Stopped(3)),
+            ("trial older 3", Trial::Older(3)),
+            ("trial none", Trial::Nothing),
+            (
+                "trial refused 3 error no-supervisor",
+                Trial::Refused(3, Answer::NoSupervisor),
+            ),
+        ] {
+            assert_eq!(Trial::parse(line), Some(trial), "{line}");
+        }
+        for line in [
+            "trial",
+            "trial wait",
+            "trial wait x",
+            "trials wait 3",
+            "Switch to VT 3",
+        ] {
+            assert_eq!(Trial::parse(line), None, "{line}");
+        }
+        let said = "trial wait 3\nSwitch to VT 3.\ntrial shown 3\n9 s left to press k.\ntrial reverted 3\n";
+        assert_eq!(Trial::read(said), Some(Trial::Reverted(3)));
+        // a revert after `kept` is a write that failed after k
+        let said = "trial wait 3\ntrial shown 3\ntrial kept 3\ntrial reverted 3\n";
+        assert_eq!(Trial::read(said), Some(Trial::NotInstalled(3)));
+        assert!(Trial::Reverted(3).went_back());
+        assert!(!Trial::Kept(3).went_back());
+        assert!(Trial::Waiting(3).running());
+        let outcome = Outcome::read("trial wait 3\ntrial kept 3\nvts applied 3\n", "").unwrap();
+        assert_eq!(outcome.trial, Some(Trial::Kept(3)));
+        assert_eq!(outcome.applied, Applied::Done(vec![3]));
+        assert_eq!(Outcome::read("wrote /etc/vtium/vtium.conf\n", ""), None);
     }
 }

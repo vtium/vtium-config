@@ -676,6 +676,14 @@ pub const CHANGED_DURING_INSTALL: &str =
 pub const NOT_EVERY_FILE_WRITTEN: &str =
     "apply could not write every file; the lines above name each one";
 
+/// Why `vtium config install` installed nothing when the trial on VT
+/// `vt` went back, as Save's last screen says it.
+pub fn trial_went_back(vt: u16) -> String {
+    format!(
+        "the trial on VT {vt} went back, so nothing was installed; the draft keeps your changes"
+    )
+}
+
 /// Why an install installs nothing: the privileged step refused the draft.
 pub const APPLY_REFUSED: &str = "apply refused the draft; the draft keeps your changes";
 
@@ -843,7 +851,7 @@ pub fn reload_said(vt: u16, reload: &crate::vts::Reload) -> Vec<String> {
 /// configuration: that a person kept it, that it went back, or why it
 /// did not start or revert one. An answer that says nothing about a
 /// trial is shown as vtium sent it.
-pub(crate) fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
+pub fn trial_said(vt: u16, answer: &vtium_settings::control::Answer) -> String {
     use vtium_settings::control::Answer;
     match answer {
         Answer::Kept => format!(

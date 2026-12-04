@@ -304,6 +304,7 @@ impl Bench {
                             applied: Applied::Done(vec![2, 3, 4, 5, 6, 12]),
                             unread: false,
                             reloaded: Default::default(),
+                            trial: None,
                         }));
                     }
                     Event::Save(Came::Saved(Ok(saved)))

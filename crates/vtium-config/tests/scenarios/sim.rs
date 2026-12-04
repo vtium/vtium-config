@@ -830,6 +830,7 @@ pub fn outcome(after: After) -> Option<Outcome> {
         applied,
         unread: false,
         reloaded: Default::default(),
+        trial: None,
     })
 }
 

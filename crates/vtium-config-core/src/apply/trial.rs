@@ -58,8 +58,8 @@ pub(super) const CONF: &str = "vtium.conf";
 pub(super) const BATCH: &str = "batch.conf";
 
 /// How long the person has to press `k` once vtium shows the trial: the
-/// length of the font trial.
-pub(super) const COUNT: Duration = Duration::from_secs(10);
+/// length of the font trial, which Save's screen counts down too.
+pub(super) const COUNT: Duration = crate::vts::TRIAL_COUNT;
 
 /// How long `apply` waits for vtium's answer to `revert`. vtium goes back
 /// whether or not it answers, once the connection closes.

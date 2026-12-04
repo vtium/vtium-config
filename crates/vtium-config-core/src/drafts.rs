@@ -1349,7 +1349,8 @@ pub enum From {
 /// What a failed `apply DIR` means, from what it and sudo printed: sudo's
 /// own refusal, before `apply` ran, is exit 4; an installed file that
 /// changed meanwhile is exit 3; a file `apply` could not write is exit 5;
-/// anything else `apply` refused is the check's, exit 1.
+/// a trial that went back, and anything else `apply` refused, is the
+/// check's, exit 1, the trial's in words of its own.
 pub fn classify(said: &str, sudo: bool) -> Fail {
     let apply_ran = said.lines().any(|l| {
         l.starts_with("vtium-config:") || l.starts_with("wrote") || l.starts_with("failed")
@@ -1362,6 +1363,13 @@ pub fn classify(said: &str, sudo: bool) -> Fail {
     }
     if said.lines().any(|l| l.starts_with("failed")) {
         return Fail::File(crate::words::NOT_EVERY_FILE_WRITTEN.to_owned());
+    }
+    // a trial that went back installed nothing, which is not a refusal
+    if let Some(vt) = crate::vts::Trial::read(said)
+        .filter(crate::vts::Trial::went_back)
+        .and_then(|t| t.vt())
+    {
+        return Fail::Check(crate::words::trial_went_back(vt));
     }
     Fail::Check(crate::words::APPLY_REFUSED.to_owned())
 }
@@ -1512,6 +1520,13 @@ mod tests {
             classify("failed /etc/vtium/vtium.conf: No space left\n", true).code(),
             5
         );
+        // a trial that went back says so, as Save's last screen does
+        let went_back = classify(
+            "trial wait 3\ntrial shown 3\ntrial reverted 3\nvtium-config: The vtium on VT 3 went back.\nNothing was installed.\n",
+            true,
+        );
+        assert_eq!(went_back.code(), 1);
+        assert_eq!(went_back.text(), crate::words::trial_went_back(3));
     }
 
     #[test]

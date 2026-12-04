@@ -582,10 +582,11 @@ fn write_one(
 /// The trial of an install that writes vtium.conf, `conf`, or the batch
 /// file, `batch`, for `targets`: the candidate staged for the vtium the
 /// trial runs on, of those under the run directory, the VT the manifest's
-/// `entries` name first. The system's run directory is the one
-/// [`crate::places::run_dir`] names, which a test build never takes from
-/// the host; other targets have theirs in their configuration directory,
-/// as a test's fake console does. Each of the two files the draft does not
+/// `entries` name first. The run directory is [`super::grant::run_dir`]'s:
+/// for the system, the one [`crate::places::run_dir`] names, which a test
+/// build never takes from the host; other targets have theirs in their
+/// configuration directory, and a test may name a short one, as the fake
+/// console's test does. Each of the two files the draft does not
 /// write is staged as installed, so the candidate is whole. `None`, said
 /// on `out` for the system's directories, where no vtium with a control
 /// socket runs. `Err` says why nothing was staged.
