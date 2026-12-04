@@ -932,11 +932,9 @@ fn the_system_s_names_are_not_predictable() {
 }
 
 /// What a fake console does once it has taken `trial` and answered its
-/// first `ok`.
+/// first `ok`, where no `k` keeps the trial ([`keeping_console`] keeps it).
 #[derive(Clone, Copy)]
 enum Console {
-    /// A person pressed `k`: it answers `kept`.
-    Keep,
     /// Another key: it answers `error reverted`.
     Revert,
     /// It closes the connection, as a vtium that stopped.
@@ -1025,14 +1023,10 @@ fn fake_console(
                 say("error reverted");
                 return seen;
             }
-            Console::Keep | Console::Revert | Console::Close => {}
+            Console::Revert | Console::Close => {}
         }
         say("ok");
         match console {
-            Console::Keep => {
-                say("kept");
-                hear(&mut seen);
-            }
             Console::Revert => {
                 say("error reverted");
                 hear(&mut seen);
@@ -1162,14 +1156,15 @@ fn an_install_is_tried_first_and_written_only_once_kept() {
     std::fs::write(etc.join("vtium.conf"), before).unwrap();
     std::fs::remove_file(&frit).unwrap();
     // k keeps the trial: the files are written, then `installed` ends it
-    let fake = fake_console(&run, vt, frit.clone(), Console::Keep);
+    let fake = keeping_console(&run, vt, None, |_| ());
     let mut out = Vec::new();
     let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
     let kept = install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out);
-    let seen = fake.join().unwrap();
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
     let said = String::from_utf8_lossy(&out);
     assert_eq!(kept, Ok(true), "{said}");
-    assert_eq!(seen.heard, ["trial", "installed"], "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
     assert_eq!(
         std::fs::read_to_string(etc.join("vtium.conf")).unwrap(),
         "font-size=13\n"
@@ -1618,7 +1613,81 @@ fn a_second_apply_refuses_at_once_while_one_runs() {
             "{said}"
         );
     }
+    assert_eq!(heard.later, ["reload"], "{said}");
     assert!(others.is_empty(), "{others:?}");
     assert_eq!(staged.as_deref(), Some("font-size=13\n"));
     assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=13\n");
+}
+
+/// Once `installed` ends a kept trial, the vtium that ran it reloads, so
+/// it reads the font sets and color schemes written after `k`, which it
+/// tried as they were before. A vtium that went back before `installed`
+/// came, as its time for the trial ran out, answers `error reverted`, and
+/// reloads all the same, and apply says so.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the files that replace installed ones are written after `k`, and vtium never runs a configuration that `/etc/vtium` does not hold.
+#[test]
+fn the_vt_that_ran_a_kept_trial_reloads_once_it_is_installed() {
+    use crate::draft::FileEdit;
+    let base = trusted_base("kept-reloads");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let frits = targets.frits.clone().unwrap();
+    let frit = frits.join("mine.vtfrit");
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 56;
+    for installed in [None, Some("error reverted")] {
+        std::fs::write(&conf, "font-size=12\n").unwrap();
+        std::fs::write(&frit, "source=builtin:unifont\n").unwrap();
+        let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+        plan.files.insert(
+            0,
+            FileEdit {
+                path: frit.clone(),
+                old: Some("source=builtin:unifont\n".to_owned()),
+                new: "source=builtin:unifont\nsize=20\n".to_owned(),
+            },
+        );
+        let fake = keeping_console(&run, vt, installed, |_| ());
+        let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+        console_done(&run, vt);
+        let (heard, ()) = fake.join().unwrap();
+        assert_eq!(got, Ok(true), "{said}");
+        assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+        assert_eq!(heard.later, ["reload"], "{said}");
+        assert_eq!(
+            std::fs::read_to_string(&frit).unwrap(),
+            "source=builtin:unifont\nsize=20\n"
+        );
+        let back = words::trial_back_before_installed(vt);
+        assert_eq!(
+            said.lines().any(|l| l == back),
+            installed.is_some(),
+            "{said}"
+        );
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}
+
+/// What the step on the VTs records of the trial's VT: the trial's first
+/// answer where vtium kept the candidate and its reload applied, and the
+/// reload's own answer otherwise.
+#[test]
+fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
+    use super::trial::record;
+    use crate::vts::Reload;
+    use vtium_settings::control::{Answer, Wait};
+    let first = Answer::Ok(vec![Wait::Restart("font-size".to_owned())]);
+    let ok = Some(Reload::Answered(Answer::Ok(Vec::new())));
+    assert_eq!(
+        record(true, Some(&first), ok.clone()),
+        Some(Reload::Answered(first.clone()))
+    );
+    assert_eq!(record(false, Some(&first), ok.clone()), ok);
+    let refused = Some(Reload::Answered(Answer::NotAllowed));
+    assert_eq!(record(true, Some(&first), refused.clone()), refused);
+    assert_eq!(record(true, Some(&first), None), None);
+    assert_eq!(record(true, None, ok.clone()), ok);
 }

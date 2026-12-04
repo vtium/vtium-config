@@ -471,6 +471,16 @@ pub fn trial_older(vt: u16) -> String {
     )
 }
 
+/// What `apply` says when the vtium on VT `vt` answered `installed` with
+/// `error reverted`: it went back before the install ended, as the
+/// trial's time ran out, and the reload that follows has it run the
+/// installed configuration.
+pub fn trial_back_before_installed(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} went back to the configuration it ran before the trial, before the install ended. It reloads the installed configuration now."
+    )
+}
+
 /// What `apply` says when no vtium with a control socket runs: the
 /// install goes on without a trial.
 pub const TRIAL_NO_CONSOLE: &str =

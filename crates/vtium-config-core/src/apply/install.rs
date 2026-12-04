@@ -15,7 +15,6 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 
 use rustix::fs::{Mode, OFlags};
-use vtium_settings::control::Answer;
 
 use crate::draft::Accepts;
 use crate::frit::{FRIT_BYTES_MAX, Frit};
@@ -559,30 +558,31 @@ pub(super) fn apply(
             out,
         );
     }
-    // a kept trial ends once /etc/vtium holds the candidate, or goes back
-    // when it could not all be written
-    let tried = trial.as_ref().map(|t| (t.vt, t.first.clone()));
-    if let Some(kept) = &mut trial {
-        if failed {
+    // a kept trial ends once /etc/vtium holds the candidate, and its vtium
+    // reloads what was written after k; or it goes back when the
+    // candidate could not all be written
+    let tried = trial.as_mut().map(|kept| {
+        let reload = if failed {
             kept.revert(out);
+            None
         } else {
-            kept.installed();
-        }
-    }
+            kept.installed(out)
+        };
+        (kept.vt, reload)
+    });
     // step 6: only the system's files are read by vtium on the VTs. Each
-    // running vtium reloads them, whatever the person answered, since a
-    // reload ends no session, but the one that ran the trial already runs
-    // them; the answer decides only the start and the restart, and with no
-    // answer recorded the caller takes that step
+    // other running vtium reloads them, whatever the person answered,
+    // since a reload ends no session, as the trial's did as it ended; the
+    // answer decides only the start and the restart, and with no answer
+    // recorded the caller takes that step
     if !failed && reloads && targets.is_system() {
         let conf =
             std::fs::read_to_string(targets.configdir.join("vtium.conf")).unwrap_or_default();
         let mut reloaded = crate::places::run_dir()
             .map(|run| crate::vts::reload_all(&run, tried.as_ref().map(|(vt, _)| *vt)))
             .unwrap_or_default();
-        if let Some((vt, first)) = tried {
-            let first = first.unwrap_or_else(|| Answer::Ok(Vec::new()));
-            reloaded.insert(vt, crate::vts::Reload::Answered(first));
+        if let Some((vt, Some(reload))) = tried {
+            reloaded.insert(vt, reload);
         }
         // the person runs the commands it prints for later as a user,
         // through the tool that ran apply

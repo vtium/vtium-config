@@ -657,11 +657,11 @@ fn older(reload: Option<&Reload>) -> bool {
 
 /// Asks the vtium on each VT that has a control socket under `run` to
 /// reload, one after another, and waits for each answer, passing over
-/// `tried`, the VT whose vtium ran the install's kept trial and already
-/// runs the new files. A socket where no vtium listens, as a crashed vtium
-/// leaves it, is passed over too. Root runs this once the new files are
-/// written, since a vtium takes the request from root whoever logged in
-/// on it.
+/// `tried`, the VT whose vtium ran the install's kept trial, which the
+/// trial asked to reload as it ended ([`reload`]). A socket where no vtium
+/// listens, as a crashed vtium leaves it, is passed over too. Root runs
+/// this once the new files are written, since a vtium takes the request
+/// from root whoever logged in on it.
 ///
 /// References:
 /// - ADR-1406 D7: who may ask for a reload, and the answer.
@@ -681,6 +681,13 @@ pub fn reload_all(run: &Path, tried: Option<u16>) -> BTreeMap<u16, Reload> {
             ask_reload(&path, RELOAD_WAIT).map(|reload| (vt, reload))
         })
         .collect()
+}
+
+/// Asks the vtium whose control socket is at `path` to reload, as
+/// [`reload_all`] asks each, and waits for its answer. `None` where
+/// nothing listens there.
+pub(crate) fn reload(path: &Path) -> Option<Reload> {
+    ask_reload(path, RELOAD_WAIT)
 }
 
 /// Sends `reload` on the control socket at `path` and waits at most `wait`

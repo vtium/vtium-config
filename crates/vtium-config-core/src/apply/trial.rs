@@ -13,8 +13,9 @@
 //! VT to switch to; from that answer it counts down 10 s and says the
 //! seconds left ([`Trial::run`]).
 //!
-//! On `kept`, `apply` writes `/etc/vtium` and sends `installed`, or sends
-//! `revert` when a write fails. From `kept` to its own end, `apply` holds
+//! On `kept`, `apply` writes `/etc/vtium` and sends `installed`, then
+//! asks that vtium to reload, so it reads the files written after `k`; or
+//! it sends `revert` when a write fails. From `kept` to its own end, `apply` holds
 //! Ctrl-C and the signals that would end it, so that none stops it half
 //! way through the writes or the step on the VTs ([`Listen`]). When the countdown ends, it sends
 //! `revert`. When vtium answers `error reverted` or closes the
@@ -46,7 +47,7 @@
 
 use std::io::{self, Write};
 use std::os::fd::OwnedFd;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use nix::sys::signal::SigSet;
@@ -431,6 +432,8 @@ pub(super) enum Ran {
 /// stay held while the files are written and the VTs reload ([`Listen`]).
 pub(super) struct Trial {
     pub(super) vt: u16,
+    /// The control socket of the vtium the trial runs on.
+    socket: PathBuf,
     listen: Listen,
     /// The candidate, until the trial ends and it is removed.
     staged: Option<Staged>,
@@ -453,6 +456,7 @@ impl Trial {
         let staged = Staged::stage(&vt_dir, files)?;
         Ok(Trial {
             vt: console.vt,
+            socket: vtium_settings::control::socket_path(run, console.vt),
             listen,
             staged: Some(staged),
             first: None,
@@ -546,10 +550,36 @@ impl Trial {
     }
 
     /// Ends a kept trial once `/etc/vtium` holds the candidate: sends
-    /// `installed`, and removes what was staged.
-    pub(super) fn installed(&mut self) {
-        let _ = self.listen.send(Request::Installed);
+    /// `installed`, waits a moment for vtium to close the connection, as it
+    /// does once it keeps the candidate, removes what was staged, and asks
+    /// that vtium to reload, so it reads the font sets and color schemes
+    /// written after `k`, which it tried as they were before. A vtium that
+    /// answered `error reverted` instead, having gone back as the trial's
+    /// time ran out, then runs what `/etc/vtium` holds too, and `apply`
+    /// says so on `out`. What became of the trial's VT, for the step on
+    /// the VTs ([`record`]); `None` where no vtium answers there any more.
+    ///
+    /// References:
+    /// - ADR-1401 D12, its note of 2026-12-03: `installed` ends the trial, and vtium never runs a configuration that `/etc/vtium` does not hold.
+    pub(super) fn installed(&mut self, out: &mut dyn Write) -> Option<crate::vts::Reload> {
+        let ended = if self.listen.send(Request::Installed) {
+            let until = now().checked_add(REVERT_WAIT);
+            loop {
+                match self.listen.hear(until, &mut |_| {}) {
+                    // a signal after k ends nothing
+                    Heard::Stopped => {}
+                    heard => break heard,
+                }
+            }
+        } else {
+            Heard::Closed
+        };
         self.unstage();
+        let kept = ended == Heard::Closed;
+        if ended == Heard::Said(Answer::Reverted) {
+            line(out, &words::trial_back_before_installed(self.vt));
+        }
+        record(kept, self.first.as_ref(), crate::vts::reload(&self.socket))
     }
 
     /// Ends a kept trial whose candidate could not all be written: sends
@@ -623,6 +653,26 @@ impl Trial {
     /// staged. Closing the connection reverts what vtium tried.
     pub(super) fn end(mut self) {
         self.unstage();
+    }
+}
+
+/// What the step on the VTs records of the trial's VT once `installed`
+/// ended the trial, as [`crate::vts::reload_all`] records the others:
+/// where vtium `kept` the candidate and its reload applied what it already
+/// runs, the trial's `first` answer, which names each change that waits
+/// as a reload of the candidate would have; otherwise, as where vtium went
+/// back before `installed` came, the answer of its `reload`.
+pub(super) fn record(
+    kept: bool,
+    first: Option<&Answer>,
+    reload: Option<crate::vts::Reload>,
+) -> Option<crate::vts::Reload> {
+    use crate::vts::Reload;
+    match reload {
+        Some(Reload::Answered(Answer::Ok(_))) if kept => Some(Reload::Answered(
+            first.cloned().unwrap_or_else(|| Answer::Ok(Vec::new())),
+        )),
+        reload => reload,
     }
 }
 

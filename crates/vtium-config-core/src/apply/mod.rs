@@ -89,8 +89,9 @@
 //!    answer and it wrote vtium.conf, a frit or a color scheme, takes the
 //!    step on the VTs that answer chose, with the console the build names,
 //!    and prints what became of it in lines `crate::vts` reads back. The
-//!    vtium that ran a kept trial already runs the files, and each other
-//!    running vtium reloads them.
+//!    vtium that ran a kept trial reloads them as the trial ends, whether
+//!    it kept the candidate or went back before `installed` came, and each
+//!    other running vtium reloads them.
 //!
 //! The draft stays after `apply`, so a user can run it again.
 //!
