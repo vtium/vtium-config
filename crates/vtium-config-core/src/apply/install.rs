@@ -622,7 +622,10 @@ fn write_one(
 /// build never takes from the host; other targets have theirs in their
 /// configuration directory, and a test may name a short one, as the fake
 /// console's test does. Each of the two files the draft does not
-/// write is staged as installed, so the candidate is whole. `None`, said
+/// write is staged as installed, so the candidate is whole, but only where
+/// vtium reads the installed file ([`read_conf`], [`read_batch`]): one it
+/// refuses is left out, as vtium leaves it out, and `apply` says so on
+/// `out`. `None`, said
 /// on `out` for the system's directories and for a `preview`, where no
 /// vtium with a control socket runs. `Err` says why nothing was staged.
 fn stage_trial(
@@ -649,12 +652,15 @@ fn stage_trial(
         }
         return Ok(None);
     };
-    let staged_or_installed = |staged: Option<&Staged>, installed: PathBuf| match staged {
-        Some(s) => s.bytes.clone(),
-        None => std::fs::read(installed).ok(),
+    let euid = rustix::process::geteuid().as_raw();
+    let conf = match conf {
+        Some(staged) => staged.bytes.clone(),
+        None => read_conf(&targets.configdir.join("vtium.conf"), euid, out),
     };
-    let conf = staged_or_installed(conf, targets.configdir.join("vtium.conf"));
-    let batch = staged_or_installed(batch, crate::batch::batch_file(targets));
+    let batch = match batch {
+        Some(staged) => staged.bytes.clone(),
+        None => read_batch(&crate::batch::batch_file(targets), euid, out),
+    };
     let files: Vec<(&str, &[u8])> = [
         (super::trial::CONF, conf.as_deref()),
         (super::trial::BATCH, batch.as_deref()),
@@ -663,6 +669,45 @@ fn stage_trial(
     .filter_map(|(name, bytes)| Some((name, bytes?)))
     .collect();
     Trial::stage(console, run, &files).map(Some)
+}
+
+/// The installed vtium.conf at `path` as vtium reads it when it runs as
+/// `euid`, for the trial's candidate: its bytes where vtium reads it,
+/// `None` where none is installed or vtium refuses it, which `apply` then
+/// says on `out`. A copy that `apply` stages is root's, so the candidate
+/// never carries a file that vtium would not read itself.
+///
+/// References:
+/// - ADR-1403 D3: vtium reads vtium.conf only where nobody but root, or the user it runs as, could have written it.
+fn read_conf(path: &Path, euid: u32, out: &mut dyn Write) -> Option<Vec<u8>> {
+    let trust = vtium_settings::Trust::running_as(euid);
+    let refused = match vtium_settings::inspect(path, &trust) {
+        Ok(None) => return None,
+        Ok(Some(inspected)) => match inspected.trusted {
+            Ok(()) => return Some(inspected.bytes),
+            Err(why) => words::trial_without(path.display(), why.reason()),
+        },
+        Err(_) => words::trial_without(path.display(), words::NOT_READABLE),
+    };
+    let _ = writeln!(out, "{refused}");
+    None
+}
+
+/// The installed batch file at `path` as vtium reads it when it runs as
+/// `euid`, for the trial's candidate, as [`read_conf`] reads vtium.conf.
+///
+/// References:
+/// - ADR-1205 D4, its note of 2026-11-19: vtium uses the list of a fresh install in place of a batch file it cannot use.
+fn read_batch(path: &Path, euid: u32, out: &mut dyn Write) -> Option<Vec<u8>> {
+    use crate::batch::Installed;
+    match Installed::read(path, euid) {
+        Installed::Read(bytes) => Some(bytes),
+        Installed::Missing => None,
+        Installed::Refused(why) => {
+            let _ = writeln!(out, "{}", words::trial_without(path.display(), why));
+            None
+        }
+    }
 }
 
 /// The files a draft added before its trial, which nothing running named.

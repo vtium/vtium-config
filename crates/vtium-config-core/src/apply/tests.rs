@@ -1289,3 +1289,71 @@ fn a_preview_always_goes_back_and_keeps_the_path_only_on_k() {
         std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
     }
 }
+
+/// The trial stages, beside the file the draft writes, the installed one
+/// it does not write only where vtium itself reads that file: an installed
+/// vtium.conf that others can write, which vtium refuses, is left out of
+/// the candidate, and apply says so, while one of the user's own, mode
+/// 0644, is staged as installed.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: each file the draft does not write is staged as installed.
+/// - ADR-1403 D3: vtium never reads a vtium.conf that someone other than root could have written.
+#[test]
+fn an_installed_file_vtium_refuses_is_not_staged_for_the_trial() {
+    use crate::draft::FileEdit;
+    use std::os::unix::fs::PermissionsExt;
+    let base = trusted_base("untrusted-conf");
+    let etc = base.join("etc");
+    let fonts = etc.join("fonts");
+    std::fs::create_dir_all(&fonts).unwrap();
+    let conf = etc.join("vtium.conf");
+    let evil = "login=/tmp/evil-login\n";
+    std::fs::write(&conf, evil).unwrap();
+    let drafts = base.join("drafts");
+    std::fs::create_dir(&drafts).unwrap();
+    let runtime_dir = base.join("runtime");
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&runtime_dir)
+        .unwrap();
+    let runtime = Ok(runtime_dir);
+    let short = short_run();
+    let run = short.to_path_buf();
+    let targets = Targets {
+        configdir: etc.clone(),
+        frits: Ok(fonts.clone()),
+        vtium: "/bin/true".into(),
+    };
+    // a draft that writes the batch file alone
+    let plan = Plan {
+        after: Default::default(),
+        files: vec![FileEdit {
+            path: etc.join("batch.conf"),
+            old: None,
+            new: String::new(),
+        }],
+        removals: Vec::new(),
+        system_fonts: Vec::new(),
+        accepts: Accepts::Nothing,
+    };
+    let vt = 61;
+    for (mode, staged) in [(0o666, None), (0o644, Some(evil))] {
+        std::fs::set_permissions(&conf, std::fs::Permissions::from_mode(mode)).unwrap();
+        let fake = fake_console(&run, vt, fonts.join("none.vtfrit"), Console::Revert);
+        let mut out = Vec::new();
+        let scratch = Scratch::new(&drafts, &mut scratch_name, euid()).unwrap();
+        let tried = crate::places::with_run_dir(&run, || {
+            install_under(scratch, &plan, &targets, &no_helper(), &runtime, &mut out)
+        });
+        let seen = fake.join().unwrap();
+        let said = String::from_utf8_lossy(&out);
+        assert!(tried.is_err(), "{said}");
+        assert_eq!(seen.staged.as_deref(), staged, "mode {mode:o}: {said}");
+        let left_out = said
+            .lines()
+            .any(|l| l.starts_with(&words::trial_without(conf.display(), "")));
+        assert_eq!(left_out, staged.is_none(), "mode {mode:o}: {said}");
+        std::fs::remove_file(vtium_settings::control::socket_path(&run, vt)).unwrap();
+    }
+}

@@ -422,6 +422,18 @@ pub fn trial_not_staged(path: impl Display, e: impl Display) -> String {
     format!("{path}: the configuration to try was not staged: {e}")
 }
 
+/// What `apply` says when the installed file at `path`, which the draft
+/// does not write, is one vtium does not read: the trial's candidate
+/// leaves it out, as vtium leaves it out, for `why`, said in vtium's own
+/// words with the command that mends the file.
+pub fn trial_without(path: impl Display, why: impl Display) -> String {
+    format!("The trial leaves out the installed {path}, which vtium does not read: {why}")
+}
+
+/// Why vtium does not read an installed vtium.conf that is not a regular
+/// file it can read, which [`trial_without`] says.
+pub const NOT_READABLE: &str = "it is not a regular file that vtium can read.";
+
 /// What `apply` says once it has asked the vtium on VT `vt` to try the
 /// new configuration, while that VT is not on screen: the trial's
 /// countdown starts once the VT is shown.
