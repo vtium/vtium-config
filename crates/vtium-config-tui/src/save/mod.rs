@@ -148,6 +148,10 @@ pub enum Came {
     Left(u64),
 }
 
+/// The trial screen's node of the interface tree, whose keys the loop
+/// reads while `apply` runs ([`trial::Watching`]).
+pub(crate) const TRIAL_NODE: &str = "any.save.trial";
+
 /// What the privileged step hands back when it does not fail: a save
 /// that went through, or what it needs before it saves.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -254,20 +258,18 @@ impl Save {
             Screen::Changed(_) => "any.save.changed",
             Screen::Settle(_) => "any.save.settle",
             Screen::Restart(_) => "any.save.restart",
-            Screen::Trial(_) | Screen::Done(_) => "any.save.done",
+            Screen::Trial(_) => TRIAL_NODE,
+            Screen::Done(_) => "any.save.done",
         }
     }
 
     /// The action bar: the node's buttons, without Update while it cannot
     /// merge, and without Go to the font set where no font set lacks a
     /// font. Save stays on the review whatever the check reports, since
-    /// it asks before it saves a file the check refuses.
+    /// it asks before it saves a file the check refuses. The trial
+    /// screen's node gives none, since the loop reads only the keys that
+    /// end the trial, which the screen names.
     pub fn bar(&self) -> Bar {
-        // while the trial runs, no button acts: the loop reads only the
-        // key that ends the trial, which the screen names
-        if let Screen::Trial(_) = self.screen {
-            return Bar::from_rows(std::iter::empty());
-        }
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
             Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),

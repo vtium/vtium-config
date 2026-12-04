@@ -533,7 +533,7 @@ fn went_back_said() -> String {
 /// VT shows it, and Esc that ends it. A trial that went back saves
 /// nothing, says so in the words `vtium config install` prints, and the
 /// document keeps its changes, unsaved; one that k kept says so beside
-/// the save.
+/// the save. The trial screen is the key table's node `any.save.trial`.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: "Switch to VT N", the count, and a trial that goes back installs nothing.
@@ -546,7 +546,13 @@ fn save_s_screen_follows_the_trial_and_a_trial_that_went_back_saves_nothing() {
         assert_eq!(app.shared().document().count(), 1);
         review_and_save(&mut app);
         app.event(Event::Save(Came::Trial(Trial::Waiting(3))));
-        assert_eq!(app.node(), "any.save.done");
+        // the trial screen has a node of its own, whose keys have no
+        // buttons: the loop reads only the keys that end the trial
+        assert_eq!(app.node(), "any.save.trial");
+        assert!(
+            vtium_config_widgets::contract::buttons(app.node()).is_empty(),
+            "the trial screen's node gives no buttons"
+        );
         let screen = words_on(&app);
         for line in [
             words::trying_title(3),

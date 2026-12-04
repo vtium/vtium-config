@@ -36,7 +36,7 @@ shift-tab.too-small	Shift-Tab	too-small	Does nothing here.	supported		ADR-1201 D
 5.view	5	view	Goes straight to the Settings tab.	supported		ADR-1403 D10	#412	go to tab	
 6.view	6	view	Goes straight to the Help tab.	supported		ADR-1403 D10	#412	go to tab	
 ctrl-c.any	Ctrl-C	any	Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D4; ADR-1403 D11	#479	Quit	
-ctrl-c.question	Ctrl-C	question	Cancels the question, as [Esc] does. Nothing changes.	supported	the one state where Ctrl-C does not quit	ADR-1403 D7		cancel	
+ctrl-c.question	Ctrl-C	question	Cancels the question, as [Esc] does. Nothing changes.	supported	Ctrl-C does not quit here, nor on Save's trial screen, where it ends the trial	ADR-1403 D7		cancel	
 ctrl-c.use	Ctrl-C	use	Puts the console back as it was before Use, then quits vtium-config without asking. The draft keeps every change.	supported		ADR-1201 D4; ADR-1403 D11		quit	
 ctrl-c.too-small	Ctrl-C	too-small	Quits vtium-config once the console's font and size are back, without asking. The draft keeps every change.	supported		ADR-1403 D7; ADR-1201 D3	#412	quit	
 y.question	y	question	Answers yes, and vtium-config does what the question asks.	supported		ADR-1403 D7		yes	
@@ -278,6 +278,9 @@ n.layer.save-restart	n	layer:save-restart	Saves, and starts or restarts nothing.
 esc.layer.save-restart	Esc	layer:save-restart	Goes back to the review, and saves nothing.	supported		ADR-1403 D8	#479	Back	
 o.layer.save-done	o	layer:save-done	Shows everything the save printed, or the summary alone again.	supported		ADR-1403 D8	#479	Output	
 enter.layer.save-done	Enter, Esc	layer:save-done	Goes back to the tab. The line there says what was saved, and [F1] shows everything the save printed.	supported		ADR-1403 D8	#479	Done	
+esc.layer.save-trial	Esc, Ctrl-C	layer:save-trial	While the trial runs, ends it: the vtium on the trial's VT goes back to the configuration it ran before, and nothing is saved. Save's last screen then says so, and your changes stay. Once [k] has kept the trial, does nothing, and vtium-config waits while the save writes the files.	supported		ADR-1401 D12; ADR-1403 D8		-	
+k.layer.save-trial	k	layer:save-trial	Does nothing here. On the trial's VT, once it shows the new configuration, [k] keeps the trial, and the save goes on to write the files. Any other key there ends the trial at once, as the end of its 10 seconds does.	supported		ADR-1401 D12; ADR-1403 D8		-	
+other.layer.save-trial	any other key	layer:save-trial	Does nothing while the save runs. A key meant for the trial's VT does nothing here.	supported		ADR-1401 D12; ADR-1403 D8		-	
 shift-a.view.fonts	A	view:fonts	Activates the fonts the configuration uses that are installed and trusted but not active, as one change, which Undo takes back and Save makes real. Says what it activated.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate needed fonts	
 shift-a.layer.look	A	layer:look	Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font.	supported		ADR-1403 D11; ADR-1205 D4	#479	Activate	
 click-choice.layer.list	Click on a choice	layer:list	Picks the choice. A click on the choice already picked keeps it, as [Enter] does.	supported		ADR-1403 D11; ADR-1206 D8	#479	-	
@@ -303,7 +306,7 @@ letters.layer.menu.file	n o u d s c p e r h q	layer:menu-file	Chooses the item w
 letters.layer.menu.actions	r i	layer:menu-actions	Chooses the item whose letter is underlined: Read devices again or Install as a system font.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-item.layer.menu	Click on a menu item	layer:menu	Chooses the item.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
 click-outside.layer.menu	Click outside the menu	layer:menu	Closes the menu.	supported		ADR-1403 D11; ADR-1206 D3	#479	-	
-ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway.	supported		ADR-1403 D8; ADR-1201 D5	#479	Save	
+ctrl-s.layer.save	Ctrl-S, Enter	layer:save	Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. Where vtium runs on a VT, the save tries the new configuration there before it writes the files: switch to that VT and press [k] within 10 seconds to keep it. Without [k], that VT goes back and nothing is saved.	supported		ADR-1403 D8; ADR-1201 D5; ADR-1401 D12	#479	Save	
 w.layer.save	w	layer:save	Shows the whole file, or only the changes again.	supported		ADR-1403 D8	#479	Whole file	
 esc.layer.save	Esc	layer:save	Cancels, and changes nothing.	supported		ADR-1403 D8	#479	Cancel	
 f.layer.save	f	layer:save	Where a font set the save installs or a look uses names a font this machine lacks, goes to that font set: its form opens with the highlight on the role that names the font. Nothing is saved.	supported	Save's review, where the check finds a font set that lacks a font	ADR-1403 D8, D11		Go to the font set	
