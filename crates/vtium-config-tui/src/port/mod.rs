@@ -325,7 +325,11 @@ pub fn drive_with(
                     // drawn whole. The step hands each command to the
                     // source as it runs it, once the install bundle it
                     // names is built, and a command the source refuses
-                    // does not run.
+                    // does not run. While the step runs, the loop hands
+                    // Save each line `apply` prints about the trial it
+                    // runs and draws the screen, and Esc or Ctrl+C ends
+                    // the trial; other keys are dropped, and the other
+                    // wakes wait for the step's end.
                     Effect::Install(plan) => {
                         let name = app.shared().document().name().to_owned();
                         port.write(&painter.frame(&app)?)?;
@@ -333,7 +337,29 @@ pub fn drive_with(
                             Some(s) => s.before_real(command),
                             None => Ok(()),
                         };
-                        let mut done = machine.save_logged(&name, &plan, &mut before);
+                        let mut later = Vec::new();
+                        let mut watching = crate::save::trial::Watching::default();
+                        let mut watch = |line: Option<&str>| {
+                            watched(
+                                line,
+                                &mut watching,
+                                &mut WatchedBy {
+                                    app: &mut app,
+                                    port: &mut *port,
+                                    painter: &mut painter,
+                                    decoder: &mut decoder,
+                                    later: &mut later,
+                                },
+                            )
+                        };
+                        let mut done = machine.save_watched(&name, &plan, &mut before, &mut watch);
+                        for wake in later {
+                            match wake {
+                                Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
+                                Wake::Timeout => queue.extend(app.event(Event::Timeout)),
+                                _ => {}
+                            }
+                        }
                         if matches!(&done, Ok(s) if s.step == Step::Password) {
                             port.step_aside(&mut || {
                                 done = machine.save_logged(&name, &plan, &mut before);
@@ -521,6 +547,68 @@ pub fn drive_with(
             }
         }
     }
+}
+
+/// What the loop lends the watch on Save's privileged step.
+struct WatchedBy<'a> {
+    app: &'a mut App,
+    port: &'a mut dyn Port,
+    painter: &'a mut Painter,
+    decoder: &'a mut Decoder,
+    /// The wakes that wait for the step's end.
+    later: &'a mut Vec<Wake>,
+}
+
+/// The loop's watch on Save's privileged step: hands Save what `line`,
+/// the next line the step printed, or a tick with none, says of the trial
+/// `apply` runs, reads the terminal without waiting, and draws the screen.
+/// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial; a resize
+/// redraws at the new size; other keys are dropped, since a key meant for
+/// the trial's VT is no answer to the TUI; and the other wakes wait in
+/// `later`.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows
+///   the trial, and Ctrl-C ends it.
+fn watched(
+    line: Option<&str>,
+    watching: &mut crate::save::trial::Watching,
+    by: &mut WatchedBy<'_>,
+) -> crate::save::privileged::Go {
+    use crate::save::privileged::Go;
+    for came in watching.heard(line, wake::now()) {
+        let _ = by.app.event(Event::Save(came));
+    }
+    let mut go = Go::On;
+    if by.port.pending(Duration::ZERO).unwrap_or(false) {
+        for wake in by.port.wait().unwrap_or_default() {
+            match wake {
+                Wake::Bytes(bytes) => by.decoder.push(&bytes),
+                Wake::Resize => {
+                    let size = by.port.size();
+                    let _ = by.app.event(Event::Resize(size));
+                }
+                Wake::Signal(n) => {
+                    if matches!(n, 1 | 2 | 15) {
+                        go = Go::Stop;
+                    }
+                    by.later.push(Wake::Signal(n));
+                }
+                other => by.later.push(other),
+            }
+        }
+        while let Some(input) = by.decoder.next(by.app.awaiting()) {
+            if let keys::Event::Key(key) = input
+                && crate::save::trial::stops(&key)
+            {
+                go = Go::Stop;
+            }
+        }
+    }
+    if let Ok(frame) = by.painter.frame(by.app) {
+        let _ = by.port.write(&frame);
+    }
+    go
 }
 
 /// What the previews read of the machine for the open document, handed to

@@ -17,8 +17,12 @@
 //!
 //! Saving the system's file asks first, before sudo, whether to restart
 //! vtium so that the new file applies now ([`restart`]), and the answer
-//! goes into the install bundle. Every save ends on the screen that says
-//! what it did ([`done`]), with `[o]` for everything it printed.
+//! goes into the install bundle. Where a vtium with a control socket
+//! runs, `apply` tries the install there before it writes, and the screen
+//! says meanwhile which VT to switch to and the seconds left to press `k`
+//! there ([`trial`]). Every save ends on the screen that says what it did
+//! ([`done`]), with `[o]` for everything it printed. After a trial that
+//! went back, nothing is saved, and the document keeps its changes.
 //!
 //! [`privileged`] is the step that saves: the check, the install bundle
 //! and `vtium-config apply` through sudo. The loop runs it with the TUI on
@@ -53,6 +57,8 @@
 //!   vtium reads the file it writes.
 //! - ADR-1201 D4, its note of 2026-11-28: after a save, leaving gives
 //!   back only what a tryout changed since.
+//! - ADR-1401 D12, its note of 2026-12-03: every install onto a running
+//!   vtium runs the trial, and a trial that goes back installs nothing.
 
 pub mod changed;
 pub mod done;
@@ -60,6 +66,7 @@ pub mod privileged;
 pub mod restart;
 pub mod review;
 pub mod settle;
+pub mod trial;
 pub mod words;
 
 use std::cell::Cell;
@@ -133,6 +140,12 @@ pub enum Came {
     /// The privileged step ended: what is installed after it, or why
     /// nothing was saved.
     Saved(Result<Saved, String>),
+    /// While the privileged step runs, `apply` said the trial went on to
+    /// this step.
+    Trial(vtium_config_core::vts::Trial),
+    /// While the trial's VT shows it, this many seconds are left to press
+    /// `k` there.
+    Left(u64),
 }
 
 /// What the privileged step hands back when it does not fail: a save
@@ -206,6 +219,8 @@ pub enum Screen {
     Changed(changed::Changed),
     Settle(settle::Settle),
     Restart(restart::Restart),
+    /// The trial, while `apply` runs it.
+    Trial(trial::Trying),
     Done(done::Done),
 }
 
@@ -239,7 +254,7 @@ impl Save {
             Screen::Changed(_) => "any.save.changed",
             Screen::Settle(_) => "any.save.settle",
             Screen::Restart(_) => "any.save.restart",
-            Screen::Done(_) => "any.save.done",
+            Screen::Trial(_) | Screen::Done(_) => "any.save.done",
         }
     }
 
@@ -248,6 +263,11 @@ impl Save {
     /// font. Save stays on the review whatever the check reports, since
     /// it asks before it saves a file the check refuses.
     pub fn bar(&self) -> Bar {
+        // while the trial runs, no button acts: the loop reads only the
+        // key that ends the trial, which the screen names
+        if let Screen::Trial(_) = self.screen {
+            return Bar::from_rows(std::iter::empty());
+        }
         let rows = contract::buttons(self.node());
         let gone = match &self.screen {
             Screen::Changed(c) if c.cannot_merge().is_some() => Some("u.layer.save-changed"),
@@ -264,6 +284,7 @@ impl Save {
             Screen::Changed(c) => c.lines(),
             Screen::Settle(s) => s.lines(),
             Screen::Restart(r) => r.lines(),
+            Screen::Trial(t) => t.lines(),
             Screen::Done(d) => d.lines(),
         }
     }
@@ -365,11 +386,12 @@ impl Save {
         let lines = self.lines();
         // the done screen's message lines run as long as the path they
         // name, so they wrap between words to show all of it; what the
-        // save printed stays one line to a line
-        let lines = if matches!(self.screen, Screen::Done(_)) {
-            wrapped_above_output(lines, width)
-        } else {
-            lines
+        // save printed stays one line to a line; the trial's sentences
+        // wrap as they do
+        let lines = match self.screen {
+            Screen::Done(_) => wrapped_above_output(lines, width),
+            Screen::Trial(_) => wrapped(lines, width),
+            _ => lines,
         };
         let top = self.top.min(lines.len().saturating_sub(1));
         for (y, (text, role)) in lines
@@ -522,8 +544,34 @@ pub(crate) fn came(
             shared.installs.running = false;
             return saved(done, shared, nav, live, scratch);
         }
+        Came::Trial(trial) => tried(trial, nav),
+        Came::Left(left) => {
+            if let Some(Save {
+                screen: Screen::Trial(t),
+                ..
+            }) = top(nav)
+            {
+                t.count(left);
+            }
+        }
     }
     Vec::new()
+}
+
+/// `apply` said the trial went on to `trial`: Save's sheet shows where it
+/// stands, in place of the review or the restart question it was saved
+/// from.
+fn tried(trial: vtium_config_core::vts::Trial, nav: &mut Nav) {
+    let Some(s) = top(nav) else {
+        return;
+    };
+    match &mut s.screen {
+        Screen::Trial(t) => t.step(trial),
+        screen => {
+            *screen = Screen::Trial(trial::Trying::new(trial));
+            s.top = 0;
+        }
+    }
 }
 
 /// The privileged step handed back `done`: the restart question before
@@ -609,13 +657,22 @@ fn saved(
                     .unrecorded(unrecorded),
             )
         }
-        Err(why) => (
-            Message {
-                line: words::not_saved(&why),
-                more: Some(why.clone()),
-            },
-            done::Done::failed(&why),
-        ),
+        // a trial that went back installed nothing, and says so in words
+        Err(why) => {
+            let line = match vtium_config_core::vts::Trial::read(&why) {
+                Some(t) if t.went_back() => {
+                    words::not_saved(&words::went_back(t.vt().unwrap_or_default()))
+                }
+                _ => words::not_saved(&why),
+            };
+            (
+                Message {
+                    line,
+                    more: Some(why.clone()),
+                },
+                done::Done::failed(&why),
+            )
+        }
     };
     let installed = shared.document().installed().clone();
     nav.open_sheet(Sheet::Save(Box::new(Save::new(

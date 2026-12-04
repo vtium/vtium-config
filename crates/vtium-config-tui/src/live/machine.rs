@@ -115,6 +115,26 @@ pub trait Machine {
         self.save(name, plan)
     }
 
+    /// Saves as [`Machine::save_logged`] does, handing `watch` each line
+    /// the privileged step prints as it comes, and `None` at each tick
+    /// with none, so the loop goes on drawing while `apply` tries the
+    /// install on a running vtium; [`crate::save::privileged::Go::Stop`]
+    /// ends the step, and so the trial. A machine with no step that prints
+    /// as it goes saves as [`Machine::save_logged`] does.
+    ///
+    /// References:
+    /// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium
+    ///   shows the trial, and Ctrl-C ends it.
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+        _watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        self.save_logged(name, plan, before)
+    }
+
     /// Asks root to let the console try the font `font`, as OSC 50 names
     /// it, with the font files `paths` that only the draft activates,
     /// through the step Save uses ([`super::grant`]), handing `before`
@@ -314,7 +334,18 @@ impl Machine for System {
         plan: &Plan,
         before: crate::save::privileged::Before<'_>,
     ) -> Result<crate::save::Saved, String> {
-        crate::save::privileged::save(&self.paths, name, plan, before)
+        let mut on = |_: Option<&str>| crate::save::privileged::Go::On;
+        crate::save::privileged::save(&self.paths, name, plan, before, &mut on)
+    }
+
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: crate::save::privileged::Before<'_>,
+        watch: crate::save::privileged::Watch<'_>,
+    ) -> Result<crate::save::Saved, String> {
+        crate::save::privileged::save(&self.paths, name, plan, before, watch)
     }
 
     fn grant(

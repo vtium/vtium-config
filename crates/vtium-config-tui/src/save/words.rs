@@ -474,6 +474,30 @@ pub fn done_not_saved(why: &str) -> String {
     format!("Nothing saved: {first}")
 }
 
+/// Why nothing was saved when the trial on VT `vt` went back, which
+/// follows "Nothing saved:" on the last screen and the tab's message row.
+pub fn went_back(vt: u16) -> String {
+    format!("the trial on VT {vt} went back.")
+}
+
+/// The heading of Save's screen while `apply` tries the new file on the
+/// vtium on VT `vt`, before it writes it.
+pub fn trying_title(vt: u16) -> String {
+    format!("Trying the new configuration on VT {vt} before it is saved")
+}
+
+/// Save's line while `apply` waits for VT `vt` to be shown, so the trial
+/// there can start, with `seconds` to press k once it is: `vtium config
+/// install` says the same, with Ctrl-C for [`TRIAL_ESC`].
+pub fn trial_switch(vt: u16, seconds: u64) -> String {
+    format!(
+        "Switch to VT {vt} to try the new configuration there. The {seconds} s to press k start once VT {vt} is on screen."
+    )
+}
+
+/// Save's line while the trial runs: the key that ends it from the TUI.
+pub const TRIAL_ESC: &str = "[Esc] here ends the trial, and nothing is saved.";
+
 /// The line under a failure.
 pub const DONE_KEPT: &str = "Your changes are kept, and the next start opens them as they were.";
 

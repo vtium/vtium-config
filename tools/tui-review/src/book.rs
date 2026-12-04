@@ -11,8 +11,9 @@
 //! text the caller gives. Save installs the draft in memory the way a
 //! macro's scratch copy installs it, and puts the version it replaces at
 //! the top of History. vtium runs on VT 1 with a control socket, so each
-//! Save reloads it there, and Save asks whether to restart vtium only
-//! where a changed key waits for a restart. The check finds what `vtium check-config` finds in
+//! Save tries the new file there first, where k keeps it, then reloads it
+//! there, and Save asks whether to restart vtium only where a changed key
+//! waits for a restart. The check finds what `vtium check-config` finds in
 //! the fonts on this machine, in the console's own sentences, and adds the
 //! caller's extra problems.
 //!
@@ -33,7 +34,7 @@ use vtium_config_core::flowmodel::Present;
 use vtium_config_core::found::{Found, Origin};
 use vtium_config_core::ui::Shared;
 use vtium_config_core::ui::shared::FontReads;
-use vtium_config_core::vts::{self, Applied, Outcome, Question, Reload};
+use vtium_config_core::vts::{self, Applied, Outcome, Question, Reload, Trial};
 use vtium_config_tui::live::machine::{Machine, Ready};
 use vtium_config_tui::save::{Saved, Step};
 use vtium_settings::control::{Answer, Wait};
@@ -643,10 +644,19 @@ impl Machine for Book {
         self.saves = self.saves.saturating_add(1);
         self.saved_batch = content.active.clone();
         self.installed = after.clone();
-        // root asks the vtium on VT 1 to reload once the files are
-        // written, whatever the answer to the question, and that vtium
+        // `apply` tries the new file on the vtium on VT 1 first, where the
+        // person presses k; root then asks that vtium to reload once the
+        // files are written, whatever the answer to the question, and it
         // answers with the changed keys that wait
         let answer = Answer::Ok(waits(&installed_text, &content.text));
+        let tried = [
+            "trial wait 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
+            "trial shown 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
+            vtium_config_core::apply::words::trial_shown(1, vts::TRIAL_COUNT.as_secs()),
+            "trial kept 1".to_owned(), // not on screen: a line of apply's output that the TUI reads back
+            vtium_config_core::words::trial_said(1, &Answer::Kept),
+        ]
+        .join("\n");
         let outcome = Some(Outcome {
             refused: Vec::new(),
             applied: match plan.after {
@@ -656,14 +666,31 @@ impl Machine for Book {
             },
             unread: false,
             reloaded: [(1, Reload::Answered(answer))].into_iter().collect(),
+            trial: Some(Trial::Kept(1)),
         });
         Ok(Saved {
             installed: after,
             said: format!(
-                "vtium-config is saving {name} to /etc/vtium/vtium.conf. It runs:\n  sudo -n /usr/bin/vtium-config apply /home/user/.local/state/vtium/drafts/{name}\nwrote\t/etc/vtium/vtium.conf\n"
+                "vtium-config is saving {name} to /etc/vtium/vtium.conf. It runs:\n  sudo -n /usr/bin/vtium-config apply /home/user/.local/state/vtium/drafts/{name}\n{tried}\nwrote\t/etc/vtium/vtium.conf\n"
             ),
             step: Step::Done(outcome),
         })
+    }
+
+    /// Saves as [`Book::save`] does, and hands `watch` the lines of the
+    /// trial on VT 1 that the save printed.
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+        watch: vtium_config_tui::save::privileged::Watch<'_>,
+    ) -> Result<Saved, String> {
+        let saved = self.save_logged(name, plan, before)?;
+        for line in saved.said.lines().filter(|l| Trial::parse(l).is_some()) {
+            watch(Some(line));
+        }
+        Ok(saved)
     }
 
     fn check(&mut self, document: &Document) -> Result<(Checked, PathBuf), String> {

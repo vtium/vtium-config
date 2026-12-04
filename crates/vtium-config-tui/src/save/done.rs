@@ -1,6 +1,8 @@
 //! Save's last screen: what the save did, in vtium-config's words. It
 //! names the file saved, then the fonts of the person's own it installed
-//! as system fonts and how many of them are active, then what became of
+//! as system fonts and how many of them are active, then how the trial
+//! of the install ended: kept with `k`, or installed without one because
+//! the vtium is older than the trial or none runs; then what became of
 //! vtium on the VTs: for each VT whose vtium reloaded, that the new file
 //! applies now and which changes wait for the next session or a restart,
 //! or why it did not reload; then where vtium started or restarted with
@@ -8,7 +10,9 @@
 //! do; and the VTs `vtium console` would not enable it on. It ends
 //! with History, which keeps the file the save replaced, or with why the
 //! save could not record the install there, a failure that leaves the
-//! save made. After a save that failed it says why nothing was saved. `[o]` shows
+//! save made. After a save that failed it says why nothing was saved: a
+//! trial that went back, and why, in the words `vtium config install`
+//! prints, or the failure. `[o]` shows
 //! everything the save printed, and shows the summary alone again. Enter
 //! or Esc goes back to the tab.
 //!
@@ -20,9 +24,11 @@
 //!   restarts, and what a refusal of `vtium console` leaves.
 //! - ADR-1406 D9: the last screen says for each VT what applied now and
 //!   what waits, from the answer's codes.
+//! - ADR-1401 D12, its note of 2026-12-03: how the trial ended, and that
+//!   a trial that went back installed nothing.
 
 use vtium_config_core::ui::Message;
-use vtium_config_core::vts::{Applied, Outcome, Reload, Waiting};
+use vtium_config_core::vts::{Applied, Outcome, Reload, Trial, Waiting};
 use vtium_config_widgets::roles::Role;
 use vtium_settings::control::{Answer, Reason};
 
@@ -53,6 +59,9 @@ pub struct Done {
     /// Why a save that went through could not record the install, in
     /// History among others, `None` where it recorded it.
     unrecorded: Option<String>,
+    /// The trial of a save that failed because the trial went back, which
+    /// installed nothing.
+    went_back: Option<Trial>,
 }
 
 impl Done {
@@ -70,6 +79,7 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            went_back: None,
         }
     }
 
@@ -87,10 +97,16 @@ impl Done {
         self
     }
 
-    /// A save that failed, with `why`, everything the step said.
+    /// A save that failed, with `why`, everything the step said: a trial
+    /// that went back, where `why` holds one, or the failure.
     pub fn failed(why: &str) -> Done {
+        let went_back = Trial::read(why).filter(Trial::went_back);
+        let first = match went_back.as_ref().and_then(Trial::vt) {
+            Some(vt) => words::done_not_saved(&words::went_back(vt)),
+            None => words::done_not_saved(why),
+        };
         Done {
-            first: words::done_not_saved(why),
+            first,
             saved: false,
             outcome: None,
             system: false,
@@ -99,6 +115,7 @@ impl Done {
             all: false,
             message: None,
             unrecorded: None,
+            went_back,
         }
     }
 
@@ -149,6 +166,9 @@ impl Done {
                 )),
             }
         } else {
+            if let Some(said) = self.went_back.as_ref().and_then(Trial::sentence) {
+                out.push((format!(" {said}"), Role::Row));
+            }
             out.push((format!(" {}", words::DONE_KEPT), Role::Row));
         }
         out.push((String::new(), Role::Row));
@@ -177,6 +197,10 @@ impl Done {
             };
         };
         let mut out = Vec::new();
+        // how the trial ended, in the words `apply` prints for it
+        if let Some(said) = outcome.trial.as_ref().and_then(Trial::sentence) {
+            out.push((said, Role::Row));
+        }
         let restarted: &[u16] = match &outcome.applied {
             Applied::Done(vts) => vts,
             _ => &[],

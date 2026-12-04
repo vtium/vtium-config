@@ -131,6 +131,20 @@ impl Machine for Helper {
         self.system.save_logged(name, plan, before)
     }
 
+    /// Saves as [`Machine::save_logged`] does, handing `watch` each line
+    /// the privileged step prints as it comes, so Save's screen shows the
+    /// trial `apply` runs (ADR-1401 D12).
+    fn save_watched(
+        &mut self,
+        name: &str,
+        plan: &Plan,
+        before: vtium_config_tui::save::privileged::Before<'_>,
+        watch: vtium_config_tui::save::privileged::Watch<'_>,
+    ) -> Result<vtium_config_tui::save::Saved, String> {
+        self.tools.forget();
+        self.system.save_watched(name, plan, before, watch)
+    }
+
     fn grant(
         &mut self,
         font: &str,

@@ -1476,6 +1476,63 @@ fn the_tui_steps_aside_only_for_sudo_s_password() {
     assert!(!written.contains("password is required"), "{written}");
 }
 
+/// Where the TUI has stepped aside for sudo's password, the words `apply`
+/// prints while its trial runs show on the terminal, since the person
+/// must learn which VT to switch to and how long is left to press k, and
+/// nothing else it prints does.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N" until vtium shows the trial, then counts down.
+#[test]
+fn aside_for_the_password_only_the_trial_s_words_show() {
+    let (master, slave) = pair(100, 30);
+    let root = system_fixture("save-trial-aside");
+    // the stand-in for sudo needs a password, then prints what apply
+    // prints for a trial on VT 3 that k keeps, and "installs"
+    let sudo = root.join("sudo");
+    script::executable(
+        &sudo,
+        "#!/bin/sh\nif [ \"$1\" = -n ]; then echo 'sudo: a password is required' >&2; exit 1; fi\nprintf '[sudo] password for test: ' > /dev/tty\nread -r pw < /dev/tty\necho 'trial wait 3'\necho 'Switch to VT 3 to try the new configuration there.'\necho 'trial shown 3'\necho '9 s left to press k.'\necho 'trial kept 3'\necho 'wrote /etc/vtium/vtium.conf'\nexit 0\n",
+    );
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vtium/install/vtium.conf.example");
+    let drafts = root.join("config/vtium/drafts");
+    std::fs::create_dir_all(&drafts).expect("the store");
+    std::fs::copy(&example, drafts.join("pty.conf")).expect("the draft");
+    std::fs::write(root.join("config/vtium/vtium-config.conf"), "draft = pty\n")
+        .expect("the settings");
+    let mut c = Console::start(master, 100, 30, Kind::Vtium { ops: true }, TAKES);
+    let vtium = no_status(&root);
+    let child = tui_with(
+        &slave,
+        &root,
+        &[
+            "--sudo".as_ref(),
+            sudo.as_os_str(),
+            "--vtium".as_ref(),
+            vtium.as_os_str(),
+        ],
+    );
+    to_looks(&mut c);
+    new_look(&mut c);
+    save(&mut c);
+    c.until("sudo's prompt", |s| {
+        s.screen.contains("[sudo] password for test:")
+    });
+    c.key(b"secret\r");
+    let saved = saved_system(&root);
+    c.until("saved", |s| s.screen.contains(&saved));
+    c.key(b"\r");
+    c.key(b"\x03");
+    assert_eq!(status(child), 0);
+    c.drained(&slave);
+    let written = String::from_utf8_lossy(&c.written()).into_owned();
+    assert!(written.contains("Switch to VT 3 to try"), "{written}");
+    assert!(written.contains("9 s left to press k."), "{written}");
+    for unseen in ["trial wait 3", "trial kept 3", "wrote /etc/vtium"] {
+        assert!(!written.contains(unseen), "{unseen}: {written}");
+    }
+}
+
 /// A stand-in for vtium under `root` that runs this build's console for
 /// everything but `vtium console status`, which it fails, so a save of
 /// the system's file asks nothing whatever runs on this machine.
