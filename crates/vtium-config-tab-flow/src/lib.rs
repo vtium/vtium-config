@@ -57,6 +57,7 @@ use vtium_config_core::ui::{
 use vtium_config_widgets::contract::{self, Row};
 use vtium_config_widgets::input::{Button, Key};
 use vtium_config_widgets::tab::{FindItem, Tab};
+use vtium_settings::looks::BuiltinLook;
 
 use crate::page::layout::{Layout, Obj, Slot};
 use crate::page::{Model, Move, State};
@@ -641,12 +642,19 @@ impl FlowTab {
                     .find(|x| x.name == l.as_deref().unwrap_or("default"))
                     .map(|x| x.frit.clone())
                     .filter(|f| !f.is_empty());
-                match frit {
-                    Some(frit) => vec![Command::Request(Request::Show {
+                // a built-in look other than `default` names its own font,
+                // which the top level's settings do not change
+                let built_in = l
+                    .as_deref()
+                    .filter(|l| *l != "default")
+                    .and_then(BuiltinLook::named);
+                match (frit, built_in) {
+                    (Some(frit), _) => vec![Command::Request(Request::Show {
                         tab: "looks",
                         name: frit,
                     })],
-                    None => say(words::DEFAULT_LOOK_ABOUT),
+                    (None, Some(look)) => say(words::built_in_look_about(look.name())),
+                    (None, None) => say(words::DEFAULT_LOOK_ABOUT),
                 }
             }
             Obj::Doc(_, Slot::Display(_) | Slot::Input(_))

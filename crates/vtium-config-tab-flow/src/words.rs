@@ -212,6 +212,9 @@ pub const LOOK: &str = "look";
 pub const DEFAULT_LOOK_PART: &str = "default look";
 /// The second line of the default look's box, and of its maker's choice.
 pub const DEFAULT_LOOK_DETAIL: &str = "what vtium.conf sets";
+/// The second line of a built-in look's choice in the Look maker: a look
+/// vtium carries, which needs no `[look NAME]` section.
+pub const BUILT_IN_LOOK: &str = "built-in look";
 
 /// The second line of a template's box in PARTS.
 pub fn template_add(stage: Stage) -> &'static str {
@@ -492,6 +495,12 @@ pub const NO_INPUT_NEEDS_TERMINAL: &str =
 /// where to change them.
 pub const DEFAULT_LOOK_ABOUT: &str =
     "The default look is vtium.conf's top-level settings, which Settings changes.";
+/// What Enter on the part of the built-in look `name`, other than the
+/// default look, says: vtium carries it, and a section of its name adjusts
+/// it.
+pub fn built_in_look_about(name: &str) -> String {
+    format!("{name} is built into vtium; a [look {name}] section adjusts it.")
+}
 
 /// A display picked on a VT where a path holds it already, in a line, and
 /// the full sentence behind it.
@@ -693,6 +702,7 @@ mod tests {
             &picked.0,
             &taken.0,
             &unfit_rules(12),
+            &built_in_look_about("vt-console"),
         ] {
             assert!(cells(line) <= 79, "{} cells: {line}", cells(line));
         }

@@ -952,11 +952,14 @@ fn the_look_commands_and_install_name_a_look_that_no_head_uses() {
 /// default` says nothing, and the note on another look names `console`.
 /// The command the note gives works: it writes out the built-in terminal's
 /// head and rules, so the draft goes on running the same terminal, with
-/// the look, and the note then names `default` as the look no head uses.
+/// the look. No note then names `default`, which no head uses: it is a
+/// built-in look, which a section only adjusts.
 ///
 /// References:
 /// - ADR-1401 D3: vtium runs the built-in default terminal when the file
 ///   defines no head and no rule.
+/// - ADR-1204 D16: the built-in looks, and a section with one of their
+///   names.
 #[test]
 fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
     let f = fixture("look-unused-builtin");
@@ -976,19 +979,11 @@ fn on_the_built_in_terminal_the_unused_look_note_names_its_head_console() {
         "{}",
         added.out
     );
-    // once console draws big, the look default is the one no head uses
+    // once console draws big, no head uses the look default, which is
+    // built in and so draws no note
     let given = f.run(&["head", "set", "console", "--look", "big"]);
     assert_eq!(given.status, 0, "{}{}", given.out, given.err);
-    assert!(
-        !given.out.contains("No head uses look big"),
-        "{}",
-        given.out
-    );
-    assert!(
-        given.out.contains("No head uses look default"),
-        "{}",
-        given.out
-    );
+    assert!(!given.out.contains("No head uses"), "{}", given.out);
     let draft = f.draft();
     let read = vtium_settings::sections(draft.as_bytes()).expect("sections");
     let config = read.parsed.config;

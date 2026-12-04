@@ -34,6 +34,7 @@ use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::list_box::{ListBox, Outcome};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::tab::Choices;
+use vtium_settings::looks::BuiltinLook;
 
 use super::plan;
 use super::{Typed, entry, is_enter, typing, verb, words};
@@ -70,7 +71,8 @@ const TYPED_MAX: usize = 200;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Line {
     Name,
-    /// The look the terminal draws with, one of the draft's looks.
+    /// The look the terminal draws with: the default look, a built-in
+    /// look or one of the draft's looks.
     Look,
     /// The VTs the terminal runs on, which only NEW PATH's card changes.
     Vts,
@@ -234,9 +236,10 @@ fn value(path: &Path, line: &Line) -> String {
     }
 }
 
-/// The choices `line` offers on `path`'s card. The Look line of a
-/// terminal that names a look the draft does not hold offers that look
-/// last, marked, so the line starts on it.
+/// The choices `line` offers on `path`'s card. The Look line offers the
+/// default look, the built-in looks and the draft's own; a terminal that
+/// names a look vtium does not have gets that look last, marked, so the
+/// line starts on it.
 pub fn choices(model: &Model, path: &Path, line: &Line) -> LineChoices {
     let mut words: Vec<String> = Vec::new();
     let mut values: Vec<String> = Vec::new();
@@ -247,8 +250,8 @@ pub fn choices(model: &Model, path: &Path, line: &Line) -> LineChoices {
     match line {
         Line::Look => {
             add(words::DEFAULT_LOOK.to_owned(), String::new());
-            for l in &model.flow.looks {
-                add(l.name.clone(), l.name.clone());
+            for l in parts::looks(&model.flow) {
+                add(l.clone(), l);
             }
             if let Some(l) = missing_look(model, path) {
                 add(words::missing_look(l), l.to_owned());
@@ -300,11 +303,12 @@ fn chosen(model: &Model, path: &Path, line: &Line) -> Option<usize> {
     choices(model, path, line).current
 }
 
-/// The look `path` names when the draft holds no look of that name.
+/// The look `path` names when vtium has no look of that name: it is not
+/// built in and the draft holds no section of that name.
 fn missing_look<'a>(model: &Model, path: &'a Path) -> Option<&'a str> {
     path.look
         .as_deref()
-        .filter(|l| !model.flow.looks.iter().any(|x| x.name == *l))
+        .filter(|l| !parts::has_look(&model.flow, l))
 }
 
 /// A line's label.
@@ -818,7 +822,12 @@ pub fn draw(
 /// The terminal's subflow under its card, from row `y`: its look's font
 /// set, then the look, then its displays, left to right, and a line under
 /// them that names the vtlook the look draws, as the Effects tab found
-/// it.
+/// it. The font set is the section's `font-name`, else the first font of
+/// a built-in look that names its fonts, else vtium.conf's.
+///
+/// References:
+/// - ADR-1204 D16: `vt-console` and `builtin` name their fonts, which win
+///   over the top level's `font-name`; `default` names none.
 fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: usize, width: usize) {
     let flow = &model.flow;
     s.put_bold(1, y, words::SUBFLOW_TITLE, Role::Heading);
@@ -826,17 +835,26 @@ fn subflow(s: &mut Sheet<'_>, shared: &Shared, model: &Model, path: &Path, y: us
         .looks
         .iter()
         .find(|l| l.name == path.look.as_deref().unwrap_or("default"));
+    let built_in = path
+        .look
+        .as_deref()
+        .and_then(BuiltinLook::named)
+        .filter(|l| *l != BuiltinLook::Default);
     let font = section
         .map(|l| l.frit.clone())
         .filter(|f| !f.is_empty())
+        .or_else(|| {
+            let first = built_in?.chain(false).first()?;
+            Some(first.font.name().to_owned())
+        })
         .map_or_else(
             || words::FONT_SET_FROM_CONF.to_owned(),
             |f| words::font_set_box(&f),
         );
-    let look = match (&path.look, section) {
-        (None, _) => words::DEFAULT_LOOK.to_owned(),
-        (Some(l), Some(_)) => words::look_box(l),
-        (Some(l), None) => words::look_box(&words::missing_look(l)),
+    let look = match &path.look {
+        None => words::DEFAULT_LOOK.to_owned(),
+        Some(l) if parts::has_look(flow, l) => words::look_box(l),
+        Some(l) => words::look_box(&words::missing_look(l)),
     };
     let displays: Vec<String> = path
         .displays

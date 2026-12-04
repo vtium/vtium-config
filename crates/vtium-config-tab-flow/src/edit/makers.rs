@@ -14,12 +14,15 @@
 //! - ADR-1403 D7, "Templates and the part makers": the makers' headings,
 //!   questions, choices and words, and what a choice makes.
 //! - ADR-1403 D7, "The nothing choices": No input and Nowhere.
+//! - ADR-1204 D16: the built-in looks, which the Look maker offers
+//!   beside the draft's own.
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::ui::{Action, Change, Command};
 use vtium_config_widgets::canvas::{cells, fit};
 use vtium_config_widgets::roles::Role;
+use vtium_settings::looks::BuiltinLook;
 
 use super::card::Card;
 use super::pickers::{self, Pick, Picker};
@@ -101,7 +104,8 @@ const DISPLAY_KEYS: [&str; 4] = ["edid", "connector", "connector-path", "card"];
 
 /// The choices of the maker of `stage`: the whole-kind and nothing parts
 /// first, then the choices that match by one key. `looks` are the names
-/// of the draft's looks, which a terminal can draw with.
+/// of the looks a terminal can draw with besides the default look, as
+/// [`looks`] gives them.
 pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
     use crate::words as w;
     let one = |label: &str, about: &str, make: Make| Choice {
@@ -159,18 +163,22 @@ pub fn choices(stage: Stage, looks: &[String]) -> Vec<Choice> {
             w::DEFAULT_LOOK_DETAIL,
             Make::Part(Piece::Look(None)),
         ))
-        .chain(
-            looks
-                .iter()
-                .map(|l| one(l, w::LOOK, Make::Part(Piece::Look(Some(l.clone()))))),
-        )
+        .chain(looks.iter().map(|l| {
+            let about = if BuiltinLook::named(l).is_some() {
+                crate::words::BUILT_IN_LOOK
+            } else {
+                w::LOOK
+            };
+            one(l, about, Make::Part(Piece::Look(Some(l.clone()))))
+        }))
         .collect(),
     }
 }
 
-/// The names of the looks `model`'s draft holds.
+/// The names of the looks a terminal of `model`'s draft can choose
+/// besides the default look: the draft's own, then the built-in looks.
 pub fn looks(model: &Model) -> Vec<String> {
-    model.flow.looks.iter().map(|l| l.name.clone()).collect()
+    parts::looks(&model.flow)
 }
 
 /// The rows above a maker's first choice: the breadcrumb, a blank row and
