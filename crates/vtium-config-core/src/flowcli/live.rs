@@ -8,18 +8,30 @@
 //! from printing those lines a second time once `apply` ends, when it
 //! passes on all `apply` printed.
 //!
+//! A Ctrl-C at the terminal reaches the command as well as `apply`, which
+//! ends the trial in order before `k` and goes on to its end after it. So
+//! the command holds the signals that end it while each child runs
+//! ([`Held`]), and once `apply` ends it reports how the install went and,
+//! after `k`, keeps the install's records, History among them.
+//!
 //! References:
-//! - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N" until vtium shows the trial, then counts down.
+//! - ADR-1401 D12, its note of 2026-12-03: `apply` says "Switch to VT N" until vtium shows the trial, then counts down; Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium`.
 
 use std::cell::RefCell;
 use std::ffi::OsString;
 use std::io::{self, BufRead, Write};
+use std::time::Duration;
+
+use nix::sys::signal::SigSet;
+use vtium_platform::calloop::EventLoop;
+use vtium_platform::calloop::signals::{Signal, Signals};
 
 /// Runs `argv` as [`crate::drafts::run_child`] runs it, its standard input
 /// the terminal's, so sudo can ask for the password, and writes each line
 /// the child prints, on its standard output or its error output, to
-/// `live` as it comes, and to `shown`. Says whether it succeeded, and what
-/// it printed.
+/// `live` as it comes, and to `shown`, with the signals that end the
+/// command held while it runs ([`Held`]). Says whether it succeeded, and
+/// what it printed.
 pub(super) fn run(
     argv: &[OsString],
     live: &mut dyn Write,
@@ -40,6 +52,7 @@ pub(super) fn run(
         .stdout(write.try_clone()?)
         .stderr(write);
     let mut child = command.spawn()?;
+    let _held = Held::new();
     // the command holds the pipe's write ends, which must close for the
     // read to end once the child has
     drop(command);
@@ -63,11 +76,38 @@ pub(super) fn run(
     ))
 }
 
+/// Runs `argv` as [`crate::drafts::run_child`] runs it, and hands back
+/// what it printed once it ends, with the signals that end the command
+/// held while it runs ([`Held`]).
+fn run_unseen(argv: &[OsString]) -> io::Result<(bool, String)> {
+    let argv = crate::host::argv(argv)?;
+    let Some((program, args)) = argv.split_first() else {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            crate::words::NO_INSTALL_COMMAND,
+        ));
+    };
+    let child = std::process::Command::new(program)
+        .args(args)
+        .stdin(std::process::Stdio::inherit())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()?;
+    let _held = Held::new();
+    let ran = child.wait_with_output()?;
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&ran.stdout),
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    Ok((ran.status.success(), said))
+}
+
 /// Runs `install`, an install that runs `apply`, with the runner each
 /// command that installs passes it: at a terminal, where standard output
 /// is one, [`run`], so the person reads each line `apply` prints as it
 /// comes, "Switch to VT N" and the seconds left to press `k` among them;
-/// otherwise [`crate::drafts::run_child`], which hands back what `apply`
+/// otherwise [`run_unseen`], which hands back what `apply`
 /// printed once it ends. `out` is where the install writes.
 ///
 /// References:
@@ -89,13 +129,67 @@ fn installing_to<T>(
     install: impl FnOnce(crate::apply::Runner<'_>, &mut dyn Write) -> T,
 ) -> T {
     let Some(live) = live else {
-        return install(&mut crate::drafts::run_child, out);
+        return install(&mut run_unseen, out);
     };
     let _ = out.flush();
     let shown = RefCell::new(Vec::new());
     let mut run = |argv: &[OsString]| run(argv, &mut *live, &shown);
     let mut out = Unshown { out, shown: &shown };
     install(&mut run, &mut out)
+}
+
+/// SIGINT, SIGTERM and SIGHUP, held in this thread while a child of the
+/// install runs, so that a Ctrl-C at the terminal, which reaches the
+/// command as well as `apply`, does not end the command while `apply`
+/// goes on. `apply` hears the signal itself: before `k` it ends the trial
+/// and fails, and after `k` it writes the files and takes the step on the
+/// VTs all the same. Either way the command then reports what `apply`
+/// did, and after `k` keeps the install's records. When it is dropped, it
+/// takes each of these signals that came, which nothing then acts on, as
+/// `apply` takes those that come after `k`, and puts back the thread's
+/// mask as it was. It holds them once the child has started, since a
+/// child inherits the signals its parent holds, and `apply` must hear the
+/// Ctrl-C itself.
+///
+/// Where the signals cannot be held, the child runs all the same, as it
+/// did before the command held them.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium` and sends `installed`.
+struct Held {
+    /// `None` only while it is dropped.
+    events: Option<EventLoop<'static, ()>>,
+    /// The thread's signal mask before it held the signals.
+    before: SigSet,
+}
+
+impl Held {
+    fn new() -> Option<Held> {
+        let before = SigSet::thread_get_mask().ok()?;
+        let events: EventLoop<'static, ()> = EventLoop::try_new().ok()?;
+        let signals = Signals::new(&[Signal::SIGINT, Signal::SIGTERM, Signal::SIGHUP]).ok()?;
+        let held = Held {
+            events: Some(events),
+            before,
+        };
+        held.events
+            .as_ref()?
+            .handle()
+            .insert_source(signals, |_, _, _| {})
+            .ok()?;
+        Some(held)
+    }
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        if let Some(mut events) = self.events.take() {
+            let _ = events.dispatch(Some(Duration::ZERO), &mut ());
+            // calloop takes the signals out of the mask as it drops them
+            drop(events);
+        }
+        let _ = self.before.thread_set_mask();
+    }
 }
 
 /// A writer that passes on to `out` everything but what [`run`] already
@@ -152,6 +246,102 @@ mod tests {
         let mut out = Vec::new();
         assert!(installing_to(None, &mut out, apply));
         assert_eq!(String::from_utf8_lossy(&out), "trial wait 3\ndone\n");
+    }
+
+    /// A terminal that, as it shows the line `trial kept`, gets SIGINT,
+    /// sent to this thread alone, as a Ctrl-C at the terminal reaches the
+    /// command while `apply` runs after `k`.
+    struct CtrlCAfterK(Vec<u8>);
+
+    impl Write for CtrlCAfterK {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if buf.starts_with(b"trial kept") {
+                use nix::sys::pthread::{pthread_kill, pthread_self};
+                pthread_kill(pthread_self(), nix::sys::signal::Signal::SIGINT).unwrap();
+            }
+            self.0.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// Whether SIGINT is in this thread's signal mask.
+    fn int_held() -> bool {
+        nix::sys::signal::SigSet::thread_get_mask()
+            .unwrap()
+            .contains(nix::sys::signal::Signal::SIGINT)
+    }
+
+    // A Ctrl-C at the terminal after k reaches the command as well as
+    // apply. The command holds it while apply runs, so it does not die of
+    // it: once apply ends, the install goes on to keep its records, as
+    // History, and the signal ends nothing. The thread's mask is as it was
+    // before: SIGINT not held where it was not, held where it was. apply
+    // starts with no signal the command held for it, so it hears the
+    // Ctrl-C itself.
+    //
+    // References:
+    // - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and after `kept`, apply writes `/etc/vtium` and sends `installed`.
+    #[test]
+    fn a_ctrl_c_while_apply_runs_does_not_end_the_install() {
+        use nix::sys::signal::{SigSet, Signal};
+        let apply = |run: crate::apply::Runner<'_>, out: &mut dyn Write| {
+            // the child prints its own mask of held signals
+            let argv = [
+                "sh".into(),
+                "-c".into(),
+                "echo trial kept 3; grep SigBlk /proc/self/status; echo installed".into(),
+            ];
+            let (ok, said) = run(&argv).unwrap();
+            let _ = write!(out, "{said}");
+            let _ = writeln!(out, "History keeps the file it replaced.");
+            ok
+        };
+        for held_before in [false, true] {
+            let mut mask = SigSet::empty();
+            mask.add(Signal::SIGINT);
+            if held_before {
+                mask.thread_block().unwrap();
+            } else {
+                mask.thread_unblock().unwrap();
+            }
+            let (mut live, mut out) = (CtrlCAfterK(Vec::new()), Vec::new());
+            assert!(installing_to(Some(&mut live), &mut out, apply));
+            // the child holds only what the caller held: SIGINT is 0x2 there
+            let blk = if held_before { 2 } else { 0 };
+            assert_eq!(
+                String::from_utf8_lossy(&live.0),
+                format!("trial kept 3\nSigBlk:\t{blk:016x}\ninstalled\n")
+            );
+            assert_eq!(
+                String::from_utf8_lossy(&out),
+                "History keeps the file it replaced.\n"
+            );
+            assert_eq!(int_held(), held_before);
+        }
+        let mut mask = SigSet::empty();
+        mask.add(Signal::SIGINT);
+        mask.thread_unblock().unwrap();
+    }
+
+    // Away from a terminal, the child also starts with no signal held, so
+    // apply hears a Ctrl-C itself, and its outputs come back once it ends,
+    // its standard output first; the thread's mask is as it was.
+    #[test]
+    fn away_from_a_terminal_apply_starts_with_no_signal_held() {
+        let before = nix::sys::signal::SigSet::thread_get_mask().unwrap();
+        let argv = [
+            "sh".into(),
+            "-c".into(),
+            "echo held >&2; grep SigBlk /proc/self/status".into(),
+        ];
+        let (ok, said) = run_unseen(&argv).unwrap();
+        assert!(ok);
+        assert_eq!(said, "SigBlk:\t0000000000000000\nheld\n");
+        assert_eq!(nix::sys::signal::SigSet::thread_get_mask().unwrap(), before);
     }
 
     // Each line the child prints reaches the person as it comes, both its

@@ -218,6 +218,53 @@ mod tests {
         assert_eq!(ends(&w), [false; 5]);
     }
 
+    // The key table's node of the trial screen says what the loop does
+    // with each key: the keys of its row that ends the trial end it while
+    // it runs and do nothing once k kept it, and k and any other key do
+    // nothing in vtium-config, since k counts on the trial's VT alone.
+    //
+    // References:
+    // - ADR-1401 D12, its note of 2026-12-03: Ctrl-C ends the trial, and k on the trial's VT keeps it.
+    #[test]
+    #[expect(clippy::expect_used, reason = "a test fails by panicking")]
+    fn the_trial_screen_s_node_names_the_keys_the_loop_reads() {
+        use vtium_config_widgets::contract;
+        let node = contract::node(super::super::TRIAL_NODE).expect("the trial screen's node");
+        let rows: Vec<&str> = node.rows().map(|r| r.id).collect();
+        assert_eq!(
+            rows,
+            [
+                "esc.layer.save-trial",
+                "k.layer.save-trial",
+                "other.layer.save-trial"
+            ]
+        );
+        let keys = |id: &str| -> Vec<Key> {
+            let row = contract::row(id).expect("the row");
+            assert_eq!(row.state, "layer:save-trial", "{id}");
+            row.key.split(", ").filter_map(Key::named).collect()
+        };
+        let ends = keys("esc.layer.save-trial");
+        assert_eq!(ends, [Key::ESCAPE, Key::ctrl('c')]);
+        let k = keys("k.layer.save-trial");
+        assert_eq!(k, [Key::char('k')]);
+        let now = crate::port::wake::now();
+        let mut w = Watching::default();
+        for line in ["trial wait 3", "trial shown 3"] {
+            w.heard(Some(line), now);
+            for key in &ends {
+                assert!(w.stops(key), "{line}: {key:?}");
+            }
+            for key in k.iter().chain(&[Key::char('q'), Key::plain(Code::Enter)]) {
+                assert!(!w.stops(key), "{line}: {key:?}");
+            }
+        }
+        w.heard(Some("trial kept 3"), now);
+        for key in &ends {
+            assert!(!w.stops(key), "after k: {key:?}");
+        }
+    }
+
     // Each trial line reaches Save as the step it names, and the count
     // from `trial shown N` goes down a second at a time by the clock, and
     // stops once the trial ends.

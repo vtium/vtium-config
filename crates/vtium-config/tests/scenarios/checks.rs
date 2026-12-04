@@ -491,7 +491,7 @@ pub fn acted(before: &[String], after: &[String], step: &Step) -> bool {
 }
 
 /// The nodes no state of the walk reaches yet, each with the reason.
-const WAITING: [(&str, &str); 9] = [
+const WAITING: [(&str, &str); 10] = [
     ("flow.card.list", FLOW_LEVELS),
     ("flow.maker.picker", FLOW_LEVELS),
     ("flow.maker.picker.typing", FLOW_LEVELS),
@@ -502,6 +502,10 @@ const WAITING: [(&str, &str); 9] = [
     ("any.question.window-ops", ASKED_AS_CONFIRM),
     ("any.save.changed", CHANGED_ON_DISK),
     ("any.save.settle", CHANGED_ON_DISK),
+    (
+        "any.save.trial",
+        "the TUI is there only while the loop watches the trial that apply runs on a vtium, and the stand-in privileged step runs no trial",
+    ),
     (
         "any.editor",
         "the TUI is there only while the loop has stepped aside for the editor, which the stand-in loop answers at once",

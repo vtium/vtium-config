@@ -78,6 +78,7 @@ flowchart LR
     any_save_changed["any.save.changed"]
     any_save_restart["any.save.restart"]
     any_save_done["any.save.done"]
+    any_save_trial["any.save.trial"]
     any_changes["any.changes"]
     any_editor["any.editor"]
     any_question_edit_again["any.question.edit-again"]
@@ -151,6 +152,7 @@ flowchart LR
     any_save --> any_save_changed
     any_save --> any_save_restart
     any_save --> any_save_done
+    any_save --> any_save_trial
     any --> any_changes
     any --> any_editor
     any --> any_question_edit_again
@@ -1971,11 +1973,11 @@ Save's review: the lines of vtium.conf that saving changes, the font sets and ac
 
 **Open it:** Ctrl-S on a tab, File › Save, or Ctrl-S in any.changes.
 
-**Leave it:** Ctrl-S or Enter saves and goes to any.save.done; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
+**Leave it:** Ctrl-S or Enter saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; where the save writes the system's file and vtium runs, or is to start, on a VT, it asks any.save.restart first; where the check refuses the file it asks any.question.confirm first; where a font set lacks a font, the review lists it first and f goes to looks.new-frit on that font set; Esc goes back without saving.
 
 | Key | Shown as | What it does |
 |---|---|---|
-| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. |
+| Ctrl-S, Enter | Save | Saves. vtium-config checks the configuration. Where the save writes the system's file and vtium runs, it asks first whether to restart vtium, and sudo then asks for your password once before it writes /etc/vtium/vtium.conf. Where vtium check-config refuses the file, it asks first whether to save anyway. Where vtium runs on a VT, the save tries the new configuration there before it writes the files: switch to that VT and press [k] within 10 seconds to keep it. Without [k], that VT goes back and nothing is saved. |
 | w | Whole file | Shows the whole file, or only the changes again. |
 | Esc | Cancel | Cancels, and changes nothing. |
 | f | Go to the font set | Where a font set the save installs or a look uses names a font this machine lacks, goes to that font set: its form opens with the highlight on the role that names the font. Nothing is saved. |
@@ -2021,7 +2023,7 @@ Save's question before sudo: whether to restart vtium so that the new file appli
 
 **Open it:** Ctrl-S or Enter on any.save, or y on any.question.confirm's Save anyway, where the save writes /etc/vtium/vtium.conf, a font set or a color scheme and vtium runs, or is to start, on a VT.
 
-**Leave it:** Y or n saves and goes to any.save.done; Esc goes back to any.save and saves nothing.
+**Leave it:** Y or n saves and goes to any.save.done, through any.save.trial where vtium runs on a VT; Esc goes back to any.save and saves nothing.
 
 | Key | Shown as | What it does |
 |---|---|---|
@@ -2040,7 +2042,7 @@ Save's question before sudo: whether to restart vtium so that the new file appli
 
 Save's last screen: what the save did, in vtium-config's words: the file it saved and where vtium now runs with it, that vtium was not restarted, or what failed and what to do; [o] shows everything the save printed.
 
-**Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart.
+**Open it:** Every save, once its privileged step ends: Ctrl-S or Enter on any.save, or y or n on any.save.restart, and after any.save.trial once its trial ends.
 
 **Leave it:** Enter or Esc goes back to the tab, with the done line on its message row.
 
@@ -2058,6 +2060,20 @@ Save's last screen: what the save did, in vtium-config's words: the file it save
 | Ctrl-Y | - | Does nothing here. |
 | F1 | Help | Opens help for what is highlighted: the full text of a line the screen cut to one line, or of a message that ends with (F1). Otherwise lists every key of this screen. |
 | Ctrl-F, ? | Find | Opens Find above what is open here, which offers no search of its own. [Esc] from Find comes back here, and [Enter] on a match closes what is open and goes to the item. |
+
+## `any.save.trial`
+
+Save's trial screen, while the save tries the new configuration on a running vtium before it writes the files: the VT to switch to, then the seconds left to press [k] there, and that [Esc] here ends the trial.
+
+**Open it:** Ctrl-S or Enter on any.save, or y or n on any.save.restart, where the save installs onto a vtium that runs on a VT, which tries the new configuration on one VT first.
+
+**Leave it:** K on the trial's VT keeps the trial, and the save goes on to any.save.done; Esc or Ctrl-C here, another key on the trial's VT, or the end of the count without k ends the trial and goes to any.save.done, which says that nothing was saved.
+
+| Key | Shown as | What it does |
+|---|---|---|
+| Esc, Ctrl-C | - | While the trial runs, ends it: the vtium on the trial's VT goes back to the configuration it ran before, and nothing is saved. Save's last screen then says so, and your changes stay. Once [k] has kept the trial, does nothing, and vtium-config waits while the save writes the files. |
+| k | - | Does nothing here. On the trial's VT, once it shows the new configuration, [k] keeps the trial, and the save goes on to write the files. Any other key there ends the trial at once, as the end of its 10 seconds does. |
+| any other key | - | Does nothing while the save runs. A key meant for the trial's VT does nothing here. |
 
 ## `any.changes`
 
