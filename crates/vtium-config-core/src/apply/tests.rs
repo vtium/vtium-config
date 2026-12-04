@@ -1813,3 +1813,46 @@ fn a_failed_early_write_takes_back_the_files_added_before_it() {
     );
     assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=12\n");
 }
+
+/// A lock on the configuration directory released while apply waits for
+/// it, as when a forked child drops its copy of the descriptor, lets
+/// apply go on; a lock held past the wait refuses.
+#[test]
+fn a_lock_released_within_the_wait_lets_apply_go_on() {
+    use rustix::fs::{FlockOperation, Mode, OFlags, flock};
+    let base = trusted_base("lockwait");
+    std::fs::create_dir_all(base.join("etc")).unwrap();
+    let targets = Targets {
+        configdir: base.join("etc"),
+        frits: Ok(base.join("fonts")),
+        vtium: "/bin/true".into(),
+    };
+    let held = || {
+        let fd = rustix::fs::open(
+            base.join("etc"),
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+            Mode::empty(),
+        )
+        .unwrap();
+        flock(&fd, FlockOperation::NonBlockingLockExclusive).unwrap();
+        fd
+    };
+    let brief = held();
+    let release = std::thread::spawn(move || {
+        std::thread::sleep(super::install::ALONE_WAIT / 4);
+        drop(brief);
+    });
+    let got = super::install::alone(&targets);
+    release.join().unwrap();
+    assert!(
+        matches!(got, Ok(Some(_))),
+        "a lock released within the wait is taken"
+    );
+    drop(got);
+    let _long = held();
+    assert_eq!(
+        super::install::alone(&targets).map(|fd| fd.is_some()),
+        Err(words::ANOTHER_APPLY.to_owned()),
+        "a lock held past the wait refuses"
+    );
+}

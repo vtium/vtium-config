@@ -49,7 +49,12 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
 /// `Err` where another `apply` holds it. `None` where there is no
 /// configuration directory, so no file in it can be written over, and a
 /// folder whose file system takes no lock is used without one.
-fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
+///
+/// A lock still held is tried again for [`ALONE_WAIT`] before `Err`: a
+/// child that a process forks holds a copy of the process's descriptors,
+/// the lock's among them, until the child runs its program, so a lock
+/// just released can stay held for that moment.
+pub(super) fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
     use rustix::fs::{FlockOperation, flock};
     let Ok(dir) = rustix::fs::open(
         &targets.configdir,
@@ -58,12 +63,23 @@ fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
     ) else {
         return Ok(None);
     };
-    match flock(&dir, FlockOperation::NonBlockingLockExclusive) {
-        Ok(()) => Ok(Some(dir)),
-        Err(rustix::io::Errno::WOULDBLOCK) => Err(words::ANOTHER_APPLY.to_owned()),
-        Err(_) => Ok(None),
+    let until = std::time::Instant::now() + ALONE_WAIT;
+    loop {
+        match flock(&dir, FlockOperation::NonBlockingLockExclusive) {
+            Ok(()) => return Ok(Some(dir)),
+            Err(rustix::io::Errno::WOULDBLOCK) if std::time::Instant::now() < until => {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            Err(rustix::io::Errno::WOULDBLOCK) => return Err(words::ANOTHER_APPLY.to_owned()),
+            Err(_) => return Ok(None),
+        }
     }
 }
+
+/// How long [`alone`] tries a held lock again before it refuses: far
+/// longer than a forked child holds a copy of it, and short enough that
+/// a second install is refused at once to a person.
+pub(super) const ALONE_WAIT: std::time::Duration = std::time::Duration::from_millis(200);
 
 /// Whether the batch file `target` that this install writes for
 /// `targets` starts from the list of a fresh install: it is the system's,
