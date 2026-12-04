@@ -1818,6 +1818,10 @@ fn a_failed_early_write_takes_back_the_files_added_before_it() {
 /// it, as when a forked child drops its copy of the descriptor, lets
 /// apply go on; a lock held past the wait refuses.
 #[test]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the test releases the lock a quarter of the wait later, as a forked child would"
+)]
 fn a_lock_released_within_the_wait_lets_apply_go_on() {
     use rustix::fs::{FlockOperation, Mode, OFlags, flock};
     let base = trusted_base("lockwait");

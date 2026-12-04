@@ -63,17 +63,28 @@ pub(super) fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
     ) else {
         return Ok(None);
     };
-    let until = std::time::Instant::now() + ALONE_WAIT;
+    let mut waited = std::time::Duration::ZERO;
     loop {
         match flock(&dir, FlockOperation::NonBlockingLockExclusive) {
             Ok(()) => return Ok(Some(dir)),
-            Err(rustix::io::Errno::WOULDBLOCK) if std::time::Instant::now() < until => {
-                std::thread::sleep(std::time::Duration::from_millis(10));
+            Err(rustix::io::Errno::WOULDBLOCK) if waited < ALONE_WAIT => {
+                waited += lock_pause();
             }
             Err(rustix::io::Errno::WOULDBLOCK) => return Err(words::ANOTHER_APPLY.to_owned()),
             Err(_) => return Ok(None),
         }
     }
+}
+
+/// One pause of [`alone`]'s wait for a held lock, and how long it was.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the install lock's wait is bounded in time: a forked child holds its copy of the lock only until it runs its program"
+)]
+fn lock_pause() -> std::time::Duration {
+    let step = std::time::Duration::from_millis(10);
+    std::thread::sleep(step);
+    step
 }
 
 /// How long [`alone`] tries a held lock again before it refuses: far
