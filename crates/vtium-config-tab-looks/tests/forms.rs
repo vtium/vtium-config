@@ -482,7 +482,11 @@ fn n_makes_a_look_as_one_change_and_types_its_name() {
         let mut shared = build();
         let mut tab = Looks::new(true);
         screen(&tab, &shared, 100, 30, true);
-        go_to(&mut tab, &shared, |i| matches!(i, Item::Look(_)));
+        go_to(
+            &mut tab,
+            &shared,
+            |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+        );
         let made = act(&mut tab, &shared, "n.view.looks");
         let change = one_change(&made);
         assert!(
@@ -552,7 +556,11 @@ fn r_asks_before_it_deletes_a_look_and_only_the_yes_deletes_it() {
         let mut shared = build();
         let mut tab = Looks::new(true);
         screen(&tab, &shared, 100, 30, true);
-        go_to(&mut tab, &shared, |i| matches!(i, Item::Look(_)));
+        go_to(
+            &mut tab,
+            &shared,
+            |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+        );
         let Some(Item::Look(name)) = tab.highlighted(&shared) else {
             panic!("{machine}: no look");
         };
@@ -582,7 +590,11 @@ fn the_questions_fit_the_message_line_at_80_columns() {
     let shared = vtium_config_core::fixture::padnoir::shared();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
-    go_to(&mut tab, &shared, |i| matches!(i, Item::Look(_)));
+    go_to(
+        &mut tab,
+        &shared,
+        |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+    );
     let (question, _) = asked(&act(&mut tab, &shared, "r.view.looks"));
     assert_eq!(
         question,
@@ -670,7 +682,7 @@ fn r_marks_a_font_set_for_removal_and_r_again_takes_the_mark_back() {
 /// pointer pictures, an active theme, and what Space says on that theme.
 fn pointer_used(shared: &Shared) -> (Shared, Vec<Command>) {
     let mut shared2 = vtium_config_core::fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].name.clone();
+    let look = common::own_look(shared).name;
     let done = shared2.change(Change::new(
         "pointer",
         Edit::Conf(vec![ConfEdit::LookKey {

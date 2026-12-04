@@ -9,7 +9,7 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
-                                                                                                    
+   Smallest cell  any                                                                               
  Saving applies a size to the consoles at once.                                                     
                                                                                                     
  Fonts by role                                                                         ● all active 
@@ -71,7 +71,7 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
-                                                                                
+   Smallest cell  any                                                           
  Saving applies a size to the consoles at once.                                 
                                                                                 
  Fonts by role                                                     ● all active 
@@ -123,7 +123,7 @@
    Color scheme   legacy, from vtium.conf                                                           
    vtlook         No filter                                                                         
    Pointer theme  vtium's own pictures, from vtium.conf                                             
-                                                                                                    
+   Smallest cell  any                                                                               
  Saving applies a size to the consoles at once.                                                     
                                                                                                     
  Fonts by role                                                                         ● all active 
@@ -185,7 +185,7 @@
    Color scheme   legacy, from vtium.conf                                       
    vtlook         No filter                                                     
    Pointer theme  vtium's own pictures, from vtium.conf                         
-                                                                                
+   Smallest cell  any                                                           
  Saving applies a size to the consoles at once.                                 
                                                                                 
  Fonts by role                                                     ● all active 

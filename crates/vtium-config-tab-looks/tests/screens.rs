@@ -84,7 +84,7 @@ fn check_searching(
 
 /// The first look of the machine.
 fn a_look(i: &Item) -> bool {
-    matches!(i, Item::Look(_))
+    matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none())
 }
 
 /// Opens the first look's card and highlights its line `line`.
@@ -219,6 +219,33 @@ fn a_look_s_card_shows_its_lines_and_its_fonts_by_role() {
     );
 }
 
+/// A built-in look beside the list and on its own card: marked built in,
+/// its font set line naming the fonts vtium compiles in for it, and its
+/// smallest cell line the cell its first font needs.
+///
+/// References:
+/// - ADR-1204 D16: the built-in looks listed first, each marked built in.
+#[test]
+fn a_built_in_look_shows_the_fonts_vtium_compiles_in() {
+    check_screen(
+        "looks-builtin",
+        &[words::BUILT_IN, words::LINE_MIN_CELL],
+        true,
+        |tab, shared, _, _| {
+            go_to(tab, shared, |i| *i == Item::Look("default".to_owned()));
+        },
+    );
+    check_screen(
+        "looks-builtin-card",
+        &[words::LINE_MIN_CELL, "8x16"],
+        true,
+        |tab, shared, _, _| {
+            go_to(tab, shared, |i| *i == Item::Look("default".to_owned()));
+            act(tab, shared, "enter.view.looks");
+        },
+    );
+}
+
 #[test]
 fn each_line_of_the_card_opens_its_list_box() {
     for (name, line, row, must) in [
@@ -252,7 +279,7 @@ fn what_a_look_still_misses_opens_behind_enter() {
         &[words::STILL_MISSES],
         false,
         |tab, shared, _, _| {
-            card_on(tab, shared, 6);
+            card_on(tab, shared, vtium_config_tab_looks::card::Line::ALL.len());
             act(tab, shared, "enter.layer.look");
         },
     );

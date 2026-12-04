@@ -9,7 +9,7 @@
    Color scheme  │ ○ none, from vtium.conf   │                                                      
    vtlook        │ ○ minspec-16              │                                                      
    Pointer theme │ ● proof                   │tium.conf                                             
-                 │ ○ tiny5                   │                                                      
+   Smallest cell │ ○ tiny5                   │                                                      
  Saving applies a│ ○ vtium-builtin, built in │.                                                     
                  └───────────────────────────┘                                                      
  Fonts by role                                                                     ○ not all active 
@@ -71,7 +71,7 @@
    Color scheme  │ ○ none, from vtium.conf   │                                  
    vtlook        │ ○ minspec-16              │                                  
    Pointer theme │ ● proof                   │tium.conf                         
-                 │ ○ tiny5                   │                                  
+   Smallest cell │ ○ tiny5                   │                                  
  Saving applies a│ ○ vtium-builtin, built in │.                                 
                  └───────────────────────────┘                                  
  Fonts by role                                                 ○ not all active 
@@ -123,7 +123,7 @@
    Color scheme  │ ○ set-02                   │                                                     
    vtlook        │ ○ set-03                   │                                                     
    Pointer theme │ ○ set-04                   │ium.conf                                             
-                 │ ○ set-05                   │                                                     
+   Smallest cell │ ○ set-05                   │                                                     
  Saving applies a│ ○ set-06                   │                                                     
                  │ ○ set-07                   │                                                     
  Fonts by role   │ ○ set-08                   │                                    ○ not all active 
@@ -185,7 +185,7 @@
    Color scheme  │ ○ set-07                   │                                 
    vtlook        │ ○ set-08                   │                                 
    Pointer theme │ ○ set-09                   │ium.conf                         
-                 │ ○ set-10                   │                                 
+   Smallest cell │ ○ set-10                   │                                 
  Saving applies a│ ○ set-11                   │                                 
                  │ ○ set-12                   │                                 
  Fonts by role   │ ○ set-13                   │                ○ not all active 

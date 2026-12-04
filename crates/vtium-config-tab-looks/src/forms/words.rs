@@ -26,27 +26,37 @@ pub fn type_look_name(name: &str) -> String {
     format!("Made the look {name}. Type its name, then press [Enter].")
 }
 
-/// `r` on the row that says the configuration has no look.
-pub const NO_LOOK_TO_DELETE: &str = "The configuration has no look to delete.";
-
 /// The question before `r` deletes the look `name`, which names the
-/// terminals that draw it. The terminals that draw the look `default`
-/// then use vtium.conf's top-level settings, and the others the default
-/// look.
+/// terminals that draw it. Those terminals then draw the built-in look
+/// `default`.
 pub fn delete_question(name: &str, terminals: &[String]) -> String {
-    let then = if name == "default" {
-        "vtium.conf's top-level settings"
-    } else {
-        "the default look"
-    };
     match terminals {
         [] => format!("Delete the look {name}? No terminal uses it."),
-        [one] => format!("Delete the look {name}? The terminal {one} then takes {then}."),
+        [one] => format!("Delete the look {name}? The terminal {one} then takes the default look."),
         many => {
             let names = many.join(", ");
-            format!("Delete the look {name}? The terminals {names} then take {then}.")
+            format!("Delete the look {name}? The terminals {names} then take the default look.")
         }
     }
+}
+
+/// `r` on the built-in look `name`, which vtium-config never deletes.
+pub fn cannot_delete_built_in(name: &str) -> String {
+    format!(
+        "The look {name} is built into vtium, so it stays. [c] makes a look of your own from it."
+    )
+}
+
+/// The name of the change that copies the look `from` into the look
+/// `name`.
+pub fn look_copied(from: &str, name: &str) -> String {
+    format!("copy the look {from} into {name}")
+}
+
+/// What the message line says once `c` has copied the look `from` into
+/// the look `name`.
+pub fn type_copy_name(from: &str, name: &str) -> String {
+    format!("Copied the look {from} into {name}. Type its name, then press [Enter].")
 }
 
 /// The name of the change that deletes a look.
@@ -258,7 +268,8 @@ pub const THIS_CHOICE: &str = "The highlighted choice:";
 /// and the base of the next free name after it.
 pub const NEW_SCHEME_NAME: &str = "new-scheme";
 
-/// The name a copy of the scheme `from` is offered.
+/// The name a copy of the scheme, the font set or the look `from` is
+/// offered, and the base of the next free name after it.
 pub fn copy_name(from: &str) -> String {
     format!("{from}-copy")
 }
@@ -523,6 +534,6 @@ pub fn set_renamed(old: &str, new: &str) -> String {
 /// The naming pane's label of the font set a copy is made from.
 pub const SET_FROM_LABEL: &str = "Copies";
 
-/// What the message line says when Copy, Edit or Rename is pressed on a
-/// look, since they act on a font set.
-pub const SET_KEYS_ON_LOOK: &str = "[c], [e] and [F2] act on a font set. [Enter] edits a look.";
+/// What the message line says when Edit or Rename is pressed on a look,
+/// since they act on a font set.
+pub const SET_KEYS_ON_LOOK: &str = "[e] and [F2] act on a font set. [Enter] edits a look.";

@@ -115,7 +115,7 @@ pub fn detail(shared: &Shared, item: &Item, used: &Used) -> Option<Detail> {
         Item::FontSet(name) => Some(font_set(shared, name, used)),
         Item::Scheme(s) => scheme(shared, s),
         Item::Pointer(at) => pointer(shared, *at),
-        Item::Look(_) | Item::NoLooks => None,
+        Item::Look(_) => None,
     }
 }
 
@@ -189,14 +189,20 @@ const FONT_CELLS: usize = 34;
 /// What draws the font set `name`: whether vtium.conf's top-level
 /// `font-name` names it, which a terminal draws with when vtium.conf has
 /// no look of its look's name, and the looks of the document that draw
-/// it, by their own `font-name` or vtium.conf's.
+/// it, by their own `font-name` or vtium.conf's. A built-in look counts
+/// only where the section that adjusts it names the set: it otherwise
+/// draws the fonts vtium compiles in, or for `default` vtium.conf's,
+/// which the top level already counts.
 pub fn set_users(shared: &Shared, name: &str) -> (bool, Vec<String>) {
     let text = shared.document().text();
     let top = vtium_settings::setting(text, vtium_settings::keys::FONT_NAME.name)
         .is_some_and(|v| v == name);
     let looks = list::looks(text)
         .into_iter()
-        .filter(|l| card::font_set(shared, l).as_deref() == Some(name))
+        .filter(|l| match l.builtin {
+            Some(_) => l.font_set.as_deref() == Some(name),
+            None => card::font_set(shared, l).as_deref() == Some(name),
+        })
         .map(|l| l.name)
         .collect();
     (top, looks)

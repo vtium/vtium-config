@@ -2,31 +2,31 @@
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Looks                            │ New color scheme                                                
+   default · built in             │                                                                 
+   vt-console · built in          │ Name         new-scheme                                         
+   builtin · built in             │ Colors from  legacy                                             
    big · 1 font missing           │                                                                 
- Font sets                        │ Name         new-scheme                                         
-   broken                         │ Colors from  legacy                                             
+ Font sets                        │                                                                 
+   broken                         │ [Enter] keeps it, as one change. [Esc] cancels.                 
    latin1                         │                                                                 
    minspec-16                     │                                                                 
-   proof · 1 font missing         │ [Enter] keeps it, as one change. [Esc] cancels.                 
-   tiny5                          │                                                                 
- Color schemes                    │                                                                 
-   legacy                         │                                                                 
-   vga                            │ ┌ legacy's colors ────────────────────────────────────────────┐ 
-   nord                           │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00   3 ██ #cdcd00  │ 
-   solarized                      │ │  4 ██ #0000ee   5 ██ #cd00cd   6 ██ #00cdcd   7 ██ #e5e5e5  │ 
-   solarized-black                │ │  8 ██ #7f7f7f   9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00  │ 
-   solarized-white                │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff  15 ██ #ffffff  │ 
+   proof · 1 font missing         │                                                                 
+   tiny5                          │ ┌ legacy's colors ────────────────────────────────────────────┐ 
+ Color schemes                    │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00   3 ██ #cdcd00  │ 
+   legacy                         │ │  4 ██ #0000ee   5 ██ #cd00cd   6 ██ #00cdcd   7 ██ #e5e5e5  │ 
+   vga                            │ │  8 ██ #7f7f7f   9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00  │ 
+   nord                           │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff  15 ██ #ffffff  │ 
+   solarized                      │ │                                                             │ 
+   solarized-black                │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   solarized-white                │ │                                                             │ 
    soft-black                     │ │                                                             │ 
-   base16-dark                    │ │  ~/notes $ ls -l todo.txt error done                        │ 
+   base16-dark                    │ │                                                             │ 
    base16-light                   │ │                                                             │ 
    paper                          │ │                                                             │ 
    dusk                           │ │                                                             │ 
    loose                          │ │                                                             │ 
-   broken                         │ │                                                             │ 
- Pointer themes                   │ │                                                             │ 
-   vtium's own pictures           │ │                                                             │ 
-   Adwaita                        │ └─────────────────────────────────────────────────────────────┘ 
-   stray                          │                                                                 
+   broken                         │ └─────────────────────────────────────────────────────────────┘ 
+ Pointer themes                   │                                                                 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 
 -- attributes without color --
@@ -34,7 +34,10 @@
 ....................................................................................................
 .bbbbb..............................bbbbbbbbbbbbbbbbbbb.............................................
 ....................................................................................................
-.bbbbbbbbb..........................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+....................................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+....................................................................................................
+....................................................................................................
+.bbbbbbbbb..........................................................................................
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
@@ -56,34 +59,31 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ....................................................................................................
 .bbbbbbbbbbbbbb.....................................................................................
 ....................................................................................................
-....................................................................................................
-....................................................................................................
-....................................................................................................
 .bbbbbrrrrrrrr.bbbbbbbrrrrrr.bbbbbbbbbbbrrrrrrrr......................................bbbbbbbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
  Looks                    │ New color scheme                                    
+   default · built in     │                                                     
+   vt-console · built in  │ Name         new-scheme                             
+   builtin · built in     │ Colors from  legacy                                 
    big · 1 font missing   │                                                     
- Font sets                │ Name         new-scheme                             
-   broken                 │ Colors from  legacy                                 
+ Font sets                │                                                     
+   broken                 │ [Enter] keeps it, as one change. [Esc] cancels.     
    latin1                 │                                                     
    minspec-16             │                                                     
-   proof · 1 font missing │ [Enter] keeps it, as one change. [Esc] cancels.     
-   tiny5                  │                                                     
- Color schemes            │                                                     
-   legacy                 │                                                     
-   vga                    │ ┌ legacy's colors ────────────────────────────────┐ 
-   nord                   │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00     │ 
-   solarized              │ │  3 ██ #cdcd00   4 ██ #0000ee   5 ██ #cd00cd     │ 
-   solarized-black        │ │  6 ██ #00cdcd   7 ██ #e5e5e5   8 ██ #7f7f7f     │ 
-   solarized-white        │ │  9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00     │ 
-   soft-black             │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff     │ 
-   base16-dark            │ │ 15 ██ #ffffff                                   │ 
-   base16-light           │ │                                                 │ 
-   paper                  │ │  ~/notes $ ls -l todo.txt error done            │ 
-   dusk                   │ └─────────────────────────────────────────────────┘ 
-   loose                  │                                                     
+   proof · 1 font missing │                                                     
+   tiny5                  │ ┌ legacy's colors ────────────────────────────────┐ 
+ Color schemes            │ │  0 ██ #000000   1 ██ #cd0000   2 ██ #00cd00     │ 
+   legacy                 │ │  3 ██ #cdcd00   4 ██ #0000ee   5 ██ #cd00cd     │ 
+   vga                    │ │  6 ██ #00cdcd   7 ██ #e5e5e5   8 ██ #7f7f7f     │ 
+   nord                   │ │  9 ██ #ff0000  10 ██ #00ff00  11 ██ #ffff00     │ 
+   solarized              │ │ 12 ██ #5c5cff  13 ██ #ff00ff  14 ██ #00ffff     │ 
+   solarized-black        │ │ 15 ██ #ffffff                                   │ 
+   solarized-white        │ │                                                 │ 
+   soft-black             │ │  ~/notes $ ls -l todo.txt error done            │ 
+   base16-dark            │ └─────────────────────────────────────────────────┘ 
+   base16-light           │                                                     
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                   [Ctrl+C] Quit 
 -- attributes without color --
@@ -91,7 +91,10 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 .bbbbb......................bbbbbbbbbbbbbbbbbbb.................................
 ................................................................................
-.bbbbbbbbb..................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+............................rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.
+................................................................................
+................................................................................
+.bbbbbbbbb......................................................................
 ................................................................................
 ................................................................................
 ................................................................................
@@ -99,9 +102,6 @@ rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr..............................................
 ................................................................................
 .bbbbbbbbbbbbb..................................................................
 rrrrrrrrrrrrrrrrrrrrrrrrrr......................................................
-................................................................................
-................................................................................
-................................................................................
 ................................................................................
 ................................................................................
 ................................................................................

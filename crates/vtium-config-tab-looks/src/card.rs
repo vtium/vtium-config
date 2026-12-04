@@ -1,7 +1,13 @@
-//! A look's card: its name, font set, size, color scheme, vtlook and
-//! pointer theme, one line each, and below them its fonts by role, each
-//! with its mark. Beside the list the card is a summary of the
-//! highlighted look; Enter opens it over the viewer to edit it.
+//! A look's card: its name, font set, size, color scheme, vtlook,
+//! pointer theme and smallest character cell, one line each, and below
+//! them its fonts by role, each with its mark. Beside the list the card is
+//! a summary of the highlighted look; Enter opens it over the viewer to
+//! edit it.
+//!
+//! A built-in look's card shows the fonts vtium compiles in for it where
+//! no section names one, and keeps its name. A change to a built-in look
+//! writes the `[look NAME]` section that adjusts it, adding the section
+//! where the document has none.
 //!
 //! Each line with choices opens them in the list box under itself. Left
 //! and Right step the line to the choice before or after, and Enter or a
@@ -12,7 +18,9 @@
 //! vtlook vtium.conf's top level sets, and No filter where it sets none,
 //! so No filter writes `vtlook = default` only where the top level sets
 //! another. A value the look sets that the choices lack joins them, so
-//! stepping from it never drops the look's key.
+//! stepping from it never drops the look's key. The smallest cell's line
+//! steps through the usual cells, and Enter lets the person type `any` or
+//! a size such as `8x16`.
 //!
 //! References:
 //! - ADR-1205 D6: a look is assembled by role, and picks its effects through its vtlook and one active pointer theme.
@@ -20,6 +28,8 @@
 //! - ADR-1205 D10: a look picks its own color scheme, a built-in one or an active scheme file.
 //! - ADR-1304 D5: the look's vtlook wins, then the top level's, then the built-in one, which `vtlook = default` names.
 //! - ADR-1403 D11, "The list box": a line's choices open under it, and a kept pick is one change.
+//! - ADR-1204 D16: a built-in look's chain, its protected name, and a section that adjusts it.
+//! - ADR-1304 D7: `min-cell`, the cell a look's font needs, which the card edits.
 
 use std::borrow::Cow;
 
@@ -30,6 +40,7 @@ use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::{Change as UiChange, Command, Shared};
 use vtium_config_widgets::tab::Choices;
 use vtium_settings::keys::Default as KeyDefault;
+use vtium_settings::looks::{BuiltinLook, MinCell, TextFont};
 
 use crate::list::{self, Look};
 use crate::{sizes, words};
@@ -43,16 +54,18 @@ pub enum Line {
     Palette,
     Vtlook,
     Pointer,
+    MinCell,
 }
 
 impl Line {
-    pub const ALL: [Line; 6] = [
+    pub const ALL: [Line; 7] = [
         Line::Name,
         Line::FontSet,
         Line::Size,
         Line::Palette,
         Line::Vtlook,
         Line::Pointer,
+        Line::MinCell,
     ];
 
     /// The look's key the line sets, for a line with choices.
@@ -63,6 +76,7 @@ impl Line {
             Line::Palette => Some("palette"),
             Line::Vtlook => Some("vtlook"),
             Line::Pointer => Some("pointer-theme"),
+            Line::MinCell => Some(vtium_settings::keys::MIN_CELL.name),
             Line::Name => None,
         }
     }
@@ -76,6 +90,7 @@ impl Line {
             Line::Palette => words::LINE_PALETTE,
             Line::Vtlook => words::LINE_VTLOOK,
             Line::Pointer => words::LINE_POINTER,
+            Line::MinCell => words::LINE_MIN_CELL,
         }
     }
 }
@@ -141,11 +156,58 @@ fn top_vtlook(shared: &Shared) -> Option<String> {
         .filter(|v| v != vtium_settings::vtlook::DEFAULT && !v.is_empty())
 }
 
-/// The font set the look draws: its own, else vtium.conf's.
+/// The font set the look draws: its own, else for `vt-console` and
+/// `builtin` the first font vtium compiles in for them, else vtium.conf's,
+/// else for `default` the first font of its chain.
 pub fn font_set(shared: &Shared, look: &Look) -> Option<String> {
-    look.font_set
-        .clone()
-        .or_else(|| vtium_settings::setting(shared.document().text(), "font-name"))
+    let first = |b: BuiltinLook| b.chain(false).first().map(|l| font_name(l.font));
+    let top = || vtium_settings::setting(shared.document().text(), "font-name");
+    match look.builtin {
+        _ if look.font_set.is_some() => look.font_set.clone(),
+        Some(BuiltinLook::Default) => top().or_else(|| first(BuiltinLook::Default)),
+        Some(b) => first(b),
+        None => top(),
+    }
+}
+
+/// The name a look names the text font `font` by as its font set: the
+/// catalog font set of the same name, or the built-in font's own name.
+fn font_name(font: TextFont) -> String {
+    match font {
+        TextFont::Builtin => vtium_font_helper::frit::RESERVED
+            .first()
+            .map_or_else(|| font.name().to_owned(), |n| (*n).to_owned()),
+        font => font.name().to_owned(),
+    }
+}
+
+/// What a built-in look draws its text with where no section names a
+/// font: its chain, less the built-in font that ends every chain, which
+/// `default` gives up to vtium.conf's font where the top level names one. `None` for a look the person wrote, or one
+/// whose section names a font.
+fn compiled(shared: &Shared, look: &Look) -> Option<String> {
+    let b = look.builtin.filter(|_| look.font_set.is_none())?;
+    let top = vtium_settings::setting(shared.document().text(), "font-name");
+    if b == BuiltinLook::Default && top.is_some() {
+        return None;
+    }
+    // the built-in font ends every chain, so the line names it only where
+    // it is the look's one font
+    let chain = b.chain(false);
+    let fonts: Vec<String> = chain
+        .iter()
+        .filter(|l| l.font != TextFont::Builtin || chain.len() == 1)
+        .map(|l| font_name(l.font))
+        .collect();
+    Some(words::chain_shown(&fonts.join(words::CHAIN_THEN)))
+}
+
+/// The cell a built-in look's first font needs where no section sets
+/// one, as the line shows it.
+fn compiled_cell(look: &Look) -> Option<String> {
+    let b = look.builtin.filter(|_| look.min_cell.is_none())?;
+    let cell = b.chain(false).first().map_or(MinCell::Any, |l| l.min_cell);
+    Some(words::cell_built_in(&cell.to_string()))
 }
 
 /// A size as the card shows it: automatic for 0, else in points.
@@ -183,6 +245,7 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
             .clone()
             .filter(|v| v != vtium_settings::vtlook::DEFAULT || top_vtlook(shared).is_some()),
         Line::Pointer => look.pointer.clone(),
+        Line::MinCell => look.min_cell.clone(),
         Line::Name => None,
     }
 }
@@ -192,11 +255,12 @@ pub fn value(shared: &Shared, look: &Look, line: Line) -> Option<String> {
 pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     let mut out = match line {
         Line::Name => Vec::new(),
-        Line::FontSet => font_set_choices(shared),
+        Line::FontSet => font_set_choices(shared, look),
         Line::Size => size_choices(shared, look),
         Line::Palette => palette_choices(shared),
         Line::Vtlook => vtlook_choices(shared),
         Line::Pointer => pointer_choices(shared),
+        Line::MinCell => cell_choices(look),
     };
     let now = value(shared, look, line);
     let mut current = out.iter().position(|c| c.value == now);
@@ -219,16 +283,20 @@ pub fn choices(shared: &Shared, look: &Look, line: Line) -> LineChoices {
     }
 }
 
-/// The font sets a look can name: vtium.conf's first, which leaves the
-/// look's own unset, then each font set the document sees that reads,
-/// which leaves out one the document removes, then the fonts built into
-/// vtium.
-fn font_set_choices(shared: &Shared) -> Vec<Choice> {
-    let top = vtium_settings::setting(shared.document().text(), "font-name");
-    let mut out = vec![Choice::new(
-        words::from_conf(top.as_deref().unwrap_or(words::NONE)),
-        None,
-    )];
+/// The font sets a look can name: vtium.conf's first, or the fonts a
+/// built-in look compiles in, which leaves the look's own unset, then each
+/// font set the document sees that reads, which leaves out one the
+/// document removes, then the fonts built into vtium.
+fn font_set_choices(shared: &Shared, look: &Look) -> Vec<Choice> {
+    let unset = Look {
+        font_set: None,
+        ..look.clone()
+    };
+    let first = compiled(shared, &unset).unwrap_or_else(|| {
+        let top = vtium_settings::setting(shared.document().text(), "font-name");
+        words::from_conf(top.as_deref().unwrap_or(words::NONE))
+    });
+    let mut out = vec![Choice::new(first, None)];
     out.extend(
         list::font_sets(shared)
             .into_iter()
@@ -241,6 +309,37 @@ fn font_set_choices(shared: &Shared) -> Vec<Choice> {
             .map(|n| Choice::new(words::built_in_font(n), Some((*n).to_owned()))),
     );
     out
+}
+
+/// The usual smallest cells a look's font may draw in, after `any`.
+const CELLS: [&str; 5] = ["8x16", "9x18", "10x20", "12x24", "16x32"];
+
+/// The smallest cells a look can state: `any`, or for a built-in look
+/// the cell vtium compiles in, which leaves the look's own unset, then
+/// the usual cells.
+fn cell_choices(look: &Look) -> Vec<Choice> {
+    let unset = Look {
+        min_cell: None,
+        ..look.clone()
+    };
+    let first = compiled_cell(&unset).unwrap_or_else(|| words::CELL_ANY.to_owned());
+    std::iter::once(Choice::new(first, None))
+        .chain(CELLS.iter().map(|c| Choice::new(*c, Some((*c).to_owned()))))
+        .collect()
+}
+
+/// The value of `min-cell` that the typed text `typed` gives: `Ok(None)`
+/// for `any` or nothing, which leaves the key unset, `Ok(Some)` for a size
+/// such as `8x16`, or why the text is not a cell.
+pub fn typed_cell(typed: &str) -> Result<Option<String>, String> {
+    let text = typed.trim();
+    if text.is_empty() || text == words::CELL_ANY {
+        return Ok(None);
+    }
+    match MinCell::parse(text) {
+        Some(cell) => Ok(Some(cell.to_string())),
+        None => Err(words::not_a_cell(text)),
+    }
 }
 
 /// The sizes a look can take: vtium.conf's first, automatic, then the
@@ -371,13 +470,19 @@ fn pointer_value_name(value: &str) -> String {
 pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     match line {
         Line::Name => look.name.clone(),
-        Line::FontSet => match &look.font_set {
-            Some(name) => name.clone(),
-            None => words::from_conf(
+        Line::FontSet => match (&look.font_set, compiled(shared, look)) {
+            (Some(name), _) => name.clone(),
+            (None, Some(chain)) => chain,
+            (None, None) => words::from_conf(
                 vtium_settings::setting(shared.document().text(), "font-name")
                     .as_deref()
                     .unwrap_or(words::NONE),
             ),
+        },
+        Line::MinCell => match (&look.min_cell, compiled_cell(look)) {
+            (Some(own), _) => own.clone(),
+            (None, Some(built_in)) => built_in,
+            (None, None) => words::CELL_ANY.to_owned(),
         },
         Line::Size => look.size.as_deref().map_or_else(
             || words::from_conf(&size_name(&top(shared, "font-size").unwrap_or_default())),
@@ -406,19 +511,35 @@ pub fn shown(shared: &Shared, look: &Look, line: Line) -> String {
     }
 }
 
-/// The change that sets `line`'s key of the look `name` to `value`, or
-/// unsets it with `None`.
-pub fn pick(name: &str, line: Line, value: Option<String>) -> Vec<Command> {
+/// The change that sets `line`'s key of `look` to `value`, or unsets it
+/// with `None`. A built-in look with no section in the document gets the
+/// section that adjusts it, with the key, in the same change; a key unset
+/// on such a look makes no change, since nothing sets it.
+pub fn pick(look: &Look, line: Line, value: Option<String>) -> Vec<Command> {
     let Some(key) = line.key() else {
         return Vec::new();
     };
+    let name = &look.name;
+    let mut edits = Vec::new();
+    if !look.section {
+        if value.is_none() {
+            return Vec::new();
+        }
+        edits.push(ConfEdit::LookAdd {
+            name: name.clone(),
+            frit: None,
+            size: None,
+            vtlook: None,
+        });
+    }
+    edits.push(ConfEdit::LookKey {
+        name: name.clone(),
+        key,
+        value: value.clone(),
+    });
     let change = Change::new(
         words::change_name(key, value.as_deref(), name),
-        Edit::Conf(vec![ConfEdit::LookKey {
-            name: name.to_owned(),
-            key,
-            value,
-        }]),
+        Edit::Conf(edits),
     );
     vec![Command::Change(UiChange::Document(change))]
 }
@@ -437,16 +558,20 @@ pub fn step(shared: &Shared, look: &Look, line: Line, by: isize) -> Vec<Command>
     if Some(to) == c.current {
         return Vec::new();
     }
-    pick(&look.name, line, c.keep(to))
+    pick(look, line, c.keep(to))
 }
 
 /// The change that renames the look `old` to the typed `text`, with every
 /// terminal that draws it, or why the document refuses the name. A name
-/// left as it was makes no change.
+/// left as it was makes no change. A built-in look's name is refused,
+/// since a section of that name would adjust the built-in look.
 pub fn rename(shared: &Shared, old: &str, text: &str) -> Result<Vec<Command>, String> {
     let new = text.trim();
     if new == old {
         return Ok(Vec::new());
+    }
+    if list::builtin(new).is_some() {
+        return Err(words::name_is_built_in(new));
     }
     let edit = Edit::Conf(vec![ConfEdit::LookRename {
         name: old.to_owned(),

@@ -77,7 +77,9 @@ pub fn draw(tab: &Looks, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
 fn list_rows(tab: &Looks, shared: &Shared, area: Rect) -> (Vec<Item>, Vec<Row>, usize) {
     let items = list::items(shared);
     let rows = list::rows(&items, tab.filter.as_ref());
-    let at = rows.iter().position(|r| *r == Row::Item(tab.highlight));
+    let at = rows
+        .iter()
+        .position(|r| *r == Row::Item(tab.highlight.get()));
     let height = usize::from(Panes::of(area).list.height);
     let offset = list::settled(at, tab.offset, height, rows.len());
     (items, rows, offset)
@@ -96,10 +98,14 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
     let panes = Panes::of(area);
     let (items, rows, offset) = list_rows(tab, shared, area);
     let used = shared.fonts.used();
-    let marks = |name: &str| missing::mark(used, name);
+    let text = shared.document().text();
+    let marks = |name: &str| {
+        list::look(text, name)
+            .and_then(|look| list::look_mark(shared, &look, missing::mark(used, name)))
+    };
     let highlight = rows
-        .contains(&Row::Item(tab.highlight))
-        .then_some(tab.highlight);
+        .contains(&Row::Item(tab.highlight.get()))
+        .then_some(tab.highlight.get());
     list::Pane {
         shared,
         items: &items,
@@ -130,24 +136,6 @@ pub(crate) fn list_screen(tab: &Looks, shared: &Shared, buf: &mut Buffer, area: 
                 look_preview(tab, shared, buf, &panes, words::LOOK_PICTURE_TITLE);
                 caption(shared, Some(words::SIZE_APPLIES), buf, &panes, color);
             }
-        }
-        Item::NoLooks => {
-            put(
-                buf,
-                panes.card.x,
-                panes.card.y,
-                words::NO_LOOKS,
-                Role::Heading.style(color).cell(),
-                panes.card,
-            );
-            put(
-                buf,
-                panes.card.x,
-                panes.card.y.saturating_add(2),
-                words::NO_LOOKS_NOTE,
-                Role::Dim.style(color).cell(),
-                panes.card,
-            );
         }
         _ => {
             let Some(d) = resources::detail(shared, item, used) else {
@@ -607,7 +595,7 @@ fn card_screen(
         );
         if let Some(line) = Line::ALL.get(*i) {
             let value = match (&c.open, line) {
-                (CardOpen::Typing(text), Line::Name) => {
+                (CardOpen::Typing(text), Line::Name) | (CardOpen::Cell(text), Line::MinCell) => {
                     let x = rect
                         .x
                         .saturating_add(u16::try_from(LABEL.saturating_add(2)).unwrap_or(0));
@@ -836,7 +824,6 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
         Open::Nothing => {
             let text = match tab.highlighted(shared)? {
                 Item::Look(name) => Some(look_text(shared, &name, used)),
-                Item::NoLooks => Some(words::NO_LOOKS_NOTE.to_owned()),
                 item => resources::detail(shared, &item, used).map(|d| d.text()),
             };
             match (text, caption_text(tab, shared)) {
@@ -846,7 +833,7 @@ pub fn full_text(tab: &Looks, shared: &Shared) -> Option<String> {
             }
         }
         Open::Card(c) => match &c.open {
-            CardOpen::Typing(_) => None,
+            CardOpen::Typing(_) | CardOpen::Cell(_) => None,
             CardOpen::Missing { .. } => Some(misses_lines(shared, &c.name, usize::MAX).join("\n")),
             CardOpen::List { .. } | CardOpen::Nothing => {
                 let look = list::look(shared.document().text(), &c.name)?;
@@ -877,6 +864,11 @@ fn look_text(shared: &Shared, name: &str, used: &Used) -> String {
             card::shown(shared, &look, *line)
         ));
     }
+    for layer in list::partial(shared, &look) {
+        out.push('\n');
+        out.push_str(&words::partial_stack(&layer));
+        out.push('\n');
+    }
     out.push('\n');
     out.push_str(words::FONTS_BY_ROLE);
     out.push('\n');
@@ -891,9 +883,16 @@ fn look_text(shared: &Shared, name: &str, used: &Used) -> String {
     out
 }
 
-/// A card line in full: its value and its choices.
+/// A card line in full: its value, the key's help text for the smallest
+/// cell, and its choices.
 fn line_text(shared: &Shared, look: &Look, line: Line) -> String {
     let mut out = format!("{}: {}", line.label(), card::shown(shared, look, line));
+    if line == Line::MinCell {
+        for paragraph in vtium_settings::keys::MIN_CELL.paragraphs() {
+            out.push_str("\n\n");
+            out.push_str(paragraph);
+        }
+    }
     let c = card::choices(shared, look, line);
     if !c.choices.is_empty() {
         out.push_str("\n\n");
@@ -955,7 +954,6 @@ pub fn find_item(shared: &Shared, item: &Item, index: usize, used: &Used) -> Fin
                 })
                 .unwrap_or_default(),
         ),
-        Item::NoLooks => (words::KIND_LOOK, String::new()),
     };
     FindItem {
         name,

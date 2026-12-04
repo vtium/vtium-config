@@ -1,23 +1,29 @@
-//! The Looks tab's list: the looks of the open configuration, then the
-//! font sets, the color schemes and the pointer themes, each group under
-//! its heading, and the pane at the left that draws them.
+//! The Looks tab's list: the looks, then the font sets, the color
+//! schemes and the pointer themes, each group under its heading, and the
+//! pane at the left that draws them.
 //!
-//! A look is a `[look NAME]` section of vtium.conf. Each look's row
-//! carries the mark `· 2 fonts not active` where its fonts are not all
-//! active, so the gap shows before the console draws without them. The
-//! font sets are the installed ones and those the document adds; one the
-//! document removes keeps its row with the word that says so. The color
-//! schemes are the built-in ones, then the scheme files found, then the
-//! schemes of the person's own that only the document adds, and each one
-//! the document adds, changes or removes says so in its row. The pointer
-//! themes are those found. Every item is read from the document
-//! and from the resources found when vtium-config started, so moving
-//! through the list reads no folder.
+//! The looks are vtium's three built-in looks, `default`, `vt-console`
+//! and `builtin`, then the `[look NAME]` sections of the open
+//! configuration. A built-in look's row says that it is built in, and a
+//! section with a built-in look's name shows as that look adjusted, not as
+//! a look of its own, because such a section only sets keys on top of the
+//! built-in look. Each look's row carries the mark `· 2 fonts not active`
+//! where its fonts are not all active, so the gap shows before the console
+//! draws without them, and a mark where its font set names a CJK layer
+//! with no `unifont` layer after it. The font sets are the installed ones
+//! and those the document adds; one the document removes keeps its row
+//! with the word that says so. The color schemes are the built-in ones,
+//! then the scheme files found, then the schemes of the person's own that
+//! only the document adds, and each one the document adds, changes or
+//! removes says so in its row. The pointer themes are those found. Every
+//! item is read from the document and from the resources found when
+//! vtium-config started, so moving through the list reads no folder.
 //!
 //! References:
 //! - ADR-1403 D4: a look is a `[look NAME]` section, which a terminal names with `look =`.
 //! - ADR-1403 D11, "The tabs' layouts", the Looks bullet: the list in four groups at the left.
 //! - ADR-1403 D11, "Fonts the configuration uses but has not activated": a look's own mark in its row.
+//! - ADR-1204 D16: the built-in looks listed first, a section of their name adjusting them, and the mark of a partial layer stack.
 
 use std::collections::BTreeSet;
 
@@ -28,14 +34,23 @@ use vtium_config_widgets::canvas;
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
 
+use vtium_settings::looks::BuiltinLook;
+
 use crate::draw::put;
 use crate::words;
 
-/// One look of the document, with the keys of it that its card shows,
-/// each `None` where the look leaves the key to vtium.conf's top level.
+/// One look: a built-in look, with the keys of the section that adjusts
+/// it where the document has one, or a look of the document. Each key its
+/// card shows is `None` where the look leaves the key to vtium.conf's top
+/// level, or for a built-in look to what vtium compiles in.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Look {
     pub name: String,
+    /// The built-in look of this name, `None` for a look the person wrote.
+    pub builtin: Option<BuiltinLook>,
+    /// Whether the document has a `[look NAME]` section for the look: for
+    /// a built-in look, whether a section adjusts it.
+    pub section: bool,
     pub font_set: Option<String>,
     pub size: Option<String>,
     pub palette: Option<String>,
@@ -43,18 +58,19 @@ pub struct Look {
     /// The look's own `pointer-theme`: the SVG file or cursor theme folder
     /// whose pictures its pointer takes.
     pub pointer: Option<String>,
+    /// The look's own `min-cell`: the smallest character cell its font may
+    /// draw in, `any` where it is `None`.
+    pub min_cell: Option<String>,
 }
 
-/// The looks of vtium.conf's text `text`, in the file's order. A text
-/// whose sections do not read has none.
+/// The looks of vtium.conf's text `text`: the built-in looks in their
+/// order, each with the keys of the section that adjusts it, then the
+/// document's other looks in the file's order. A text whose sections do
+/// not read has the built-in looks alone.
 pub fn looks(text: &str) -> Vec<Look> {
-    let Some(reading) = vtium_settings::sections(text.as_bytes()) else {
-        return Vec::new();
-    };
-    reading
-        .parsed
-        .config
-        .looks
+    let written: Vec<Look> = vtium_settings::sections(text.as_bytes())
+        .map(|reading| reading.parsed.config.looks)
+        .unwrap_or_default()
         .into_iter()
         .map(|l| {
             let value = |key: &str| {
@@ -65,15 +81,40 @@ pub fn looks(text: &str) -> Vec<Look> {
                     .map(|s| s.value.clone())
             };
             Look {
+                builtin: BuiltinLook::named(&l.name),
+                section: true,
                 font_set: value("font-name"),
                 size: value("font-size"),
                 palette: value("palette"),
                 vtlook: l.vtlook.clone(),
                 pointer: value("pointer-theme"),
+                min_cell: value(vtium_settings::keys::MIN_CELL.name),
                 name: l.name,
             }
         })
-        .collect()
+        .collect();
+    let built_in = BuiltinLook::ALL.into_iter().map(|b| {
+        written
+            .iter()
+            .find(|l| l.builtin == Some(b))
+            .cloned()
+            .unwrap_or_else(|| Look {
+                name: b.name().to_owned(),
+                builtin: Some(b),
+                ..Look::default()
+            })
+    });
+    let own: Vec<Look> = written
+        .iter()
+        .filter(|l| l.builtin.is_none())
+        .cloned()
+        .collect();
+    built_in.chain(own).collect()
+}
+
+/// The built-in look named `name`, `None` for a look the person wrote.
+pub fn builtin(name: &str) -> Option<BuiltinLook> {
+    BuiltinLook::named(name)
 }
 
 /// The look named `name` in `text`.
@@ -82,15 +123,70 @@ pub fn look(text: &str, name: &str) -> Option<Look> {
 }
 
 /// The terminals of `text` that draw the look `name`: those whose
-/// `look =` names it, and for `default` those that name none. A text that
-/// runs vtium's built-in terminal has its terminal `console`, which draws
-/// `default`.
+/// `look =` names it, and for `default` those that name none or name a
+/// look the document has no section for. A text that runs vtium's
+/// built-in terminal has its terminal `console`, which draws `default`.
 pub fn users(text: &str, name: &str) -> Vec<String> {
+    let config = vtium_settings::sections(text.as_bytes())
+        .map_or_else(vtium_settings::Config::builtin, |r| r.parsed.config);
     vtium_config_core::ops::heads_run(text)
         .into_iter()
-        .filter(|h| h.look == name)
+        .filter(|h| match config.drawn(h) {
+            vtium_settings::Drawn::Builtin { look, .. } => look.name() == name,
+            vtium_settings::Drawn::Written(l) => l.name == name,
+        })
         .map(|h| h.name)
         .collect()
+}
+
+/// The layers the font set `name` names with its `layer=` lines, in its
+/// order, as the document holds the set.
+pub fn stack(shared: &Shared, name: &str) -> Vec<String> {
+    let Some(text) = crate::sizes::font_set_text(shared, name) else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(text)
+        .lines()
+        .filter_map(|line| {
+            let (key, value) = line.split_once('=')?;
+            (key.trim() == "layer").then(|| value.trim().to_owned())
+        })
+        .collect()
+}
+
+/// The CJK layers of the font set that the look `look` draws with that no
+/// `unifont` layer follows, so the look draws Han, kana and Hangul as
+/// hollow boxes wherever those layers cannot. A built-in look's stack is
+/// always complete, so it has none.
+pub fn partial(shared: &Shared, look: &Look) -> Vec<String> {
+    if look.builtin.is_some() {
+        return Vec::new();
+    }
+    let Some(set) = crate::card::font_set(shared, look) else {
+        return Vec::new();
+    };
+    let layers = stack(shared, &set);
+    vtium_settings::looks::partial_stack(&layers)
+        .into_iter()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The words beside a look in the list: that it is built in, and whether
+/// a section adjusts it; the mark of a partial stack; and `fonts`, the
+/// mark of its fonts that are not all active.
+pub fn look_mark(shared: &Shared, look: &Look, fonts: Option<String>) -> Option<String> {
+    let mut parts = Vec::new();
+    match (look.builtin, look.section) {
+        (Some(_), false) => parts.push(words::BUILT_IN.to_owned()),
+        (Some(_), true) => parts.push(words::BUILT_IN_ADJUSTED.to_owned()),
+        (None, _) => {}
+    }
+    if let Some(first) = partial(shared, look).first() {
+        parts.push(words::partial_mark(first));
+    }
+    parts.extend(fonts);
+    (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
 /// A color scheme of the list.
@@ -108,10 +204,8 @@ pub enum Scheme {
 /// One item of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Item {
-    /// A look of the document, by its name.
+    /// A look, built in or of the document, by its name.
     Look(String),
-    /// The looks group's one row while the document has no look.
-    NoLooks,
     /// A font set, by its name.
     FontSet(String),
     /// A color scheme.
@@ -133,7 +227,7 @@ impl Item {
     /// The group the item stands in.
     pub fn group(&self) -> Group {
         match self {
-            Item::Look(_) | Item::NoLooks => Group::Looks,
+            Item::Look(_) => Group::Looks,
             Item::FontSet(_) => Group::FontSets,
             Item::Scheme(_) => Group::Schemes,
             Item::Pointer(_) => Group::Pointers,
@@ -152,7 +246,6 @@ impl Item {
             Item::Look(name) | Item::FontSet(name) | Item::Scheme(Scheme::Added(name)) => {
                 name.clone()
             }
-            Item::NoLooks => words::NO_LOOKS.to_owned(),
             Item::Scheme(Scheme::BuiltIn(name)) => (*name).to_owned(),
             Item::Scheme(Scheme::File(at)) => shared
                 .found
@@ -190,16 +283,13 @@ pub fn font_sets(shared: &Shared) -> Vec<String> {
     names.into_iter().collect()
 }
 
-/// Every item of the list, in its order: the looks, the font sets, the
-/// color schemes, then the pointer themes.
+/// Every item of the list, in its order: the looks, the built-in ones
+/// first, the font sets, the color schemes, then the pointer themes.
 pub fn items(shared: &Shared) -> Vec<Item> {
     let mut out: Vec<Item> = looks(shared.document().text())
         .into_iter()
         .map(|l| Item::Look(l.name))
         .collect();
-    if out.is_empty() {
-        out.push(Item::NoLooks);
-    }
     out.extend(font_sets(shared).into_iter().map(Item::FontSet));
     out.extend(
         shared
@@ -267,7 +357,8 @@ pub struct Pane<'a> {
     pub highlight: Option<usize>,
     /// The first row shown.
     pub offset: usize,
-    /// Each look's mark where its fonts are not all active.
+    /// Each look's mark: built in, a partial stack, its fonts that are
+    /// not all active.
     pub marks: &'a dyn Fn(&str) -> Option<String>,
 }
 

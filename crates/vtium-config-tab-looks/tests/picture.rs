@@ -35,6 +35,12 @@ use vtium_term::Palette;
 /// and its vtlook to vtium.conf.
 const LOOK: &str = "big";
 
+/// The change that sets `line` of the look [`LOOK`] to `value`.
+fn pick(shared: &Shared, line: Line, value: Option<String>) -> Vec<vtium_config_core::ui::Command> {
+    let look = vtium_config_tab_looks::list::look(shared.document().text(), LOOK);
+    card::pick(&look.unwrap_or_default(), line, value)
+}
+
 /// A terminal of 100×30 cells of 8×16 pixels.
 fn facts(shared: &Shared) -> Facts {
     Facts::of(&shared.machine, (100, 30), Some((8, 16)), true, None)
@@ -154,35 +160,27 @@ fn where_pictures_show_the_look_s_preview_is_a_picture_drawn_with_the_look() {
 fn the_picture_follows_the_look_s_draft() {
     let (tab, mut shared) = on_the_look(Live::On, true);
     shot(&tab, &mut shared);
-    apply(
-        &mut shared,
-        &card::pick(LOOK, Line::Palette, Some("solarized".to_owned())),
-    );
+    let made = pick(&shared, Line::Palette, Some("solarized".to_owned()));
+    apply(&mut shared, &made);
     let solarized = shot(&tab, &mut shared);
     assert_eq!(solarized.palette, scheme("solarized"));
     assert_ne!(solarized.palette.bg, scheme("legacy").bg);
 
-    apply(
-        &mut shared,
-        &card::pick(LOOK, Line::Size, Some("14".to_owned())),
-    );
+    let made = pick(&shared, Line::Size, Some("14".to_owned()));
+    apply(&mut shared, &made);
     let fourteen = shot(&tab, &mut shared);
     let height = vtium_config_core::specimen::pixel_height(14, shared.machine.dpi);
     assert_eq!((fourteen.font.as_str(), fourteen.height), ("proof", height));
 
     let builtin = vtium_font_helper::frit::RESERVED[0];
-    apply(
-        &mut shared,
-        &card::pick(LOOK, Line::FontSet, Some(builtin.to_owned())),
-    );
+    let made = pick(&shared, Line::FontSet, Some(builtin.to_owned()));
+    apply(&mut shared, &made);
     let set = shot(&tab, &mut shared);
     assert_eq!(set.font, builtin);
     assert_eq!(set.palette, scheme("solarized"), "the scheme stays");
 
-    apply(
-        &mut shared,
-        &card::pick(LOOK, Line::Vtlook, Some("amber".to_owned())),
-    );
+    let made = pick(&shared, Line::Vtlook, Some("amber".to_owned()));
+    apply(&mut shared, &made);
     let amber = shot(&tab, &mut shared);
     assert!(
         matches!(&amber.filter, Some(f) if matches!(&f.filter, Filter::Vtlook { name, .. } if name == "amber")),
@@ -239,10 +237,8 @@ fn a_vtium_console_that_shows_no_pictures_keeps_its_own_text_and_says_why() {
 #[test]
 fn an_automatic_size_keeps_the_console_s_own_text() {
     let (tab, mut shared) = on_the_look(Live::On, true);
-    apply(
-        &mut shared,
-        &card::pick(LOOK, Line::Size, Some("0".to_owned())),
-    );
+    let made = pick(&shared, Line::Size, Some("0".to_owned()));
+    apply(&mut shared, &made);
     assert!(ask(&tab, &mut shared).is_empty());
     let rows = rows_of(&screen(&tab, &shared, 100, 30, true)).join("\n");
     assert!(rows.contains(words::SAMPLE_TITLE), "{rows}");

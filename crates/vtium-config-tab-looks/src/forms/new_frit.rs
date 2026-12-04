@@ -882,7 +882,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
         None => words::added(&name),
     };
     tab.form = None;
-    tab.highlight = place_after_add(shared, &name);
+    tab.highlight.set(place_after_add(shared, &name));
     tab.placed = Some(false);
     vec![Command::Change(UiChange::Document(Change::new(
         step,
@@ -899,7 +899,7 @@ fn add(tab: &mut Looks, shared: &Shared) -> Vec<Command> {
 pub(crate) fn place_after_add(shared: &Shared, name: &str) -> usize {
     let looks = list::items(shared)
         .iter()
-        .filter(|i| matches!(i, list::Item::Look(_) | list::Item::NoLooks))
+        .filter(|i| matches!(i, list::Item::Look(_)))
         .count();
     let before = list::font_sets(shared)
         .iter()

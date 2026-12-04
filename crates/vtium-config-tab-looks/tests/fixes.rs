@@ -16,14 +16,14 @@ use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::fixes::{Fix, Kind};
 use vtium_config_core::ui::Shared;
 use vtium_config_tab_looks::Looks;
-use vtium_config_tab_looks::list::{self, Item};
+use vtium_config_tab_looks::list::Item;
 use vtium_config_widgets::tab::Tab;
 
 /// The screen map's machine, whose first look draws the font set `term`
 /// made of `sources`; and that look's name.
 fn machine(sources: &str) -> (Shared, String) {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].name.clone();
+    let look = common::own_look(&shared).name;
     let done = shared.change(Change::new(
         "term",
         Edit::All(vec![
@@ -105,7 +105,7 @@ fn a_card_whose_font_is_not_installed_goes_to_its_font_set() {
 #[test]
 fn a_card_whose_look_draws_a_built_in_font_offers_no_fix() {
     let mut shared = vtium_config_core::fixture::padnoir::shared();
-    let look = list::looks(shared.document().text())[0].name.clone();
+    let look = common::own_look(&shared).name;
     let done = shared.change(Change::new(
         "vtium-builtin",
         Edit::Conf(vec![ConfEdit::LookKey {

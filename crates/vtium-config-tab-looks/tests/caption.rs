@@ -47,7 +47,8 @@ fn the_line_beside_the_preview_stands_under_its_box_and_f1_opens_it_whole() {
     for (machine, build) in machines() {
         for (w, h) in SIZES {
             for pick in [
-                (|i: &Item| matches!(i, Item::Look(_))) as fn(&Item) -> bool,
+                (|i: &Item| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()))
+                    as fn(&Item) -> bool,
                 |i: &Item| matches!(i, Item::FontSet(_)),
             ] {
                 let mut shared = build();
@@ -111,7 +112,11 @@ fn the_looks_tab_s_caption_says_how_the_font_makes_superscripts() {
         shared.console.graphics = false;
         let mut tab = Looks::new(true);
         screen(&tab, &shared, 100, 30, true);
-        go_to(&mut tab, &shared, |i| matches!(i, Item::Look(_)));
+        go_to(
+            &mut tab,
+            &shared,
+            |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+        );
         screen(&tab, &shared, 100, 30, true);
         let summary = Summary {
             cell: Cell {

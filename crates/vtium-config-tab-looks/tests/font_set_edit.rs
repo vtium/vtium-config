@@ -319,18 +319,29 @@ fn rename_moves_the_looks_that_name_the_set_in_one_change() {
 }
 
 #[test]
-fn copy_edit_and_rename_on_a_look_say_that_they_act_on_a_font_set() {
+fn edit_and_rename_on_a_look_say_that_they_act_on_a_font_set() {
     let shared = fixture::padnoir::shared();
     let mut tab = Looks::new(true);
     screen(&tab, &shared, 100, 30, true);
-    go_to(&mut tab, &shared, |i| matches!(i, Item::Look(_)));
-    for row in set_name::ROWS {
+    go_to(
+        &mut tab,
+        &shared,
+        |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+    );
+    for row in [set_name::EDIT, set_name::RENAME] {
         let made = act(&mut tab, &shared, row);
         assert_eq!(said(&made), [words::SET_KEYS_ON_LOOK], "{row}");
         assert_eq!(tab.node(), "looks");
     }
+    // the bar names Copy, which makes a look of your own from a look, and
+    // neither Edit nor Rename
     let bar: Vec<&str> = tab.bar(&shared).iter().map(|r| r.id).collect();
-    assert!(!bar.iter().any(|r| set_name::ROWS.contains(r)), "{bar:?}");
+    assert!(bar.contains(&set_name::COPY), "{bar:?}");
+    assert!(
+        !bar.iter()
+            .any(|r| [set_name::EDIT, set_name::RENAME].contains(r)),
+        "{bar:?}"
+    );
     let tab = on_set(&shared, "proof");
     screen(&tab, &shared, 100, 30, true);
     let bar: Vec<&str> = tab.bar(&shared).iter().map(|r| r.id).collect();

@@ -79,7 +79,9 @@ fn find_s_enter_on_a_look_closes_the_open_form_and_highlights_the_look() {
     for (machine, build) in machines() {
         let shared = build();
         let items = list::items(&shared);
-        let Some(look) = items.iter().position(|i| matches!(i, Item::Look(_))) else {
+        let Some(look) = items.iter().position(
+            |i| matches!(i, Item::Look(n) if vtium_config_tab_looks::list::builtin(n).is_none()),
+        ) else {
             panic!("{machine}: no look");
         };
         for (what, node, open) in opens {

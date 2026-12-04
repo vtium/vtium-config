@@ -142,7 +142,7 @@ fn browse(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
         (_, "p.view.looks", Some(Item::Look(_) | Item::FontSet(_))) => {
             tab.picture = !tab.picture;
         }
-        (_, WINDOW_OPS, Some(Item::Look(_) | Item::NoLooks | Item::FontSet(_))) => {
+        (_, WINDOW_OPS, Some(Item::Look(_) | Item::FontSet(_))) => {
             return window_ops(shared);
         }
         _ => {}
@@ -161,12 +161,13 @@ fn step(tab: &mut Looks, shared: &Shared, by: isize) {
     if let Some(filter) = tab.filter.as_mut() {
         filter.step(by);
         if let Some(h) = filter.highlighted() {
-            tab.highlight = h;
+            tab.highlight.set(h);
         }
         return;
     }
     let last = list::items(shared).len().saturating_sub(1);
-    tab.highlight = tab.highlight.saturating_add_signed(by).min(last);
+    tab.highlight
+        .set(tab.highlight.get().saturating_add_signed(by).min(last));
 }
 
 /// Enter on `item`: a look's card, or a detail.
@@ -180,7 +181,6 @@ fn open(tab: &mut Looks, item: Option<Item>) -> Vec<Command> {
             });
             Vec::new()
         }
-        Some(Item::NoLooks) => say(words::NO_LOOK_TO_OPEN),
         Some(item) => {
             tab.open = Open::Detail { item, top: 0 };
             Vec::new()
@@ -196,10 +196,10 @@ fn clicked_list(tab: &mut Looks, shared: &Shared, at: Position) -> Vec<Command> 
     let Some(&(_, i)) = places.items.iter().find(|(r, _)| r.contains(at)) else {
         return Vec::new();
     };
-    if i == tab.highlight {
+    if i == tab.highlight.get() {
         return open(tab, tab.highlighted(shared));
     }
-    tab.highlight = i;
+    tab.highlight.set(i);
     if let Some(filter) = tab.filter.as_mut() {
         let place = |x: usize| filter.matches().iter().position(|&m| m == x);
         if let (Some(from), Some(to)) = (filter.highlighted().and_then(place), place(i)) {
@@ -227,7 +227,7 @@ pub(crate) fn go_to(tab: &mut Looks, shared: &Shared, at: usize) {
         tab.form = None;
         tab.scheme = None;
         tab.naming = None;
-        tab.highlight = at;
+        tab.highlight.set(at);
         tab.open = Open::Nothing;
         tab.filter = None;
     }
@@ -313,6 +313,7 @@ fn card_action(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command
     };
     match &c.open {
         CardOpen::Typing(_) => typing(tab, shared, action),
+        CardOpen::Cell(_) => typing_cell(tab, &look, action),
         CardOpen::List { .. } => list_box(tab, shared, &look, action),
         CardOpen::Missing { .. } => missing_view(tab, shared, action),
         CardOpen::Nothing => card_keys(tab, shared, &look, action),
@@ -353,7 +354,7 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
                 .iter()
                 .position(|i| *i == Item::Look(name.clone()))
             {
-                tab.highlight = at;
+                tab.highlight.set(at);
             }
         }
         "shift-a.layer.look" => return missing::activate(shared.fonts.used(), &look.name),
@@ -366,13 +367,23 @@ fn card_keys(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Actio
     Vec::new()
 }
 
-/// Enter on the card's highlighted row.
+/// Enter on the card's highlighted row: a line's list box, or the name
+/// or the smallest cell typed, or what the look misses. A built-in look's
+/// name stays, and the message line says so.
 fn enter_card(tab: &mut Looks, shared: &Shared, look: &list::Look) -> Vec<Command> {
     let Open::Card(c) = &mut tab.open else {
         return Vec::new();
     };
     match c.line() {
+        Some(Line::Name) if look.builtin.is_some() => {
+            return say(words::cannot_rename_built_in(&look.name));
+        }
         Some(Line::Name) => c.open = CardOpen::Typing(look.name.clone()),
+        Some(Line::MinCell) => {
+            let now = look.min_cell.as_deref().unwrap_or(words::CELL_ANY);
+            c.open = CardOpen::Cell(now.to_owned());
+            return say(words::TYPE_CELL);
+        }
         Some(line) => {
             let choices = card::choices(shared, look, line);
             c.open = CardOpen::List {
@@ -428,7 +439,7 @@ fn list_box(tab: &mut Looks, shared: &Shared, look: &list::Look, action: &Action
     match outcome {
         BoxOutcome::Kept(value) => {
             c.open = CardOpen::Nothing;
-            card::pick(&look.name, line, value)
+            card::pick(look, line, value)
         }
         BoxOutcome::Closed => {
             c.open = CardOpen::Nothing;
@@ -457,6 +468,49 @@ fn typing(tab: &mut Looks, shared: &Shared, action: &Action) -> Vec<Command> {
                 c.name = text.trim().to_owned();
                 c.open = CardOpen::Nothing;
                 out
+            }
+            Err(why) => say(why),
+        },
+        "esc.typing" => {
+            c.open = CardOpen::Nothing;
+            Vec::new()
+        }
+        "backspace.typing" => {
+            text.pop();
+            Vec::new()
+        }
+        "char.typing" | "q.typing" => {
+            if let Some(ch) = pressed(action).and_then(|k| k.typed()) {
+                text.push(ch);
+            }
+            Vec::new()
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// The keys of the look's smallest cell being typed: a character or
+/// Backspace edits it, Enter sets it as one change, and Esc keeps the
+/// cell it had. A text that is not a cell stays typed, and the message
+/// line says why.
+///
+/// References:
+/// - ADR-1304 D7: `min-cell` is `any`, or a width and a height in pixels.
+fn typing_cell(tab: &mut Looks, look: &list::Look, action: &Action) -> Vec<Command> {
+    let Open::Card(c) = &mut tab.open else {
+        return Vec::new();
+    };
+    let CardOpen::Cell(text) = &mut c.open else {
+        return Vec::new();
+    };
+    match action.row {
+        "enter.typing" => match card::typed_cell(text) {
+            Ok(value) => {
+                c.open = CardOpen::Nothing;
+                if value == look.min_cell {
+                    return Vec::new();
+                }
+                card::pick(look, Line::MinCell, value)
             }
             Err(why) => say(why),
         },

@@ -61,11 +61,9 @@ mod tests {
         let shared = vtium_config_core::fixture::padnoir::shared();
         let look = |palette: Option<&str>| Look {
             name: "l".to_owned(),
-            font_set: None,
-            size: None,
+            section: true,
             palette: palette.map(str::to_owned),
-            vtlook: None,
-            pointer: None,
+            ..Look::default()
         };
         let named = |n: &str| SchemeColors::of(&Palette::named(n).expect("a built-in scheme"));
         assert_eq!(colors(&shared, Some(&look(Some("vga")))), named("vga"));
