@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 
 use vtium_platform::listing::Roots;
 use vtium_settings::Of;
+use vtium_settings::looks::BuiltinLook;
 
 use crate::apply::Ask;
 use crate::drafts::{Checked, From, Over, Session, State, Unrouted, Verdict, diff};
@@ -363,25 +364,14 @@ impl Command<'_, '_> {
         })
     }
 
-    /// Prints a note for each look in the draft `text` that no head vtium
-    /// runs uses. Such a look changes nothing on screen, which a person who
+    /// Prints a note for each look of [`unused_looks`] in the draft
+    /// `text`. Such a look changes nothing on screen, which a person who
     /// just made it or set it would not otherwise learn; the note gives the
-    /// command that gives it to the first head. A draft that defines no
-    /// head and no rule runs vtium's built-in terminal, whose head
-    /// `console` draws the look `default`, so that look is in use and the
-    /// note names `console`.
-    ///
-    /// References:
-    /// - ADR-1401 D3: vtium runs the built-in default terminal when the
-    ///   file defines no head and no rule.
+    /// command that gives it to the first head vtium runs.
     fn unused_looks(&mut self, text: &str) {
-        let flow = flowmodel::build(text, &flowmodel::Present::default(), None);
-        let heads = ops::heads_run(text);
-        let head = heads.first().map(|h| h.name.as_str());
-        for look in &flow.looks {
-            if !heads.iter().any(|h| h.look == look.name) {
-                self.say(&crate::words::no_head_uses(&look.name, head));
-            }
+        let head = ops::heads_run(text).first().map(|h| h.name.clone());
+        for look in unused_looks(text) {
+            self.say(&crate::words::no_head_uses(&look, head.as_deref()));
         }
     }
 
@@ -1060,9 +1050,38 @@ fn look_keys(args: &Args) -> Vec<(&'static str, Option<&str>)> {
         .collect()
 }
 
+/// The looks of the draft `text` that no head vtium runs uses, in the
+/// draft's order. A built-in look is never among them: it is vtium's own,
+/// and a section of its name only adjusts it, so it stays there to choose
+/// whether a head uses it or not.
+///
+/// References:
+/// - ADR-1204 D16: the built-in looks `default`, `vt-console` and
+///   `builtin`, and a section with one of their names.
+fn unused_looks(text: &str) -> Vec<String> {
+    let flow = flowmodel::build(text, &flowmodel::Present::default(), None);
+    let heads = ops::heads_run(text);
+    flow.looks
+        .into_iter()
+        .map(|l| l.name)
+        .filter(|l| BuiltinLook::named(l).is_none())
+        .filter(|l| !heads.iter().any(|h| h.look == *l))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // a built-in look is vtium's, not the draft's: a section of its name
+    // only adjusts it, so no head using it is no news (ADR-1204 D16)
+    #[test]
+    fn a_built_in_look_is_never_reported_as_unused() {
+        let text = "version = 1\n[look big]\nfont-size = 20\n[look default]\nfont-size = 14\n[look vt-console]\nfont-size = 18\n[look builtin]\ncell = 8x16\n[head desk]\nlook = mine\n[rules]\ndisplay * -> desk\n";
+        assert_eq!(unused_looks(text), ["big"]);
+        let used = text.replace("look = mine", "look = big");
+        assert!(unused_looks(&used).is_empty());
+    }
 
     #[test]
     fn the_editor_is_visual_then_editor_then_vi() {
