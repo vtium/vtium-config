@@ -339,10 +339,14 @@ mod tests {
     #[test]
     fn away_from_a_terminal_apply_starts_with_no_signal_held() {
         let before = nix::sys::signal::SigSet::thread_get_mask().unwrap();
+        // awk, which keeps the mask it starts with, as the test above says
         let argv = [
-            "sh".into(),
-            "-c".into(),
-            "echo held >&2; grep SigBlk /proc/self/status".into(),
+            "awk".into(),
+            concat!(
+                r#"BEGIN { print "held" > "/dev/stderr"; "#,
+                r#"while ((getline l < "/proc/self/status") > 0) if (l ~ /^SigBlk/) print l }"#
+            )
+            .into(),
         ];
         let (ok, said) = run_unseen(&argv).unwrap();
         assert!(ok);
