@@ -289,11 +289,17 @@ mod tests {
     fn a_ctrl_c_while_apply_runs_does_not_end_the_install() {
         use nix::sys::signal::{SigSet, Signal};
         let apply = |run: crate::apply::Runner<'_>, out: &mut dyn Write| {
-            // the child prints its own mask of held signals
+            // the child prints its own mask of held signals. It is awk, not
+            // a shell: dash, Ubuntu's sh, empties the mask it starts with,
+            // where bash, Arch's, keeps it
             let argv = [
-                "sh".into(),
-                "-c".into(),
-                "echo trial kept 3; grep SigBlk /proc/self/status; echo installed".into(),
+                "awk".into(),
+                concat!(
+                    r#"BEGIN { print "trial kept 3"; fflush(); "#,
+                    r#"while ((getline l < "/proc/self/status") > 0) if (l ~ /^SigBlk/) print l; "#,
+                    r#"print "installed" }"#
+                )
+                .into(),
             ];
             let (ok, said) = run(&argv).unwrap();
             let _ = write!(out, "{said}");
