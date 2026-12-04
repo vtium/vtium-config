@@ -587,9 +587,9 @@ The Looks tab: the looks, the font sets, the color schemes and the installed poi
 |---|---|---|
 | Enter | open | On a look, opens its card. On a font set, a color scheme or a pointer theme, opens its detail. |
 | n | new | Among the looks, makes a new look and lets you type its name. Among the font sets, opens the form for a new font set. |
-| r | remove | On a look, asks whether to remove it. On a font set, marks it for removal at the next save, or takes the mark back. |
+| r | remove | On a look of your own, asks whether to remove it. On a built-in look, says that it stays. On a font set, marks it for removal at the next save, or takes the mark back. |
 | e | Edit | On a font set of your own, opens the form for a new font set filled in with its roles, read from its file. [Enter] on the form's last row writes the changed font set into the configuration as one change. On a font set that ships with vtium, opens the form filled in from it under a copy's name, so [Enter] adds a copy and the shipped set is never edited in place. On a font set removed at the next save, says why it does not open. On a look, says that Edit acts on a font set. |
-| c | Copy | On a font set, lets you type the name of a copy of it, with a name offered that no font set has. [Enter] makes the copy as one change. On a look, says that Copy acts on a font set. |
+| c | Copy | On a font set, lets you type the name of a copy of it, with a name offered that no font set has. [Enter] makes the copy as one change. On a look, built in or your own, makes a look of your own with every key it sets as one change, with a name offered that no look has, and lets you type its name. |
 | F2 | Rename | On a font set of your own, lets you type its new name. [Enter] renames it as one change: the font set goes under its new name, and each font-name line of vtium.conf that named the old name names the new one. A name that a font set cannot have, or that a font set has already, is refused with the reason. On a font set that ships with vtium, says why it cannot be renamed. On a look, says that Rename acts on a font set. |
 | Ctrl-F, ? | Search | Opens the search row on this screen's list, which filters the list as you type. [Ctrl+F] again, in the search row, opens Find over every tab with what you typed. |
 | u | use | On a look, uses it on this console at once and asks whether to keep it, for 10 seconds: [Enter] keeps it and opens Save, and [Esc] or the countdown's end puts the console back and writes nothing. On a font set, a color scheme or a pointer theme, says that Use acts on a look. |
@@ -684,9 +684,9 @@ The Looks tab's list while a color scheme or a pointer theme is highlighted. [Sp
 
 ## `looks.look`
 
-A look's card: its name, font set, size, color scheme, vtlook and pointer theme, a line that names the character cell and the grid its size gives on the display, and below them what the look still misses, by role.
+A look's card: its name, font set, size, color scheme, vtlook, pointer theme and the smallest character cell its font may draw in, a line that names the character cell and the grid its size gives on the display, and below them what the look still misses, by role.
 
-**Open it:** Enter on a look, or n among the looks, which opens the card with its name being typed.
+**Open it:** Enter on a look, or n or c among the looks, which opens the card with its name being typed.
 
 **Leave it:** Esc to looks, with each change kept.
 
@@ -694,7 +694,7 @@ A look's card: its name, font set, size, color scheme, vtlook and pointer theme,
 |---|---|---|
 | Left | change | Steps the highlighted line to its choice before. |
 | Right | change | Steps the highlighted line to its next choice. |
-| Enter | choose | On the look's name, lets you type a new name. |
+| Enter | choose | On the look's name, lets you type a new name, and on a built-in look's name, says that it stays. On the smallest cell, lets you type any, or a width and a height in pixels such as 8x16. |
 | Esc | back, keep changes | Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them. |
 | A | Activate | Activates this look's fonts that are installed and trusted but not active, as one change. Shows only while the look has such a font. |
 | f | Fix | Plays the fix of the problem the look's card shows, from the same fixes table as the Problems screen: for fonts that are not active, the card's Activate, as one change, which Undo takes back. A fix that only goes to the place says what to do there, and a fix that cannot run says why. Shows only while the card shows a problem. |
@@ -748,9 +748,9 @@ The list box under a line of the look's card: font sets, the sizes the fonts sup
 
 ## `looks.look.typing`
 
-The look's name being typed.
+The look's name, or its smallest character cell, being typed.
 
-**Open it:** Enter on the name of the look's card; n among the looks.
+**Open it:** Enter on the name or the smallest cell of the look's card; n or c among the looks.
 
 **Leave it:** Enter keeps it and Esc drops it, both to looks.look.
 
