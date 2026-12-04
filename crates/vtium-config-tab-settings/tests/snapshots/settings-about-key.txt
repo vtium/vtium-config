@@ -4,9 +4,11 @@ The console's font.
 
 The value is the name of a font set (a frit file, `NAME.vtfrit` in `/etc/vtium/fonts`). It can also be the name of a kbd console font, or the absolute path of a font file, such as a PSF, BDF or TrueType font; vtium then uses that one font.
 
-When unset, the built-in look `default` decides: Cullet Mono where the character cell is at least 8x16 pixels, else bitmap Terminus, else vtium's built-in font, with icons, emoji and GNU Unifont behind them. Where the font named here is missing, or its cell is smaller than its look's `min-cell`, vtium draws the text in bitmap Terminus, else its built-in font, with the font set's own layers and then Unifont behind them, and logs why.
+When unset, the built-in look `default` decides. If vtium cannot use the font, it draws Terminus, else its built-in font, and logs why.
 
-A look's own `font-name` wins over this one, and so do the built-in looks `vt-console` and `builtin`, which name their own fonts. vtium does not read the console font that vconsole.conf names. To use that font, name it here. The minspec build, the smallest build, tries Terminus first and Cullet Mono after it. The built-in looks are compiled into vtium and read no font set file, so they draw where no font set is installed.
+`default` draws Cullet Mono where the character cell is at least 8x16 pixels, else bitmap Terminus, else vtium's built-in font, with icons, emoji and GNU Unifont behind them. A font named here that is missing, or whose cell is smaller than its look's `min-cell`, falls to Terminus in the same way, with the font set's own layers and then Unifont behind it. A look's own `font-name` wins over this one, and so do the built-in looks `vt-console` and `builtin`, which name their own fonts. The built-in looks are compiled into vtium and read no font set file.
+
+vtium does not read the console font that vconsole.conf names. To use that font, name it here. The minspec build, the smallest build, tries Terminus first and Cullet Mono after it.
 
   Default    unset
   Now        unset, default
