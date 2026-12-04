@@ -17,7 +17,6 @@
 //! - ADR-1401 D12, "A preview is a trial that always goes back": vtium-config stages the draft with the path applied, sends `preview`, and keeps the path only on `ok`.
 //! - ADR-1403 D7, "A complete path can be previewed first": `k` on the console keeps the path, as `a` would add it.
 
-use std::io::Write;
 use std::path::PathBuf;
 
 use vtium_settings::control::Answer;
@@ -123,33 +122,16 @@ pub fn write(session: &Session<'_>, name: &str, text: &str) -> Result<PathBuf, S
         .map_err(|e| format!("{}: {e}", bundles.display()))
 }
 
-/// Runs the preview of `text`, the configuration `name` with a path
-/// applied, at once, as root: the draft written into a directory of
-/// root's own under `/tmp`, then applied. What `apply` prints goes to
-/// `out`, and [`Previewed::read`] reads it back.
-pub fn now(session: &Session<'_>, name: &str, text: &str, out: &mut dyn Write) {
-    let plan = match plan(session, name, text) {
-        Ok(plan) => plan,
-        Err(why) => {
-            let _ = writeln!(out, "{why}");
-            return;
-        }
-    };
-    let targets = session.paths.targets();
-    let ran = super::held::Scratch::system().and_then(|scratch| {
-        let draft = super::manifest::write_preview_draft(&scratch.path, &plan, &targets)
-            .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
-        super::install::apply(
-            &draft,
-            &targets,
-            &session.paths.helper,
-            &super::check::runtime_dir(),
-            out,
-        )
-    });
-    if let Err(why) = ran {
-        let _ = writeln!(out, "{why}");
-    }
+/// Writes the draft that root, running `apply` itself as a child,
+/// previews `text` with, the configuration `name` with a path applied,
+/// into a directory of root's own ([`super::RootDraft`]).
+pub fn write_root(
+    session: &Session<'_>,
+    name: &str,
+    text: &str,
+) -> Result<super::RootDraft, String> {
+    let plan = plan(session, name, text)?;
+    super::RootDraft::preview(&plan, &session.paths.targets())
 }
 
 #[cfg(test)]

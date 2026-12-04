@@ -69,6 +69,22 @@ fn short_run() -> Base {
     Base(dir)
 }
 
+/// `apply` of `plan` into `targets`, its draft written into `scratch`,
+/// which goes when it is dropped, whatever the apply did, and the private
+/// folder for the check's copies made under `runtime`.
+fn install_under(
+    scratch: Scratch,
+    plan: &Plan,
+    targets: &Targets,
+    helper: &Helper,
+    runtime: &Result<PathBuf, String>,
+    out: &mut dyn std::io::Write,
+) -> Result<bool, String> {
+    let draft = write_draft(&scratch.path, plan, targets)
+        .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
+    apply(&draft, targets, helper, runtime, out)
+}
+
 /// A line that vtium ignores and that the installed batch file does
 /// not hold is refused: vtium-config never writes one itself, so it
 /// came from somewhere else.

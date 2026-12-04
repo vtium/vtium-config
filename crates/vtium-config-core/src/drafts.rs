@@ -866,28 +866,43 @@ impl Session<'_> {
         }))
     }
 
-    /// Hands `plan` to the privileged step, `apply DIR`: at once as root,
-    /// else through `run`, which runs sudo for the system's directories.
-    /// sudo's own refusal is exit 4; `apply`'s is [`classify`]'s.
+    /// Hands `plan` to the privileged step, `apply DIR`, through `run`:
+    /// through sudo for the system's directories, as the user for others,
+    /// and as root, a child of root's own with its draft in a directory
+    /// of root's own ([`crate::apply::RootDraft`]). sudo's own refusal is
+    /// exit 4; `apply`'s is [`classify`]'s.
     pub fn put(&self, plan: &Plan, run: Runner<'_>, out: &mut dyn Write) -> Result<(), Fail> {
+        self.put_as(rustix::process::geteuid().is_root(), plan, run, out)
+    }
+
+    /// [`Session::put`], with `root` whether it runs as root.
+    fn put_as(
+        &self,
+        root: bool,
+        plan: &Plan,
+        run: Runner<'_>,
+        out: &mut dyn Write,
+    ) -> Result<(), Fail> {
         let targets = self.paths.targets();
-        if rustix::process::geteuid().is_root() {
-            let wrote = crate::apply::install_now(plan, &targets, &self.paths.helper, out)
-                .map_err(Fail::Check)?;
-            if !wrote {
-                return Err(Fail::File(crate::words::not_written(
-                    self.installed_path().display(),
-                )));
-            }
-            return Ok(());
-        }
-        let bundle = crate::apply::write_draft(&self.store.bundles(), plan, &targets)
-            .map_err(|e| Fail::File(format!("{}: {e}", self.store.bundles().display())))?;
         let program =
             crate::places::this_program().unwrap_or_else(|| PathBuf::from("vtium-config"));
-        let route = crate::apply::route(&targets, &self.paths.sudo);
-        let sudo = matches!(route, crate::apply::Route::Sudo(_));
-        let argv = crate::apply::save_argv(&route, &program, &targets, &bundle);
+        // root's draft goes once apply has run, whatever it did
+        let root_draft = root
+            .then(|| crate::apply::RootDraft::install(plan, &targets))
+            .transpose()
+            .map_err(Fail::Check)?;
+        let (argv, sudo) = if let Some(draft) = &root_draft {
+            (draft.argv(&program), false)
+        } else {
+            let bundle = crate::apply::write_draft(&self.store.bundles(), plan, &targets)
+                .map_err(|e| Fail::File(format!("{}: {e}", self.store.bundles().display())))?;
+            let route = crate::apply::route(&targets, &self.paths.sudo);
+            let sudo = matches!(route, crate::apply::Route::Sudo(_));
+            (
+                crate::apply::save_argv(&route, &program, &targets, &bundle),
+                sudo,
+            )
+        };
         let shown = argv
             .first()
             .map(|a| a.to_string_lossy().into_owned())
@@ -1496,6 +1511,65 @@ mod tests {
             "2 lines removed"
         );
         assert_eq!(counts("a\nb\n", "a\nB\nc\n"), (2, 1));
+    }
+
+    // As root, the save runs `apply DIR` as a child through the runner,
+    // as a user's save runs it through sudo, with no sudo and no option,
+    // its draft in a folder of root's own that is gone once it ran; so the
+    // process that saves never waits on the trial in its own thread, nor
+    // has the signals it holds taken.
+    //
+    // References:
+    // - ADR-1201 D5: `apply DIR` as the privileged step, which takes no option as root.
+    // - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows the trial.
+    #[test]
+    fn root_s_save_runs_apply_as_a_child_of_its_own() {
+        let dir = crate::scratch::Scratch::new("drafts-root-put");
+        let etc = dir.join("etc");
+        std::fs::create_dir_all(&etc).unwrap();
+        let paths = crate::places::Paths {
+            configdir: etc.clone(),
+            frits: Err("no frits".to_owned()),
+            drafts: dir.join("bundles"),
+            sudo: "sudo".into(),
+            vtium: "vtium".into(),
+            helper: crate::specimen::Helper::at(dir.join("no-helper")),
+            sys: dir.join("sys"),
+        };
+        let session = Session {
+            store: crate::store::Store {
+                config: dir.join("config"),
+                state: dir.join("state"),
+            },
+            paths: &paths,
+        };
+        let plan = Plan {
+            files: vec![FileEdit {
+                path: etc.join("vtium.conf"),
+                old: None,
+                new: "font-size=13\n".to_owned(),
+            }],
+            ..Plan::default()
+        };
+        let mut ran = Vec::new();
+        let mut run = |argv: &[OsString]| {
+            let draft = PathBuf::from(argv.get(2).unwrap());
+            assert!(draft.join(crate::apply::MANIFEST).is_file(), "{argv:?}");
+            ran.push(argv.to_vec());
+            Ok((true, "wrote\t/etc/vtium/vtium.conf\n".to_owned()))
+        };
+        let mut out = Vec::new();
+        session.put_as(true, &plan, &mut run, &mut out).unwrap();
+        let [argv] = ran.as_slice() else {
+            panic!("{ran:?}");
+        };
+        assert_eq!(argv.get(1).map(OsString::as_os_str), Some("apply".as_ref()));
+        assert_eq!(argv.len(), 3, "{argv:?}");
+        assert!(!PathBuf::from(argv.get(2).unwrap()).exists(), "{argv:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&out),
+            "wrote\t/etc/vtium/vtium.conf\n"
+        );
     }
 
     #[test]

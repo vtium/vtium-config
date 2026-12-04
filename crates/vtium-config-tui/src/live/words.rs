@@ -501,10 +501,6 @@ pub const ROOT_SAID_NOTHING: &str =
 /// Why Flow's `p` cannot preview a path here: the loop has no root step.
 pub const NO_PREVIEW: &str = "vtium-config cannot ask root to preview a path here.";
 
-/// The line a macro's live run logs where vtium-config, run as root,
-/// previews a path itself.
-pub const PREVIEWING_AS_ROOT: &str = "vtium-config, run as root, previews the path on the console";
-
 /// Why nothing was previewed when the root step printed nothing.
 pub const PREVIEW_SAID_NOTHING: &str = "the root step said nothing, so nothing was previewed.";
 

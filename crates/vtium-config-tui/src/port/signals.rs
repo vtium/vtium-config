@@ -46,9 +46,15 @@ pub fn launch_through(binary: PathBuf) {
 }
 
 /// The words that run `argv` with the signals released: the launcher,
-/// [`UNBLOCK_ARG`] and `argv`, or `argv` itself where no launcher is named.
+/// [`UNBLOCK_ARG`] and `argv`, or `argv` itself where no launcher is named,
+/// and as root, whose vtium-config refuses [`UNBLOCK_ARG`] and runs no
+/// sudo: there `argv` runs with the signals held, as `apply`, the one
+/// program root runs, reads them while its trial runs.
 pub fn released(argv: &[OsString]) -> Vec<OsString> {
-    match LAUNCHER.get() {
+    let launcher = LAUNCHER
+        .get()
+        .filter(|_| !rustix::process::geteuid().is_root());
+    match launcher {
         Some(binary) => std::iter::once(binary.clone().into_os_string())
             .chain(std::iter::once(OsString::from(UNBLOCK_ARG)))
             .chain(argv.iter().cloned())

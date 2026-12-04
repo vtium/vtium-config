@@ -20,8 +20,10 @@
 //! `trial` and a VT, as `tty3`, names the VT of the console the draft was
 //! saved from, where the trial of the install runs first.
 //!
-//! `apply` runs as root through `sudo vtium-config apply DIR`, and takes
-//! no option that names a path or a program (`crate::cli::root_refusal`).
+//! `apply` runs as root through `sudo vtium-config apply DIR`, or, where
+//! vtium-config already runs as root, as a child of its own on a draft in
+//! a folder of root's own ([`RootDraft`]), and takes no option that names
+//! a path or a program (`crate::cli::root_refusal`).
 //! So it writes only these files: `/etc/vtium/vtium.conf`; the batch file
 //! vtium reads; the frits, in the frits' directory that the installed
 //! vtium.conf names in `font-frits`, else the one the build names, read as
@@ -307,39 +309,51 @@ pub fn command(
     }
 }
 
-/// Installs `plan` at once, as root: the draft written into a directory of
-/// root's own under `/tmp`, then applied, so every file goes through the
-/// checks `apply` makes.
-pub fn install_now(
-    plan: &Plan,
-    targets: &Targets,
-    helper: &Helper,
-    out: &mut dyn Write,
-) -> Result<bool, String> {
-    install_under(
-        Scratch::system()?,
-        plan,
-        targets,
-        helper,
-        &runtime_dir(),
-        out,
-    )
+/// A draft for `apply` that root runs as a child of its own: written into
+/// a directory of root's own under `/tmp`, which goes when this is
+/// dropped, whatever the apply did. Root runs `apply` as a child, as a
+/// user runs it through sudo, so the trial's wait and the signals it holds
+/// never reach the process that saves.
+pub struct RootDraft {
+    /// The folder of root's own that holds the draft, removed when it is
+    /// dropped.
+    _folder: Scratch,
+    draft: PathBuf,
 }
 
-/// [`install_now`] with its draft in `scratch`, which goes when it is
-/// dropped, whatever the apply did, and the private folder for the
-/// check's copies made under `runtime`.
-fn install_under(
-    scratch: Scratch,
-    plan: &Plan,
-    targets: &Targets,
-    helper: &Helper,
-    runtime: &Result<PathBuf, String>,
-    out: &mut dyn Write,
-) -> Result<bool, String> {
-    let draft = write_draft(&scratch.path, plan, targets)
-        .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
-    apply(&draft, targets, helper, runtime, out)
+impl RootDraft {
+    /// The draft that installs `plan` into `targets`.
+    pub fn install(plan: &Plan, targets: &Targets) -> Result<RootDraft, String> {
+        RootDraft::write(|dir| write_draft(dir, plan, targets))
+    }
+
+    /// The draft that previews `plan`, a path applied to the configuration
+    /// in `targets` ([`preview`]).
+    pub fn preview(plan: &Plan, targets: &Targets) -> Result<RootDraft, String> {
+        RootDraft::write(|dir| write_preview_draft(dir, plan, targets))
+    }
+
+    fn write(draft: impl FnOnce(&Path) -> io::Result<PathBuf>) -> Result<RootDraft, String> {
+        let scratch = Scratch::system()?;
+        let draft = draft(&scratch.path)
+            .map_err(|e| crate::words::draft_under(scratch.path.display(), e))?;
+        Ok(RootDraft {
+            _folder: scratch,
+            draft,
+        })
+    }
+
+    /// The draft's directory, which `apply` takes.
+    pub fn path(&self) -> &Path {
+        &self.draft
+    }
+
+    /// The argv root runs `apply` of this draft with, `program` being
+    /// this binary: `apply DIR` and no option, as sudo runs it, since
+    /// `apply` as root takes no option that names a path or a program.
+    pub fn argv(&self, program: &Path) -> Vec<OsString> {
+        vec![program.into(), "apply".into(), self.draft.clone().into()]
+    }
 }
 
 /// A file read from the draft, checked, waiting to be written, or a frit

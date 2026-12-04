@@ -619,13 +619,6 @@ pub fn saving(name: &str, target: &Path) -> String {
     format!("vtium-config is saving {name} to {target}. It runs:")
 }
 
-/// The step a save as root takes in place of a command, as a live run
-/// logs it: it saves the configuration `name` to `target`.
-pub fn saving_as_root(name: &str, target: &Path) -> String {
-    let target = target.display();
-    format!("vtium-config apply as root, saving {name} to {target}")
-}
-
 /// The heading at the top of Save's review over the fonts that font sets
 /// name and this machine lacks.
 pub fn lacks(n: usize) -> String {

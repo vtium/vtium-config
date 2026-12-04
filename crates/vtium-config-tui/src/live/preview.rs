@@ -10,7 +10,8 @@
 //! which this step reads back. The loop runs the step with the TUI on
 //! screen, sudo with `-n`, and where sudo needs the password it steps
 //! aside and runs the step again, so sudo asks on the terminal, as Save
-//! does. Run as root, vtium-config runs the preview itself.
+//! does. Run as root, vtium-config runs `vtium-config apply DIR` itself,
+//! with no sudo, on a draft in a folder of root's own.
 //!
 //! References:
 //! - ADR-1403 D7, "A complete path can be previewed first": the preview goes through the privileged step, so sudo may ask for a password.
@@ -50,17 +51,21 @@ pub fn ask_root(
     run: Runner<'_>,
     before: Before<'_>,
 ) -> Result<Previewing, String> {
+    let program = vtium_config_core::places::this_program()
+        .unwrap_or_else(|| std::path::PathBuf::from("vtium-config"));
+    // as root, `apply DIR` runs as a child all the same, with no sudo, so
+    // the TUI goes on drawing while it waits, and keeps its signals
     if rustix::process::geteuid().is_root() {
-        before(words::PREVIEWING_AS_ROOT)?;
-        let mut out = Vec::new();
-        preview::now(session, name, text, &mut out);
-        let said = String::from_utf8_lossy(&out);
-        return ended(&said);
+        let draft = preview::write_root(session, name, text)?;
+        let argv = draft.argv(&program);
+        before(&vtium_config_core::vts::shown(&argv))?;
+        return match run(&argv) {
+            Ok((_, said)) => ended(&said),
+            Err(e) => Err(e.to_string()),
+        };
     }
     let targets = session.paths.targets();
     let draft = preview::write(session, name, text)?;
-    let program = vtium_config_core::places::this_program()
-        .unwrap_or_else(|| std::path::PathBuf::from("vtium-config"));
     let route = vtium_config_core::apply::route(&targets, &session.paths.sudo);
     let mut argv = vtium_config_core::apply::save_argv(&route, &program, &targets, &draft);
     let quiet = sudo == Sudo::Quiet && argv.first() == Some(&session.paths.sudo);

@@ -398,11 +398,6 @@ pub fn step_logged(
     };
     let mut out = Vec::new();
     let _ = writeln!(out, "{}", words::saving(name, &session.installed_path()));
-    // run as root, the save writes the files itself and runs no command
-    // for the first step, so `before` gets the step as root runs it
-    if rustix::process::geteuid().is_root() {
-        before(&words::saving_as_root(name, &session.installed_path()))?;
-    }
     // the first command is the privileged step, which the output names
     // before what it prints
     let mut first = true;
