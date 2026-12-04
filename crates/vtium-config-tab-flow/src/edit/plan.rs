@@ -17,6 +17,8 @@
 //! - ADR-1403 D7, "Composing and adding a path": what `a` refuses.
 //! - ADR-1205 D1: a path names a look the draft holds, so the Flow tab
 //!   writes the head's `look =` line and makes or removes no look.
+//! - ADR-1204 D16: a path may also name a built-in look, which needs no
+//!   section, so the Flow tab writes no section for it either.
 
 use vtium_config_core::document::ConfEdit;
 use vtium_config_core::flow::{Flow, Kind, Rule, Special, Target};

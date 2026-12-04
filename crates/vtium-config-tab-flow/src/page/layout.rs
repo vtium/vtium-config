@@ -488,12 +488,10 @@ fn terminal_words(ctx: &Ctx<'_>, p: &Path, name: &str, empty: bool) -> (String, 
     } else if p.active {
         (name.to_owned(), words::ACTIVE_DETAIL.to_owned())
     } else {
-        // a look line that names a look the draft does not hold is marked
-        // missing
+        // a look line that names a look vtium does not have, neither built
+        // in nor a section of the draft, is marked missing
         let look = match p.look.as_deref() {
-            Some(l) if !ctx.flow.looks.iter().any(|x| x.name == l) => {
-                words::look_words(&words::missing_look(l))
-            }
+            Some(l) if !parts::has_look(ctx.flow, l) => words::look_words(&words::missing_look(l)),
             l => look_words(l),
         };
         (

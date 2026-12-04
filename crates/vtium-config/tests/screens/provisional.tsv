@@ -123,8 +123,8 @@ flow-terminal-card-120x32	the terminal desk's card, at 120×32; provisional unti
 flow-terminal-card-80x25	the terminal desk's card, at 80×25; provisional until the maintainer accepts the new TUI's layout
 flow-terminal-name-120x32	the terminal desk's card with its name being typed, at 120×32; provisional until the maintainer accepts the new TUI's layout
 flow-terminal-name-80x25	the terminal desk's card with its name being typed, at 80×25; provisional until the maintainer accepts the new TUI's layout
-flow-terminal-looks-120x32	the terminal desk's card with its list of looks open, at 120×32; provisional until the maintainer accepts the new TUI's layout
-flow-terminal-looks-80x25	the terminal desk's card with its list of looks open, at 80×25; provisional until the maintainer accepts the new TUI's layout
+flow-terminal-looks-120x32	the terminal desk's card with its list of looks open, the built-in looks vt-console and builtin after the draft's look big, at 120×32; redrawn for the built-in looks (ADR-1204 D16), provisional until the maintainer accepts the new TUI's layout and that list
+flow-terminal-looks-80x25	the terminal desk's card with its list of looks open, the built-in looks vt-console and builtin after the draft's look big, at 80×25; redrawn for the built-in looks (ADR-1204 D16), provisional until the maintainer accepts the new TUI's layout and that list
 flow-login-120x32	the terminal desk's card with the cursor on its Login line, at 120×32; provisional until the maintainer accepts the new TUI's layout
 flow-login-80x25	the terminal desk's card with the cursor on its Login line, at 80×25; provisional until the maintainer accepts the new TUI's layout
 flow-switch-on-enter-120x32	the terminal desk's card with the cursor on its Switch on Enter line, at 120×32; provisional until the maintainer accepts the new TUI's layout
