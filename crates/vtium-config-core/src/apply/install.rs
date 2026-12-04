@@ -529,15 +529,14 @@ pub(super) fn apply(
     // the rest of step 4, once k kept the trial or where none ran: system
     // fonts, color schemes, frits, the batch file, vtium.conf, then the
     // frits' removals and the schemes' removals
-    let order: Vec<Staged> = late_frits
+    let candidate: Vec<Staged> = late_frits.into_iter().chain(batch).chain(conf).collect();
+    let removals: Vec<Staged> = removals
         .into_iter()
-        .chain(batch)
-        .chain(conf)
-        .chain(removals.into_iter().map(|target| Staged {
+        .map(|target| Staged {
             target,
             bytes: None,
             frit: true,
-        }))
+        })
         .collect();
     for font in &late_fonts {
         install_system_font(font, &mut failed, out);
@@ -545,7 +544,13 @@ pub(super) fn apply(
     if let Some(held) = &mut schemes_dir {
         held.write_each(&late_schemes, &mut failed, out);
     }
-    for staged in &order {
+    for staged in &candidate {
+        write_one(staged, frits_dir.as_ref(), &mut failed, out);
+    }
+    // from here /etc/vtium holds the configuration the trial kept, the
+    // batch file and vtium.conf included, whatever the removals do
+    let in_place = !failed;
+    for staged in &removals {
         write_one(staged, frits_dir.as_ref(), &mut failed, out);
     }
     if let Some(held) = &schemes_dir {
@@ -560,13 +565,18 @@ pub(super) fn apply(
     }
     // a kept trial ends once /etc/vtium holds the candidate, and its vtium
     // reloads what was written after k; or it goes back when the
-    // candidate could not all be written
+    // candidate could not all be written. A removal that fails after the
+    // candidate is written leaves the trial kept, since vtium then runs
+    // what /etc/vtium holds
     let tried = trial.as_mut().map(|kept| {
-        let reload = if failed {
+        let reload = if in_place {
+            if failed {
+                let _ = writeln!(out, "{}", words::trial_kept_not_all_removed(kept.vt));
+            }
+            kept.installed(out)
+        } else {
             kept.revert(out);
             None
-        } else {
-            kept.installed(out)
         };
         (kept.vt, reload)
     });

@@ -1691,3 +1691,57 @@ fn the_trial_s_vt_is_recorded_by_its_first_answer_once_kept() {
     assert_eq!(record(true, Some(&first), None), None);
     assert_eq!(record(true, None, ok.clone()), ok);
 }
+
+/// A removal that fails after k, once vtium.conf is written, ends the
+/// kept trial with `installed`, not `revert`: /etc/vtium holds the new
+/// configuration, which vtium then runs, and apply names the file that
+/// was not removed. A write that fails before vtium.conf is written still
+/// sends `revert`.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: vtium never runs a configuration that `/etc/vtium` does not hold.
+#[test]
+fn a_removal_that_fails_after_the_candidate_is_written_keeps_the_trial() {
+    use std::os::unix::fs::PermissionsExt;
+    let base = trusted_base("fail-after-conf");
+    let (targets, drafts, runtime) = apply_folders(&base);
+    let conf = targets.configdir.join("vtium.conf");
+    let fonts = targets.frits.clone().unwrap();
+    std::fs::write(&conf, "font-size=12\n").unwrap();
+    let old = "source=builtin:unifont\n";
+    let gone = fonts.join("old.vtfrit");
+    std::fs::write(&gone, old).unwrap();
+    let mut plan = conf_plan(&conf, "font-size=12\n", "font-size=13\n");
+    plan.removals = vec![crate::draft::Removal {
+        path: gone.clone(),
+        old: old.as_bytes().to_vec(),
+    }];
+    let short = short_run();
+    let run = short.to_path_buf();
+    let vt = 58;
+    let locked = fonts.clone();
+    let fake = keeping_console(&run, vt, None, move |_| {
+        // the removal after k fails: the frits' directory is read-only
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+    });
+    let (got, said) = apply_in(&run, &drafts, &plan, &targets, &runtime);
+    console_done(&run, vt);
+    let (heard, ()) = fake.join().unwrap();
+    std::fs::set_permissions(&fonts, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert_eq!(got, Ok(false), "{said}");
+    assert_eq!(heard.trial, ["trial", "installed"], "{said}");
+    assert_eq!(heard.later, ["reload"], "{said}");
+    assert_eq!(std::fs::read_to_string(&conf).unwrap(), "font-size=13\n");
+    assert!(gone.exists());
+    let failed = format!("failed\t{}\t", gone.display());
+    assert!(said.lines().any(|l| l.starts_with(&failed)), "{said}");
+    assert!(
+        said.lines()
+            .any(|l| l == words::trial_kept_not_all_removed(vt)),
+        "{said}"
+    );
+    assert!(
+        !said.lines().any(|l| l == format!("trial reverted {vt}")),
+        "{said}"
+    );
+}

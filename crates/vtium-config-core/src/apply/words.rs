@@ -511,6 +511,16 @@ pub fn trial_not_installed(vt: u16) -> String {
     )
 }
 
+/// What `apply` says when a file it removes after k kept the trial on VT
+/// `vt` could not be removed, once the new vtium.conf and batch file were
+/// written: the trial stays kept, since `/etc/vtium` holds the new
+/// configuration, and the line before it names the file.
+pub fn trial_kept_not_all_removed(vt: u16) -> String {
+    format!(
+        "The vtium on VT {vt} keeps the new configuration, which /etc/vtium holds, but a file that the install removes is still there, as the line above says."
+    )
+}
+
 // A preview of a path, which vtium always takes back.
 
 /// What `apply` says once it has asked the vtium on VT `vt` to preview the

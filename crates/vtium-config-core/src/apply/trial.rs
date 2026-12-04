@@ -15,7 +15,9 @@
 //!
 //! On `kept`, `apply` writes `/etc/vtium` and sends `installed`, then
 //! asks that vtium to reload, so it reads the files written after `k`; or
-//! it sends `revert` when a write fails. From `kept` to its own end, `apply` holds
+//! it sends `revert` when a write fails before the new vtium.conf and
+//! batch file are in place. A removal that fails after them leaves the
+//! trial kept, since vtium then runs what `/etc/vtium` holds. From `kept` to its own end, `apply` holds
 //! Ctrl-C and the signals that would end it, so that none stops it half
 //! way through the writes or the step on the VTs ([`Listen`]). When the countdown ends, it sends
 //! `revert`. When vtium answers `error reverted` or closes the
@@ -417,7 +419,7 @@ impl Listen {
 pub(super) enum Ran {
     /// A person pressed `k`: `apply` writes `/etc/vtium`, then ends the
     /// trial with [`Trial::installed`], or with [`Trial::revert`] when a
-    /// write fails.
+    /// write fails before the new vtium.conf and batch file are in place.
     Kept,
     /// The vtium is older than the trial: `apply` installs as it did
     /// before the trial.
