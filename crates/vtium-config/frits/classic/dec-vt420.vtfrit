@@ -1,0 +1,50 @@
+# dec-vt420: the DEC VT420's own characters, from the VT420 font, which
+# reads them dot for dot from the terminal's V1.4 firmware: 16 rows of 10
+# dots, each dot drawn as a rectangle, and bold carried one dot right as
+# the terminal draws it. The font holds 289 characters: ASCII, ISO
+# Latin-1, the DEC Supplemental additions, DEC Special Graphics and DEC
+# Technical.
+#
+# The set reaches far past what a VT420 drew. vtium's sprites draw box
+# drawing, blocks, Braille and the legacy computing shapes, the default
+# glyph-source, so every line joins across cells, the VT420's own eleven
+# line-drawing characters included. Nerd Fonts' icons and color emoji
+# follow the text font, and GNU Unifont last draws every script the VT420
+# does not hold, Cyrillic, Han, kana and Hangul among them.
+#
+# The VT420 font's cell is 0.4 times as wide as it is high, so it is 8x20
+# at 20 pixels and 13x32 at 32. Unifont's narrow glyphs are 8 pixels wide
+# and 16 high, and fit only a cell at least that large. So a look that
+# names this set states min-cell = 8x16 in its section of vtium.conf, which
+# the VT420 font meets from 20 pixels up. In a smaller cell the look's text
+# falls to bitmap Terminus, with this set's layers behind it, and comes
+# back to the VT420 font once a zoom makes the cell large enough.
+#
+# vtium ships this font set, never the font. The VT420 font is a package
+# of its own, ttf-vt420, apart from every vtium package, because DEC's
+# glyph designs have no published license. Until the font is installed and
+# active, vtium draws the set without it, and vtium-config names ttf-vt420
+# as the package that installs it.
+#
+# Licenses: the VT420 font's conversion, its tooling, outlines and file
+# structure, is under the MIT license. The glyph designs are DEC's, and no
+# holder of DEC's rights has published a license for them. The layers name
+# their own licenses.
+#
+# References:
+# - ADR-1204 D3: the classic hardware fonts category.
+# - ADR-1204 D16: a look's min-cell and its complete layer stack.
+# - ADR-1500 D8: the VT420 font's package, apart from vtium's.
+
+name=dec-vt420
+license=MIT AND LicenseRef-DEC-VT420-designs AND OFL-1.1 AND Apache-2.0 AND CC-BY-4.0
+
+# mrq1911/vt420's media/fonts/VT420-Regular.ttf and VT420-Bold.ttf, at
+# commit 7b57cc44c4cd09f6da01581b195fbe1e5a8a7925, version 1.0.
+source=font:VT420
+version=1.0
+url=https://github.com/mrq1911/vt420/tree/7b57cc44c4cd09f6da01581b195fbe1e5a8a7925/media/fonts
+
+layer=nerd-symbols
+layer=noto-emoji
+layer=unifont

@@ -46,6 +46,7 @@ pub(super) static PACKAGES: &[(&str, &str)] = &[
     ("font:Source Code Pro", "adobe-source-code-pro-fonts"),
     ("font:Symbols Nerd Font Mono", "ttf-nerd-fonts-symbols-mono"),
     ("font:Terminess Nerd Font Mono", "ttf-terminus-nerd"),
+    ("font:VT420", "ttf-vt420"),
     ("kbd:cp865-8x16", "kbd"),
     ("kbd:cp865-8x8", "kbd"),
     ("kbd:default8x16", "kbd"),
