@@ -2,29 +2,29 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                                     
                                                                                                     
- THIS MONITOR   each monitor lists what matches it now                                              
-   ○ edid:BBB:0x0048:PANEL0702                                                                      
-       DP-2                                                                                         
-   ○ edid:BBB:0x0049:PANEL0703                                                                      
-       DP-3                                                                                         
-   ○ edid:BBB:0x004a:PANEL0704                                                                      
-       DP-4                                                                                         
-   ○ edid:AAA:0x0051:PANEL0801                                                                      
-       DP-1                                                                                         
-   ○ edid:AAA:0x0052:PANEL0802                                                                      
-       DP-2                                                                                         
-   ○ edid:AAA:0x0053:PANEL0803                                                                      
-       DP-3                                                                                         
-   ○ edid:AAA:0x0054:PANEL0804                                                                      
-       DP-4                                                                                         
-   ○ edid:BBB:0x005b:PANEL0901                                                                      
-       DP-1                                                                                         
-   ○ edid:BBB:0x005c:PANEL0902                                                                      
-       DP-2                                                                                         
-   ○ edid:BBB:0x005d:PANEL0903                                                                      
-       DP-3                                                                                         
-   ○ edid:BBB:0x005e:PANEL0904                                                                      
-       DP-4                                                                                         
-   ○ Other…                      AAA:_                                                              
+ ADD A DISPLAY   Which displays should this include?                                                
+   ○ All displays    every display, connected now or later                                          
+   OR CHOOSE BY                                                                                     
+   ○ This monitor    AAA:_                                                                          
+   ○ Connector       the display on one connector, such as HDMI-A-1                                 
+   ○ Hub port        the display on one port of a DisplayPort hub                                   
+   ○ Graphics card   every display on one graphics card                                             
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Cancel  [Enter] Keep  [Backspace] Delete                                       [Ctrl+C] Quit 

@@ -2,19 +2,19 @@
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  Flow › Input
 
- USB PORT   each port lists what is plugged into it now
-   ○ path:pci-0000:15:00.0-usb-0   keyboard
-   ○ path:LNXPWRBN/button/input0   Power Button
-   ○ Other…                        _
-
-
-
-
-
-
-
-
-
+ ADD AN INPUT   Which inputs should this include?
+   ○ No input                 display only, no keyboard or mouse
+   ○ All keyboards            every keyboard, connected now or later
+   ○ All mice and touchpads   mice, touchpads, trackballs
+   ○ All input devices        keyboards, pointers and every other input
+   OR CHOOSE BY
+   ○ USB port                 _
+   ○ This one device          one device by its serial number, in any port
+   ○ Model                    every device of one make and model
+   ○ Bluetooth device         one paired Bluetooth device
+   ○ Device name              devices that report a given name
+   ○ Device type              touchscreens, tablets, joysticks and other kinds
+   ○ udev property            devices with a given udev property (advanced)
 
 
 

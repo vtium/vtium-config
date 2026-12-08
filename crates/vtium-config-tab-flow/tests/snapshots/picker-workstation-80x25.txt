@@ -2,17 +2,17 @@
 ────────────────────────────────────────────────────────────────────────────────
  Flow › Display                                                                 
                                                                                 
- THIS MONITOR   each monitor lists what matches it now                          
-   ○ edid:AAA:0x0001:LARGE00001                                                 
-       DP-8                                                                     
-   ○ edid:BBB:0x0002:SMALL00001                                                 
-       HDMI-A-2                                                                 
-   ○ Other…                       type a value                                  
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+ ADD A DISPLAY   Which displays should this include?                            
+   ○ All displays    every display, connected now or later                      
+   OR CHOOSE BY                                                                 
+   ○ This monitor    each monitor lists what matches it now                     
+   ○ Connector     ┌──────────────────────────────┐such as HDMI-A-1             
+   ○ Hub port      │ ○ edid:AAA:0x0001:LARGE00001 │isplayPort hub               
+   ○ Graphics card │     DP-8                     │card                         
+                   │ ○ edid:BBB:0x0002:SMALL00001 │                             
+                   │     HDMI-A-2                 │                             
+                   │ ○ Other…                     │                             
+                   └──────────────────────────────┘                             
                                                                                 
                                                                                 
                                                                                 
