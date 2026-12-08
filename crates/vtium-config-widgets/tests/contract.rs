@@ -50,6 +50,45 @@ fn parse(text: &str) -> Vec<Cells> {
         .collect()
 }
 
+/// An ADR-1407 table's rows, each as its columns by name: the header must
+/// be `columns`, each row must have a cell for each column, and no cell has
+/// a space at either end. A short row, a long one and a stray tab are
+/// refused, and not padded, cut or shifted.
+fn table(text: &str, name: &str, columns: &[&str]) -> Result<Vec<Cells>, String> {
+    let mut lines = text.lines();
+    let head: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
+    if head != columns {
+        return Err(format!(
+            "the columns of the {name} are {head:?}, and ADR-1407 sets {columns:?}"
+        ));
+    }
+    let mut rows = Vec::new();
+    for (i, line) in lines.enumerate().filter(|(_, l)| !l.trim().is_empty()) {
+        let cells: Vec<&str> = line.split('\t').collect();
+        if cells.len() != head.len() {
+            return Err(format!(
+                "row {} of the {name} has {} cells, and the header has {}",
+                i + 1,
+                cells.len(),
+                head.len()
+            ));
+        }
+        if let Some(c) = cells.iter().find(|c| c.trim() != **c) {
+            return Err(format!(
+                "row {} of the {name} has the cell {c:?}, which has a space at its start or end",
+                i + 1
+            ));
+        }
+        rows.push(
+            head.iter()
+                .zip(cells)
+                .map(|(h, v)| ((*h).to_owned(), v.to_owned()))
+                .collect(),
+        );
+    }
+    Ok(rows)
+}
+
 fn col<'a>(cells: &'a Cells, name: &str) -> &'a str {
     cells.get(name).map_or("", String::as_str)
 }
@@ -94,8 +133,18 @@ impl Tables {
                 return Err(format!("two rows or nodes have the id {}", col(r, "id")));
             }
         }
-        let commands = parse(&s.commands);
-        let options = parse(&s.options);
+        let commands = table(
+            &s.commands,
+            "command tree",
+            &[
+                "id", "parent", "word", "group", "summary", "detail", "example", "args",
+            ],
+        )?;
+        let options = table(
+            &s.options,
+            "options",
+            &["node", "option", "value", "kind", "means"],
+        )?;
         Self::check_commands(&commands, &options)?;
         Ok(Self {
             rows,
@@ -117,6 +166,16 @@ impl Tables {
             if parent != "-" && !seen.contains(parent) {
                 return Err(format!(
                     "the command {id} comes before its parent {parent}, or its parent is missing"
+                ));
+            }
+            if word.starts_with('-') {
+                return Err(format!(
+                    "the word {word:?} of the command {id} starts with a dash, and would read as an option"
+                ));
+            }
+            if word.contains(char::is_whitespace) {
+                return Err(format!(
+                    "the word {word:?} of the command {id} holds a space, and would read as two words"
                 ));
             }
             if word.is_empty()
@@ -880,6 +939,68 @@ fn the_generator_refuses_a_command_tree_that_does_not_hold() {
     );
     assert!(tables(&astray, "").is_err_and(|e| e.contains("head.add")));
     assert!(tables(&good, "head.add\t--look\tL\tlook\t\n").is_err_and(|e| e.contains("lacks")));
+    // a malformed row or header is refused, and not padded, cut or shifted
+    let short = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\n");
+    assert!(
+        tables(&short, "").is_err_and(|e| e.contains("has 7 cells")),
+        "a short row"
+    );
+    let long = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\textra\n");
+    assert!(
+        tables(&long, "").is_err_and(|e| e.contains("has 9 cells")),
+        "a long row"
+    );
+    let stray = format!("{root}look\tvtium-config\tlo\tok\tparts\tL.\tD.\tE.\t-\n");
+    assert!(
+        tables(&stray, "").is_err_and(|e| e.contains("has 9 cells")),
+        "a stray tab inside a cell"
+    );
+    let spaced = format!("{root}look\tvtium-config\tlook\tparts\t L.\tD.\tE.\t-\n");
+    assert!(
+        tables(&spaced, "").is_err_and(|e| e.contains("space at its start or end")),
+        "a cell with a space at its start"
+    );
+    let trailing = format!("{root}look\tvtium-config\tlook\tparts\tL. \tD.\tE.\t-\n");
+    assert!(
+        tables(&trailing, "").is_err_and(|e| e.contains("space at its start or end")),
+        "a cell with a space at its end"
+    );
+    assert!(
+        tables(&good, "look.add\t--frit\tF\tfrit\n").is_err_and(|e| e.contains("has 4 cells")),
+        "a short option row"
+    );
+    let heads = |commands: &str, options: &str| {
+        Tables::of(&Sources {
+            keys: "id\tkey\tstate\tmeans\tstatus\tnote\tdecided\tissue\tlabel\tpage\n".to_owned(),
+            tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\tsearch\n".to_owned(),
+            commands: commands.to_owned(),
+            options: options.to_owned(),
+        })
+    };
+    let swapped = COMMANDS_HEAD.replace("word\tgroup", "group\tword");
+    assert!(
+        heads(&format!("{swapped}{good}"), OPTIONS_HEAD)
+            .is_err_and(|e| e.contains("columns of the command tree")),
+        "a command header that differs"
+    );
+    assert!(
+        heads(
+            &format!("{COMMANDS_HEAD}{good}"),
+            "node\toption\tvalue\tkind\n"
+        )
+        .is_err_and(|e| e.contains("columns of the options")),
+        "an options header that differs"
+    );
+    let dashed = format!("{root}look\tvtium-config\t-look\tparts\tL.\tD.\tE.\t-\n");
+    assert!(
+        tables(&dashed, "").is_err_and(|e| e.contains("starts with a dash")),
+        "a word that starts with a dash"
+    );
+    let spaced_word = format!("{root}look\tvtium-config\tlook up\tparts\tL.\tD.\tE.\t-\n");
+    assert!(
+        tables(&spaced_word, "").is_err_and(|e| e.contains("holds a space")),
+        "a word that holds whitespace"
+    );
 }
 
 /// The text a node shows for one of its parts: its own, or the nearest

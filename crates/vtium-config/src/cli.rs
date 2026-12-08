@@ -272,6 +272,7 @@ fn route(words: &[String]) -> Route {
     match first.as_str() {
         "--help" => return Route::Help(rest.first().cloned()),
         "--version" => return Route::Version,
+        "" => return Route::Usage,
         _ => {}
     }
     let walked = contract::walk(words).filter(|&(_, taken)| taken > 0);
@@ -705,6 +706,10 @@ mod tests {
         }
         let route_of = |line: &str| route(&parse_args(&split(line)).unwrap().words);
         assert_eq!(route_of(""), Route::Usage);
+        // an empty first word, as a script's empty "$CMD" gives, says the
+        // usage, as it did
+        assert_eq!(route_of("''"), Route::Usage);
+        assert_eq!(route_of("'' flow"), Route::Usage);
         assert_eq!(route_of("--help"), Route::Help(None));
         assert_eq!(
             route_of("--help library"),

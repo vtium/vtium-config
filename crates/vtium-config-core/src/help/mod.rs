@@ -75,6 +75,9 @@ pub enum Command {
 
 impl Command {
     /// Every command, in the order of the command tree's top nodes.
+    /// `update` comes last: the old TUI's screen for a terminal that is too
+    /// small lists the commands in this order, as far as its rows reach,
+    /// and its snapshots stay as they are until the rebuilt TUI replaces it.
     pub const ALL: [Command; 29] = [
         Command::Flow,
         Command::Diff,
