@@ -24,7 +24,10 @@
 //!
 //! The last row checks the font set as the console reads it, then puts it
 //! into the document as one change, which Undo takes back and Save
-//! installs. Esc leaves the form, and nothing is made.
+//! installs. Esc leaves the form, and nothing is made. Once the form holds
+//! a change, Esc asks first, through the confirm question: its yes throws
+//! the change away and leaves, and Esc or Ctrl+C on it goes back to the
+//! form with the change kept.
 //!
 //! The same form edits a font set of the person's own: Edit opens it
 //! filled in with the set's roles ([`super::set_read`]), its name fixed,
@@ -41,6 +44,7 @@
 //! - ADR-1403 D8, "A draft's font set changes": a new font set is a change of the document, kept at once.
 //! - ADR-1403 D11, "The list box": a role's list opens under its line, and the search shows where its choices are many.
 //! - ADR-1403 D11, its note of 2026-11-29: Edit opens this form on a font set, and a proportional text font is said so.
+//! - ADR-1405 D5: Esc on the form asks before it throws away a change.
 
 use std::borrow::Cow;
 use std::path::Path;
@@ -50,7 +54,7 @@ use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use vtium_config_core::document::{Change, Edit, FontSetEdit};
 use vtium_config_core::fontset::{self, SetRole};
-use vtium_config_core::ui::{Action, Change as UiChange, Command, Shared};
+use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Request, Shared};
 use vtium_config_widgets::canvas;
 use vtium_config_widgets::contract::Row;
 use vtium_config_widgets::list_box::{self, ListBox, Outcome};
@@ -717,11 +721,31 @@ fn rows_keys(tab: &mut Looks, shared: &Shared, action: &Action, area: Rect) -> V
         "down" => form.row = form.row.saturating_add(1).min(last),
         "home" | "pgup" => form.row = 0,
         "end" | "pgdn" => form.row = last,
-        "esc" => tab.form = None,
+        "esc" => return leave(tab, action),
         "enter" | "list" => return enter(tab, shared),
         _ => {}
     }
     Vec::new()
+}
+
+/// Esc on the form's rows: the form closes at once while it holds no
+/// change. With a change, it asks first, and the question's yes comes
+/// back as Esc carrying an item, which a key press never carries, and
+/// closes the form. Esc or Ctrl+C on the question hands the tab nothing,
+/// so the form stays with the change kept.
+fn leave(tab: &mut Looks, action: &Action) -> Vec<Command> {
+    let Some(form) = form_of(tab) else {
+        return Vec::new();
+    };
+    let yes = matches!(action.carries, Carries::Item(_));
+    if yes || !form.changed() {
+        tab.form = None;
+        return Vec::new();
+    }
+    vec![Command::Request(Request::Ask {
+        question: words::throw_away(form.editing.as_deref()),
+        then: Action::item(action.row, 0),
+    })]
 }
 
 /// Enter on the highlighted row: a role's list box, the name typed, or

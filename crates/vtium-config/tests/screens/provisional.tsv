@@ -49,6 +49,8 @@ new-list-100x30	the form for a new font set with its list of text fonts open, at
 new-list-80x25	the form for a new font set with its list of text fonts open, at 80×25; provisional until the maintainer accepts the new TUI's layout
 new-name-100x30	the form for a new font set with its name being typed, at 100×30; provisional until the maintainer accepts the new TUI's layout
 new-name-80x25	the form for a new font set with its name being typed, at 80×25; provisional until the maintainer accepts the new TUI's layout
+new-esc-100x30	the question before Esc throws away the form for a new font set once its name is typed, at 100×30; provisional until the maintainer accepts the new TUI's layout
+new-esc-80x25	the question before Esc throws away the form for a new font set once its name is typed, at 80×25; provisional until the maintainer accepts the new TUI's layout
 settings-100x30	the Settings tab as it opens, at 100×30; provisional until the maintainer accepts the new TUI's layout
 settings-80x25	the Settings tab as it opens, at 80×25; provisional until the maintainer accepts the new TUI's layout
 settings-section-100x30	the Settings section Fonts and text, open, at 100×30; provisional until the maintainer accepts the new TUI's layout

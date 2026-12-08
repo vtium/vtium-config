@@ -476,6 +476,56 @@ fn esc_leaves_the_form_and_makes_nothing() {
     }
 }
 
+/// Esc on a form that holds a change asks before it throws the change
+/// away, through the confirm question. The form stays open while the
+/// question is asked; an answer that keeps the form, Esc or Ctrl+C,
+/// hands the tab nothing, so the form stays with the change kept; the
+/// yes closes it, and nothing is made. A form with nothing changed still
+/// closes at once.
+///
+/// References:
+/// - ADR-1405 D5: Esc on the font set form asks before it throws away a
+///   change.
+#[test]
+fn esc_on_a_changed_form_asks_before_it_throws_the_change_away() {
+    for (machine, build) in machines() {
+        let shared = build();
+        // nothing changed: Esc closes the form at once
+        let mut tab = form_open(&shared);
+        let made = act(&mut tab, &shared, "esc.layer");
+        assert!(made.is_empty(), "{machine}: {made:?}");
+        assert!(tab.form().is_none(), "{machine}");
+        // a changed role: Esc asks, and the form stays as it was
+        let mut tab = form_open(&shared);
+        let before = tab.highlighted(&shared);
+        keep_choice(&mut tab, &shared, Field::Fallback, "Other…");
+        type_in(&mut tab, &shared, "char.typing", "Some Font");
+        act(&mut tab, &shared, "enter.typing.new-frit");
+        let held = tab.form().map(|f| f.frit.clone()).expect("the form");
+        assert!(tab.form().is_some_and(new_frit::Form::changed));
+        let made = act(&mut tab, &shared, "esc.layer");
+        let (question, then) = asked(&made);
+        assert!(
+            vtium_config_widgets::canvas::cells(&question) <= 80,
+            "{question}"
+        );
+        assert_eq!(question, forms::words::throw_away(None), "{machine}");
+        assert_eq!(tab.node(), "looks.new-frit", "{machine}");
+        assert_eq!(tab.form().map(|f| f.frit.clone()), Some(held.clone()));
+        // Esc or Ctrl+C on the question hands the tab nothing, so the
+        // form keeps the change; a second Esc asks again
+        let again = act(&mut tab, &shared, "esc.layer");
+        assert_eq!(asked(&again).1, then, "{machine}");
+        assert_eq!(tab.form().map(|f| f.frit.clone()), Some(held));
+        // the yes throws the change away and goes back to the list
+        let yes = tab.update(&shared, then);
+        assert!(yes.is_empty(), "{machine}: {yes:?}");
+        assert!(tab.form().is_none(), "{machine}");
+        assert_eq!(tab.node(), "looks", "{machine}");
+        assert_eq!(tab.highlighted(&shared), before, "{machine}");
+    }
+}
+
 #[test]
 fn n_makes_a_look_as_one_change_and_types_its_name() {
     for (machine, build) in machines() {

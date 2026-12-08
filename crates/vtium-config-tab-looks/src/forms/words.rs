@@ -40,6 +40,15 @@ pub fn delete_question(name: &str, terminals: &[String]) -> String {
     }
 }
 
+/// The question before Esc throws away the changes in the font set form:
+/// a new font set's, or those to the font set `editing` that Edit opened.
+pub fn throw_away(editing: Option<&str>) -> String {
+    match editing {
+        None => "Throw away the new font set?".to_owned(),
+        Some(name) => format!("Throw away your changes to the font set {name}?"),
+    }
+}
+
 /// `r` on the built-in look `name`, which vtium-config never deletes.
 pub fn cannot_delete_built_in(name: &str) -> String {
     format!(
