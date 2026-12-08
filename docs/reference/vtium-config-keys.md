@@ -957,7 +957,7 @@ The form for a new font set: a field for each role, from the text font to the fa
 | Key | Shown as | What it does |
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
-| Esc | back, ask first | Once the form holds a change, asks whether to throw it away: [y] throws it away and goes back, and [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once. |
+| Esc | back | Once the form holds a change, asks whether to throw it away: [y] throws it away and goes back, and [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
