@@ -884,8 +884,9 @@ const BUILT_IN: [(&str, (u32, u32)); 3] = [
 /// names none.
 pub const BUILT_IN_FONT: &str = "vtium-builtin";
 
-/// The density the stand-in console takes its display at, since its
-/// display reports no physical size: the density vtium assumes then.
+/// The density the stand-in console takes its display at where vtium.conf
+/// states none in `display-dpi`, since its display reports no physical
+/// size: the density vtium assumes then.
 const DPI: f64 = 96.0;
 
 /// The stand-in vtium console of the use cases. On the far side of the
@@ -901,7 +902,8 @@ const DPI: f64 = 96.0;
 ///   batch.conf does not list as active, draws the built-in font.
 /// - The cell is the cell of the font set it draws, its first bitmap
 ///   font's as the font helper's own reader reads it, taken at the
-///   largest whole multiple that the size in points reaches.
+///   largest whole multiple that the size in points reaches, at the
+///   density `display-dpi` states, else at 96 DPI.
 /// - A grid request works only while `allow-window-ops` is on, and gets
 ///   the largest grid the display holds in the current cell.
 /// - OSC 4 makes the palette `custom`, and OSC 104 puts back the one
@@ -933,6 +935,8 @@ pub struct Console {
     /// The size the font is drawn at in points, 0 for the font's own
     /// cell.
     points: u32,
+    /// The density points convert at: `display-dpi`, else [`DPI`].
+    dpi: f64,
     /// The font and size before a live trial, which `back:` puts back.
     before_trial: Option<(String, u32)>,
     pub cell: (u32, u32),
@@ -967,6 +971,7 @@ impl Console {
             asked: String::new(),
             drawn: Drawn::Set(BUILT_IN_FONT.to_owned()),
             points: 0,
+            dpi: DPI,
             before_trial: None,
             cell: (8, 16),
             grid: (u32::from(cols), u32::from(rows)),
@@ -1018,6 +1023,12 @@ impl Console {
         self.colors = self.term.palette().clone();
         let font = value("font-name").unwrap_or_else(|| BUILT_IN_FONT.to_owned());
         self.points = value("font-size").and_then(|s| s.parse().ok()).unwrap_or(0);
+        // vtium converts points at `display-dpi` before any density its
+        // displays report
+        self.dpi = value("display-dpi")
+            .and_then(|s| s.parse::<u32>().ok())
+            .filter(|&d| d > 0)
+            .map_or(DPI, f64::from);
         self.switch_to(&font, "vtium.conf at a start");
     }
 
@@ -1029,7 +1040,7 @@ impl Console {
         let factor = if self.points == 0 {
             1
         } else {
-            (points_to_pixels(self.points) / own.1.max(1)).max(1)
+            (points_to_pixels(self.points, self.dpi) / own.1.max(1)).max(1)
         };
         self.cell = (own.0.saturating_mul(factor), own.1.saturating_mul(factor));
         let shown = match &drawn {
@@ -1153,6 +1164,27 @@ impl Console {
         }
     }
 
+    /// The text the terminal shows, a line a row, each row's end trimmed:
+    /// the screen vtium-config drew last, as a person sees it.
+    pub fn text(&self) -> String {
+        let s = self.term.screen();
+        (0..s.rows())
+            .filter_map(|r| s.line(r))
+            .map(|line| {
+                let text: String = line
+                    .cells()
+                    .iter()
+                    .map(|&c| match line.glyph(c) {
+                        vtium_term::Glyph::Char(ch) => ch.to_string(),
+                        vtium_term::Glyph::Cluster(s) => s.to_owned(),
+                        vtium_term::Glyph::Empty => " ".to_owned(),
+                    })
+                    .collect();
+                format!("{}\n", text.trim_end())
+            })
+            .collect()
+    }
+
     /// Every fact at once, which a case that changes nothing compares
     /// with the start.
     pub fn facts(&self) -> String {
@@ -1171,10 +1203,10 @@ impl Console {
     }
 }
 
-/// The pixel height of `points` at the stand-in display's density, to
-/// the nearest pixel, as vtium's own conversion rounds it.
-fn points_to_pixels(points: u32) -> u32 {
-    let pixels = (f64::from(points) * DPI / 72.0).round();
+/// The pixel height of `points` at the density `dpi`, to the nearest
+/// pixel, as vtium's own conversion rounds it.
+fn points_to_pixels(points: u32, dpi: f64) -> u32 {
+    let pixels = (f64::from(points) * dpi / 72.0).round();
     if pixels >= 1.0 && pixels < f64::from(u32::MAX) {
         // held inside u32's range just above
         #[expect(

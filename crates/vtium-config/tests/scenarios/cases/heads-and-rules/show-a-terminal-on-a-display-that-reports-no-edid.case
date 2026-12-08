@@ -1,8 +1,7 @@
 kind how-do-i
 title How do I show a terminal on a display that reports no EDID?
-intro Without a udev daemon, vtium can match a display only by its monitor's EDID, its identity. A display that reports none can still show a terminal through a rule for every display. vtium-config does not pick such a display as itself, and says how to use All displays instead.
+intro Without a udev daemon, vtium tells a display apart by its monitor's EDID, its identity, or by its connector on a card that has a path, such as a graphics card on PCI. A display that reports no EDID on a card with no path, such as a virtual card, has neither, so vtium-config does not pick it as itself. It can still show a terminal through a rule for every display, after the rules that name the other displays.
 see heads-and-rules/show-a-terminal-on-a-display
-waits-for the decision on a display that reports no EDID but sits on a card with a path: vtium matches it by its connector without a udev daemon, so vtium-config picks it as itself
 
 # the Flow tab lists the inputs below the displays, so the terminal is
 # tall enough to show both
@@ -12,31 +11,37 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/eDP-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
-device display HDMI-A-1
+device display DVI-I-1 on a card with no path
+device display eDP-1 BOE:0x0a1c:PANEL0001
 device keyboard 046d:c31c USB Keyboard
 
 1. Go to the Flow tab.
-2. Highlight HDMI-A-1.
+2. Highlight DVI-I-1.
 3. Press Space to pick.
 note vtium-config cannot pick the display as itself, and says how to show a terminal on it.
 at the display picked as itself
-check screen shows "reports no EDID"
+check screen shows "vtium cannot tell DVI-I-1 apart: pick All displays in its place."
 check screen lacks "This path is complete"
-4. Highlight Display.
-5. Press Enter.
-6. Highlight All displays.
-7. Press Enter.
-note PARTS now holds All displays, which matches every display, HDMI-A-1 included.
-8. Press Space to pick.
-9. Highlight USB Keyboard.
-10. Press Space to pick.
+4. Press Left.
+5. Press Left.
+note The highlight is on the Display template, the first of PARTS' displays.
+6. Press Enter.
+7. Highlight All displays.
+8. Press Enter.
+note PARTS now holds All displays, which matches every display that no rule above it names, DVI-I-1 among them.
+9. Press Space to pick.
+10. Highlight USB Keyboard.
+11. Press Space to pick.
 at the path
 check screen shows "This path is complete"
-11. Press a to add path.
+12. Press a to add path.
 check screen lacks "This is not a valid rule"
 at the new path
-check draft display HDMI-A-1 reaches terminal-1
+check draft display DVI-I-1 reaches terminal-1
+check draft display eDP-1 reaches console
 check draft input USB Keyboard reaches terminal-1

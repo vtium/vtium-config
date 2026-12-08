@@ -15,6 +15,8 @@ file etc/vtium.conf
     [head console]
     vt = 5
     look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 # mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
@@ -29,20 +31,21 @@ note allow-window-ops lets programs resize the grid.
 4. Press Esc.
 5. Press Ctrl-S to save.
 6. Press Ctrl-S to save.
+7. Press k on the console to keep the new configuration.
 at the install
 check installed has "allow-window-ops"
-7. Press Enter for done.
+8. Press Enter for done.
 
-8. Go to the Looks tab.
-9. Choose plain.
-10. Set Size to 24 pt.
+9. Go to the Looks tab.
+10. Choose plain.
+11. Set Size to 24 pt.
 note The card says the cell the size gives. The console still runs with allow-window-ops off until vtium starts again, so its grid stays as it was.
 at the size
 check console grid 100x40
 check screen shows "mono at 24 pt: 16×32 px character cells"
-11. Press Esc.
-12. Press q to quit.
+12. Press Esc.
+13. Press q to quit.
 
-13. Restart vtium.
+14. Restart vtium.
 at the restart
 check console font mono

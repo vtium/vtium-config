@@ -20,7 +20,7 @@ A case is a text file of lines. A line that starts with `#` is a comment for who
 | `file PATH` | A file of the machine at PATH under its root, such as `etc/vtium.conf`, with the indented lines below as its text. |
 | `frit NAME` | The font set NAME, the file `etc/fonts/NAME.vtfrit`, with the indented lines below as its text. |
 | `font PATH WxH` | A bitmap font at PATH whose character cell is W×H pixels, 1 to 64 wide and 3 to 255 high. The plan writes it in BDF. |
-| `device display CONNECTOR [MAKER:PRODUCT:SERIAL]` | A connected display, with its monitor's EDID if it reports one. |
+| `device display CONNECTOR [MAKER:PRODUCT:SERIAL] [on a card with no path]` | A connected display, with its monitor's EDID if it reports one. It sits on the card at `pci-0000:00:01.0`, the PCI address of tier 3's guest's card, so a rule such as `display connector:pci-0000:00:01.0/HDMI-A-1 -> console` names it in both runners. With `on a card with no path`, it sits on a card under no bus, such as a virtual card, so that without a udev daemon only its EDID tells it apart. |
 | `device keyboard VENDOR:PRODUCT NAME`, `device mouse VENDOR:PRODUCT NAME` | A connected input device, by its id in hex and its name. |
 | `draft from-installed` | The draft starts as a copy of the installed vtium.conf, as it does without a `draft` line. A `draft` line alone starts the draft with the indented text below it instead. |
 | `N. SENTENCE` | Step N, numbered from 1 without a gap, in the person's words. |
@@ -46,12 +46,13 @@ A step is a sentence that ends with a period. A label, a value or a text may sta
 | `Press Ctrl-S to save.` | `Expect "[Ctrl+S] Save"`, then `Ctrl+S` |
 | `Press s to save, then quit.` | `Expect "[s] Save, then quit"`, then `s` |
 | `Press u.` | `u` |
+| `Press k on the console to keep the new configuration.` | a wait until the console shows the trial of the new configuration, then `k` on the console's keyboard |
 | `Press Esc.` | `Escape` |
 | `Wait 5 seconds.` | `Sleep 5s` |
 | ``Run `vtium-config install`.`` | the command, which the session's shell runs as the person |
 | `Restart vtium.` | a restart of vtium, which then reads the installed files again |
 
-A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[Ctrl+S] Save`, so the plan writes the label that way. A key the bar keeps behind `[.] More` is pressed with no label, as `Press u.`. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state, and the plan writes them through the macro format's own step type. `Choose` presses a button or a menu item, or opens the line that begins with its label. A list of choices marked ● and ○ is reached through `Set FIELD to VALUE.`, since the marks begin its lines.
+A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[Ctrl+S] Save`, so the plan writes the label that way. A key the bar keeps behind `[.] More` is pressed with no label, as `Press u.`. A key `on the console` is pressed on the console's keyboard, which vtium reads itself, and the words after `to` say what it does for the person. It answers the trial of the new configuration that a Save or an Install started in the step before (ADR-1401 D12): that step goes on until the key ends the trial, so it has no checks of its own, and a case writes them after the key. A case keeps each Save and Install this way, as a person does, and a trial that no step answers goes back and installs nothing. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state, and the plan writes them through the macro format's own step type. `Choose` presses a button or a menu item, or opens the line that begins with its label. A list of choices marked ● and ○ is reached through `Set FIELD to VALUE.`, since the marks begin its lines.
 
 ### The checks
 
@@ -98,6 +99,7 @@ The records of `plan.tsv` come in this order:
 | `check` | the step it follows, 0 for the start; the case's line, 0 for a check the plan adds; the point's name; the check's words |
 | `step` | the step's number, the case's line and the sentence |
 | `macro`, `command`, `restart` | the step's number, and the macro line or the command |
+| `trial`, `console` | the step's number, and for `console` the key pressed on the console, as the case names it |
 | `look-for` | the step's number, and what a person should see |
 
 Each step's `step` record comes first, then its actions, its checks and its points to look for.
@@ -116,7 +118,7 @@ cargo run -p vtium-use-cases -- judge --case CASE --step N --files DIR [--start 
 
 `use-cases judge` judges the checks of the files after step N, step 0 being the start. DIR holds a copy of `/etc/vtium` as `etc/` and the person's draft as `draft`. `--start` names a folder of the same kind as it was at the start, which `nothing changed` compares against. `--devices` names a file of the machine's devices, which replace the case's own. Each line is a case's `device` line without the word `device`. The program prints `ok` or `FAIL` for each check it judges, with what it found, and `runner` for each check that only a runner can read. It exits 1 when a check fails, and 2 when it cannot read the cases or the files.
 
-`--guest FILE` names the devices of a machine that has others than the cases, such as tier 3's guest, in the form of `--devices`. Each device a case names maps onto the machine's device of the same kind, in order. So the case's first display maps onto the machine's first display, and its first keyboard onto the machine's first keyboard. The case then names the machine's connector, EDID, name and id wherever it named its own, in its `device` lines, its steps, its checks and its files. A name inside a longer word, such as `DP-1` in `eDP-1`, stays. Both commands read each case so mapped, so the plan clicks the machine's label and the judge places the machine's devices. A machine with fewer devices of a kind than a case fails the command, naming the case's device.
+`--guest FILE` names the devices of a machine that has others than the cases, such as tier 3's guest, in the form of `--devices`. Each device a case names maps onto the machine's device of the same kind, in order. So the case's first display maps onto the machine's first display, and its first keyboard onto the machine's first keyboard. A display on a card with no path is a kind of its own, and maps only onto such a display of the machine. The case then names the machine's connector, EDID, name and id wherever it named its own, in its `device` lines, its steps, its checks and its files. A name inside a longer word, such as `DP-1` in `eDP-1`, stays. Both commands read each case so mapped, so the plan clicks the machine's label and the judge places the machine's devices. A machine with fewer devices of a kind than a case fails the command, naming the case's device.
 
 Both commands read the cases of the checkout the program was built in, and `--repo DIR` names another checkout.
 
@@ -130,4 +132,6 @@ References:
 - ADR-1516 D4: the checks, and the judge of the files that both runners use.
 - ADR-1516 D8: the `look-for` line.
 - ADR-1516, its second probe: the cases' devices map onto those of tier 3's guest.
+- ADR-1516, its note of 2026-12-08: the console's display named by its connector, and a trial kept through a step of the case.
+- ADR-1401 D12: the trial of a new configuration, which only a key at the machine keeps.
 - ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.

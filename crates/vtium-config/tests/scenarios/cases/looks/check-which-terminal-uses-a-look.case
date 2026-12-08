@@ -13,7 +13,9 @@ file etc/vtium.conf
     font-name = mono
     [head console]
     vt = 5
-    look = big
+    look = small
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -21,9 +23,9 @@ frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Highlight big.
-at big is highlighted
-check screen shows "used by the terminal console"
-3. Highlight small.
+2. Highlight small.
 at small is highlighted
+check screen shows "used by the terminal console"
+3. Highlight big.
+at big is highlighted
 check screen shows "used by no terminal"

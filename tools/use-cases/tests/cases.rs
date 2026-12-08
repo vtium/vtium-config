@@ -78,6 +78,8 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             Action::Macro(m) => m.clone(),
             Action::Command(c) => format!("$ {c}"),
             Action::Restart => "restart".to_owned(),
+            Action::Trial => "trial".to_owned(),
+            Action::Console(k) => format!("console {k}"),
         })
         .collect();
     assert_eq!(
@@ -96,6 +98,8 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             "Expect \"[q] Quit\"",
             "q",
             "$ vtium-config install",
+            "trial",
+            "console k",
             "restart",
         ]
     );
@@ -107,7 +111,7 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             .collect()
     };
     assert_eq!(after(10), ["exited 0", "draft look big font-name mono"]);
-    assert_eq!(after(12), ["console draws mono", "console cell 16x32"]);
+    assert_eq!(after(13), ["console draws mono", "console cell 16x32"]);
 }
 
 /// A repository of its own for one test, under the test target's

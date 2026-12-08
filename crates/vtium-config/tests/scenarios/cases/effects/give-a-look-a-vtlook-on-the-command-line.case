@@ -11,6 +11,8 @@ file etc/vtium.conf
     [head console]
     vt = 5
     look = plain
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -28,5 +30,6 @@ file etc/looks/amber.vtlook
 at the vtlook is set
 check draft look plain vtlook amber
 3. Run `vtium-config install`.
+4. Press k on the console to keep the new configuration.
 at the install
 check installed look plain vtlook amber

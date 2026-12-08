@@ -9,6 +9,8 @@ file etc/vtium.conf
     font-name = mono
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -29,6 +31,7 @@ at the install question
 check screen shows "1 change to the active fonts"
 check screen lacks "no lines changed"
 7. Press Ctrl-S to save.
+8. Press k on the console to keep the new configuration.
 at the install
 check batch has "fonts/wide.bdf"
 check screen shows "vtium.conf: 1 change."

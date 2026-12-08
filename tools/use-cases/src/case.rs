@@ -75,9 +75,21 @@ pub struct Device {
     pub identity: vtium_settings::Identity,
 }
 
+/// The path of the card every case's displays sit on, unless a case says
+/// its card has none: the PCI address of tier 3's guest's virtio-vga, which
+/// the stand-in machine's card takes too, so a rule naming a connector
+/// (`connector:pci-0000:00:01.0/HDMI-A-1`) means the same on both.
+pub const CARD: &str = "pci-0000:00:01.0";
+
+/// What a `device display` line ends with for a display whose card has no
+/// path, such as a virtual card: without a udev daemon, vtium can then tell
+/// the display apart only by its monitor's EDID.
+pub const NO_PATH: &str = "on a card with no path";
+
 impl Device {
     /// The device that the words after `device` describe:
-    /// `display CONNECTOR [MAKER:PRODUCT:SERIAL]`, or
+    /// `display CONNECTOR [MAKER:PRODUCT:SERIAL] [on a card with no path]`,
+    /// its card at [`CARD`] unless it has no path, or
     /// `keyboard VENDOR:PRODUCT NAME` or `mouse VENDOR:PRODUCT NAME`, the
     /// numbers in hex.
     pub fn parse(spec: &str) -> Result<Device, String> {
@@ -86,12 +98,17 @@ impl Device {
         let (kind, rest) = spec.split_once(' ').unwrap_or((spec, ""));
         let rest = rest.trim();
         if kind == "display" {
+            let (rest, no_path) = match rest.strip_suffix(NO_PATH) {
+                Some(before) => (before.trim_end(), true),
+                None => (rest, false),
+            };
             let mut words = rest.split_whitespace();
-            let connector = words
-                .next()
-                .ok_or("device display CONNECTOR [MAKER:PRODUCT:SERIAL]")?;
+            let connector = words.next().ok_or(
+                "device display CONNECTOR [MAKER:PRODUCT:SERIAL] [on a card with no path]",
+            )?;
             let mut identity = Identity::display();
             identity.connector = Some(connector.to_owned());
+            identity.card = (!no_path).then(|| CARD.to_owned());
             if let Some(edid) = words.next() {
                 let mut parts = edid.splitn(3, ':');
                 let (Some(maker), Some(product), Some(serial)) =
@@ -104,6 +121,11 @@ impl Device {
                     product: hex(product.trim_start_matches("0x"))?,
                     serial: serial.to_owned(),
                 });
+            }
+            if let Some(extra) = words.next() {
+                return Err(format!(
+                    "{extra} follows the EDID: a display line ends with its EDID or with {NO_PATH}"
+                ));
             }
             return Ok(Device {
                 name: connector.to_owned(),

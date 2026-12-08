@@ -15,6 +15,8 @@ file etc/vtium.conf
     font-name = wide
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
     ROOT/fonts/wide.bdf
@@ -40,8 +42,9 @@ check console draws mono
 7. Press Esc.
 8. Press Ctrl-S to save.
 9. Press Ctrl-S to save.
+10. Press k on the console to keep the new configuration.
 at the install
 check installed lacks "no-allow-font-ops"
-10. Press q to quit.
-11. Restart vtium.
+11. Press q to quit.
+12. Restart vtium.
 note vtium now answers OSC 50. Start vtium-config again, and u uses a look on the console.
