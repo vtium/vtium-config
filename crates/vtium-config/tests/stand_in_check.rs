@@ -136,7 +136,10 @@ fn a_draft_s_font_set_counts_in_place_of_the_installed_one() {
         (Some(0), String::new())
     );
     // a font set the draft removes is not read
-    assert_eq!(m.check(&["--without-frit", "mono"]), (Some(0), String::new()));
+    assert_eq!(
+        m.check(&["--without-frit", "mono"]),
+        (Some(0), String::new())
+    );
 }
 
 #[test]
