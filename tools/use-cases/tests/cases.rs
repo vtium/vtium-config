@@ -84,18 +84,17 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
         lines,
         [
             "Click \"Looks\"",
-            "Choose \"New look\"",
+            "Choose \"New\"",
             "Erase",
             "Type \"big\"",
             "Enter",
             "Choose \"mono\" For \"Font set\"",
-            "Choose \"Size\"",
-            "Choose \"24 pt\"",
+            "Choose \"24 pt\" For \"Size\"",
             "Escape",
             "Expect \"[q] Quit\"",
             "q",
-            "Expect \"[y] Save and quit\"",
-            "y",
+            "Expect \"[q] Quit\"",
+            "q",
             "$ vtium-config install",
             "restart",
         ]
@@ -107,8 +106,8 @@ fn a_case_s_plan_is_the_steps_a_person_takes() {
             .map(|c| c.text.as_str())
             .collect()
     };
-    assert_eq!(after(11), ["exited 0", "draft look big font-name mono"]);
-    assert_eq!(after(13), ["console draws mono", "console cell 16x32"]);
+    assert_eq!(after(10), ["exited 0", "draft look big font-name mono"]);
+    assert_eq!(after(12), ["console draws mono", "console cell 16x32"]);
 }
 
 /// A repository of its own for one test, under the test target's

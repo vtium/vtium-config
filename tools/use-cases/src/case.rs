@@ -232,7 +232,7 @@ impl Case {
             if line.is_empty() || line.starts_with('#') {
                 continue;
             }
-            // a numbered step: "3. Choose New look."
+            // a numbered step: "3. Choose New."
             if let Some((num, sentence)) = line.split_once(". ")
                 && let Ok(num) = num.parse::<usize>()
             {

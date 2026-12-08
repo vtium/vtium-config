@@ -20,7 +20,6 @@ device display HDMI-A-1 GSM:0x5b88:LEFT0001
 5. Press Enter.
 at the label
 check screen lacks "wrote it to the draft"
-check screen shows "Press Esc and then s to save it into the draft."
+check screen shows "The label is now “Left screen”."
 6. Press Esc.
-7. Press s to save.
 check draft has "Left screen"

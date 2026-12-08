@@ -2,7 +2,11 @@ kind how-do-i
 title How do I show a terminal on a display that reports no EDID?
 intro Without a udev daemon, vtium can match a display only by its monitor's EDID, its identity. A display that reports none can still show a terminal through a rule for every display. vtium-config does not pick such a display as itself, and says how to use All displays instead.
 see heads-and-rules/show-a-terminal-on-a-display
+waits-for the decision on a display that reports no EDID but sits on a card with a path: vtium matches it by its connector without a udev daemon, so vtium-config picks it as itself
 
+# the Flow tab lists the inputs below the displays, so the terminal is
+# tall enough to show both
+terminal 100x40
 file etc/vtium.conf
     version = 1
     font-name = vtium-builtin
@@ -33,7 +37,6 @@ at the path
 check screen shows "This path is complete"
 11. Press a to add path.
 check screen lacks "This is not a valid rule"
-12. Press s to save.
-at the save
+at the new path
 check draft display HDMI-A-1 reaches terminal-1
 check draft input USB Keyboard reaches terminal-1

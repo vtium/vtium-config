@@ -23,7 +23,7 @@ frit mono
 1. Go to the Looks tab.
 2. Highlight big.
 at big is highlighted
-check screen shows "Terminal console uses it"
+check screen shows "used by the terminal console"
 3. Highlight small.
 at small is highlighted
-check screen shows "No terminal uses it"
+check screen shows "used by no terminal"

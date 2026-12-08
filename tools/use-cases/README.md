@@ -38,18 +38,20 @@ A step is a sentence that ends with a period. A label, a value or a text may sta
 | Sentence | In the plan |
 |---|---|
 | `Go to the Looks tab.`, `Start on the Looks tab.` | `Click "Looks"` |
-| `Choose New look.` | `Choose "New look"` |
+| `Choose New.` | `Choose "New"` |
 | `Highlight mono.` | `Click "mono"` |
 | `Set Font set to mono.` | `Choose "mono" For "Font set"` |
 | `Erase the name.`, `Erase the text.` | `Erase` |
 | `Type big.` | `Type "big"` |
-| `Press y for yes.`, `Press y to save and quit.` | `Expect "[y] Yes"`, then `y` |
+| `Press Ctrl-S to save.` | `Expect "[Ctrl+S] Save"`, then `Ctrl+S` |
+| `Press s to save, then quit.` | `Expect "[s] Save, then quit"`, then `s` |
+| `Press u.` | `u` |
 | `Press Esc.` | `Escape` |
 | `Wait 5 seconds.` | `Sleep 5s` |
 | ``Run `vtium-config install`.`` | the command, which the session's shell runs as the person |
 | `Restart vtium.` | a restart of vtium, which then reads the installed files again |
 
-A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[y] Yes`, so the plan writes the label that way. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state.
+A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[Ctrl+S] Save`, so the plan writes the label that way. A key the bar keeps behind `[.] More` is pressed with no label, as `Press u.`. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state, and the plan writes them through the macro format's own step type. `Choose` presses a button or a menu item, or opens the line that begins with its label. A list of choices marked ● and ○ is reached through `Set FIELD to VALUE.`, since the marks begin its lines.
 
 ### The checks
 

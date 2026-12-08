@@ -1,12 +1,12 @@
 //! The steps of a case, each a sentence in the person's words, such as
-//! `Choose New look.` or ``Run `vtium-config install`.``.
+//! `Choose New.` or ``Run `vtium-config install`.``.
 
 /// One step as the case words it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step {
     /// `Go to the Looks tab.` or `Start on the Looks tab.`: the tab's name.
     Tab(String),
-    /// `Choose New look.`: a button or menu item with that label, else the
+    /// `Choose New.`: a button or menu item with that label, else the
     /// line that begins with it, opened with Enter.
     Choose(String),
     /// `Highlight mono.`: the line or box that begins with the label.
