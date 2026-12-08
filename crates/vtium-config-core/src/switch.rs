@@ -22,12 +22,12 @@
 
 use std::fs::OpenOptions;
 use std::io::{self, Read, Write};
-use std::os::fd::AsFd;
+use std::os::fd::{AsFd, BorrowedFd};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use vtium_config_terminal::query::XTVERSION;
-use vtium_config_terminal::raw::ask;
+use vtium_config_terminal::raw::{Timed, ask};
 use vtium_config_terminal::reply::Reply;
 // The raw-mode guard and the wait, which `use-frit` asks its batches with,
 // at the paths they had in this module.
@@ -53,6 +53,17 @@ pub fn is_vtium(tty: &mut (impl Read + Write), deadline: Instant) -> io::Result<
     Ok(answers
         .version()
         .is_some_and(vtium_config_terminal::reply::is_vtium))
+}
+
+/// Asks the terminal on `tty`, already raw, whether it is vtium, and when
+/// it is, to switch to `name`, each within the wait and each read ending
+/// at its deadline. `None` when the terminal is not vtium. A terminal that
+/// hung up ends the reading with an error, before the deadline.
+fn ask_console(tty: BorrowedFd<'_>, name: &str) -> io::Result<Option<Answer>> {
+    if !is_vtium(&mut Timed::new(tty, deadline()), deadline())? {
+        return Ok(None);
+    }
+    switch(&mut Timed::new(tty, deadline()), name, deadline()).map(Some)
 }
 
 /// Asks the terminal behind `tty`, already raw, for `name`, and reads the
@@ -334,12 +345,7 @@ pub fn command(words: &[String], frits: &Path, out: &mut dyn Write, err: &mut dy
             return fail(err, &crate::words::use_frit_needs_console(e));
         }
     };
-    let answer = Raw::new(&tty).and_then(|_raw| {
-        if !is_vtium(&mut &tty, deadline())? {
-            return Ok(None);
-        }
-        switch(&mut &tty, name, deadline()).map(Some)
-    });
+    let answer = Raw::new(&tty).and_then(|_raw| ask_console(tty.as_fd(), name));
     match answer {
         Ok(None) => {
             let _ = writeln!(out, "{}", crate::words::use_frit_not_a_console(name));
@@ -516,6 +522,20 @@ mod tests {
             Answer::Named("tiny".into())
         );
         assert_eq!(t.written, b"\x1b]50;tiny\x1b\\\x1b]50;?\x1b\\\x1b[c");
+    }
+
+    // A console that hangs up ends use-frit's reading at once, with the
+    // hangup as the error, where the reads of a plain file would go on
+    // until the deadline. A socket whose peer has shut down its writing
+    // stands in for the console: it reads empty at once, and takes writes.
+    #[test]
+    fn a_console_that_hangs_up_ends_the_reading_before_the_deadline() {
+        let (tty, peer) = std::os::unix::net::UnixStream::pair().unwrap();
+        peer.shutdown(std::net::Shutdown::Write).unwrap();
+        let began = now();
+        let error = ask_console(tty.as_fd(), "tiny").unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::UnexpectedEof);
+        assert!(began.elapsed() < WAIT / 2, "the reading ended early");
     }
 
     #[test]
