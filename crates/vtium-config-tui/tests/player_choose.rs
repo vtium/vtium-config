@@ -513,8 +513,9 @@ fn choose_fails_on_a_label_an_open_list_box_does_not_offer() {
 
 #[test]
 fn choose_fails_on_a_label_the_screen_does_not_show() {
-    // the highlight moves down the three looks and back up, each end
-    // found by a key that moved nothing
+    // the Looks list does not page, so PgDn moves nothing and the Down
+    // after it moves the highlight; the highlight moves down the three
+    // looks and back up, each end found by a key that moved nothing
     let (first, keys) = fails("Alt+L\nChoose \"huge\"\n");
     assert_eq!(
         first,
@@ -523,7 +524,10 @@ fn choose_fails_on_a_label_the_screen_does_not_show() {
             vtium_config_tui::player::words::nowhere_to_choose("huge")
         )
     );
-    assert_eq!(keys, "Keys from the start: Alt+L Down Down Down Up Up Up");
+    assert_eq!(
+        keys,
+        "Keys from the start: Alt+L PageDown Down Down Down Up Up Up"
+    );
 }
 
 #[test]

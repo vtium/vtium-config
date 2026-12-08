@@ -3,11 +3,15 @@
 //!
 //! A key step and `Type` become keys at once. A `Click` finds its label
 //! ([`super::label`]) and becomes the keys that reach it. A label the
-//! screen does not show is brought into sight first, where the viewer
-//! has a highlighted line: Down moves the highlight through the list, and
-//! once a Down moves nothing, Up moves it back to the list's start,
-//! until the screen shows the label. `Choose` looks for its label the
-//! same way. A label on a
+//! screen does not show anywhere is brought into sight first, where the
+//! viewer has a highlighted line: PgDn moves the highlight a page at a
+//! time through the list, and once the list ends, PgUp moves it back to
+//! the list's start, until a line or a box of the viewer begins with the
+//! label. Only the viewer counts then, because what the action bar offers
+//! can follow the highlighted line. Where a page key moves nothing, one
+//! Down or Up tells the list's end from a list that does not page, which
+//! then scrolls a line at a time. `Choose` looks for its label the same
+//! way. A label on a
 //! line or a box of the viewer, or a menu item with no letter, is reached
 //! by moving the highlight one key at a time, reading the screen again
 //! after each, until the highlight is on the label. The highlight that
@@ -51,7 +55,8 @@ use crate::nav::levels::{self, Kind};
 
 /// The most keys one `Click` presses to move a highlight, or to scroll
 /// its label into sight, so a list that never reaches its label cannot
-/// hold a run forever.
+/// hold a run forever. A scroll moves a page with each key, so the bound
+/// covers lists of thousands of lines.
 const SEEK_MAX: usize = 500;
 
 /// The most Backspaces one `Erase` presses where the screen is its only
@@ -209,10 +214,11 @@ fn chosen(found: &Found, label: &str) -> Begun {
     Ok(work)
 }
 
-/// The work that looks for a label the screen does not show, among the
-/// places `among` names: where the viewer has a highlighted line and no
-/// menu is open, the highlight moves through the list until the label is
-/// in sight. Elsewhere no key brings it into sight, and the step fails.
+/// The work that looks for a label that none of the places `among` names
+/// shows: where the viewer has a highlighted line and no menu is open,
+/// the highlight moves through the list until a line or a box of the
+/// viewer begins with the label. Elsewhere no key brings it into sight,
+/// and the step fails.
 fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
     if app.nav().menu().is_some() || screen.highlight().is_none() {
         return Err(match among {
@@ -224,6 +230,8 @@ fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
         label: label.to_owned(),
         among,
         down: true,
+        paging: true,
+        probing: false,
         pressed: 0,
         last: None,
     })])
@@ -419,15 +427,27 @@ impl Seek {
 }
 
 /// A label on its way into sight: the highlight moves down through the
-/// viewer's list, as a person scrolls with Down, and once a Down moves
-/// nothing on the screen, up to the list's start. The label is reached
-/// as soon as the screen shows it.
+/// viewer's list a page at a time, as a person scrolls with PgDn, and
+/// once the list ends, up to its start with PgUp. The label is in sight
+/// as soon as a line or a box of the viewer begins with it, and the
+/// highlight then moves onto it as a click's does.
+///
+/// A page key that moves nothing is followed by one Down or Up: where
+/// that moves nothing either, the list ends there, and where it moves,
+/// the list does not page, and the rest of the scroll moves a line at a
+/// time.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Scroll {
     label: String,
-    /// What looks for the label: `Click`'s places, or `Choose`'s.
+    /// Whose label it is: `Click`'s, or `Choose`'s, which Enter follows
+    /// once it is reached.
     among: Among,
     down: bool,
+    /// Whether the list moves a page with PgDn and PgUp.
+    paging: bool,
+    /// Whether the last key was the Down or Up that follows a page key
+    /// that moved nothing.
+    probing: bool,
     pressed: usize,
     /// The screen before the last key, its highlight included, to see
     /// that the key moved something.
@@ -439,29 +459,40 @@ impl Scroll {
     /// key toward it.
     pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
         let screen = Screen::of(app);
-        if let Some(found) = label::look(app, &screen, &self.label, self.among)? {
+        if let Some(found) = label::look(app, &screen, &self.label, Among::Viewer)? {
             let work = match self.among {
                 Among::Choices => chosen(&found, &self.label)?,
                 _ => reach(&found, &self.label)?,
             };
             return Ok(Turn::Then(work));
         }
-        if self.last.as_ref() == Some(&screen) {
-            // the last key moved nothing: the list ends there
+        let moved = self.last.as_ref() != Some(&screen);
+        if !moved && self.paging && !self.probing {
+            // a page key moved nothing: one line tells whether the list
+            // ends here or does not page
+            self.probing = true;
+        } else if !moved {
+            // the list ends here
             if !self.down {
                 return Err(self.nowhere());
             }
             self.down = false;
+            self.probing = false;
+        } else if self.probing {
+            // a line moved where a page did not
+            self.paging = false;
+            self.probing = false;
         }
         if self.pressed >= SEEK_MAX {
-            return Err(self.nowhere());
+            return Err(words::scroll_gave_up(&self.label, self.pressed));
         }
         self.last = Some(screen);
         self.pressed = self.pressed.saturating_add(1);
-        let key = if self.down {
-            MacroKey::Down
-        } else {
-            MacroKey::Up
+        let key = match (self.down, self.paging && !self.probing) {
+            (true, true) => MacroKey::PageDown,
+            (true, false) => MacroKey::Down,
+            (false, true) => MacroKey::PageUp,
+            (false, false) => MacroKey::Up,
         };
         Ok(Turn::Press(KeyPress::plain(key)))
     }

@@ -446,6 +446,11 @@ pub(super) enum Among {
     /// places a key reaches while a list box over the viewer takes the
     /// rest.
     Pressed,
+    /// The lines and boxes of the viewer alone, where a label scrolls
+    /// into sight. What the action bar offers can follow the highlighted
+    /// line, so a scroll never stops on a button that a line far down the
+    /// list brought.
+    Viewer,
 }
 
 /// Finds `label` among the places `among` names, in the finder's order:
@@ -457,6 +462,9 @@ pub(super) fn look(
     label: &str,
     among: Among,
 ) -> Result<Option<Found>, String> {
+    if among == Among::Viewer {
+        return one(viewer_hits(screen, label), label, words::VIEWER);
+    }
     let shown = view::layout(app);
     let places = shown.frame.places();
     // the items of an open menu, its submenu first
