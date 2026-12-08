@@ -1309,9 +1309,70 @@ impl Run<'_> {
     fn failed(&self, check: &PlanCheck, step: &str, why: &str) -> String {
         let log = self.log();
         format!(
-            "{}:{}, at {} ({step}), check {}: {why}\nthe console's log:\n  {log}\nwhat the commands printed:\n{}",
-            self.plan.case, check.line, check.at, check.text, self.said
+            "{}:{}, at {} ({step}), check {}: {why}\nthe console's log:\n  {log}\nwhat the commands printed:\n{}\n{}",
+            self.plan.case,
+            check.line,
+            check.at,
+            check.text,
+            self.said,
+            self.evidence()
         )
+    }
+
+    /// What vtium-config and the machine hold now, for a failure's report:
+    /// the player's files of the latest run, as they read now, with the
+    /// size each had, what vtium-config wrote on standard error, the
+    /// console's screen, the draft and the configuration folder's files.
+    fn evidence(&self) -> String {
+        let mut out = Vec::new();
+        let debug = self.m.dir.join(format!("debug-{}", self.runs));
+        let mut names: Vec<PathBuf> = std::fs::read_dir(&debug)
+            .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
+            .unwrap_or_default();
+        names.sort();
+        let sizes: Vec<String> = names
+            .iter()
+            .map(|p| {
+                let size = p.metadata().map_or(0, |m| m.len());
+                format!("{} {size}", p.file_name().unwrap_or_default().display())
+            })
+            .collect();
+        out.push(format!(
+            "the player's files now, with their sizes: {}",
+            sizes.join(", ")
+        ));
+        if let Some(last) = names.iter().rfind(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("step-"))
+        }) {
+            out.push(format!(
+                "{} as it reads now:\n{}",
+                last.display(),
+                std::fs::read_to_string(last).unwrap_or_default()
+            ));
+        }
+        if let Ok(text) = std::fs::read_to_string(debug.join("live.log")) {
+            out.push(format!("live.log:\n{text}"));
+        }
+        let err = self.m.dir.join(format!("tui-{}.err", self.runs));
+        out.push(format!(
+            "vtium-config's standard error:\n{}",
+            std::fs::read_to_string(err).unwrap_or_default()
+        ));
+        out.push(format!(
+            "the console's screen:\n{}",
+            self.pty.with(|c| c.text())
+        ));
+        let files = self.m.files();
+        out.push(format!(
+            "the draft:\n{}",
+            files.draft.as_deref().unwrap_or("(none)")
+        ));
+        for (name, text) in &files.etc {
+            out.push(format!("etc/{name}:\n{text}"));
+        }
+        out.join("\n")
     }
 }
 
