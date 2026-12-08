@@ -26,8 +26,9 @@
 //! of its own among them, underlined, the cursor moves and Enter then
 //! sets the choice under it; elsewhere Right and Left move ● itself, and
 //! the step ends once ● is on VALUE. On any other line, Enter opens the
-//! line's choices: in a list box, the highlight moves to VALUE and Enter
-//! picks it; otherwise the choices are lines of the viewer, and VALUE is
+//! line's choices: in a list box, the highlight moves to the choice,
+//! marked ● or ○, that begins with VALUE, never to a grey row the list
+//! box draws under a choice, and Enter picks it; otherwise the choices are lines of the viewer, and VALUE is
 //! chosen as `Choose "VALUE"` chooses a line.
 //! `Erase` presses Backspace while text is being typed: once for each
 //! character of a search row's entry, which the TUI's state holds, and
@@ -613,8 +614,10 @@ impl Choosing {
         self.moved(from.to_string(), key)
     }
 
-    /// Up or Down in an open list box toward the row that begins with
-    /// VALUE, then Enter on it. While no row shown begins with VALUE, the
+    /// Up or Down in an open list box toward the choice, marked ● or ○,
+    /// that begins with VALUE, then Enter on it. A grey row the list box
+    /// draws under a choice is never the target, since the highlight
+    /// never sits on one. While no choice shown begins with VALUE, the
     /// highlight moves down to the end of the list and then up to its
     /// start.
     fn in_list(&mut self, listed: &Listed, down: bool) -> Result<Turn, String> {
@@ -631,7 +634,7 @@ impl Choosing {
         let target = listed
             .rows
             .iter()
-            .position(|(_, text)| begins(text, &self.value));
+            .position(|(_, text)| label::marked(text) && begins(text, &self.value));
         let key = match target {
             Some(t) if t == at => return Ok(Turn::Then(vec![enter()])),
             Some(t) if t > at => MacroKey::Down,

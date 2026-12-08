@@ -4,7 +4,9 @@
 //! look's card. The card's Font set opens a list box that scrolls, its
 //! Size opens a list of lines marked ● and ○, and its Wrap and Join show their
 //! choices marked ● and ○: Right and Left move Wrap's ●, and move a
-//! cursor among Join's choices, where Enter sets the one under it. Fonts
+//! cursor among Join's choices, where Enter sets the one under it. Its
+//! Display opens a list box that shows a grey row under each choice, the
+//! device the choice names, which the highlight never sits on. Fonts
 //! is a second tab, so a label can be both a tab's
 //! name and a line of the viewer. Each test plays at 100×30 and at the
 //! 80×25 minimum.
@@ -73,6 +75,13 @@ const SIZES_PT: [&str; 4] = ["8 pt", "10 pt", "11 pt", "16 pt"];
 /// Right and Left move ● itself.
 const WRAP: [&str; 3] = ["none", "word", "char"];
 
+/// The choices of Display, each with a row under it in its list box.
+const DISPLAYS: [&str; 3] = ["laptop", "desk", "card0"];
+
+/// The row Display's list box shows under each choice: the device it
+/// names, whose first word is the name of another choice.
+const UNDER: [&str; 3] = ["card0 eDP-1", "card1 HDMI-A-1", "card2 DP-1"];
+
 /// The choices of Join, a line that shows them marked ● and ○ with a
 /// cursor among them, underlined, which Right and Left move and Enter
 /// sets.
@@ -80,7 +89,7 @@ const JOIN: [&str; 3] = ["above", "below", "beside"];
 
 /// A look's card, while one is open.
 struct Card {
-    /// The highlighted line: Name, Font set, Size or Wrap.
+    /// The highlighted line: Name, Font set, Size, Wrap, Join or Display.
     at: usize,
     name: String,
     /// The name being typed, while it is.
@@ -91,7 +100,9 @@ struct Card {
     join: usize,
     /// The cursor among Join's choices.
     join_cursor: usize,
-    /// The list open under Font set (0) or Size (1), and its highlight.
+    display: usize,
+    /// The list open under Font set (0), Size (1) or Display (2), and its
+    /// highlight.
     list: Option<(usize, usize)>,
 }
 
@@ -121,6 +132,7 @@ impl Looks {
             wrap: 1,
             join: 0,
             join_cursor: 0,
+            display: 0,
             list: None,
         });
         let mut out = vec![Command::Request(Request::Open("looks.look"))];
@@ -178,6 +190,7 @@ impl Tab<Shared, Action, Command> for Looks {
             format!("  Size      {}", SIZES_PT[card.size]),
             format!("  Wrap      {}", wrap.join("   ")),
             format!("  Join      {}", join.join("   ")),
+            format!("  Display   {}", DISPLAYS[card.display]),
         ];
         let lit = card.list.is_none() && card.typing.is_none();
         for (i, line) in lines.iter().enumerate() {
@@ -220,6 +233,28 @@ impl Tab<Shared, Action, Command> for Looks {
             let bottom = y + 1 + u16::try_from(SHOWN).expect("a row");
             buf.set_string(x, bottom, format!("└{edge}┘"), Style::default());
         }
+        // Display's list box, under Display: each choice, and under it a
+        // row indented past the choice's mark
+        if let Some((2, at)) = card.list {
+            let x = area.x + 11;
+            let y = area.y + 6;
+            let width: u16 = 26;
+            let w = usize::from(width) - 5;
+            let edge = "─".repeat(usize::from(width) - 2);
+            let buf = frame.buffer_mut();
+            buf.set_string(x, y, format!("┌{edge}┐"), Style::default());
+            for (n, (name, under)) in DISPLAYS.iter().zip(UNDER).enumerate() {
+                let yi = y + 1 + 2 * u16::try_from(n).expect("a row");
+                let mark = if n == card.display { '●' } else { '○' };
+                buf.set_string(x, yi, format!("│ {mark} {name:<w$}│"), Style::default());
+                buf.set_string(x, yi + 1, format!("│   {under:<w$}│"), Style::default());
+                if n == at {
+                    buf.set_style(Rect::new(x + 1, yi, width - 2, 1), style(true));
+                }
+            }
+            let bottom = y + 1 + 2 * u16::try_from(DISPLAYS.len()).expect("a row");
+            buf.set_string(x, bottom, format!("└{edge}┘"), Style::default());
+        }
     }
 
     fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
@@ -259,7 +294,7 @@ impl Tab<Shared, Action, Command> for Looks {
                 vec![Command::Request(Request::Close)]
             }
             "down.layer.look" => {
-                card.at = (card.at + 1).min(4);
+                card.at = (card.at + 1).min(5);
                 Vec::new()
             }
             "up.layer.look" => {
@@ -295,14 +330,18 @@ impl Tab<Shared, Action, Command> for Looks {
                     card.list = Some((1, card.size));
                     vec![Command::Request(Request::Open("looks.look.list"))]
                 }
+                5 => {
+                    card.list = Some((2, card.display));
+                    vec![Command::Request(Request::Open("looks.look.list"))]
+                }
                 _ => Vec::new(),
             },
             "down.layer.list" | "up.layer.list" => {
                 if let Some((which, at)) = &mut card.list {
-                    let last = if *which == 0 {
-                        FONT_SETS.len()
-                    } else {
-                        SIZES_PT.len()
+                    let last = match *which {
+                        0 => FONT_SETS.len(),
+                        1 => SIZES_PT.len(),
+                        _ => DISPLAYS.len(),
                     } - 1;
                     *at = if action.row == "down.layer.list" {
                         (*at + 1).min(last)
@@ -315,7 +354,8 @@ impl Tab<Shared, Action, Command> for Looks {
             "enter.layer.list" => {
                 match card.list.take() {
                     Some((0, at)) => card.font_set = at,
-                    Some((_, at)) => card.size = at,
+                    Some((1, at)) => card.size = at,
+                    Some((_, at)) => card.display = at,
                     None => {}
                 }
                 vec![Command::Request(Request::Close)]
@@ -547,6 +587,28 @@ fn choose_for_picks_in_a_list_box_and_scrolls_it_both_ways() {
         "Alt+L\nChoose \"big\"\nChoose \"unifont\" For \"Font set\"\nChoose \"none\" For \"Font set\"\nExpect \"Font set none, from vtium.conf\"\n",
     );
     assert!(keys.ends_with("Enter Down Up Up Up Up Up Enter"), "{keys}");
+}
+
+#[test]
+fn choose_picks_a_choice_of_a_list_box_never_a_row_under_another_choice() {
+    // laptop's list box row has card0 eDP-1 under it, which begins with
+    // the name of the choice card0: the highlight moves past it, from
+    // choice to choice, to card0
+    let keys = passes(
+        "Alt+L\nChoose \"big\"\nChoose \"card0\" For \"Display\"\nExpect At looks.look\nExpect \"Display card0\"\n",
+    );
+    assert_eq!(
+        keys,
+        "Alt+L Down Enter Down Down Down Down Down Enter Down Down Enter"
+    );
+    // Choose among the rows of the list box once it is open
+    let keys = passes(
+        "Alt+L\nChoose \"big\"\nChoose \"Display\"\nChoose \"card0\"\nExpect \"Display card0\"\n",
+    );
+    assert_eq!(
+        keys,
+        "Alt+L Down Enter Down Down Down Down Down Enter Down Down Enter"
+    );
 }
 
 #[test]
