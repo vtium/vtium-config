@@ -1,6 +1,6 @@
 kind i-want-to
 title I want to see whether an install replaced a vtium.conf that I can put back.
-intro The Flow tab's o lists the vtium.conf files that installs replaced. On a machine whose first install wrote vtium.conf, no install has replaced one yet.
+intro File › History lists the vtium.conf files that installs replaced. On a machine whose first install wrote vtium.conf, no install has replaced one yet, and History says so.
 see install-and-restore/put-back-the-vtium-conf-from-before-an-install
 
 # No vtium.conf is installed yet: the first install writes it.
@@ -13,9 +13,9 @@ draft
     vt = 5
 
 1. Run `vtium-config install`.
-2. Go to the Flow tab.
-3. Press o to restore.
+2. Press Alt-F.
+3. Choose History.
 at the list
 check screen lacks "has not installed anything yet"
-check screen shows "no install has replaced a vtium.conf yet"
+check screen shows "No earlier version"
 4. Press Esc.

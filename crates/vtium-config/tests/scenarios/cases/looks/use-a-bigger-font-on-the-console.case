@@ -10,27 +10,28 @@ file etc/vtium.conf
     look = big
 file etc/batch.conf
     ROOT/fonts/mono.bdf
-font fonts/mono.bdf 8x16
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
 frit mono
     source=bdf:ROOT/fonts/mono.bdf
 
 1. Go to the Looks tab.
-2. Choose New look.
+2. Choose New.
 3. Erase the name.
 4. Type big.
 5. Press Enter.
 6. Set Font set to mono.
-7. Choose Size.
-8. Choose 24 pt.
-9. Press Esc.
+7. Set Size to 24 pt.
+8. Press Esc.
+9. Press q to quit.
+note vtium-config says that changes are not saved, and that the draft keeps them.
 10. Press q to quit.
-11. Press y to save and quit.
 at the end of vtium-config
 check exited 0
 check draft look big font-name mono
 
-12. Run `vtium-config install`.
-13. Restart vtium.
+11. Run `vtium-config install`.
+12. Restart vtium.
 at the restart
 check console draws mono
 check console cell 16x32

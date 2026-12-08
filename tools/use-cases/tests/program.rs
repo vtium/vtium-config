@@ -109,14 +109,14 @@ const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[head console]\
 
 #[test]
 fn judge_judges_the_file_checks_after_a_step() {
-    let saved = format!("{INSTALLED}[look Monoid-Nerd]\nfont-name = mono\nfont-size = 16\n");
+    let saved = format!("{INSTALLED}[look Monoid-Nerd]\nfont-name = mono\nfont-size = 12\n");
     let dir = files("judge-ok", INSTALLED, &saved);
     let out = run(&[
         "judge",
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "10",
+        "8",
         "--files",
         path(&dir),
     ]);
@@ -124,18 +124,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:29 at the save: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:27 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
-        said.contains("ok looks/create-a-new-look:31 at the save: installed lacks \"Monoid-Nerd\""),
+        said.contains(
+            "ok looks/create-a-new-look:29 at the new look: installed lacks \"Monoid-Nerd\""
+        ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:28 at the save: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:26 at the new look: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -146,7 +148,7 @@ fn judge_judges_the_file_checks_after_a_step() {
         "--case",
         "looks/create-a-new-look",
         "--step",
-        "10",
+        "8",
         "--files",
         path(&dir),
     ]);
@@ -154,7 +156,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:29 at the save: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:27 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
@@ -174,7 +176,7 @@ fn judge_places_the_devices_it_is_given() {
         "--case",
         "heads-and-rules/show-a-terminal-on-a-display",
         "--step",
-        "7",
+        "6",
         "--files",
         path(&dir),
     ];
@@ -192,7 +194,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:27 at the save: draft input USB Keyboard reaches terminal-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:29 at the new path: draft input USB Keyboard reaches terminal-1"),
         "{}",
         text(&out)
     );

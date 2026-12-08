@@ -19,12 +19,9 @@ frit mono
 
 1. Go to the Looks tab.
 2. Choose plain.
-3. Choose Font set.
-4. Choose mono.
+3. Set Font set to mono.
 at the card, before Esc
-check screen shows "Esc keeps the changes"
-check screen shows "Esc back, keep changes"
-5. Press Esc.
-6. Press s to save.
-at the save
+check screen shows "[Esc] Back, keep changes"
+4. Press Esc.
+at the card left
 check draft look plain font-name mono
