@@ -463,3 +463,41 @@ fn card_screen(
     screens::put(&mut buf, 0, rows - 1, " [Enter] Keep  [Esc] Close", plain);
     buf
 }
+
+/// Twelve values, each with `under` rows under it.
+fn twelve(under: usize) -> Grouped {
+    Grouped {
+        values: (0..12)
+            .map(|i| (format!("path:usb-{i}"), vec!["device".to_owned(); under]))
+            .collect(),
+    }
+}
+
+/// A page moves by the choices the box shows, not by its rows: with two
+/// rows under each choice, nine rows show three choices, so Page Down
+/// lands on the first choice below those and Page Up comes back, and a
+/// list with no rows under its choices pages by its rows as before.
+#[test]
+fn a_page_moves_by_the_choices_shown_and_skips_none_unseen() {
+    let choices = twelve(2);
+    let mut b = ListBox::open("flow.maker.picker", &choices);
+    let rect = Rect::new(5, 2, 40, 11);
+    let shown: Vec<usize> = b.places(&choices, rect).rows.iter().map(|r| r.1).collect();
+    assert_eq!(shown, [0, 0, 0, 1, 1, 1, 2, 2, 2]);
+    press(&mut b, &choices, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 3);
+    press(&mut b, &choices, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 6);
+    press(&mut b, &choices, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 3);
+    press(&mut b, &choices, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 0);
+
+    // with nothing under the choices a page is the box's rows
+    let plain = twelve(0);
+    let mut b = ListBox::open("flow.maker.picker", &plain);
+    press(&mut b, &plain, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 9);
+    press(&mut b, &plain, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 0);
+}
