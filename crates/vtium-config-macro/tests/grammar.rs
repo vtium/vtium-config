@@ -213,6 +213,45 @@ fn click_mouse_clicks_at_the_labels_cell() {
 }
 
 #[test]
+fn choose_takes_a_label() {
+    let label = Label::new("New look").unwrap();
+    assert_eq!(one("Choose \"New look\""), Step::Choose(label.clone()));
+    assert_eq!(one("Choose 'New look'"), Step::Choose(label.clone()));
+    assert_eq!(one("Choose   `New look`  "), Step::Choose(label));
+    assert_eq!(line(&one("Choose 'New look'")), "Choose \"New look\"");
+    assert_eq!(line(&one("Choose 'say \"hi\"'")), "Choose 'say \"hi\"'");
+}
+
+#[test]
+fn choose_for_takes_a_value_and_a_field() {
+    let step = Step::ChooseFor {
+        value: Label::new("mono").unwrap(),
+        field: Label::new("Font set").unwrap(),
+    };
+    assert_eq!(one("Choose \"mono\" For \"Font set\""), step);
+    assert_eq!(one("Choose 'mono'\tFor   `Font set`"), step);
+    assert_eq!(line(&step), "Choose \"mono\" For \"Font set\"");
+    // Each text takes its own quotes.
+    let quoted = one("Choose 'a \"b\"' For \"it's\"");
+    assert_eq!(line(&quoted), "Choose 'a \"b\"' For \"it's\"");
+    // A value may itself read For.
+    assert_eq!(
+        one("Choose \"For\" For \"For\""),
+        Step::ChooseFor {
+            value: Label::new("For").unwrap(),
+            field: Label::new("For").unwrap(),
+        }
+    );
+}
+
+#[test]
+fn erase_takes_nothing() {
+    assert_eq!(one("Erase"), Step::Erase);
+    assert_eq!(one("  Erase\t"), Step::Erase);
+    assert_eq!(line(&Step::Erase), "Erase");
+}
+
+#[test]
 fn expect_checks_text_and_state() {
     assert_eq!(
         one("Expect \"11 pt\""),

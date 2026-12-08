@@ -1,0 +1,206 @@
+//! The judge of the files: each file check holds or fails over the files
+//! of a moment, with what it found when it fails, and a lookup changes no
+//! file.
+
+use std::collections::BTreeMap;
+
+use vtium_use_cases::{Check, Device, FileCheck, Files, judge, unchanged};
+
+const INSTALLED: &str = "version = 1
+font-name = vtium-builtin
+allow-window-ops
+[look big]
+font-name = mono
+font-size = 24
+palette = vga
+[head console]
+vt = 5
+look = big
+[head desk]
+vt = 6
+";
+
+const DRAFT: &str = "version = 1
+font-name = vtium-builtin
+[look wide]
+font-name = mono
+[head terminal-1]
+vt = 7
+[head terminal-2]
+vt = 8
+[rules]
+display edid:GSM:0x5b88:LEFT0001 -> terminal-1
+display edid:DEL:0xa0c1:RIGHT0001 -> terminal-2
+input id:046d:c31c -> terminal-1
+input id:04d9:0169 -> terminal-2
+input * -> ignore
+";
+
+fn files() -> Files {
+    let mut etc = BTreeMap::new();
+    etc.insert("vtium.conf".to_owned(), INSTALLED.to_owned());
+    etc.insert(
+        "batch.conf".to_owned(),
+        "/usr/local/share/fonts/mono.bdf\n".to_owned(),
+    );
+    Files {
+        etc,
+        draft: Some(DRAFT.to_owned()),
+    }
+}
+
+fn devices() -> Vec<Device> {
+    [
+        "display HDMI-A-1 GSM:0x5b88:LEFT0001",
+        "display DP-1 DEL:0xa0c1:RIGHT0001",
+        "keyboard 046d:c31c Left keyboard",
+        "keyboard 04d9:0169 Right keyboard",
+        "keyboard 1a2c:2124 Visitor keyboard",
+    ]
+    .iter()
+    .map(|d| Device::parse(d).expect("a device"))
+    .collect()
+}
+
+fn check(text: &str) -> FileCheck {
+    match Check::parse(text) {
+        Ok(Check::File(c)) => c,
+        other => panic!("{text}: {other:?}"),
+    }
+}
+
+fn holds(text: &str) {
+    if let Err(e) = judge(&check(text), &files(), &devices()) {
+        panic!("{text} fails: {e}");
+    }
+}
+
+fn fails(text: &str, says: &str) {
+    let e = judge(&check(text), &files(), &devices()).expect_err(text);
+    assert!(e.contains(says), "{text}: {e}");
+}
+
+#[test]
+fn a_text_check_reads_its_file() {
+    holds("installed has \"allow-window-ops\"");
+    holds("installed lacks \"look wide\"");
+    holds("draft has \"look wide\"");
+    holds("draft lacks \"allow-window-ops\"");
+    holds("batch has \"fonts/mono.bdf\"");
+    holds("batch lacks \"wide.bdf\"");
+    fails(
+        "installed has \"look wide\"",
+        "the installed vtium.conf lacks \"look wide\"",
+    );
+    fails(
+        "batch has \"wide.bdf\"",
+        "the installed batch.conf lacks \"wide.bdf\"",
+    );
+    fails("draft lacks \"look wide\"", "the draft has \"look wide\"");
+}
+
+#[test]
+fn a_file_that_is_not_there_holds_no_text() {
+    let none = Files::default();
+    let e = judge(&check("draft has \"x\""), &none, &[]).expect_err("no draft");
+    assert!(e.contains("there is no draft"), "{e}");
+    let e = judge(&check("installed has \"x\""), &none, &[]).expect_err("no vtium.conf");
+    assert!(e.contains("there is no installed vtium.conf"), "{e}");
+    judge(&check("installed lacks \"x\""), &none, &[]).expect("a missing file lacks the text");
+}
+
+#[test]
+fn a_head_s_value_comes_through_its_look_as_vtium_reads_it() {
+    holds("installed head console look big");
+    holds("installed head console font-name mono");
+    holds("installed head console font-size 24");
+    holds("installed head console palette vga");
+    // a head with no look takes the top level's value
+    holds("installed head desk font-name vtium-builtin");
+    fails(
+        "installed head console font-name vtium-builtin",
+        "the head console has font-name = \"mono\", not vtium-builtin",
+    );
+    fails(
+        "installed head desk look big",
+        "the head desk has look = none, not big",
+    );
+}
+
+#[test]
+fn a_look_s_value_is_its_section_s() {
+    holds("draft look wide font-name mono");
+    holds("installed look big font-size 24");
+    fails(
+        "installed look big font-name wide",
+        "the look big has font-name = \"mono\", not wide",
+    );
+    fails(
+        "installed look small font-name mono",
+        "the look small has font-name = none",
+    );
+}
+
+#[test]
+fn a_device_reaches_where_the_file_s_rules_place_it() {
+    holds("draft display HDMI-A-1 reaches terminal-1");
+    holds("draft display DP-1 reaches terminal-2");
+    holds("draft input Left keyboard reaches terminal-1");
+    holds("draft input Right keyboard reaches terminal-2");
+    holds("draft input Visitor keyboard reaches ignored");
+    fails(
+        "draft input Visitor keyboard reaches terminal-1",
+        "vtium puts Visitor keyboard on ignored, not terminal-1",
+    );
+    fails(
+        "draft display HDMI-A-2 reaches terminal-1",
+        "connects no device \"HDMI-A-2\"",
+    );
+}
+
+#[test]
+fn nothing_changed_compares_every_file_and_the_draft() {
+    unchanged(&files(), &files()).expect("the same files");
+    let mut moved = files();
+    moved
+        .etc
+        .insert("vtium.conf".to_owned(), "version = 1\n".to_owned());
+    let e = unchanged(&files(), &moved).expect_err("vtium.conf moved");
+    assert!(e.contains("vtium.conf is now"), "{e}");
+    let mut added = files();
+    added
+        .etc
+        .insert("looks/amber.vtlook".to_owned(), String::new());
+    let e = unchanged(&files(), &added).expect_err("a file came");
+    assert!(e.contains("looks/amber.vtlook is new"), "{e}");
+    let mut gone = files();
+    gone.etc.remove("batch.conf");
+    let e = unchanged(&files(), &gone).expect_err("a file went");
+    assert!(e.contains("batch.conf is gone"), "{e}");
+    let mut draft = files();
+    draft.draft = None;
+    let e = unchanged(&files(), &draft).expect_err("the draft went");
+    assert!(e.contains("the draft is gone"), "{e}");
+}
+
+#[test]
+fn the_files_read_from_a_folder() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("judge-files");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("etc/fonts")).expect("the folder");
+    std::fs::write(dir.join("etc/vtium.conf"), INSTALLED).expect("vtium.conf");
+    std::fs::write(dir.join("etc/fonts/mono.vtfrit"), "source=x\n").expect("a frit");
+    let read = Files::read(&dir).expect("the files");
+    assert_eq!(
+        read.etc.keys().collect::<Vec<_>>(),
+        ["fonts/mono.vtfrit", "vtium.conf"]
+    );
+    assert_eq!(read.draft, None);
+    std::fs::write(dir.join("draft"), DRAFT).expect("the draft");
+    assert_eq!(
+        Files::read(&dir).expect("the files").draft.as_deref(),
+        Some(DRAFT)
+    );
+    let e = Files::read(&dir.join("nothing")).expect_err("no folder");
+    assert!(e.contains("nothing"), "{e}");
+}

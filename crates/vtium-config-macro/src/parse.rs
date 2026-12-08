@@ -243,6 +243,18 @@ pub fn parse_bytes(data: &[u8]) -> Result<Macro, Error> {
 /// The spaces and tabs that separate the words of a line.
 const SPACE: [char; 2] = [' ', '\t'];
 
+/// The names that begin a step other than a key.
+const STEP_NAMES: [&str; 8] = [
+    "Type",
+    "Click",
+    "Choose",
+    "Erase",
+    "Expect",
+    "Sleep",
+    "Screenshot",
+    "Set",
+];
+
 /// The steps of VHS's tapes that macros do not have.
 const VHS_STEPS: [&str; 9] = [
     "Output", "Require", "Hide", "Show", "Wait", "Source", "Env", "Copy", "Paste",
@@ -333,6 +345,9 @@ fn step(line: &str) -> Result<Step, String> {
                 label(rest, "Click", words::CLICK_NEEDS_LABEL, words::QUOTED_LABEL).map(Step::Click)
             }
         },
+        "Choose" => choose(rest),
+        "Erase" if rest.is_empty() => Ok(Step::Erase),
+        "Erase" => Err(words::ERASE_TAKES_NOTHING.to_owned()),
         "Expect" => expect(rest).map(Step::Expect),
         "Sleep" => sleep(rest).map(Step::Sleep),
         "Screenshot" => {
@@ -366,7 +381,7 @@ fn step(line: &str) -> Result<Step, String> {
 /// `Type@500ms`, or `None` for a word that is not one.
 fn pace(word: &str) -> Option<String> {
     let (name, speed) = word.split_once('@')?;
-    let step = ["Type", "Click", "Expect", "Sleep", "Screenshot", "Set"].contains(&name);
+    let step = STEP_NAMES.contains(&name);
     let named = !name.is_empty() && !speed.is_empty() && (step || parse_key(name).is_ok());
     named.then(|| words::step_speed(&shown(word), &shown(name), &shown(speed)))
 }
@@ -375,6 +390,21 @@ fn pace(word: &str) -> Option<String> {
 /// message for words with no quote, and `what` names the text in the
 /// other messages.
 fn quoted<'a>(rest: &'a str, step: &str, missing: &str, what: &str) -> Result<&'a str, String> {
+    let (text, after) = quoted_then(rest, step, missing, what)?;
+    if !after.is_empty() {
+        return Err(words::only_quoted_text(step));
+    }
+    Ok(text)
+}
+
+/// The text between the quotes after a step's name, and the words after
+/// the closing quote, as [`quoted`] reads them.
+fn quoted_then<'a>(
+    rest: &'a str,
+    step: &str,
+    missing: &str,
+    what: &str,
+) -> Result<(&'a str, &'a str), String> {
     let mut chars = rest.chars();
     let q = match chars.next() {
         Some(q) if QUOTES.contains(&q) => q,
@@ -384,18 +414,42 @@ fn quoted<'a>(rest: &'a str, step: &str, missing: &str, what: &str) -> Result<&'
         .as_str()
         .split_once(q)
         .ok_or_else(|| words::no_closing_quote(what, step))?;
-    if !after.trim_start_matches(SPACE).is_empty() {
-        return Err(words::only_quoted_text(step));
-    }
     if text.is_empty() {
         return Err(words::quoted_empty(what, step));
     }
-    Ok(text)
+    Ok((text, after.trim_start_matches(SPACE)))
+}
+
+/// The words after `Choose`: a label in quotes, and then either nothing
+/// or `For` and a field in quotes.
+fn choose(rest: &str) -> Result<Step, String> {
+    let (text, after) = quoted_then(
+        rest,
+        "Choose",
+        words::CHOOSE_NEEDS_LABEL,
+        words::QUOTED_LABEL,
+    )?;
+    let value = checked(text, "Choose", words::QUOTED_LABEL)?;
+    if after.is_empty() {
+        return Ok(Step::Choose(value));
+    }
+    match split_word(after) {
+        ("For", rest) => {
+            let field = label(rest, "For", words::FOR_NEEDS_FIELD, words::QUOTED_FIELD)?;
+            Ok(Step::ChooseFor { value, field })
+        }
+        _ => Err(words::CHOOSE_TAKES.to_owned()),
+    }
 }
 
 /// A label or a text that the player looks for on the screen.
 fn label(rest: &str, step: &str, missing: &str, what: &str) -> Result<Label, String> {
-    let text = quoted(rest, step, missing, what)?;
+    checked(quoted(rest, step, missing, what)?, step, what)
+}
+
+/// The text between a label's quotes, checked as a label: no tab, no
+/// more than [`LABEL_MAX`] characters, and one space between words.
+fn checked(text: &str, step: &str, what: &str) -> Result<Label, String> {
     if text.contains('\t') {
         return Err(words::label_holds_tab(what, step));
     }
@@ -516,7 +570,7 @@ fn not_step(word: &str) -> String {
     if VHS_KEYS.contains(&word) {
         return words::key_not_pressable(&w);
     }
-    let names = ["Type", "Click", "Expect", "Sleep", "Screenshot", "Set"]
+    let names = STEP_NAMES
         .into_iter()
         .chain(Key::NAMED.iter().map(|(name, _)| *name))
         .chain(["Esc"])

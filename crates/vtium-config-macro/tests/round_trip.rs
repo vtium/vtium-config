@@ -56,7 +56,7 @@ fn key(rng: &mut Rng) -> Key {
 
 fn step(rng: &mut Rng) -> Step {
     loop {
-        let s = match rng.below(11) {
+        let s = match rng.below(14) {
             0 => {
                 // A right-hand flag may be set with its modifier released,
                 // which names no key and writes nothing.
@@ -102,6 +102,11 @@ fn step(rng: &mut Rng) -> Step {
             7 => Pause::from_millis(1 + rng.below(60_000) as u32).map(Step::Sleep),
             8 => Name::new(rng.pick(&["a", "after-save", "v1.2_b"])).map(Step::Screenshot),
             9 => Comment::new(&text(rng, 200)).map(Step::Comment),
+            10 => Label::new(&text(rng, LABEL_MAX)).map(Step::Choose),
+            11 => Label::new(&text(rng, LABEL_MAX))
+                .zip(Label::new(&text(rng, LABEL_MAX)))
+                .map(|(value, field)| Step::ChooseFor { value, field }),
+            12 => Some(Step::Erase),
             _ => Some(Step::Blank),
         };
         if let Some(s) = s {
@@ -167,6 +172,9 @@ const PIECES: &[&str] = &[
     "Type",
     "Click",
     "Mouse",
+    "Choose",
+    "For",
+    "Erase",
     "Expect",
     "Not",
     "At",

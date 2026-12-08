@@ -1,8 +1,9 @@
 //! vtium-config-macro reads and writes vtium-config's macros. A macro is a
 //! short UTF-8 text file with one step on each line: a key to press, text
-//! to type, a label to click, a check of the screen or of the TUI's state,
-//! a pause, a screenshot, or a request for a live run. Comments and blank
-//! lines are kept as lines of the macro too.
+//! to type, a label to click or choose, a field's choice to pick, the
+//! text being typed to erase, a check of the screen or of the TUI's
+//! state, a pause, a screenshot, or a request for a live run. Comments and
+//! blank lines are kept as lines of the macro too.
 //!
 //! ```
 //! use vtium_config_macro::{Macro, Step};
@@ -28,6 +29,8 @@
 //! - ADR-1208 D1: a macro as a short text file of steps, and its limits.
 //! - ADR-1208 D2: the grammar, the modifiers and their sides, and the two
 //!   example macros.
+//! - ADR-1516 D3: the steps `Choose`, `Choose … For` and `Erase`, which
+//!   the player resolves from the TUI's state.
 //! - ADR-1208 D3: a key as a terminal sends it.
 //! - ADR-1208 D6: the key path that names a failure.
 //! - ADR-1208 D7: the format's crate, with no dependency beyond std.
@@ -105,8 +108,8 @@ pub mod bounds {
     /// [`LINE_MAX`] for any characters.
     pub const TYPE_MAX: usize = 1000;
 
-    /// The most characters in a label that `Click` and `Click Mouse` look
-    /// for, and in a text that `Expect` looks for. A label is a few words
+    /// The most characters in a label that `Click`, `Click Mouse` and
+    /// `Choose` look for, and in a text that `Expect` looks for. A label is a few words
     /// on one row, and a text that `Expect` checks spans a few rows at
     /// most, so a longer one is a mistake. It also bounds the player's
     /// search of the screen for the label.
@@ -416,8 +419,8 @@ impl Text {
     }
 }
 
-/// A label that `Click` and `Click Mouse` look for, or a text that
-/// `Expect` looks for on the screen.
+/// A label that `Click`, `Click Mouse` and `Choose` look for, or a text
+/// that `Expect` looks for on the screen.
 ///
 /// The player reads the screen with one space between each word, so a
 /// label holds words with one space between each, and no space at its
@@ -597,6 +600,16 @@ pub enum Step {
     /// `Click Mouse "LABEL"`: clicks the mouse at the label's character
     /// cell, so a macro can test the TUI's mouse handling.
     ClickMouse(Label),
+    /// `Choose "LABEL"`: presses the button or the menu item with the
+    /// label, or else highlights the line that begins with it and
+    /// presses Enter.
+    Choose(Label),
+    /// `Choose "VALUE" For "FIELD"`: highlights the line that begins with
+    /// FIELD and picks VALUE among its choices, with the keys that line
+    /// takes.
+    ChooseFor { value: Label, field: Label },
+    /// `Erase`: presses Backspace until the text being typed is empty.
+    Erase,
     /// `Expect ...`: checks the screen or the TUI's state.
     Expect(Expectation),
     /// `Sleep 500ms`, `Sleep 2s` or `Sleep 0.5`: waits in visible play.
