@@ -21,6 +21,36 @@ const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 /// The kicker, which only the banner prints.
 const KICKER: &str = "v  t  i  u  m";
 
+/// The CPU time, in clock ticks, past which [`run`] gives up on a child
+/// that keeps running without ending: 20 s at Linux's 100 ticks a second,
+/// thousands of times what printing a help page takes.
+const CPU_BUDGET: u64 = 2000;
+
+/// How far a process has got, from `/proc/<pid>/stat`.
+struct Progress {
+    /// Whether it is running, waiting for the CPU, or waiting for the disk.
+    waits: bool,
+    /// The CPU time it has used, in user and kernel mode, in clock ticks.
+    cpu: u64,
+}
+
+/// How far the process `pid` has got, or `None` once its `/proc` entry
+/// cannot be read.
+fn progress(pid: u32) -> Option<Progress> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    // The command name in parentheses may hold spaces, so the fields are
+    // counted after its closing parenthesis: the state is the third field
+    // of the line, and the user and kernel times the 14th and 15th.
+    let mut fields = stat.get(stat.rfind(')')? + 1..)?.split_whitespace();
+    let state = fields.next()?;
+    let mut ticks = fields.skip(10).take(2).map(|f| f.parse::<u64>().ok());
+    let cpu = ticks.next()?? + ticks.next()??;
+    Some(Progress {
+        waits: matches!(state, "R" | "D"),
+        cpu,
+    })
+}
+
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
 /// and its exit status, with stdin the pty and stdout the pty or a pipe.
 fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
@@ -65,8 +95,14 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     let mut master = File::from(master);
     let mut chunk = [0; 4096];
     // The wait is bounded only so that a command that never ends fails the
-    // test instead of hanging it: it counts one-second turns without output.
+    // test instead of hanging it. It counts one-second turns without
+    // output, but a busy machine can keep the child off the CPU or the
+    // disk for longer than the bound, so a turn counts only when the child
+    // also slept through it: it used no CPU time and was not waiting for
+    // the CPU or the disk. A child that runs on without ending fails once
+    // it has used CPU_BUDGET.
     let mut quiet_turns = 0;
+    let mut ran = progress(child.id()).map_or(0, |p| p.cpu);
     loop {
         let mut fds = [PollFd::new(&master, PollFlags::IN)];
         let turn = Timespec {
@@ -74,12 +110,20 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             tv_nsec: 0,
         };
         if poll(&mut fds, Some(&turn)).expect("poll the pty") == 0 {
-            quiet_turns += 1;
-            if quiet_turns == 20 {
+            let slept = match progress(child.id()) {
+                Some(now) => {
+                    let slept = !now.waits && now.cpu == ran;
+                    ran = now.cpu;
+                    slept
+                }
+                None => true,
+            };
+            quiet_turns = if slept { quiet_turns + 1 } else { 0 };
+            if quiet_turns == 20 || ran > CPU_BUDGET {
                 let _ = child.kill();
                 let _ = child.wait();
                 panic!(
-                    "vtium-config {args:?} wrote nothing for 20 turns; it wrote {:?}",
+                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}",
                     String::from_utf8_lossy(&screen)
                 );
             }
