@@ -93,13 +93,18 @@ fn binary(root: &Path, args: &[&str]) -> Command {
 /// Runs the macro `text` from a file through the binary, with `extra`
 /// options after `--macro FILE`.
 fn play(test: &str, text: &str, extra: &[&str]) -> Output {
-    let root = fixture(test);
+    play_at(&fixture(test), test, text, extra)
+}
+
+/// Runs the macro `text` from the file `test.vtmacro` through the binary
+/// on the fixture at `root`, with `extra` options after `--macro FILE`.
+fn play_at(root: &Path, test: &str, text: &str, extra: &[&str]) -> Output {
     let file = root.join(format!("{test}.vtmacro"));
     std::fs::write(&file, text).expect("the macro");
     let file = file.to_string_lossy().into_owned();
     let mut args = vec!["--macro", file.as_str()];
     args.extend_from_slice(extra);
-    binary(&root, &args)
+    binary(root, &args)
         .stdin(Stdio::null())
         .output()
         .expect("setsid runs")
@@ -283,6 +288,27 @@ fn configdir_s_vtium_conf_is_not_the_lock() {
         "the lock came from --configdir: {}",
         said(&out)
     );
+}
+
+/// A test build reads the lock from the vtium.conf of the test's own
+/// machine, the fixture's `etc` in place of `/etc/vtium`, and never from
+/// this machine's: the fixture's turns live runs off, and the run is
+/// refused with the line that names that file.
+#[test]
+fn the_lock_is_read_from_the_test_s_machine() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = fixture("lock");
+    let etc = root.join("etc");
+    let conf = etc.join("vtium.conf");
+    std::fs::write(&conf, "no-allow-macro-live\n").expect("vtium.conf");
+    // the test's user owns both, and nobody else may write them
+    std::fs::set_permissions(&etc, std::fs::Permissions::from_mode(0o755)).expect("its mode");
+    std::fs::set_permissions(&conf, std::fs::Permissions::from_mode(0o644)).expect("its mode");
+    let out = play_at(&root, "lock", "Set Live\nAlt+N\n", &["--live"]);
+    assert_eq!(out.status.code(), Some(1), "{}", said(&out));
+    let off = vtium_config::words::live_runs_off(vtium_config::macros::LOCK_KEY, &conf);
+    assert!(text(&out.stderr).contains(&off), "{}", said(&out));
+    assert!(!text(&out.stdout).contains(": ok"), "{}", said(&out));
 }
 
 /// `--macro -` plays the steps that arrive on standard input.
