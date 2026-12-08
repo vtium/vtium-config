@@ -9,7 +9,8 @@ mod home;
 use std::fs::File;
 use std::io::Read;
 use std::os::fd::OwnedFd;
-use std::process::Stdio;
+use std::process::{Command, Stdio};
+use std::thread::JoinHandle;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
@@ -53,8 +54,7 @@ fn progress(pid: u32) -> Option<Progress> {
 
 /// What a child that did not end was doing, for the failure's message:
 /// its state and the kernel function it sleeps in, the program it runs,
-/// its own children, every process that holds the pty's slave `pts`, and
-/// the bytes waiting unread in its stdout and stderr pipes.
+/// its own children, and every process that holds the pty's slave `pts`.
 fn stuck(child: &std::process::Child, pts: &str) -> String {
     let pid = child.id();
     let proc = |what: &str| std::fs::read_to_string(format!("/proc/{pid}/{what}"));
@@ -80,17 +80,20 @@ fn stuck(child: &std::process::Child, pts: &str) -> String {
             holders.push(format!("{} {}", entry.file_name().display(), comm.trim()));
         }
     }
-    let queued = |fd: Option<std::os::fd::BorrowedFd<'_>>| {
-        fd.and_then(|fd| rustix::io::ioctl_fionread(fd).ok())
-            .map_or_else(|| "-".to_string(), |n| n.to_string())
-    };
-    use std::os::fd::AsFd;
     format!(
-        "pid {pid} state {state} wchan {wchan:?} exe {exe:?} children [{}]; {pts} held by {holders:?}; unread bytes in its stdout pipe {}, stderr pipe {}",
+        "pid {pid} state {state} wchan {wchan:?} exe {exe:?} children [{}]; {pts} held by {holders:?}",
         children.trim(),
-        queued(child.stdout.as_ref().map(|f| f.as_fd())),
-        queued(child.stderr.as_ref().map(|f| f.as_fd())),
     )
+}
+
+/// Reads `pipe` to its end on a thread of its own, so that a child writing
+/// to it never waits for the test to read.
+fn drain(mut pipe: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        pipe.read_to_end(&mut bytes).expect("read the child's pipe");
+        bytes
+    })
 }
 
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
@@ -120,9 +123,12 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     } else {
         Stdio::piped()
     };
-    let mut child = home::command(BIN)
+    // The child gets the tests' own home and these three variables, and
+    // none of the developer's environment.
+    let mut child = Command::new(BIN)
         .args(args)
         .env_clear()
+        .envs(home::vars())
         .env("TERM", "xterm-256color")
         .env("COLORTERM", "truecolor")
         .env("LC_ALL", "C.UTF-8")
@@ -134,6 +140,13 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     // With every slave closed but the child's, reading the master ends
     // when the child exits.
     drop(slave);
+    // The child's stdout and stderr pipes are read while the loop below
+    // reads the master. A pipe holds only 8 KiB once this user's pipes
+    // pass /proc/sys/fs/pipe-user-pages-soft, which a loaded machine
+    // reaches, and the usage is longer than that: left unread, the pipe
+    // fills, the child sleeps in its write and never exits.
+    let stdout_pipe = child.stdout.take().map(drain);
+    let stderr_pipe = child.stderr.take().map(drain);
     let mut screen = Vec::new();
     let mut master = File::from(master);
     let mut chunk = [0; 4096];
@@ -181,11 +194,15 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             Err(e) => panic!("read the pty: {e}"),
         }
     }
-    let out = child.wait_with_output().expect("wait");
+    let status = child.wait().expect("wait");
+    let stdout = stdout_pipe.map_or_else(Vec::new, |r| r.join().expect("read stdout"));
+    if let Some(r) = stderr_pipe {
+        r.join().expect("read stderr");
+    }
     (
         String::from_utf8_lossy(&screen).into_owned(),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        out.status.code(),
+        String::from_utf8_lossy(&stdout).into_owned(),
+        status.code(),
     )
 }
 
