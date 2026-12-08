@@ -13,7 +13,7 @@
 //! the marks before its first word, such as `▸` or `●`. While a list box
 //! is open over the viewer, `Choose` looks only in an open menu and on
 //! the action bar, and then among the list box's choices
-//! ([`Screen::list_box`]), the rows marked ● or ○ ([`marked`]). A word
+//! ([`Screen::list_box`]), the rows marked ● or ○ (`marked`). A word
 //! ends at a space or a stop such as `,`, `:` or `…`, so `cullet-mono`
 //! does not begin `cullet-mono-bold`. The first place
 //! that holds a match decides, and two matches there are an error that
