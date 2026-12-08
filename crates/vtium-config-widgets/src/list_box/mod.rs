@@ -232,9 +232,15 @@ impl ListBox {
         if !key.mods.is_empty() {
             return Outcome::Ignored;
         }
-        let rows = shown_rows(rect);
         let far = isize::try_from(choices.count()).unwrap_or(isize::MAX);
-        let page = isize::try_from(rows.max(1)).unwrap_or(1);
+        // a page is the choices the box shows, so a row under a choice
+        // takes room from the page and no choice is skipped unseen
+        let heads = self
+            .lines(choices, rect)
+            .iter()
+            .filter(|l| l.under.is_none())
+            .count();
+        let page = isize::try_from(heads.max(1)).unwrap_or(1);
         match key.code {
             Code::Up => self.step(-1, choices, rect),
             Code::Down => self.step(1, choices, rect),
