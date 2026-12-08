@@ -3,7 +3,10 @@
 //! helper about the fonts found once the terminal is known, and the
 //! answer changes what the screen shows. Here the stand-in font helper
 //! holds that answer until the loop waits for it, so a step that played
-//! before the answer would read the screen without it.
+//! before the answer would read the screen without it: once on a port
+//! that the answer wakes, and once on headless play's port, which nothing
+//! wakes, so the loop waits on the answer itself while the font helper
+//! answers from a thread of its own.
 //!
 //! References:
 //! - ADR-1208 D3: the player waits until the TUI rests before each step.
@@ -30,6 +33,7 @@ use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Size};
 use vtium_config_tui::live::machine::{Back, Helped, Machine as Desk, Ready};
+use vtium_config_tui::player::headless::Headless;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{self, Port, Wake};
 use vtium_config_widgets::roles::Role;
@@ -40,6 +44,11 @@ use common::Machine;
 /// The most times the loop may wait before the run ends, so a rest that
 /// never comes fails the test instead of hanging it.
 const WAITS: usize = 50;
+
+/// How long the font helper's thread waits for the loop to wait on its
+/// answer, so a loop that never waits fails the test instead of hanging
+/// it.
+const LIMIT: Duration = Duration::from_secs(10);
 
 /// A Fonts tab that writes the family of the first font found, so a step
 /// sees what the font helper said of it.
@@ -181,4 +190,67 @@ fn a_step_waits_for_the_font_helper_s_answer() {
     port::drive_with(&mut port, &mut machine, app, Some(&mut player)).expect("the loop runs");
     assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
     assert!(port.released, "the font helper was asked about the fonts");
+}
+
+/// A machine whose font helper answers about the fonts found from a
+/// thread of its own, once the loop waits for that answer, as a long
+/// Describe answers after the loop has nothing left to do but wait.
+#[derive(Default)]
+struct Threaded {
+    /// The thread, which ends with whether the loop waited for its
+    /// answer.
+    thread: Option<std::thread::JoinHandle<bool>>,
+}
+
+impl Desk for Threaded {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+    fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
+        Err("no".to_owned())
+    }
+    fn describe(&mut self, paths: Vec<PathBuf>, back: &Back) {
+        let described = Machine::Map.shared().found.fonts;
+        let answers: Vec<_> = paths
+            .iter()
+            .filter_map(|p| Some((p.clone(), described.file(p)?.described.clone()?)))
+            .collect();
+        let back = back.clone();
+        self.thread = Some(std::thread::spawn(move || {
+            let waited = back.waited_on_within(LIMIT);
+            back.send(Helped::Described(answers));
+            waited
+        }));
+    }
+}
+
+/// On headless play's port, which nothing wakes, the loop waits on the
+/// way back itself until the font helper's thread answers, and the first
+/// step then sees the family the answer names. A loop that went on
+/// turning while the question was open never waits, and the thread says
+/// so; a loop that went on to the port's wait would end the run before
+/// the step.
+#[test]
+fn a_loop_that_nothing_wakes_waits_for_an_answer_from_another_thread() {
+    let mut shared = Machine::Map.shared();
+    shared.found.fonts = fixture::found::padnoir_fonts();
+    let family = Machine::Map.shared().found.fonts.files()[0]
+        .family()
+        .expect("a family")
+        .to_owned();
+    let tabs: Vec<BoxTab> = vec![Box::new(First)];
+    let app = App::new(tabs, shared, Size::grid(100, 30), true);
+    let mut machine = Threaded::default();
+    let mut port = Headless::at(Size::grid(100, 30));
+    let m = parse(&format!("Expect \"first font: {family}\"\n")).expect("the macro parses");
+    let mut player =
+        Player::new(&m, Options::new("t.vtmacro", Pace::Off)).expect("the macro is played");
+    port::drive_with(&mut port, &mut machine, app, Some(&mut player)).expect("the loop runs");
+    let thread = machine
+        .thread
+        .take()
+        .expect("the font helper was asked about the fonts");
+    let waited = thread.join().expect("the font helper's thread ends");
+    assert!(waited, "the loop did not wait for the answer");
+    assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
 }

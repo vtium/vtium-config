@@ -23,6 +23,7 @@
 
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 use vtium_config_core::discover::Described;
 use vtium_config_core::preview::Cell;
@@ -105,6 +106,10 @@ struct Inbox {
 struct Open {
     answers: Vec<Helped>,
     questions: usize,
+    /// How many loops wait in [`Back::wait`] now, for a test that answers
+    /// only once the loop waits.
+    #[cfg(any(test, feature = "test-hooks"))]
+    waiting: usize,
 }
 
 impl Inbox {
@@ -190,14 +195,63 @@ impl Back {
     /// Waits until an answer is in the inbox or no question is open, for
     /// a loop whose port cannot be woken.
     pub fn wait(&self) {
+        self.wait_for(None);
+    }
+
+    /// [`Back::wait`], which a test bounds by `limit` so that it fails
+    /// instead of hanging: `false` where `limit` passed first.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn wait_within(&self, limit: Duration) -> bool {
+        self.wait_for(Some(limit))
+    }
+
+    /// Whether a loop waits in [`Back::wait`] within `limit`, for a test
+    /// whose step answers only once the loop waits for it. `false` where
+    /// `limit` passed first, which fails the test instead of hanging it.
+    #[cfg(any(test, feature = "test-hooks"))]
+    pub fn waited_on_within(&self, limit: Duration) -> bool {
+        let open = self.inbox.lock();
+        let (open, _) = self
+            .inbox
+            .changed
+            .wait_timeout_while(open, limit, |open| open.waiting == 0)
+            .unwrap_or_else(PoisonError::into_inner);
+        open.waiting > 0
+    }
+
+    /// Waits until an answer is in the inbox or no question is open, or
+    /// for at most `limit`, where a test gives one. `false` where the
+    /// limit passed first.
+    fn wait_for(&self, limit: Option<Duration>) -> bool {
         let mut open = self.inbox.lock();
-        while open.questions > 0 && open.answers.is_empty() {
-            open = self
-                .inbox
-                .changed
-                .wait(open)
-                .unwrap_or_else(PoisonError::into_inner);
+        #[cfg(any(test, feature = "test-hooks"))]
+        {
+            open.waiting = open.waiting.saturating_add(1);
+            self.inbox.changed.notify_all();
         }
+        let asked = |open: &mut Open| open.questions > 0 && open.answers.is_empty();
+        let changed = &self.inbox.changed;
+        let answered = match limit {
+            None => {
+                open = changed
+                    .wait_while(open, asked)
+                    .unwrap_or_else(PoisonError::into_inner);
+                true
+            }
+            Some(limit) => {
+                let (after, waited) = changed
+                    .wait_timeout_while(open, limit, asked)
+                    .unwrap_or_else(PoisonError::into_inner);
+                open = after;
+                !waited.timed_out()
+            }
+        };
+        #[cfg(any(test, feature = "test-hooks"))]
+        {
+            open.waiting = open.waiting.saturating_sub(1);
+        }
+        drop(open);
+        answered
     }
 }
 
@@ -236,6 +290,10 @@ mod tests {
         assert_eq!(woken.lock().map(|n| *n).unwrap_or(0), 2);
     }
 
+    /// How long a test waits for another thread before it fails instead
+    /// of hanging.
+    const LIMIT: Duration = Duration::from_secs(10);
+
     /// A question stays open while its step holds a copy of its way back,
     /// whether the step answers or not, and the loop is settled once it
     /// closed and the loop took its answer. A loop whose port cannot be
@@ -252,7 +310,7 @@ mod tests {
         drop(asked);
         assert!(!back.settled(), "a copy still holds the question open");
         let thread = std::thread::spawn(move || held.send(Helped::Nothing));
-        back.wait();
+        assert!(back.wait_within(LIMIT), "the step's thread did not answer");
         assert!(thread.join().is_ok());
         assert!(!back.settled(), "the answer waits to be taken");
         assert_eq!(back.take(), [Helped::Nothing]);
