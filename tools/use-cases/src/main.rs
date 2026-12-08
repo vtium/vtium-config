@@ -1,5 +1,5 @@
-//! `use-cases plan [--out DIR] [--etc PATH] [--root PATH] [--repo DIR]
-//! [CASE...]`: writes the plan of each case, or of each case named, into
+//! `use-cases plan [--out DIR] [--etc PATH] [--root PATH] [--guest FILE]
+//! [--repo DIR] [CASE...]`: writes the plan of each case, or of each case named, into
 //! DIR/FOLDER/NAME/. DIR is `target/use-cases` by default. PATH after
 //! `--etc` is what `ROOT/etc` names, `/etc/vtium` by default, and PATH
 //! after `--root` is what the rest of `ROOT` names,
@@ -7,7 +7,7 @@
 //! tier 3's guest.
 //!
 //! `use-cases judge --case CASE --step N --files DIR [--start DIR]
-//! [--devices FILE] [--etc PATH] [--root PATH] [--repo DIR]`: judges the
+//! [--devices FILE] [--guest FILE] [--etc PATH] [--root PATH] [--repo DIR]`: judges the
 //! checks of the files after step N of the case, step 0 being the start,
 //! over DIR, a folder that holds a copy of /etc/vtium as `etc/` and the
 //! person's draft as `draft`. `--start` names the same kind of folder as it
@@ -16,6 +16,13 @@
 //! each without the word `device`, which replace the case's own. It
 //! prints a line for each check: `ok` or `FAIL` for the checks it judges,
 //! and `runner` for the checks only a runner can read.
+//!
+//! `--guest` names a file of a machine's devices in the form of `--devices`,
+//! such as tier 3's guest's. Each device a case names maps onto one of
+//! them of the same kind, in order, and the case names the machine's device
+//! wherever it named its own: in its steps, its checks and its files
+//! ([`vtium_use_cases::on_guest`]). The plan and the judge then read the
+//! case so mapped.
 //!
 //! The cases are read from REPO/crates/vtium-config/tests/scenarios/cases,
 //! REPO being the checkout this program was built in unless `--repo`
@@ -26,11 +33,11 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use vtium_use_cases::{
-    Case, Check, Device, Files, Plan, PlanCheck, Root, judge, read_all, unchanged,
+    Case, Check, Device, Files, Plan, PlanCheck, Root, judge, on_guest, read_all, unchanged,
 };
 
-const USAGE: &str = "usage: use-cases plan [--out DIR] [--etc PATH] [--root PATH] [--repo DIR] [CASE...]
-       use-cases judge --case CASE --step N --files DIR [--start DIR] [--devices FILE] [--etc PATH] [--root PATH] [--repo DIR]";
+const USAGE: &str = "usage: use-cases plan [--out DIR] [--etc PATH] [--root PATH] [--guest FILE] [--repo DIR] [CASE...]
+       use-cases judge --case CASE --step N --files DIR [--start DIR] [--devices FILE] [--guest FILE] [--etc PATH] [--root PATH] [--repo DIR]";
 
 /// The options of a call, by name, and the words that are no option.
 struct Call {
@@ -86,15 +93,38 @@ impl Call {
         }
     }
 
-    fn cases(&self) -> Result<Vec<Case>, String> {
-        let repo = self.get("--repo").map_or_else(
+    fn repo(&self) -> PathBuf {
+        self.get("--repo").map_or_else(
             || Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
             PathBuf::from,
-        );
-        read_all(
-            &repo.join("crates/vtium-config/tests/scenarios/cases"),
-            &repo,
         )
+    }
+
+    fn cases_dir(&self) -> PathBuf {
+        self.repo()
+            .join("crates/vtium-config/tests/scenarios/cases")
+    }
+
+    fn cases(&self) -> Result<Vec<Case>, String> {
+        read_all(&self.cases_dir(), &self.repo())
+    }
+
+    /// `case`, its devices mapped onto those of the file that `--guest`
+    /// names, when it names one.
+    fn on_guest(&self, case: Case) -> Result<Case, String> {
+        let Some(file) = self.get("--guest") else {
+            return Ok(case);
+        };
+        if case.devices.is_empty() {
+            return Ok(case);
+        }
+        let guest = devices(Path::new(file))?;
+        let path = self.cases_dir().join(format!("{}.case", case.name));
+        let text =
+            std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mapped =
+            on_guest(&text, &guest).map_err(|e| format!("{} on {file}: {e}", case.name))?;
+        Case::parse(&case.name, &mapped)
     }
 }
 
@@ -126,7 +156,7 @@ fn main() -> ExitCode {
 
 /// `use-cases plan`: writes the plans.
 fn plan(call: &Call) -> Result<bool, Usage> {
-    call.only(&["--out", "--etc", "--root", "--repo"])
+    call.only(&["--out", "--etc", "--root", "--guest", "--repo"])
         .map_err(Usage)?;
     let out = PathBuf::from(call.get("--out").unwrap_or("target/use-cases"));
     let root = call.root();
@@ -143,7 +173,8 @@ fn plan(call: &Call) -> Result<bool, Usage> {
         if !call.words.is_empty() && !call.words.contains(&case.name) {
             continue;
         }
-        let plan = Plan::of(case, &root).map_err(Usage)?;
+        let case = call.on_guest(case.clone()).map_err(Usage)?;
+        let plan = Plan::of(&case, &root).map_err(Usage)?;
         plan.write(&out.join(&case.name)).map_err(Usage)?;
         written += 1;
     }
@@ -160,6 +191,7 @@ fn judge_step(call: &Call) -> Result<bool, Usage> {
         "--files",
         "--start",
         "--devices",
+        "--guest",
         "--etc",
         "--root",
         "--repo",
@@ -176,10 +208,11 @@ fn judge_step(call: &Call) -> Result<bool, Usage> {
     let files_dir = need("--files")?;
     let cases = call.cases().map_err(Usage)?;
     let case = cases
-        .iter()
+        .into_iter()
         .find(|c| c.name == name)
         .ok_or_else(|| Usage(format!("there is no case {name}")))?;
-    let plan = Plan::of(case, &call.root()).map_err(Usage)?;
+    let case = call.on_guest(case).map_err(Usage)?;
+    let plan = Plan::of(&case, &call.root()).map_err(Usage)?;
     let checks: &[PlanCheck] = if step == 0 {
         &plan.start
     } else {

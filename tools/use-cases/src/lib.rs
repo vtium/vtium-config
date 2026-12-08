@@ -14,6 +14,9 @@
 //!   the scenario tests and tier 3's runner in a VM, so a case means the
 //!   same steps in each. [`Plan::write`] writes a plan as files, for tier
 //!   3's guest, which runs no Rust.
+//! - [`on_guest`] maps the devices a case names onto those of a machine
+//!   that has others, such as tier 3's guest, and names the machine's
+//!   devices wherever the case named its own.
 //! - [`judge`] judges a check of the installed files or the draft, and
 //!   [`unchanged`] judges that the files are as they were at the start.
 //!   Both runners judge the files with this code, so a key's value on a
@@ -27,15 +30,18 @@
 //! - ADR-1516 D3: what each sentence of a case becomes in the plan.
 //! - ADR-1516 D4: the checks, and the judge of the files.
 //! - ADR-1516 D8: the `look-for` line.
+//! - ADR-1516, its second probe: the cases' devices map onto the guest's.
 
 mod case;
 mod check;
+mod guest;
 mod judge;
 mod plan;
 mod step;
 
 pub use case::{Case, Device, Draft, Entry, Kind, Line, read_all};
 pub use check::{Check, Fact, FileCheck, Section, Which};
+pub use guest::on_guest;
 pub use judge::{Files, judge, unchanged};
 pub use plan::{Action, Plan, PlanCheck, PlanStep, Root};
 pub use step::Step;
