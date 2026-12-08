@@ -276,3 +276,74 @@ fn a_wrong_call_says_how_to_call() {
         assert!(!text(&out).is_empty(), "{args:?}");
     }
 }
+
+/// The guest's devices, as tier 3's guest reports them.
+const GUEST: &str = "# the guest's devices\ndisplay Virtual-1 RHT:0x1234:\nkeyboard 0001:0001 AT Translated Set 2 keyboard\n";
+
+#[test]
+fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
+    let dir = scratch("guest");
+    let guest = dir.join("guest");
+    std::fs::write(&guest, GUEST).expect("the guest's devices");
+    let case = "heads-and-rules/show-a-terminal-on-a-display";
+    let out = run(&[
+        "plan",
+        "--out",
+        path(&dir.join("plans")),
+        "--guest",
+        path(&guest),
+        case,
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    let tsv =
+        std::fs::read_to_string(dir.join("plans").join(case).join("plan.tsv")).expect("a plan");
+    assert!(
+        tsv.contains("\ndevice\tdisplay Virtual-1 RHT:0x1234:\ndevice\tkeyboard 0001:0001 AT Translated Set 2 keyboard\n"),
+        "{tsv}"
+    );
+    assert!(tsv.contains("\nmacro\t2\tClick \"Virtual-1\"\n"), "{tsv}");
+    assert!(
+        tsv.contains("\tdraft input AT Translated Set 2 keyboard reaches terminal-1\n"),
+        "{tsv}"
+    );
+
+    // the draft vtium-config wrote on the guest, its rules naming the
+    // guest's display and keyboard
+    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:RHT:0x1234: -> terminal-1\ninput id:0001:0001 -> terminal-1\n";
+    let files = files("guest-files", INSTALLED, draft);
+    let out = run(&[
+        "judge",
+        "--case",
+        case,
+        "--step",
+        "6",
+        "--files",
+        path(&files),
+        "--guest",
+        path(&guest),
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(
+        text(&out).contains(&format!(
+            "ok {case}:29 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
+        )),
+        "{}",
+        text(&out)
+    );
+    // a guest that lacks a device the case names
+    std::fs::write(&guest, "display Virtual-1 RHT:0x1234:\n").expect("the guest's devices");
+    let out = run(&[
+        "plan",
+        "--out",
+        path(&dir.join("plans")),
+        "--guest",
+        path(&guest),
+        case,
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out));
+    assert!(
+        text(&out).contains("keyboard 046d:c31c USB Keyboard"),
+        "{}",
+        text(&out)
+    );
+}
