@@ -1018,7 +1018,7 @@ impl Console {
         self.colors = self.term.palette().clone();
         let font = value("font-name").unwrap_or_else(|| BUILT_IN_FONT.to_owned());
         self.points = value("font-size").and_then(|s| s.parse().ok()).unwrap_or(0);
-        self.switch_to(&font, "the installed vtium.conf");
+        self.switch_to(&font, "vtium.conf at a start");
     }
 
     /// The console draws `name` at the size it holds: the set, or the
