@@ -2,7 +2,12 @@
 //! time with the TUI at rest before each, and the checks it makes.
 //!
 //! A key step and `Type` become keys at once. A `Click` finds its label
-//! ([`super::label`]) and becomes the keys that reach it. A label on a
+//! ([`super::label`]) and becomes the keys that reach it. A label the
+//! screen does not show is brought into sight first, where the viewer
+//! has a highlighted line: Down moves the highlight through the list, and
+//! once a Down moves nothing, Up moves it back to the list's start,
+//! until the screen shows the label. `Choose` looks for its label the
+//! same way. A label on a
 //! line or a box of the viewer, or a menu item with no letter, is reached
 //! by moving the highlight one key at a time, reading the screen again
 //! after each, until the highlight is on the label. The highlight that
@@ -10,7 +15,8 @@
 //!
 //! `Choose "LABEL"` presses a menu item or a button as a click does, and
 //! on a line or a box of the viewer moves the highlight there and
-//! presses Enter. `Choose "VALUE" For "FIELD"` moves the highlight to the
+//! presses Enter. While a list box is open, LABEL is one of its rows,
+//! which the highlight moves to, scrolling the list, before Enter. `Choose "VALUE" For "FIELD"` moves the highlight to the
 //! line FIELD and reads it. On a line that shows its choices marked ●
 //! and ○, Right or Left move toward VALUE. Where the line draws a cursor
 //! of its own among them, underlined, the cursor moves and Enter then
@@ -38,13 +44,14 @@ use vtium_config_macro::{Character, Expectation, Key as MacroKey, KeyPress, KeyS
 use vtium_config_widgets::keys::Event as Input;
 use vtium_config_widgets::menu::Pick;
 
-use super::label::{self, Choice, Found, Listed, Place, Screen, begins};
+use super::label::{self, Among, Choice, Found, Listed, Place, Screen, begins};
 use super::words;
 use crate::app::{App, Event};
 use crate::nav::levels::{self, Kind};
 
-/// The most keys one `Click` presses to move a highlight, so a list that
-/// never reaches its label cannot hold a run forever.
+/// The most keys one `Click` presses to move a highlight, or to scroll
+/// its label into sight, so a list that never reaches its label cannot
+/// hold a run forever.
 const SEEK_MAX: usize = 500;
 
 /// The most Backspaces one `Erase` presses where the screen is its only
@@ -64,6 +71,9 @@ pub(super) enum Work {
     Seek(Seek),
     /// Picks a value among the choices of the highlighted line.
     Choose(Choosing),
+    /// Moves the highlight through the viewer's list until a label is
+    /// in sight.
+    Scroll(Scroll),
     /// Presses Backspace until a press changes nothing on the screen.
     Erase(Erase),
 }
@@ -153,24 +163,70 @@ pub(super) fn typed(c: char) -> Result<KeyPress, String> {
         .ok_or_else(|| words::cannot_type(c))
 }
 
-/// The work of `Click "LABEL"`.
+/// The work of `Click "LABEL"`: the keys that reach the label, or the
+/// scroll that brings it into sight first.
 fn click(app: &App, label: &str) -> Begun {
     let screen = Screen::of(app);
-    let found = label::find(app, &screen, label)?;
-    reach(&found, label)
+    match label::look(app, &screen, label, Among::Everything)? {
+        Some(found) => reach(&found, label),
+        None => scroll(app, &screen, label, Among::Everything),
+    }
 }
 
 /// The work of `Choose "LABEL"`: a menu item or a button is pressed as a
 /// click presses it, and a line or a box of the viewer is highlighted
-/// and then gets Enter.
+/// and then gets Enter. While a list box is open over the viewer, it
+/// takes the keys a menu or a button does not, so LABEL is then one of
+/// its rows, each marked ● or ○, which the highlight moves to, scrolling
+/// the list where the row is not in sight, before Enter picks it.
 fn choose(app: &App, label: &str) -> Begun {
     let screen = Screen::of(app);
-    let found = label::find_choice(app, &screen, label)?;
-    let mut work = reach(&found, label)?;
+    if screen.list_box().is_some() {
+        if let Some(found) = label::look(app, &screen, label, Among::Pressed)? {
+            return reach(&found, label);
+        }
+        return Ok(vec![Work::Choose(Choosing {
+            value: label.to_owned(),
+            field: None,
+            stage: Stage::Opened { down: true },
+            pressed: 0,
+            last: None,
+        })]);
+    }
+    match label::look(app, &screen, label, Among::Choices)? {
+        Some(found) => chosen(&found, label),
+        None => scroll(app, &screen, label, Among::Choices),
+    }
+}
+
+/// The work that chooses a label already found: a menu item or a button
+/// is pressed, and a line or a box is reached and gets Enter.
+fn chosen(found: &Found, label: &str) -> Begun {
+    let mut work = reach(found, label)?;
     if matches!(found.place, Place::Line { .. } | Place::Box { .. }) {
-        work.push(Work::Key(KeyPress::plain(MacroKey::Enter)));
+        work.push(enter());
     }
     Ok(work)
+}
+
+/// The work that looks for a label the screen does not show, among the
+/// places `among` names: where the viewer has a highlighted line and no
+/// menu is open, the highlight moves through the list until the label is
+/// in sight. Elsewhere no key brings it into sight, and the step fails.
+fn scroll(app: &App, screen: &Screen, label: &str, among: Among) -> Begun {
+    if app.nav().menu().is_some() || screen.highlight().is_none() {
+        return Err(match among {
+            Among::Choices => words::no_choice(label),
+            _ => words::no_label(label),
+        });
+    }
+    Ok(vec![Work::Scroll(Scroll {
+        label: label.to_owned(),
+        among,
+        down: true,
+        pressed: 0,
+        last: None,
+    })])
 }
 
 /// The work of `Choose "VALUE" For "FIELD"`: the highlight moves to the
@@ -186,7 +242,7 @@ fn choose_for(app: &App, value: &str, field: &str) -> Begun {
     let mut work = reach(&found, field)?;
     work.push(Work::Choose(Choosing {
         value: value.to_owned(),
-        field: field.to_owned(),
+        field: Some(field.to_owned()),
         stage: Stage::Field,
         pressed: 0,
         last: None,
@@ -362,11 +418,72 @@ impl Seek {
     }
 }
 
-/// A value on its way to being picked among a line's choices.
+/// A label on its way into sight: the highlight moves down through the
+/// viewer's list, as a person scrolls with Down, and once a Down moves
+/// nothing on the screen, up to the list's start. The label is reached
+/// as soon as the screen shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Scroll {
+    label: String,
+    /// What looks for the label: `Click`'s places, or `Choose`'s.
+    among: Among,
+    down: bool,
+    pressed: usize,
+    /// The screen before the last key, its highlight included, to see
+    /// that the key moved something.
+    last: Option<Screen>,
+}
+
+impl Scroll {
+    /// The work that reaches the label once it is in sight, or the next
+    /// key toward it.
+    pub(super) fn next(&mut self, app: &App) -> Result<Turn, String> {
+        let screen = Screen::of(app);
+        if let Some(found) = label::look(app, &screen, &self.label, self.among)? {
+            let work = match self.among {
+                Among::Choices => chosen(&found, &self.label)?,
+                _ => reach(&found, &self.label)?,
+            };
+            return Ok(Turn::Then(work));
+        }
+        if self.last.as_ref() == Some(&screen) {
+            // the last key moved nothing: the list ends there
+            if !self.down {
+                return Err(self.nowhere());
+            }
+            self.down = false;
+        }
+        if self.pressed >= SEEK_MAX {
+            return Err(self.nowhere());
+        }
+        self.last = Some(screen);
+        self.pressed = self.pressed.saturating_add(1);
+        let key = if self.down {
+            MacroKey::Down
+        } else {
+            MacroKey::Up
+        };
+        Ok(Turn::Press(KeyPress::plain(key)))
+    }
+
+    /// Why the label cannot be reached: neither end of the list brought
+    /// it into sight.
+    fn nowhere(&self) -> String {
+        match self.among {
+            Among::Choices => words::nowhere_to_choose(&self.label),
+            _ => words::nowhere_to_click(&self.label),
+        }
+    }
+}
+
+/// A value on its way to being picked among a line's choices, or among
+/// the rows of a list box already open.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Choosing {
     value: String,
-    field: String,
+    /// The line whose choices these are: `None` for a `Choose` among the
+    /// rows of a list box that was open before it.
+    field: Option<String>,
     stage: Stage,
     pressed: usize,
     /// Where the choice or the highlight was before the last key, to see
@@ -421,11 +538,21 @@ impl Choosing {
     /// The choices of the highlighted line of the viewer, which must be
     /// the field's: `None` where it shows none marked ● and ○.
     fn field_line(&self, screen: &Screen) -> Result<Option<Vec<Choice>>, String> {
+        let field = self.field.as_deref().unwrap_or_default();
         let at = screen
             .highlight()
-            .filter(|&at| begins(&screen.viewer_line(at), &self.field))
-            .ok_or_else(|| words::stops_before(&self.field))?;
+            .filter(|&at| begins(&screen.viewer_line(at), field))
+            .ok_or_else(|| words::stops_before(field))?;
         Ok(screen.choices(at))
+    }
+
+    /// Why VALUE cannot be picked: the field does not offer it, or the
+    /// list box holds no row that begins with it.
+    fn absent(&self) -> String {
+        match &self.field {
+            Some(field) => words::no_such_choice(&self.value, field),
+            None => words::no_choice(&self.value),
+        }
     }
 
     /// Right or Left on a line of choices, from the cursor where the line
@@ -437,7 +564,7 @@ impl Choosing {
         let target = shown
             .iter()
             .position(|c| begins(&c.text, &self.value))
-            .ok_or_else(|| words::no_such_choice(&self.value, &self.field))?;
+            .ok_or_else(|| self.absent())?;
         let chosen = shown.iter().position(|c| c.chosen).unwrap_or(target);
         if chosen == target {
             return Ok(Turn::Done);
@@ -484,7 +611,7 @@ impl Choosing {
         if target.is_none() && self.last.as_ref() == Some(&here) {
             // the highlight reached an end of the list
             if !down {
-                return Err(words::no_such_choice(&self.value, &self.field));
+                return Err(self.absent());
             }
             self.stage = Stage::Opened { down: false };
             self.last = None;

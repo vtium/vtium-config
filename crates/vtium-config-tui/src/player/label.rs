@@ -10,7 +10,9 @@
 //! a menu item matches when its label equals LABEL. An item's trailing
 //! `…` is no part of its name, so `Save` names `Save…`. A line or a box
 //! of the viewer matches when it begins with LABEL as whole words, after
-//! the marks before its first word, such as `▸` or `●`. A word ends at a
+//! the marks before its first word, such as `▸` or `●`. While a list box
+//! is open over the viewer, `Choose` looks only in an open menu and on
+//! the action bar, and then among the list box's rows ([`Screen::list_box`]). A word ends at a
 //! space or a stop such as `,`, `:` or `…`, so `cullet-mono` does not
 //! begin `cullet-mono-bold`. The first place
 //! that holds a match decides, and two matches there are an error that
@@ -428,27 +430,33 @@ fn named(text: &str) -> &str {
 /// Finds `label` on `app`'s screen: in an open menu, on the action bar,
 /// on the top row, then in the viewer.
 pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
-    find_in(app, screen, label, Among::Everything)
-}
-
-/// Finds `label` on `app`'s screen as `Choose` looks for it: in an open
-/// menu, on the action bar, then in the viewer. The menus and tabs of
-/// the top row are no choice, so a tab's name there never hides a line
-/// of the viewer that begins with the same words.
-pub fn find_choice(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
-    find_in(app, screen, label, Among::Choices)
+    look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
 }
 
 /// The places a search for a label reaches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Among {
+pub(super) enum Among {
     /// Every place a click reaches.
     Everything,
-    /// Every place but the menus and tabs of the top row.
+    /// Every place but the menus and tabs of the top row, where `Choose`
+    /// looks: those name places to go to, so a tab's name there never
+    /// hides a line of the viewer that begins with the same words.
     Choices,
+    /// The items of an open menu and the buttons of the action bar, the
+    /// places a key reaches while a list box over the viewer takes the
+    /// rest.
+    Pressed,
 }
 
-fn find_in(app: &App, screen: &Screen, label: &str, among: Among) -> Result<Found, String> {
+/// Finds `label` among the places `among` names, in the finder's order:
+/// `None` where none holds it, and an error where the first place that
+/// holds it holds it twice.
+pub(super) fn look(
+    app: &App,
+    screen: &Screen,
+    label: &str,
+    among: Among,
+) -> Result<Option<Found>, String> {
     let shown = view::layout(app);
     let places = shown.frame.places();
     // the items of an open menu, its submenu first
@@ -482,7 +490,7 @@ fn find_in(app: &App, screen: &Screen, label: &str, among: Among) -> Result<Foun
             )
         });
         if let Some(found) = one(hits, label, words::OPEN_MENU)? {
-            return Ok(found);
+            return Ok(Some(found));
         }
     }
     // the buttons of the action bar, those More holds included
@@ -512,7 +520,7 @@ fn find_in(app: &App, screen: &Screen, label: &str, among: Among) -> Result<Foun
         });
     }
     if let Some(found) = one(hits, label, words::ACTION_BAR)? {
-        return Ok(found);
+        return Ok(Some(found));
     }
     // the menus and tabs of the top row
     let mut hits = Vec::new();
@@ -540,17 +548,13 @@ fn find_in(app: &App, screen: &Screen, label: &str, among: Among) -> Result<Foun
     if among == Among::Everything
         && let Some(found) = one(hits, label, words::TOP_ROW)?
     {
-        return Ok(found);
+        return Ok(Some(found));
     }
     // the lines and boxes of the viewer
-    let hits = viewer_hits(screen, label);
-    if let Some(found) = one(hits, label, words::VIEWER)? {
-        return Ok(found);
+    if among == Among::Pressed {
+        return Ok(None);
     }
-    Err(match among {
-        Among::Everything => words::no_label(label),
-        Among::Choices => words::no_choice(label),
-    })
+    one(viewer_hits(screen, label), label, words::VIEWER)
 }
 
 /// The lines and boxes of the viewer that begin with `label`. A row inside

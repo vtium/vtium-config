@@ -2,7 +2,7 @@
 //! `Choose … For` and `Erase`. Each macro plays against two tabs of this
 //! file's own. Looks lists the looks, offers `[n] New`, and opens a
 //! look's card. The card's Font set opens a list box that scrolls, its
-//! Size opens a list of plain lines, and its Wrap and Join show their
+//! Size opens a list of lines marked ● and ○, and its Wrap and Join show their
 //! choices marked ● and ○: Right and Left move Wrap's ●, and move a
 //! cursor among Join's choices, where Enter sets the one under it. Fonts
 //! is a second tab, so a label can be both a tab's
@@ -153,7 +153,8 @@ impl Tab<Shared, Action, Command> for Looks {
         };
         if let Some((1, at)) = card.list {
             for (i, size) in SIZES_PT.iter().enumerate() {
-                row(frame, area, i, &format!("  {size:<20}"), i == at);
+                let mark = if i == card.size { '●' } else { '○' };
+                row(frame, area, i, &format!("  {mark} {size:<20}"), i == at);
             }
             return;
         }
@@ -473,16 +474,56 @@ fn choose_passes_over_a_tab_s_name_where_click_goes_to_the_tab() {
 }
 
 #[test]
+fn choose_picks_a_row_marked_with_a_choice_s_mark_by_its_label() {
+    // Font set's list box: its rows begin with ● or ○ inside its box, and
+    // proof is below the rows shown, so the highlight moves down to it
+    let keys = passes(
+        "Alt+L\nChoose \"big\"\nDown\nEnter\nExpect At looks.look.list\nChoose \"proof\"\nExpect At looks.look\nExpect \"Font set proof\"\n",
+    );
+    assert_eq!(keys, "Alt+L Down Enter Down Enter Down Down Enter");
+    // ● marks the font set chosen, so the row of terminus begins with it
+    let keys = passes(
+        "Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"none\"\nChoose \"Font set\"\nChoose \"terminus\"\nExpect \"Font set terminus\"\n",
+    );
+    assert_eq!(
+        keys,
+        "Alt+L Down Enter Down Enter Up Enter Enter Down Enter"
+    );
+    // Size's choices are lines of the viewer marked ● and ○
+    let keys =
+        passes("Alt+L\nChoose \"big\"\nChoose \"Size\"\nChoose \"10 pt\"\nExpect \"Size 10 pt\"\n");
+    assert_eq!(keys, "Alt+L Down Enter Down Down Enter Up Up Enter");
+}
+
+#[test]
+fn choose_fails_on_a_label_an_open_list_box_does_not_offer() {
+    let (first, keys) = fails("Alt+L\nChoose \"big\"\nDown\nEnter\nChoose \"huge\"\n");
+    assert_eq!(
+        first,
+        format!(
+            "t.vtmacro:5: Choose \"huge\": {}",
+            vtium_config_tui::player::words::no_choice("huge")
+        )
+    );
+    assert!(
+        keys.starts_with("Keys from the start: Alt+L Down Enter Down Enter Down"),
+        "{keys}"
+    );
+}
+
+#[test]
 fn choose_fails_on_a_label_the_screen_does_not_show() {
+    // the highlight moves down the three looks and back up, each end
+    // found by a key that moved nothing
     let (first, keys) = fails("Alt+L\nChoose \"huge\"\n");
     assert_eq!(
         first,
         format!(
             "t.vtmacro:2: Choose \"huge\": {}",
-            vtium_config_tui::player::words::no_choice("huge")
+            vtium_config_tui::player::words::nowhere_to_choose("huge")
         )
     );
-    assert_eq!(keys, "Keys from the start: Alt+L");
+    assert_eq!(keys, "Keys from the start: Alt+L Down Down Down Up Up Up");
 }
 
 #[test]
