@@ -1,0 +1,33 @@
+# The use-case reader of ADR-1516: it reads vtium-config's use cases, the
+# .case files under crates/vtium-config/tests/scenarios/cases/, and writes
+# each one's plan, which the stand-in runner of the scenario tests and tier
+# 3's runner both play. It also judges the checks of the files after a
+# step: the installed vtium.conf and batch.conf and the person's draft.
+[package]
+name = "vtium-use-cases"
+description = "Reads vtium-config's use cases, writes the plan both runners play, and judges the files a case expects"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "use-cases"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+# how vtium reads a head's keys and where it places a device, which the
+# judge of the files uses so a check means what vtium does
+vtium-settings.workspace = true
+# the macro steps a plan holds, written in the format's canonical text
+vtium-config-macro = { path = "../../crates/vtium-config-macro" }
+
+[dev-dependencies]
+# the font helper's own reader, which reads the fonts a plan writes
+vtium-font-helper.workspace = true

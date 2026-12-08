@@ -1,0 +1,276 @@
+//! The program: `use-cases plan` writes the plans of every case or of the
+//! cases it names, and `use-cases judge` judges a step's file checks over
+//! a folder of files.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+const PROGRAM: &str = env!("CARGO_BIN_EXE_use-cases");
+
+fn run(args: &[&str]) -> Output {
+    Command::new(PROGRAM)
+        .args(args)
+        .output()
+        .expect("the program runs")
+}
+
+fn text(out: &Output) -> String {
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
+}
+
+/// A folder of this test's own under the test target's temporary folder.
+fn scratch(name: &str) -> PathBuf {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join("program")
+        .join(name);
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("the folder");
+    dir
+}
+
+fn path(p: &Path) -> &str {
+    p.to_str().expect("a UTF-8 path")
+}
+
+#[test]
+fn plan_writes_a_plan_for_every_case() {
+    let out_dir = scratch("all");
+    let out = run(&["plan", "--out", path(&out_dir)]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(text(&out).contains("26 plans"), "{}", text(&out));
+    let plan = out_dir.join("looks/create-a-new-look/plan.tsv");
+    let tsv = std::fs::read_to_string(&plan).expect("a plan");
+    assert!(
+        tsv.starts_with("plan\t1\ncase\tlooks/create-a-new-look\n"),
+        "{tsv}"
+    );
+    // tier 3's folders by default
+    assert!(tsv.contains("\nfile\t/etc/vtium/vtium.conf\n"), "{tsv}");
+    assert!(
+        out_dir
+            .join("looks/create-a-new-look/machine/usr/local/share/fonts/vtium-use-cases/fonts/mono.bdf")
+            .is_file()
+    );
+}
+
+#[test]
+fn plan_writes_the_cases_it_names_on_the_root_it_is_given() {
+    let out_dir = scratch("named");
+    let out = run(&[
+        "plan",
+        "--out",
+        path(&out_dir),
+        "--etc",
+        "/srv/etc",
+        "--root",
+        "/srv",
+        "looks/create-a-new-look",
+        "fonts/check-what-activating-a-font-file-would-do",
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(text(&out).contains("2 plans"), "{}", text(&out));
+    let tsv = std::fs::read_to_string(
+        out_dir.join("fonts/check-what-activating-a-font-file-would-do/plan.tsv"),
+    )
+    .expect("a plan");
+    assert!(
+        tsv.contains("\ncommand\t2\tvtium-config activate /srv/fonts/wide.bdf --dry-run\n"),
+        "{tsv}"
+    );
+    assert!(
+        !out_dir
+            .join("looks/make-a-look-on-the-command-line")
+            .exists()
+    );
+    let out = run(&["plan", "--out", path(&out_dir), "looks/no-such-case"]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out));
+    assert!(
+        text(&out).contains("no case looks/no-such-case"),
+        "{}",
+        text(&out)
+    );
+}
+
+/// A folder of the files after a step: a copy of /etc/vtium as `etc/` and
+/// the draft as `draft`.
+fn files(name: &str, installed: &str, draft: &str) -> PathBuf {
+    let dir = scratch(name);
+    std::fs::create_dir_all(dir.join("etc")).expect("etc");
+    std::fs::write(dir.join("etc/vtium.conf"), installed).expect("vtium.conf");
+    std::fs::write(dir.join("draft"), draft).expect("the draft");
+    dir
+}
+
+const INSTALLED: &str = "version = 1\nfont-name = vtium-builtin\n[head console]\nvt = 5\n";
+
+#[test]
+fn judge_judges_the_file_checks_after_a_step() {
+    let saved = format!("{INSTALLED}[look Monoid-Nerd]\nfont-name = mono\nfont-size = 16\n");
+    let dir = files("judge-ok", INSTALLED, &saved);
+    let out = run(&[
+        "judge",
+        "--case",
+        "looks/create-a-new-look",
+        "--step",
+        "10",
+        "--files",
+        path(&dir),
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    let said = text(&out);
+    assert!(
+        said.contains(
+            "ok looks/create-a-new-look:29 at the save: draft look Monoid-Nerd font-name mono"
+        ),
+        "{said}"
+    );
+    assert!(
+        said.contains("ok looks/create-a-new-look:31 at the save: installed lacks \"Monoid-Nerd\""),
+        "{said}"
+    );
+    // a check of the screen is the runner's to read
+    assert!(
+        said.contains(
+            "runner looks/create-a-new-look:28 at the save: screen shows \"Monoid-Nerd\""
+        ),
+        "{said}"
+    );
+
+    let dir = files("judge-fail", INSTALLED, INSTALLED);
+    let out = run(&[
+        "judge",
+        "--case",
+        "looks/create-a-new-look",
+        "--step",
+        "10",
+        "--files",
+        path(&dir),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out));
+    let said = text(&out);
+    assert!(
+        said.contains(
+            "FAIL looks/create-a-new-look:29 at the save: draft look Monoid-Nerd font-name mono"
+        ),
+        "{said}"
+    );
+    assert!(
+        said.contains("the look Monoid-Nerd has font-name = none, not mono"),
+        "{said}"
+    );
+}
+
+#[test]
+fn judge_places_the_devices_it_is_given() {
+    // rules for the guest's devices, which the case names as its own
+    let draft = "version = 1\n[head terminal-1]\nvt = 7\n[rules]\ndisplay edid:QEM:0x1234:GUEST01 -> terminal-1\ninput id:0627:0001 -> terminal-1\n";
+    let dir = files("judge-devices", INSTALLED, draft);
+    let step = [
+        "judge",
+        "--case",
+        "heads-and-rules/show-a-terminal-on-a-display",
+        "--step",
+        "7",
+        "--files",
+        path(&dir),
+    ];
+    // the case's own devices are not the guest's, so the rules miss them
+    let out = run(&step);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out));
+    let devices = dir.join("devices");
+    std::fs::write(
+        &devices,
+        "# the guest's devices, under the names the case gives them\ndisplay HDMI-A-1 QEM:0x1234:GUEST01\nkeyboard 0627:0001 USB Keyboard\n",
+    )
+    .expect("the devices");
+    let mut args = step.to_vec();
+    args.extend(["--devices", path(&devices)]);
+    let out = run(&args);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:27 at the save: draft input USB Keyboard reaches terminal-1"),
+        "{}",
+        text(&out)
+    );
+}
+
+#[test]
+fn judge_needs_the_start_for_nothing_changed() {
+    let dir = files("judge-start", INSTALLED, INSTALLED);
+    let case = "looks/check-which-terminal-uses-a-look";
+    let out = run(&[
+        "judge",
+        "--case",
+        case,
+        "--step",
+        "3",
+        "--files",
+        path(&dir),
+    ]);
+    assert_eq!(out.status.code(), Some(2), "{}", text(&out));
+    assert!(text(&out).contains("--start"), "{}", text(&out));
+    let start = files("judge-start-before", INSTALLED, INSTALLED);
+    let out = run(&[
+        "judge",
+        "--case",
+        case,
+        "--step",
+        "3",
+        "--files",
+        path(&dir),
+        "--start",
+        path(&start),
+    ]);
+    assert!(out.status.success(), "{}", text(&out));
+    assert!(text(&out).contains("ok looks/check-which-terminal-uses-a-look at the end, against the start: nothing changed"), "{}", text(&out));
+    let moved = files("judge-start-moved", INSTALLED, "version = 1\n");
+    let out = run(&[
+        "judge",
+        "--case",
+        case,
+        "--step",
+        "3",
+        "--files",
+        path(&moved),
+        "--start",
+        path(&start),
+    ]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out));
+    assert!(text(&out).contains("the draft is now"), "{}", text(&out));
+}
+
+#[test]
+fn a_wrong_call_says_how_to_call() {
+    for args in [
+        &[][..],
+        &["fly"][..],
+        &["plan", "--out"][..],
+        &["judge", "--case", "looks/create-a-new-look"][..],
+        &[
+            "judge",
+            "--case",
+            "looks/create-a-new-look",
+            "--step",
+            "x",
+            "--files",
+            "/nonexistent-use-cases",
+        ][..],
+        &[
+            "judge",
+            "--case",
+            "looks/create-a-new-look",
+            "--step",
+            "99",
+            "--files",
+            "/nonexistent-use-cases",
+        ][..],
+    ] {
+        let out = run(args);
+        assert_eq!(out.status.code(), Some(2), "{args:?}: {}", text(&out));
+        assert!(!text(&out).is_empty(), "{args:?}");
+    }
+}
