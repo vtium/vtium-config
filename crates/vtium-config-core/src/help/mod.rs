@@ -522,7 +522,8 @@ pub const ABOUT: &str = "about";
 /// example, or the error text for an unknown topic.
 pub fn topic(name: &str, out: &mut dyn std::io::Write) -> Result<(), String> {
     if name == ABOUT {
-        banner::about(out);
+        let env = vtium_config_terminal::env::Env::current();
+        banner::about(out, || vtium_config_terminal::probe::probe(&env).level);
         return Ok(());
     }
     let Some(t) = Command::from_name(name).and_then(Command::topic) else {

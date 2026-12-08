@@ -8,11 +8,15 @@
 //! unset, `dumb`, a monochrome VT or a terminfo name's monochrome form
 //! (`-m`, `-mono`). It follows the color depth the environment reports
 //! ([`Depth`]), and takes the narrow form below [`Form::Wide`]'s width.
-//! Before it draws, it asks the terminal what it is, and a vtium console
-//! draws direct color. It is static: no motion, and nothing waits on it.
+//! A vtium console draws direct color: the caller says what the terminal
+//! is, and asks it only when the banner draws. The command line probes the
+//! terminal for it, and the TUI's Help tab passes what the TUI already
+//! knows, since a probe there would take the TUI's own input. It is
+//! static: no motion, and nothing waits on it.
 //!
 //! References:
-//! - ADR-1407 D5: the banner probes the terminal before it prints.
+//! - ADR-1407 D5: the command line probes the terminal before it prints.
+//! - ADR-1407 D6: the TUI's callers do not change what they do.
 //! - ADR-1407 D7: the banner keeps its own rules for when it shows, and
 //!   reads its color depth through vtium-config-terminal.
 //!
@@ -24,7 +28,7 @@ use std::fmt::Write as _;
 use std::io::{IsTerminal, Write};
 
 use vtium_config_terminal::env::Env;
-use vtium_config_terminal::probe::{Level, probe};
+use vtium_config_terminal::probe::Level;
 
 /// The flag that once turned the banner off. No command shows the banner
 /// by default now, so it does nothing; vtium-config still accepts it for
@@ -108,8 +112,10 @@ pub fn plan(terminal: Terminal, env: &dyn Fn(&str) -> Option<OsString>) -> Optio
 }
 
 /// Answers `--help about`: draws the banner when [`plan`] says to, then
-/// names the program and says what it does.
-pub fn about(out: &mut dyn Write) {
+/// names the program and says what it does. `level` gives the terminal's
+/// level, and is called only when the banner draws; `about` itself reads
+/// nothing from the terminal and writes nothing to it but `out`.
+pub fn about(out: &mut dyn Write, level: impl FnOnce() -> Level) {
     let stdout = std::io::stdout();
     let terminal = Terminal {
         stdin: std::io::stdin().is_terminal(),
@@ -121,7 +127,7 @@ pub fn about(out: &mut dyn Write) {
     };
     let text = match plan(terminal, &|name| std::env::var_os(name)) {
         Some(plan) => {
-            let plan = deepened(plan, probe(&Env::current()).level);
+            let plan = deepened(plan, level());
             format!("{}{}\n", render(plan), crate::words::PURPOSE)
         }
         None => format!(
