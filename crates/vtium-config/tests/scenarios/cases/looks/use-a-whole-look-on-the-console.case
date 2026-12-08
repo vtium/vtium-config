@@ -10,6 +10,8 @@ file etc/vtium.conf
     allow-window-ops
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 # mono is drawn 32 pixels high, so vtium-config offers 24 pt for it

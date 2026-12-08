@@ -245,6 +245,21 @@ fn each_device_reads() {
 
     let d = Device::parse("display HDMI-A-1").expect("a display with no EDID");
     assert_eq!(d.identity.edid, None);
+    // every case's card sits at the PCI address of tier 3's guest's card
+    assert_eq!(d.identity.card.as_deref(), Some("pci-0000:00:01.0"));
+
+    // a display on a card with no path, such as a virtual card
+    let d = Device::parse("display Virtual-1 on a card with no path").expect("a card with no path");
+    assert_eq!(d.name, "Virtual-1");
+    assert_eq!(d.identity.connector.as_deref(), Some("Virtual-1"));
+    assert_eq!((d.identity.card, d.identity.edid), (None, None));
+    let d = Device::parse("display DVI-I-1 AOC:0x2270:DESK0001 on a card with no path")
+        .expect("an EDID on a card with no path");
+    assert_eq!(d.identity.card, None);
+    assert_eq!(
+        d.identity.edid.map(|e| e.serial),
+        Some("DESK0001".to_owned())
+    );
 
     let d = Device::parse("keyboard 046d:c31c USB Keyboard").expect("a keyboard");
     assert_eq!(d.name, "USB Keyboard");
@@ -259,6 +274,7 @@ fn each_device_reads() {
         ("display", "device display CONNECTOR"),
         ("display HDMI-A-1 GSM:5b88", "MAKER:PRODUCT:SERIAL"),
         ("display HDMI-A-1 GSM:zz:1", "not hex"),
+        ("display HDMI-A-1 on a card", "MAKER:PRODUCT:SERIAL"),
         ("keyboard 046d:c31c", "VENDOR:PRODUCT NAME"),
         ("keyboard 046d USB Keyboard", "VENDOR:PRODUCT"),
         ("tablet 056a:0001 Pen", "not display, keyboard or mouse"),

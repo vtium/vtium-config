@@ -130,3 +130,28 @@ fn a_guest_with_too_few_devices_of_a_kind_fails_naming_the_device() {
     assert!(e.contains("keyboard 04d9:0169 Right keyboard"), "{e}");
     assert!(e.contains("1 keyboard"), "{e}");
 }
+
+#[test]
+fn a_display_on_a_card_with_no_path_maps_onto_one_of_the_guest_s() {
+    let text = CASE.replace(
+        "device display DP-1 DEL:0xa0c1:RIGHT0001",
+        "device display DP-1 on a card with no path",
+    );
+    // a guest whose displays all sit on a card with a path has none for it
+    let e = on_guest(&text, &guest()).expect_err("no display on a card with no path");
+    assert!(e.contains("display DP-1 on a card with no path"), "{e}");
+    assert!(e.contains("0 displays on a card with no path"), "{e}");
+    let mut theirs = guest();
+    theirs.push(Device::parse("display Virtual-9 on a card with no path").expect("a device"));
+    let mapped = on_guest(&text, &theirs).expect("mapped");
+    assert!(
+        mapped.contains("device display Virtual-9 on a card with no path\n"),
+        "{mapped}"
+    );
+    assert!(mapped.contains("3. Highlight Virtual-9.\n"), "{mapped}");
+    // the case's other display still maps onto the guest's first
+    assert!(
+        mapped.contains("device display Virtual-1 RHT:0x1234:\n"),
+        "{mapped}"
+    );
+}

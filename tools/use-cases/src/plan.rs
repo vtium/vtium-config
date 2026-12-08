@@ -65,6 +65,23 @@ pub enum Action {
     Command(String),
     /// A restart of vtium, which then reads the installed files again.
     Restart,
+    /// A wait until the console shows the trial of the new configuration
+    /// that a Save or an Install in the step before started: vtium has
+    /// drawn the trial's countdown, and the screen vtium-config drew says
+    /// that the console runs the new configuration (ADR-1401 D12).
+    Trial,
+    /// A key pressed on the console's keyboard, as the case names it, such
+    /// as `k`: vtium reads it itself, so it answers a trial, and it reaches
+    /// no session while the trial runs.
+    Console(String),
+}
+
+impl Action {
+    /// Whether the action happens at the console's keyboard, not in
+    /// vtium-config or at the shell.
+    pub fn on_console(&self) -> bool {
+        matches!(self, Action::Trial | Action::Console(_))
+    }
 }
 
 /// A check in a plan.
@@ -178,11 +195,15 @@ impl Plan {
                     step,
                 } => {
                     at = None;
+                    let actions = actions(step, root).map_err(|e| fail(&e))?;
+                    if actions.first().is_some_and(Action::on_console) {
+                        ends_a_save(steps.last()).map_err(|e| fail(&e))?;
+                    }
                     steps.push(PlanStep {
                         number: *number,
                         line: line.number,
                         sentence: sentence.clone(),
-                        actions: actions(step, root).map_err(|e| fail(&e))?,
+                        actions,
                         checks: Vec::new(),
                         look_for: Vec::new(),
                     });
@@ -286,6 +307,8 @@ impl Plan {
                     Action::Macro(line) => row(&["macro", &n, line]),
                     Action::Command(command) => row(&["command", &n, command]),
                     Action::Restart => row(&["restart", &n]),
+                    Action::Trial => row(&["trial", &n]),
+                    Action::Console(key) => row(&["console", &n, key]),
                 }
             }
             for c in &step.checks {
@@ -333,6 +356,37 @@ impl Plan {
         }
         let to = dir.join("plan.tsv");
         std::fs::write(&to, tsv).map_err(|e| fail(&to, e))
+    }
+}
+
+/// Whether a step whose actions start on the console may follow `before`:
+/// a Save or an Install in `before` tries the new configuration on the
+/// console and goes on until the console's key ends the trial, so
+/// `before` ends with a macro line or a command, and has no checks, which
+/// would read a moment in the middle of the trial.
+///
+/// References:
+/// - ADR-1401 D12: the trial, which only a key at the machine keeps.
+/// - ADR-1516, its note of 2026-12-08: a case keeps a trial through a step
+///   of its own.
+fn ends_a_save(before: Option<&PlanStep>) -> Result<(), String> {
+    let Some(before) = before.filter(|b| {
+        matches!(
+            b.actions.last(),
+            Some(Action::Macro(_) | Action::Command(_))
+        )
+    }) else {
+        return Err(
+            "a key on the console follows a step that saves or installs, whose trial it answers"
+                .to_owned(),
+        );
+    };
+    match before.checks.first() {
+        Some(c) => Err(format!(
+            "the check on line {} reads a moment in the middle of a trial: step {} goes on until the key on the console ends it, so its checks follow the key",
+            c.line, before.number
+        )),
+        None => Ok(()),
     }
 }
 
@@ -385,6 +439,9 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
                 .ok_or_else(|| format!("a wait of {seconds} s is longer than a macro's pause"))?;
             vec![line(Macro::Sleep(pause))]
         }
+        // a key on the console answers the trial the step before started,
+        // so it waits until the console shows it, as a person does
+        Step::Console { key, .. } => vec![Action::Trial, Action::Console(key.clone())],
         Step::Run(command) => vec![Action::Command(root.substitute(command))],
         Step::Restart => vec![Action::Restart],
     })

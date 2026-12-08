@@ -231,15 +231,28 @@ impl Machine {
     /// vtium-config takes it as a folder the person named. It then saves
     /// into it as the person, and trusts the person's font files there,
     /// since the stand-in machine has no root to own them; on the real
-    /// system, Save runs through sudo and the files belong to root.
+    /// system, Save runs through sudo and the files belong to root. The
+    /// path starts at the machine's folder, where every program of the
+    /// machine runs, so the console's control socket under it,
+    /// `run/tty5/control`, which vtium-config finds there for a folder the
+    /// person named, has a path within a Unix socket's 108 bytes wherever
+    /// the build's folder lies.
     fn configdir(&self) -> PathBuf {
-        self.system.join("etc/../etc/vtium")
+        PathBuf::from("etc/../etc/vtium")
+    }
+
+    /// The folder of the stand-in console's VT in its run directory,
+    /// which vtium-config looks for beside the configuration folder the
+    /// person named.
+    fn vt_dir(&self) -> PathBuf {
+        self.etc.join("run").join(format!("tty{VT}"))
     }
 
     /// The binary, with this machine's variables and the options that
     /// name its folders, before `words`.
     fn binary(&self, words: &[&str]) -> Command {
         let mut c = Command::new(BIN);
+        c.current_dir(&self.system);
         c.env_clear();
         c.env("PATH", std::env::var_os("PATH").unwrap_or_default());
         c.envs(self.vars());
@@ -329,8 +342,9 @@ fn edid(maker: &str, product: u16, serial: &str) -> Vec<u8> {
 
 /// Writes the case's devices into the machine's sysfs and udev database,
 /// as the kernel and udev lay them out: each display a connected
-/// connector of one card, and each keyboard and mouse an input device on
-/// a USB port.
+/// connector of the card at tier 3's guest's PCI address, or of a virtual
+/// card, which has no path, where the case says so; and each keyboard and
+/// mouse an input device on a USB port.
 fn devices(m: &Machine, devices: &[Device]) {
     use std::os::unix::fs::symlink;
     let file = |path: &str, text: &[u8]| {
@@ -343,26 +357,43 @@ fn devices(m: &Machine, devices: &[Device]) {
         std::fs::create_dir_all(at.parent().expect("a folder")).expect("sysfs");
         symlink(target, at).expect("a sysfs link");
     };
-    let gpu = "devices/pci0000:00/0000:00:02.0";
-    let card = format!("{gpu}/drm/card0");
+    // the card at tier 3's guest's PCI address (vtium_use_cases::CARD), and
+    // a card under no bus, as a virtual card, for a display whose card has
+    // no path
+    let cards = [
+        (
+            "devices/pci0000:00/0000:00:01.0/drm/card0",
+            0,
+            Some(vtium_use_cases::CARD),
+        ),
+        ("devices/virtual/drm/card1", 1, None),
+    ];
+    let mut made = [false; 2];
     let mut displays = 0u32;
     let mut inputs = 0u32;
     for d in devices {
         let mut words = d.spec.split_whitespace();
         match words.next() {
             Some("display") => {
-                if displays == 0 {
-                    file(&format!("{card}/dev"), b"226:0\n");
+                let which = usize::from(d.identity.card.is_none());
+                let (card, minor, path) = cards[which];
+                if !made[which] {
+                    made[which] = true;
+                    file(&format!("{card}/dev"), format!("226:{minor}\n").as_bytes());
                     file(
                         &format!("{card}/uevent"),
-                        b"MAJOR=226\nMINOR=0\nDEVNAME=dri/card0\nDEVTYPE=drm_minor\n",
+                        format!(
+                            "MAJOR=226\nMINOR={minor}\nDEVNAME=dri/card{minor}\nDEVTYPE=drm_minor\n"
+                        )
+                        .as_bytes(),
                     );
-                    link("class/drm/card0", &format!("../../{card}"));
-                    std::fs::write(m.udev.join("c226:0"), "E:ID_PATH=pci-0000:00:02.0\n")
+                    link(&format!("class/drm/card{minor}"), &format!("../../{card}"));
+                    let entry = path.map_or_else(String::new, |p| format!("E:ID_PATH={p}\n"));
+                    std::fs::write(m.udev.join(format!("c226:{minor}")), entry)
                         .expect("udev's entry for the card");
                 }
                 displays += 1;
-                let conn = format!("{card}/card0-{}", d.name);
+                let conn = format!("{card}/card{minor}-{}", d.name);
                 file(&format!("{conn}/status"), b"connected\n");
                 file(
                     &format!("{conn}/connector_id"),
@@ -376,7 +407,7 @@ fn devices(m: &Machine, devices: &[Device]) {
                     .map_or_else(Vec::new, |e| edid(&e.maker, e.product, &e.serial));
                 file(&format!("{conn}/edid"), &block);
                 link(
-                    &format!("class/drm/card0-{}", d.name),
+                    &format!("class/drm/card{minor}-{}", d.name),
                     &format!("../../{conn}"),
                 );
             }
@@ -601,6 +632,7 @@ impl Tui {
         let program = c.get_program().to_owned();
         let args: Vec<OsString> = c.get_args().map(ToOwned::to_owned).collect();
         let mut s = Command::new("setsid");
+        s.current_dir(&m.system);
         s.env_clear();
         for (k, v) in c.get_envs() {
             if let Some(v) = v {
@@ -665,6 +697,12 @@ impl Tui {
     /// Hands vtium-config the macro line `line` and waits until it has
     /// played it: its step's file is written, or its failure, or it left.
     fn play(&mut self, line: &str) -> Result<(), String> {
+        self.hand(line)?;
+        self.wait(line)
+    }
+
+    /// Hands vtium-config the macro line `line`.
+    fn hand(&mut self, line: &str) -> Result<(), String> {
         if !self.running() {
             return Err(format!(
                 "vtium-config left with {:?} before the macro line {line:?}:\n{}",
@@ -673,7 +711,12 @@ impl Tui {
             ));
         }
         self.line += 1;
-        writeln!(self.lines, "{line}").map_err(|e| format!("vtium-config's input: {e}"))?;
+        writeln!(self.lines, "{line}").map_err(|e| format!("vtium-config's input: {e}"))
+    }
+
+    /// Waits until vtium-config has played the macro line `line`, the last
+    /// it was handed.
+    fn wait(&mut self, line: &str) -> Result<(), String> {
         let step = self.debug.join(format!("step-{:04}.txt", self.line));
         let failure = self.debug.join("failure.txt");
         let start = now();
@@ -725,6 +768,274 @@ impl Drop for Tui {
     }
 }
 
+/// The VT the stand-in console runs on, as each case's head runs on VT 5
+/// in tier 3's guest.
+const VT: u16 = 5;
+
+/// How long the stand-in console's trial waits for a key once its
+/// countdown shows: vtium's own limit, after vtium-config's 10 s.
+const TRIAL_LIMIT: Duration = Duration::from_secs(30);
+
+/// How long the runner waits for the console to show a trial that a
+/// Save or an Install started.
+const TRIAL_WAIT: Duration = Duration::from_secs(30);
+
+/// Where the stand-in console's trial stands, which its control socket's
+/// thread and the runner share.
+#[derive(Default)]
+struct Trying {
+    /// The trial's countdown shows: vtium-config sent `trial`, and the
+    /// console answered its first `ok`.
+    shown: bool,
+    /// The key pressed on the console while the countdown shows, which
+    /// the console has not answered yet.
+    key: Option<String>,
+    /// What the console did, a line each, as its log would say.
+    log: Vec<String>,
+}
+
+type Shared = std::sync::Arc<(std::sync::Mutex<Trying>, std::sync::Condvar)>;
+
+/// The stand-in console's control socket, where vtium-config sends the
+/// trial of a Save or an Install, as on the real console. vtium-config
+/// finds the socket at `run/tty5/control` beside a configuration folder the
+/// person named, as it finds `/run/vtium/tty5/control` for `/etc/vtium`.
+/// The console follows the real console's rules for the trial:
+///
+/// - `trial` takes the candidate vtium-config staged in the VT's `trial/`,
+///   or answers `error no-candidate` where it staged no vtium.conf. Its
+///   countdown then shows, and the console answers `ok`.
+/// - While the countdown shows, a key pressed on the console is the
+///   person's answer: `k` answers `kept`, and `installed` ends the trial
+///   with the candidate kept; any other key goes back and answers `error
+///   reverted`. `revert` goes back and answers `ok`, and so does a
+///   connection that closes. A trial with no key for 30 s goes back and
+///   answers `error reverted`.
+/// - `reload` answers `ok`, and `revert` with no trial `error no-trial`.
+///
+/// The console serves one connection at a time, which is enough for
+/// vtium-config, which sends the trial and then each reload in turn.
+///
+/// References:
+/// - ADR-1401 D12, its note of 2026-12-03: the trial on the control
+///   socket, which only a key at the machine keeps.
+/// - ADR-1516 D9: the stand-in console refuses what the real console
+///   refuses.
+struct Control {
+    trying: Shared,
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    thread: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Control {
+    /// The control socket of the stand-in console on the VT whose run
+    /// directory is `vt_dir`.
+    fn open(vt_dir: &Path) -> Control {
+        use rustix::net::{
+            AddressFamily, SocketAddrUnix, SocketFlags, SocketType, bind, listen, socket_with,
+            sockopt,
+        };
+        std::fs::create_dir_all(vt_dir).expect("the VT's run directory");
+        // the socket is bound through the folder's descriptor, so its path
+        // is short whatever folder the machine lies in
+        let dir = File::open(vt_dir).expect("the VT's run directory");
+        let at = format!(
+            "/proc/self/fd/{}/{}",
+            std::os::fd::AsRawFd::as_raw_fd(&dir),
+            vtium_settings::control::FILE
+        );
+        let socket = socket_with(
+            AddressFamily::UNIX,
+            SocketType::SEQPACKET,
+            SocketFlags::CLOEXEC,
+            None,
+        )
+        .expect("a socket");
+        bind(
+            &socket,
+            &SocketAddrUnix::new(at.as_str()).expect("the address"),
+        )
+        .expect("bind");
+        listen(&socket, 4).expect("listen");
+        // accept wakes every tick, so the thread ends when the case does
+        sockopt::set_socket_timeout(&socket, sockopt::Timeout::Recv, Some(TICK))
+            .expect("a timeout");
+        let trying: Shared = std::sync::Arc::default();
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let (shared, ended) = (trying.clone(), stop.clone());
+        let staged = vt_dir.join("trial");
+        let thread = std::thread::spawn(move || {
+            while !ended.load(std::sync::atomic::Ordering::Relaxed) {
+                if let Ok(conn) = rustix::net::accept(&socket) {
+                    serve(&conn, &staged, &shared, &ended);
+                }
+            }
+        });
+        Control {
+            trying,
+            stop,
+            thread: Some(thread),
+        }
+    }
+
+    /// Whether the trial's countdown shows.
+    fn shown(&self) -> bool {
+        self.trying.0.lock().expect("the trial").shown
+    }
+
+    /// Presses `key` on the console's keyboard, which answers the trial
+    /// whose countdown shows; with none, the key reaches no trial.
+    fn press(&self, key: &str) -> Result<(), String> {
+        let (lock, woken) = &*self.trying;
+        let mut t = lock.lock().expect("the trial");
+        if !t.shown {
+            return Err(format!(
+                "{key} pressed on the console answers no trial: the console shows none"
+            ));
+        }
+        t.key = Some(key.to_owned());
+        woken.notify_all();
+        Ok(())
+    }
+
+    /// What the console did with its trials.
+    fn log(&self) -> Vec<String> {
+        self.trying.0.lock().expect("the trial").log.clone()
+    }
+}
+
+impl Drop for Control {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+/// How often the control socket's thread looks again for a request, a
+/// key or the case's end.
+const TICK: Duration = Duration::from_millis(50);
+
+/// The next request on `conn`, `None` once it closed, or once the case
+/// ended, waiting a tick at a time.
+fn heard(conn: &impl AsFd, stop: &std::sync::atomic::AtomicBool) -> Option<String> {
+    let mut bytes = [0u8; 256];
+    loop {
+        match rustix::net::recv(conn, &mut bytes, rustix::net::RecvFlags::empty()) {
+            Ok((n @ 1.., _)) => {
+                let line = String::from_utf8_lossy(bytes.get(..n).unwrap_or_default());
+                return Some(line.trim_end().to_owned());
+            }
+            Err(rustix::io::Errno::AGAIN | rustix::io::Errno::INTR)
+                if !stop.load(std::sync::atomic::Ordering::Relaxed) => {}
+            _ => return None,
+        }
+    }
+}
+
+/// Serves one connection to the stand-in console's control socket.
+fn serve(
+    conn: &rustix::fd::OwnedFd,
+    staged: &Path,
+    shared: &Shared,
+    stop: &std::sync::atomic::AtomicBool,
+) {
+    use rustix::net::sockopt;
+    let _ = sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, Some(TICK));
+    let say = |answer: &str| {
+        let _ = rustix::net::send(conn, answer.as_bytes(), rustix::net::SendFlags::NOSIGNAL);
+    };
+    let (lock, woken) = &**shared;
+    let log = |line: String| lock.lock().expect("the trial").log.push(line);
+    let Some(request) = heard(conn, stop) else {
+        return;
+    };
+    match request.as_str() {
+        "reload" => say("ok"),
+        "revert" => say("error no-trial"),
+        "trial" => {
+            if !staged.join(CONF_STAGED).is_file() {
+                log("trial: no candidate staged".to_owned());
+                say("error no-candidate");
+                return;
+            }
+            {
+                let mut t = lock.lock().expect("the trial");
+                t.shown = true;
+                t.key = None;
+                t.log
+                    .push("trial: the countdown of the new configuration shows".to_owned());
+            }
+            say("ok");
+            let start = now();
+            let ended = loop {
+                let key = {
+                    let t = lock.lock().expect("the trial");
+                    let (mut t, _) = woken.wait_timeout(t, TICK).expect("the trial");
+                    t.key.take()
+                };
+                if let Some(key) = key {
+                    if key == "k" || key == "K" {
+                        say("kept");
+                        let after = heard(conn, stop);
+                        break format!("{key} kept the trial, and then came {after:?}");
+                    }
+                    say("error reverted");
+                    break format!("{key} went back");
+                }
+                if start.elapsed() > TRIAL_LIMIT {
+                    say("error reverted");
+                    break "no key came, and the trial went back".to_owned();
+                }
+                match rustix::net::recv(
+                    conn,
+                    &mut [0u8; 256],
+                    rustix::net::RecvFlags::DONTWAIT | rustix::net::RecvFlags::PEEK,
+                ) {
+                    Ok((0, _)) => {
+                        break "the connection closed, and the trial went back".to_owned();
+                    }
+                    Ok(_) => match heard(conn, stop).as_deref() {
+                        Some("revert") => {
+                            say("ok");
+                            break "revert went back".to_owned();
+                        }
+                        other => {
+                            say("error unknown-request");
+                            break format!("{other:?} came during the trial, which went back");
+                        }
+                    },
+                    Err(_) if stop.load(std::sync::atomic::Ordering::Relaxed) => {
+                        break "the case ended during the trial".to_owned();
+                    }
+                    Err(_) => {}
+                }
+            };
+            let mut t = lock.lock().expect("the trial");
+            t.shown = false;
+            t.key = None;
+            t.log.push(format!("trial: {ended}"));
+        }
+        other => {
+            log(format!(
+                "{other:?}: a request the stand-in console does not know"
+            ));
+            say("error unknown-request");
+        }
+    }
+}
+
+/// The candidate's vtium.conf in the VT's `trial/` folder.
+const CONF_STAGED: &str = "vtium.conf";
+
+/// A macro line or a command that a step left playing, since a key on
+/// the console ends it: the trial of a Save or an Install.
+enum Pending {
+    Line(String),
+    Command(String, Child),
+}
+
 /// A case being played: its machine, the console's pty, vtium-config
 /// while it runs, and what the commands printed.
 struct Run<'a> {
@@ -740,6 +1051,9 @@ struct Run<'a> {
     said: String,
     devices: Vec<Device>,
     start: (Files, String),
+    control: Control,
+    /// What a step left playing, which a key on the console ends.
+    pending: Option<Pending>,
 }
 
 impl Run<'_> {
@@ -747,15 +1061,7 @@ impl Run<'_> {
     fn act(&mut self, action: &Action) -> Result<(), String> {
         match action {
             Action::Macro(line) => {
-                if self.tui.as_mut().is_none_or(|t| !t.running()) {
-                    self.leave();
-                    self.runs += 1;
-                    let mut tui = Tui::start(&self.m, &self.pty, self.runs);
-                    tui.play("Set Live")?;
-                    self.tui = Some(tui);
-                    self.exited = None;
-                }
-                let tui = self.tui.as_mut().ok_or("vtium-config runs")?;
+                let tui = self.running()?;
                 let played = tui.play(line);
                 if let Some(screen) = tui.screen() {
                     self.screen = Some(screen);
@@ -786,9 +1092,112 @@ impl Run<'_> {
                 self.said.push_str(&String::from_utf8_lossy(&out.stderr));
             }
             Action::Restart => self.pty.with(Console::restart),
+            Action::Trial => self.trial()?,
+            Action::Console(key) => self.control.press(key)?,
         }
         self.pty.drained();
         Ok(())
+    }
+
+    /// vtium-config, started for a live run where it does not run.
+    fn running(&mut self) -> Result<&mut Tui, String> {
+        if self.tui.as_mut().is_none_or(|t| !t.running()) {
+            self.leave();
+            self.runs += 1;
+            let mut tui = Tui::start(&self.m, &self.pty, self.runs);
+            tui.play("Set Live")?;
+            self.tui = Some(tui);
+            self.exited = None;
+        }
+        self.tui
+            .as_mut()
+            .ok_or_else(|| "vtium-config runs".to_owned())
+    }
+
+    /// Starts the macro line or the command `action` and leaves it
+    /// playing, since a key on the console ends what it started: the
+    /// trial of a Save or an Install.
+    fn start(&mut self, action: &Action) -> Result<(), String> {
+        match action {
+            Action::Macro(line) => {
+                self.running()?.hand(line)?;
+                self.pending = Some(Pending::Line(line.clone()));
+            }
+            Action::Command(command) => {
+                self.leave();
+                let words: Vec<&str> = command.split_whitespace().skip(1).collect();
+                let child = self
+                    .m
+                    .binary(&words)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped())
+                    .spawn()
+                    .map_err(|e| format!("`{command}`: {e}"))?;
+                self.pending = Some(Pending::Command(command.clone(), child));
+            }
+            other => self.act(other)?,
+        }
+        Ok(())
+    }
+
+    /// Waits for what the step before left playing to end, once the key
+    /// on the console has answered its trial.
+    fn finish(&mut self) -> Result<(), String> {
+        match self.pending.take() {
+            Some(Pending::Line(line)) => {
+                let tui = self.tui.as_mut().ok_or("vtium-config runs")?;
+                let played = tui.wait(&line);
+                if let Some(screen) = tui.screen() {
+                    self.screen = Some(screen);
+                }
+                played?;
+            }
+            Some(Pending::Command(command, child)) => {
+                let out = child
+                    .wait_with_output()
+                    .map_err(|e| format!("`{command}`: {e}"))?;
+                self.said.push_str(&String::from_utf8_lossy(&out.stdout));
+                self.said.push_str(&String::from_utf8_lossy(&out.stderr));
+            }
+            None => {}
+        }
+        self.pty.drained();
+        Ok(())
+    }
+
+    /// Waits until the console shows the trial of the new configuration,
+    /// and, while vtium-config runs, its screen says that the console
+    /// runs it, as a person sees both before pressing k.
+    fn trial(&mut self) -> Result<(), String> {
+        const SAYS: &str = "runs the new configuration";
+        let start = now();
+        loop {
+            let screen = self.pty.with(|c| c.text());
+            let flat = screen.split_whitespace().collect::<Vec<_>>().join(" ");
+            let drawn = !matches!(self.pending, Some(Pending::Line(_))) || flat.contains(SAYS);
+            if self.control.shown() && drawn {
+                return Ok(());
+            }
+            if start.elapsed() > TRIAL_WAIT {
+                return Err(format!(
+                    "the console shows no trial of the new configuration within {TRIAL_WAIT:?}{}:\n{screen}",
+                    if self.control.shown() {
+                        format!(", and the screen does not say {SAYS:?}")
+                    } else {
+                        String::new()
+                    }
+                ));
+            }
+            pause();
+        }
+    }
+
+    /// The console's log and its trials, for a failure's report.
+    fn log(&self) -> String {
+        let mut log = self.pty.with(|c| c.log.clone());
+        log.extend(self.control.log());
+        log.join("\n  ")
     }
 
     /// vtium-config has left, or is left behind: its status and its last
@@ -898,7 +1307,7 @@ impl Run<'_> {
 
     /// The failure of `check` at the step `step`, with its evidence.
     fn failed(&self, check: &PlanCheck, step: &str, why: &str) -> String {
-        let log = self.pty.with(|c| c.log.join("\n  "));
+        let log = self.log();
         format!(
             "{}:{}, at {} ({step}), check {}: {why}\nthe console's log:\n  {log}\nwhat the commands printed:\n{}",
             self.plan.case, check.line, check.at, check.text, self.said
@@ -935,6 +1344,7 @@ fn play(case: &Case) -> Result<(), String> {
             .map_err(|e| format!("the draft's text: {}", e.text()))?;
     }
     let pty = Pty::open(&m.etc, &plan.head, plan.terminal);
+    let control = Control::open(&m.vt_dir());
     let start = (m.files(), pty.with(|c| c.facts()));
     let mut run = Run {
         plan: &plan,
@@ -947,23 +1357,40 @@ fn play(case: &Case) -> Result<(), String> {
         said: String::new(),
         devices: found,
         start,
+        control,
+        pending: None,
     };
     for check in &plan.start {
         run.check(&check.check)
             .map_err(|why| run.failed(check, "the start", &why))?;
     }
-    for step in &plan.steps {
+    for (n, step) in plan.steps.iter().enumerate() {
         let named = format!("step {} {:?}", step.number, step.sentence);
-        for action in &step.actions {
-            run.act(action).map_err(|why| {
-                format!(
-                    "{}:{}, {named}: {why}\nthe last screen:\n{}\nthe console's log:\n  {}",
-                    plan.case,
-                    step.line,
-                    run.screen.as_deref().unwrap_or_default(),
-                    run.pty.with(|c| c.log.join("\n  "))
-                )
-            })?;
+        let fail = |run: &Run, why: String| {
+            format!(
+                "{}:{}, {named}: {why}\nthe last screen:\n{}\nthe console's log:\n  {}",
+                plan.case,
+                step.line,
+                run.screen.as_deref().unwrap_or_default(),
+                run.log()
+            )
+        };
+        // a step that a key on the console follows leaves its last action
+        // playing, since that key ends the trial it starts
+        let left = plan
+            .steps
+            .get(n + 1)
+            .is_some_and(|next| next.actions.first().is_some_and(Action::on_console));
+        for (i, action) in step.actions.iter().enumerate() {
+            let played = if left && i + 1 == step.actions.len() {
+                run.start(action)
+            } else {
+                run.act(action)
+            };
+            played.map_err(|why| fail(&run, why))?;
+        }
+        if step.actions.first().is_some_and(Action::on_console) {
+            run.finish().map_err(|why| fail(&run, why))?;
         }
         for check in &step.checks {
             run.check(&check.check)
@@ -1230,4 +1657,68 @@ fn a_check_that_does_not_hold_fails_the_case_at_its_line() {
         );
         assert!(e.contains(says), "{check}: {e}");
     }
+}
+
+#[test]
+fn the_stand_in_console_takes_the_density_display_dpi_states() {
+    use vtium_use_cases::Fact;
+    // 24 pt at 144 DPI is 48 pixels, three times the font's 16
+    let etc = console_machine(
+        "dpi",
+        "version = 1\nfont-name = mono\nfont-size = 24\ndisplay-dpi = 144\n[head console]\n",
+    );
+    let c = Console::start(&etc, "console", (100, 30));
+    assert_eq!(fact(&c, Fact::Cell), "24x48");
+}
+
+/// A case of the runner's own that installs the font set mono from the
+/// command line, and `steps` after it.
+fn installs(name: &str, steps: &str) -> Result<(), String> {
+    let text = format!(
+        "kind how-do-i\ntitle How do I install?\nfile etc/vtium.conf\n    version = 1\n    font-name = vtium-builtin\n    [head console]\n    vt = 5\nfile etc/batch.conf\n    ROOT/fonts/mono.bdf\nfont fonts/mono.bdf 8x16\nfrit mono\n    source=bdf:ROOT/fonts/mono.bdf\n1. Run `vtium-config set font-name mono`.\n2. Run `vtium-config install`.\n{steps}"
+    );
+    let case = Case::parse(&format!("planted/{name}"), &text).expect("the planted case");
+    play_and_clear(&case, false)
+}
+
+/// An install tries the new configuration on the stand-in console, as
+/// on a real one, and writes it only once k is pressed on the console:
+/// another key, or none within the trial's count, goes back and installs
+/// nothing.
+#[test]
+fn the_stand_in_console_keeps_an_install_only_with_k_on_the_console() {
+    installs(
+        "kept",
+        "3. Press k on the console to keep the new configuration.\ncheck installed has \"font-name = mono\"\ncheck said shows \"VT 5 runs the new configuration.\"\n",
+    )
+    .unwrap_or_else(|e| panic!("k keeps it: {e}"));
+    installs(
+        "other-key",
+        "3. Press Esc on the console.\ncheck installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+    )
+    .unwrap_or_else(|e| panic!("Esc goes back: {e}"));
+    installs(
+        "no-key",
+        "check installed lacks \"font-name = mono\"\ncheck said shows \"went back\"\n",
+    )
+    .unwrap_or_else(|e| panic!("no key goes back: {e}"));
+}
+
+/// A display on a card with no path sits on a card that the stand-in
+/// machine's sysfs places under no bus, as a virtual card, so vtium-config
+/// reads no path for it.
+#[test]
+fn the_stand_in_machine_puts_a_display_on_a_card_with_no_path() {
+    let m = Machine::new("console/no-path", "console");
+    let list: Vec<Device> = [
+        "display HDMI-A-1 GSM:0x5b88:LEFT0001",
+        "display Virtual-1 on a card with no path",
+    ]
+    .iter()
+    .map(|d| Device::parse(d).expect("a device"))
+    .collect();
+    devices(&m, &list);
+    let found = present(&m, &list).unwrap_or_else(|e| panic!("{e}"));
+    let cards: Vec<Option<&str>> = found.iter().map(|d| d.identity.card.as_deref()).collect();
+    assert_eq!(cards, [Some("pci-0000:00:01.0"), None]);
 }
