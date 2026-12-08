@@ -336,16 +336,6 @@ impl Plan {
     }
 }
 
-/// The text of `s` in quotes, as the macro format writes it: double
-/// quotes, unless the text holds one, then single quotes, then backticks.
-fn quote(s: &str) -> String {
-    let q = ['"', '\'', '`']
-        .into_iter()
-        .find(|q| !s.contains(*q))
-        .unwrap_or('"');
-    format!("{q}{s}{q}")
-}
-
 /// `s` as a label of a macro step, which the macro format checks.
 fn label(s: &str) -> Result<vtium_config_macro::Label, String> {
     vtium_config_macro::Label::new(s).ok_or_else(|| {
@@ -362,17 +352,13 @@ fn actions(step: &Step, root: &Root) -> Result<Vec<Action>, String> {
     let line = |m: Macro| Action::Macro(m.to_string());
     Ok(match step {
         Step::Tab(name) => vec![line(Macro::Click(label(name)?))],
-        Step::Choose(l) => vec![Action::Macro(format!(
-            "Choose {}",
-            quote(label(l)?.as_str())
-        ))],
+        Step::Choose(l) => vec![line(Macro::Choose(label(l)?))],
         Step::Highlight(l) => vec![line(Macro::Click(label(l)?))],
-        Step::Set { field, value } => vec![Action::Macro(format!(
-            "Choose {} For {}",
-            quote(label(value)?.as_str()),
-            quote(label(field)?.as_str())
-        ))],
-        Step::Erase => vec![Action::Macro("Erase".to_owned())],
+        Step::Set { field, value } => vec![line(Macro::ChooseFor {
+            value: label(value)?,
+            field: label(field)?,
+        })],
+        Step::Erase => vec![line(Macro::Erase)],
         Step::Type(text) => {
             let text =
                 Text::new(text).ok_or_else(|| format!("{text:?} cannot be typed by a macro"))?;

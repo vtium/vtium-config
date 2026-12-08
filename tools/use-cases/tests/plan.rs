@@ -74,21 +74,36 @@ fn each_step_becomes_what_a_person_does() {
 }
 
 #[test]
-fn every_macro_line_but_the_three_new_steps_parses_as_a_macro() {
-    // Choose, Choose … For and Erase are new to the macro format, so the
-    // format's own parser checks every other line the plan writes
+fn every_macro_line_parses_as_the_macro_it_writes() {
+    // the format's own parser reads each line the plan writes back into
+    // one step, which writes the same line again, so a label that needs
+    // single quotes or backticks reads as the label the case gave
     let p = plan(
         "how-do-i",
-        "1. Go to the Looks tab.\n2. Highlight mono.\n3. Type big.\n4. Press y for yes.\n5. Press Esc.\n6. Press Ctrl-C.\n7. Wait 5 seconds.\n8. Press Shift-Tab.\n",
+        "1. Go to the Looks tab.\n2. Highlight mono.\n3. Type big.\n4. Press y for yes.\n5. Press Esc.\n6. Press Ctrl-C.\n7. Wait 5 seconds.\n8. Press Shift-Tab.\n9. Choose New look.\n10. Set Font set to mono.\n11. Erase the name.\n12. Choose \"Say \"hi\"\".\n13. Set \"it's\" to \"say \"hi\"\".\n",
     );
+    let mut lines = Vec::new();
     for step in &p.steps {
         for action in &step.actions {
             if let Action::Macro(line) = action {
-                vtium_config_macro::parse(line)
+                let m = vtium_config_macro::parse(line)
                     .unwrap_or_else(|e| panic!("{line:?} does not parse: {e}"));
+                assert_eq!(m.steps().len(), 1, "{line:?}");
+                assert_eq!(&m.steps()[0].to_string(), line, "{line:?}");
+                lines.push(line.clone());
             }
         }
     }
+    assert_eq!(
+        lines[lines.len() - 5..],
+        [
+            "Choose \"New look\"",
+            "Choose \"mono\" For \"Font set\"",
+            "Erase",
+            "Choose 'Say \"hi\"'",
+            "Choose 'say \"hi\"' For \"it's\"",
+        ]
+    );
 }
 
 #[test]
