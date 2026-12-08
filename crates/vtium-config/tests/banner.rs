@@ -51,6 +51,48 @@ fn progress(pid: u32) -> Option<Progress> {
     })
 }
 
+/// What a child that did not end was doing, for the failure's message:
+/// its state and the kernel function it sleeps in, the program it runs,
+/// its own children, every process that holds the pty's slave `pts`, and
+/// the bytes waiting unread in its stdout and stderr pipes.
+fn stuck(child: &std::process::Child, pts: &str) -> String {
+    let pid = child.id();
+    let proc = |what: &str| std::fs::read_to_string(format!("/proc/{pid}/{what}"));
+    let state = proc("stat")
+        .ok()
+        .and_then(|s| Some(s.get(s.rfind(')')? + 2..)?.chars().next()?.to_string()))
+        .unwrap_or_else(|| "gone".into());
+    let wchan = proc("wchan").unwrap_or_default();
+    let exe = std::fs::read_link(format!("/proc/{pid}/exe"))
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
+    let children = proc(&format!("task/{pid}/children")).unwrap_or_default();
+    let mut holders = Vec::new();
+    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+        let Ok(fds) = std::fs::read_dir(entry.path().join("fd")) else {
+            continue;
+        };
+        let holds = fds
+            .flatten()
+            .any(|fd| std::fs::read_link(fd.path()).is_ok_and(|l| l.as_os_str() == pts));
+        if holds {
+            let comm = std::fs::read_to_string(entry.path().join("comm")).unwrap_or_default();
+            holders.push(format!("{} {}", entry.file_name().display(), comm.trim()));
+        }
+    }
+    let queued = |fd: Option<std::os::fd::BorrowedFd<'_>>| {
+        fd.and_then(|fd| rustix::io::ioctl_fionread(fd).ok())
+            .map_or_else(|| "-".to_string(), |n| n.to_string())
+    };
+    use std::os::fd::AsFd;
+    format!(
+        "pid {pid} state {state} wchan {wchan:?} exe {exe:?} children [{}]; {pts} held by {holders:?}; unread bytes in its stdout pipe {}, stderr pipe {}",
+        children.trim(),
+        queued(child.stdout.as_ref().map(|f| f.as_fd())),
+        queued(child.stderr.as_ref().map(|f| f.as_fd())),
+    )
+}
+
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
 /// and its exit status, with stdin the pty and stdout the pty or a pipe.
 fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
@@ -59,6 +101,7 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     grantpt(&master).expect("grantpt");
     unlockpt(&master).expect("unlockpt");
     let name = ptsname(&master, Vec::new()).expect("ptsname");
+    let pts = name.to_string_lossy().into_owned();
     let slave: OwnedFd = rustix::fs::open(
         name.as_c_str(),
         OFlags::RDWR | OFlags::NOCTTY | OFlags::CLOEXEC,
@@ -120,10 +163,11 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             };
             quiet_turns = if slept { quiet_turns + 1 } else { 0 };
             if quiet_turns == 20 || ran > CPU_BUDGET {
+                let why = stuck(&child, &pts);
                 let _ = child.kill();
                 let _ = child.wait();
                 panic!(
-                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}",
+                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}; {why}",
                     String::from_utf8_lossy(&screen)
                 );
             }
