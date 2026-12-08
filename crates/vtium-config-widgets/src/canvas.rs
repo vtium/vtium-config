@@ -67,54 +67,12 @@ pub fn put(row: &mut Row, x: usize, text: &str, style: Style) -> usize {
     end
 }
 
-/// `text` with each control character and each format character shown as
-/// `?`, so a name read from a file never carries a control or a direction
-/// override onto the screen, and ratatui, which cannot measure a control,
-/// never meets one.
-pub fn printable(text: &str) -> String {
-    text.chars()
-        .map(|c| if c.is_control() || format(c) { '?' } else { c })
-        .collect()
-}
-
-/// The format characters, Unicode's general category Cf, as of Unicode
-/// 16.0, each range from its first to its last character. They include
-/// the direction marks, embeddings, overrides and isolates, which make a
-/// terminal draw the text around them in another order.
-const FORMAT: [(char, char); 21] = [
-    ('\u{00ad}', '\u{00ad}'),
-    ('\u{0600}', '\u{0605}'),
-    ('\u{061c}', '\u{061c}'),
-    ('\u{06dd}', '\u{06dd}'),
-    ('\u{070f}', '\u{070f}'),
-    ('\u{0890}', '\u{0891}'),
-    ('\u{08e2}', '\u{08e2}'),
-    ('\u{180e}', '\u{180e}'),
-    ('\u{200b}', '\u{200f}'),
-    ('\u{202a}', '\u{202e}'),
-    ('\u{2060}', '\u{2064}'),
-    ('\u{2066}', '\u{206f}'),
-    ('\u{feff}', '\u{feff}'),
-    ('\u{fff9}', '\u{fffb}'),
-    ('\u{110bd}', '\u{110bd}'),
-    ('\u{110cd}', '\u{110cd}'),
-    ('\u{13430}', '\u{1343f}'),
-    ('\u{1bca0}', '\u{1bca3}'),
-    ('\u{1d173}', '\u{1d17a}'),
-    ('\u{e0001}', '\u{e0001}'),
-    ('\u{e0020}', '\u{e007f}'),
-];
-
-/// Whether `c` is a format character that [`printable`] shows as `?`. The
-/// zero-width joiner and non-joiner stay: they join or part the
-/// characters on either side, as in an emoji sequence or a Persian word,
-/// and change no order. No ASCII character is one, so most text costs
-/// one comparison a character.
-fn format(c: char) -> bool {
-    !c.is_ascii()
-        && !matches!(c, '\u{200c}' | '\u{200d}')
-        && FORMAT.iter().any(|(from, to)| (*from..=*to).contains(&c))
-}
+// `text` with each control character and each format character shown as
+// `?`, so a name read from a file never carries a control or a direction
+// override onto the screen, and ratatui, which cannot measure a control,
+// never meets one. vtium-settings holds it, so the TUI and `vtium status`
+// filter a name with one function.
+pub use vtium_settings::state::printable;
 
 /// One character as the console shows it: a base character and the marks
 /// that join it, which the console keeps in one cell of one or two cells'
@@ -432,38 +390,6 @@ pub fn width(text: &str) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// A name read from a file, such as a pointer theme's folder, shows a
-    /// direction override, an isolate or another format character as `?`,
-    /// as it shows a control character, so the screen never draws text in
-    /// another order than the name holds. The joiners stay, since they
-    /// only join the characters around them into one.
-    #[test]
-    fn a_format_character_shows_as_a_question_mark() {
-        assert_eq!(printable("evil\u{202e}txt.exe"), "evil?txt.exe");
-        for c in [
-            '\u{202a}',
-            '\u{202b}',
-            '\u{202c}',
-            '\u{202d}',
-            '\u{202e}',
-            '\u{2066}',
-            '\u{2067}',
-            '\u{2068}',
-            '\u{2069}',
-            '\u{200e}',
-            '\u{200f}',
-            '\u{061c}',
-            '\u{feff}',
-            '\u{00ad}',
-            '\u{e0001}',
-        ] {
-            assert_eq!(printable(&format!("a{c}b")), "a?b", "{:04X}", u32::from(c));
-        }
-        assert_eq!(printable("a\u{7}b"), "a?b");
-        assert_eq!(printable("a\u{200d}b\u{200c}c"), "a\u{200d}b\u{200c}c");
-        assert_eq!(printable("Äé 键盘"), "Äé 键盘");
-    }
 
     #[test]
     fn a_long_name_is_cut_at_its_start_and_keeps_its_end() {
