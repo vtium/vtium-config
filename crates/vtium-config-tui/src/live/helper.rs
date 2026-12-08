@@ -316,4 +316,28 @@ mod tests {
         assert_eq!(back.take(), [Helped::Nothing]);
         assert!(back.settled());
     }
+
+    /// A question whose way back is dropped unanswered, as after a helper
+    /// error, wakes the port, so that a port that can be woken does not
+    /// sleep until some other event.
+    #[test]
+    fn a_question_that_closes_unanswered_wakes_the_port() {
+        let woken = Arc::new(Mutex::new(0usize));
+        let count = Arc::clone(&woken);
+        let back = Back::new(Some(Arc::new(move || {
+            if let Ok(mut n) = count.lock() {
+                *n += 1;
+            }
+        })));
+        let asked = back.ask();
+        let held = asked.clone();
+        drop(asked);
+        assert_eq!(woken.lock().map(|n| *n).unwrap_or(0), 0);
+        let thread = std::thread::spawn(move || drop(held));
+        assert!(thread.join().is_ok());
+        assert_eq!(woken.lock().map(|n| *n).unwrap_or(0), 1, "the close woke");
+        assert!(back.wait_within(LIMIT), "no question is open to wait on");
+        assert_eq!(back.take(), []);
+        assert!(back.settled());
+    }
 }
