@@ -20,16 +20,19 @@ vtium-font-helper.workspace = true
 # font helper names (ADR-1201 D4); only the previews read them.
 vtium-script-samples.workspace = true
 # The TUI's rows of styled text and its colors, in which `specimen`
-# paints its picture of the console, and the decoder of the terminal's
-# replies, which `use-frit` reads its answer with.
+# paints its picture of the console.
 vtium-config-widgets.workspace = true
+# What vtium-config knows of the terminal: the batch of queries in raw
+# mode that `use-frit` asks, the reading of the replies, the environment's
+# color rules that the banner draws by, and the probe of the terminal's
+# level that the banner asks.
+vtium-config-terminal = { path = "../vtium-config-terminal" }
 # The built-in fonts and layers a frit may name, the glyphs a specimen
 # lays out, and the SHA-256 that the store and the installs mark files
 # with.
 vtium-font.workspace = true
-# The device listing the flow reads, a monitor's EDID for the report,
-# and the signals `use-frit` holds while it waits for the reply; with
-# `gpu`, the GL context on a render node or on llvmpipe that the Effects
+# The device listing the flow reads, and a monitor's EDID for the report;
+# with `gpu`, the GL context on a render node or on llvmpipe that the Effects
 # tab's picture draws a vtlook's spatial filters on, in vtium-config's own
 # process (ADR-1304 D11, its note of 2026-11-30).
 vtium-platform = { workspace = true, features = ["gpu"] }

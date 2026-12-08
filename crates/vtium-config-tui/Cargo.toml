@@ -19,6 +19,9 @@ vtium-config-widgets.workspace = true
 # The shared state, the action and the commands that the Tab trait names,
 # and the one open document whose change function records each undo step.
 vtium-config-core.workspace = true
+# The queries the TUI's batch at start asks, and how vtium names itself in
+# its answer to XTVERSION.
+vtium-config-terminal = { path = "../vtium-config-terminal" }
 # The macros that the player drives the TUI with (the module `player`,
 # which rebuild-macro-player fills).
 vtium-config-macro = { path = "../vtium-config-macro" }
