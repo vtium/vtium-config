@@ -13,6 +13,7 @@ esc.layer	Esc	layer	Goes back, with the same item highlighted.	supported	the fil
 esc.layer.look	Esc	layer:look	Goes back to the list, with the look highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	the look's card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 esc.layer.flow-card	Esc	layer:flow-card	Goes back, with the terminal highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	an added path's terminal card had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
 esc.layer.flow-detail	Esc	layer:flow-detail	Goes back, with the part highlighted. Your changes stay, and [Ctrl+S] saves them.	supported	a part's detail had esc.layer's back until 2026-11-25	ADR-1403 D10		back, keep changes	1
+esc.layer.new-frit	Esc	layer:new-frit	Once the form holds a change, asks whether to throw it away: [y] throws it away and goes back, and [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once.	supported	the font set form had esc.layer's back, without asking, until 2026-12-08	ADR-1405 D5		back, ask first	1
 esc.typing	Esc	typing	Cancels what you typed and goes back.	supported		ADR-1403 D7		cancel	
 esc.question	Esc	question	Cancels the question. Nothing changes.	supported		ADR-1403 D7		cancel	
 esc.use	Esc	use	Puts the console back as it was before Use, and writes nothing: the draft and vtium.conf stay as they were.	supported		ADR-1201 D4; ADR-1403 D11		go back	
