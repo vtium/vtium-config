@@ -1,0 +1,128 @@
+# The use-case reader
+
+vtium-config's use cases are how-tos in the person's words, such as "How do I create a new look?". Each one is a `.case` file under `crates/vtium-config/tests/scenarios/cases/`, in a folder for each type of task. This tool, the package vtium-use-cases, reads every case and turns each one into a plan. Two runners play the same plans: the stand-in runner of vtium-config's scenario tests, and tier 3's runner against a real vtium console in a VM. So a case means the same steps in each. The tool also judges the checks that read files, so both runners judge a file the same way.
+
+The scenario tests use the tool as a library. Tier 3 runs it as the program `use-cases`, which writes the plans onto the run's disc and judges the files the guest copies out. The guest runs no Rust of the tests.
+
+## How a case reads
+
+A case is a text file of lines. A line that starts with `#` is a comment for whoever writes the case, and a blank line says nothing. A line indented by four spaces belongs to the `file`, `frit` or `draft` line above it. A tab anywhere fails the case, because the plan separates its fields with tabs. The lines that set up the machine come before the first step.
+
+| Line | What it says |
+|---|---|
+| `kind KIND` | `how-do-i`, `i-want-to` or `check-if`. The title then begins "How do I", "I want to" or "Check if". |
+| `title TEXT` | The task in the person's words. |
+| `intro TEXT` | A paragraph of the help page, before the steps. A case can have several. |
+| `see TARGET` | A related page: another case by its name, such as `looks/create-a-new-look`, or a page of the repository by its path, ending in `.md`. The target must exist. |
+| `waits-for TEXT` | The defect that makes the case fail today. Both runners report the case as expected to fail until the defect is fixed. |
+| `terminal COLSxROWS` | The terminal's size, 100×30 unless a case says otherwise. |
+| `head NAME` | The head the console runs, `console` unless a case says otherwise. |
+| `file PATH` | A file of the machine at PATH under its root, such as `etc/vtium.conf`, with the indented lines below as its text. |
+| `frit NAME` | The font set NAME, the file `etc/fonts/NAME.vtfrit`, with the indented lines below as its text. |
+| `font PATH WxH` | A bitmap font at PATH whose character cell is W×H pixels, 1 to 64 wide and 3 to 255 high. The plan writes it in BDF. |
+| `device display CONNECTOR [MAKER:PRODUCT:SERIAL]` | A connected display, with its monitor's EDID if it reports one. |
+| `device keyboard VENDOR:PRODUCT NAME`, `device mouse VENDOR:PRODUCT NAME` | A connected input device, by its id in hex and its name. |
+| `draft from-installed` | The draft starts as a copy of the installed vtium.conf, as it does without a `draft` line. A `draft` line alone starts the draft with the indented text below it instead. |
+| `N. SENTENCE` | Step N, numbered from 1 without a gap, in the person's words. |
+| `note TEXT` | A paragraph of the help page after the step above it. |
+| `look-for TEXT` | What a person should see after the step above it. The maintainer judges it from a picture, and neither runner passes or fails it. |
+| `at NAME` | The name of the point that the checks below it belong to, until the next step. |
+| `check ...` | A check of what holds after the step above it, or at the start before the first step. |
+
+A path under the root neither starts at `/` nor climbs out with `..`. In the text of a file, a command and a check, `ROOT` stands for the machine's root. `ROOT/etc` is vtium's folder of configuration, `/etc/vtium` on a real machine. The rest of `ROOT` is a folder that root owns, for the font files and any other file.
+
+### The steps
+
+A step is a sentence that ends with a period. A label, a value or a text may stand in double quotes, so that it can end with a period of its own. The plan turns each sentence into the lines of a macro that do what a person does, or into a command or a restart:
+
+| Sentence | In the plan |
+|---|---|
+| `Go to the Looks tab.`, `Start on the Looks tab.` | `Click "Looks"` |
+| `Choose New look.` | `Choose "New look"` |
+| `Highlight mono.` | `Click "mono"` |
+| `Set Font set to mono.` | `Choose "mono" For "Font set"` |
+| `Erase the name.`, `Erase the text.` | `Erase` |
+| `Type big.` | `Type "big"` |
+| `Press y for yes.`, `Press y to save and quit.` | `Expect "[y] Yes"`, then `y` |
+| `Press Esc.` | `Escape` |
+| `Wait 5 seconds.` | `Sleep 5s` |
+| ``Run `vtium-config install`.`` | the command, which the session's shell runs as the person |
+| `Restart vtium.` | a restart of vtium, which then reads the installed files again |
+
+A key is named as a person reads it: a letter, `Esc`, `Enter`, `Space`, `PgUp`, `PgDn`, or a chord such as `Ctrl-C`. The macro format's own parser reads each key and label, so a step that a macro cannot play fails the plan with the case's line. A `Press` step with a label first checks that the screen offers the key with that label. The action bar shows a key in brackets and its label with a capital, as in `[y] Yes`, so the plan writes the label that way. `Choose`, `Choose … For` and `Erase` are the three macro steps that the player resolves from the TUI's state.
+
+### The checks
+
+| Check | What must hold |
+|---|---|
+| `check screen shows "TEXT"`, `check screen lacks "TEXT"` | The screen vtium-config drew shows the text, read with one space between words, or does not. |
+| `check said shows "TEXT"`, `check said lacks "TEXT"` | What the case's commands printed holds the text, or does not. |
+| `check draft has "TEXT"`, `check installed lacks "TEXT"` | The draft, or the installed vtium.conf, holds the text, or does not. `batch` in place of `draft` reads the installed batch.conf. |
+| `check draft head NAME KEY VALUE` | vtium takes VALUE for KEY on the head NAME when it runs the file: from the head's section, else its look's, else the top level. The key `look` reads the head's own section. `installed` in place of `draft` reads the installed vtium.conf. |
+| `check draft look NAME KEY VALUE` | The section `[look NAME]` sets KEY to VALUE. |
+| `check draft display NAME reaches PLACE`, `check draft input NAME reaches PLACE` | Under the file's rules, vtium puts the device on the head PLACE, or with `roams`, `ignored` or `off`, it does that with the device. |
+| `check console font NAME` | The console was last asked for the font set NAME. |
+| `check console draws NAME` | The console draws the font set NAME. |
+| `check console fell-back yes`, `check console fell-back no` | The console draws the built-in font in place of the set it was asked for, or it does not. |
+| `check console cell WxH`, `check console grid COLSxROWS` | The console's character cell in pixels, and its grid. |
+| `check console palette NAME` | The console's sixteen colors are those of the palette NAME, or `custom`. |
+| `check console received "TEXT"`, `check console never-received "TEXT"` | The bytes vtium-config sent the console hold the text, or do not, with `\e` read as ESC. Only the stand-in runner can read them. |
+| `check exited STATUS` | vtium-config exited with STATUS, or with `no`, it still runs. |
+| `check nothing changed` | The draft, the files under vtium's folder and the console are as they were at the start. The plan of every "Check if" case ends with this check. |
+
+The tool judges the checks of the files, the ones that read `draft`, `installed` or `batch`, and the files' part of `nothing changed`. Each runner reads the rest from its console, its screen and its commands.
+
+## The plan
+
+`Plan::of` turns a case into its plan on a machine whose root lies where a `Root` says. The plan holds the machine's files at their full paths, the fonts written in BDF, the draft, and the devices. It holds the checks at the start and each step in order. A step holds its actions, the checks after it with the name of their point, and what a person should look for. A check after a step with no `at` line belongs to the point `after step N`.
+
+`Plan::write` writes a plan into a folder of its own:
+
+- `plan.tsv`, one record a line, with its fields separated by tabs;
+- `machine/`, each of the machine's files at its full path under this folder, so `machine/etc/vtium/vtium.conf` is `/etc/vtium/vtium.conf`;
+- `draft`, the draft's text, when the case gives one.
+
+The records of `plan.tsv` come in this order:
+
+| Record | Fields |
+|---|---|
+| `plan` | the version of the plan's format, `1` |
+| `case`, `kind`, `title` | the case's name, its kind and its title |
+| `waits-for` | the defect the case waits for, when it waits for one |
+| `terminal`, `head` | the terminal's size as `COLSxROWS`, and the head |
+| `file` | a file of the machine, by its full path |
+| `device` | a device, in the words of the case's `device` line |
+| `draft` | `from-installed`, or `draft` for the text in the file `draft` |
+| `check` | the step it follows, 0 for the start; the case's line, 0 for a check the plan adds; the point's name; the check's words |
+| `step` | the step's number, the case's line and the sentence |
+| `macro`, `command`, `restart` | the step's number, and the macro line or the command |
+| `look-for` | the step's number, and what a person should see |
+
+Each step's `step` record comes first, then its actions, its checks and its points to look for.
+
+## The program
+
+```sh
+cargo run -p vtium-use-cases -- plan [--out DIR] [--etc PATH] [--root PATH] [CASE...]
+```
+
+`use-cases plan` writes the plan of every case, or of each case it names, into `DIR/FOLDER/NAME/`. DIR is `target/use-cases` by default. By default, `ROOT/etc` names `/etc/vtium` and the rest of `ROOT` names `/usr/local/share/fonts/vtium-use-cases`, the folders of tier 3's guest. That folder lies under `/usr/local/share/fonts`, one of the system's font folders. The guest's root owns it on a filesystem that stays mounted, as vtium requires of a font it activates.
+
+```sh
+cargo run -p vtium-use-cases -- judge --case CASE --step N --files DIR [--start DIR] [--devices FILE]
+```
+
+`use-cases judge` judges the checks of the files after step N, step 0 being the start. DIR holds a copy of `/etc/vtium` as `etc/` and the person's draft as `draft`. `--start` names a folder of the same kind as it was at the start, which `nothing changed` compares against. `--devices` names a file of the machine's devices, which replace the case's own. Each line is a case's `device` line without the word `device`. The program prints `ok` or `FAIL` for each check it judges, with what it found, and `runner` for each check that only a runner can read. It exits 1 when a check fails, and 2 when it cannot read the cases or the files.
+
+Both commands read the cases of the checkout the program was built in, and `--repo DIR` names another checkout.
+
+## Tests
+
+`cargo test -p vtium-use-cases` runs the tool's tests, and `make test-tools` runs them too. They read every case of vtium-config, check each line of the format, and check the plan and the judge on small cases of their own. The font helper's own reader reads each font a plan writes.
+
+References:
+- ADR-1516 D1 and D2: one set of cases, two runners, and the plan with its machine, steps, checks and points to look at.
+- ADR-1516 D3: what each sentence of a case becomes, and the three macro steps the player resolves from the TUI's state.
+- ADR-1516 D4: the checks, and the judge of the files that both runners use.
+- ADR-1516 D8: the `look-for` line.
+- ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.
