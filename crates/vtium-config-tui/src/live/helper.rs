@@ -8,12 +8,21 @@
 //! the loop's inbox and wakes the port's wait, and the loop hands each
 //! answer in the inbox to the App, in the order the answers came.
 //!
+//! The loop asks each step through a `Back` of the step's own
+//! ([`Back::ask`]), which stays open while the step or a thread of the
+//! step holds a copy of it. A step may answer once, a few times, or not
+//! at all, and its question is answered once the last copy is gone. So
+//! the loop knows whether every question it put to the font helper has
+//! its answer ([`Back::settled`]), and the macro player waits for that
+//! before each step.
+//!
 //! References:
 //! - ADR-1206 D2: the loop alone asks the font helper, and turns each answer into a message for the update.
 //! - ADR-1201 D4: the picture of the console drawn by the font helper while the TUI goes on reading keys.
+//! - ADR-1208 D3: the player waits until the TUI rests before each step, every effect with its answer.
 
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use vtium_config_core::discover::Described;
 use vtium_config_core::preview::Cell;
@@ -72,11 +81,56 @@ pub type Waker = Arc<dyn Fn() + Send + Sync>;
 
 /// The way back to the loop: the inbox the loop reads after each turn, and
 /// what wakes the port's wait, where the port can be woken. A step sends
-/// its answer through it from any thread.
+/// its answer through it from any thread. A way back made by
+/// [`Back::ask`] also holds its step's question open until the last copy
+/// of it is gone.
 #[derive(Clone)]
 pub struct Back {
-    inbox: Arc<Mutex<Vec<Helped>>>,
+    inbox: Arc<Inbox>,
     wake: Option<Waker>,
+    /// The question this way back answers, held only so that dropping
+    /// the last copy closes it.
+    _asked: Option<Arc<Asked>>,
+}
+
+/// The answers that came and are not taken yet, and how many questions
+/// are still open, with what tells a waiting loop that either changed.
+#[derive(Default)]
+struct Inbox {
+    state: Mutex<Open>,
+    changed: Condvar,
+}
+
+#[derive(Default)]
+struct Open {
+    answers: Vec<Helped>,
+    questions: usize,
+}
+
+impl Inbox {
+    fn lock(&self) -> MutexGuard<'_, Open> {
+        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// One question to the font helper, open until it is dropped, which
+/// happens once the last copy of its [`Back`] is gone.
+struct Asked {
+    inbox: Arc<Inbox>,
+    wake: Option<Waker>,
+}
+
+impl Drop for Asked {
+    fn drop(&mut self) {
+        {
+            let mut open = self.inbox.lock();
+            open.questions = open.questions.saturating_sub(1);
+        }
+        self.inbox.changed.notify_all();
+        if let Some(wake) = &self.wake {
+            wake();
+        }
+    }
 }
 
 impl Back {
@@ -86,14 +140,31 @@ impl Back {
         Back {
             inbox: Arc::default(),
             wake,
+            _asked: None,
+        }
+    }
+
+    /// A way back for one new question into the same inbox. The question
+    /// is open until every copy of the way back is dropped, and its
+    /// closing wakes the port, as an answer does.
+    pub fn ask(&self) -> Back {
+        let mut open = self.inbox.lock();
+        open.questions = open.questions.saturating_add(1);
+        drop(open);
+        Back {
+            inbox: Arc::clone(&self.inbox),
+            wake: self.wake.clone(),
+            _asked: Some(Arc::new(Asked {
+                inbox: Arc::clone(&self.inbox),
+                wake: self.wake.clone(),
+            })),
         }
     }
 
     /// Sends `answer` to the loop.
     pub fn send(&self, answer: Helped) {
-        if let Ok(mut inbox) = self.inbox.lock() {
-            inbox.push(answer);
-        }
+        self.inbox.lock().answers.push(answer);
+        self.inbox.changed.notify_all();
         if let Some(wake) = &self.wake {
             wake();
         }
@@ -101,10 +172,32 @@ impl Back {
 
     /// The answers that came since the last take, in the order they came.
     pub fn take(&self) -> Vec<Helped> {
-        self.inbox
-            .lock()
-            .map(|mut inbox| std::mem::take(&mut *inbox))
-            .unwrap_or_default()
+        std::mem::take(&mut self.inbox.lock().answers)
+    }
+
+    /// Whether every question asked through [`Back::ask`] is closed and
+    /// the loop has taken every answer.
+    pub fn settled(&self) -> bool {
+        let open = self.inbox.lock();
+        open.questions == 0 && open.answers.is_empty()
+    }
+
+    /// Whether an answer, or a question that closes, wakes the port.
+    pub fn wakes(&self) -> bool {
+        self.wake.is_some()
+    }
+
+    /// Waits until an answer is in the inbox or no question is open, for
+    /// a loop whose port cannot be woken.
+    pub fn wait(&self) {
+        let mut open = self.inbox.lock();
+        while open.questions > 0 && open.answers.is_empty() {
+            open = self
+                .inbox
+                .changed
+                .wait(open)
+                .unwrap_or_else(PoisonError::into_inner);
+        }
     }
 }
 
@@ -141,5 +234,28 @@ mod tests {
         assert_eq!(back.take(), [Helped::Sourced(Vec::new()), Helped::Nothing]);
         assert_eq!(back.take(), []);
         assert_eq!(woken.lock().map(|n| *n).unwrap_or(0), 2);
+    }
+
+    /// A question stays open while its step holds a copy of its way back,
+    /// whether the step answers or not, and the loop is settled once it
+    /// closed and the loop took its answer. A loop whose port cannot be
+    /// woken waits for the step's thread to answer.
+    #[test]
+    fn a_question_is_open_until_its_step_lets_go_of_its_way_back() {
+        let back = Back::new(None);
+        assert!(back.settled());
+        // a step that answers nothing closes its question at once
+        drop(back.ask());
+        assert!(back.settled());
+        let asked = back.ask();
+        let held = asked.clone();
+        drop(asked);
+        assert!(!back.settled(), "a copy still holds the question open");
+        let thread = std::thread::spawn(move || held.send(Helped::Nothing));
+        back.wait();
+        assert!(thread.join().is_ok());
+        assert!(!back.settled(), "the answer waits to be taken");
+        assert_eq!(back.take(), [Helped::Nothing]);
+        assert!(back.settled());
     }
 }

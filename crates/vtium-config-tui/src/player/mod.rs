@@ -2,8 +2,8 @@
 //! machine, as the loop's second source of events beside the terminal.
 //!
 //! Before each step, the player waits until the TUI rests: every effect
-//! of the step before has its answer, and no reply from the terminal is
-//! due. A key reaches the TUI as a vtium console sends it and the TUI's
+//! of the step before has its answer, every question the TUI put to the
+//! font helper among them, and no reply from the terminal is due. A key reaches the TUI as a vtium console sends it and the TUI's
 //! decoder reads it ([`encode`]), and a key the decoder cannot make is
 //! refused when the macro is parsed. A `Click` finds its label ([`label`])
 //! and presses the keys a person would press to reach it, and so do
