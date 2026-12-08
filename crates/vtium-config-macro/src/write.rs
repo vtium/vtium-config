@@ -77,6 +77,17 @@ impl fmt::Display for Step {
                 f.write_str("Click Mouse ")?; // not on screen: a step in the macro's own syntax
                 quoted(f, l.as_str())
             }
+            Step::Choose(l) => {
+                f.write_str("Choose ")?;
+                quoted(f, l.as_str())
+            }
+            Step::ChooseFor { value, field } => {
+                f.write_str("Choose ")?;
+                quoted(f, value.as_str())?;
+                f.write_str(" For ")?;
+                quoted(f, field.as_str())
+            }
+            Step::Erase => f.write_str("Erase"),
             Step::Expect(e) => match e {
                 Expectation::Shows(l) => {
                     f.write_str("Expect ")?;
