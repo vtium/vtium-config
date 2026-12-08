@@ -1,12 +1,23 @@
 //! The help text: the usage `--help` prints, and the help `--help TOPIC`
-//! prints for one command. Each command's text is written once, in
-//! `TOPICS`, and both read it. The options come from the parser's own
-//! table, [`crate::options::VALUE_OPTIONS`], and the exit statuses from
+//! prints for one command. Each command's words are written once, on its
+//! node of the command tree that vtium-config-widgets' contract compiles
+//! in, and both read them there; [`tree`] binds each node to the function
+//! that runs it. The options come from the parser's own table,
+//! [`crate::options::VALUE_OPTIONS`], and the exit statuses from
 //! [`EXIT_STATUS`]. vtium-config(1), the man page that tools/man
 //! generates, reads the same lists.
+//!
+//! References:
+//! - ADR-1407 D1: the command tree holds each command's words, and the
+//!   help, the man page and the Help tab read them from it.
+
+use std::sync::LazyLock;
+
+use vtium_config_widgets::contract;
 
 use crate::banner;
 
+pub mod tree;
 pub mod words;
 
 /// One line of a command's usage: how it is written and what it does.
@@ -25,9 +36,10 @@ pub struct Topic {
     pub example: &'static str,
 }
 
-/// The commands: the one list that the dispatch in `cli.rs`, the usage and
-/// `--help COMMAND` all read, so that a command cannot exist without a
-/// help topic (a test checks each has one).
+/// The top commands, as the functions that run them know them. The
+/// command tree in vtium-config-widgets' contract lists them with their
+/// words, and a test checks that each is a top node of the tree and each
+/// top node one of these.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     Flow,
@@ -62,11 +74,7 @@ pub enum Command {
 }
 
 impl Command {
-    /// Every command, in the order the usage lists them.
-    /// `update` comes last for now: the old TUI's screen for a terminal
-    /// that is too small lists the commands in this order, as far as its
-    /// rows reach, and its snapshots stay as they are until the rebuilt
-    /// TUI replaces it.
+    /// Every command, in the order of the command tree's top nodes.
     pub const ALL: [Command; 29] = [
         Command::Flow,
         Command::Diff,
@@ -170,243 +178,212 @@ impl Command {
     fn topic(self) -> Option<&'static Topic> {
         TOPICS.iter().find(|t| t.command == self)
     }
+
+    /// The command tree's node of the command.
+    pub fn node(self) -> Option<&'static contract::CommandNode> {
+        contract::command(self.name())
+    }
 }
+
+/// Where a line of the usage takes what it does from.
+enum Does {
+    /// The summary of the command tree's node with this id.
+    Node(&'static str),
+    /// What an option of a node of the command tree means: the node's id
+    /// and the option.
+    Option(&'static str, &'static str),
+    /// Words of the usage's own, for a form that is neither a node nor
+    /// one option.
+    Words(&'static str),
+}
+
+const fn n(id: &'static str) -> Does {
+    Does::Node(id)
+}
+
+const fn o(id: &'static str, option: &'static str) -> Does {
+    Does::Option(id, option)
+}
+
+/// Each command's forms as the usage lists them: how each is written, and
+/// where what it does is read from.
+const FORMS: &[(Command, &[(&str, Does)])] = &[
+    (Command::Flow, &[(words::FLOW_FORM, n("flow"))]),
+    (Command::Diff, &[(words::DIFF_FORM, n("diff"))]),
+    (Command::Install, &[(words::INSTALL_FORM, n("install"))]),
+    (Command::Update, &[(words::UPDATE_FORM, n("update"))]),
+    (Command::Get, &[(words::GET_FORM, n("get"))]),
+    (
+        Command::Set,
+        &[
+            (words::SET_FORM, n("set")),
+            (words::SET_UNSET_FORM, o("set", "--unset")),
+        ],
+    ),
+    (Command::Revert, &[(words::REVERT_FORM, n("revert"))]),
+    (Command::New, &[(words::NEW_FORM, n("new"))]),
+    (
+        Command::Rule,
+        &[
+            (words::RULE_ADD_FORM, n("rule.add")),
+            (words::RULE_SET_FORM, n("rule.set")),
+            (
+                words::RULE_SET_PARTS_FORM,
+                Does::Words(words::RULE_SET_PARTS_DOES),
+            ),
+            (words::RULE_MOVE_FORM, n("rule.move")),
+            (words::RULE_RM_FORM, n("rule.rm")),
+        ],
+    ),
+    (
+        Command::Head,
+        &[
+            (words::HEAD_ADD_FORM, n("head.add")),
+            (words::HEAD_SET_FORM, n("head.set")),
+            (words::HEAD_RM_FORM, n("head.rm")),
+            (words::HEAD_ACTIVE_FORM, n("head.active")),
+        ],
+    ),
+    (
+        Command::Look,
+        &[
+            (words::LOOK_ADD_FORM, n("look.add")),
+            (words::LOOK_SET_FORM, n("look.set")),
+            (words::LOOK_RM_FORM, n("look.rm")),
+        ],
+    ),
+    (
+        Command::Draft,
+        &[
+            (words::DRAFT_LIST_FORM, n("draft.list")),
+            (words::DRAFT_NEW_FORM, n("draft.new")),
+            (words::DRAFT_SWITCH_FORM, n("draft.switch")),
+            (words::DRAFT_RENAME_FORM, n("draft.rename")),
+            (words::DRAFT_RM_FORM, n("draft.rm")),
+        ],
+    ),
+    (Command::History, &[(words::HISTORY_FORM, n("history"))]),
+    (
+        Command::Restore,
+        &[
+            (words::RESTORE_FORM, n("restore")),
+            (words::RESTORE_DEFAULT_FORM, o("restore", "--default")),
+        ],
+    ),
+    (
+        Command::Library,
+        &[
+            (words::LIBRARY_LIST_FORM, n("library.list")),
+            (words::LIBRARY_ADD_FORM, n("library.add")),
+            (words::LIBRARY_TAKE_FORM, n("library.take")),
+            (words::LIBRARY_RM_FORM, n("library.rm")),
+        ],
+    ),
+    (Command::Edit, &[(words::EDIT_FORM, n("edit"))]),
+    (
+        Command::Fonts,
+        &[
+            (words::FONTS_FORM, n("fonts")),
+            (words::FONTS_FILES_FORM, o("fonts", "--files")),
+            (
+                words::FONTS_INSTALL_SYSTEM_FORM,
+                o("fonts", "--install-system"),
+            ),
+        ],
+    ),
+    (Command::Check, &[(words::CHECK_FORM, n("check"))]),
+    (
+        Command::NewFrit,
+        &[
+            (words::NEW_FRIT_FORM, n("new-frit")),
+            (words::NEW_FRIT_FROM_FORM, o("new-frit", "--from")),
+            (words::NEW_FRIT_TEMPLATE_FORM, o("new-frit", "--template")),
+            (
+                words::NEW_FRIT_ASK_FORM,
+                Does::Words(words::NEW_FRIT_ASK_DOES),
+            ),
+        ],
+    ),
+    (
+        Command::Tui,
+        &[
+            (words::TUI_FORM, n("tui")),
+            (words::TUI_MACRO_FORM, o("tui", "--macro")),
+            (
+                words::TUI_MACRO_INPUT_FORM,
+                Does::Words(words::TUI_MACRO_INPUT_DOES),
+            ),
+            (words::TUI_MACRO_LIVE_FORM, o("tui", "--live")),
+        ],
+    ),
+    (
+        Command::RemoveFrit,
+        &[(words::REMOVE_FRIT_FORM, n("remove-frit"))],
+    ),
+    (
+        Command::Activate,
+        &[
+            (words::ACTIVATE_FORM, n("activate")),
+            (words::ACTIVATE_NEEDED_FORM, o("activate", "--needed")),
+        ],
+    ),
+    (
+        Command::Deactivate,
+        &[(words::DEACTIVATE_FORM, n("deactivate"))],
+    ),
+    (Command::Active, &[(words::ACTIVE_FORM, n("active"))]),
+    (Command::Preview, &[(words::PREVIEW_FORM, n("preview"))]),
+    (Command::UseFrit, &[(words::USE_FRIT_FORM, n("use-frit"))]),
+    (Command::Apply, &[(words::APPLY_FORM, n("apply"))]),
+    (
+        Command::ActivateShipped,
+        &[(words::ACTIVATE_SHIPPED_FORM, n("activate-shipped"))],
+    ),
+    (Command::Report, &[(words::REPORT_FORM, n("report"))]),
+];
+
+/// What a line of the usage does, from the command tree; empty where the
+/// tree has no such node or option, which a test refuses.
+fn does(does: &Does) -> &'static str {
+    match *does {
+        Does::Node(id) => contract::command(id).map_or("", |n| n.summary),
+        Does::Option(id, option) => contract::command(id)
+            .and_then(|n| n.options.iter().find(|o| o.name == option))
+            .map_or("", |o| o.means),
+        Does::Words(text) => text,
+    }
+}
+
+/// Each command's help, in the order of the command tree's top nodes,
+/// with its forms from [`FORMS`] and its detail and example from its node.
+static TOPICS: LazyLock<Vec<Topic>> = LazyLock::new(|| {
+    let top = contract::command_root()
+        .into_iter()
+        .flat_map(|r| r.children());
+    top.filter_map(|node| {
+        let command = Command::from_name(node.word)?;
+        let forms = FORMS
+            .iter()
+            .find(|(c, _)| *c == command)
+            .map_or(&[][..], |(_, forms)| forms);
+        let forms: Vec<Form> = forms
+            .iter()
+            .map(|(synopsis, d)| form(synopsis, does(d)))
+            .collect();
+        Some(Topic {
+            command,
+            // built once for the life of the process, as the text it holds
+            forms: forms.leak(),
+            detail: node.detail,
+            example: node.example,
+        })
+    })
+    .collect()
+});
 
 const fn form(synopsis: &'static str, does: &'static str) -> Form {
     Form { synopsis, does }
 }
-
-const TOPICS: &[Topic] = &[
-    Topic {
-        command: Command::Flow,
-        forms: &[form(words::FLOW_FORM, words::FLOW_DOES)],
-        detail: words::FLOW_DETAIL,
-        example: words::FLOW_EXAMPLE,
-    },
-    Topic {
-        command: Command::Diff,
-        forms: &[form(words::DIFF_FORM, words::DIFF_DOES)],
-        detail: words::DIFF_DETAIL,
-        example: words::DIFF_EXAMPLE,
-    },
-    Topic {
-        command: Command::Install,
-        forms: &[form(words::INSTALL_FORM, words::INSTALL_DOES)],
-        detail: words::INSTALL_DETAIL,
-        example: words::INSTALL_EXAMPLE,
-    },
-    Topic {
-        command: Command::Update,
-        forms: &[form(words::UPDATE_FORM, words::UPDATE_DOES)],
-        detail: words::UPDATE_DETAIL,
-        example: words::UPDATE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Get,
-        forms: &[form(words::GET_FORM, words::GET_DOES)],
-        detail: words::GET_DETAIL,
-        example: words::GET_EXAMPLE,
-    },
-    Topic {
-        command: Command::Set,
-        forms: &[
-            form(words::SET_FORM, words::SET_DOES),
-            form(words::SET_UNSET_FORM, words::SET_UNSET_DOES),
-        ],
-        detail: words::SET_DETAIL,
-        example: words::SET_EXAMPLE,
-    },
-    Topic {
-        command: Command::Revert,
-        forms: &[form(words::REVERT_FORM, words::REVERT_DOES)],
-        detail: words::REVERT_DETAIL,
-        example: words::REVERT_EXAMPLE,
-    },
-    Topic {
-        command: Command::New,
-        forms: &[form(words::NEW_FORM, words::NEW_DOES)],
-        detail: words::NEW_DETAIL,
-        example: words::NEW_EXAMPLE,
-    },
-    Topic {
-        command: Command::Rule,
-        forms: &[
-            form(words::RULE_ADD_FORM, words::RULE_ADD_DOES),
-            form(words::RULE_SET_FORM, words::RULE_SET_DOES),
-            form(words::RULE_SET_PARTS_FORM, words::RULE_SET_PARTS_DOES),
-            form(words::RULE_MOVE_FORM, words::RULE_MOVE_DOES),
-            form(words::RULE_RM_FORM, words::RULE_RM_DOES),
-        ],
-        detail: words::RULE_DETAIL,
-        example: words::RULE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Head,
-        forms: &[
-            form(words::HEAD_ADD_FORM, words::HEAD_ADD_DOES),
-            form(words::HEAD_SET_FORM, words::HEAD_SET_DOES),
-            form(words::HEAD_RM_FORM, words::HEAD_RM_DOES),
-            form(words::HEAD_ACTIVE_FORM, words::HEAD_ACTIVE_DOES),
-        ],
-        detail: words::HEAD_DETAIL,
-        example: words::HEAD_EXAMPLE,
-    },
-    Topic {
-        command: Command::Look,
-        forms: &[
-            form(words::LOOK_ADD_FORM, words::LOOK_ADD_DOES),
-            form(words::LOOK_SET_FORM, words::LOOK_SET_DOES),
-            form(words::LOOK_RM_FORM, words::LOOK_RM_DOES),
-        ],
-        detail: words::LOOK_DETAIL,
-        example: words::LOOK_EXAMPLE,
-    },
-    Topic {
-        command: Command::Draft,
-        forms: &[
-            form(words::DRAFT_LIST_FORM, words::DRAFT_LIST_DOES),
-            form(words::DRAFT_NEW_FORM, words::DRAFT_NEW_DOES),
-            form(words::DRAFT_SWITCH_FORM, words::DRAFT_SWITCH_DOES),
-            form(words::DRAFT_RENAME_FORM, words::DRAFT_RENAME_DOES),
-            form(words::DRAFT_RM_FORM, words::DRAFT_RM_DOES),
-        ],
-        detail: words::DRAFT_DETAIL,
-        example: words::DRAFT_EXAMPLE,
-    },
-    Topic {
-        command: Command::History,
-        forms: &[form(words::HISTORY_FORM, words::HISTORY_DOES)],
-        detail: words::HISTORY_DETAIL,
-        example: words::HISTORY_EXAMPLE,
-    },
-    Topic {
-        command: Command::Restore,
-        forms: &[
-            form(words::RESTORE_FORM, words::RESTORE_DOES),
-            form(words::RESTORE_DEFAULT_FORM, words::RESTORE_DEFAULT_DOES),
-        ],
-        detail: words::RESTORE_DETAIL,
-        example: words::RESTORE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Library,
-        forms: &[
-            form(words::LIBRARY_LIST_FORM, words::LIBRARY_LIST_DOES),
-            form(words::LIBRARY_ADD_FORM, words::LIBRARY_ADD_DOES),
-            form(words::LIBRARY_TAKE_FORM, words::LIBRARY_TAKE_DOES),
-            form(words::LIBRARY_RM_FORM, words::LIBRARY_RM_DOES),
-        ],
-        detail: words::LIBRARY_DETAIL,
-        example: words::LIBRARY_EXAMPLE,
-    },
-    Topic {
-        command: Command::Edit,
-        forms: &[form(words::EDIT_FORM, words::EDIT_DOES)],
-        detail: words::EDIT_DETAIL,
-        example: words::EDIT_EXAMPLE,
-    },
-    Topic {
-        command: Command::Fonts,
-        forms: &[
-            form(words::FONTS_FORM, words::FONTS_DOES),
-            form(words::FONTS_FILES_FORM, words::FONTS_FILES_DOES),
-            form(
-                words::FONTS_INSTALL_SYSTEM_FORM,
-                words::FONTS_INSTALL_SYSTEM_DOES,
-            ),
-        ],
-        detail: words::FONTS_DETAIL,
-        example: words::FONTS_EXAMPLE,
-    },
-    Topic {
-        command: Command::Check,
-        forms: &[form(words::CHECK_FORM, words::CHECK_DOES)],
-        detail: words::CHECK_DETAIL,
-        example: words::CHECK_EXAMPLE,
-    },
-    Topic {
-        command: Command::NewFrit,
-        forms: &[
-            form(words::NEW_FRIT_FORM, words::NEW_FRIT_DOES),
-            form(words::NEW_FRIT_FROM_FORM, words::NEW_FRIT_FROM_DOES),
-            form(words::NEW_FRIT_TEMPLATE_FORM, words::NEW_FRIT_TEMPLATE_DOES),
-            form(words::NEW_FRIT_ASK_FORM, words::NEW_FRIT_ASK_DOES),
-        ],
-        detail: words::NEW_FRIT_DETAIL,
-        example: words::NEW_FRIT_EXAMPLE,
-    },
-    Topic {
-        command: Command::Tui,
-        forms: &[
-            form(words::TUI_FORM, words::TUI_DOES),
-            form(words::TUI_MACRO_FORM, words::TUI_MACRO_DOES),
-            form(words::TUI_MACRO_INPUT_FORM, words::TUI_MACRO_INPUT_DOES),
-            form(words::TUI_MACRO_LIVE_FORM, words::TUI_MACRO_LIVE_DOES),
-        ],
-        detail: words::TUI_DETAIL,
-        example: words::TUI_EXAMPLE,
-    },
-    Topic {
-        command: Command::RemoveFrit,
-        forms: &[form(words::REMOVE_FRIT_FORM, words::REMOVE_FRIT_DOES)],
-        detail: words::REMOVE_FRIT_DETAIL,
-        example: words::REMOVE_FRIT_EXAMPLE,
-    },
-    Topic {
-        command: Command::Activate,
-        forms: &[
-            form(words::ACTIVATE_FORM, words::ACTIVATE_DOES),
-            form(words::ACTIVATE_NEEDED_FORM, words::ACTIVATE_NEEDED_DOES),
-        ],
-        detail: words::ACTIVATE_DETAIL,
-        example: words::ACTIVATE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Deactivate,
-        forms: &[form(words::DEACTIVATE_FORM, words::DEACTIVATE_DOES)],
-        detail: words::DEACTIVATE_DETAIL,
-        example: words::DEACTIVATE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Active,
-        forms: &[form(words::ACTIVE_FORM, words::ACTIVE_DOES)],
-        detail: words::ACTIVE_DETAIL,
-        example: words::ACTIVE_EXAMPLE,
-    },
-    Topic {
-        command: Command::Preview,
-        forms: &[form(words::PREVIEW_FORM, words::PREVIEW_DOES)],
-        detail: words::PREVIEW_DETAIL,
-        example: words::PREVIEW_EXAMPLE,
-    },
-    Topic {
-        command: Command::UseFrit,
-        forms: &[form(words::USE_FRIT_FORM, words::USE_FRIT_DOES)],
-        detail: words::USE_FRIT_DETAIL,
-        example: words::USE_FRIT_EXAMPLE,
-    },
-    Topic {
-        command: Command::Apply,
-        forms: &[form(words::APPLY_FORM, words::APPLY_DOES)],
-        detail: words::APPLY_DETAIL,
-        example: words::APPLY_EXAMPLE,
-    },
-    Topic {
-        command: Command::ActivateShipped,
-        forms: &[form(
-            words::ACTIVATE_SHIPPED_FORM,
-            words::ACTIVATE_SHIPPED_DOES,
-        )],
-        detail: words::ACTIVATE_SHIPPED_DETAIL,
-        example: words::ACTIVATE_SHIPPED_EXAMPLE,
-    },
-    Topic {
-        command: Command::Report,
-        forms: &[form(words::REPORT_FORM, words::REPORT_DOES)],
-        detail: words::REPORT_DETAIL,
-        example: words::REPORT_EXAMPLE,
-    },
-];
 
 /// How vtium-config's command line is written.
 pub const SYNOPSIS: &str = "vtium-config [OPTION]... [COMMAND [ARG]...]";
@@ -459,9 +436,10 @@ fn wrap(text: &str, first: &str, rest: &str) -> String {
     out
 }
 
-/// Each command's help, in the order the usage lists them.
+/// Each command's help, in the order the usage lists them: the order of
+/// the command tree's top nodes.
 pub fn topics() -> impl Iterator<Item = &'static Topic> {
-    Command::ALL.into_iter().filter_map(Command::topic)
+    TOPICS.iter()
 }
 
 /// Writes one form as a usage line: the synopsis in a column, then what it
@@ -563,5 +541,39 @@ mod tests {
             assert_eq!(Command::from_name(c.name()), Some(c));
         }
         assert_eq!(TOPICS.len(), Command::ALL.len());
+    }
+
+    /// Each command is a top node of the command tree, in the same order,
+    /// and each of its forms reads what it does from the tree: a node's
+    /// summary or an option's meaning, never empty.
+    #[test]
+    fn every_command_and_form_reads_its_words_from_the_tree() {
+        let top: Vec<&str> = contract::command_root()
+            .into_iter()
+            .flat_map(|r| r.children())
+            .map(|n| n.word)
+            .collect();
+        let all: Vec<&str> = Command::ALL.into_iter().map(Command::name).collect();
+        assert_eq!(top, all);
+        for (c, forms) in FORMS {
+            assert!(c.node().is_some(), "{c:?}");
+            for (synopsis, d) in *forms {
+                assert!(!does(d).is_empty(), "{synopsis}");
+            }
+        }
+        for t in topics() {
+            assert!(
+                !t.detail.is_empty() && !t.example.is_empty(),
+                "{:?}",
+                t.command
+            );
+            assert_eq!(
+                t.forms.len(),
+                FORMS
+                    .iter()
+                    .find(|(c, _)| *c == t.command)
+                    .map_or(0, |(_, f)| f.len())
+            );
+        }
     }
 }

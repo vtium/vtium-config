@@ -16,6 +16,9 @@
 //! their order of priority on the action bar: where the bar cannot hold
 //! every button, it leaves out the last first.
 //!
+//! The third table, vtium-config's commands as one tree, is compiled into
+//! the same module; [`commands`](fn@commands) and [`walk`] read it.
+//!
 //! References:
 //! - ADR-1206 D3: the tables are compiled into this crate beside the `Tab`
 //!   trait, and the action bar's buttons are the node's labelled rows, in
@@ -24,8 +27,12 @@
 //!   TUI's contract.
 //! - ADR-1403 D11, "How the tables carry this section": the tables stay as
 //!   they are until the work that builds the section lands.
+//! - ADR-1407 D1, "Where it lives": the command tree joins the contract.
 
+mod commands;
 mod text;
+
+pub use commands::{CommandArg, CommandNode, CommandOption, command, command_root, commands, walk};
 
 /// A row of the key table: one key, or several that act alike, in one
 /// state of the TUI, and what it does there.

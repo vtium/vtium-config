@@ -1,0 +1,71 @@
+node	option	value	kind	means
+flow	--json	-	-	
+install	--force	-	-	
+install	--overwrite	-	-	
+set	--unset	KEY	key	put a setting back to its default
+revert	--dry-run	-	-	
+new	--dry-run	-	-	
+rule.add	--before	N	rule	
+rule.set	--selector	S	rule-text	
+rule.set	--target	T	rule-text	
+rule.move	--before	M	rule	
+rule.move	--last	-	-	
+head.add	--look	L	look	
+head.set	--name	NEW	new-name	
+head.set	--look	L	look	
+head.set	--consoles	N	number	
+head.set	--login	CMD	text	
+head.set	--when-display-lost	V	text	
+head.set	--isolated	yes|no	choice	
+head.set	--switch-on-enter	yes|no	choice	
+look.add	--frit	F	frit	
+look.add	--size	PT	number	
+look.add	--cell	WxH	cell	
+look.set	--name	NEW	new-name	
+look.set	--frit	F	frit	
+look.set	--size	PT	number	
+look.set	--cell	WxH	cell	
+look.set	--engine	E	text	
+look.set	--hinting	H	text	
+look.set	--line-spacing	PCT	number	
+look.set	--ligatures	L	text	
+look.set	--display-depth	D	text	
+look.set	--display-dpi	DPI	number	
+look.set	--login-image	FILE	file	
+look.set	--login-image-fit	FIT	text	
+look.set	--login-image-rows	N	number	
+look.set	--login-image-position	P	text	
+look.set	--login-image-scale	PCT	number	
+look.set	--palette	NAME	text	
+look.set	--pointer-theme	PATH	dir	
+look.set	--smooth-scroll	S	text	
+look.set	--partial-row	P	text	
+look.set	--vtlook	NAME	text	
+look.rm	--force	-	-	
+draft.new	--from	installed|empty|DRAFT	draft	
+restore	--apply	-	-	
+restore	--dry-run	-	-	
+restore	--default	-	-	install vtium's default configuration, after a yes
+restore	--yes	-	-	
+edit	--install	-	-	
+fonts	--files	-	-	list the font files found on this machine
+fonts	--install-system	FILE	file	install a font file of yours as a system font
+fonts	--replace	-	-	
+new-frit	--name	NAME	new-name	
+new-frit	--cell	WxH	cell	
+new-frit	--size	POINTS	number	
+new-frit	--layer	NAME	text	
+new-frit	--from	FILE	file	add the font set in FILE to your draft
+new-frit	--template	-	-	print a font set to edit, for new-frit --from
+tui	--macro	FILE	file	play the keys and checks in FILE in the full-screen tool, on a scratch copy
+tui	--macro-debug	DIR	dir	
+tui	--live	-	-	play FILE on the real configuration and run its real commands
+activate	--needed	-	-	activate the fonts the draft uses that are not active
+activate	--dry-run	-	-	
+activate	--install	-	-	
+deactivate	--dry-run	-	-	
+deactivate	--install	-	-	
+preview	--size	POINTS	number	
+report	--save	[=PATH]	file	
+report	--lines	N	number	
+report	--previous-boot	-	-	
