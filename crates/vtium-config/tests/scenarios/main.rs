@@ -15,6 +15,7 @@ mod screens;
 mod sim;
 mod state;
 mod tables;
+mod use_cases;
 mod walk;
 
 use std::collections::{BTreeMap, BTreeSet};

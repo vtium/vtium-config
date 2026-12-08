@@ -27,9 +27,8 @@ file etc/looks/amber.vtlook
 2. Choose plain.
 3. Set vtlook to amber.
 4. Press Esc.
-5. Press s to save.
-6. Press i to install.
-7. Press y.
+5. Press Ctrl-S to save.
+6. Press Ctrl-S to save.
 at the install
 check draft look plain vtlook amber
 check installed head console look plain
