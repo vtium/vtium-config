@@ -9,7 +9,8 @@ mod home;
 use std::fs::File;
 use std::io::Read;
 use std::os::fd::OwnedFd;
-use std::process::Stdio;
+use std::process::{Command, Stdio};
+use std::thread::JoinHandle;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags};
@@ -51,6 +52,50 @@ fn progress(pid: u32) -> Option<Progress> {
     })
 }
 
+/// What a child that did not end was doing, for the failure's message:
+/// its state and the kernel function it sleeps in, the program it runs,
+/// its own children, and every process that holds the pty's slave `pts`.
+fn stuck(child: &std::process::Child, pts: &str) -> String {
+    let pid = child.id();
+    let proc = |what: &str| std::fs::read_to_string(format!("/proc/{pid}/{what}"));
+    let state = proc("stat")
+        .ok()
+        .and_then(|s| Some(s.get(s.rfind(')')? + 2..)?.chars().next()?.to_string()))
+        .unwrap_or_else(|| "gone".into());
+    let wchan = proc("wchan").unwrap_or_default();
+    let exe = std::fs::read_link(format!("/proc/{pid}/exe"))
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
+    let children = proc(&format!("task/{pid}/children")).unwrap_or_default();
+    let mut holders = Vec::new();
+    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+        let Ok(fds) = std::fs::read_dir(entry.path().join("fd")) else {
+            continue;
+        };
+        let holds = fds
+            .flatten()
+            .any(|fd| std::fs::read_link(fd.path()).is_ok_and(|l| l.as_os_str() == pts));
+        if holds {
+            let comm = std::fs::read_to_string(entry.path().join("comm")).unwrap_or_default();
+            holders.push(format!("{} {}", entry.file_name().display(), comm.trim()));
+        }
+    }
+    format!(
+        "pid {pid} state {state} wchan {wchan:?} exe {exe:?} children [{}]; {pts} held by {holders:?}",
+        children.trim(),
+    )
+}
+
+/// Reads `pipe` to its end on a thread of its own, so that a child writing
+/// to it never waits for the test to read.
+fn drain(mut pipe: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        pipe.read_to_end(&mut bytes).expect("read the child's pipe");
+        bytes
+    })
+}
+
 /// What `vtium-config ARGS` wrote to an 80-column pty and to its stdout,
 /// and its exit status, with stdin the pty and stdout the pty or a pipe.
 fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
@@ -59,6 +104,7 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     grantpt(&master).expect("grantpt");
     unlockpt(&master).expect("unlockpt");
     let name = ptsname(&master, Vec::new()).expect("ptsname");
+    let pts = name.to_string_lossy().into_owned();
     let slave: OwnedFd = rustix::fs::open(
         name.as_c_str(),
         OFlags::RDWR | OFlags::NOCTTY | OFlags::CLOEXEC,
@@ -77,9 +123,12 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     } else {
         Stdio::piped()
     };
-    let mut child = home::command(BIN)
+    // The child gets the tests' own home and these three variables, and
+    // none of the developer's environment.
+    let mut child = Command::new(BIN)
         .args(args)
         .env_clear()
+        .envs(home::vars())
         .env("TERM", "xterm-256color")
         .env("COLORTERM", "truecolor")
         .env("LC_ALL", "C.UTF-8")
@@ -91,6 +140,13 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
     // With every slave closed but the child's, reading the master ends
     // when the child exits.
     drop(slave);
+    // The child's stdout and stderr pipes are read while the loop below
+    // reads the master. A pipe holds only 8 KiB once this user's pipes
+    // pass /proc/sys/fs/pipe-user-pages-soft, which a loaded machine
+    // reaches, and the usage is longer than that: left unread, the pipe
+    // fills, the child sleeps in its write and never exits.
+    let stdout_pipe = child.stdout.take().map(drain);
+    let stderr_pipe = child.stderr.take().map(drain);
     let mut screen = Vec::new();
     let mut master = File::from(master);
     let mut chunk = [0; 4096];
@@ -120,10 +176,11 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             };
             quiet_turns = if slept { quiet_turns + 1 } else { 0 };
             if quiet_turns == 20 || ran > CPU_BUDGET {
+                let why = stuck(&child, &pts);
                 let _ = child.kill();
                 let _ = child.wait();
                 panic!(
-                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}",
+                    "vtium-config {args:?} did not end: it slept through {quiet_turns} turns in a row and used {ran} ticks of CPU time; it wrote {:?}; {why}",
                     String::from_utf8_lossy(&screen)
                 );
             }
@@ -137,11 +194,15 @@ fn run(args: &[&str], stdout_is_pty: bool) -> (String, String, Option<i32>) {
             Err(e) => panic!("read the pty: {e}"),
         }
     }
-    let out = child.wait_with_output().expect("wait");
+    let status = child.wait().expect("wait");
+    let stdout = stdout_pipe.map_or_else(Vec::new, |r| r.join().expect("read stdout"));
+    if let Some(r) = stderr_pipe {
+        r.join().expect("read stderr");
+    }
     (
         String::from_utf8_lossy(&screen).into_owned(),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        out.status.code(),
+        String::from_utf8_lossy(&stdout).into_owned(),
+        status.code(),
     )
 }
 
