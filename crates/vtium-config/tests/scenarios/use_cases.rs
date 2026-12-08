@@ -126,16 +126,7 @@ const SUDO: &str = "#!/bin/sh\necho 'sudo: no root on the stand-in machine' >&2\
 /// each font file a draft activates. The stand-in names each line that
 /// holds `BAD` as an error, so a case's own files pass its check.
 fn check_config() -> String {
-    let options = "--configdir|--with-frit|--without-frit|--with-palette|--without-palette";
-    let shared = checker::CHECKER;
-    if shared.contains("--with-active") {
-        return shared.to_owned();
-    }
-    assert!(
-        shared.contains(options),
-        "the shared stand-in's options moved"
-    );
-    shared.replacen(options, &format!("{options}|--with-active"), 1)
+    checker::CHECKER.to_owned()
 }
 
 /// The case's machine: the folders that stand for the system's and the

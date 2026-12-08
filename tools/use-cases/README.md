@@ -105,16 +105,18 @@ Each step's `step` record comes first, then its actions, its checks and its poin
 ## The program
 
 ```sh
-cargo run -p vtium-use-cases -- plan [--out DIR] [--etc PATH] [--root PATH] [CASE...]
+cargo run -p vtium-use-cases -- plan [--out DIR] [--etc PATH] [--root PATH] [--guest FILE] [CASE...]
 ```
 
 `use-cases plan` writes the plan of every case, or of each case it names, into `DIR/FOLDER/NAME/`. DIR is `target/use-cases` by default. By default, `ROOT/etc` names `/etc/vtium` and the rest of `ROOT` names `/usr/local/share/fonts/vtium-use-cases`, the folders of tier 3's guest. That folder lies under `/usr/local/share/fonts`, one of the system's font folders. The guest's root owns it on a filesystem that stays mounted, as vtium requires of a font it activates.
 
 ```sh
-cargo run -p vtium-use-cases -- judge --case CASE --step N --files DIR [--start DIR] [--devices FILE]
+cargo run -p vtium-use-cases -- judge --case CASE --step N --files DIR [--start DIR] [--devices FILE] [--guest FILE]
 ```
 
 `use-cases judge` judges the checks of the files after step N, step 0 being the start. DIR holds a copy of `/etc/vtium` as `etc/` and the person's draft as `draft`. `--start` names a folder of the same kind as it was at the start, which `nothing changed` compares against. `--devices` names a file of the machine's devices, which replace the case's own. Each line is a case's `device` line without the word `device`. The program prints `ok` or `FAIL` for each check it judges, with what it found, and `runner` for each check that only a runner can read. It exits 1 when a check fails, and 2 when it cannot read the cases or the files.
+
+`--guest FILE` names the devices of a machine that has others than the cases, such as tier 3's guest, in the form of `--devices`. Each device a case names maps onto the machine's device of the same kind, in order. So the case's first display maps onto the machine's first display, and its first keyboard onto the machine's first keyboard. The case then names the machine's connector, EDID, name and id wherever it named its own, in its `device` lines, its steps, its checks and its files. A name inside a longer word, such as `DP-1` in `eDP-1`, stays. Both commands read each case so mapped, so the plan clicks the machine's label and the judge places the machine's devices. A machine with fewer devices of a kind than a case fails the command, naming the case's device.
 
 Both commands read the cases of the checkout the program was built in, and `--repo DIR` names another checkout.
 
@@ -127,4 +129,5 @@ References:
 - ADR-1516 D3: what each sentence of a case becomes, and the three macro steps the player resolves from the TUI's state.
 - ADR-1516 D4: the checks, and the judge of the files that both runners use.
 - ADR-1516 D8: the `look-for` line.
+- ADR-1516, its second probe: the cases' devices map onto those of tier 3's guest.
 - ADR-1205: a font is activated only from a root-owned folder on a filesystem that stays mounted.

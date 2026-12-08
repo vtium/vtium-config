@@ -112,6 +112,22 @@ mod tests {
         assert_eq!(of("JetBrains"), None);
     }
 
+    // The set dec-vt420 names the VT420 font, which no vtium package
+    // carries: a package of its own installs both faces, and the advice on
+    // the missing font names that package.
+    //
+    // References:
+    // - ADR-1500 D8: the VT420 font is packaged apart from vtium.
+    #[test]
+    fn the_vt420_font_names_its_package_of_its_own() {
+        assert_eq!(of("font:VT420"), Some("ttf-vt420"));
+        assert_eq!(of("VT420"), Some("ttf-vt420"));
+        assert_eq!(
+            advice("VT420"),
+            format!("{} {}", words::MAKE_AVAILABLE, words::install("ttf-vt420"))
+        );
+    }
+
     #[test]
     fn the_advice_names_the_package_where_the_catalog_names_the_font() {
         assert_eq!(

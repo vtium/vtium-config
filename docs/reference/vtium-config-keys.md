@@ -495,7 +495,7 @@ A part maker: a template's choices, or an empty place in NEW PATH.
 
 ## `flow.maker.picker`
 
-The filter picker: each value of a match with the devices it matches now, and Other… last.
+The filter picker, opened as the list box over the part maker: each value of a match with the devices it matches now, and Other… last.
 
 **Open it:** Enter on a choice that filters.
 
@@ -511,6 +511,7 @@ The filter picker: each value of a match with the devices it matches now, and Ot
 | PgDn | page down | Moves down by a page. |
 | Enter | pick | Keeps the highlighted choice as one change and closes the list box. On Other…, lets you type a value instead. |
 | Esc | back | Closes the list without picking. |
+| Click on a choice | - | Picks the choice. A click on the choice already picked keeps it, as [Enter] does. |
 | Enter | choose | Picks the highlighted value. Each device the value matches shows on a row of its own, indented under the value. |
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
@@ -951,12 +952,12 @@ The form for a new font set: a field for each role, from the text font to the fa
 
 **Open it:** N among the font sets.
 
-**Leave it:** Esc to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
+**Leave it:** Esc to looks, or, once the form holds a change, to any.question.confirm, which asks whether to throw the change away, and its y goes to looks; Enter on a role to looks.new-frit.list, and on the name to looks.new-frit.typing; its last row adds the font set and goes to looks.
 
 | Key | Shown as | What it does |
 |---|---|---|
 | q | Quit | Quits vtium-config. With changes that are not saved, it asks first: [s] saves them and then quits, [q] quits and the draft keeps them, and [Esc] stays. With nothing unsaved, it quits at once. |
-| Esc | back | Goes back, with the same item highlighted. |
+| Esc | back | Once the form holds a change, asks whether to throw it away: [y] throws it away and goes back, and [Esc] or [Ctrl+C] keeps the form with every change. With nothing changed, goes back at once. |
 | Tab | - | Does nothing until you close what is open with [Esc]. |
 | Shift-Tab | - | Does nothing until you close what is open with [Esc]. |
 | Ctrl-C | Quit | Quits vtium-config at once, without asking, and puts back the console's font. The draft keeps every change. |
@@ -1474,9 +1475,9 @@ What opens over any view: questions, Use's countdown and the screen below the mi
 
 ## `any.question.confirm`
 
-A question before an action: Install, Revert, Restore, New, deleting a look, or saving a file the check refuses.
+A question before an action: Install, Revert, Restore, New, deleting a look, throwing away the changes of the font set form, or saving a file the check refuses.
 
-**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, or Ctrl-S on Save's review where vtium check-config refuses the file.
+**Open it:** File › Revert to saved…, r on Save's screen for a file changed on disk, r on a look or a font set in looks, Esc on the font set form once it holds a change, or Ctrl-S on Save's review where vtium check-config refuses the file.
 
 **Leave it:** Y acts; Esc and Ctrl-C go back without acting; every other key, n included, does nothing.
 

@@ -1,7 +1,8 @@
 //! The opt-in trait for a line with choices, which opens the list box
 //! under itself. A tab hands the list box the line's choices, the one the
 //! line has now and the change that keeping a choice makes. The list box
-//! draws them and knows nothing of fonts, looks or settings.
+//! draws them, with any rows a choice shows under itself, and knows
+//! nothing of fonts, looks or settings.
 //!
 //! References:
 //! - ADR-1206 D8: the list box, its height, its scrolling, and the search
@@ -28,11 +29,26 @@ pub trait Choices<C> {
     /// The change that keeping the choice numbered `choice` makes.
     fn keep(&self, choice: usize) -> C;
 
-    /// How many choices the list box shows at once in `room` rows: every
-    /// choice, unless the room less the box's top and bottom border holds
-    /// fewer.
+    /// The rows the list box draws under the choice numbered `choice`,
+    /// indented and grey, such as the devices a value matches. A click on
+    /// one of them acts on the choice. None by default.
+    fn under(&self, choice: usize) -> Vec<Cow<'_, str>> {
+        let _ = choice;
+        Vec::new()
+    }
+
+    /// The rows every choice takes: its own row and the rows under it.
+    fn rows(&self) -> usize {
+        (0..self.count())
+            .map(|c| self.under(c).len().saturating_add(1))
+            .sum()
+    }
+
+    /// How many rows of choices the list box shows at once in `room`
+    /// rows: every row, unless the room less the box's top and bottom
+    /// border holds fewer.
     fn shown(&self, room: u16) -> usize {
-        self.count()
+        self.rows()
             .min(usize::from(room.saturating_sub(BORDER_ROWS)))
     }
 
@@ -44,10 +60,11 @@ pub trait Choices<C> {
             .min(room)
     }
 
-    /// Whether the line has more choices than the list box shows at once
-    /// in `room` rows, so that the box scrolls and offers the `?` search.
+    /// Whether the line's choices take more rows than the list box shows
+    /// at once in `room` rows, so that the box scrolls and offers the `?`
+    /// search.
     fn more_than_shown(&self, room: u16) -> bool {
-        self.count() > self.shown(room)
+        self.rows() > self.shown(room)
     }
 }
 

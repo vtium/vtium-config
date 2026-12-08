@@ -1091,15 +1091,30 @@ fn a_stream_is_parsed_line_by_line_and_a_bad_line_ends_the_run_there() {
     }
 }
 
+/// A label the screen does not show is looked for down and up the
+/// viewer's list: this Fonts tab does not page, so PgDn moves nothing and
+/// the Down after it moves the highlight; the highlight then moves down
+/// the tab's five fonts a line at a time until a Down moves nothing, then
+/// back up until an Up moves nothing, and the click fails.
 #[test]
 fn a_click_on_a_label_shown_nowhere_fails_and_says_so() {
     let run = play("n.vtmacro", "Click \"nowhere\"\n", Machine::Map, (100, 30));
-    assert!(
-        report(&run).starts_with(
-            "n.vtmacro:1: Click \"nowhere\": the screen shows no \"nowhere\" to click."
+    let report = report(&run);
+    let mut lines = report.lines();
+    assert_eq!(
+        lines.next(),
+        Some(
+            format!(
+                "n.vtmacro:1: Click \"nowhere\": {}",
+                vtium_config_tui::player::words::nowhere_to_click("nowhere")
+            )
+            .as_str()
         ),
-        "{}",
-        report(&run)
+        "{report}"
+    );
+    assert_eq!(
+        lines.next(),
+        Some("Keys from the start: PageDown Down Down Down Down Down Up Up Up Up Up")
     );
 }
 

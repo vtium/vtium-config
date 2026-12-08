@@ -163,6 +163,33 @@ pub fn no_label(label: &str) -> String {
     format!("the screen shows no {label:?} to click.")
 }
 
+/// Why `Click` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_click(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to click, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Choose` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_choose(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to choose, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Click` or `Choose` failed: `n` keys moved the highlight through
+/// the viewer's list without reaching either end of it, and no line or
+/// box brought into sight on the way began with `label`.
+pub fn scroll_gave_up(label: &str, n: usize) -> String {
+    format!(
+        "the list still had more after {n} keys that moved through it, and none brought {label:?} into sight."
+    )
+}
+
 /// Why `Choose` failed: no menu item, button or line on the screen is
 /// `label`.
 pub fn no_choice(label: &str) -> String {

@@ -412,7 +412,7 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             assert_eq!(t.node(), "flow.maker.picker");
             let text = shot(&shared, &mut t, &format!("picker-{name}"), cols, rows);
             assert!(
-                text.contains("THIS MONITOR") && text.contains("edid:"),
+                text.contains(edit_words::picker_about("edid")) && text.contains("edid:"),
                 "{text}"
             );
             assert!(full_text_of(&shared, &t).contains("edid:"));
@@ -449,27 +449,113 @@ fn the_part_makers_list_their_choices_and_open_a_picker() {
             press(&shared, &mut t, "enter.layer.flow-maker");
             let text = shot(&shared, &mut t, &format!("picker-usb-{name}"), cols, rows);
             assert!(
-                text.contains("USB PORT") && text.contains("path:"),
+                text.contains(edit_words::picker_about("path")) && text.contains("path:"),
                 "{text}"
             );
         }
     }
 }
 
+/// The filter picker asks the person to pick a value, so it opens as the
+/// list box under the maker's choice that filters, with the rest of the
+/// maker in sight around it: the heading and the choices above stay, the
+/// box's top border is on the row under the choice, and each value and
+/// each device under it is a row inside the box. Esc closes the box and
+/// leaves the maker on the same choice, and Enter on a value picks it and
+/// makes its part.
+///
+/// References:
+/// - ADR-1405 D4: the filter picker opens as the list box over the part
+///   maker.
+#[test]
+fn the_filter_picker_opens_as_the_list_box_over_the_maker() {
+    let shared = fixture::padnoir::shared();
+    for (cols, rows) in SIZES {
+        let mut t = on_maker(&shared, "input", cols, rows);
+        screen(&shared, &t, cols, rows, false);
+        for _ in 0..4 {
+            press(&shared, &mut t, "down.layer.flow-maker");
+        }
+        press(&shared, &mut t, "enter.layer.flow-maker");
+        assert_eq!(t.node(), "flow.maker.picker");
+        let text = text_of(&screen(&shared, &t, cols, rows, false));
+        // the maker stays in sight around the box
+        for must in [
+            edit_words::maker_heading(Stage::Input).0,
+            words::NO_INPUT,
+            words::ANY_KEYBOARD_TITLE,
+        ] {
+            assert!(text.contains(must), "{cols}x{rows}: {must}\n{text}");
+        }
+        let lines: Vec<&str> = text.lines().collect();
+        let usb = lines
+            .iter()
+            .position(|l| l.contains(edit_words::USB_PORT))
+            .unwrap_or_else(|| panic!("no USB port row\n{text}"));
+        assert!(
+            lines[usb + 1].contains('┌'),
+            "{cols}x{rows}: the box opens under the choice\n{text}"
+        );
+        let value = lines
+            .iter()
+            .position(|l| l.contains("path:pci-0000:15:00.0-usb-0"))
+            .unwrap_or_else(|| panic!("no value\n{text}"));
+        assert_eq!(value, usb + 2, "{text}");
+        for row in [value, value + 1] {
+            assert_eq!(
+                lines[row].matches('│').count(),
+                2,
+                "{cols}x{rows}: row {row} is inside the box\n{text}"
+            );
+        }
+        assert!(lines[value + 1].contains("keyboard"), "{text}");
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains(edit_words::OTHER) && l.contains('│')),
+            "{text}"
+        );
+        // Esc closes the box and leaves the maker on USB port
+        press(&shared, &mut t, "esc.layer.list");
+        assert_eq!(t.node(), "flow.maker");
+        match t.level() {
+            Level::Maker(m) => assert_eq!(m.line, 4),
+            other => panic!("{other:?}"),
+        }
+        let text = text_of(&screen(&shared, &t, cols, rows, false));
+        assert!(!text.contains('┌'), "{text}");
+        // Enter on the first value makes its part
+        press(&shared, &mut t, "enter.layer.flow-maker");
+        screen(&shared, &t, cols, rows, false);
+        press(&shared, &mut t, "enter.layer.list");
+        assert_eq!(t.level(), &Level::Page);
+        assert!(
+            t.state()
+                .parts
+                .iter()
+                .any(|p| p.piece == Piece::Input("path:pci-0000:15:00.0-usb-0".into())),
+            "{:?}",
+            t.state().parts
+        );
+    }
+}
+
 /// The rows of a picker's value and of the devices under it, from the
-/// value's row, as `(value row, device rows)`.
+/// value's row, as `(value row, device rows)`, each as the list box shows
+/// it between its borders. A device's row is indented past its value's.
 fn value_block(text: &str, value: &str) -> (String, Vec<String>) {
+    let inside = |r: &str| -> String { r.split('│').nth(1).unwrap_or("").to_owned() };
     let rows: Vec<&str> = text.lines().collect();
     let at = rows
         .iter()
-        .position(|r| r.contains(value))
+        .position(|r| inside(r).contains(value))
         .unwrap_or_else(|| panic!("{value}\n{text}"));
     let devices = rows[at + 1..]
         .iter()
-        .take_while(|r| r.starts_with("       ") && !r.trim().is_empty())
-        .map(|r| (*r).to_owned())
+        .map(|r| inside(r))
+        .take_while(|r| r.starts_with("     ") && !r.trim().is_empty())
         .collect();
-    (rows[at].to_owned(), devices)
+    (inside(rows[at]), devices)
 }
 
 /// Each device a picker's value matches shows on a row of its own,
@@ -504,8 +590,7 @@ fn a_picker_shows_each_device_of_a_value_on_a_row_of_its_own() {
         press(&shared, &mut t, "down.layer.flow-maker");
     }
     press(&shared, &mut t, "enter.layer.flow-maker");
-    let buf = screen(&shared, &t, 100, 30, false);
-    let text = text_of(&buf);
+    let text = text_of(&screen(&shared, &t, 100, 30, false));
     let (row, devices) = value_block(&text, "path:");
     assert!(!row.contains("Keyboard"), "{row}\n{text}");
     assert!(devices.len() > 2, "{text}");
@@ -513,11 +598,19 @@ fn a_picker_shows_each_device_of_a_value_on_a_row_of_its_own() {
         assert!(d.contains("Keyboard") && !d.contains(", "), "{d}\n{text}");
     }
     // from Other…, a click on a device's row highlights its value
+    let shared = fixture::padnoir::shared();
+    let mut t = on_maker(&shared, "input", 100, 30);
+    for _ in 0..4 {
+        press(&shared, &mut t, "down.layer.flow-maker");
+    }
+    press(&shared, &mut t, "enter.layer.flow-maker");
+    screen(&shared, &t, 100, 30, false);
     press(&shared, &mut t, "end.layer.list");
-    let (_, y) = find(&buf, devices[1].trim()).expect("a device's row");
-    click(&shared, &mut t, "click.layer", 10, y);
+    let buf = screen(&shared, &t, 100, 30, false);
+    let (x, y) = find(&buf, "│     keyboard").expect("a device's row");
+    click(&shared, &mut t, "click.layer", x + 6, y);
     match t.level() {
-        Level::Maker(m) => assert_eq!(m.picker.as_ref().map(|p| p.line), Some(0)),
+        Level::Maker(m) => assert_eq!(m.picker.as_ref().map(|p| p.line()), Some(0)),
         other => panic!("{other:?}"),
     }
 }

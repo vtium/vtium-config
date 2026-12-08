@@ -2,8 +2,8 @@
 //! machine, as the loop's second source of events beside the terminal.
 //!
 //! Before each step, the player waits until the TUI rests: every effect
-//! of the step before has its answer, and no reply from the terminal is
-//! due. A key reaches the TUI as a vtium console sends it and the TUI's
+//! of the step before has its answer, every question the TUI put to the
+//! font helper among them, and no reply from the terminal is due. A key reaches the TUI as a vtium console sends it and the TUI's
 //! decoder reads it ([`encode`]), and a key the decoder cannot make is
 //! refused when the macro is parsed. A `Click` finds its label ([`label`])
 //! and presses the keys a person would press to reach it, and so do
@@ -470,6 +470,21 @@ impl Player {
                 Some(Work::Choose(mut pick)) => match pick.next(app) {
                     Ok(Turn::Press(press)) => {
                         self.work.push_front(Work::Choose(pick));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
+                Some(Work::Scroll(mut scroll)) => match scroll.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Scroll(scroll));
                         self.work.push_front(Work::Key(press));
                         continue;
                     }

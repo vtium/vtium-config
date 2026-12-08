@@ -313,6 +313,103 @@ fn drawing_in_a_smaller_place_keeps_the_highlight_in_sight() {
     assert_eq!(places.rows.len(), 4);
 }
 
+/// Values, each with the devices it matches shown on rows under it, as
+/// the Flow tab's filter picker lists them.
+struct Grouped {
+    values: Vec<(String, Vec<String>)>,
+}
+
+impl Choices<Set> for Grouped {
+    fn count(&self) -> usize {
+        self.values.len()
+    }
+    fn text(&self, choice: usize) -> Cow<'_, str> {
+        Cow::Borrowed(self.values.get(choice).map_or("", |v| v.0.as_str()))
+    }
+    fn current(&self) -> Option<usize> {
+        None
+    }
+    fn keep(&self, choice: usize) -> Set {
+        Set(self.values[choice].0.clone())
+    }
+    fn under(&self, choice: usize) -> Vec<Cow<'_, str>> {
+        self.values
+            .get(choice)
+            .map(|v| v.1.iter().map(|d| Cow::Borrowed(d.as_str())).collect())
+            .unwrap_or_default()
+    }
+}
+
+/// Three ports with their devices, and Other… with none.
+fn ports() -> Grouped {
+    let devices = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect();
+    Grouped {
+        values: vec![
+            ("path:usb-1".into(), devices(&["keyboard", "mouse"])),
+            ("path:usb-2".into(), devices(&["a very long device name"])),
+            ("path:usb-3".into(), devices(&["one", "two", "three"])),
+            ("Other…".into(), Vec::new()),
+        ],
+    }
+}
+
+/// A choice's rows under it take rows of the box: the box is tall enough
+/// for every row, each row under a choice is drawn grey and indented past
+/// its choice's text, a click on one lands on its choice, and where the
+/// box scrolls the highlighted choice shows with the rows under it.
+#[test]
+fn the_rows_under_a_choice_take_rows_of_the_box_and_act_on_the_choice() {
+    let choices = ports();
+    let mut b = ListBox::open("flow.maker.picker", &choices);
+    let rect = b.place(&choices, SCREEN, 5, 10);
+    // ten rows of choices and the border
+    assert_eq!(rect.height, 12);
+    // the widest row is the long device's, with its indent
+    assert_eq!(
+        usize::from(rect.width),
+        "a very long device name".len() + 2 + 4 + 2
+    );
+    let mut buf = Buffer::empty(Rect::new(0, 0, 100, 30));
+    let places = b.draw(&choices, &mut buf, rect, false);
+    let text = rows_of(&buf);
+    let row = |y: u16| -> String {
+        text[usize::from(y)]
+            .chars()
+            .skip(usize::from(rect.x))
+            .take(usize::from(rect.width))
+            .collect()
+    };
+    assert_eq!(row(rect.y + 1), format!("│{:<29}│", " ○ path:usb-1"));
+    assert_eq!(row(rect.y + 2), format!("│{:<29}│", "     keyboard"));
+    assert_eq!(row(rect.y + 4), format!("│{:<29}│", " ○ path:usb-2"));
+    assert_eq!(
+        row(rect.y + 5),
+        format!("│{:<29}│", "     a very long device name ")
+    );
+    let in_rows: Vec<usize> = places.rows.iter().map(|r| r.1).collect();
+    assert_eq!(in_rows, [0, 0, 0, 1, 1, 2, 2, 2, 2, 3]);
+    // a click on a device's row highlights its value, and a second keeps it
+    let (place, _) = places.rows[4];
+    let at = Position::new(place.x + 6, place.y);
+    assert_eq!(b.click(at, &choices, rect), Outcome::Moved);
+    assert_eq!(b.highlight(), 1);
+    assert_eq!(
+        b.click(at, &choices, rect),
+        Outcome::Kept(Set("path:usb-2".into()))
+    );
+    // in five rows the third value shows with its three devices
+    let small = Rect::new(rect.x, rect.y, rect.width, 6);
+    press(&mut b, &choices, small, Code::Down);
+    let places = b.places(&choices, small);
+    let shown: Vec<usize> = places.rows.iter().map(|r| r.1).collect();
+    assert_eq!(shown, [2, 2, 2, 2]);
+    // at the end the box scrolls by whole choices, so Other… shows at
+    // the top, since the third value and its devices do not fit with it
+    press(&mut b, &choices, small, Code::End);
+    let shown: Vec<usize> = b.places(&choices, small).rows.iter().map(|r| r.1).collect();
+    assert_eq!(shown, [3]);
+}
+
 /// The list box over a stand-in card: the screen map's font sets under
 /// the card's Font set line, and five hundred choices under a line at the
 /// screen's last rows, so the box opens above it.
@@ -365,4 +462,42 @@ fn card_screen(
     screens::put(&mut buf, 0, rows - 2, &rule, plain);
     screens::put(&mut buf, 0, rows - 1, " [Enter] Keep  [Esc] Close", plain);
     buf
+}
+
+/// Twelve values, each with `under` rows under it.
+fn twelve(under: usize) -> Grouped {
+    Grouped {
+        values: (0..12)
+            .map(|i| (format!("path:usb-{i}"), vec!["device".to_owned(); under]))
+            .collect(),
+    }
+}
+
+/// A page moves by the choices the box shows, not by its rows: with two
+/// rows under each choice, nine rows show three choices, so Page Down
+/// lands on the first choice below those and Page Up comes back, and a
+/// list with no rows under its choices pages by its rows as before.
+#[test]
+fn a_page_moves_by_the_choices_shown_and_skips_none_unseen() {
+    let choices = twelve(2);
+    let mut b = ListBox::open("flow.maker.picker", &choices);
+    let rect = Rect::new(5, 2, 40, 11);
+    let shown: Vec<usize> = b.places(&choices, rect).rows.iter().map(|r| r.1).collect();
+    assert_eq!(shown, [0, 0, 0, 1, 1, 1, 2, 2, 2]);
+    press(&mut b, &choices, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 3);
+    press(&mut b, &choices, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 6);
+    press(&mut b, &choices, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 3);
+    press(&mut b, &choices, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 0);
+
+    // with nothing under the choices a page is the box's rows
+    let plain = twelve(0);
+    let mut b = ListBox::open("flow.maker.picker", &plain);
+    press(&mut b, &plain, rect, Code::PageDown);
+    assert_eq!(b.highlight(), 9);
+    press(&mut b, &plain, rect, Code::PageUp);
+    assert_eq!(b.highlight(), 0);
 }

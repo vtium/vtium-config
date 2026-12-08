@@ -543,7 +543,7 @@ const FONTS_DEJAVU: &str = "Down*6 Right Down*2 Right Right";
 
 /// The screens drawn at [`SIZES`]: each tab and the screens under it,
 /// the menus, the sheets over every tab, and a few on the large machine.
-const SCREENS: [Script; 53] = [
+const SCREENS: [Script; 54] = [
     // the Fonts tab
     ("fonts", Start::Map, "", "fonts"),
     ("fonts-list", Start::Map, FONTS_DEJAVU, "fonts"),
@@ -628,6 +628,12 @@ const SCREENS: [Script; 53] = [
         Start::Map,
         "3 Down n End Up Enter",
         "looks.new-frit.typing",
+    ),
+    (
+        "new-esc",
+        Start::Map,
+        "3 Down n End Up Enter x Enter Esc",
+        "any.question.confirm",
     ),
     // the Settings tab
     ("settings", Start::Map, "5", "settings"),

@@ -15,7 +15,7 @@ use common::{act, apply, go_to, one_change, rows_of, screen, type_in};
 use vtium_config_core::document::{Edit, FontSetEdit};
 use vtium_config_core::fixture;
 use vtium_config_core::fontset::{self, SetRole, ToFontSet};
-use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Shared};
+use vtium_config_core::ui::{Action, Carries, Change as UiChange, Command, Request, Shared};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::forms::new_frit::{self, Field, Value};
 use vtium_config_tab_looks::forms::{set_name, set_read, words};
@@ -401,9 +401,9 @@ fn a_font_handed_over_opens_the_form_at_its_role_with_the_font_chosen() {
         text.lines.first().is_some_and(|l| l.starts_with("source=")),
         "{text:?}"
     );
-    // into an existing set of your own, at the fallback, once Esc has
-    // closed the form that holds the first font
-    act(&mut tab, &shared, "esc.layer");
+    // into an existing set of your own, at the fallback, once Esc and the
+    // yes to its question have closed the form that holds the first font
+    throw_away(&mut tab, &shared);
     let made = tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback));
     assert!(made.is_empty(), "{made:?}");
     let form = tab.form().cloned().expect("the form");
@@ -415,6 +415,17 @@ fn a_font_handed_over_opens_the_form_at_its_role_with_the_font_chosen() {
         "{}",
         form.frit.text()
     );
+}
+
+/// Esc on the form that holds changes, and the yes to the question it
+/// asks before it throws them away.
+fn throw_away(tab: &mut Looks, shared: &Shared) {
+    let made = act(tab, shared, "esc.layer");
+    let [Command::Request(Request::Ask { then, .. })] = made.as_slice() else {
+        panic!("Esc asks nothing: {made:?}");
+    };
+    let yes = tab.update(shared, then.clone());
+    assert!(yes.is_empty(), "{yes:?}");
 }
 
 /// The DejaVu Sans Mono file of the screen map's machine.
@@ -460,8 +471,9 @@ fn a_font_handed_over_never_drops_the_changes_the_open_form_holds() {
     let made = tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback));
     assert_eq!(said(&made), [words::FORM_HOLDS_CHANGES]);
     assert_eq!(tab.form().map(|f| f.editing.clone()), Some(None));
-    // Esc drops the changes, and the font then goes over
-    act(&mut tab, &shared, "esc.layer");
+    // Esc and the yes to its question drop the changes, and the font
+    // then goes over
+    throw_away(&mut tab, &shared);
     assert!(tab.form().is_none());
     assert!(
         tab.update(&shared, hand(Some("tiny5"), SetRole::Fallback))

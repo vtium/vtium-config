@@ -288,8 +288,6 @@ pub const OR_CHOOSE_BY: &str = "OR CHOOSE BY";
 pub const NEW_TERMINAL_CHOICE: &str = "New terminal\u{2026}";
 /// A picker's last line, where a value is typed.
 pub const OTHER: &str = "Other\u{2026}";
-/// What a picker's Other… line does.
-pub const TYPE_A_VALUE: &str = "type a value";
 /// Beside the maker's choice that matches by a udev property.
 pub const ADVANCED: &str = "(advanced)";
 /// A picker's line while no connected device gives a value for its key.
@@ -356,7 +354,7 @@ pub fn maker_heading(stage: Stage) -> (&'static str, &'static str) {
 /// What F1 opens on a picker's Other… line, which types a value for the
 /// choice `label`.
 pub fn typed_full(label: &str) -> String {
-    format!("{OTHER}: {TYPE_A_VALUE} for {label}.")
+    format!("{OTHER}: type a value for {label}.")
 }
 
 /// A picker's line under its heading, for the match key `key`.

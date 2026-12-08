@@ -3,7 +3,9 @@
 //! action bar, and `f` readies that fix from the list it closes back to;
 //! the loop plays a fix ahead of the macro the command line plays, a key
 //! from the terminal stops the fix, and the macro then plays on; a fix
-//! whose step fails says why in one line, with the report behind F1.
+//! whose step fails says why in one line, with the report behind F1; and
+//! a fix that waits for the font helper says so on the message row until
+//! it starts.
 //!
 //! The tests run on two tabs of this file's own: Fonts, and Looks, whose
 //! card answers the fix it is given while it is open.
@@ -18,14 +20,19 @@
 
 mod common;
 
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::Arc;
+
 use ratatui_core::layout::Rect;
 use ratatui_core::terminal::Frame;
 use vtium_config_core::fixes::{Fix, Kind, words};
-use vtium_config_core::ui::{Action, Command, Shared};
+use vtium_config_core::flowmodel::Present;
+use vtium_config_core::ui::{Action, Command, Effect, Shared};
 use vtium_config_macro::parse;
 use vtium_config_tui::BoxTab;
 use vtium_config_tui::app::{App, Event, Size};
-use vtium_config_tui::live::machine::Nowhere;
+use vtium_config_tui::live::machine::{Back, Helped, Machine as Desk, Nowhere, Ready};
 use vtium_config_tui::player::fix::Playing;
 use vtium_config_tui::player::{Options, Outcome, Pace, Player};
 use vtium_config_tui::port::{self, Next, Port, Source, Wake};
@@ -61,10 +68,13 @@ impl Tab<Shared, Action, Command> for Fonts {
 }
 
 /// The Looks tab: a list, and a card that Enter opens and Esc closes,
-/// which shows a problem whose fix is `fix`, where it has one.
+/// which shows a problem whose fix is `fix`, where it has one. Where it
+/// `asks`, Esc on the card asks the font helper a question, as a tab's
+/// list can ask what its fonts are.
 struct Looks {
     card: bool,
     fix: Option<Fix>,
+    asks: bool,
 }
 
 impl Tab<Shared, Action, Command> for Looks {
@@ -86,7 +96,12 @@ impl Tab<Shared, Action, Command> for Looks {
     fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
         match action.row {
             "enter.view.looks" => self.card = true,
-            "esc.layer.look" => self.card = false,
+            "esc.layer.look" => {
+                self.card = false;
+                if self.asks {
+                    return vec![Command::Effect(Effect::Describe(Vec::new()))];
+                }
+            }
             _ => {}
         }
         Vec::new()
@@ -100,11 +115,21 @@ impl Tab<Shared, Action, Command> for Looks {
 /// whose card's problem has the fix `fix`, where the card shows one; with
 /// the Fonts tab where `fonts`.
 fn app(fix: Option<Fix>, fonts: bool) -> App {
+    app_asking(fix, fonts, false)
+}
+
+/// [`app`], whose Looks tab asks the font helper a question as its card
+/// closes, where it `asks`.
+fn app_asking(fix: Option<Fix>, fonts: bool, asks: bool) -> App {
     let mut tabs: Vec<BoxTab> = Vec::new();
     if fonts {
         tabs.push(Box::new(Fonts));
     }
-    tabs.push(Box::new(Looks { card: false, fix }));
+    tabs.push(Box::new(Looks {
+        card: false,
+        fix,
+        asks,
+    }));
     let mut app = App::new(tabs, Machine::Map.shared(), Size::grid(100, 30), false);
     app.go_to_tab(usize::from(fonts));
     app
@@ -292,4 +317,166 @@ fn a_fix_whose_step_fails_in_the_session_says_why_in_one_line_with_the_report_be
         Next::Idle,
         "a fix that ended says nothing more"
     );
+}
+
+/// The way back of the question the font helper holds its answer to.
+type Held = Rc<RefCell<Option<Back>>>;
+
+/// A machine whose font helper holds its answer to a question until the
+/// terminal releases it.
+struct Holding {
+    held: Held,
+}
+
+impl Desk for Holding {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+    fn ready_font(&mut self, _source: &std::path::Path) -> Result<Ready, String> {
+        Err("no".to_owned())
+    }
+    fn describe(&mut self, _paths: Vec<std::path::PathBuf>, back: &Back) {
+        *self.held.borrow_mut() = Some(back.clone());
+    }
+}
+
+/// The most times the loop may wait before the run ends, so a fix that
+/// never starts fails the test instead of hanging it.
+const WAITS: usize = 1000;
+
+/// A terminal that shows what the loop writes, as a console would, and
+/// releases the held answer at the first wait that finds it held. It ends
+/// each wait the update or the source armed, can be woken, and records
+/// what the screen showed about the fix's wait.
+struct Watching {
+    held: Held,
+    screen: vtium_term::Terminal,
+    armed: bool,
+    step: bool,
+    waits: usize,
+    released: bool,
+    /// Whether the screen said the fix waits, when the answer was
+    /// released.
+    said_while_held: Option<bool>,
+    /// Whether the screen showed the Looks list after the answer came
+    /// without saying the fix waits, before the fix's first key moved to
+    /// the Fonts tab.
+    gone_before_fix: bool,
+}
+
+impl Watching {
+    fn new(held: Held) -> Watching {
+        Watching {
+            held,
+            screen: vtium_term::Terminal::new(100, 30, 0),
+            armed: false,
+            step: false,
+            waits: 0,
+            released: false,
+            said_while_held: None,
+            gone_before_fix: false,
+        }
+    }
+
+    /// The screen's words, one space between each.
+    fn words(&self) -> String {
+        let screen = self.screen.screen();
+        let mut out = Vec::new();
+        for row in 0..screen.rows() {
+            let Some(line) = screen.line(row) else {
+                continue;
+            };
+            let text: String = line
+                .cells()
+                .iter()
+                .map(|&c| match line.glyph(c) {
+                    vtium_term::Glyph::Char(ch) => ch,
+                    _ => ' ',
+                })
+                .collect();
+            out.extend(text.split_whitespace().map(str::to_owned));
+        }
+        out.join(" ")
+    }
+
+    fn says_fix_waits(&self) -> bool {
+        self.words()
+            .contains(vtium_config_tui::app::words::FIX_WAITS)
+    }
+}
+
+impl Port for Watching {
+    fn size(&mut self) -> Size {
+        Size::grid(100, 30)
+    }
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        self.screen.input(bytes);
+        if self.released && self.words().contains("the looks") && !self.says_fix_waits() {
+            self.gone_before_fix = true;
+        }
+        Ok(())
+    }
+    fn arm(&mut self, _after: std::time::Duration) {
+        self.armed = true;
+    }
+    fn wait(&mut self) -> std::io::Result<Vec<Wake>> {
+        self.waits += 1;
+        if self.waits > WAITS {
+            return Ok(vec![Wake::Signal(1)]);
+        }
+        if std::mem::take(&mut self.armed) {
+            return Ok(vec![Wake::Timeout]);
+        }
+        if let Some(back) = self.held.borrow_mut().take() {
+            self.said_while_held = Some(self.says_fix_waits());
+            back.send(Helped::Nothing);
+            drop(back);
+            self.released = true;
+            return Ok(vec![Wake::Helped]);
+        }
+        if std::mem::take(&mut self.step) {
+            return Ok(vec![Wake::Step]);
+        }
+        Ok(vec![Wake::Signal(1)])
+    }
+    fn step_aside(
+        &mut self,
+        aside: &mut dyn FnMut() -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
+        aside()
+    }
+    fn arm_step(&mut self, _after: std::time::Duration) -> bool {
+        self.step = true;
+        true
+    }
+    fn waker(&mut self) -> Option<vtium_config_tui::live::helper::Waker> {
+        Some(Arc::new(|| {}))
+    }
+}
+
+#[test]
+fn a_fix_that_waits_for_the_font_helper_says_so_until_it_starts() {
+    // f closes the card, whose Esc asks the font helper a question, and
+    // the fix waits for its answer, which the terminal holds back
+    let mut app = app_asking(Some(Fix::new(Kind::FontFailsTrust)), true, true);
+    let mut player =
+        source("Alt+L\nEnter\nf\nExpect At fonts\nExpect \"No automatic fix: the font's owner\"\n");
+    player.start(&mut app).expect("it starts");
+    let held = Held::default();
+    let mut machine = Holding {
+        held: Rc::clone(&held),
+    };
+    let mut port = Watching::new(held);
+    port::drive_with(&mut port, &mut machine, app, Some(&mut player)).expect("the loop");
+    assert!(port.released, "the font helper was asked a question");
+    assert_eq!(
+        port.said_while_held,
+        Some(true),
+        "the message row said the fix waits while the answer was held"
+    );
+    assert!(
+        port.gone_before_fix,
+        "the line went once the answer came, before the fix's first key"
+    );
+    assert_eq!(player.outcome(), &Outcome::Passed, "{:?}", player.outcome());
 }
