@@ -50,11 +50,16 @@ fn installed(path: &Path) -> Result<Option<String>, String> {
 /// configuration directory, so no file in it can be written over, and a
 /// folder whose file system takes no lock is used without one.
 ///
-/// A lock still held is tried again for [`ALONE_WAIT`] before `Err`: a
-/// child that a process forks holds a copy of the process's descriptors,
-/// the lock's among them, until the child runs its program, so a lock
-/// just released can stay held for that moment.
-pub(super) fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
+/// A lock still held is tried again after each `pause`, until the pauses
+/// add up to [`ALONE_WAIT`], before `Err`: a child that a process forks
+/// holds a copy of the process's descriptors, the lock's among them,
+/// until the child runs its program, so a lock just released can stay
+/// held for that moment. `apply` pauses with [`lock_pause`]; `pause`
+/// returns how long it paused.
+pub(super) fn alone(
+    targets: &Targets,
+    mut pause: impl FnMut() -> std::time::Duration,
+) -> Result<Option<OwnedFd>, String> {
     use rustix::fs::{FlockOperation, flock};
     let Ok(dir) = rustix::fs::open(
         &targets.configdir,
@@ -68,7 +73,7 @@ pub(super) fn alone(targets: &Targets) -> Result<Option<OwnedFd>, String> {
         match flock(&dir, FlockOperation::NonBlockingLockExclusive) {
             Ok(()) => return Ok(Some(dir)),
             Err(rustix::io::Errno::WOULDBLOCK) if waited < ALONE_WAIT => {
-                waited += lock_pause();
+                waited += pause();
             }
             Err(rustix::io::Errno::WOULDBLOCK) => return Err(words::ANOTHER_APPLY.to_owned()),
             Err(_) => return Ok(None),
@@ -186,7 +191,7 @@ pub(super) fn apply(
     // from step 2's look at the installed files to the end of step 6, no
     // other apply runs: its install would be written over once a trial is
     // kept, and its trial would stage over this one's candidate
-    let _alone = alone(targets)?;
+    let _alone = alone(targets, lock_pause)?;
     let mut frits = Vec::new();
     let mut batch = None;
     let mut conf = None;

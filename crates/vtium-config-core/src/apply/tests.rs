@@ -1818,11 +1818,8 @@ fn a_failed_early_write_takes_back_the_files_added_before_it() {
 /// it, as when a forked child drops its copy of the descriptor, lets
 /// apply go on; a lock held past the wait refuses.
 #[test]
-#[expect(
-    clippy::disallowed_methods,
-    reason = "the test releases the lock a quarter of the wait later, as a forked child would"
-)]
 fn a_lock_released_within_the_wait_lets_apply_go_on() {
+    use super::install::{ALONE_WAIT, alone};
     use rustix::fs::{FlockOperation, Mode, OFlags, flock};
     let base = trusted_base("lockwait");
     std::fs::create_dir_all(base.join("etc")).unwrap();
@@ -1831,32 +1828,39 @@ fn a_lock_released_within_the_wait_lets_apply_go_on() {
         frits: Ok(base.join("fonts")),
         vtium: "/bin/true".into(),
     };
-    let held = || {
-        let fd = rustix::fs::open(
-            base.join("etc"),
-            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
-            Mode::empty(),
-        )
-        .unwrap();
-        flock(&fd, FlockOperation::NonBlockingLockExclusive).unwrap();
-        fd
-    };
-    let brief = held();
-    let release = std::thread::spawn(move || {
-        std::thread::sleep(super::install::ALONE_WAIT / 4);
-        drop(brief);
+    let other = rustix::fs::open(
+        base.join("etc"),
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .unwrap();
+    flock(&other, FlockOperation::NonBlockingLockExclusive).unwrap();
+    // The first pause of the wait releases the lock. It unlocks rather
+    // than closes, because a child that another test forks in that moment
+    // holds a copy of the descriptor until it runs its program, and a
+    // close would leave the lock held by that copy.
+    let mut pauses = 0;
+    let got = alone(&targets, || {
+        pauses += 1;
+        flock(&other, FlockOperation::Unlock).unwrap();
+        ALONE_WAIT / 4
     });
-    let got = super::install::alone(&targets);
-    release.join().unwrap();
     assert!(
         matches!(got, Ok(Some(_))),
         "a lock released within the wait is taken"
     );
-    drop(got);
-    let _long = held();
+    assert_eq!(pauses, 1, "only the first try found the lock held");
+    // got still holds the lock, so a second apply waits it out.
+    let mut waited = std::time::Duration::ZERO;
     assert_eq!(
-        super::install::alone(&targets).map(|fd| fd.is_some()),
+        alone(&targets, || {
+            waited += ALONE_WAIT / 4;
+            ALONE_WAIT / 4
+        })
+        .map(|fd| fd.is_some()),
         Err(words::ANOTHER_APPLY.to_owned()),
         "a lock held past the wait refuses"
     );
+    assert!(waited >= ALONE_WAIT, "it refuses once the wait is over");
+    drop(got);
 }
