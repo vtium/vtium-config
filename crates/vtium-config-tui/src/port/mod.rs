@@ -540,6 +540,7 @@ pub fn drive_with(
                 }
             }
         }
+        let fixing = fix.as_ref().is_some_and(|f| !f.over());
         let playing: Option<&mut dyn Source> = match fix.as_mut() {
             Some(f) if !f.over() => Some(f),
             _ => source.as_deref_mut(),
@@ -550,7 +551,14 @@ pub fn drive_with(
         if let Some(s) = playing
             && !app.awaiting()
         {
-            if !back.settled() {
+            let settled = back.settled();
+            // a fix the person asked for says on the message row that it
+            // waits for the font helper, and the line goes once it starts;
+            // the screen is drawn again before the wait
+            if fixing && app.fix_waits(!settled) {
+                continue;
+            }
+            if !settled {
                 if !back.wakes() {
                     back.wait();
                     continue;

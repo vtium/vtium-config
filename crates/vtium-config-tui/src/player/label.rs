@@ -12,9 +12,10 @@
 //! of the viewer matches when it begins with LABEL as whole words, after
 //! the marks before its first word, such as `▸` or `●`. While a list box
 //! is open over the viewer, `Choose` looks only in an open menu and on
-//! the action bar, and then among the list box's rows ([`Screen::list_box`]). A word ends at a
-//! space or a stop such as `,`, `:` or `…`, so `cullet-mono` does not
-//! begin `cullet-mono-bold`. The first place
+//! the action bar, and then among the list box's choices
+//! ([`Screen::list_box`]), the rows marked ● or ○ ([`marked`]). A word
+//! ends at a space or a stop such as `,`, `:` or `…`, so `cullet-mono`
+//! does not begin `cullet-mono-bold`. The first place
 //! that holds a match decides, and two matches there are an error that
 //! names both.
 //!
@@ -302,7 +303,9 @@ pub struct Choice {
 }
 
 /// A list box as the screen shows it: each row inside its box, by the
-/// row of the screen it is on, and the row of its highlight.
+/// row of the screen it is on, and the row of its highlight. The rows
+/// hold the choices, each marked ● or ○, and the grey rows a choice
+/// shows under itself, which the highlight never sits on.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Listed {
     pub rows: Vec<(u16, String)>,
@@ -404,6 +407,13 @@ pub fn begins(text: &str, label: &str) -> bool {
     }
 }
 
+/// Whether the row `text` of a list box is a choice, marked ● or ○,
+/// rather than a row the list box draws under a choice, which begins
+/// with the words it shows, indented.
+pub(super) fn marked(text: &str) -> bool {
+    matches!(text.trim_start().chars().next(), Some('●' | '○'))
+}
+
 /// The column where the text of a line starts after its marks.
 fn text_start(line: &[(u16, &str)]) -> Option<u16> {
     let mut seen_mark = false;
@@ -446,6 +456,11 @@ pub(super) enum Among {
     /// places a key reaches while a list box over the viewer takes the
     /// rest.
     Pressed,
+    /// The lines and boxes of the viewer alone, where a label scrolls
+    /// into sight. What the action bar offers can follow the highlighted
+    /// line, so a scroll never stops on a button that a line far down the
+    /// list brought.
+    Viewer,
 }
 
 /// Finds `label` among the places `among` names, in the finder's order:
@@ -457,6 +472,9 @@ pub(super) fn look(
     label: &str,
     among: Among,
 ) -> Result<Option<Found>, String> {
+    if among == Among::Viewer {
+        return one(viewer_hits(screen, label), label, words::VIEWER);
+    }
     let shown = view::layout(app);
     let places = shown.frame.places();
     // the items of an open menu, its submenu first
@@ -623,6 +641,13 @@ mod tests {
         assert!(!begins("Size 11 pt", "11 pt"));
         assert!(!begins("cullet-mono-bold", "cullet-mono"));
         assert!(begins("Save…", "Save"));
+    }
+
+    #[test]
+    fn a_list_box_s_choice_is_marked_and_a_row_under_it_is_not() {
+        assert!(marked(" ● terminus"));
+        assert!(marked(" ○ cullet-mono"));
+        assert!(!marked("     card0 eDP-1"));
     }
 
     #[test]
