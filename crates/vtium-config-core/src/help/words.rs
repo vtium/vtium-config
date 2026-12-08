@@ -83,7 +83,7 @@ pub const FLOW_DOES: &str = "show how the draft connects displays and input devi
 
 /// What `flow` does, its arguments and its options, in whole sentences:
 /// the body of `--help flow` and of its part of vtium-config(1).
-pub const FLOW_DETAIL: &str = "Shows how the current draft connects the connected displays and input devices: the displays, the display rules, the heads, the looks, the input rules and the input devices. Each device appears under the first rule that matches it. The first line names the draft, says how it differs from the installed vtium.conf, and counts the problems vtium check-config finds. With --json it prints one JSON object whose version field is 1. It exits 0 whenever it prints, whatever problems it lists.";
+pub const FLOW_DETAIL: &str = "Shows how the current draft connects the connected displays and input devices: the displays, the display rules, the heads, the looks, the input rules and the input devices. Each device appears under the first rule that matches it. Under each connected device, flow lists the match keys a rule can name the device by, one to a line and the strongest first, and rule add takes each key as flow prints it. The first line names the draft, says how it differs from the installed vtium.conf, and counts the problems vtium check-config finds. With --json it prints one JSON object whose version field is 1. It exits 0 whenever it prints, whatever problems it lists.";
 
 /// The example `--help flow` and vtium-config(1) give of `flow`.
 pub const FLOW_EXAMPLE: &str = "vtium-config flow --json";

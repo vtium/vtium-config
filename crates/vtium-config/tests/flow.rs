@@ -1,8 +1,9 @@
 //! The flow's commands (ADR-1403 D8), run as the binary against a fixture:
 //! a configuration directory standing in for `/etc/vtium`, an XDG home of
-//! the fixture's own for the store, a machine with no devices, and a
-//! stand-in `vtium` whose `check-config` refuses each line that holds
-//! `BAD`, so the check's verdict is the fixture's to choose.
+//! the fixture's own for the store, a machine with no devices unless a
+//! test puts a display in its sysfs, and a stand-in `vtium` whose
+//! `check-config` refuses each line that holds `BAD`, so the check's
+//! verdict is the fixture's to choose.
 
 #[path = "common/checker.rs"]
 mod checker;
@@ -156,6 +157,85 @@ fn a_rule_without_before_goes_before_the_first_wider_rule() {
         "font-size=12\nversion = 1\n[head desk]\n[rules]\ndisplay * -> desk\ninput path:pci-0000:15:00.0-usb-0:3.3 -> desk\ninput class:keyboard -> roaming\n"
     );
     assert_eq!(f.installed(), INSTALLED, "nothing is installed");
+}
+
+/// An EDID base block naming maker `AAA`, product 0x0001 and the serial
+/// string `LARGE00001`, with its checksum.
+fn edid() -> Vec<u8> {
+    let mut base = vec![0u8; 128];
+    base.splice(..8, [0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0]);
+    // `A` is 1 in each five-bit letter of the maker id
+    base.splice(8..12, [0x04, 0x21, 0x01, 0x00]);
+    base.splice(54..59, [0, 0, 0, 0xff, 0]);
+    base.splice(59..70, *b"LARGE00001\n");
+    let sum = base.iter().fold(0u8, |sum, &b| sum.wrapping_add(b));
+    base.splice(127..128, [0u8.wrapping_sub(sum)]);
+    base
+}
+
+/// Puts card0 in the fixture's sysfs, with udev's path for it and a
+/// connected DP-1 whose EDID is [`edid`].
+fn card(f: &Fixture) {
+    let card = f.path("sys/class/drm/card0");
+    std::fs::create_dir_all(card.join("card0-DP-1")).expect("the card");
+    std::fs::write(card.join("dev"), "226:0\n").expect("its device number");
+    std::fs::write(card.join("card0-DP-1/status"), "connected\n").expect("its status");
+    std::fs::write(card.join("card0-DP-1/modes"), "1920x1080\n").expect("its modes");
+    std::fs::write(card.join("card0-DP-1/edid"), edid()).expect("its EDID");
+    std::fs::write(f.path("udev/data/c226:0"), "E:ID_PATH=pci-0000:00:02.0\n")
+        .expect("its udev entry");
+}
+
+/// ADR-1401 D12, the Detect row: `flow` prints each connected device's
+/// match keys under it, the strongest first, and `rule add` takes the
+/// first of them as `flow` printed it, so the new rule places the display.
+#[test]
+fn rule_add_takes_a_match_key_as_flow_prints_it() {
+    let f = fixture("match-keys");
+    card(&f);
+    f.desk();
+    let flow = f.run(&["flow"]);
+    assert_eq!(flow.status, 0, "{}{}", flow.out, flow.err);
+    let lines: Vec<&str> = flow.out.lines().collect();
+    let at = lines
+        .iter()
+        .position(|l| l.starts_with("  DP-1 (LARGE00001) "))
+        .unwrap_or_else(|| panic!("flow lists DP-1:\n{}", flow.out));
+    assert_eq!(
+        lines.get(at.saturating_add(1)..at.saturating_add(4)),
+        Some(
+            &[
+                "    edid:AAA:0x0001:LARGE00001",
+                "    connector:pci-0000:00:02.0/DP-1",
+                "    card:pci-0000:00:02.0",
+            ][..]
+        ),
+        "{}",
+        flow.out
+    );
+    let key = lines
+        .get(at.saturating_add(1))
+        .map(|l| l.trim())
+        .unwrap_or_default();
+    let added = f.run(&["rule", "add", &format!("display {key} -> desk")]);
+    assert_eq!(added.status, 0, "{}{}", added.out, added.err);
+    assert!(
+        f.draft()
+            .contains("[rules]\ndisplay edid:AAA:0x0001:LARGE00001 -> desk\ndisplay * -> desk\n"),
+        "{}",
+        f.draft()
+    );
+    // the display now goes by the new rule 1, not by `display *`
+    let again = f.run(&["flow"]).out;
+    let placed = format!(
+        "\n  DP-1 (LARGE00001) {}\n    edid:",
+        vtium_config_core::words::sent_by_rule(1)
+    );
+    assert!(again.contains(&placed), "{again}");
+    assert!(
+        again.contains("\n  1 display edid:AAA:0x0001:LARGE00001 -> desk\n"),
+        "{again}"
+    );
 }
 
 #[test]
