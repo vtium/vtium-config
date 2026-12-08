@@ -233,6 +233,37 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
     Ok(o)
 }
 
+/// Where a command line's words lead: what [`run`] does with them.
+#[derive(Debug, PartialEq, Eq)]
+enum Route {
+    /// No command: the usage.
+    Usage,
+    /// `--help`, with the topic after it if one is named.
+    Help(Option<String>),
+    /// `--version`.
+    Version,
+    /// A command, with the words after its name, which its function
+    /// reads.
+    Run(Command, Vec<String>),
+    /// A first word that names no command.
+    Unknown(String),
+}
+
+/// Where `words`, the command line's words after its options, lead.
+fn route(words: &[String]) -> Route {
+    let Some((first, rest)) = words.split_first() else {
+        return Route::Usage;
+    };
+    match first.as_str() {
+        "--help" => Route::Help(rest.first().cloned()),
+        "--version" => Route::Version,
+        other => match Command::from_name(other) {
+            Some(c) => Route::Run(c, rest.to_vec()),
+            None => Route::Unknown(other.to_owned()),
+        },
+    }
+}
+
 /// Runs the command line `args` (the program's name left out), writing to
 /// `out` and `err`; returns the exit status.
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
@@ -240,28 +271,19 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         Ok(o) => o,
         Err(Usage(why)) => return usage_error(err, &why),
     };
-    let (command, rest) = match o.words.split_first() {
-        Some((c, rest)) => (c.as_str(), rest.to_vec()),
-        None => ("", Vec::new()),
-    };
     let mut cli = Cli { o: &o, out, err };
-    match command {
-        "--help" => match rest.first() {
-            None => cli.say(crate::help::usage().trim_end()),
-            Some(topic) => match crate::help::topic(topic, cli.out) {
-                Ok(()) => 0,
-                Err(why) => {
-                    let _ = writeln!(cli.err, "{}", words::says(&why));
-                    2
-                }
-            },
+    match route(&o.words) {
+        Route::Usage | Route::Help(None) => cli.say(crate::help::usage().trim_end()),
+        Route::Help(Some(topic)) => match crate::help::topic(&topic, cli.out) {
+            Ok(()) => 0,
+            Err(why) => {
+                let _ = writeln!(cli.err, "{}", words::says(&why));
+                2
+            }
         },
-        "--version" => cli.say(concat!("vtium-config ", env!("CARGO_PKG_VERSION"))),
-        "" => cli.say(crate::help::usage().trim_end()),
-        other => match Command::from_name(other) {
-            Some(c) => cli.command(c, &rest),
-            None => cli.usage(&words::unknown_command(other)),
-        },
+        Route::Version => cli.say(concat!("vtium-config ", env!("CARGO_PKG_VERSION"))),
+        Route::Run(c, rest) => cli.command(c, &rest),
+        Route::Unknown(other) => cli.usage(&words::unknown_command(&other)),
     }
 }
 
@@ -374,6 +396,7 @@ impl Cli<'_> {
 )]
 mod tests {
     use super::*;
+    use vtium_config_core::help::words as forms;
 
     /// Every option the table lists is read by the parser, so the table
     /// root's refusal is built from is the parser's own.
@@ -387,6 +410,186 @@ mod tests {
         }
         assert!(parse_args(&["--no-such".into(), "/x".into()]).is_err());
         let _ = parse_args(&[]).unwrap();
+    }
+
+    /// A command line written as a shell splits it: words apart at
+    /// spaces, and a quoted part one word.
+    fn split(line: &str) -> Vec<OsString> {
+        let mut out = Vec::new();
+        let mut rest = line;
+        while let Some(start) = rest.find(|c: char| c != ' ') {
+            rest = rest.get(start..).unwrap_or_default();
+            let (word, after) = match rest.strip_prefix('\'') {
+                Some(quoted) => quoted.split_once('\'').unwrap_or((quoted, "")),
+                None => rest.split_once(' ').unwrap_or((rest, "")),
+            };
+            out.push(OsString::from(word));
+            rest = after;
+        }
+        out
+    }
+
+    /// One command line for each form today's help lists, keyed by the
+    /// form, with the path of the tree's node the words name; the two
+    /// library forms the help leaves out come last.
+    ///
+    /// References:
+    /// - ADR-1407 D1, "The checks": every usage form parses as it did.
+    const FORMS: &[(&str, &str)] = &[
+        (forms::FLOW_FORM, "flow --json"),
+        (forms::FLOW_FORM, "flow"),
+        (forms::DIFF_FORM, "diff"),
+        (forms::INSTALL_FORM, "install --force --overwrite"),
+        (forms::INSTALL_FORM, "install"),
+        (forms::UPDATE_FORM, "update --dry-run"),
+        (forms::GET_FORM, "get font-size"),
+        (forms::SET_FORM, "set font-size 12"),
+        (forms::SET_UNSET_FORM, "set --unset font-size"),
+        (forms::REVERT_FORM, "revert --dry-run"),
+        (forms::NEW_FORM, "new --dry-run"),
+        (
+            forms::RULE_ADD_FORM,
+            "rule add --before 2 'display * -> main'",
+        ),
+        (forms::RULE_SET_FORM, "rule set 1 'display * -> main'"),
+        (
+            forms::RULE_SET_PARTS_FORM,
+            "rule set 1 --selector S --target T",
+        ),
+        (forms::RULE_MOVE_FORM, "rule move 2 --before 1"),
+        (forms::RULE_MOVE_FORM, "rule move 2 --last"),
+        (forms::RULE_RM_FORM, "rule rm 1"),
+        (forms::HEAD_ADD_FORM, "head add main --look big"),
+        (
+            forms::HEAD_SET_FORM,
+            "head set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
+        ),
+        (forms::HEAD_RM_FORM, "head rm main"),
+        (forms::HEAD_ACTIVE_FORM, "head active main"),
+        (
+            forms::LOOK_ADD_FORM,
+            "look add big --frit F --size 12 --cell 8x16",
+        ),
+        (
+            forms::LOOK_SET_FORM,
+            "look set big --name b --size 14 --palette P --vtlook V",
+        ),
+        (forms::LOOK_RM_FORM, "look rm big --force"),
+        (forms::DRAFT_LIST_FORM, "draft list"),
+        (forms::DRAFT_NEW_FORM, "draft new work --from empty"),
+        (forms::DRAFT_NEW_FORM, "draft new"),
+        (forms::DRAFT_SWITCH_FORM, "draft switch work"),
+        (forms::DRAFT_RENAME_FORM, "draft rename work home"),
+        (forms::DRAFT_RM_FORM, "draft rm work"),
+        (forms::DRAFT_RM_FORM, "draft rm"),
+        (forms::HISTORY_FORM, "history"),
+        (forms::RESTORE_FORM, "restore 2 --apply --dry-run"),
+        (
+            forms::RESTORE_DEFAULT_FORM,
+            "restore --default --yes --dry-run",
+        ),
+        (forms::LIBRARY_LIST_FORM, "library list"),
+        (forms::LIBRARY_ADD_FORM, "library add look big"),
+        (forms::LIBRARY_ADD_FORM, "library add head main"),
+        (forms::LIBRARY_TAKE_FORM, "library take look big"),
+        (forms::LIBRARY_TAKE_FORM, "library take head main"),
+        (forms::LIBRARY_RM_FORM, "library rm look big"),
+        (forms::LIBRARY_RM_FORM, "library rm head main"),
+        (forms::LIBRARY_RM_FORM, "library rm rule 1"),
+        (forms::EDIT_FORM, "edit --install"),
+        (forms::FONTS_FORM, "fonts"),
+        (forms::FONTS_FILES_FORM, "fonts --files"),
+        (
+            forms::FONTS_INSTALL_SYSTEM_FORM,
+            "fonts --install-system a.ttf --replace",
+        ),
+        (forms::CHECK_FORM, "check x.vtfrit"),
+        (
+            forms::NEW_FRIT_FORM,
+            "new-frit a.ttf b.ttf --name N --cell 8x16 --size 12 --layer L",
+        ),
+        (
+            forms::NEW_FRIT_FROM_FORM,
+            "new-frit --from f.vtfrit --name N",
+        ),
+        (forms::NEW_FRIT_TEMPLATE_FORM, "new-frit --template"),
+        (forms::NEW_FRIT_ASK_FORM, "new-frit"),
+        (forms::TUI_FORM, "tui"),
+        (
+            forms::TUI_MACRO_FORM,
+            "tui --macro m.vtmacro --macro-debug d",
+        ),
+        (forms::TUI_MACRO_INPUT_FORM, "tui --macro -"),
+        (forms::TUI_MACRO_LIVE_FORM, "tui --macro m.vtmacro --live"),
+        (forms::REMOVE_FRIT_FORM, "remove-frit F"),
+        (
+            forms::ACTIVATE_FORM,
+            "activate a.ttf b.ttf --dry-run --install",
+        ),
+        (
+            forms::ACTIVATE_NEEDED_FORM,
+            "activate --needed --dry-run --install",
+        ),
+        (
+            forms::DEACTIVATE_FORM,
+            "deactivate a.ttf --dry-run --install",
+        ),
+        (forms::ACTIVE_FORM, "active"),
+        (forms::PREVIEW_FORM, "preview a.ttf --size 12"),
+        (forms::USE_FRIT_FORM, "use-frit F"),
+        (forms::APPLY_FORM, "apply /tmp/d"),
+        (forms::ACTIVATE_SHIPPED_FORM, "activate-shipped"),
+        (
+            forms::REPORT_FORM,
+            "report --save=x.txt --lines 5 --previous-boot",
+        ),
+        (forms::REPORT_FORM, "report --save"),
+        ("library add rule N", "library add rule 2"),
+        ("library take rule N", "library take rule 1"),
+    ];
+
+    /// Where today's parser sent a command line: the command its first
+    /// word names, with every word after it, which the command's own
+    /// function read.
+    fn today(args: &[OsString]) -> Route {
+        let o = parse_args(args).unwrap();
+        let (first, rest) = o.words.split_first().unwrap();
+        Route::Run(Command::from_name(first).unwrap(), rest.to_vec())
+    }
+
+    /// Every form today's help lists parses to the command it ran before,
+    /// which gets the same words, the global options before it included.
+    ///
+    /// References:
+    /// - ADR-1407 D1, "The checks", and D10: no command line changes
+    ///   meaning.
+    #[test]
+    fn every_form_today_s_help_lists_parses_as_it_did() {
+        for topic in crate::help::topics() {
+            for f in topic.forms {
+                assert!(
+                    FORMS.iter().any(|(form, _)| *form == f.synopsis),
+                    "no command line for the form {}",
+                    f.synopsis
+                );
+            }
+        }
+        for (form, line) in FORMS {
+            for options in ["", "--configdir /c --sudo doas "] {
+                let args = split(&format!("{options}{line}"));
+                let o = parse_args(&args).unwrap_or_else(|Usage(why)| panic!("{line}: {why}"));
+                assert_eq!(route(&o.words), today(&args), "{form}: {line}");
+            }
+        }
+        let route_of = |line: &str| route(&parse_args(&split(line)).unwrap().words);
+        assert_eq!(route_of(""), Route::Usage);
+        assert_eq!(route_of("--help"), Route::Help(None));
+        assert_eq!(
+            route_of("--help library"),
+            Route::Help(Some("library".to_owned()))
+        );
+        assert_eq!(route_of("--version"), Route::Version);
+        assert_eq!(route_of("libary list"), Route::Unknown("libary".to_owned()));
     }
 
     /// Root runs `report` and its parts that only root reads, but never
