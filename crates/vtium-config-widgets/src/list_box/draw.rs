@@ -1,6 +1,7 @@
 //! The list box as it is drawn: a box of light lines, a choice on each
 //! row inside, `●` before the line's choice now and `○` before the rest,
-//! and the highlighted row in reverse video. Where choices are hidden
+//! and the highlighted row in reverse video. The rows a choice shows under
+//! itself are grey and indented past its text. Where choices are hidden
 //! above the rows shown, the top border says how many, as `↑ 12 more`,
 //! and the foot says how many are below, as `↓ 3 more`. Where the box
 //! scrolls, the foot ends with `[Ctrl+F] Search`, which a click opens. Without color the marks, the counts and the reverse video say
@@ -17,7 +18,7 @@
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 
-use super::{AROUND, ListBox, Places};
+use super::{AROUND, ListBox, Places, UNDER_INDENT};
 use crate::canvas;
 use crate::color::Style;
 use crate::roles::Role;
@@ -62,12 +63,14 @@ impl ListBox {
         color: bool,
     ) -> Places {
         let places = self.places(choices, rect);
+        let lines = self.lines(choices, rect);
         let rect = rect.intersection(buf.area);
         if rect.width < 2 || rect.height < 2 {
             return places;
         }
         let row = Role::Row.style(color);
         let highlight = Role::RowHighlight.style(color);
+        let grey = Role::Dim.style(color);
         let inner = usize::from(rect.width.saturating_sub(2));
         for y in rect.top()..rect.bottom() {
             for x in rect.left()..rect.right() {
@@ -78,9 +81,10 @@ impl ListBox {
             }
         }
         let first = self.settled(choices, rect);
+        let heads = lines.iter().filter(|l| l.under.is_none()).count();
         let below = self
             .showable(choices)
-            .saturating_sub(first.saturating_add(places.rows.len()));
+            .saturating_sub(first.saturating_add(heads));
         let above = (first > 0).then(|| words::more_above(first));
         let below = (below > 0).then(|| words::more_below(below));
         let top = border('┌', '┐', inner, above.as_deref(), None);
@@ -93,21 +97,33 @@ impl ListBox {
             put(buf, rect.right().saturating_sub(1), y, "│", row);
         }
         let current = choices.current();
-        for (place, choice) in &places.rows {
-            let mark = if current == Some(*choice) {
-                '●'
-            } else {
-                '○'
+        for line in &lines {
+            let (text, style) = match line.under {
+                Some(u) => {
+                    let under = choices.under(line.choice);
+                    let text = under.get(u).map_or("", |t| t.as_ref());
+                    let indent = " ".repeat(AROUND.saturating_sub(1).saturating_add(UNDER_INDENT));
+                    let room = inner.saturating_sub(AROUND).saturating_sub(UNDER_INDENT);
+                    (format!("{indent}{}", canvas::fit(text, room)), grey)
+                }
+                None => {
+                    let mark = if current == Some(line.choice) {
+                        '●'
+                    } else {
+                        '○'
+                    };
+                    let text =
+                        canvas::fit(&choices.text(line.choice), inner.saturating_sub(AROUND));
+                    let style = if line.choice == self.highlight {
+                        highlight
+                    } else {
+                        row
+                    };
+                    (format!(" {mark} {text}"), style)
+                }
             };
-            let text = canvas::fit(&choices.text(*choice), inner.saturating_sub(AROUND));
-            let line = format!(" {mark} {text}");
-            let line = format!("{line:<inner$}");
-            let style = if *choice == self.highlight {
-                highlight
-            } else {
-                row
-            };
-            put(buf, place.x, place.y, &line, style);
+            let text = format!("{text:<inner$}");
+            put(buf, line.rect.x, line.rect.y, &text, style);
         }
         places
     }

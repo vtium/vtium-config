@@ -10,7 +10,8 @@
 //! finds its place in the area the tab gives it, under the line, or above
 //! it when the rows below cannot hold every choice and the rows above
 //! can. Where neither side holds them all, the larger side does, and the
-//! box scrolls. Drawing takes the state read-only, and keeps the
+//! box scrolls. A choice may show rows of its own under it, such as the
+//! devices a value matches, which scroll with it and act on it. Drawing takes the state read-only, and keeps the
 //! highlight in sight in whatever place it is given. [`ListBox::places`]
 //! gives the place of each row drawn, so a click lands on what it hits,
 //! from the same layout the drawing uses.
@@ -92,7 +93,8 @@ pub struct ListBox {
     /// The first of the choices shown, counted among those the filter
     /// keeps.
     offset: usize,
-    /// The widest choice's cells.
+    /// The widest choice's cells, or the widest row under a choice with
+    /// its indent.
     widest: usize,
     filter: Option<Search>,
 }
@@ -101,12 +103,32 @@ pub struct ListBox {
 /// mark and a blank before it, and a blank after it.
 const AROUND: usize = 4;
 
+/// The cells a row under a choice is indented past the choice's text.
+const UNDER_INDENT: usize = 2;
+
+/// One row of a drawn list box: where it is, the choice it belongs to,
+/// and which of the choice's rows under it it is, `None` for the choice's
+/// own row.
+struct Line {
+    rect: Rect,
+    choice: usize,
+    under: Option<usize>,
+}
+
 impl ListBox {
     /// The list box of the node `node` opened on `choices`, with the
     /// highlight on the line's choice now, or on the first.
     pub fn open<C>(node: &'static str, choices: &dyn Choices<C>) -> ListBox {
         let widest = (0..choices.count())
-            .map(|c| canvas::cells(&choices.text(c)))
+            .map(|c| {
+                let under = choices
+                    .under(c)
+                    .iter()
+                    .map(|u| canvas::cells(u).saturating_add(UNDER_INDENT))
+                    .max()
+                    .unwrap_or(0);
+                canvas::cells(&choices.text(c)).max(under)
+            })
             .max()
             .unwrap_or(0);
         ListBox {
@@ -259,29 +281,60 @@ impl ListBox {
         Outcome::Moved
     }
 
-    /// The place of each part of the box drawn in `rect`.
+    /// The place of each part of the box drawn in `rect`. A row under a
+    /// choice is a place of that choice.
     pub fn places<C>(&self, choices: &dyn Choices<C>, rect: Rect) -> Places {
-        let inner = Rect::new(
-            rect.x.saturating_add(1),
-            rect.y.saturating_add(1),
-            rect.width.saturating_sub(2),
-            rect.height.saturating_sub(2),
-        );
-        let first = self.settled(choices, rect);
-        let rows = (0..inner.height)
-            .filter_map(|r| {
-                let choice = self.choice_at(first.saturating_add(usize::from(r)), choices)?;
-                Some((
-                    Rect::new(inner.x, inner.y.saturating_add(r), inner.width, 1),
-                    choice,
-                ))
-            })
+        let rows = self
+            .lines(choices, rect)
+            .into_iter()
+            .map(|l| (l.rect, l.choice))
             .collect();
         let search = self
             .offers_search(choices, rect)
             .then(|| draw::search_place(rect))
             .flatten();
         Places { rect, rows, search }
+    }
+
+    /// Each row the box drawn in `rect` shows inside its border, from the
+    /// settled offset down: each choice's own row, then the rows under it,
+    /// as many as fit.
+    fn lines<C>(&self, choices: &dyn Choices<C>, rect: Rect) -> Vec<Line> {
+        let inner = Rect::new(
+            rect.x.saturating_add(1),
+            rect.y.saturating_add(1),
+            rect.width.saturating_sub(2),
+            rect.height.saturating_sub(2),
+        );
+        let room = usize::from(inner.height);
+        let mut out: Vec<Line> = Vec::new();
+        let mut i = self.settled(choices, rect);
+        while out.len() < room {
+            let Some(choice) = self.choice_at(i, choices) else {
+                break;
+            };
+            let under = choices.under(choice).len();
+            for u in std::iter::once(None).chain((0..under).map(Some)) {
+                if out.len() >= room {
+                    break;
+                }
+                let y = u16::try_from(out.len()).unwrap_or(u16::MAX);
+                out.push(Line {
+                    rect: Rect::new(inner.x, inner.y.saturating_add(y), inner.width, 1),
+                    choice,
+                    under: u,
+                });
+            }
+            i = i.saturating_add(1);
+        }
+        out
+    }
+
+    /// The rows the `i`th of the choices the box can show takes: its own
+    /// and those under it.
+    fn block<C>(&self, i: usize, choices: &dyn Choices<C>) -> usize {
+        self.choice_at(i, choices)
+            .map_or(1, |c| choices.under(c).len().saturating_add(1))
     }
 
     /// The choice that the filter's `i`th match is, or the `i`th choice
@@ -309,19 +362,39 @@ impl ListBox {
     }
 
     /// The offset that keeps the highlight in sight in `rect`, from the
-    /// offset the state holds, without changing the state.
+    /// offset the state holds, without changing the state. The highlighted
+    /// choice shows with its rows under it where they fit, and else at the
+    /// top, with as many of them as fit. The box shows no blank row below
+    /// its last choice while choices are hidden above.
     fn settled<C>(&self, choices: &dyn Choices<C>, rect: Rect) -> usize {
         let rows = shown_rows(rect).max(1);
         let len = self.showable(choices);
+        // the first of the choices before `to` that fit in the rows with
+        // every choice after it up to `to`, going no higher than `floor`
+        let fits_from = |to: usize, floor: usize| -> usize {
+            let mut from = to;
+            let mut used = 0usize;
+            while let Some(before) = from.checked_sub(1).filter(|b| *b >= floor) {
+                let more = used.saturating_add(self.block(before, choices));
+                if more > rows {
+                    break;
+                }
+                used = more;
+                from = before;
+            }
+            from
+        };
         let mut offset = self.offset;
         if let Some(at) = self.highlight_at() {
             if at < offset {
                 offset = at;
-            } else if at >= offset.saturating_add(rows) {
-                offset = at.saturating_add(1).saturating_sub(rows);
+            } else {
+                offset = fits_from(at.saturating_add(1), offset).min(at);
             }
         }
-        offset.min(len.saturating_sub(rows))
+        // no blank rows below the last choice while choices are hidden
+        // above
+        offset.min(fits_from(len, 0))
     }
 
     /// Takes the settled offset as the state's own.
