@@ -482,6 +482,21 @@ impl Player {
                     Ok(Turn::Done) => continue,
                     Err(why) => return self.fail(app, line, &current, &why),
                 },
+                Some(Work::Scroll(mut scroll)) => match scroll.next(app) {
+                    Ok(Turn::Press(press)) => {
+                        self.work.push_front(Work::Scroll(scroll));
+                        self.work.push_front(Work::Key(press));
+                        continue;
+                    }
+                    Ok(Turn::Then(work)) => {
+                        for w in work.into_iter().rev() {
+                            self.work.push_front(w);
+                        }
+                        continue;
+                    }
+                    Ok(Turn::Done) => continue,
+                    Err(why) => return self.fail(app, line, &current, &why),
+                },
                 Some(Work::Erase(mut erase)) => match erase.next(app) {
                     Ok(Some(press)) => {
                         self.work.push_front(Work::Erase(erase));

@@ -433,20 +433,14 @@ pub fn find(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
     look(app, screen, label, Among::Everything)?.ok_or_else(|| words::no_label(label))
 }
 
-/// Finds `label` on `app`'s screen as `Choose` looks for it: in an open
-/// menu, on the action bar, then in the viewer. The menus and tabs of
-/// the top row are no choice, so a tab's name there never hides a line
-/// of the viewer that begins with the same words.
-pub fn find_choice(app: &App, screen: &Screen, label: &str) -> Result<Found, String> {
-    look(app, screen, label, Among::Choices)?.ok_or_else(|| words::no_choice(label))
-}
-
 /// The places a search for a label reaches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Among {
     /// Every place a click reaches.
     Everything,
-    /// Every place but the menus and tabs of the top row.
+    /// Every place but the menus and tabs of the top row, where `Choose`
+    /// looks: those name places to go to, so a tab's name there never
+    /// hides a line of the viewer that begins with the same words.
     Choices,
     /// The items of an open menu and the buttons of the action bar, the
     /// places a key reaches while a list box over the viewer takes the

@@ -163,6 +163,24 @@ pub fn no_label(label: &str) -> String {
     format!("the screen shows no {label:?} to click.")
 }
 
+/// Why `Click` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_click(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to click, with the highlight moved to either end of the list."
+    )
+}
+
+/// Why `Choose` failed: the screen shows no `label`, and moving the
+/// highlight to each end of the viewer's list did not bring it into
+/// sight.
+pub fn nowhere_to_choose(label: &str) -> String {
+    format!(
+        "the screen shows no {label:?} to choose, with the highlight moved to either end of the list."
+    )
+}
+
 /// Why `Choose` failed: no menu item, button or line on the screen is
 /// `label`.
 pub fn no_choice(label: &str) -> String {
