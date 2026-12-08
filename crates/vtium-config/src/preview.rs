@@ -20,7 +20,7 @@ use crate::places::Paths;
 use crate::serve::FritText;
 use crate::specimen::{PICTURE_MAX, Sample, Summary, pixel_height};
 use crate::words;
-use vtium_config_widgets::input::Reply;
+use vtium_config_terminal::reply::Reply;
 
 /// The size a font is previewed at when nothing names one.
 pub const POINTS: u32 = 12;
@@ -61,21 +61,16 @@ fn frit_for(paths: &Paths, font: &str) -> Result<FritText, String> {
 }
 
 /// Whether the controlling terminal answers kitty graphics' query before
-/// DA1, asked in raw mode within [`crate::switch::WAIT`].
+/// DA1, asked in raw mode within [`vtium_config_terminal::raw::WAIT`].
 fn draws_pictures() -> bool {
+    use vtium_config_terminal::raw::{Raw, ask, deadline};
     let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else {
         return false;
     };
-    let query = format!(
-        "\x1b_Gi={},s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\",
-        vtium_config_tui::live::queue::QUERY_ID
-    );
-    crate::switch::Raw::new(&tty)
-        .and_then(|_raw| {
-            let deadline = crate::switch::deadline();
-            crate::switch::ask(&mut &tty, query.as_bytes(), deadline)
-        })
-        .is_ok_and(|replies| replies.contains(&Reply::Graphics(true)))
+    let query = vtium_config_terminal::query::graphics(vtium_config_tui::live::queue::QUERY_ID);
+    Raw::new(&tty)
+        .and_then(|_raw| ask(&mut &tty, &query, deadline()))
+        .is_ok_and(|answers| answers.replies.contains(&Reply::Graphics(true)))
 }
 
 /// A summary's words: the cell, the grid where a display was measured,

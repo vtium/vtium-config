@@ -7,8 +7,14 @@
 //! environment, a Chinese, Japanese or Korean locale, or a `TERM` that is
 //! unset, `dumb`, a monochrome VT or a terminfo name's monochrome form
 //! (`-m`, `-mono`). It follows the color depth the environment reports
-//! ([`Depth`]), and takes the narrow form below [`Form::Wide`]'s width. It
-//! is static: no motion, and nothing waits on it.
+//! ([`Depth`]), and takes the narrow form below [`Form::Wide`]'s width.
+//! Before it draws, it asks the terminal what it is, and a vtium console
+//! draws direct color. It is static: no motion, and nothing waits on it.
+//!
+//! References:
+//! - ADR-1407 D5: the banner probes the terminal before it prints.
+//! - ADR-1407 D7: the banner keeps its own rules for when it shows, and
+//!   reads its color depth through vtium-config-terminal.
 //!
 //! The art is a picture of pixels at twice the cell's resolution each
 //! way, painted from the data below and drawn two colors a cell.
@@ -17,24 +23,20 @@ use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::io::{IsTerminal, Write};
 
+use vtium_config_terminal::env::Env;
+use vtium_config_terminal::probe::{Level, probe};
+
 /// The flag that once turned the banner off. No command shows the banner
 /// by default now, so it does nothing; vtium-config still accepts it for
 /// the scripts that pass it.
 pub const OFF: &str = "--no-banner";
 
-/// The colors the terminal reports it draws.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Depth {
-    /// `COLORTERM=truecolor` or `24bit`, or a `TERM` ending `-direct`.
-    TrueColor,
-    /// A `TERM` naming `256color`.
-    Indexed256,
-    /// `TERM=linux`, and any other color terminal: the 16 ANSI colors,
-    /// dithered, and drawn with the half blocks and shades the Linux
-    /// console's built-in font holds, `▀ ▄ ▌ ▐ █ ░ ▒ ▓`. The other depths
-    /// draw with the quadrants too, U+2580 to U+259F.
-    Ansi16,
-}
+/// The colors the terminal reports it draws, as vtium-config-terminal reads
+/// them from the environment. At [`Depth::Ansi16`] the banner dithers the
+/// 16 ANSI colors and draws with the half blocks and shades the Linux
+/// console's built-in font holds, `▀ ▄ ▌ ▐ █ ░ ▒ ▓`. The other depths draw
+/// with the quadrants too, U+2580 to U+259F.
+pub use vtium_config_terminal::env::Depth;
 
 /// The banner's size.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,7 +78,7 @@ pub fn plan(terminal: Terminal, env: &dyn Fn(&str) -> Option<OsString>) -> Optio
         return None;
     }
     let set = |name: &str| env(name).filter(|v| !v.is_empty());
-    if set("NO_COLOR").is_some() || set("DPKG_MAINTSCRIPT_NAME").is_some() {
+    if set("DPKG_MAINTSCRIPT_NAME").is_some() {
         return None;
     }
     // The block elements are East Asian Ambiguous: a terminal set up for
@@ -91,25 +93,10 @@ pub fn plan(terminal: Terminal, env: &dyn Fn(&str) -> Option<OsString>) -> Optio
     if matches!(language, Some("zh" | "ja" | "ko")) {
         return None;
     }
-    let term = set("TERM")?.to_string_lossy().into_owned();
-    let monochrome_vt = term
-        .strip_prefix("vt")
-        .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()));
-    let monochrome = term.ends_with("-m") || term.ends_with("-mono");
-    if term == "dumb" || monochrome_vt || monochrome {
-        return None;
-    }
-    let linux = term == "linux" || term.starts_with("linux-");
-    let truecolor = set("COLORTERM").is_some_and(|c| c == "truecolor" || c == "24bit");
-    let depth = if linux {
-        Depth::Ansi16
-    } else if truecolor || term.ends_with("-direct") {
-        Depth::TrueColor
-    } else if term.contains("256color") {
-        Depth::Indexed256
-    } else {
-        Depth::Ansi16
-    };
+    // NO_COLOR, a TERM that names no terminal and a monochrome TERM give
+    // no depth, and keep the picture out
+    let depth =
+        Env::from_fn(&|name| env(name).map(|v| v.to_string_lossy().into_owned())).depth()?;
     let columns = terminal
         .columns
         .or_else(|| set("COLUMNS")?.to_str()?.parse().ok())
@@ -133,7 +120,10 @@ pub fn about(out: &mut dyn Write) {
             .filter(|&c| c > 0),
     };
     let text = match plan(terminal, &|name| std::env::var_os(name)) {
-        Some(plan) => format!("{}{}\n", render(plan), crate::words::PURPOSE),
+        Some(plan) => {
+            let plan = deepened(plan, probe(&Env::current()).level);
+            format!("{}{}\n", render(plan), crate::words::PURPOSE)
+        }
         None => format!(
             "{}\n{}\n",
             crate::words::name_version(env!("CARGO_PKG_VERSION")),
@@ -142,6 +132,20 @@ pub fn about(out: &mut dyn Write) {
     };
     let _ = out.write_all(text.as_bytes());
     let _ = out.flush();
+}
+
+/// `plan` on a terminal of `level`: a vtium console draws direct color,
+/// whatever `COLORTERM` says, since `sudo` and `ssh` often drop the
+/// variable on the way. The probe never turns the banner off: when
+/// and how deep [`plan`] draws stays the banner's own rule.
+fn deepened(plan: Plan, level: Level) -> Plan {
+    match level {
+        Level::Native => Plan {
+            depth: Depth::TrueColor,
+            ..plan
+        },
+        Level::Partial | Level::Bare => plan,
+    }
 }
 
 /// The banner `plan` draws: a blank line, the kicker, the art, the tagline

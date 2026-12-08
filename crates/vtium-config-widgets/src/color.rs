@@ -409,11 +409,8 @@ pub mod palette {
 /// non-empty `NO_COLOR`, and not on a terminal that names no color, a
 /// `TERM` that is unset or `dumb`.
 pub fn enabled(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    let set = |name: &str| env(name).filter(|v| !v.is_empty());
-    if set("NO_COLOR").is_some() {
-        return false;
-    }
-    set("TERM").is_some_and(|t| t != "dumb")
+    let env = vtium_config_terminal::env::Env::from_fn(env);
+    !env.no_color() && env.names_a_terminal()
 }
 
 #[cfg(test)]
