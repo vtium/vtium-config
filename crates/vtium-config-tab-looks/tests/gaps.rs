@@ -6,7 +6,8 @@
 //! another vtlook, the look `default` is used by each terminal that names
 //! no look, Space asks before it deactivates the pointer theme that
 //! vtium.conf's top level names, and `r` refuses to remove a font set of
-//! vtium's catalog, as `remove-frit` does.
+//! vtium's catalog, as `remove-frit` does, in a line that fits the message
+//! line with F1's full refusal behind it.
 //!
 //! References:
 //! - ADR-1403 D11, "The list box": a line's choices, the look's own value among them.
@@ -17,13 +18,14 @@ mod common;
 
 use common::{act, apply, go_to, machines, one_change, screen};
 use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
-use vtium_config_core::ui::{Command, Request, Shared};
-use vtium_config_core::{commands, fixture, fontset};
+use vtium_config_core::ui::{Command, Message, Request, Shared};
+use vtium_config_core::{commands, fixture, fontset, switch};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::card::{self, Line};
 use vtium_config_tab_looks::forms;
 use vtium_config_tab_looks::list::{self, Item};
 use vtium_config_tab_looks::words;
+use vtium_config_widgets::canvas;
 use vtium_config_widgets::tab::Choices;
 
 /// The name of the first look on `shared`.
@@ -325,11 +327,47 @@ fn r_takes_a_draft_s_new_font_set_back_out_and_refuses_a_built_in_font() {
     }
 }
 
+/// The cells a message line holds at 80 columns: the frame draws a
+/// message one column in from the screen's left edge, and cuts a longer
+/// one with `…`.
+const MESSAGE_CELLS: usize = 79;
+
+/// Each font set of vtium's catalog on the fresh machine, the one test
+/// machine with a catalog, and the file that holds it.
+fn catalog(shared: &Shared) -> Vec<(String, std::path::PathBuf)> {
+    let frits = fontset::frits_dir(shared).expect("the fresh machine's font sets' directory");
+    let mut sets = Vec::new();
+    for category in switch::CATEGORIES {
+        let Ok(files) = std::fs::read_dir(frits.join(category)) else {
+            continue;
+        };
+        for file in files.flatten() {
+            let path = file.path();
+            if path.extension().is_some_and(|e| e == "vtfrit")
+                && let Some(name) = path.file_stem().and_then(|s| s.to_str())
+            {
+                sets.push((name.to_owned(), path.clone()));
+            }
+        }
+    }
+    assert!(!sets.is_empty(), "the catalog at {}", frits.display());
+    sets
+}
+
+/// The one message `made` says, where it changes nothing else.
+fn said(made: &[Command]) -> &Message {
+    match made {
+        [Command::Change(vtium_config_core::ui::Change::Say(m))] => m,
+        other => panic!("one message and no change: {other:?}"),
+    }
+}
+
 /// `r` on a font set of vtium's catalog, which a category folder of the
-/// font sets' directory holds, changes nothing, and the message line says
-/// why in the words `remove-frit` refuses the set in. A save would remove
-/// nothing, since an install removes a font set only from the font sets'
-/// directory itself.
+/// font sets' directory holds, changes nothing. The message line says in
+/// one line that the set ships with vtium, and F1 opens the words
+/// `remove-frit` refuses the set in, which name its file. A save would
+/// remove nothing, since an install removes a font set only from the font
+/// sets' directory itself.
 ///
 /// References:
 /// - ADR-1403 D8, "Every font set change is kept at once": the changes vtium-config refuses.
@@ -346,10 +384,50 @@ fn r_refuses_a_font_set_of_the_catalog_in_the_words_remove_frit_refuses_it_in() 
     screen(&tab, &shared, 100, 30, true);
     go_to(&mut tab, &shared, |i| *i == Item::FontSet(name.into()));
     let made = act(&mut tab, &shared, "r.view.looks");
-    match made.as_slice() {
-        [Command::Change(vtium_config_core::ui::Change::Say(m))] => assert_eq!(m.line, why),
-        other => panic!("r on {name} says why and changes nothing: {other:?}"),
-    }
+    let m = said(&made);
+    assert_eq!(m.line, forms::words::cannot_remove_shipped_set(name));
+    assert_eq!(m.more.as_deref(), Some(why.as_str()));
     apply(&mut shared, &made);
     assert_eq!(shared.document().content(), &before);
+}
+
+/// `r`'s refusal of each font set of vtium's catalog fits the message line
+/// at 80 columns, its key hint `[F1]` included, where the refusal of
+/// `remove-frit` breaks off partway through the set's path. The path
+/// shows only behind F1.
+///
+/// References:
+/// - crates/AGENTS.md, "Strings on screen", rule 7: a message is one line at 80 columns, and the rest moves behind a key.
+#[test]
+fn r_s_refusal_of_each_set_of_the_catalog_fits_the_message_line_at_80_columns() {
+    let shared = fixture::fresh::shared();
+    let sets = catalog(&shared);
+    let longest = sets
+        .iter()
+        .max_by_key(|(_, path)| path.as_os_str().len())
+        .expect("a set of the catalog");
+    for (name, path) in &sets {
+        let made = forms::remove::font_set(&shared, name);
+        let m = said(&made);
+        let more = m.more.as_deref().unwrap_or_default();
+        assert!(
+            canvas::cells(&m.line) <= MESSAGE_CELLS && m.line.contains("[F1]"),
+            "{name}: {:?}, {} cells",
+            m.line,
+            canvas::cells(&m.line)
+        );
+        assert!(
+            more.contains(&path.display().to_string()),
+            "{name}: F1 names {}: {more:?}",
+            path.display()
+        );
+    }
+    let (name, path) = longest;
+    let refusal = commands::removal_refusal(fontset::frits_dir(&shared), name)
+        .expect("remove-frit refuses the set");
+    assert!(
+        canvas::cells(&refusal) > MESSAGE_CELLS,
+        "the refusal of {name}, at {}, fits the line itself, so this test proves nothing",
+        path.display()
+    );
 }

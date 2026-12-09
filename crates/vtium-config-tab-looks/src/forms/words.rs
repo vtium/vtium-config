@@ -121,6 +121,12 @@ pub fn new_set_taken_back(name: &str) -> String {
     format!("The new font set {name} is taken back out of the configuration.")
 }
 
+/// Why `r` cannot remove a font set that ships with vtium, on the message
+/// line. F1 opens the refusal of `remove-frit`, which names the set's file.
+pub fn cannot_remove_shipped_set(name: &str) -> String {
+    format!("{name} ships with vtium, so it cannot be removed. [F1] says more.")
+}
+
 /// Why `r` cannot remove a font set that is neither installed nor added.
 pub fn cannot_remove(name: &str) -> String {
     format!("No font set named {name} is installed or added, so there is nothing to remove.")

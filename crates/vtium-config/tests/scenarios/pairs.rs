@@ -19,8 +19,9 @@
 //!
 //! Beside a link's pair, [`REFUSED`] may list a change that the key and
 //! the command both refuse, such as the removal of a font set of vtium's
-//! catalog. There each copy's store stays as it was, and the message line
-//! says why in the words the command writes to its standard error.
+//! catalog. There each copy's store stays as it was, and the text that F1
+//! opens behind the message line says why in the words the command writes
+//! to its standard error.
 //!
 //! References:
 //! - ADR-1407 D1, "The same operation reads the same in both": a command
@@ -942,7 +943,8 @@ fn compare(pair: &Pair) -> Result<(), String> {
 
 /// Runs `pair`, a change that the key and the command both refuse, on two
 /// fresh copies; why, where either copy's store changes, the command does
-/// not exit 1, or the key's message line and the command's error differ.
+/// not exit 1, the text behind the key's message line and the command's
+/// error differ, or F1 does not open that text.
 fn refused(pair: &Pair) -> Result<(), String> {
     let name = format!("{}--{}--refused", pair.row, pair.command);
     let by_key = Home::new(&name, "key");
@@ -974,19 +976,29 @@ fn refused(pair: &Pair) -> Result<(), String> {
         why.push_str("the command changes the store:\n");
         why.push_str(&differ_as(("after", &command), ("before", &command_before)));
     }
-    let said = sim
+    let more = sim
         .app
         .shared()
         .message
         .as_ref()
-        .map(|m| by_key.unrooted(&m.line));
+        .and_then(|m| m.more.clone());
+    let said = more.as_deref().map(|m| by_key.unrooted(m));
     let wrote = err
         .strip_prefix("vtium-config: ")
         .and_then(|e| e.strip_suffix('\n'))
         .map(|e| by_command.unrooted(e));
     if said.is_none() || said != wrote {
         why.push_str(&format!(
-            "the key says {said:?}, and the command {wrote:?}\n"
+            "the text F1 opens behind the key's message is {said:?}, and the command says {wrote:?}\n"
+        ));
+    }
+    sim.press(crate::explore::press_of("F1"));
+    let sheet: String = sim.screen().concat().split_whitespace().collect();
+    let behind: String = more.unwrap_or_default().split_whitespace().collect();
+    if sim.app.node() != "any.about" || !sheet.replace('│', "").contains(&behind) {
+        why.push_str(&format!(
+            "F1 opens {} and not the text behind the message line\n",
+            sim.app.node()
         ));
     }
     if why.is_empty() {
