@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use vtium_config_widgets::contract;
 
+use crate::help::card::{self, Ask};
 use crate::help::{self, Command};
 use crate::words;
 
@@ -33,6 +34,10 @@ struct Options {
     helper: Option<PathBuf>,
     root: Option<PathBuf>,
     words: Vec<String>,
+    /// How many of [`Options::words`] came before `--`: the words after it
+    /// are the command's own, so `help`, `--help` and `-h` there ask for
+    /// nothing.
+    before_dashes: Option<usize>,
 }
 
 impl Options {
@@ -216,6 +221,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
             // It once turned the banner off; it does nothing now, and scripts still pass it.
             crate::banner::OFF => {}
             "--" => {
+                o.before_dashes = Some(o.words.len());
                 for rest in it.by_ref() {
                     o.words.push(text(rest)?);
                 }
@@ -225,7 +231,7 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
             a if a.starts_with('-')
                 && a != "-"
                 && o.words.is_empty()
-                && !matches!(a, "--help" | "--version") =>
+                && !matches!(a, "--help" | "-h" | "--version") =>
             {
                 return Err(Usage(words::unknown_option(a)));
             }
@@ -238,10 +244,8 @@ fn parse_args(args: &[OsString]) -> Result<Options, Usage> {
 /// Where a command line's words lead: what [`run`] does with them.
 #[derive(Debug, PartialEq, Eq)]
 enum Route {
-    /// No command: the usage.
-    Usage,
-    /// `--help`, with the topic after it if one is named.
-    Help(Option<String>),
+    /// Help: a node's card, a topic, or the words that name no node.
+    Help(Ask),
     /// `--version`.
     Version,
     /// A command: the node of the command tree the words reached, as
@@ -256,26 +260,63 @@ enum Route {
     Unknown(String),
 }
 
-/// Where `words`, the command line's words after its options, lead. The
-/// command line walks the command tree word by word, as far as the words
-/// name nodes. A leaf runs the function the tree binds it to. A node with
-/// children that the words stop at runs its top command's function, which
-/// says what it lacks, as a word of the command did before the tree.
+/// Whether `word` asks for help wherever it stands among a node's words.
+fn is_help_option(word: &str) -> bool {
+    matches!(word, "--help" | "-h")
+}
+
+/// Where `words`, the command line's words after its options, lead, when
+/// the first `before_dashes` of them came before `--`. No words, or an
+/// empty first word as a script's empty `"$CMD"` gives, ask for the root
+/// card. `--help` or `-h` among the words before `--`, `help` first, or
+/// `help` right after the words that name a node ask for a card: the card
+/// of the node the other words name. Otherwise the command line walks
+/// the command tree word by word, as far as the words name nodes. A leaf
+/// runs the function the tree binds it to. A node with children that the
+/// words stop at runs its top command's function, which says what it
+/// lacks, as a word of the command did before the tree.
 ///
 /// References:
 /// - ADR-1407 D1, "What the tree gives": dispatch walks the tree word by
 ///   word and runs the node it ends on.
-fn route(words: &[String]) -> Route {
+/// - ADR-1407 D2: the ways to ask for a card, and `help` as a word only
+///   where a command would be.
+fn route(words: &[String], before_dashes: Option<usize>) -> Route {
+    let root = || {
+        contract::command_root().map_or_else(
+            || Route::Unknown(String::new()),
+            |r| Route::Help(Ask::Card(r)),
+        )
+    };
+    let help = |path: &[String]| card::find(path).map_or_else(root, Route::Help);
+    let open = before_dashes.unwrap_or(words.len()).min(words.len());
     let Some((first, rest)) = words.split_first() else {
-        return Route::Usage;
+        return root();
     };
     match first.as_str() {
-        "--help" => return Route::Help(rest.first().cloned()),
         "--version" => return Route::Version,
-        "" => return Route::Usage,
+        "" => return root(),
         _ => {}
     }
+    if words.iter().take(open).any(|w| is_help_option(w)) {
+        let path: Vec<String> = words
+            .iter()
+            .enumerate()
+            .filter(|&(i, w)| i >= open || !is_help_option(w))
+            .map(|(_, w)| w.clone())
+            .collect();
+        return help(&path);
+    }
+    if first == "help" {
+        return help(rest);
+    }
     let walked = contract::walk(words).filter(|&(_, taken)| taken > 0);
+    if let Some((node, taken)) = walked
+        && taken < open
+        && words.get(taken).is_some_and(|w| w == "help")
+    {
+        return Route::Help(Ask::Card(node));
+    }
     let run = walked.and_then(|(node, _)| {
         let top = node.id.split('.').next().unwrap_or(node.id);
         let command = help::tree::runs(node.id).or_else(|| Command::from_name(top))?;
@@ -288,26 +329,172 @@ fn route(words: &[String]) -> Route {
     run.unwrap_or_else(|| Route::Unknown(first.clone()))
 }
 
+/// The width a help card wraps to on standard output: the terminal's
+/// width up to 80 columns, or 78 when standard output is no terminal.
+fn card_width() -> usize {
+    let stdout = std::io::stdout();
+    let columns = stdout
+        .is_terminal()
+        .then(|| rustix::termios::tcgetwinsize(&stdout).ok())
+        .flatten()
+        .map(|w| usize::from(w.ws_col));
+    card::width(columns)
+}
+
 /// Runs the command line `args` (the program's name left out), writing to
-/// `out` and `err`; returns the exit status.
+/// `out` and `err`; returns the exit status. A usage error ends with the
+/// line that names the card of the deepest node the words reached.
 pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
+    let root = contract::command_root();
     let o = match parse_args(args) {
         Ok(o) => o,
-        Err(Usage(why)) => return usage_error(err, &why),
+        Err(Usage(why)) => {
+            let mut err = TryLine::new(err, root);
+            return usage_error(&mut err, &why);
+        }
     };
-    let mut cli = Cli { o: &o, out, err };
-    match route(&o.words) {
-        Route::Usage | Route::Help(None) => cli.say(crate::help::usage().trim_end()),
-        Route::Help(Some(topic)) => match crate::help::topic(&topic, cli.out) {
-            Ok(()) => 0,
-            Err(why) => {
-                let _ = writeln!(cli.err, "{}", words::says(&why));
-                2
-            }
-        },
+    let route = route(&o.words, o.before_dashes);
+    let reached = match &route {
+        Route::Run { node, .. } => contract::command(node),
+        _ => root,
+    };
+    let mut err = TryLine::new(err, reached);
+    let mut cli = Cli {
+        o: &o,
+        out,
+        err: &mut err,
+    };
+    match route {
+        Route::Help(Ask::Card(node)) => cli.say(card::card(node, card_width()).trim_end()),
+        Route::Help(Ask::Topic(card::Topic::About)) => {
+            help::about(cli.out);
+            0
+        }
+        Route::Help(Ask::Topic(topic)) => {
+            let text = card::topic(topic, card_width()).unwrap_or_default();
+            cli.say(text.trim_end())
+        }
+        Route::Help(Ask::NoCommand { reached, typed }) => {
+            let _ = writeln!(
+                cli.err,
+                "{}",
+                words::says(&card::no_command(reached, &typed))
+            );
+            let _ = writeln!(cli.err, "{}", card::try_line(reached));
+            2
+        }
         Route::Version => cli.say(concat!("vtium-config ", env!("CARGO_PKG_VERSION"))),
         Route::Run { command, words, .. } => cli.command(command, &words),
         Route::Unknown(other) => cli.usage(&words::unknown_command(&other)),
+    }
+}
+
+/// The lines that end a usage error, as each command's own words write
+/// them: each says to try `--help`. [`TryLine`] puts the line that names
+/// a card in their place.
+const TRY_HELP_LINES: [&str; 3] = [
+    words::TRY_HELP,
+    vtium_config_core::words::TRY_HELP,
+    crate::report::words::TRY_HELP,
+];
+
+/// Standard error as the commands write to it, with each line of
+/// [`TRY_HELP_LINES`] written as the line that names the card of the
+/// node the command line reached, as `Try vtium-config library take
+/// help.`. Only a whole line is replaced: the same words after a part of
+/// a line, such as a question waiting for its answer, pass on as they
+/// are. Every other byte passes through as it comes, so a question shows
+/// at once; only the start of a line that could still become one of
+/// those lines waits for the rest of the line.
+///
+/// A flush keeps that start of a line, so the line is still replaced once
+/// it is whole. What it keeps is a part of a line to replace and so never
+/// a question, which every flush still shows whole, and dropping the
+/// writer at the end of the command writes it out, so nothing is lost.
+///
+/// References:
+/// - ADR-1407 D2, "A usage error names the card".
+struct TryLine<'a> {
+    inner: &'a mut dyn Write,
+    try_line: Option<String>,
+    /// Whether the line being written began at the start of a line, and
+    /// so could still be one to replace; false once a byte of the line
+    /// has passed through.
+    line_start: bool,
+    /// The start of the line being written, while it could still become
+    /// one of [`TRY_HELP_LINES`].
+    held: Vec<u8>,
+}
+
+impl<'a> TryLine<'a> {
+    fn new(inner: &'a mut dyn Write, node: Option<&contract::CommandNode>) -> Self {
+        TryLine {
+            inner,
+            try_line: node.map(card::try_line),
+            line_start: true,
+            held: Vec::new(),
+        }
+    }
+
+    /// Takes `part`, the rest of `buf` up to and with the end of a line,
+    /// or all of it: holds it while the line could still be one to
+    /// replace, writes a whole line replaced where it is one, and passes
+    /// anything else through.
+    fn take(&mut self, part: &[u8]) -> std::io::Result<()> {
+        let ends_line = part.ends_with(b"\n");
+        if !self.line_start {
+            self.inner.write_all(part)?;
+            self.line_start = ends_line;
+            return Ok(());
+        }
+        self.held.extend_from_slice(part);
+        if ends_line {
+            let line = std::mem::take(&mut self.held);
+            let text = line.strip_suffix(b"\n").unwrap_or_default();
+            match &self.try_line {
+                Some(t) if TRY_HELP_LINES.iter().any(|l| l.as_bytes() == text) => {
+                    self.inner.write_all(t.as_bytes())?;
+                    self.inner.write_all(b"\n")
+                }
+                _ => self.inner.write_all(&line),
+            }
+        } else if TRY_HELP_LINES
+            .iter()
+            .any(|l| l.as_bytes().starts_with(&self.held))
+        {
+            Ok(())
+        } else {
+            self.line_start = false;
+            let start = std::mem::take(&mut self.held);
+            self.inner.write_all(&start)
+        }
+    }
+}
+
+impl Write for TryLine<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let mut rest = buf;
+        while !rest.is_empty() {
+            let end = rest.iter().position(|&b| b == b'\n');
+            let (part, after) = rest.split_at(end.map_or(rest.len(), |e| e + 1));
+            self.take(part)?;
+            rest = after;
+        }
+        Ok(buf.len())
+    }
+
+    /// Flushes everything but a held start of a line to replace, which
+    /// waits for the rest of its line or for the drop.
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+impl Drop for TryLine<'_> {
+    /// Writes a start of a line still held when the command ends.
+    fn drop(&mut self) {
+        let _ = self.inner.write_all(&self.held);
+        let _ = self.inner.flush();
     }
 }
 
@@ -420,7 +607,6 @@ impl Cli<'_> {
 )]
 mod tests {
     use super::*;
-    use vtium_config_core::help::words as forms;
 
     /// Every option the table lists is read by the parser, so the table
     /// root's refusal is built from is the parser's own.
@@ -460,196 +646,204 @@ mod tests {
     /// References:
     /// - ADR-1407 D1, "The checks": every usage form parses as it did.
     const FORMS: &[(&str, &str, &str)] = &[
-        (forms::FLOW_FORM, "flow --json", "flow"),
-        (forms::FLOW_FORM, "flow", "flow"),
-        (forms::DIFF_FORM, "diff", "diff"),
+        ("flow [--json]", "flow --json", "flow"),
+        ("flow [--json]", "flow", "flow"),
+        ("diff", "diff", "diff"),
         (
-            forms::INSTALL_FORM,
+            "install [--force] [--overwrite]",
             "install --force --overwrite",
             "install",
         ),
-        (forms::INSTALL_FORM, "install", "install"),
-        (forms::UPDATE_FORM, "update --dry-run", "update"),
-        (forms::GET_FORM, "get font-size", "get"),
-        (forms::SET_FORM, "set font-size 12", "set"),
-        (forms::SET_UNSET_FORM, "set --unset font-size", "set"),
-        (forms::REVERT_FORM, "revert --dry-run", "revert"),
-        (forms::NEW_FORM, "new --dry-run", "new"),
+        ("install [--force] [--overwrite]", "install", "install"),
+        ("update [--dry-run]", "update --dry-run", "update"),
+        ("get KEY", "get font-size", "get"),
+        ("set KEY VALUE", "set font-size 12", "set"),
+        ("set --unset KEY", "set --unset font-size", "set"),
+        ("revert [--dry-run]", "revert --dry-run", "revert"),
+        ("new [--dry-run]", "new --dry-run", "new"),
         (
-            forms::RULE_ADD_FORM,
+            "rule add [--before N] 'KIND MATCH -> TARGET'",
             "rule add --before 2 'display * -> main'",
             "rule.add",
         ),
         (
-            forms::RULE_SET_FORM,
+            "rule set N 'KIND MATCH -> TARGET'",
             "rule set 1 'display * -> main'",
             "rule.set",
         ),
         (
-            forms::RULE_SET_PARTS_FORM,
+            "rule set N [--selector S] [--target T]",
             "rule set 1 --selector S --target T",
             "rule.set",
         ),
-        (forms::RULE_MOVE_FORM, "rule move 2 --before 1", "rule.move"),
-        (forms::RULE_MOVE_FORM, "rule move 2 --last", "rule.move"),
-        (forms::RULE_RM_FORM, "rule rm 1", "rule.rm"),
-        (forms::HEAD_ADD_FORM, "head add main --look big", "head.add"),
         (
-            forms::HEAD_SET_FORM,
+            "rule move N --before M | --last",
+            "rule move 2 --before 1",
+            "rule.move",
+        ),
+        (
+            "rule move N --before M | --last",
+            "rule move 2 --last",
+            "rule.move",
+        ),
+        ("rule rm N", "rule rm 1", "rule.rm"),
+        (
+            "head add NAME [--look L]",
+            "head add main --look big",
+            "head.add",
+        ),
+        (
+            "head set NAME [--name NEW] [--look L] [--consoles N] [--login CMD] [--when-display-lost V] [--isolated yes|no] [--switch-on-enter yes|no]",
             "head set main --name m --look L --consoles 2 --login sh --when-display-lost V --isolated yes --switch-on-enter no",
             "head.set",
         ),
-        (forms::HEAD_RM_FORM, "head rm main", "head.rm"),
-        (forms::HEAD_ACTIVE_FORM, "head active main", "head.active"),
+        ("head rm NAME", "head rm main", "head.rm"),
+        ("head active NAME", "head active main", "head.active"),
         (
-            forms::LOOK_ADD_FORM,
+            "look add NAME [--frit F] [--size PT] [--cell WxH]",
             "look add big --frit F --size 12 --cell 8x16",
             "look.add",
         ),
         (
-            forms::LOOK_SET_FORM,
+            "look set NAME [--name NEW] [--frit F] [--size PT] [--cell WxH] [--engine E] [--hinting H] [--line-spacing PCT] [--ligatures L] [--display-depth D] [--display-dpi DPI] [--login-image FILE] [--login-image-fit FIT] [--login-image-rows N] [--login-image-position P] [--login-image-scale PCT] [--palette NAME] [--pointer-theme PATH] [--smooth-scroll S] [--partial-row P] [--vtlook NAME]",
             "look set big --name b --size 14 --palette P --vtlook V",
             "look.set",
         ),
-        (forms::LOOK_RM_FORM, "look rm big --force", "look.rm"),
-        (forms::DRAFT_LIST_FORM, forms::DRAFT_LIST_FORM, "draft.list"),
+        ("look rm NAME [--force]", "look rm big --force", "look.rm"),
+        ("draft list", "draft list", "draft.list"),
         (
-            forms::DRAFT_NEW_FORM,
+            "draft new [NAME] [--from installed|empty|DRAFT]",
             "draft new work --from empty",
             "draft.new",
         ),
-        (forms::DRAFT_NEW_FORM, "draft new", "draft.new"),
         (
-            forms::DRAFT_SWITCH_FORM,
-            "draft switch work",
-            "draft.switch",
+            "draft new [NAME] [--from installed|empty|DRAFT]",
+            "draft new",
+            "draft.new",
         ),
+        ("draft switch NAME", "draft switch work", "draft.switch"),
         (
-            forms::DRAFT_RENAME_FORM,
+            "draft rename NAME NEW",
             "draft rename work home",
             "draft.rename",
         ),
-        (forms::DRAFT_RM_FORM, "draft rm work", "draft.rm"),
-        (forms::DRAFT_RM_FORM, "draft rm", "draft.rm"),
-        (forms::HISTORY_FORM, "history", "history"),
+        ("draft rm [NAME]", "draft rm work", "draft.rm"),
+        ("draft rm [NAME]", "draft rm", "draft.rm"),
+        ("history", "history", "history"),
         (
-            forms::RESTORE_FORM,
+            "restore [N] [--apply] [--dry-run]",
             "restore 2 --apply --dry-run",
             "restore",
         ),
         (
-            forms::RESTORE_DEFAULT_FORM,
+            "restore --default [--yes] [--dry-run]",
             "restore --default --yes --dry-run",
             "restore",
         ),
+        ("library list", "library list", "library.list"),
         (
-            forms::LIBRARY_LIST_FORM,
-            forms::LIBRARY_LIST_FORM,
-            "library.list",
-        ),
-        (
-            forms::LIBRARY_ADD_FORM,
+            "library add look|head NAME",
             "library add look big",
             "library.add.look",
         ),
         (
-            forms::LIBRARY_ADD_FORM,
+            "library add look|head NAME",
             "library add head main",
             "library.add.head",
         ),
         (
-            forms::LIBRARY_TAKE_FORM,
+            "library take look|head NAME",
             "library take look big",
             "library.take.look",
         ),
         (
-            forms::LIBRARY_TAKE_FORM,
+            "library take look|head NAME",
             "library take head main",
             "library.take.head",
         ),
         (
-            forms::LIBRARY_RM_FORM,
+            "library rm look|head|rule NAME",
             "library rm look big",
             "library.rm.look",
         ),
         (
-            forms::LIBRARY_RM_FORM,
+            "library rm look|head|rule NAME",
             "library rm head main",
             "library.rm.head",
         ),
         (
-            forms::LIBRARY_RM_FORM,
+            "library rm look|head|rule NAME",
             "library rm rule 1",
             "library.rm.rule",
         ),
-        (forms::EDIT_FORM, "edit --install", "edit"),
-        (forms::FONTS_FORM, "fonts", "fonts"),
-        (forms::FONTS_FILES_FORM, "fonts --files", "fonts"),
+        ("edit [--install]", "edit --install", "edit"),
+        ("fonts", "fonts", "fonts"),
+        ("fonts --files", "fonts --files", "fonts"),
         (
-            forms::FONTS_INSTALL_SYSTEM_FORM,
+            "fonts --install-system FILE [--replace]",
             "fonts --install-system a.ttf --replace",
             "fonts",
         ),
-        (forms::CHECK_FORM, "check x.vtfrit", "check"),
+        ("check FILE", "check x.vtfrit", "check"),
         (
-            forms::NEW_FRIT_FORM,
+            "new-frit FONT... [--name NAME] [--cell WxH] [--size POINTS] [--layer NAME]...",
             "new-frit a.ttf b.ttf --name N --cell 8x16 --size 12 --layer L",
             "new-frit",
         ),
         (
-            forms::NEW_FRIT_FROM_FORM,
+            "new-frit --from FILE [--name NAME]",
             "new-frit --from f.vtfrit --name N",
             "new-frit",
         ),
+        ("new-frit --template", "new-frit --template", "new-frit"),
+        ("new-frit", "new-frit", "new-frit"),
+        ("tui", "tui", "tui"),
         (
-            forms::NEW_FRIT_TEMPLATE_FORM,
-            "new-frit --template",
-            "new-frit",
-        ),
-        (forms::NEW_FRIT_ASK_FORM, "new-frit", "new-frit"),
-        (forms::TUI_FORM, "tui", "tui"),
-        (
-            forms::TUI_MACRO_FORM,
+            "tui --macro FILE [--macro-debug DIR]",
             "tui --macro m.vtmacro --macro-debug d",
             "tui",
         ),
-        (forms::TUI_MACRO_INPUT_FORM, "tui --macro -", "tui"),
+        ("tui --macro -", "tui --macro -", "tui"),
         (
-            forms::TUI_MACRO_LIVE_FORM,
+            "tui --macro FILE --live",
             "tui --macro m.vtmacro --live",
             "tui",
         ),
-        (forms::REMOVE_FRIT_FORM, "remove-frit F", "remove-frit"),
+        ("remove-frit NAME", "remove-frit F", "remove-frit"),
         (
-            forms::ACTIVATE_FORM,
+            "activate PATH... [--dry-run] [--install]",
             "activate a.ttf b.ttf --dry-run --install",
             "activate",
         ),
         (
-            forms::ACTIVATE_NEEDED_FORM,
+            "activate --needed [--dry-run] [--install]",
             "activate --needed --dry-run --install",
             "activate",
         ),
         (
-            forms::DEACTIVATE_FORM,
+            "deactivate PATH... [--dry-run] [--install]",
             "deactivate a.ttf --dry-run --install",
             "deactivate",
         ),
-        (forms::ACTIVE_FORM, "active", "active"),
-        (forms::PREVIEW_FORM, "preview a.ttf --size 12", "preview"),
-        (forms::USE_FRIT_FORM, "use-frit F", "use-frit"),
-        (forms::APPLY_FORM, "apply /tmp/d", "apply"),
+        ("active", "active", "active"),
         (
-            forms::ACTIVATE_SHIPPED_FORM,
-            "activate-shipped",
-            "activate-shipped",
+            "preview FONT... [--size POINTS]",
+            "preview a.ttf --size 12",
+            "preview",
         ),
+        ("use-frit NAME", "use-frit F", "use-frit"),
+        ("apply DIR", "apply /tmp/d", "apply"),
+        ("activate-shipped", "activate-shipped", "activate-shipped"),
         (
-            forms::REPORT_FORM,
+            "report [--save[=PATH]] [--lines N] [--previous-boot]",
             "report --save=x.txt --lines 5 --previous-boot",
             "report",
         ),
-        (forms::REPORT_FORM, "report --save", "report"),
+        (
+            "report [--save[=PATH]] [--lines N] [--previous-boot]",
+            "report --save",
+            "report",
+        ),
         (
             "library add rule N",
             "library add rule 2",
@@ -671,22 +865,21 @@ mod tests {
         (Command::from_name(first).unwrap(), rest.to_vec())
     }
 
-    /// Every form today's help lists parses to the command it ran before,
-    /// which gets the same words, the global options before it included.
+    /// Every form the help listed before the tree parses to the command
+    /// it ran before, which gets the same words, the global options before
+    /// it included, and every leaf of the tree is reached by one of them.
     ///
     /// References:
     /// - ADR-1407 D1, "The checks", and D10: no command line changes
     ///   meaning.
     #[test]
     fn every_form_today_s_help_lists_parses_as_it_did() {
-        for topic in crate::help::topics() {
-            for f in topic.forms {
-                assert!(
-                    FORMS.iter().any(|(form, ..)| *form == f.synopsis),
-                    "no command line for the form {}",
-                    f.synopsis
-                );
-            }
+        for leaf in contract::commands().iter().filter(|n| n.is_leaf()) {
+            assert!(
+                FORMS.iter().any(|(_, _, node)| *node == leaf.id),
+                "no command line reaches {}",
+                leaf.id
+            );
         }
         for (form, line, want) in FORMS {
             for options in ["", "--configdir /c --sudo doas "] {
@@ -696,7 +889,7 @@ mod tests {
                     node,
                     command,
                     words,
-                } = route(&o.words)
+                } = route(&o.words, o.before_dashes)
                 else {
                     panic!("{form}: {line} runs no command");
                 };
@@ -704,17 +897,16 @@ mod tests {
                 assert_eq!(node, *want, "{form}: {line}");
             }
         }
-        let route_of = |line: &str| route(&parse_args(&split(line)).unwrap().words);
-        assert_eq!(route_of(""), Route::Usage);
-        // an empty first word, as a script's empty "$CMD" gives, says the
-        // usage, as it did
-        assert_eq!(route_of("''"), Route::Usage);
-        assert_eq!(route_of("'' flow"), Route::Usage);
-        assert_eq!(route_of("--help"), Route::Help(None));
-        assert_eq!(
-            route_of("--help library"),
-            Route::Help(Some("library".to_owned()))
-        );
+        let route_of = |line: &str| {
+            let o = parse_args(&split(line)).unwrap();
+            route(&o.words, o.before_dashes)
+        };
+        let root = Route::Help(Ask::Card(contract::command_root().unwrap()));
+        assert_eq!(route_of(""), root);
+        // an empty first word, as a script's empty "$CMD" gives, asks for
+        // the root card, as it asked for the usage
+        assert_eq!(route_of("''"), root);
+        assert_eq!(route_of("'' flow"), root);
         assert_eq!(route_of("--version"), Route::Version);
         assert_eq!(route_of("libary list"), Route::Unknown("libary".to_owned()));
         // a node with children that the words stop at runs its command's
@@ -741,6 +933,177 @@ mod tests {
                     .map(|w| w.iter().map(|w| w.to_string_lossy().into_owned()).collect())
             );
         }
+    }
+
+    /// Each way of asking for help reaches the card of the node that the
+    /// other words name, at every depth: `help` after the node's path or
+    /// before it, and `--help` or `-h` anywhere before `--`. `help` after
+    /// `--` or after a command's arguments is a word of the command's own.
+    ///
+    /// References:
+    /// - ADR-1407 D2: the ways to ask, `help` as a word only where a
+    ///   command would be, the topics, and a path that names no node.
+    #[test]
+    fn every_way_to_ask_for_help_reaches_the_node_s_card() {
+        let route_of = |line: &str| {
+            let o = parse_args(&split(line)).unwrap();
+            route(&o.words, o.before_dashes)
+        };
+        let node = |id: &str| contract::command(id).unwrap();
+        for (line, id) in [
+            ("", "vtium-config"),
+            ("help", "vtium-config"),
+            ("--help", "vtium-config"),
+            ("-h", "vtium-config"),
+            ("--configdir /c help", "vtium-config"),
+            ("library help", "library"),
+            ("--help library", "library"),
+            ("-h library", "library"),
+            ("library list help", "library.list"),
+            ("library take help", "library.take"),
+            ("library take look help", "library.take.look"),
+            ("help library take look", "library.take.look"),
+            ("library take look --help", "library.take.look"),
+            ("library take look -h", "library.take.look"),
+            ("--help library take look", "library.take.look"),
+            ("library --help take look", "library.take.look"),
+            ("library take look big --help", "library.take.look"),
+            ("--configdir /c library take look help", "library.take.look"),
+            ("look add help", "look.add"),
+            ("look add big --frit F -h", "look.add"),
+            ("set help", "set"),
+            ("apply help", "apply"),
+        ] {
+            assert_eq!(route_of(line), Route::Help(Ask::Card(node(id))), "{line}");
+        }
+        for (line, topic) in [
+            ("help options", card::Topic::Options),
+            ("--help options", card::Topic::Options),
+            ("help exit-status", card::Topic::ExitStatus),
+            ("help about", card::Topic::About),
+            ("--help about", card::Topic::About),
+        ] {
+            assert_eq!(route_of(line), Route::Help(Ask::Topic(topic)), "{line}");
+        }
+        for (line, reached, typed) in [
+            ("help libary", "vtium-config", "libary"),
+            ("--help libary", "vtium-config", "libary"),
+            ("help library tkae look", "library", "library tkae"),
+        ] {
+            assert_eq!(
+                route_of(line),
+                Route::Help(Ask::NoCommand {
+                    reached: node(reached),
+                    typed: typed.to_owned()
+                }),
+                "{line}"
+            );
+        }
+        for (line, id, words) in [
+            ("look add -- help", "look.add", &["add", "help"][..]),
+            ("look add -- --help", "look.add", &["add", "--help"]),
+            (
+                "library take look big help",
+                "library.take.look",
+                &["take", "look", "big", "help"],
+            ),
+        ] {
+            let Route::Run { node, words: w, .. } = route_of(line) else {
+                panic!("{line} runs no command");
+            };
+            assert_eq!(node, id, "{line}");
+            assert_eq!(w, words.to_vec(), "{line}");
+        }
+    }
+
+    /// Standard error names the card the words reached in place of each
+    /// command's line that says to try `--help`, whether that line comes
+    /// in one write or in pieces, and passes every other byte on as it
+    /// comes, so a question waiting for its answer shows at once.
+    ///
+    /// References:
+    /// - ADR-1407 D2, "A usage error names the card".
+    #[test]
+    fn standard_error_names_the_card_and_holds_back_nothing_else() {
+        let node = contract::command("library.take");
+        let mut out = Vec::new();
+        {
+            let mut err = TryLine::new(&mut out, node);
+            err.write_all(b"vtium-config: library takes look\n")
+                .unwrap();
+            err.write_all(b"Try vtium-config").unwrap();
+            err.write_all(b" --help.\n").unwrap();
+            err.write_all(crate::report::words::TRY_HELP.as_bytes())
+                .unwrap();
+            err.write_all(b"\nInstall anyway? [y/N] ").unwrap();
+        }
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            "vtium-config: library takes look\nTry vtium-config library take help.\n\
+             Try vtium-config library take help.\nInstall anyway? [y/N] "
+        );
+        // a question passes on before its answer, with nothing held back,
+        // and what follows it on the same line is no line to replace
+        let mut out = Vec::new();
+        let mut err = TryLine::new(&mut out, node);
+        err.write_all(b"Install anyway? [y/N] ").unwrap();
+        assert!(err.held.is_empty(), "{:?}", err.held);
+        err.write_all(b"Try").unwrap();
+        assert!(err.held.is_empty(), "{:?}", err.held);
+    }
+
+    /// The words that say to try `--help` are replaced only when they are
+    /// a whole line: after a part of a line, such as a name and a colon or
+    /// a question waiting for its answer, they pass on as they come.
+    ///
+    /// References:
+    /// - ADR-1407 D2, "A usage error names the card".
+    #[test]
+    fn standard_error_replaces_only_a_whole_line() {
+        let node = contract::command("library.take");
+        let (head, tail) = words::TRY_HELP.split_at(3);
+        for before in ["x: ", "Install anyway? [y/N] "] {
+            let mut out = Vec::new();
+            {
+                let mut err = TryLine::new(&mut out, node);
+                err.write_all(before.as_bytes()).unwrap();
+                err.write_all(head.as_bytes()).unwrap();
+                assert!(err.held.is_empty(), "{before:?}: {:?}", err.held);
+                err.write_all(tail.as_bytes()).unwrap();
+                err.write_all(b"\n").unwrap();
+            }
+            assert_eq!(
+                String::from_utf8(out).unwrap(),
+                format!("{before}{}\n", words::TRY_HELP),
+            );
+        }
+    }
+
+    /// A flush in the middle of the line that says to try `--help` keeps
+    /// the part written so far until the line is whole, so the line still
+    /// names the card; a part still held when the command ends is written
+    /// as it is.
+    ///
+    /// References:
+    /// - ADR-1407 D2, "A usage error names the card".
+    #[test]
+    fn standard_error_flushed_mid_line_still_names_the_card() {
+        let node = contract::command("library.take");
+        let (head, tail) = words::TRY_HELP.split_at(9);
+        let mut out = Vec::new();
+        {
+            let mut err = TryLine::new(&mut out, node);
+            err.write_all(head.as_bytes()).unwrap();
+            err.flush().unwrap();
+            err.write_all(tail.as_bytes()).unwrap();
+            err.write_all(b"\n").unwrap();
+            err.write_all(head.as_bytes()).unwrap();
+            err.flush().unwrap();
+        }
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            format!("{}\n{head}", card::try_line(node.unwrap())),
+        );
     }
 
     /// Root runs `report` and its parts that only root reads, but never

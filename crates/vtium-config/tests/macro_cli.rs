@@ -231,7 +231,9 @@ fn wrong_options_exit_2() {
             .expect("setsid runs");
         assert_eq!(out.status.code(), Some(2), "{args:?}: {}", said(&out));
         assert!(
-            text(&out.stderr).contains(vtium_config::words::TRY_HELP),
+            text(&out.stderr).contains(&vtium_config_core::help::words::try_card(
+                "vtium-config tui"
+            )),
             "{args:?}: {}",
             said(&out)
         );

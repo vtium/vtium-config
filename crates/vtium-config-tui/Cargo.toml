@@ -66,3 +66,6 @@ vtium-config-core = { workspace = true, features = ["fixture", "test-hooks"] }
 # A pty for the port's test of mouse reporting; the version vtium-platform
 # already builds.
 rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios"] }
+# The stand-in editors and consoles the tests write and then run, put in
+# place so that the kernel never refuses to run one as busy.
+vtium-testscript = { path = "../../tools/testscript" }

@@ -20,7 +20,7 @@
 //! - ADR-1403 D7, "Help that matches the code": the key table's `means`
 //!   column is the help a person reads.
 
-use vtium_config_widgets::contract::{self, Row};
+use vtium_config_widgets::contract::{self, CommandNode, Row};
 
 use crate::words;
 
@@ -320,18 +320,29 @@ fn mouse() -> Vec<Entry> {
     out
 }
 
-/// What Commands says: each form of each command the usage lists, with
-/// what it does, as `vtium-config --help` prints them.
+/// The top commands Commands lists, in the root card's groups: each with
+/// its heading and its commands, read from the command tree.
+pub fn command_groups() -> Vec<(&'static str, Vec<&'static CommandNode>)> {
+    vtium_config_core::help::card::groups()
+}
+
+/// What Commands says: the top commands in their groups, each with what
+/// it does, as bare `vtium-config` lists them on its root card.
+///
+/// References:
+/// - ADR-1407 D1, "What the tree gives": the Help tab's Commands reads the
+///   command tree.
 fn commands() -> Vec<Entry> {
     let mut out = vec![
         Entry::Text(words::COMMANDS_FROM_A_SHELL.to_owned()),
         Entry::Blank,
     ];
-    for topic in vtium_config_core::help::topics() {
-        for form in topic.forms {
+    for (heading, nodes) in command_groups() {
+        out.push(Entry::Heading(heading));
+        for node in nodes {
             out.push(Entry::Command {
-                synopsis: form.synopsis,
-                does: form.does,
+                synopsis: node.word,
+                does: vtium_config_core::help::card::summary(node),
             });
         }
     }

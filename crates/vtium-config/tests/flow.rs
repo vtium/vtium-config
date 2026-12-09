@@ -319,6 +319,53 @@ fn set_moves_a_key_binding_from_its_old_name() {
     );
 }
 
+/// ADR-1401 D3, "Policy": `set policy` writes vtium.conf's top-level
+/// `policy` line, open or closed, as the reader reads it, `get policy`
+/// gives the policy the draft runs under, and `set --unset policy` leaves
+/// it at open. Any other value is refused with the two it takes (#518).
+#[test]
+fn set_policy_writes_the_policy_and_get_reads_it() {
+    let f = fixture("policy");
+    f.desk();
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\topen\tdefault\n");
+    assert_eq!(f.run(&["set", "policy", "closed"]).status, 0);
+    assert_eq!(
+        f.draft(),
+        "font-size=12\nversion = 1\npolicy=closed\n[head desk]\n[rules]\ndisplay * -> desk\ninput class:keyboard -> roaming\n"
+    );
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
+    assert_eq!(f.run(&["set", "policy", "open"]).status, 0);
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\topen\tdraft\n");
+    assert_eq!(f.run(&["set", "--unset", "policy"]).status, 0);
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\topen\tdefault\n");
+    let before = f.draft();
+    let refused = f.run(&["set", "policy", "shut"]);
+    assert_eq!(refused.status, 2, "{}", refused.err);
+    assert!(refused.err.contains("open, closed"), "{}", refused.err);
+    assert_eq!(f.draft(), before);
+}
+
+/// A readable `policy = closed` wins over every other policy line, so on a
+/// vtium.conf with two, `set policy open` leaves no line that closes it.
+#[test]
+fn set_policy_open_leaves_no_line_that_closes_the_file() {
+    let f = fixture("policy-twice");
+    let twice =
+        "policy = closed\nversion = 1\npolicy = closed\n[head desk]\n[rules]\ndisplay * -> desk\n";
+    std::fs::write(f.path("etc/vtium.conf"), twice).expect("vtium.conf");
+    f.desk();
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\tclosed\tdraft\n");
+    assert_eq!(f.run(&["set", "policy", "open"]).status, 0);
+    assert_eq!(f.run(&["get", "policy"]).out, "policy\topen\tdraft\n");
+    assert!(
+        !f.draft()
+            .lines()
+            .any(|l| l.trim_start().starts_with("policy") && l.contains("closed")),
+        "{}",
+        f.draft()
+    );
+}
+
 #[test]
 fn install_refuses_a_draft_made_before_the_installed_file_changed() {
     let f = fixture("changed-since");
@@ -1168,15 +1215,15 @@ fn look_add_and_look_set_take_a_look_s_vtlook() {
         "{}",
         f.draft()
     );
-    let help = f.run(&["--help", "look"]);
+    let help = f.run(&["look", "set", "help"]);
     assert_eq!(help.status, 0, "{}", help.err);
-    let line = help
+    let usage = help
         .out
-        .lines()
-        .find(|l| l.contains("look set NAME"))
+        .split("\n\n")
+        .find(|p| p.starts_with("Usage: vtium-config look set NAME"))
         .unwrap_or_else(|| panic!("look set's usage in {}", help.out));
-    assert!(line.contains("[--ligatures L]"), "{line}");
-    assert!(line.contains("[--vtlook NAME]"), "{line}");
+    assert!(usage.contains("[--ligatures L]"), "{usage}");
+    assert!(usage.contains("[--vtlook NAME]"), "{usage}");
 }
 
 #[test]

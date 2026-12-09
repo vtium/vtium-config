@@ -979,14 +979,11 @@ mod tests {
     /// file is no font, and then stops on the second, as a helper that a
     /// hostile file kills does.
     fn dying_helper(dir: &Path) -> Helper {
-        use std::os::unix::fs::PermissionsExt;
         let script = dir.join("helper.sh");
-        std::fs::write(
+        vtium_testscript::executable(
             &script,
             "#!/bin/sh\nprintf '\\023\\000\\000\\000\\003\\000\\000\\000one'\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        );
         Helper::at(script)
     }
 

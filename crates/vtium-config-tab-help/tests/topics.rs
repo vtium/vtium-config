@@ -209,24 +209,34 @@ fn mouse_gives_each_click_and_how_to_select_text_while_vtium_config_has_the_mous
     )));
 }
 
+/// Commands lists the top commands as the root card does: under the
+/// root card's group headings, each command with its summary from the
+/// command tree, and none that a person does not type.
 #[test]
-fn commands_give_every_form_that_vtium_config_s_usage_lists() {
+fn commands_give_the_root_card_s_groups_and_summaries() {
     let entries = entries();
-    let usage = vtium_config_core::help::usage();
-    let forms: Vec<(&str, &str)> = entries[8]
-        .iter()
-        .filter_map(|e| match e {
-            Entry::Command { synopsis, does } => Some((*synopsis, *does)),
-            _ => None,
-        })
-        .collect();
-    let all: usize = vtium_config_core::help::topics()
-        .map(|t| t.forms.len())
-        .sum();
-    assert_eq!(forms.len(), all);
-    for (synopsis, does) in forms {
-        assert!(usage.contains(synopsis), "{synopsis}");
-        assert!(usage.contains(does), "{does}");
+    let mut shown = Vec::new();
+    for e in &entries[8] {
+        match e {
+            Entry::Heading(h) => shown.push((*h, "")),
+            Entry::Command { synopsis, does } => shown.push((*synopsis, *does)),
+            _ => {}
+        }
+    }
+    let mut want = Vec::new();
+    for (heading, nodes) in topics::command_groups() {
+        want.push((heading, ""));
+        for n in nodes {
+            want.push((n.word, vtium_config_core::help::card::summary(n)));
+        }
+    }
+    assert_eq!(shown, want);
+    let words: Vec<&str> = shown.iter().map(|(w, _)| *w).collect();
+    for word in ["flow", "install", "library", "use-frit", "report"] {
+        assert!(words.contains(&word), "{word}");
+    }
+    for word in ["apply", "activate-shipped"] {
+        assert!(!words.contains(&word), "{word}");
     }
 }
 

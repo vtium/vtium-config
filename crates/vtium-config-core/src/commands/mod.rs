@@ -498,6 +498,69 @@ pub fn set_edit<'a>(key: &'static keys::Key, value: &'a str) -> Result<Edit<'a>,
     }
 }
 
+/// vtium.conf's top-level key `policy`, which `get` and `set` take beside
+/// the keys of vtium's key table: it belongs to the flow, the sections
+/// below it, so the key table, which lists vtium's own keys, does not hold
+/// it.
+pub const POLICY: &str = "policy";
+
+/// The values `policy` takes, separated by commas: `open, closed`.
+fn policies() -> String {
+    vtium_settings::Policy::ALL
+        .iter()
+        .map(|p| p.name())
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// How many lines at the top level of `text` set `policy`.
+fn policy_lines(text: &str) -> usize {
+    vtium_settings::split(text.as_bytes())
+        .top_lines()
+        .filter(|(_, line)| {
+            vtium_settings::key_line(line).is_some_and(|k| k.key == POLICY.as_bytes())
+        })
+        .count()
+}
+
+/// The policy `text`, a vtium.conf, runs under, as `get policy` prints
+/// it, and whether the file sets it. It is the policy vtium reads: closed
+/// when any policy line closes the file, a line vtium cannot read among
+/// them, else open.
+///
+/// References:
+/// - ADR-1401 D3, "Policy": a readable `policy = closed` wins over every other policy line, and open is the value when the file sets none.
+pub fn policy_text(text: &str) -> (String, bool) {
+    let policy = vtium_settings::policy(text.as_bytes());
+    let set = policy_lines(text) > 0 || policy != vtium_settings::Policy::default();
+    (policy.name().to_owned(), set)
+}
+
+/// `text` with its policy set to `value`, open or closed, or with `None`
+/// left at open by commenting out each line that sets it; or why `set`
+/// refuses `value`. A file with one policy line has that line's value
+/// changed in place. A file with more has each commented out and one line
+/// added, since a second line that says closed would otherwise keep the
+/// file closed.
+///
+/// References:
+/// - ADR-1401 D3, "Policy": the values `open` and `closed`, and a readable `policy = closed` wins over every other policy line.
+pub fn set_policy(text: &str, value: Option<&str>) -> Result<String, String> {
+    if let Some(v) = value
+        && !vtium_settings::Policy::ALL.iter().any(|p| p.name() == v)
+    {
+        return Err(words::takes_one_of(POLICY, &policies()));
+    }
+    let mut edits = Vec::new();
+    if value.is_none() || policy_lines(text) > 1 {
+        edits.push(Edit::Unset(POLICY));
+    }
+    if let Some(v) = value {
+        edits.push(Edit::Set(POLICY, v));
+    }
+    vtium_settings::edit_conf(text, &edits).map_err(|e| crate::words::conf_edit(&e))
+}
+
 /// Why neither `remove-frit` nor the TUI's `r` keeps a removal of the frit
 /// `name`, with `frits` the frits' directory; `None` when a removal may be
 /// kept. The two refuse a built-in font's name and a name that no frit can

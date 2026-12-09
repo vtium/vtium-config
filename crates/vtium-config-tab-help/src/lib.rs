@@ -453,7 +453,10 @@ impl Tab<Shared, Action, Command> for HelpTab {
 /// commands it gives.
 fn fact(kind: Kind, entries: &[Entry]) -> String {
     let rows = topics::rows_shown(entries).len();
-    let commands = vtium_config_core::help::topics().count();
+    let commands: usize = topics::command_groups()
+        .iter()
+        .map(|(_, nodes)| nodes.len())
+        .sum();
     match kind {
         Kind::Tab(_) | Kind::Menus => words::key_count(rows),
         Kind::Mouse => words::click_count(rows),
