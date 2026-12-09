@@ -72,6 +72,8 @@ vtium\-config install
 .fi
 .RE
 .PP
+In the TUI: [Ctrl+S] Save, on any tab; [o] Overwrite, in Save's review when vtium.conf changed on disk
+.PP
 See also: diff, update, history, restore
 .SS get
 \fBvtium\-config\fR \fBget\fR \fIKEY\fR
@@ -124,6 +126,8 @@ vtium\-config set font\-size 14
 .fi
 .RE
 .PP
+In the TUI: [Enter] Change, on the Settings tab
+.PP
 See also: get, install
 .SS revert
 \fBvtium\-config\fR \fBrevert\fR [\fB\-\-dry\-run\fR]
@@ -142,6 +146,8 @@ For example:
 vtium\-config revert
 .fi
 .RE
+.PP
+In the TUI: [r] Revert, in Save's review when vtium.conf changed on disk
 .PP
 See also: new, diff, restore
 .SS new
@@ -531,6 +537,8 @@ vtium\-config look add big \-\-frit monoid \-\-size 14
 .fi
 .RE
 .PP
+In the TUI: [n] New, on the Looks tab
+.PP
 See also: look set, head set, fonts
 .SS "look set"
 \fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
@@ -647,6 +655,8 @@ vtium\-config look rm big \-\-force
 .fi
 .RE
 .PP
+In the TUI: [r] Remove, on the Looks tab
+.PP
 See also: look add, head set
 .SS draft
 \fBvtium\-config\fR \fBdraft\fR \fICOMMAND\fR [\fIARG\fR]...
@@ -701,6 +711,8 @@ vtium\-config draft new test \-\-from laptop
 .fi
 .RE
 .PP
+In the TUI: [Enter] Make, in File \[u203A] New\[u2026]
+.PP
 See also: draft switch, new
 .SS "draft switch"
 \fBvtium\-config\fR \fBdraft\fR \fBswitch\fR \fINAME\fR
@@ -719,6 +731,8 @@ For example:
 vtium\-config draft switch laptop
 .fi
 .RE
+.PP
+In the TUI: [Enter] Open, in File \[u203A] Open \[u203A] Manage configurations\[u2026]; [Enter] Pick, in File \[u203A] Open
 .PP
 See also: draft list
 .SS "draft rename"
@@ -742,6 +756,8 @@ vtium\-config draft rename laptop desk
 .fi
 .RE
 .PP
+In the TUI: [F2] Rename\[u2026], in File \[u203A] Open \[u203A] Manage configurations\[u2026]
+.PP
 See also: draft list
 .SS "draft rm"
 \fBvtium\-config\fR \fBdraft\fR \fBrm\fR [\fINAME\fR]
@@ -760,6 +776,8 @@ For example:
 vtium\-config draft rm test
 .fi
 .RE
+.PP
+In the TUI: [Del] Delete\[u2026], in File \[u203A] Open \[u203A] Manage configurations\[u2026]
 .PP
 See also: draft list, revert
 .SS history
@@ -809,6 +827,8 @@ For example:
 vtium\-config restore 1 \-\-apply
 .fi
 .RE
+.PP
+In the TUI: [a] Use this version, in a version that File \[u203A] History lists
 .PP
 See also: history, install
 .SS library
@@ -1080,6 +1100,8 @@ vtium\-config edit \-\-install
 .fi
 .RE
 .PP
+In the TUI: [e] Edit as text, in Show changes
+.PP
 See also: diff, install
 .SS fonts
 \fBvtium\-config\fR \fBfonts\fR
@@ -1169,6 +1191,8 @@ vtium\-config new\-frit unifont \-\-name my\-font \-\-size 14
 .fi
 .RE
 .PP
+In the TUI: [n] New, on the Looks tab
+.PP
 See also: fonts, preview, remove-frit, look set
 .SS tui
 \fBvtium\-config\fR \fBtui\fR
@@ -1215,6 +1239,8 @@ vtium\-config remove\-frit my\-font
 .fi
 .RE
 .PP
+In the TUI: [r] Remove, on the Looks tab
+.PP
 See also: new-frit, fonts
 .SS activate
 \fBvtium\-config\fR \fBactivate\fR [\fIPATH\fR...] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
@@ -1245,6 +1271,8 @@ vtium\-config activate /usr/share/fonts/TTF/Hack\-Regular.ttf
 .fi
 .RE
 .PP
+In the TUI: [Space] Activate, on the Looks and Effects tabs; [Space] Activate, on the Fonts tab; [A] Activate needed fonts, on the Fonts tab; [A] Activate, in a look's card
+.PP
 See also: active, deactivate, install
 .SS deactivate
 \fBvtium\-config\fR \fBdeactivate\fR \fIPATH\fR... [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
@@ -1269,6 +1297,8 @@ For example:
 vtium\-config deactivate /usr/share/vtium/fonts/CulletMono\-Bold.ttf
 .fi
 .RE
+.PP
+In the TUI: [Space] Activate, on the Looks and Effects tabs; [Space] Activate, on the Fonts tab
 .PP
 See also: active, activate
 .SS active
@@ -1389,6 +1419,8 @@ For example:
 vtium\-config update
 .fi
 .RE
+.PP
+In the TUI: [u] Update, in Save's review when vtium.conf changed on disk
 .PP
 See also: install, diff
 .SS activate\-shipped
