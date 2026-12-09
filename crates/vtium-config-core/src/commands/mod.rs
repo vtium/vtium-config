@@ -562,23 +562,25 @@ pub fn set_policy(text: &str, value: Option<&str>) -> Result<String, String> {
 }
 
 /// Why neither `remove-frit` nor the TUI's `r` keeps a removal of the frit
-/// `name`, with `frits` the frits' directory; `None` when a removal may be
-/// kept. The two refuse a built-in font's name and a name that no frit can
-/// have. They also refuse a set of vtium's catalog, which only a category
-/// folder of the frits' directory holds: an install removes a frit only
-/// from the frits' directory itself, so that removal would remove nothing.
-/// A frit that vtium.conf names is not refused: the removal is kept, and
-/// the check lists each line that names the frit.
+/// `name`, or `None` when a removal may be kept. `frits` is the frits'
+/// directory, which the TUI may lack, and then no set is of the catalog.
+/// The two refuse a built-in font's name and a name that no frit can have.
+/// They also refuse a set of vtium's catalog, which only a category folder
+/// of the frits' directory holds: an install removes a frit only from the
+/// frits' directory itself, so that removal would remove nothing. A frit
+/// that vtium.conf names is not refused: the removal is kept, and the
+/// check lists each line that names the frit.
 ///
 /// References:
 /// - ADR-1403 D8, "Every font set change is kept at once": the changes vtium-config refuses, and a removal kept although vtium.conf names the frit.
-pub fn removal_refusal(frits: &Path, name: &str) -> Option<String> {
+pub fn removal_refusal(frits: Option<&Path>, name: &str) -> Option<String> {
     if RESERVED.contains(&name) {
         return Some(crate::words::built_in_not_set(name));
     }
     if !valid_name(name) {
         return Some(words::no_font_set_named(name));
     }
+    let frits = frits?;
     if frits.join(format!("{name}.vtfrit")).is_file() {
         return None;
     }
@@ -614,7 +616,7 @@ pub fn remove_frit(
         Ok(frits) => frits,
         Err(why) => return failed(err, why),
     };
-    if let Some(why) = removal_refusal(frits, name) {
+    if let Some(why) = removal_refusal(Some(frits), name) {
         return failed(err, &why);
     }
     crate::flowcli::font_set(

@@ -4,8 +4,9 @@
 //! is its line's current choice and Left and Right step from it, No filter
 //! on a look's card writes `vtlook = default` where vtium.conf sets
 //! another vtlook, the look `default` is used by each terminal that names
-//! no look, and Space asks before it deactivates the pointer theme that
-//! vtium.conf's top level names.
+//! no look, Space asks before it deactivates the pointer theme that
+//! vtium.conf's top level names, and `r` refuses to remove a font set of
+//! vtium's catalog, as `remove-frit` does.
 //!
 //! References:
 //! - ADR-1403 D11, "The list box": a line's choices, the look's own value among them.
@@ -17,6 +18,7 @@ mod common;
 use common::{act, apply, go_to, machines, one_change, screen};
 use vtium_config_core::document::{Change, ConfEdit, Edit, FontSetEdit};
 use vtium_config_core::ui::{Command, Request, Shared};
+use vtium_config_core::{commands, fixture, fontset};
 use vtium_config_tab_looks::Looks;
 use vtium_config_tab_looks::card::{self, Line};
 use vtium_config_tab_looks::forms;
@@ -313,11 +315,41 @@ fn r_takes_a_draft_s_new_font_set_back_out_and_refuses_a_built_in_font() {
             match made.as_slice() {
                 [Command::Change(vtium_config_core::ui::Change::Say(m))] => assert_eq!(
                     m.line,
-                    forms::words::cannot_remove_built_in(built_in),
+                    commands::removal_refusal(fontset::frits_dir(&shared), built_in)
+                        .expect("remove-frit refuses a built-in font"),
                     "{machine}"
                 ),
                 other => panic!("{machine}: {built_in}: {other:?}"),
             }
         }
     }
+}
+
+/// `r` on a font set of vtium's catalog, which a category folder of the
+/// font sets' directory holds, changes nothing, and the message line says
+/// why in the words `remove-frit` refuses the set in. A save would remove
+/// nothing, since an install removes a font set only from the font sets'
+/// directory itself.
+///
+/// References:
+/// - ADR-1403 D8, "Every font set change is kept at once": the changes vtium-config refuses.
+#[test]
+fn r_refuses_a_font_set_of_the_catalog_in_the_words_remove_frit_refuses_it_in() {
+    let mut shared = fixture::fresh::shared();
+    let name = "cullet-mono";
+    let frits = fontset::frits_dir(&shared)
+        .expect("the fresh machine's font sets' directory")
+        .to_owned();
+    let why = commands::removal_refusal(Some(&frits), name).expect("remove-frit refuses the set");
+    let before = shared.document().content().clone();
+    let mut tab = Looks::new(true);
+    screen(&tab, &shared, 100, 30, true);
+    go_to(&mut tab, &shared, |i| *i == Item::FontSet(name.into()));
+    let made = act(&mut tab, &shared, "r.view.looks");
+    match made.as_slice() {
+        [Command::Change(vtium_config_core::ui::Change::Say(m))] => assert_eq!(m.line, why),
+        other => panic!("r on {name} says why and changes nothing: {other:?}"),
+    }
+    apply(&mut shared, &made);
+    assert_eq!(shared.document().content(), &before);
 }

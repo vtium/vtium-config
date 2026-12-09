@@ -17,6 +17,11 @@
 //! and the test fails on a link that is neither. A pair whose key changes
 //! nothing fails too, since it would prove nothing.
 //!
+//! Beside a link's pair, [`REFUSED`] may list a change that the key and
+//! the command both refuse, such as the removal of a font set of vtium's
+//! catalog. There each copy's store stays as it was, and the message line
+//! says why in the words the command writes to its standard error.
+//!
 //! References:
 //! - ADR-1407 D1, "The same operation reads the same in both": a command
 //!   and a row that pair up change a draft the same way.
@@ -74,8 +79,9 @@ const MAP: &str = "pair.cube";
 
 /// The font set `a-pair`, whose one source is [`FONT`]. It lies in the
 /// font sets' folder itself, outside the catalog's category folders, so
-/// `remove-frit` and [r] can remove it, and its name sorts before the
-/// catalog's, so it is the first font set the Looks tab lists.
+/// `remove-frit` and [r] can remove it, where both refuse to remove a set
+/// of the catalog, and its name sorts before the catalog's, so it is the
+/// first font set the Looks tab lists.
 fn a_pair(font: &Path) -> String {
     format!("name=a-pair\nsource=outline:{}\n", font.display())
 }
@@ -484,6 +490,32 @@ const PAIRS: &[Pair] = &[
     },
 ];
 
+/// The changes whose key and command both refuse them, each beside the
+/// pair in [`PAIRS`] of its link. A refusal's tape ends with the row's
+/// key, which the test presses itself once the macro before it has played,
+/// since the player's report of the macro takes the message line where
+/// the key says why. `cullet-mono` is a set of vtium's
+/// catalog, which a category folder of the font sets' folder holds, and an
+/// install removes a set only from the font sets' folder itself, so its
+/// removal would remove nothing.
+///
+/// References:
+/// - ADR-1403 D8, "Every font set change is kept at once": the changes vtium-config refuses.
+const REFUSED: &[Pair] = &[Pair {
+    row: "r.view.looks",
+    command: "remove-frit",
+    seed: &[],
+    tape: &[
+        "Alt+L",
+        "Expect At looks",
+        "Expect \"my-look\"",
+        "Click \"cullet-mono\"",
+        "Expect \"Font set cullet-mono\"",
+        "r",
+    ],
+    words: &["remove-frit", "cullet-mono"],
+}];
+
 /// The links whose key and command change nothing, each with the reason,
 /// so the store holds nothing to compare.
 const APART: &[(&str, &str, &str)] = &[
@@ -539,6 +571,12 @@ impl Home {
 
     fn path(&self, p: &str) -> PathBuf {
         self.dir.join(p)
+    }
+
+    /// `text` with this copy's folder written `{copy}`, so the words that
+    /// name a file of one copy read as those that name it on the other.
+    fn unrooted(&self, text: &str) -> String {
+        text.replace(&self.dir.display().to_string(), "{copy}")
     }
 
     /// The folder beside the pair's two copies that both name by one path.
@@ -902,10 +940,73 @@ fn compare(pair: &Pair) -> Result<(), String> {
     }
 }
 
+/// Runs `pair`, a change that the key and the command both refuse, on two
+/// fresh copies; why, where either copy's store changes, the command does
+/// not exit 1, or the key's message line and the command's error differ.
+fn refused(pair: &Pair) -> Result<(), String> {
+    let name = format!("{}--{}--refused", pair.row, pair.command);
+    let by_key = Home::new(&name, "key");
+    let by_command = Home::new(&name, "command");
+    by_key.seed(pair.seed);
+    by_command.seed(pair.seed);
+    let (key_before, command_before) = (by_key.held(), by_command.held());
+    let mut sim = tui(&by_key);
+    let Some((key, reach)) = pair.tape.split_last() else {
+        return Err("the tape has no key".to_owned());
+    };
+    play(&mut sim, &by_key, &name, reach)?;
+    sim.press(crate::explore::press_of(key));
+    let (status, out, err) = by_command.run(pair.words);
+    let mut why = String::new();
+    if status != 1 {
+        why.push_str(&format!(
+            "vtium-config {} exits {status}, not 1: {out}{err}\n",
+            pair.words.join(" ")
+        ));
+    }
+    let key = held(&by_key.store(), sim.bench.installed.text.clone());
+    if key != key_before {
+        why.push_str("the key changes the store:\n");
+        why.push_str(&differ_as(("after", &key), ("before", &key_before)));
+    }
+    let command = by_command.held();
+    if command != command_before {
+        why.push_str("the command changes the store:\n");
+        why.push_str(&differ_as(("after", &command), ("before", &command_before)));
+    }
+    let said = sim
+        .app
+        .shared()
+        .message
+        .as_ref()
+        .map(|m| by_key.unrooted(&m.line));
+    let wrote = err
+        .strip_prefix("vtium-config: ")
+        .and_then(|e| e.strip_suffix('\n'))
+        .map(|e| by_command.unrooted(e));
+    if said.is_none() || said != wrote {
+        why.push_str(&format!(
+            "the key says {said:?}, and the command {wrote:?}\n"
+        ));
+    }
+    if why.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("{why}{}", sim.screen().join("\n")))
+    }
+}
+
 /// What differs between `key`, what the key left, and `command`, what
 /// the command left: each part that differs, with the lines only one of
 /// them holds.
 fn differ(key: &Held, command: &Held) -> String {
+    differ_as(("key", key), ("command", command))
+}
+
+/// What differs between the two named stores: each part that differs,
+/// with the lines only one of them holds, under its name.
+fn differ_as((a_name, key): (&str, &Held), (b_name, command): (&str, &Held)) -> String {
+    let (a_only, b_only) = (format!("{a_name} only:"), format!("{b_name} only:"));
     let mut out = String::new();
     let mut lines = |what: &str, a: &str, b: &str| {
         if a == b {
@@ -914,13 +1015,17 @@ fn differ(key: &Held, command: &Held) -> String {
         out.push_str(&format!("{what} differs:\n"));
         let (aa, bb): (BTreeSet<&str>, BTreeSet<&str>) = (a.lines().collect(), b.lines().collect());
         for l in aa.difference(&bb) {
-            out.push_str(&format!("  key only:     {l}\n"));
+            out.push_str(&format!("  {a_only:<14}{l}\n"));
         }
         for l in bb.difference(&aa) {
-            out.push_str(&format!("  command only: {l}\n"));
+            out.push_str(&format!("  {b_only:<14}{l}\n"));
         }
         if aa == bb {
-            out.push_str(&format!("  key:     {a:?}\n  command: {b:?}\n"));
+            out.push_str(&format!(
+                "  {:<9}{a:?}\n  {:<9}{b:?}\n",
+                format!("{a_name}:"),
+                format!("{b_name}:")
+            ));
         }
     };
     lines(
@@ -960,7 +1065,8 @@ fn differ(key: &Held, command: &Held) -> String {
     out
 }
 
-/// Each link of the key table changes the store as its command does.
+/// Each link of the key table changes the store as its command does, and
+/// refuses the changes [`REFUSED`] lists as its command refuses them.
 ///
 /// References:
 /// - ADR-1407 D1, "The same operation reads the same in both".
@@ -978,10 +1084,24 @@ fn each_key_that_names_a_command_does_what_the_command_does() {
     for link in PAIRS.iter().map(|p| (p.row, p.command)).chain(apart) {
         assert!(paired.insert(link), "{link:?} is paired twice");
     }
-    let failed: Vec<String> = crate::par::map(PAIRS, |p| {
-        compare(p)
-            .err()
-            .map(|why| format!("{} → {}: {why}", p.row, p.command))
+    for p in REFUSED {
+        assert!(
+            links.contains(&(p.row, p.command)),
+            "a refusal the key table lacks: {:?}",
+            (p.row, p.command)
+        );
+    }
+    let runs: Vec<(&Pair, bool)> = PAIRS
+        .iter()
+        .map(|p| (p, false))
+        .chain(REFUSED.iter().map(|p| (p, true)))
+        .collect();
+    let failed: Vec<String> = crate::par::map(&runs, |(p, refuses)| {
+        let ran = if *refuses { refused(p) } else { compare(p) };
+        ran.err().map(|why| {
+            let refusal = if *refuses { " (refused)" } else { "" };
+            format!("{} → {}{refusal}: {why}", p.row, p.command)
+        })
     })
     .into_iter()
     .flatten()

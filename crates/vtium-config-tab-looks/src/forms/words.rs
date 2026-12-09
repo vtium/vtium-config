@@ -121,11 +121,6 @@ pub fn new_set_taken_back(name: &str) -> String {
     format!("The new font set {name} is taken back out of the configuration.")
 }
 
-/// Why `r` cannot remove a font built into vtium.
-pub fn cannot_remove_built_in(name: &str) -> String {
-    format!("{name} is a font built into vtium, not a font set, so it cannot be removed.")
-}
-
 /// Why `r` cannot remove a font set that is neither installed nor added.
 pub fn cannot_remove(name: &str) -> String {
     format!("No font set named {name} is installed or added, so there is nothing to remove.")
