@@ -931,20 +931,25 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
 }
 
 /// The system's names cannot be told in advance from the process's id
-/// or a count, so a local user cannot make them all first.
+/// or a count, so a local user cannot make them all first: names drawn
+/// in one process, so with one id, all differ, and no two share either
+/// half, as names made of the id and a count would. The names are random,
+/// so the test does not look for the id's digits in them: a random name
+/// holds a short id's digits now and then, as it held 355's once the
+/// machine's process ids had wrapped round.
 #[test]
 fn the_system_s_names_are_not_predictable() {
-    let pid = std::process::id().to_string();
     let drawn: Vec<String> = (0..8).map(|_| scratch_name()).collect();
     for name in &drawn {
         assert_eq!(name.len(), 16, "{name}");
         assert!(name.bytes().all(|b| b.is_ascii_hexdigit()), "{name}");
-        assert!(!name.contains(&pid), "{name}");
     }
-    let mut unique = drawn.clone();
-    unique.sort();
-    unique.dedup();
-    assert_eq!(unique.len(), drawn.len(), "{drawn:?}");
+    for (n, one) in drawn.iter().enumerate() {
+        for other in drawn.iter().skip(n + 1) {
+            assert_ne!(one.get(..8), other.get(..8), "{drawn:?}");
+            assert_ne!(one.get(8..), other.get(8..), "{drawn:?}");
+        }
+    }
 }
 
 /// What a fake console does once it has taken `trial` and answered its
@@ -984,46 +989,16 @@ fn fake_console(
     added: PathBuf,
     console: Console,
 ) -> std::thread::JoinHandle<Seen> {
-    use rustix::net::{
-        AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType, accept, bind,
-        listen, recv, send, socket_with, sockopt,
-    };
+    use rustix::net::{SendFlags, send, sockopt};
     let dir = run.join(format!("tty{vt}"));
-    std::fs::DirBuilder::new()
-        .recursive(true)
-        .mode(0o755)
-        .create(&dir)
-        .unwrap();
-    let path = vtium_settings::control::socket_path(run, vt);
-    let socket = socket_with(
-        AddressFamily::UNIX,
-        SocketType::SEQPACKET,
-        SocketFlags::CLOEXEC,
-        None,
-    )
-    .unwrap();
-    bind(&socket, &SocketAddrUnix::new(&path).unwrap()).unwrap();
-    listen(&socket, 4).unwrap();
+    let socket = console_socket(run, vt);
     let wait = Some(std::time::Duration::from_secs(30));
     sockopt::set_socket_timeout(&socket, sockopt::Timeout::Recv, wait).unwrap();
     std::thread::spawn(move || {
         let mut seen = Seen::default();
-        let conn = accept(&socket).unwrap();
-        sockopt::set_socket_timeout(&conn, sockopt::Timeout::Recv, wait).unwrap();
-        let hear = |seen: &mut Seen| {
-            let mut bytes = [0_u8; 256];
-            match recv(&conn, &mut bytes, RecvFlags::empty()) {
-                Ok((n, _)) if n > 0 => {
-                    seen.heard.push(
-                        String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned(),
-                    );
-                    true
-                }
-                _ => false,
-            }
-        };
+        let conn = connection(&socket);
         let say = |line: &str| send(&conn, line.as_bytes(), SendFlags::NOSIGNAL).unwrap();
-        hear(&mut seen);
+        seen.heard.extend(request(&conn));
         seen.staged = std::fs::read_to_string(dir.join("trial").join("vtium.conf")).ok();
         seen.added_in_place = added.exists();
         match console {
@@ -1045,7 +1020,7 @@ fn fake_console(
         match console {
             Console::Revert => {
                 say("error reverted");
-                hear(&mut seen);
+                seen.heard.extend(request(&conn));
             }
             Console::Close | Console::Older | Console::PreviewKeep | Console::PreviewRevert => {
                 drop(conn);
@@ -1402,17 +1377,38 @@ fn console_socket(run: &Path, vt: u16) -> OwnedFd {
     socket
 }
 
-/// The next request on `conn`, `None` once it closes or 30 s pass.
+/// The next connection to a fake console's listening `socket`.
+///
+/// A wait on a socket that has a time limit, as the fake's listening
+/// socket and its connections have, ends with EINTR when any signal comes,
+/// even one that nothing handles: a SIGCHLD that the kernel queues for the
+/// test's process, as it does when the check's child exits while the
+/// thread that started it holds every signal, comes to a thread that holds
+/// none, such as the fake's. The wait then starts again.
+fn connection(socket: &OwnedFd) -> OwnedFd {
+    loop {
+        match rustix::net::accept(socket) {
+            Err(rustix::io::Errno::INTR) => {}
+            accepted => return accepted.unwrap(),
+        }
+    }
+}
+
+/// The next request on `conn`, `None` once it closes or 30 s pass. A
+/// signal starts the wait again ([`connection`]).
 fn request(conn: &OwnedFd) -> Option<String> {
     use rustix::net::{RecvFlags, recv, sockopt};
     let wait = Some(std::time::Duration::from_secs(30));
     sockopt::set_socket_timeout(conn, sockopt::Timeout::Recv, wait).unwrap();
     let mut bytes = [0_u8; 256];
-    match recv(conn, &mut bytes, RecvFlags::empty()) {
-        Ok((n, _)) if n > 0 => {
-            Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
-        }
-        _ => None,
+    loop {
+        return match recv(conn, &mut bytes, RecvFlags::empty()) {
+            Ok((n, _)) if n > 0 => {
+                Some(String::from_utf8_lossy(bytes.get(..n).unwrap_or_default()).into_owned())
+            }
+            Err(rustix::io::Errno::INTR) => continue,
+            _ => None,
+        };
     }
 }
 
@@ -1437,7 +1433,7 @@ fn keeping_console<R: Send + 'static>(
     let socket = console_socket(run, vt);
     std::thread::spawn(move || {
         let mut heard = Heard::default();
-        let conn = rustix::net::accept(&socket).unwrap();
+        let conn = connection(&socket);
         heard.trial.extend(request(&conn));
         let r = on_trial(&socket);
         answer(&conn, "ok");
@@ -1458,7 +1454,7 @@ fn keeping_console<R: Send + 'static>(
         }
         drop(conn);
         loop {
-            let conn = rustix::net::accept(&socket).unwrap();
+            let conn = connection(&socket);
             let Some(said) = request(&conn) else {
                 continue;
             };

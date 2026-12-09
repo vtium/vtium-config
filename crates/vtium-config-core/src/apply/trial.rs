@@ -370,16 +370,10 @@ impl Listen {
 
     /// An answer already waiting on the connection, without waiting.
     fn take(&self) -> Option<Heard> {
-        use rustix::io::Errno;
-        let mut bytes = vec![0_u8; ANSWER_MAX];
-        match rustix::net::recv(&self.conn, &mut bytes, rustix::net::RecvFlags::DONTWAIT) {
-            Ok((0, _)) => Some(Heard::Closed),
-            Ok((got, _)) => Some(Heard::Said(Answer::parse(&String::from_utf8_lossy(
-                bytes.get(..got).unwrap_or_default(),
-            )))),
-            Err(Errno::AGAIN | Errno::INTR) => None,
-            Err(_) => Some(Heard::Closed),
-        }
+        take_from(&mut |bytes| {
+            rustix::net::recv(&self.conn, bytes, rustix::net::RecvFlags::DONTWAIT)
+                .map(|(got, _)| got)
+        })
     }
 
     /// Waits for the next thing the trial hears, until `until` where it is
@@ -412,6 +406,28 @@ impl Listen {
                 return Heard::Stopped;
             }
         }
+    }
+}
+
+/// What one look at the trial's connection, without waiting, finds:
+/// `recv` reads one message into the buffer it is given and says its
+/// length, 0 once the connection has ended. `None` where nothing waits.
+///
+/// vtium's last answer can wait behind the end that a read reports, as
+/// `error reverted` does, or a preview's `ok`, when vtium answers and
+/// closes at once; and behind a reset, when vtium closes with a request of
+/// the trial's unread. [`crate::vts::past_the_end`] reads on past both, so
+/// the answer is heard before the end.
+fn take_from(recv: &mut dyn FnMut(&mut [u8]) -> rustix::io::Result<usize>) -> Option<Heard> {
+    use rustix::io::Errno;
+    let mut bytes = vec![0_u8; ANSWER_MAX];
+    match crate::vts::past_the_end(&mut || recv(&mut bytes)) {
+        Ok(0) => Some(Heard::Closed),
+        Ok(got) => Some(Heard::Said(Answer::parse(&String::from_utf8_lossy(
+            bytes.get(..got).unwrap_or_default(),
+        )))),
+        Err(Errno::AGAIN | Errno::INTR) => None,
+        Err(_) => Some(Heard::Closed),
     }
 }
 
@@ -717,6 +733,78 @@ mod tests {
         assert_eq!(vt_of("tty12"), Some(12));
         assert_eq!(vt_of("tty0"), None);
         assert_eq!(vt_of("pts"), None);
+    }
+
+    /// What [`take_from`] finds where the reads without waiting give
+    /// `reads` in turn: a message's bytes, or an error.
+    fn taken(reads: &[rustix::io::Result<&[u8]>]) -> Option<Heard> {
+        let mut reads = reads.iter();
+        take_from(&mut |buf| {
+            let read = reads.next().copied().unwrap_or(Ok(b""))?;
+            buf.get_mut(..read.len()).unwrap().copy_from_slice(read);
+            Ok(read.len())
+        })
+    }
+
+    // vtium's last answer, which Linux can report behind the end of the
+    // connection when vtium answers and closes at once, is still heard:
+    // `error reverted` after `installed`, and a preview's `ok`. An end with
+    // nothing in front of it, or an error, is the end.
+    #[test]
+    fn an_answer_queued_in_front_of_the_end_is_heard() {
+        use rustix::io::Errno;
+        for (answer, said) in [
+            (&b"error reverted"[..], Answer::Reverted),
+            (b"ok", Answer::Ok(Vec::new())),
+        ] {
+            assert_eq!(
+                taken(&[Ok(b""), Ok(answer)]),
+                Some(Heard::Said(said.clone()))
+            );
+            assert_eq!(taken(&[Ok(answer)]), Some(Heard::Said(said)));
+        }
+        assert_eq!(taken(&[Ok(b""), Ok(b"")]), Some(Heard::Closed));
+        assert_eq!(
+            taken(&[Ok(b""), Err(Errno::CONNRESET)]),
+            Some(Heard::Closed)
+        );
+        assert_eq!(taken(&[Err(Errno::CONNRESET)]), Some(Heard::Closed));
+        assert_eq!(taken(&[Err(Errno::AGAIN)]), None);
+        assert_eq!(taken(&[Err(Errno::INTR)]), None);
+    }
+
+    // Where vtium closes with a request of the trial's unread, Linux
+    // reports a reset once, in front of vtium's last answer, and can also
+    // report the end in front of that reset. The answer is still heard;
+    // a reset or an end with nothing behind it is the end.
+    #[test]
+    fn an_answer_behind_a_reset_is_heard() {
+        use rustix::io::Errno;
+        let reset = Err(Errno::CONNRESET);
+        assert_eq!(
+            taken(&[reset, Ok(b"error reverted")]),
+            Some(Heard::Said(Answer::Reverted))
+        );
+        assert_eq!(
+            taken(&[Ok(b""), reset, Ok(b"error reverted")]),
+            Some(Heard::Said(Answer::Reverted))
+        );
+        assert_eq!(taken(&[reset, Ok(b"")]), Some(Heard::Closed));
+        assert_eq!(taken(&[reset, Err(Errno::AGAIN)]), Some(Heard::Closed));
+        assert_eq!(taken(&[Ok(b""), reset, Ok(b"")]), Some(Heard::Closed));
+    }
+
+    // Over a real socket pair: vtium answers `error reverted` and closes
+    // while the trial's `installed` waits unread on its side. The trial
+    // hears the answer, then the end.
+    #[test]
+    fn vtium_s_answer_with_the_trial_s_request_unread_is_heard() {
+        let (listen, vtium) = listen();
+        assert!(listen.send(Request::Installed));
+        rustix::net::send(&vtium, b"error reverted", rustix::net::SendFlags::empty()).unwrap();
+        drop(vtium);
+        assert_eq!(listen.take(), Some(Heard::Said(Answer::Reverted)));
+        assert_eq!(listen.take(), Some(Heard::Closed));
     }
 
     /// Whether SIGTERM is in this thread's signal mask.

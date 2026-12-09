@@ -744,3 +744,217 @@ fn the_loop_draws_while_apply_waits_and_ctrl_c_ends_the_trial() {
     // a frame for each tick while apply waits, and the key's
     assert!(port.drawn_waiting >= 2, "{}", port.drawn_waiting);
 }
+
+/// A vtium console on the far side of the port: the TUI's bytes go to a
+/// vtium-term terminal, and its replies come back at the next wait. Once
+/// `shrink` is set, the console's grid shrinks from 100×30 to 50×15, and
+/// the next look at the terminal finds the resize, as SIGWINCH brings it.
+struct Shrinking {
+    term: vtium_term::Terminal,
+    size: Size,
+    replies: Vec<u8>,
+    shrink: std::rc::Rc<std::cell::Cell<bool>>,
+    /// A resize the next wait hands over.
+    resized: bool,
+    /// The waits with nothing to hand over, after which the loop leaves.
+    idle: usize,
+}
+
+impl Shrinking {
+    fn new(shrink: std::rc::Rc<std::cell::Cell<bool>>) -> Shrinking {
+        let mut term = vtium_term::Terminal::new(100, 30, 0);
+        term.set_version("vtium(test)").expect("printable");
+        Shrinking {
+            term,
+            size: Size::grid(100, 30),
+            replies: Vec::new(),
+            shrink,
+            resized: false,
+            idle: 0,
+        }
+    }
+
+    /// Shrinks the console once `shrink` is set: the terminal first, then
+    /// the size the port reports, as vtium sizes the pty.
+    fn follow(&mut self) {
+        if self.shrink.get() && self.size.cols == 100 {
+            self.term.resize(50, 15);
+            self.size = Size::grid(50, 15);
+            self.resized = true;
+        }
+    }
+
+    /// The console's screen as text, a line for each row.
+    fn screen(&self) -> String {
+        let s = self.term.screen();
+        (0..s.rows())
+            .map(|r| {
+                let line = s.line(r).expect("a row");
+                let text: String = line
+                    .cells()
+                    .iter()
+                    .map(|&c| match line.glyph(c) {
+                        vtium_term::Glyph::Char(ch) => ch.to_string(),
+                        vtium_term::Glyph::Cluster(s) => s.to_owned(),
+                        vtium_term::Glyph::Empty => " ".to_owned(),
+                    })
+                    .collect();
+                format!("{}\n", text.trim_end())
+            })
+            .collect()
+    }
+}
+
+impl port::Port for Shrinking {
+    fn size(&mut self) -> Size {
+        self.size
+    }
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        let mut rest = bytes;
+        while !rest.is_empty() {
+            let taken = self.term.input(rest);
+            let _ = self.term.take_font_switch();
+            rest = rest.get(taken..).unwrap_or_default();
+        }
+        self.replies.extend(self.term.take_replies());
+        Ok(())
+    }
+    fn arm(&mut self, _after: std::time::Duration) {}
+    fn wait(&mut self) -> std::io::Result<Vec<Wake>> {
+        self.follow();
+        if std::mem::take(&mut self.resized) {
+            return Ok(vec![Wake::Resize]);
+        }
+        if !self.replies.is_empty() {
+            return Ok(vec![Wake::Bytes(std::mem::take(&mut self.replies))]);
+        }
+        // nothing comes: a hangup, and then the waits of a TUI leaving
+        self.idle += 1;
+        assert!(self.idle < 10, "the loop never left");
+        Ok(vec![if self.idle == 1 {
+            Wake::Signal(1)
+        } else {
+            Wake::Timeout
+        }])
+    }
+    fn pending(&mut self, _within: std::time::Duration) -> std::io::Result<bool> {
+        self.follow();
+        Ok(self.resized || !self.replies.is_empty())
+    }
+    fn step_aside(
+        &mut self,
+        aside: &mut dyn FnMut() -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
+        aside()
+    }
+}
+
+/// A machine whose privileged step runs a trial on VT 3 that shrinks the
+/// console under the TUI, as a look in a bigger font does, and is kept.
+struct Shrinks {
+    installed: Installed,
+    shrink: std::rc::Rc<std::cell::Cell<bool>>,
+    saved: std::rc::Rc<std::cell::Cell<bool>>,
+}
+
+impl Loop for Shrinks {
+    fn devices(&mut self) -> Option<Present> {
+        None
+    }
+    fn ready_font(&mut self, _source: &Path) -> Result<Ready, String> {
+        Err(String::new())
+    }
+    fn installed(&mut self) -> Result<Installed, String> {
+        Ok(self.installed.clone())
+    }
+    fn save_watched(
+        &mut self,
+        _name: &str,
+        _plan: &Plan,
+        _before: privileged::Before<'_>,
+        watch: privileged::Watch<'_>,
+    ) -> Result<Saved, String> {
+        watch(Some("trial wait 3"));
+        self.shrink.set(true);
+        watch(Some("trial shown 3"));
+        watch(Some("trial kept 3"));
+        self.saved.set(true);
+        Err("trial wait 3\ntrial shown 3\ntrial kept 3\n".to_owned())
+    }
+}
+
+/// A source that presses Ctrl+S twice, which saves, and once the TUI
+/// rests after the save, notes the size it rests at and leaves.
+struct Saves {
+    keys: std::collections::VecDeque<Key>,
+    saved: std::rc::Rc<std::cell::Cell<bool>>,
+    rested: Option<Size>,
+}
+
+impl port::Source for Saves {
+    fn rested(&mut self, app: &App) -> port::Next {
+        if let Some(key) = self.keys.pop_front() {
+            return port::Next::Event(Event::Key(key));
+        }
+        if self.saved.get() {
+            self.rested = Some(app.size());
+            return port::Next::Leave(0);
+        }
+        port::Next::Idle
+    }
+    fn stop(&mut self) -> Option<vtium_config_core::ui::Message> {
+        None
+    }
+    fn before_real(&mut self, _command: &str) -> Result<(), String> {
+        Ok(())
+    }
+    fn left(&mut self, _app: &App, status: u8) -> u8 {
+        status
+    }
+}
+
+/// A console that shrinks to 50×15 while Save's privileged step runs a
+/// trial, as a look in a bigger font shrinks it, leaves the TUI drawing
+/// the whole screen for 50×15, and the TUI rests again once the step
+/// ends: what the resize asks the console goes once the step ends, so
+/// its answer comes, and a macro plays on. Before, the watch on the step
+/// dropped what the resize asked, and the TUI waited for its answer for
+/// good, so tier 3's use case stopped after the save (#524).
+#[test]
+fn a_console_that_shrinks_during_the_trial_gets_the_screen_for_its_size_and_the_tui_rests_after() {
+    let (app, ..) = app(Machine::Map, (100, 30));
+    let shrink = std::rc::Rc::new(std::cell::Cell::new(false));
+    let saved = std::rc::Rc::new(std::cell::Cell::new(false));
+    let mut machine = Shrinks {
+        installed: installed(&app),
+        shrink: std::rc::Rc::clone(&shrink),
+        saved: std::rc::Rc::clone(&saved),
+    };
+    let mut port = Shrinking::new(shrink);
+    let mut source = Saves {
+        keys: [Key::ctrl('s'), Key::ctrl('s')].into(),
+        saved,
+        rested: None,
+    };
+    let left = port::drive_with(&mut port, &mut machine, app, Some(&mut source)).expect("the loop");
+    assert_eq!(left.status, 0, "the source left once the TUI rested");
+    assert_eq!(source.rested, Some(Size::grid(50, 15)));
+    let line = vtium_config_tui::words::too_small(
+        vtium_config_tui::app::MIN_SIZE.0,
+        vtium_config_tui::app::MIN_SIZE.1,
+        50,
+        15,
+    );
+    let screen = port.screen();
+    assert_eq!(screen.lines().count(), 15);
+    assert!(reads_whole(&screen, &line), "{screen}");
+}
+
+/// Whether `screen` reads as the whole screen below the minimum size with
+/// nothing else on it: `line`, broken between words over its first rows,
+/// and every row after them empty.
+fn reads_whole(screen: &str, line: &str) -> bool {
+    let rows: Vec<&str> = screen.lines().collect();
+    let shown = rows.iter().take_while(|r| !r.is_empty()).count();
+    rows[..shown].join(" ") == line && rows[shown..].iter().all(|r| r.is_empty())
+}
