@@ -140,6 +140,12 @@ pub fn tui_key(key: &str, label: &str, place: &str) -> String {
     format!("[{key}] {label}, {place}")
 }
 
+/// An item of the File menu on a card's In the TUI line, by its path, as
+/// `File › Show changes`, where `item` is the item's name.
+pub fn file_menu_item(item: &str) -> String {
+    format!("File › {item}")
+}
+
 /// The line under a key's meaning in F1's list and the Help tab, naming
 /// the command that does what the key does, where `path` is its full
 /// path, as `vtium-config install`.

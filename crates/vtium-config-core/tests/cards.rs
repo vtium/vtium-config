@@ -204,21 +204,32 @@ fn a_card_wraps_to_the_terminal_up_to_80_and_to_78_in_a_pipe() {
 /// Every row of the key table that names a command says where in the TUI
 /// it acts, so no card's In the TUI line names a key without its place;
 /// and the line names each key with its label, in brackets as the action
-/// bar writes it.
+/// bar writes it, and each File menu item by its path.
 ///
 /// References:
 /// - ADR-1407 D1: the card adds the line `In the TUI: [Ctrl+S] Save, on any
-///   tab`, built from the rows that name it.
+///   tab`, built from the rows that name it, and a menu item that does what
+///   a command does names it as a key does.
 #[test]
 fn every_key_that_names_a_command_has_a_place_on_its_card() {
     for row in contract::rows().iter().filter(|r| !r.commands.is_empty()) {
         assert!(
-            card::place(row.state).is_some(),
+            card::tui_key(row).is_some(),
             "{} acts in {}, which has no place",
             row.id,
             row.state
         );
     }
+    assert_eq!(
+        card::in_the_tui(node("diff")).as_deref(),
+        Some("In the TUI: File › Show changes")
+    );
+    assert_eq!(
+        card::in_the_tui(node("revert")).as_deref(),
+        Some(
+            "In the TUI: File › Revert to saved…; [r] Revert, in Save's review when vtium.conf changed on disk"
+        )
+    );
     assert_eq!(
         card::in_the_tui(node("install")).as_deref(),
         Some(

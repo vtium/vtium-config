@@ -30,7 +30,7 @@
 //!   In the TUI line, and the line that names the command in F1 and the
 //!   Help tab.
 
-use vtium_config_widgets::contract::{self, CommandArg, CommandNode, CommandOption};
+use vtium_config_widgets::contract::{self, CommandArg, CommandNode, CommandOption, Row};
 
 use super::{EXIT_STATUS, words};
 use crate::options::VALUE_OPTIONS;
@@ -450,15 +450,21 @@ pub fn card(node: &CommandNode, width: usize) -> String {
     out
 }
 
-/// Where in the TUI a row of the key table acts, by the state the row
-/// acts in, as `on any tab` for `view`; none for a state no row that
-/// names a command acts in.
+/// How a card's In the TUI line names `row`, a row of the key table that
+/// names a command: its key in brackets as the action bar writes it, its
+/// label and where it acts, as `[Ctrl+S] Save, on any tab`, or, for an
+/// item of the File menu, the item's path, as `File › Show changes`. None
+/// for a row in a state where no row that names a command acts.
 ///
 /// References:
 /// - ADR-1407 D1: the card's line names the key and the screen where the
-///   TUI does the same, as `[Ctrl+S] Save, on any tab`.
-pub fn place(state: &str) -> Option<&'static str> {
-    Some(match state {
+///   TUI does the same, and a menu item that does what a command does
+///   names it as a key does.
+pub fn tui_key(row: &Row) -> Option<String> {
+    let label = sentence(row.label);
+    let label = label.strip_suffix('.').unwrap_or(&label);
+    let place = match row.state {
+        "layer:menu-file" => return Some(words::file_menu_item(label)),
         "view" => words::ON_ANY_TAB,
         "view:fonts" => words::ON_THE_FONTS_TAB,
         "view:looks" => words::ON_THE_LOOKS_TAB,
@@ -472,19 +478,20 @@ pub fn place(state: &str) -> Option<&'static str> {
         "layer:new" => words::IN_FILE_NEW,
         "layer:history-version" => words::IN_A_VERSION_FROM_HISTORY,
         _ => return None,
-    })
+    };
+    Some(words::tui_key(row.bar_key, label, place))
 }
 
-/// The In the TUI line of `node`: each key of the TUI that does what the
-/// node does, from the key-table rows that name it, with its label and
-/// where it acts, as `In the TUI: [Ctrl+S] Save, on any tab`; none for a
-/// node no row names. Two rows that read alike are named once.
+/// The In the TUI line of `node`: each key or File menu item of the TUI
+/// that does what the node does, from the key-table rows that name it, as
+/// [`tui_key`] names it, as `In the TUI: [Ctrl+S] Save, on any tab`; none
+/// for a node no row names. Two rows that read alike are named once.
 pub fn in_the_tui(node: &CommandNode) -> Option<String> {
     let mut keys: Vec<String> = Vec::new();
-    for row in contract::rows_naming(node.id) {
-        let label = sentence(row.label);
-        let label = label.strip_suffix('.').unwrap_or(&label);
-        let key = words::tui_key(row.bar_key, label, place(row.state).unwrap_or(row.state));
+    for key in contract::rows_naming(node.id)
+        .into_iter()
+        .filter_map(tui_key)
+    {
         if !keys.contains(&key) {
             keys.push(key);
         }

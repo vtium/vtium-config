@@ -13,7 +13,8 @@
 //! A key that asks first is answered yes, and a form is played with what
 //! it proposes, such as the name of a new configuration; the command is
 //! given the same values. Every link of the key table has its pair here,
-//! and the test fails on a link without one. A pair whose key changes
+//! or is listed in [`APART`] with the reason it has nothing to compare,
+//! and the test fails on a link that is neither. A pair whose key changes
 //! nothing fails too, since it would prove nothing.
 //!
 //! References:
@@ -470,6 +471,34 @@ const PAIRS: &[Pair] = &[
         ],
         words: &["deactivate", "{map}"],
     },
+    Pair {
+        row: "file.revert",
+        command: "revert",
+        seed: &[Seed::Run(&["set", "font-size", "14"])],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Revert to saved\"",
+            "Expect \"Drop every change since the last save?\"",
+            "y",
+        ],
+        words: &["revert"],
+    },
+];
+
+/// The links whose key and command change nothing, each with the reason,
+/// so the store holds nothing to compare.
+const APART: &[(&str, &str, &str)] = &[
+    (
+        "file.changes",
+        "diff",
+        "Show changes and diff each show how the draft differs from the installed vtium.conf, and change nothing",
+    ),
+    (
+        "file.history",
+        "history",
+        "History's submenu and history each list the vtium.conf files that installs replaced, and change nothing",
+    ),
 ];
 
 /// One copy of the machine: the configuration folder, the person's home
@@ -947,13 +976,9 @@ fn each_key_that_names_a_command_does_what_the_command_does() {
         }
     }
     let mut paired: BTreeSet<(&str, &str)> = BTreeSet::new();
-    for p in PAIRS {
-        assert!(
-            paired.insert((p.row, p.command)),
-            "{} → {} is paired twice",
-            p.row,
-            p.command
-        );
+    let apart = APART.iter().map(|(row, command, _)| (*row, *command));
+    for link in PAIRS.iter().map(|p| (p.row, p.command)).chain(apart) {
+        assert!(paired.insert(link), "{link:?} is paired twice");
     }
     let failed: Vec<String> = crate::par::map(PAIRS, |p| {
         compare(p)
