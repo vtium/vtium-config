@@ -1,0 +1,66 @@
+kind how-do-i
+title How do I make a font set from a font for each role?
+intro A font set lists the fonts the console draws a look with, one for each role: the text font first, then box drawing, scripts, symbols and icons, emoji and the fallback, for the characters the fonts above it lack. The Looks tab's form for a new font set has a line for each role and one for the name. The new font set belongs to your draft until you save it, and a look can use it at once.
+see looks/change-the-font-set-of-a-look
+see looks/make-a-look-and-use-it-on-the-console
+
+# Two bitmap fonts are installed and active: mono, 8×16, which the font
+# set mono draws, and tall, 16×32. The console's look big uses mono.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [head console]
+    vt = 5
+    look = big
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+    ROOT/fonts/tall.bdf
+font fonts/mono.bdf 8x16
+font fonts/tall.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+1. Go to the Looks tab.
+2. Highlight mono.
+3. Press n.
+note On a font set, n opens the form for a new font set.
+at the form
+check screen shows "New font set"
+check screen shows "Text font"
+check screen shows "Fallback"
+4. Set Text font to tall.
+5. Set Fallback to mono.
+6. Choose Name.
+7. Type mine.
+8. Press Enter.
+9. Choose Add this font set.
+note The new font set shows among the font sets, marked as not saved yet.
+at the font set added
+check screen shows "mine · new, not saved"
+look-for Beside the list, the picture of the console drawn with mine: its sample text in tall's 16×32 characters, twice the size of mono's.
+
+10. Choose big.
+11. Set Font set to mine.
+at the look's font set
+check screen shows "Font set mine"
+12. Press Esc.
+at the card left
+check draft look big font-name mine
+
+13. Press Ctrl-S to save.
+14. Press Ctrl-S to save.
+15. Press k on the console to keep the new configuration.
+at the install
+check installed head console font-name mine
+16. Press q to quit.
+17. Restart vtium.
+at the restart
+check exited 0
+check console draws mine
+check console cell 16x32
+look-for The console in tall's 16×32 characters, twice the size of mono's.

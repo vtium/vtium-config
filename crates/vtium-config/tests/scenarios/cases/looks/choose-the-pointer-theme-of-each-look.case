@@ -1,0 +1,52 @@
+kind how-do-i
+title How do I choose the pointer theme of each look?
+intro Each look has a pointer theme of its own, the pictures the console draws for the mouse pointer while the look is in use. A look's card names its theme on the Pointer theme line. A look that sets no theme uses the one vtium.conf sets, and its card says "from vtium.conf". Enter on the line lists the themes, with vtium.conf's first.
+see looks/change-the-font-set-of-a-look
+
+# The look small sets vtium's own pointer pictures as its own theme, and
+# big sets none. vtium.conf sets no theme, so vtium's own pictures are
+# also what big uses. The console runs small.
+file etc/vtium.conf
+    version = 1
+    [look big]
+    font-name = vtium-builtin
+    [look small]
+    font-name = vtium-builtin
+    pointer-theme = /usr/share/vtium/pointers.svg
+    [head console]
+    vt = 5
+    look = small
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+
+1. Go to the Looks tab.
+2. Highlight vtium's own pictures.
+note The Looks tab lists the pointer themes after the looks, the font sets and the color schemes. Beside the list, it shows the highlighted theme's pointers.
+at the theme's pointers
+check screen shows "Pointer theme vtium's own pictures"
+check screen shows "over a link or a button"
+look-for Beside the list, a picture of vtium's own pointers, one for each of the five shapes: the usual pointer, over text you can select, over a link or a button, while a program is busy, and over an edge you can drag sideways.
+
+3. Choose big.
+at big's card
+check screen shows "Pointer theme vtium's own pictures, from vtium.conf"
+4. Press Esc.
+5. Choose small.
+at small's card
+check screen shows "Pointer theme vtium's own pictures"
+check screen lacks "Pointer theme vtium's own pictures, from vtium.conf"
+
+6. Set Pointer theme to "vtium's own pictures, from vtium.conf".
+note small now leaves its pointer theme to vtium.conf, as big does.
+at small's theme from vtium.conf
+check screen shows "Pointer theme vtium's own pictures, from vtium.conf"
+7. Press Esc.
+at the card left
+check draft lacks "pointer-theme"
+
+8. Press Ctrl-S to save.
+9. Press Ctrl-S to save.
+10. Press k on the console to keep the new configuration.
+at the install
+check installed lacks "pointer-theme"
+check installed head console look small
