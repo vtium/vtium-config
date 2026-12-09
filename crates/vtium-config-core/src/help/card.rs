@@ -11,7 +11,7 @@
 //!
 //! A command that a key of the TUI does too names that key, under In the
 //! TUI, from the key table's rows that name the command; F1 and the Help
-//! tab name the command in turn through [`on_the_command_line`].
+//! tab name the command in turn through [`command_lines`].
 //!
 //! A card wraps its text to a width of at most 80 columns, which
 //! [`width`] picks, and never starts a pager. The cards here are plain
@@ -492,11 +492,19 @@ pub fn in_the_tui(node: &CommandNode) -> Option<String> {
     (!keys.is_empty()).then(|| format!("{} {}", words::IN_THE_TUI, keys.join("; ")))
 }
 
-/// The line that names the command line's `node` under a key's meaning, in
-/// F1's list and the Help tab, as `On the command line: vtium-config
-/// install`.
-pub fn on_the_command_line(node: &CommandNode) -> String {
-    words::on_the_command_line(&title(node))
+/// The lines F1's list and the Help tab give under a key's meaning, for
+/// each of `nodes`, the commands that do what the key does: the command's
+/// summary as a sentence, then the line that names it, as `On the command
+/// line: vtium-config install`.
+///
+/// References:
+/// - ADR-1407 D1: F1's list of keys and the Help tab show the command's
+///   summary under the row's own `means`, and add the line that names it.
+pub fn command_lines<'a>(nodes: impl IntoIterator<Item = &'a CommandNode>) -> Vec<String> {
+    nodes
+        .into_iter()
+        .flat_map(|n| [sentence(summary(n)), words::on_the_command_line(&title(n))])
+        .collect()
 }
 
 /// The See also line of `node`: the related nodes, each by its path

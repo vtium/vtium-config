@@ -313,22 +313,9 @@ fn keys(rows: &[&'static Row]) -> Vec<Entry> {
 
 /// The lines a page gives under what a key does, for each command of
 /// `commands`: the command's summary as a sentence, then the line that
-/// names it on the command line, as `On the command line: vtium-config
-/// install`.
-///
-/// References:
-/// - ADR-1407 D1: F1's list of keys and the Help tab show the command's
-///   summary under the row's own `means`, and add the line that names it.
+/// names it on the command line, as F1's list over a sheet gives them.
 pub fn command_lines(commands: &[&'static CommandNode]) -> Vec<String> {
-    commands
-        .iter()
-        .flat_map(|c| {
-            [
-                card::sentence(card::summary(c)),
-                card::on_the_command_line(c),
-            ]
-        })
-        .collect()
+    card::command_lines(commands.iter().copied())
 }
 
 /// What a tab's topic says: what the tab is, its own keys with what each

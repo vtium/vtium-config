@@ -21,6 +21,7 @@
 
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
+use vtium_config_core::help::card;
 use vtium_config_widgets::canvas::{self, cells};
 use vtium_config_widgets::contract;
 use vtium_config_widgets::keys::{Code, Key};
@@ -90,9 +91,9 @@ impl About {
             .filter(|r| !EVERYWHERE.contains(&r.id) && r.bar_key != "Ctrl+C")
             .collect();
         let key_lines = |row: &contract::Row| {
-            key_line(row.bar_key, row.label, row.means, width)
-                .into_iter()
-                .map(|l| (l, Role::Row))
+            let mut lines = key_line(row.bar_key, row.label, row.means, width);
+            lines.extend(commands_of(row, width));
+            lines.into_iter().map(|l| (l, Role::Row))
         };
         for row in &own {
             lines.extend(key_lines(row));
@@ -198,6 +199,23 @@ fn key_line(key: &str, label: &str, means: &str, width: usize) -> Vec<String> {
         .collect()
 }
 
+/// The lines under a key's meaning on F1's list that name each command
+/// of the command line `row` names, wrapped under the column of what the
+/// key does, as the Help tab gives them.
+///
+/// References:
+/// - ADR-1407 D1: F1's list shows the command's summary under the row's
+///   own `means`, and adds `On the command line: vtium-config install`.
+fn commands_of(row: &contract::Row, width: usize) -> Vec<String> {
+    let nodes = row.commands.iter().filter_map(|id| contract::command(id));
+    let room = width.saturating_sub(MEANS_AT).max(1);
+    card::command_lines(nodes)
+        .iter()
+        .flat_map(|text| canvas::wrap(text, room, usize::MAX))
+        .map(|part| format!("{:MEANS_AT$}{part}", ""))
+        .collect()
+}
+
 /// `line` as the lines of a sheet `width` columns wide: itself where it
 /// fits, else wrapped between its words, each part after the line's own
 /// indent.
@@ -226,6 +244,47 @@ mod tests {
         // twelve characters of two cells each, and the border's four
         assert_eq!(wide.area(viewer).width, 28);
         assert_eq!(plain.area(viewer).width, 16);
+    }
+
+    /// F1 over a sheet names the command that does what a key does,
+    /// under the key's meaning: the command's summary, then the line that
+    /// names it, as the Help tab does. Save, which works everywhere, names
+    /// install on every sheet.
+    ///
+    /// References:
+    /// - ADR-1407 D1: F1's list of keys shows the command's summary under
+    ///   the row's own `means`, and adds `On the command line:
+    ///   vtium-config install`.
+    #[test]
+    fn a_key_that_a_command_matches_names_the_command_under_its_meaning() {
+        let about = About::keys("Save", "any.save.changed", 94);
+        let lines: Vec<&str> = about.lines.iter().map(|(l, _)| l.as_str()).collect();
+        let at = |needle: &str| lines.iter().position(|l| l.contains(needle));
+        let update = at("[u]");
+        let summary = at("Bring a change made to the installed vtium.conf into the");
+        let named = at("On the command line: vtium-config update");
+        assert!(update.is_some(), "{lines:#?}");
+        assert!(update < summary && summary < named, "{lines:#?}");
+        assert_eq!(
+            named.and_then(|n| lines.get(n)).map(|l| l.trim_start()),
+            Some("On the command line: vtium-config update")
+        );
+        // [o] Overwrite on this sheet installs too, and so does [Ctrl+S]
+        // under the keys that work everywhere
+        let install = "On the command line: vtium-config install";
+        let everywhere = at(EVERYWHERE_HEADING);
+        assert!(everywhere.is_some(), "{lines:#?}");
+        assert!(at(install) < everywhere, "{lines:#?}");
+        assert!(
+            lines.iter().rposition(|l| l.contains(install)) > everywhere,
+            "{lines:#?}"
+        );
+        // a key no command matches names none
+        let after_esc = at("[Esc]").and_then(|e| lines.get(e + 1));
+        assert!(
+            after_esc.is_some_and(|l| !l.contains("On the command line")),
+            "{lines:#?}"
+        );
     }
 
     #[test]

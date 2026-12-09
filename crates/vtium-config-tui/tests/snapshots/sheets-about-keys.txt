@@ -13,19 +13,19 @@
  │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
  │                             nothing, since a whole group is too wide to activate, and the      │ 
  │                             action bar does not offer it there.                                │ 
+ │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
+ │                             theme.                                                             │ 
+ │                             On the command line: vtium-config activate                         │ 
+ │                             Stop vtium using a resource.                                       │ 
+ │                             On the command line: vtium-config deactivate                       │ 
  │ [A]        Activate needed fonts Activates the fonts the configuration uses that are installed │ 
  │                                  and trusted but not active, as one change, which Undo takes   │ 
  │                                  back and Save makes real. Says what it activated.             │ 
+ │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
+ │                             theme.                                                             │ 
+ │                             On the command line: vtium-config activate                         │ 
  │ [Ctrl+F]   Search           Opens the search row on this screen's list, which filters the list │ 
  │                             as you type. [Ctrl+F] again, in the search row, opens Find over    │ 
- │                             every tab with what you typed.                                     │ 
- │ [Enter]    Open             On the filter line, shows the filters as a list. On bitmap or      │ 
- │                             outline, a class, a family or Active fonts, opens it to show what  │ 
- │                             is in it, or closes it where it is open. On a style or another     │ 
- │                             font, opens its detail: its files, what it covers, its sizes, its  │ 
- │                             trust mark and the looks that use it. On Activate needed fonts,    │ 
- │                             activates them as [A] does.                                        │ 
- │ [Right]    Open             Opens the highlighted bitmap or outline, class, family or Active   │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                                                [q] Quit 
@@ -80,9 +80,9 @@
  │                             nothing, since a whole group is too wide to    │ 
  │                             activate, and the action bar does not offer it │ 
  │                             there.                                         │ 
- │ [A]        Activate needed fonts Activates the fonts the configuration     │ 
- │                                  uses that are installed and trusted but   │ 
- │                                  not active, as one change, which Undo     │ 
+ │                             Let vtium use a font, color scheme, color map, │ 
+ │                             shader or pointer theme.                       │ 
+ │                             On the command line: vtium-config activate     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 
@@ -127,19 +127,19 @@
  │                             bitmap or outline, on a class and on Active fonts itself, does     │ 
  │                             nothing, since a whole group is too wide to activate, and the      │ 
  │                             action bar does not offer it there.                                │ 
+ │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
+ │                             theme.                                                             │ 
+ │                             On the command line: vtium-config activate                         │ 
+ │                             Stop vtium using a resource.                                       │ 
+ │                             On the command line: vtium-config deactivate                       │ 
  │ [A]        Activate needed fonts Activates the fonts the configuration uses that are installed │ 
  │                                  and trusted but not active, as one change, which Undo takes   │ 
  │                                  back and Save makes real. Says what it activated.             │ 
+ │                             Let vtium use a font, color scheme, color map, shader or pointer   │ 
+ │                             theme.                                                             │ 
+ │                             On the command line: vtium-config activate                         │ 
  │ [Ctrl+F]   Search           Opens the search row on this screen's list, which filters the list │ 
  │                             as you type. [Ctrl+F] again, in the search row, opens Find over    │ 
- │                             every tab with what you typed.                                     │ 
- │ [Enter]    Open             On the filter line, shows the filters as a list. On bitmap or      │ 
- │                             outline, a class, a family or Active fonts, opens it to show what  │ 
- │                             is in it, or closes it where it is open. On a style or another     │ 
- │                             font, opens its detail: its files, what it covers, its sizes, its  │ 
- │                             trust mark and the looks that use it. On Activate needed fonts,    │ 
- │                             activates them as [A] does.                                        │ 
- │ [Right]    Open             Opens the highlighted bitmap or outline, class, family or Active   │ 
  └────────────────────────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                                                [q] Quit 
@@ -194,9 +194,9 @@
  │                             nothing, since a whole group is too wide to    │ 
  │                             activate, and the action bar does not offer it │ 
  │                             there.                                         │ 
- │ [A]        Activate needed fonts Activates the fonts the configuration     │ 
- │                                  uses that are installed and trusted but   │ 
- │                                  not active, as one change, which Undo     │ 
+ │                             Let vtium use a font, color scheme, color map, │ 
+ │                             shader or pointer theme.                       │ 
+ │                             On the command line: vtium-config activate     │ 
  └────────────────────────────────────────────────────────────────────────────┘ 
 ────────────────────────────────────────────────────────────────────────────────
  [Esc] Close  [Ctrl+F] Find                                            [q] Quit 
