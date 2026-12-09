@@ -1,0 +1,66 @@
+vtium-config look add
+Add a look.
+
+Usage: vtium-config look add NAME [--frit F] [--size PT] [--cell WxH]
+                             [--min-cell WxH] [--engine E] [--hinting H]
+                             [--line-spacing PCT] [--ligatures L]
+                             [--display-depth D] [--display-dpi DPI]
+                             [--login-image FILE] [--login-image-fit FIT]
+                             [--login-image-rows N] [--login-image-position P]
+                             [--login-image-scale PCT] [--palette NAME]
+                             [--pointer-theme PATH] [--smooth-scroll S]
+                             [--partial-row P] [--vtlook NAME] [--dry-run]
+                             [--install]
+
+Arguments:
+  NAME   the new look's name
+
+Options:
+  --frit F                  set font-name: the font set, kbd console font or
+                            font file the look draws with
+  --size PT                 set font-size, the font size in points; 0 picks a
+                            size to suit each display
+  --cell WxH                set cell, the character cell in pixels; a --size
+                            other than 0 overrides it
+  --min-cell WxH            set min-cell, the smallest cell the look's font
+                            draws in; below it vtium uses the next font
+  --engine E                set font-engine: freetype, pango, psf, unifont or
+                            8x16
+  --hinting H               set font-hinting: light or full
+  --line-spacing PCT        set font-line-spacing, the space added between
+                            lines, in percent of the text height
+  --ligatures L             set font-ligatures: on draws a font's ligatures, and
+                            off draws each character alone
+  --display-depth D         set display-depth: auto, 1, gray4, gray16 or color
+  --display-dpi DPI         set display-dpi, the pixel density that turns points
+                            into pixels
+  --login-image FILE        set login-image, a PNG or JPEG picture shown at each
+                            login prompt
+  --login-image-fit FIT     set login-image-fit: contain, cover, stretch, none
+                            or banner
+  --login-image-rows N      set login-image-rows, a banner's height in text rows
+  --login-image-position P  set login-image-position, where the picture sits,
+                            from top-left to bottom-right
+  --login-image-scale PCT   set login-image-scale, a background's size in
+                            percent of the size its fit gives
+  --palette NAME            set palette, the color scheme: a built-in palette's
+                            name or a palette file's
+  --pointer-theme PATH      set pointer-theme, the SVG file or cursor theme
+                            folder the pointer is drawn from
+  --smooth-scroll S         set smooth-scroll: on or off
+  --partial-row P           set partial-row, what the pixel lines above the text
+                            show: history, blank or fade
+  --vtlook NAME             set vtlook, the file of frame filters the look
+                            applies, such as amber
+  --dry-run                 show the change without saving it
+  --install                 install the draft after the change
+
+Adds a [look NAME] section to the draft, with one line for each setting its
+options give. vtium-config refuses a --frit that names no font set or font the
+console can load. A head draws with the look once head set --look names it.
+
+Example: vtium-config look add big --frit monoid --size 14
+
+In the TUI: [n] New, on the Looks tab
+
+See also: look set, head set, fonts

@@ -48,8 +48,8 @@ pub fn page(stamp: &Stamp) -> String {
 
 /// Each node of the command tree below the root, in the tree's order, a
 /// node before its commands: its path, its usage lines, its summary, its
-/// detail, its arguments and options, its example and its related
-/// commands. The commands a person does not type, `apply` and
+/// detail, its arguments and options, its example, the keys that do the
+/// same in the TUI and its related commands. The commands a person does not type, `apply` and
 /// `activate-shipped`, are here too.
 fn commands(w: &mut Writer) {
     for node in card::nodes() {
@@ -68,6 +68,9 @@ fn commands(w: &mut Writer) {
         }
         w.paragraph("For example:");
         w.example([node.example]);
+        if let Some(line) = card::in_the_tui(node) {
+            w.paragraph(&line);
+        }
         if let Some(line) = card::see_also(node) {
             w.paragraph(&line);
         }

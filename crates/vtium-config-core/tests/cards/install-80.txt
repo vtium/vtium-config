@@ -1,0 +1,42 @@
+vtium-config install
+Check the draft and install it as /etc/vtium/vtium.conf.
+
+Usage: vtium-config install [--force] [--overwrite]
+
+Options:
+  --force      install a draft that no connected keyboard can type into, without
+               asking
+  --overwrite  install a draft made before the installed file last changed, over
+               that change
+
+Checks the current draft with vtium check-config, then installs it with sudo
+vtium-config apply DIR, which asks for your password (as root, it installs
+without sudo). It does not install a draft that fails the check (exit 1), or a
+draft made before the installed file last changed (exit 3). A missing installed
+file has not changed, because installing the draft overwrites nothing.
+--overwrite installs a draft made before the installed file last changed, over
+that change; vtium-config keeps the file it replaces, as it keeps every file an
+install replaces. update brings that change into the draft instead. When the
+check exits 6, because its only warnings are about fonts that a font set needs
+and this machine lacks, install shows the warnings and installs the draft
+anyway. It exits 4 when sudo refuses. A draft whose only problem is that it has
+no complete path, so that no connected keyboard can type into a terminal on a
+connected display, is the one exception. At a terminal, install asks before it
+installs that draft. --force installs it without asking. Without a terminal and
+without --force, install refuses it (exit 1). vtium-config keeps the file it
+replaces, so restore can bring it back. After it installs /etc/vtium/vtium.conf,
+install asks each running vtium to reload it, and says what each one applied now
+and what waits for the next session or a restart. The sessions keep running.
+install then enables vtium with sudo vtium console enable on each VT a head
+names where vtium is not enabled, and shows what vtium console says, refusals
+included. At a terminal, it then asks whether to start vtium on those VTs, and
+to restart it where a changed key waits for a restart or where a vtium runs that
+cannot reload. A restart keeps the sessions running, but each screen loses its
+scrollback. Without a terminal, install prints those commands instead.
+
+Example: vtium-config install
+
+In the TUI: [Ctrl+S] Save, on any tab; [o] Overwrite, in Save's review when
+  vtium.conf changed on disk
+
+See also: diff, update, history, restore

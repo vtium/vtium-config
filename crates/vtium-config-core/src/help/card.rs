@@ -9,6 +9,10 @@
 //! lists the top commands in the root's groups instead of under one
 //! heading.
 //!
+//! A command that a key of the TUI does too names that key, under In the
+//! TUI, from the key table's rows that name the command; F1 and the Help
+//! tab name the command in turn through [`on_the_command_line`].
+//!
 //! A card wraps its text to a width of at most 80 columns, which
 //! [`width`] picks, and never starts a pager. The cards here are plain
 //! text, the same bytes on a terminal and in a pipe.
@@ -22,6 +26,9 @@
 //!   for a path that names no node.
 //! - ADR-1407 D3: a card's parts and their order, its width, and the root
 //!   card's groups.
+//! - ADR-1407 D1, "The same operation reads the same in both": the card's
+//!   In the TUI line, and the line that names the command in F1 and the
+//!   Help tab.
 
 use vtium_config_widgets::contract::{self, CommandArg, CommandNode, CommandOption};
 
@@ -422,7 +429,11 @@ pub fn card(node: &CommandNode, width: usize) -> String {
             out.push('\n');
         }
     }
-    // 8, In the TUI, waits for the key table to name the commands
+    // 8: the keys that do the same in the TUI
+    if let Some(line) = in_the_tui(node) {
+        out.push('\n');
+        wrap(&mut out, &line, "", "  ", width);
+    }
     // 9: the related nodes
     if let Some(line) = see_also(node) {
         out.push('\n');
@@ -437,6 +448,55 @@ pub fn card(node: &CommandNode, width: usize) -> String {
         }
     }
     out
+}
+
+/// Where in the TUI a row of the key table acts, by the state the row
+/// acts in, as `on any tab` for `view`; none for a state no row that
+/// names a command acts in.
+///
+/// References:
+/// - ADR-1407 D1: the card's line names the key and the screen where the
+///   TUI does the same, as `[Ctrl+S] Save, on any tab`.
+pub fn place(state: &str) -> Option<&'static str> {
+    Some(match state {
+        "view" => words::ON_ANY_TAB,
+        "view:fonts" => words::ON_THE_FONTS_TAB,
+        "view:looks" => words::ON_THE_LOOKS_TAB,
+        "view:resources" => words::ON_THE_LOOKS_AND_EFFECTS_TABS,
+        "layer:settings-section" => words::ON_THE_SETTINGS_TAB,
+        "layer:look" => words::IN_A_LOOK_S_CARD,
+        "layer:changes" => words::IN_SHOW_CHANGES,
+        "layer:save-changed" => words::IN_SAVE_S_REVIEW_WHEN_CHANGED,
+        "layer:menu-open" => words::IN_FILE_OPEN,
+        "layer:manage" => words::IN_MANAGE_CONFIGURATIONS,
+        "layer:new" => words::IN_FILE_NEW,
+        "layer:history-version" => words::IN_A_VERSION_FROM_HISTORY,
+        _ => return None,
+    })
+}
+
+/// The In the TUI line of `node`: each key of the TUI that does what the
+/// node does, from the key-table rows that name it, with its label and
+/// where it acts, as `In the TUI: [Ctrl+S] Save, on any tab`; none for a
+/// node no row names. Two rows that read alike are named once.
+pub fn in_the_tui(node: &CommandNode) -> Option<String> {
+    let mut keys: Vec<String> = Vec::new();
+    for row in contract::rows_naming(node.id) {
+        let label = sentence(row.label);
+        let label = label.strip_suffix('.').unwrap_or(&label);
+        let key = words::tui_key(row.bar_key, label, place(row.state).unwrap_or(row.state));
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    (!keys.is_empty()).then(|| format!("{} {}", words::IN_THE_TUI, keys.join("; ")))
+}
+
+/// The line that names the command line's `node` under a key's meaning, in
+/// F1's list and the Help tab, as `On the command line: vtium-config
+/// install`.
+pub fn on_the_command_line(node: &CommandNode) -> String {
+    words::on_the_command_line(&title(node))
 }
 
 /// The See also line of `node`: the related nodes, each by its path

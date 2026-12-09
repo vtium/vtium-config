@@ -63,6 +63,22 @@ fn the_three_cards_of_d3_match_their_snapshots() {
     }
 }
 
+/// The cards of two commands that keys of the TUI do too, `install` and
+/// `look add`, name those keys under In the TUI, each with where it acts.
+///
+/// References:
+/// - ADR-1407 D3, part 8: In the TUI, from the key-table rows that name
+///   the node.
+/// - ADR-1407 D11, C4: the card's In the TUI line.
+#[test]
+fn the_cards_of_install_and_look_add_name_their_keys_in_the_tui() {
+    for (id, name) in [("install", "install"), ("look.add", "look-add")] {
+        for width in [80, 50] {
+            check(&format!("{name}-{width}.txt"), &card::card(node(id), width));
+        }
+    }
+}
+
 /// Every card at 80 columns, at 78 as a pipe gets it and at 50 keeps each
 /// line within the width. At 50 an example, which is one command line,
 /// and a usage line's first argument, which a usage line never breaks
@@ -104,6 +120,7 @@ fn every_card_has_its_parts_in_order() {
         let arguments = at("Arguments:");
         let options = at("Options:");
         let example = at("Example:");
+        let in_the_tui = at("In the TUI: ");
         let see_also = at("See also: ");
         let closing = lines
             .iter()
@@ -118,12 +135,19 @@ fn every_card_has_its_parts_in_order() {
             assert_eq!(commands.is_some(), n.parent != "-", "{}", n.id);
         }
         assert_eq!(see_also.is_some(), n.parent != "-", "{}", n.id);
+        assert_eq!(
+            in_the_tui.is_some(),
+            !contract::rows_naming(n.id).is_empty(),
+            "{}",
+            n.id
+        );
         let order: Vec<usize> = [
             Some(usage),
             commands,
             arguments,
             options,
             example,
+            in_the_tui,
             see_also,
             closing,
         ]
@@ -175,4 +199,31 @@ fn a_card_wraps_to_the_terminal_up_to_80_and_to_78_in_a_pipe() {
     assert_eq!(card::width(Some(200)), 80);
     assert_eq!(card::width(Some(80)), 80);
     assert_eq!(card::width(Some(50)), 50);
+}
+
+/// Every row of the key table that names a command says where in the TUI
+/// it acts, so no card's In the TUI line names a key without its place;
+/// and the line names each key with its label, in brackets as the action
+/// bar writes it.
+///
+/// References:
+/// - ADR-1407 D1: the card adds the line `In the TUI: [Ctrl+S] Save, on any
+///   tab`, built from the rows that name it.
+#[test]
+fn every_key_that_names_a_command_has_a_place_on_its_card() {
+    for row in contract::rows().iter().filter(|r| !r.commands.is_empty()) {
+        assert!(
+            card::place(row.state).is_some(),
+            "{} acts in {}, which has no place",
+            row.id,
+            row.state
+        );
+    }
+    assert_eq!(
+        card::in_the_tui(node("install")).as_deref(),
+        Some(
+            "In the TUI: [Ctrl+S] Save, on any tab; [o] Overwrite, in Save's review when vtium.conf changed on disk"
+        )
+    );
+    assert_eq!(card::in_the_tui(node("report")), None);
 }

@@ -127,3 +127,62 @@ pub const EXIT_STATUS_TITLE: &str = "vtium-config help exit-status";
 
 /// What help exit-status lists, under its title.
 pub const EXIT_STATUS_SUMMARY: &str = "The statuses vtium-config exits with, and what each means.";
+
+/// The heading before the keys that do in the TUI what a command does,
+/// which follow it on its line, on the command's card and in its part of
+/// vtium-config(1).
+pub const IN_THE_TUI: &str = "In the TUI:";
+
+/// One key on a card's In the TUI line: the key in brackets as the action
+/// bar writes it, its label, and where it acts, as `[Ctrl+S] Save, on any
+/// tab`.
+pub fn tui_key(key: &str, label: &str, place: &str) -> String {
+    format!("[{key}] {label}, {place}")
+}
+
+/// The line under a key's meaning in F1's list and the Help tab, naming
+/// the command that does what the key does, where `path` is its full
+/// path, as `vtium-config install`.
+pub fn on_the_command_line(path: &str) -> String {
+    format!("On the command line: {path}")
+}
+
+/// Where a key acts that works on every tab, on a card's In the TUI line.
+pub const ON_ANY_TAB: &str = "on any tab";
+
+/// Where a key of the Fonts tab acts, on a card's In the TUI line.
+pub const ON_THE_FONTS_TAB: &str = "on the Fonts tab";
+
+/// Where a key of the Looks tab acts, on a card's In the TUI line.
+pub const ON_THE_LOOKS_TAB: &str = "on the Looks tab";
+
+/// Where a key acts on a color scheme, a pointer theme or an effect, on a
+/// card's In the TUI line.
+pub const ON_THE_LOOKS_AND_EFFECTS_TABS: &str = "on the Looks and Effects tabs";
+
+/// Where a key of the Settings tab's sections acts, on a card's In the
+/// TUI line.
+pub const ON_THE_SETTINGS_TAB: &str = "on the Settings tab";
+
+/// Where a key of a look's card acts, on a card's In the TUI line.
+pub const IN_A_LOOK_S_CARD: &str = "in a look's card";
+
+/// Where a key of Show changes acts, on a card's In the TUI line.
+pub const IN_SHOW_CHANGES: &str = "in Show changes";
+
+/// Where a key of Save's review acts when the installed vtium.conf
+/// changed after the draft was made, on a card's In the TUI line.
+pub const IN_SAVE_S_REVIEW_WHEN_CHANGED: &str = "in Save's review when vtium.conf changed on disk";
+
+/// Where a key of File › Open's submenu acts, on a card's In the TUI line.
+pub const IN_FILE_OPEN: &str = "in File › Open";
+
+/// Where a key of Manage configurations acts, on a card's In the TUI line.
+pub const IN_MANAGE_CONFIGURATIONS: &str = "in File › Open › Manage configurations…";
+
+/// Where a key of File › New…'s sheet acts, on a card's In the TUI line.
+pub const IN_FILE_NEW: &str = "in File › New…";
+
+/// Where a key of the sheet of a version from History acts, on a card's
+/// In the TUI line.
+pub const IN_A_VERSION_FROM_HISTORY: &str = "in a version that File › History lists";
