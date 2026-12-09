@@ -5,6 +5,7 @@ use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 
+use vtium_config_core::complete;
 use vtium_config_terminal::env::Env;
 use vtium_config_terminal::probe::{self, Support};
 use vtium_config_widgets::contract;
@@ -355,6 +356,23 @@ fn card_support() -> Support {
     probe::probe(&Env::current())
 }
 
+/// The options typed before the word being completed, which say where
+/// `complete` reads the names it offers, as `--configdir DIR` does; the
+/// defaults when the typed words do not parse, since a Tab never shows an
+/// error.
+///
+/// References:
+/// - ADR-1407 D8, "What complete never does".
+fn completing_with(typed: &[String]) -> Options {
+    let before: Vec<OsString> = typed
+        .split_last()
+        .map_or(&[][..], |(_, before)| before)
+        .iter()
+        .map(OsString::from)
+        .collect();
+    parse_args(&before).unwrap_or_default()
+}
+
 /// Runs the command line `args` (the program's name left out), writing to
 /// `out` and `err`; returns the exit status. A usage error ends with the
 /// line that names the card of the deepest node the words reached.
@@ -565,6 +583,18 @@ impl Cli<'_> {
             }
             Command::ActivateShipped => {
                 vtium_config_core::batch::shipped::command(rest, self.out, self.err)
+            }
+            Command::Completion => match complete::Shell::from_words(rest) {
+                Ok(shell) => {
+                    let _ = self.out.write_all(shell.script().as_bytes());
+                    0
+                }
+                Err(why) => self.usage(&why),
+            },
+            Command::Complete => {
+                let sources = complete::Sources::of(&completing_with(rest).paths());
+                let _ = complete::answer(rest, &sources).write(self.out);
+                0
             }
             Command::Report => crate::report::command(
                 rest,
@@ -871,6 +901,13 @@ mod tests {
             "library take rule N",
             "library take rule 1",
             "library.take.rule",
+        ),
+        // the two commands of shell completion, which came after the tree
+        ("completion SHELL", "completion zsh", "completion"),
+        (
+            "complete [WORD]...",
+            "complete -- library take ''",
+            "complete",
         ),
     ];
 

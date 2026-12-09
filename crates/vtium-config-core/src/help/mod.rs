@@ -55,6 +55,8 @@ pub enum Command {
     Apply,
     Report,
     ActivateShipped,
+    Completion,
+    Complete,
 }
 
 impl Command {
@@ -62,7 +64,7 @@ impl Command {
     /// `update` comes last: the old TUI's screen for a terminal that is too
     /// small lists the commands in this order, as far as its rows reach,
     /// and its snapshots stay as they are until the rebuilt TUI replaces it.
-    pub const ALL: [Command; 29] = [
+    pub const ALL: [Command; 31] = [
         Command::Flow,
         Command::Diff,
         Command::Install,
@@ -92,6 +94,8 @@ impl Command {
         Command::Report,
         Command::Update,
         Command::ActivateShipped,
+        Command::Completion,
+        Command::Complete,
     ];
 
     /// The word that runs the command.
@@ -126,6 +130,8 @@ impl Command {
             Command::Apply => "apply",
             Command::Report => "report",
             Command::ActivateShipped => "activate-shipped",
+            Command::Completion => "completion",
+            Command::Complete => "complete",
         }
     }
 

@@ -21,8 +21,9 @@
 //! holds the other commands, [`discover`] finds the fonts on this machine,
 //! [`specimen`] starts the font helper for a frit's specimen, [`switch`]
 //! switches the running console among the frits, [`report`] writes
-//! `report`'s document, [`help`] holds the `--help` text, and [`banner`]
-//! draws the art that `--help about` opens with.
+//! `report`'s document, [`help`] holds the `--help` text, [`complete`]
+//! the shell completion and its scripts, and [`banner`] draws the art
+//! that `--help about` opens with.
 //!
 //! [`document`] is the configuration as the TUI's one open document, with
 //! its undo history and the desk its draft is written through, and [`ui`]
@@ -42,6 +43,7 @@ pub mod apply;
 pub mod banner;
 pub mod batch;
 pub mod commands;
+pub mod complete;
 pub mod discover;
 pub mod document;
 pub mod draft;

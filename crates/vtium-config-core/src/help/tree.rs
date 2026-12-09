@@ -51,6 +51,8 @@ pub fn runs(id: &str) -> Option<Command> {
         "report" => Command::Report,
         "update" => Command::Update,
         "activate-shipped" => Command::ActivateShipped,
+        "completion" => Command::Completion,
+        "complete" => Command::Complete,
         _ => return None,
     })
 }
