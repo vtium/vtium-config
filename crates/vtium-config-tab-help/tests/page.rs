@@ -26,11 +26,13 @@ fn a_key_s_meaning_wraps_under_its_column_and_a_wide_key_takes_its_own_line() {
             keys: vec!["[Up]".to_owned()],
             means: "Moves to the topic above, and the page starts at its top again.",
             rows: vec!["up.view.help"],
+            commands: vec![],
         },
         Entry::Key {
             keys: vec!["Click on a button of the action bar".to_owned()],
             means: "Does what the button's key does.",
             rows: vec!["click-button.any"],
+            commands: vec![],
         },
     ];
     let page = page::lay(&entries, None, 40, true);
@@ -48,6 +50,35 @@ fn a_key_s_meaning_wraps_under_its_column_and_a_wide_key_takes_its_own_line() {
     for line in text(&page) {
         assert!(cells(&line) <= 40, "{line}");
     }
+}
+
+/// Under what a key does, the topic gives the summary of each command
+/// that does the same on the command line, and the line that names it.
+///
+/// References:
+/// - ADR-1407 D1: F1's list of keys and the Help tab show the command's
+///   summary under the row's own `means`, and add the line `On the
+///   command line: vtium-config install`.
+#[test]
+fn a_key_that_a_command_matches_names_the_command_under_what_it_does() {
+    let install = vtium_config_widgets::contract::command("install").expect("install");
+    let entries = [Entry::Key {
+        keys: vec!["[Ctrl+S]".to_owned()],
+        means: "Opens Save's review.",
+        rows: vec!["ctrl-s.view"],
+        commands: vec![install],
+    }];
+    let page = page::lay(&entries, None, 60, true);
+    assert_eq!(
+        text(&page),
+        [
+            "  [Ctrl+S]  Opens Save's review.",
+            "            Check the draft and install it as",
+            "            /etc/vtium/vtium.conf.",
+            "            On the command line: vtium-config install",
+        ]
+    );
+    assert_eq!(page.starts, [0]);
 }
 
 #[test]

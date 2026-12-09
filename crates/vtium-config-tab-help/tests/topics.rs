@@ -315,3 +315,42 @@ fn the_search_matches_every_line_by_its_topic_s_name_and_its_words() {
             .any(|i| i.topic == 0 && i.text.contains("[Space]") && i.text.contains("activates"))
     );
 }
+
+/// A key that does what a command of the command line does carries that
+/// command, so the topic can name it: Save in Menus and Save carries
+/// `install`, and `[n]` on the Looks tab carries `look add` and
+/// `new-frit`, since it makes a look or a font set. A key that no command
+/// matches carries none, and the `?` search finds Save by its command.
+///
+/// References:
+/// - ADR-1407 D1: F1's list of keys and the Help tab name the command a
+///   key matches.
+#[test]
+fn a_key_carries_the_commands_that_do_what_it_does() {
+    let entries = entries();
+    let commands_of = |topic: usize, row: &str| -> Vec<&'static str> {
+        entries[topic]
+            .iter()
+            .find_map(|e| match e {
+                Entry::Key { rows, commands, .. } if rows.contains(&row) => {
+                    Some(commands.iter().map(|c| c.id).collect())
+                }
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("topic {topic} gives no {row}"))
+    };
+    assert_eq!(commands_of(6, "ctrl-s.view"), ["install"]);
+    assert_eq!(commands_of(2, "n.view.looks"), ["look.add", "new-frit"]);
+    assert_eq!(
+        commands_of(0, "space.view.fonts"),
+        ["activate", "deactivate"]
+    );
+    assert!(commands_of(6, "q.view").is_empty());
+    let items = topics::items(&entries);
+    assert!(
+        items
+            .iter()
+            .any(|i| i.text.contains("[Ctrl+S]") && i.text.contains("vtium-config install")),
+        "the search finds Save by its command"
+    );
+}

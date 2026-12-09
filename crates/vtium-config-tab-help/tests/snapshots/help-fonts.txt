@@ -1,7 +1,7 @@
 == map 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help           workstation ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 59  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -20,13 +20,13 @@
                      │            bitmap or outline, on a class and on Active fonts itself, does    
                      │            nothing, since a whole group is too wide to activate, and the     
                      │            action bar does not offer it there.                               
+                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            theme.                                                            
+                     │            On the command line: vtium-config activate                        
+                     │            Stop vtium using a resource.                                      
+                     │            On the command line: vtium-config deactivate                      
                      │   [A]      Activates the fonts the configuration uses that are installed and 
                      │            trusted but not active, as one change, which Undo takes back and  
-                     │            Save makes real. Says what it activated.                          
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or     
-                     │            outline, a class, a family or Active fonts, opens it to show what 
-                     │            is in it, or closes it where it is open. On a style or another    
-                     │            font, opens its detail: its files, what it covers, its sizes, its 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -51,19 +51,19 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 76  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 84  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  
@@ -115,7 +115,7 @@
 == large 100x30 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help                   lab ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────────────────────────
- Help                │ Fonts  lines 1 to 24 of 59  [PgUp] [PgDn]                                    
+ Help                │ Fonts  lines 1 to 24 of 67  [PgUp] [PgDn]                                    
                      │                                                                              
   Fonts              │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects            │ tree of bitmap or outline, the class, the family and its styles, each font   
@@ -134,13 +134,13 @@
                      │            bitmap or outline, on a class and on Active fonts itself, does    
                      │            nothing, since a whole group is too wide to activate, and the     
                      │            action bar does not offer it there.                               
+                     │            Let vtium use a font, color scheme, color map, shader or pointer  
+                     │            theme.                                                            
+                     │            On the command line: vtium-config activate                        
+                     │            Stop vtium using a resource.                                      
+                     │            On the command line: vtium-config deactivate                      
                      │   [A]      Activates the fonts the configuration uses that are installed and 
                      │            trusted but not active, as one change, which Undo takes back and  
-                     │            Save makes real. Says what it activated.                          
-                     │   [Enter]  On the filter line, shows the filters as a list. On bitmap or     
-                     │            outline, a class, a family or Active fonts, opens it to show what 
-                     │            is in it, or closes it where it is open. On a style or another    
-                     │            font, opens its detail: its files, what it covers, its sizes, its 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [Ctrl+Y] Redo                  [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -165,19 +165,19 @@
 ....................................................................................................
 ....................................................................................................
 ....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
+....................................................................................................
 .........................bbb........................................................................
-....................................................................................................
-....................................................................................................
-.........................bbbbbbb....................................................................
-....................................................................................................
-....................................................................................................
 ....................................................................................................
 ....................................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.................bbbbbrrrrrr.bbbrrrrrr
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Fonts  lines 1 to 19 of 76  [PgUp] [PgDn]                   
+ Help             │ Fonts  lines 1 to 19 of 84  [PgUp] [PgDn]                   
                   │                                                             
   Fonts           │ The Fonts tab: a line of filters, then the fonts found on   
   Effects         │ this system as a tree of bitmap or outline, the class, the  
