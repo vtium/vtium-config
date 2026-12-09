@@ -42,9 +42,7 @@ use vtium_config_widgets::contract;
 use vtium_font_helper::describe::{Description, Face, Format};
 
 use crate::sim::{Machine, Sim, Term};
-
-#[path = "../common/checker.rs"]
-mod checker;
+use crate::use_cases::checker;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 

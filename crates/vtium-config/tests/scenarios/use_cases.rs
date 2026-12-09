@@ -69,7 +69,7 @@ use vtium_use_cases::{Action, Case, Check, Device, Files, Plan, PlanCheck, Root}
 use crate::sim::Console;
 
 #[path = "../common/checker.rs"]
-mod checker;
+pub(crate) mod checker;
 #[path = "../common/font_helper.rs"]
 mod font_helper;
 
