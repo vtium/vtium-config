@@ -19,6 +19,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
+use vtium_platform::calloop::signals::Signals;
 use vtium_platform::event_loop::Signal;
 
 /// The word that makes vtium-config release the signals it inherited held
@@ -34,6 +35,25 @@ pub const HELD: [Signal; 6] = [
     Signal::SIGWINCH,
     Signal::SIGTTOU,
 ];
+
+/// Holds the signals the loop reads, [`HELD`], in the calling thread, as
+/// the loop holds them in its own, until the value returned is dropped.
+///
+/// The kernel hands a signal sent to the process to one of its threads
+/// that does not hold it. A thread that started before the loop held its
+/// signals, and still runs, takes them there instead of the loop's
+/// signalfd: SIGWINCH, which does nothing by default, is lost, so the TUI
+/// never learns the terminal's new size, and SIGTERM ends the process
+/// with the terminal still raw. Such a thread calls this before anything
+/// else and keeps the value while it runs. A thread started once the loop
+/// holds the signals starts with them held, as its parent thread holds
+/// them.
+///
+/// References:
+/// - ADR-1201 D7: the signals are held and read in the loop.
+pub fn hold() -> std::io::Result<Signals> {
+    Signals::new(&HELD).map_err(|e| std::io::Error::other(e.to_string()))
+}
 
 /// The binary that releases the signals, once the binary names it.
 static LAUNCHER: OnceLock<PathBuf> = OnceLock::new();
@@ -69,7 +89,7 @@ pub fn released(argv: &[OsString]) -> Vec<OsString> {
 pub fn run_with_signals(argv: &[OsString]) -> u8 {
     use std::os::unix::process::CommandExt;
     // dropping a signal source releases the signals it holds
-    drop(vtium_platform::calloop::signals::Signals::new(&HELD));
+    drop(Signals::new(&HELD));
     let argv = match vtium_config_core::host::argv(argv) {
         Ok(argv) => argv,
         Err(why) => {
