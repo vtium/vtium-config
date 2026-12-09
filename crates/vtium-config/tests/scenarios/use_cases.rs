@@ -9,10 +9,13 @@
 //! - The machine is a folder of the case's own. Its `machine` folder
 //!   stands for the system's folders: `machine/etc/vtium` is the system's
 //!   configuration folder, and the case's fonts lie under the system font
-//!   folder `machine/usr/local/share/fonts`, as they do in the VM. Its
-//!   `sys` and `udev` folders hold the case's displays and input devices
-//!   as sysfs and udev's database show them. The person's home is a
-//!   folder of its own.
+//!   folder `machine/usr/local/share/fonts`, as they do in the VM. vtium's
+//!   own pointer pictures lie where the package installs them,
+//!   `machine/usr/share/vtium/pointers.svg`, as in the VM. Its `sys` and
+//!   `udev` folders hold the case's displays and input devices as sysfs
+//!   and udev's database show them. The person's home is a folder of its
+//!   own, and so is the person's runtime folder, `XDG_RUNTIME_DIR`, where
+//!   an install that runs as the person checks a draft's new font sets.
 //! - vtium-config is the real binary, run on a pty whose far side is the
 //!   stand-in console of `sim.rs`. It plays the plan's macro lines from a
 //!   pipe as a live run, `--macro - --live --macro-debug DIR`, so Save and
@@ -177,6 +180,7 @@ impl Machine {
             &m.udev,
             &m.dir.join("bin"),
             &m.dir.join("tmp"),
+            &m.dir.join("xdg-run"),
             &m.dir.join("files"),
         ] {
             std::fs::create_dir_all(d).expect("the machine's folders");
@@ -185,6 +189,12 @@ impl Machine {
         std::os::unix::fs::symlink(&m.etc, m.dir.join("files/etc")).expect("a link to etc");
         vtium_testscript::executable(&m.sudo, SUDO);
         vtium_testscript::executable(&m.console, &check_config());
+        // vtium's own pointer pictures, where the package installs them, as
+        // tier 3's guest has them, so the Looks tab lists the theme
+        let svg = m.system.join("usr/share/vtium/pointers.svg");
+        std::fs::create_dir_all(svg.parent().expect("a folder")).expect("the package's folder");
+        std::fs::copy(repo().join("crates/vtium/install/pointers.svg"), &svg)
+            .expect("vtium's own pointer pictures");
         m
     }
 
@@ -220,6 +230,7 @@ impl Machine {
                 self.system.clone().into(),
             ),
             ("TMPDIR", self.dir.join("tmp").into()),
+            ("XDG_RUNTIME_DIR", self.dir.join("xdg-run").into()),
             ("VTIUM_HEAD", self.head.clone().into()),
             ("TERM", "xterm-256color".into()),
             ("LANG", "C.UTF-8".into()),

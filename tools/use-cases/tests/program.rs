@@ -41,7 +41,7 @@ fn plan_writes_a_plan_for_every_case() {
     let out_dir = scratch("all");
     let out = run(&["plan", "--out", path(&out_dir)]);
     assert!(out.status.success(), "{}", text(&out));
-    assert!(text(&out).contains("26 plans"), "{}", text(&out));
+    assert!(text(&out).contains("29 plans"), "{}", text(&out));
     let plan = out_dir.join("looks/create-a-new-look/plan.tsv");
     let tsv = std::fs::read_to_string(&plan).expect("a plan");
     assert!(
