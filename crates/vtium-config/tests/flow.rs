@@ -1168,15 +1168,15 @@ fn look_add_and_look_set_take_a_look_s_vtlook() {
         "{}",
         f.draft()
     );
-    let help = f.run(&["--help", "look"]);
+    let help = f.run(&["look", "set", "help"]);
     assert_eq!(help.status, 0, "{}", help.err);
-    let line = help
+    let usage = help
         .out
-        .lines()
-        .find(|l| l.contains("look set NAME"))
+        .split("\n\n")
+        .find(|p| p.starts_with("Usage: vtium-config look set NAME"))
         .unwrap_or_else(|| panic!("look set's usage in {}", help.out));
-    assert!(line.contains("[--ligatures L]"), "{line}");
-    assert!(line.contains("[--vtlook NAME]"), "{line}");
+    assert!(usage.contains("[--ligatures L]"), "{usage}");
+    assert!(usage.contains("[--vtlook NAME]"), "{usage}");
 }
 
 #[test]

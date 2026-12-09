@@ -263,7 +263,11 @@ fn preview_s_usage_errors_exit_2() {
     ] {
         let (status, _, err) = preview(&root, args);
         assert_eq!(status, 2, "{args:?}: {err}");
-        assert!(err.contains("--help"), "{args:?}: {err}");
+        // the usage error names preview's help card
+        assert!(
+            err.ends_with("Try vtium-config preview help.\n"),
+            "{args:?}: {err}"
+        );
     }
 }
 
