@@ -431,32 +431,16 @@ pub fn state_line(
     crate::words::state_line(name, &words, &problems)
 }
 
-/// Whether `vtium config rule add` takes `key` as it is in a rule of
-/// `kind`: the key is one word with no `#`, which would start a comment,
-/// and the rule reader reads it.
-fn rule_takes(kind: Kind, key: &str) -> bool {
-    let kind = match kind {
-        Kind::Display => "display",
-        Kind::Input => "input",
-    };
-    let one_word = !key
-        .chars()
-        .any(|c| c.is_whitespace() || c.is_control() || c == '#');
-    one_word && crate::ops::rule_add("", &format!("{kind} {key} -> h"), None).is_ok() // not on screen: a rule tried on the rule reader
-}
-
 /// The flow as `vtium config flow` prints it, under `first`, the state
 /// line. Under each connected device it prints the device's match keys,
 /// one a line and the strongest first, so that a person can give any of
-/// them to `vtium config rule add` as it is. It leaves out a key that a
-/// rule cannot hold, such as an EDID serial with a space in it, which
-/// `flow --json` still lists.
+/// them to `vtium config rule add` as it is.
 ///
 /// References:
 /// - ADR-1401 D12, the Detect row: `flow`'s text form prints each device's match keys, the strongest first.
 pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     let mut out = format!("{first}\n");
-    let device = |out: &mut String, d: &Device, kind: Kind| {
+    let device = |out: &mut String, d: &Device| {
         let mut line = format!("  {}", d.name);
         if !d.detail.is_empty() {
             let _ = write!(line, " ({})", d.detail);
@@ -476,7 +460,7 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
         let _ = writeln!(out, "{line}");
         // a device a rule names and nothing connects has no keys of its own
         if d.found {
-            for key in d.keys.iter().filter(|k| rule_takes(kind, k)) {
+            for key in &d.keys {
                 let _ = writeln!(out, "    {key}");
             }
         }
@@ -502,7 +486,7 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     };
     out.push_str("displays\n");
     for d in &flow.displays {
-        device(&mut out, d, Kind::Display);
+        device(&mut out, d);
     }
     out.push_str(crate::words::DISPLAY_RULES);
     out.push('\n');
@@ -545,7 +529,7 @@ pub fn text(flow: &Flow, first: &str, missing: &[String]) -> String {
     out.push_str(crate::words::INPUT_DEVICES);
     out.push('\n');
     for d in &flow.inputs {
-        device(&mut out, d, Kind::Input);
+        device(&mut out, d);
     }
     let _ = writeln!(out, "{}", crate::words::policy(&flow.policy));
     for m in missing {
@@ -915,9 +899,9 @@ mod tests {
         assert!(said.contains("`connector:CARD/CONNECTOR`"), "{said}");
     }
 
-    /// A key that a rule cannot hold, here an EDID serial with a space,
-    /// stays in the device's keys for `flow --json` and the Flow view, and
-    /// flow's text leaves it out.
+    /// A key that a rule cannot hold, here an EDID serial with a space, is
+    /// not among the device's keys, so `flow --json`, the Flow view and
+    /// flow's text all leave it out, and flow prints the connector first.
     #[test]
     fn flow_leaves_out_a_key_a_rule_cannot_hold() {
         let present = Present {
@@ -928,7 +912,6 @@ mod tests {
         assert_eq!(
             flow.displays.first().map(|d| d.keys.clone()),
             Some(vec![
-                "edid:AAA:0x0001:LARGE 2".to_owned(),
                 "connector:pci-0000:00:02.0/DP-8".to_owned(),
                 "card:pci-0000:00:02.0".to_owned(),
             ])
