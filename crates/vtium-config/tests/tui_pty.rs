@@ -1110,18 +1110,14 @@ fn saving_into_directories_not_the_system_s_installs_as_the_user() {
 /// machine's cores free.
 #[test]
 fn a_slow_check_of_the_draft_at_start_still_hears_the_console_s_answers() {
-    use std::os::unix::fs::PermissionsExt;
     let (master, slave) = pair(80, 25);
     let (root, fonts) = looks_fixture("slow-check");
     let vtium = console_bin::vtium();
     let slow = root.join("slow-vtium");
-    std::fs::write(
+    script::executable(
         &slow,
-        format!("#!/bin/sh\nsleep 1.5\nexec '{}' \"$@\"\n", vtium.display()),
-    )
-    .expect("the stand-in");
-    std::fs::set_permissions(&slow, std::fs::Permissions::from_mode(0o755))
-        .expect("the stand-in runs");
+        &format!("#!/bin/sh\nsleep 1.5\nexec '{}' \"$@\"\n", vtium.display()),
+    );
     let mut c = Console::start(master, 80, 25, Kind::Vtium { ops: true }, TAKES);
     let child = tui_with(
         &slave,
@@ -1264,7 +1260,7 @@ fn saving_after_an_upgrade_replaced_the_binary_runs_the_binary_at_its_path() {
     std::fs::create_dir_all(installed.parent().expect("a folder")).expect("the folder");
     let link = |to: &Path| {
         if std::fs::hard_link(built, to).is_err() {
-            std::fs::copy(built, to).expect("a copy of the binary");
+            script::executable_copy(built, to);
         }
     };
     link(&installed);

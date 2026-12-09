@@ -1008,9 +1008,7 @@ fn folder(test: &str) -> (Paths, Store) {
     std::fs::create_dir_all(&etc).expect("the folder");
     std::fs::write(etc.join("vtium.conf"), BASE).expect("vtium.conf");
     let vtium = root.join("vtium");
-    std::fs::write(&vtium, "#!/bin/sh\nexit 0\n").expect("the stand-in console");
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(&vtium, std::fs::Permissions::from_mode(0o755)).expect("its mode");
+    vtium_testscript::executable(&vtium, "#!/bin/sh\nexit 0\n");
     let paths = Paths {
         configdir: etc,
         frits: Err("no font sets on this machine".to_owned()),
@@ -1174,7 +1172,7 @@ fn save_runs_the_stand_in_step_after_update_settled_mine_then_installed() {
 /// other file.
 fn refusing_console(paths: &Paths) {
     let script = "#!/bin/sh\nfor a; do file=$a; done\nn=$(grep -n BROKEN \"$file\" | cut -d: -f1 | head -n 1)\nif [ -n \"$n\" ]; then\n  printf '%s:%s: BROKEN is not a key vtium reads\\n' \"$file\" \"$n\" >&2\n  exit 1\nfi\nexit 0\n";
-    std::fs::write(&paths.vtium, script).expect("the stand-in console");
+    vtium_testscript::executable(std::path::Path::new(&paths.vtium), script);
 }
 
 #[test]
