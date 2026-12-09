@@ -401,15 +401,28 @@ const TRY_HELP_LINES: [&str; 3] = [
 /// Standard error as the commands write to it, with each line of
 /// [`TRY_HELP_LINES`] written as the line that names the card of the
 /// node the command line reached, as `Try vtium-config library take
-/// help.`. Every other byte passes through as it comes, so a question
-/// that waits for an answer shows at once; only a part of a line that
-/// could still become one of those lines waits for the rest of the line.
+/// help.`. Only a whole line is replaced: the same words after a part of
+/// a line, such as a question waiting for its answer, pass on as they
+/// are. Every other byte passes through as it comes, so a question shows
+/// at once; only the start of a line that could still become one of
+/// those lines waits for the rest of the line.
+///
+/// A flush keeps that start of a line, so the line is still replaced once
+/// it is whole. What it keeps is a part of a line to replace and so never
+/// a question, which every flush still shows whole, and dropping the
+/// writer at the end of the command writes it out, so nothing is lost.
 ///
 /// References:
 /// - ADR-1407 D2, "A usage error names the card".
 struct TryLine<'a> {
     inner: &'a mut dyn Write,
     try_line: Option<String>,
+    /// Whether the line being written began at the start of a line, and
+    /// so could still be one to replace; false once a byte of the line
+    /// has passed through.
+    line_start: bool,
+    /// The start of the line being written, while it could still become
+    /// one of [`TRY_HELP_LINES`].
     held: Vec<u8>,
 }
 
@@ -418,52 +431,70 @@ impl<'a> TryLine<'a> {
         TryLine {
             inner,
             try_line: node.map(card::try_line),
+            line_start: true,
             held: Vec::new(),
         }
     }
 
-    /// Writes the held bytes that cannot be a part of a line to replace,
-    /// and every whole line, replaced where it is one.
-    fn pass(&mut self) -> std::io::Result<()> {
-        while let Some(end) = self.held.iter().position(|&b| b == b'\n') {
-            let line: Vec<u8> = self.held.drain(..=end).collect();
-            let text = line.get(..end).unwrap_or_default();
+    /// Takes `part`, the rest of `buf` up to and with the end of a line,
+    /// or all of it: holds it while the line could still be one to
+    /// replace, writes a whole line replaced where it is one, and passes
+    /// anything else through.
+    fn take(&mut self, part: &[u8]) -> std::io::Result<()> {
+        let ends_line = part.ends_with(b"\n");
+        if !self.line_start {
+            self.inner.write_all(part)?;
+            self.line_start = ends_line;
+            return Ok(());
+        }
+        self.held.extend_from_slice(part);
+        if ends_line {
+            let line = std::mem::take(&mut self.held);
+            let text = line.strip_suffix(b"\n").unwrap_or_default();
             match &self.try_line {
                 Some(t) if TRY_HELP_LINES.iter().any(|l| l.as_bytes() == text) => {
                     self.inner.write_all(t.as_bytes())?;
-                    self.inner.write_all(b"\n")?;
+                    self.inner.write_all(b"\n")
                 }
-                _ => self.inner.write_all(&line)?,
+                _ => self.inner.write_all(&line),
             }
-        }
-        let could_be = TRY_HELP_LINES
+        } else if TRY_HELP_LINES
             .iter()
-            .any(|l| l.as_bytes().starts_with(&self.held));
-        if !could_be {
-            self.inner.write_all(&self.held)?;
-            self.held.clear();
+            .any(|l| l.as_bytes().starts_with(&self.held))
+        {
+            Ok(())
+        } else {
+            self.line_start = false;
+            let start = std::mem::take(&mut self.held);
+            self.inner.write_all(&start)
         }
-        Ok(())
     }
 }
 
 impl Write for TryLine<'_> {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.held.extend_from_slice(buf);
-        self.pass()?;
+        let mut rest = buf;
+        while !rest.is_empty() {
+            let end = rest.iter().position(|&b| b == b'\n');
+            let (part, after) = rest.split_at(end.map_or(rest.len(), |e| e + 1));
+            self.take(part)?;
+            rest = after;
+        }
         Ok(buf.len())
     }
 
+    /// Flushes everything but a held start of a line to replace, which
+    /// waits for the rest of its line or for the drop.
     fn flush(&mut self) -> std::io::Result<()> {
-        self.inner.write_all(&self.held)?;
-        self.held.clear();
         self.inner.flush()
     }
 }
 
 impl Drop for TryLine<'_> {
+    /// Writes a start of a line still held when the command ends.
     fn drop(&mut self) {
-        let _ = self.flush();
+        let _ = self.inner.write_all(&self.held);
+        let _ = self.inner.flush();
     }
 }
 
@@ -1011,13 +1042,68 @@ mod tests {
             "vtium-config: library takes look\nTry vtium-config library take help.\n\
              Try vtium-config library take help.\nInstall anyway? [y/N] "
         );
-        // a question passes on before its answer, with nothing held back
+        // a question passes on before its answer, with nothing held back,
+        // and what follows it on the same line is no line to replace
         let mut out = Vec::new();
         let mut err = TryLine::new(&mut out, node);
         err.write_all(b"Install anyway? [y/N] ").unwrap();
         assert!(err.held.is_empty(), "{:?}", err.held);
         err.write_all(b"Try").unwrap();
-        assert_eq!(err.held, b"Try");
+        assert!(err.held.is_empty(), "{:?}", err.held);
+    }
+
+    /// The words that say to try `--help` are replaced only when they are
+    /// a whole line: after a part of a line, such as a name and a colon or
+    /// a question waiting for its answer, they pass on as they come.
+    ///
+    /// References:
+    /// - ADR-1407 D2, "A usage error names the card".
+    #[test]
+    fn standard_error_replaces_only_a_whole_line() {
+        let node = contract::command("library.take");
+        let (head, tail) = words::TRY_HELP.split_at(3);
+        for before in ["x: ", "Install anyway? [y/N] "] {
+            let mut out = Vec::new();
+            {
+                let mut err = TryLine::new(&mut out, node);
+                err.write_all(before.as_bytes()).unwrap();
+                err.write_all(head.as_bytes()).unwrap();
+                assert!(err.held.is_empty(), "{before:?}: {:?}", err.held);
+                err.write_all(tail.as_bytes()).unwrap();
+                err.write_all(b"\n").unwrap();
+            }
+            assert_eq!(
+                String::from_utf8(out).unwrap(),
+                format!("{before}{}\n", words::TRY_HELP),
+            );
+        }
+    }
+
+    /// A flush in the middle of the line that says to try `--help` keeps
+    /// the part written so far until the line is whole, so the line still
+    /// names the card; a part still held when the command ends is written
+    /// as it is.
+    ///
+    /// References:
+    /// - ADR-1407 D2, "A usage error names the card".
+    #[test]
+    fn standard_error_flushed_mid_line_still_names_the_card() {
+        let node = contract::command("library.take");
+        let (head, tail) = words::TRY_HELP.split_at(9);
+        let mut out = Vec::new();
+        {
+            let mut err = TryLine::new(&mut out, node);
+            err.write_all(head.as_bytes()).unwrap();
+            err.flush().unwrap();
+            err.write_all(tail.as_bytes()).unwrap();
+            err.write_all(b"\n").unwrap();
+            err.write_all(head.as_bytes()).unwrap();
+            err.flush().unwrap();
+        }
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            format!("{}\n{head}", card::try_line(node.unwrap())),
+        );
     }
 
     /// Root runs `report` and its parts that only root reads, but never
