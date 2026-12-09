@@ -12,9 +12,11 @@
 //! it is set and not automatic, else [`POINTS`], at the density
 //! [`crate::helper::density`] gives.
 
-use std::fs::OpenOptions;
+use std::fs::{File, OpenOptions};
 use std::io::{IsTerminal, Write};
+use std::os::fd::AsFd;
 use std::path::Path;
+use std::time::Instant;
 
 use crate::places::Paths;
 use crate::serve::FritText;
@@ -63,13 +65,22 @@ fn frit_for(paths: &Paths, font: &str) -> Result<FritText, String> {
 /// Whether the controlling terminal answers kitty graphics' query before
 /// DA1, asked in raw mode within [`vtium_config_terminal::raw::WAIT`].
 fn draws_pictures() -> bool {
-    use vtium_config_terminal::raw::{Raw, ask, deadline};
     let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else {
         return false;
     };
+    answers_pictures(&tty, vtium_config_terminal::raw::deadline())
+}
+
+/// Whether the terminal behind `tty` answers kitty graphics' query before
+/// DA1, asked in raw mode, by `deadline`. The replies are read through
+/// [`Timed`](vtium_config_terminal::raw::Timed), which reads only once the
+/// terminal has input and never past the deadline, and stops at once on a
+/// terminal that hung up.
+fn answers_pictures(tty: &File, deadline: Instant) -> bool {
+    use vtium_config_terminal::raw::{Raw, Timed, ask};
     let query = vtium_config_terminal::query::graphics(vtium_config_tui::live::queue::QUERY_ID);
-    Raw::new(&tty)
-        .and_then(|_raw| ask(&mut &tty, &query, deadline()))
+    Raw::new(tty)
+        .and_then(|_raw| ask(&mut Timed::new(tty.as_fd(), deadline), &query, deadline))
         .is_ok_and(|answers| answers.replies.contains(&Reply::Graphics(true)))
 }
 
@@ -168,4 +179,89 @@ pub fn command(args: &[String], paths: &Paths, out: &mut dyn Write, err: &mut dy
         }
     }
     status
+}
+
+#[cfg(test)]
+#[expect(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "a test fails by panicking"
+)]
+mod tests {
+    use std::io::Read;
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
+
+    use super::*;
+
+    /// A pty's master and its slave, which stands for the controlling
+    /// terminal.
+    fn pair() -> (File, File) {
+        let master =
+            openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY | OpenptFlags::CLOEXEC).unwrap();
+        grantpt(&master).unwrap();
+        unlockpt(&master).unwrap();
+        let name = ptsname(&master, Vec::new()).unwrap();
+        let slave = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .custom_flags(rustix::fs::OFlags::NOCTTY.bits() as i32)
+            .open(name.to_str().unwrap())
+            .unwrap();
+        (File::from(master), slave)
+    }
+
+    /// [`answers_pictures`] on the slave of a pty whose terminal writes
+    /// `answer` once it has read the query and DA1, and then stays silent
+    /// with the pty open. The wait on the answer is bounded only so that a
+    /// read that never ends fails the test instead of hanging it.
+    fn asked(answer: &'static [u8]) -> bool {
+        let (mut master, slave) = pair();
+        let terminal = std::thread::spawn(move || {
+            let mut heard = Vec::new();
+            let mut buf = [0u8; 256];
+            while !heard.ends_with(vtium_config_terminal::query::DA1) {
+                let n = master.read(&mut buf).unwrap();
+                heard.extend_from_slice(buf.get(..n).unwrap_or_default());
+            }
+            master.write_all(answer).unwrap();
+            master
+        });
+        let (sent, got) = mpsc::channel();
+        std::thread::spawn(move || {
+            let deadline = vtium_config_terminal::raw::deadline();
+            let _ = sent.send(answers_pictures(&slave, deadline));
+            slave
+        });
+        let pictures = got
+            .recv_timeout(Duration::from_secs(10))
+            .expect("the ask ends by its deadline");
+        drop(terminal.join().unwrap());
+        pictures
+    }
+
+    /// A terminal that answers the graphics query before DA1 draws
+    /// pictures.
+    #[test]
+    fn a_terminal_that_answers_the_query_draws_pictures() {
+        assert!(asked(b"\x1b_Gi=31;OK\x1b\\\x1b[?62;22;4c"));
+    }
+
+    /// A terminal that answers DA1 alone draws no pictures.
+    #[test]
+    fn a_terminal_that_answers_only_da1_draws_none() {
+        assert!(!asked(b"\x1b[?62;22c"));
+    }
+
+    /// A terminal that answers nothing draws no pictures, and the ask
+    /// ends at its deadline: the read waits for input through
+    /// [`vtium_config_terminal::raw::Timed`], so it needs no timeout of
+    /// the raw mode's own.
+    #[test]
+    fn a_silent_terminal_draws_none_and_the_ask_ends() {
+        assert!(!asked(b""));
+    }
 }
