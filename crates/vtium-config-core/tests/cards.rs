@@ -89,8 +89,9 @@ fn every_card_fits_its_width() {
 
 /// Every card has the title and the usage, and its parts come in the
 /// order D3 gives: a node with children lists its commands and ends with
-/// the line about their cards, and a leaf lists its arguments before its
-/// options.
+/// the line about their cards, a leaf lists its arguments before its
+/// options, and every card below the root names its related commands
+/// after its example.
 #[test]
 fn every_card_has_its_parts_in_order() {
     for n in contract::commands() {
@@ -103,6 +104,7 @@ fn every_card_has_its_parts_in_order() {
         let arguments = at("Arguments:");
         let options = at("Options:");
         let example = at("Example:");
+        let see_also = at("See also: ");
         let closing = lines
             .iter()
             .position(|l| l.ends_with("COMMAND help shows a command's help card."));
@@ -115,10 +117,19 @@ fn every_card_has_its_parts_in_order() {
             assert_eq!(arguments.or(options), None, "{}", n.id);
             assert_eq!(commands.is_some(), n.parent != "-", "{}", n.id);
         }
-        let order: Vec<usize> = [Some(usage), commands, arguments, options, example, closing]
-            .into_iter()
-            .flatten()
-            .collect();
+        assert_eq!(see_also.is_some(), n.parent != "-", "{}", n.id);
+        let order: Vec<usize> = [
+            Some(usage),
+            commands,
+            arguments,
+            options,
+            example,
+            see_also,
+            closing,
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
         assert!(order.is_sorted(), "{}: {order:?}", n.id);
     }
 }

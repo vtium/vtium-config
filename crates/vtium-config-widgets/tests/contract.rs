@@ -137,13 +137,22 @@ impl Tables {
             &s.commands,
             "command tree",
             &[
-                "id", "parent", "word", "group", "summary", "detail", "example", "args",
+                "id",
+                "parent",
+                "word",
+                "group",
+                "summary",
+                "detail",
+                "example",
+                "args",
+                "arg-means",
+                "see",
             ],
         )?;
         let options = table(
             &s.options,
             "options",
-            &["node", "option", "value", "kind", "means"],
+            &["node", "option", "value", "kind", "form", "means"],
         )?;
         Self::check_commands(&commands, &options)?;
         Ok(Self {
@@ -195,13 +204,37 @@ impl Tables {
             }
             args(c)?;
         }
+        for c in commands {
+            for to in see(c) {
+                if to == col(c, "id") || !seen.contains(to) {
+                    return Err(format!(
+                        "the command {} sees also {to}, which is itself or a command the tree lacks",
+                        col(c, "id")
+                    ));
+                }
+            }
+        }
         for o in options {
-            if !seen.contains(col(o, "node")) {
+            let (node, name) = (col(o, "node"), col(o, "option"));
+            if !seen.contains(node) {
                 return Err(format!(
-                    "the option {} names the command {}, which the tree lacks",
-                    col(o, "option"),
-                    col(o, "node")
+                    "the option {name} names the command {node}, which the tree lacks"
                 ));
+            }
+            match col(o, "form") {
+                "-" | "own" => {}
+                with => {
+                    let picks = options.iter().any(|p| {
+                        col(p, "node") == node
+                            && col(p, "option") == with
+                            && col(p, "form") == "own"
+                    });
+                    if !picks {
+                        return Err(format!(
+                            "the option {name} of {node} goes with the form of {with:?}, which is no option of {node} that picks a form of its own"
+                        ));
+                    }
+                }
             }
         }
         Ok(())
@@ -246,11 +279,31 @@ fn dotted(parent: &str, commands: &[Cells]) -> String {
     }
 }
 
+/// The ids of the commands a command's `see` column names, separated by
+/// `, `; none for `-`.
+fn see(c: &Cells) -> Vec<&str> {
+    col(c, "see")
+        .split(", ")
+        .filter(|s| !s.is_empty() && *s != "-")
+        .collect()
+}
+
+/// An argument of a command: its placeholder, its kind, whether it may be
+/// left out, whether it may come more than once, and what it is.
+type Arg = (String, String, bool, bool, String);
+
 /// A command's arguments, from its `args` column: each `NAME:kind`,
 /// separated by `, `, with `[NAME]` for one that may be left out and
-/// `NAME...` for one that may come more than once; `-` for none.
-fn args(c: &Cells) -> Result<Vec<(String, String, bool, bool)>, String> {
-    col(c, "args")
+/// `NAME...` for one that may come more than once; `-` for none. What
+/// each argument is comes from the `arg-means` column, one text for each
+/// argument in the same order, separated by ` | `, and `-` where the
+/// command takes none; the two must have as many entries.
+fn args(c: &Cells) -> Result<Vec<Arg>, String> {
+    let means: Vec<&str> = col(c, "arg-means")
+        .split(" | ")
+        .filter(|m| !m.is_empty() && *m != "-")
+        .collect();
+    let parsed: Vec<(String, String, bool, bool)> = col(c, "args")
         .split(", ")
         .filter(|a| !a.is_empty() && *a != "-")
         .map(|a| {
@@ -267,7 +320,20 @@ fn args(c: &Cells) -> Result<Vec<(String, String, bool, bool)>, String> {
             };
             Ok((name.to_owned(), kind.to_owned(), optional, repeats))
         })
-        .collect()
+        .collect::<Result<_, String>>()?;
+    if means.len() != parsed.len() {
+        return Err(format!(
+            "the command {} has {} arguments and {} texts for them in arg-means",
+            col(c, "id"),
+            parsed.len(),
+            means.len()
+        ));
+    }
+    Ok(parsed
+        .into_iter()
+        .zip(means)
+        .map(|((name, kind, optional, repeats), m)| (name, kind, optional, repeats, m.to_owned()))
+        .collect())
 }
 
 /// A Rust string literal of `s`.
@@ -347,11 +413,12 @@ fn commands(t: &Tables, out: &mut String) -> Result<(), String> {
         let id = col(c, "id");
         let args: Vec<String> = args(c)?
             .iter()
-            .map(|(name, kind, optional, repeats)| {
+            .map(|(name, kind, optional, repeats, means)| {
                 format!(
-                    "CommandArg {{ name: {}, kind: {}, optional: {optional}, repeats: {repeats} }}",
+                    "CommandArg {{ name: {}, kind: {}, optional: {optional}, repeats: {repeats}, means: {} }}",
                     lit(name),
-                    lit(kind)
+                    lit(kind),
+                    lit(means)
                 )
             })
             .collect();
@@ -361,10 +428,11 @@ fn commands(t: &Tables, out: &mut String) -> Result<(), String> {
             .filter(|o| col(o, "node") == id)
             .map(|o| {
                 format!(
-                    "CommandOption {{ name: {}, value: {}, kind: {}, means: {} }}",
+                    "CommandOption {{ name: {}, value: {}, kind: {}, form: {}, means: {} }}",
                     lit(col(o, "option")),
                     lit(col(o, "value")),
                     lit(col(o, "kind")),
+                    lit(col(o, "form")),
                     lit(col(o, "means")),
                 )
             })
@@ -376,9 +444,10 @@ fn commands(t: &Tables, out: &mut String) -> Result<(), String> {
             .filter(|(_, k)| col(k, "parent") == id)
             .map(|(i, _)| i.to_string())
             .collect();
+        let see: Vec<String> = see(c).into_iter().map(lit).collect();
         let _ = writeln!(
             out,
-            "    CommandNode {{ id: {}, parent: {}, word: {}, group: {}, summary: {}, detail: {}, example: {}, args: &[{}], options: &[{}], children: &[{}] }},",
+            "    CommandNode {{ id: {}, parent: {}, word: {}, group: {}, summary: {}, detail: {}, example: {}, args: &[{}], options: &[{}], see: &[{}], children: &[{}] }},",
             lit(id),
             lit(col(c, "parent")),
             lit(col(c, "word")),
@@ -388,6 +457,7 @@ fn commands(t: &Tables, out: &mut String) -> Result<(), String> {
             lit(col(c, "example")),
             args.join(", "),
             options.join(", "),
+            see.join(", "),
             children.join(", "),
         );
     }
@@ -415,11 +485,12 @@ fn the_compiled_tables_match_the_tsvs() -> Result<(), String> {
 }
 
 /// The command table's columns, and a tree of the root alone.
-const COMMANDS_HEAD: &str = "id\tparent\tword\tgroup\tsummary\tdetail\texample\targs\n";
-const ROOT_ONLY: &str = "id\tparent\tword\tgroup\tsummary\tdetail\texample\targs\n\
-                         vtium-config\t-\tvtium-config\t-\tSets up.\t\t\t-\n";
+const COMMANDS_HEAD: &str =
+    "id\tparent\tword\tgroup\tsummary\tdetail\texample\targs\targ-means\tsee\n";
+const ROOT_ONLY: &str = "id\tparent\tword\tgroup\tsummary\tdetail\texample\targs\targ-means\tsee\n\
+                         vtium-config\t-\tvtium-config\t-\tSets up.\t\t\t-\t-\t-\n";
 /// The options table's columns.
-const OPTIONS_HEAD: &str = "node\toption\tvalue\tkind\tmeans\n";
+const OPTIONS_HEAD: &str = "node\toption\tvalue\tkind\tform\tmeans\n";
 
 /// A node that names a row the key table lacks is an error, so a row
 /// taken out of the table cannot vanish from a node silently.
@@ -908,8 +979,10 @@ fn no_tab_answers_t_or_k_and_u_uses_a_look() {
 }
 
 /// The command tree's table is refused where two children of one node
-/// share a word, where a node comes before its parent, and where an option
-/// names a command the tree lacks.
+/// share a word, where a node comes before its parent, where an option
+/// names a command the tree lacks, where a node's arguments and their
+/// texts differ in number, where a node sees also itself or a node the
+/// tree lacks, and where an option goes with a form no option picks.
 #[test]
 fn the_generator_refuses_a_command_tree_that_does_not_hold() {
     let tables = |commands: &str, options: &str| {
@@ -920,54 +993,83 @@ fn the_generator_refuses_a_command_tree_that_does_not_hold() {
             options: format!("{OPTIONS_HEAD}{options}"),
         })
     };
-    let root = "vtium-config\t-\tvtium-config\t-\tSets up.\t\t\t-\n";
+    let root = "vtium-config\t-\tvtium-config\t-\tSets up.\t\t\t-\t-\t-\n";
+    let look = "look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\t-\n";
     let good = format!(
-        "{root}look\tvtium-config\tlook\tparts\tLooks.\tD.\tE.\t-\nlook.add\tlook\tadd\t-\tadds\t\t\tNAME:new-name\n"
+        "{root}look\tvtium-config\tlook\tparts\tLooks.\tD.\tE.\t-\t-\tlook.add\n\
+         look.add\tlook\tadd\t-\tadds\t\t\tNAME:new-name\tthe new look's name\tlook\n"
     );
-    assert!(tables(&good, "look.add\t--frit\tF\tfrit\t\n").is_ok());
-    let twice = format!("{good}look.add\tlook\tadd\t-\tadds again\t\t\t-\n");
+    assert!(tables(&good, "look.add\t--frit\tF\tfrit\t-\t\n").is_ok());
+    let twice = format!("{good}look.add\tlook\tadd\t-\tadds again\t\t\t-\t-\t-\n");
     assert!(
         tables(&twice, "").is_err_and(|e| e.contains("two children of look have the word add")),
         "two children with one word"
     );
-    let early = format!(
-        "{root}look.add\tlook\tadd\t-\tadds\t\t\t-\nlook\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\n"
-    );
+    let early = format!("{root}look.add\tlook\tadd\t-\tadds\t\t\t-\t-\t-\n{look}");
     assert!(tables(&early, "").is_err_and(|e| e.contains("before its parent")));
-    let astray = format!(
-        "{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\nhead.add\tlook\tadd\t-\tadds\t\t\t-\n"
-    );
+    let astray = format!("{root}{look}head.add\tlook\tadd\t-\tadds\t\t\t-\t-\t-\n");
     assert!(tables(&astray, "").is_err_and(|e| e.contains("head.add")));
-    assert!(tables(&good, "head.add\t--look\tL\tlook\t\n").is_err_and(|e| e.contains("lacks")));
+    assert!(tables(&good, "head.add\t--look\tL\tlook\t-\t\n").is_err_and(|e| e.contains("lacks")));
     // a malformed row or header is refused, and not padded, cut or shifted
-    let short = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\n");
+    let short = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\n");
     assert!(
-        tables(&short, "").is_err_and(|e| e.contains("has 7 cells")),
+        tables(&short, "").is_err_and(|e| e.contains("has 9 cells")),
         "a short row"
     );
-    let long = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\textra\n");
+    let long = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\t-\textra\n");
     assert!(
-        tables(&long, "").is_err_and(|e| e.contains("has 9 cells")),
+        tables(&long, "").is_err_and(|e| e.contains("has 11 cells")),
         "a long row"
     );
-    let stray = format!("{root}look\tvtium-config\tlo\tok\tparts\tL.\tD.\tE.\t-\n");
+    let stray = format!("{root}look\tvtium-config\tlo\tok\tparts\tL.\tD.\tE.\t-\t-\t-\n");
     assert!(
-        tables(&stray, "").is_err_and(|e| e.contains("has 9 cells")),
+        tables(&stray, "").is_err_and(|e| e.contains("has 11 cells")),
         "a stray tab inside a cell"
     );
-    let spaced = format!("{root}look\tvtium-config\tlook\tparts\t L.\tD.\tE.\t-\n");
+    let spaced = format!("{root}look\tvtium-config\tlook\tparts\t L.\tD.\tE.\t-\t-\t-\n");
     assert!(
         tables(&spaced, "").is_err_and(|e| e.contains("space at its start or end")),
         "a cell with a space at its start"
     );
-    let trailing = format!("{root}look\tvtium-config\tlook\tparts\tL. \tD.\tE.\t-\n");
+    let trailing = format!("{root}look\tvtium-config\tlook\tparts\tL. \tD.\tE.\t-\t-\t-\n");
     assert!(
         tables(&trailing, "").is_err_and(|e| e.contains("space at its start or end")),
         "a cell with a space at its end"
     );
     assert!(
-        tables(&good, "look.add\t--frit\tF\tfrit\n").is_err_and(|e| e.contains("has 4 cells")),
+        tables(&good, "look.add\t--frit\tF\tfrit\t-\n").is_err_and(|e| e.contains("has 5 cells")),
         "a short option row"
+    );
+    // an argument and its text come in pairs
+    let mute = format!("{root}{look}look.add\tlook\tadd\t-\tadds\t\t\tNAME:new-name\t-\t-\n");
+    assert!(
+        tables(&mute, "").is_err_and(|e| e.contains("1 arguments and 0 texts")),
+        "an argument with no text"
+    );
+    let extra =
+        format!("{root}{look}look.add\tlook\tadd\t-\tadds\t\t\tNAME:new-name\tone | two\t-\n");
+    assert!(
+        tables(&extra, "").is_err_and(|e| e.contains("1 arguments and 2 texts")),
+        "a text with no argument"
+    );
+    // See also names other nodes of the tree
+    let lost = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\thead\n");
+    assert!(
+        tables(&lost, "").is_err_and(|e| e.contains("sees also head")),
+        "a node the tree lacks"
+    );
+    let itself = format!("{root}look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\tlook\n");
+    assert!(
+        tables(&itself, "").is_err_and(|e| e.contains("sees also look")),
+        "the node itself"
+    );
+    // an option goes with the form of an option that picks one
+    let forms = "look.add\t--frit\tF\tfrit\town\t\nlook.add\t--size\tPT\tnumber\t--frit\t\n";
+    assert!(tables(&good, forms).is_ok(), "a form and its option");
+    let unpicked = "look.add\t--frit\tF\tfrit\t-\t\nlook.add\t--size\tPT\tnumber\t--frit\t\n";
+    assert!(
+        tables(&good, unpicked).is_err_and(|e| e.contains("goes with the form of \"--frit\"")),
+        "an option with a form no option picks"
     );
     let heads = |commands: &str, options: &str| {
         Tables::of(&Sources {
@@ -986,50 +1088,82 @@ fn the_generator_refuses_a_command_tree_that_does_not_hold() {
     assert!(
         heads(
             &format!("{COMMANDS_HEAD}{good}"),
-            "node\toption\tvalue\tkind\n"
+            "node\toption\tvalue\tkind\tmeans\n"
         )
         .is_err_and(|e| e.contains("columns of the options")),
         "an options header that differs"
     );
-    let dashed = format!("{root}look\tvtium-config\t-look\tparts\tL.\tD.\tE.\t-\n");
+    let dashed = format!("{root}look\tvtium-config\t-look\tparts\tL.\tD.\tE.\t-\t-\t-\n");
     assert!(
         tables(&dashed, "").is_err_and(|e| e.contains("starts with a dash")),
         "a word that starts with a dash"
     );
-    let spaced_word = format!("{root}look\tvtium-config\tlook up\tparts\tL.\tD.\tE.\t-\n");
+    let spaced_word = format!("{root}look\tvtium-config\tlook up\tparts\tL.\tD.\tE.\t-\t-\t-\n");
     assert!(
         tables(&spaced_word, "").is_err_and(|e| e.contains("holds a space")),
         "a word that holds whitespace"
     );
 }
 
-/// The text a node shows for one of its parts: its own, or the nearest
-/// node's above it that has one.
-fn borrowed(
-    node: &contract::CommandNode,
-    part: fn(&contract::CommandNode) -> &'static str,
-) -> &'static str {
-    let mut at = Some(node);
-    while let Some(n) = at {
-        if !part(n).is_empty() {
-            return part(n);
+/// The words of every node and option are its own: each node below the
+/// root has a summary, a detail and an example, none of them the same
+/// text as its parent's; each option and each argument of a node says
+/// what it is; and each node names related nodes for its See also line.
+/// A node that borrows its parent's words would print them on its own
+/// card, where they describe the parent instead.
+///
+/// References:
+/// - ADR-1407 D1, "The checks": a node without a summary, a detail or an
+///   example fails.
+/// - ADR-1407 D11, C3: no node borrows its parent's text.
+#[test]
+fn every_node_and_option_has_words_of_its_own() {
+    let mut failures = Vec::new();
+    for n in contract::commands().iter().filter(|n| n.parent != "-") {
+        let parent = n.up();
+        for (part, own, of_parent) in [
+            ("summary", n.summary, parent.map(|p| p.summary)),
+            ("detail", n.detail, parent.map(|p| p.detail)),
+            ("example", n.example, parent.map(|p| p.example)),
+        ] {
+            if own.is_empty() {
+                failures.push(format!("{} has no {part} of its own", n.id));
+            } else if of_parent == Some(own) {
+                failures.push(format!("{} has its parent's {part}", n.id));
+            }
         }
-        at = n.up();
+        for o in n.options {
+            if o.means.is_empty() {
+                failures.push(format!("{} {} says nothing", n.id, o.name));
+            }
+        }
+        for a in n.args {
+            if a.means.is_empty() {
+                failures.push(format!("{} {} says nothing", n.id, a.name));
+            }
+        }
+        if n.see.is_empty() {
+            failures.push(format!("{} sees nothing else", n.id));
+        }
+        for id in n.see {
+            if contract::command(id).is_none() {
+                failures.push(format!("{} sees also {id}, which the tree lacks", n.id));
+            }
+        }
     }
-    ""
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// The tree's test: every node has a summary, a detail and an example, its
-/// own or its parent's, and the root a summary; every top command is in
-/// one of the root card's groups; no two children of a node share a word;
-/// and the walk finds the node a person's words name. A node with neither
-/// children nor a function is caught where the functions are bound, in
+/// The tree's test: the root has a summary; every top command is in one
+/// of the root card's groups; no two children of a node share a word; and
+/// the walk finds the node a person's words name. Each node's own words
+/// are checked by [`every_node_and_option_has_words_of_its_own`], a node
+/// with neither children nor a function where the functions are bound, in
 /// vtium-config-core's `help::tree`, and the width of a card where the
 /// cards are written.
 ///
 /// References:
-/// - ADR-1407 D1, "The checks", and D11: until each node has words of its
-///   own, a node uses its parent's.
+/// - ADR-1407 D1, "The checks".
 /// - ADR-1407 D3: the root card's groups.
 #[test]
 fn the_command_tree_holds() -> Result<(), String> {
@@ -1048,23 +1182,6 @@ fn the_command_tree_holds() -> Result<(), String> {
         "steps",
     ];
     for n in contract::commands() {
-        if n.parent != "-" {
-            assert!(
-                !borrowed(n, |n| n.summary).is_empty(),
-                "{} has no summary",
-                n.id
-            );
-            assert!(
-                !borrowed(n, |n| n.detail).is_empty(),
-                "{} has no detail",
-                n.id
-            );
-            assert!(
-                !borrowed(n, |n| n.example).is_empty(),
-                "{} has no example",
-                n.id
-            );
-        }
         let top = n.parent == root.id;
         assert_eq!(
             top,
@@ -1158,15 +1275,12 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
         assert_eq!(kinds, ["look", "head", "rule"], "library {verb}");
     }
     let take = contract::command("library.take.look").ok_or("library take look")?;
-    assert_eq!(
-        take.args,
-        [contract::CommandArg {
-            name: "NAME",
-            kind: "library-look",
-            optional: false,
-            repeats: false
-        }]
-    );
+    let args: Vec<(&str, &str, bool, bool)> = take
+        .args
+        .iter()
+        .map(|a| (a.name, a.kind, a.optional, a.repeats))
+        .collect();
+    assert_eq!(args, [("NAME", "library-look", false, false)]);
     let set = contract::command("set").ok_or("set")?;
     assert!(
         set.options

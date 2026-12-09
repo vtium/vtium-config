@@ -3,10 +3,11 @@
 //! a card, read from its row of the tree, and every card has the same
 //! parts in the same order: the title, which is the node's full path; the
 //! summary as a sentence; the usage; the node's commands, or its
-//! arguments and options; its detail; an example; and, for a node with
-//! commands, a line that says how to read their cards. A part the node
-//! lacks is left out. The root card lists the top commands in the root's
-//! groups instead of under one heading.
+//! arguments and options; its detail; an example; the related nodes,
+//! under See also; and, for a node with commands, a line that says how to
+//! read their cards. A part the node lacks is left out. The root card
+//! lists the top commands in the root's groups instead of under one
+//! heading.
 //!
 //! A card wraps its text to a width of at most 80 columns, which
 //! [`width`] picks, and never starts a pager. The cards here are plain
@@ -125,27 +126,9 @@ pub fn nodes() -> impl Iterator<Item = &'static CommandNode> {
     contract::commands().iter().filter(|n| n.parent != "-")
 }
 
-/// The node's own text, or the nearest ancestor's where the node has none
-/// yet, as the summary of `library take look` is `library take`'s.
-fn borrowed(node: &CommandNode, text: fn(&CommandNode) -> &'static str) -> &'static str {
-    let mut at = Some(node);
-    while let Some(n) = at {
-        let t = text(n);
-        if !t.is_empty() {
-            return t;
-        }
-        if n.parent == "-" {
-            break;
-        }
-        at = n.up();
-    }
-    ""
-}
-
-/// The summary of `node`, its own or borrowed, as the lists of commands
-/// show it.
+/// The summary of `node`, as the lists of commands show it.
 pub fn summary(node: &CommandNode) -> &'static str {
-    borrowed(node, |n| n.summary)
+    node.summary
 }
 
 /// `text` as a sentence: its first letter a capital, and a full stop at
@@ -197,27 +180,13 @@ pub fn option(o: &CommandOption) -> String {
     }
 }
 
-/// The options that make a usage line of their own, because they change
-/// what the command does: the node, the option, and the options that go
-/// only with it. Every other option goes on the node's first usage line.
-const FORM_OPTIONS: &[(&str, &str, &[&str])] = &[
-    ("set", "--unset", &[]),
-    ("restore", "--default", &["--yes"]),
-    ("fonts", "--files", &[]),
-    ("fonts", "--install-system", &["--replace"]),
-    ("new-frit", "--from", &[]),
-    ("new-frit", "--template", &[]),
-    ("tui", "--macro", &["--macro-debug", "--live"]),
-    ("activate", "--needed", &[]),
-];
-
 /// Each usage line of `node`, as the words it is written in, each line's
 /// first words the node's full path. An option with its value is one
-/// word, which a line never breaks. A node with
-/// children has one line that ends `COMMAND [ARG]...`. A leaf's first
-/// line has its arguments and the options that do not pick a form, and
-/// each option that picks a form of its own adds a line with the options that go
-/// with it.
+/// word, which a line never breaks. A node with children has one line
+/// that ends `COMMAND [ARG]...`. A leaf's first line has its arguments and
+/// the options of its first form. Each option that picks a form of its
+/// own, because it changes what the command does, adds a line with the
+/// options that go only with it, in the options table's order.
 pub fn usage(node: &CommandNode) -> Vec<Vec<String>> {
     let path: Vec<String> = title(node).split(' ').map(str::to_owned).collect();
     if !node.is_leaf() {
@@ -225,33 +194,22 @@ pub fn usage(node: &CommandNode) -> Vec<Vec<String>> {
         line.extend(["COMMAND".to_owned(), "[ARG]...".to_owned()]);
         return vec![line];
     }
-    let forms: Vec<&(&str, &str, &[&str])> = FORM_OPTIONS
-        .iter()
-        .filter(|(id, ..)| *id == node.id)
-        .collect();
-    let in_form = |name: &str| {
-        forms
-            .iter()
-            .any(|(_, picks, with)| *picks == name || with.contains(&name))
-    };
     let mut first = path.clone();
     first.extend(node.args.iter().map(argument));
     first.extend(
         node.options
             .iter()
-            .filter(|o| !in_form(o.name))
+            .filter(|o| o.form == "-")
             .map(|o| format!("[{}]", option(o))),
     );
     let mut lines = vec![first];
-    for (_, picks, with) in forms {
+    for picks in node.options.iter().filter(|o| o.form == "own") {
         let mut line = path.clone();
-        let named = |name: &str| node.options.iter().find(|o| o.name == name);
-        if let Some(o) = named(picks) {
-            line.push(option(o));
-        }
+        line.push(option(picks));
         line.extend(
-            with.iter()
-                .filter_map(|w| named(w))
+            node.options
+                .iter()
+                .filter(|o| o.form == picks.name)
                 .map(|o| format!("[{}]", option(o))),
         );
         lines.push(line);
@@ -376,29 +334,6 @@ pub fn groups() -> Vec<(&'static str, Vec<&'static CommandNode>)> {
         .collect()
 }
 
-/// What an argument of the kind `kind` is, as a card's Arguments list
-/// says beside its name.
-pub fn kind_means(kind: &str) -> &'static str {
-    match kind {
-        "key" => words::KIND_KEY,
-        "value" => words::KIND_VALUE,
-        "rule-text" => words::KIND_RULE_TEXT,
-        "rule" => words::KIND_RULE,
-        "new-name" => words::KIND_NEW_NAME,
-        "head" => words::KIND_HEAD,
-        "look" => words::KIND_LOOK,
-        "draft" => words::KIND_DRAFT,
-        "history" => words::KIND_HISTORY,
-        "library-look" => words::KIND_LIBRARY_LOOK,
-        "library-head" => words::KIND_LIBRARY_HEAD,
-        "library-rule" => words::KIND_LIBRARY_RULE,
-        "file" => words::KIND_FILE,
-        "dir" => words::KIND_DIR,
-        "frit" => words::KIND_FRIT,
-        _ => "",
-    }
-}
-
 /// The card of `node`, wrapped to `width` columns.
 pub fn card(node: &CommandNode, width: usize) -> String {
     let width = width.clamp(MIN_WIDTH, MAX_WIDTH);
@@ -455,11 +390,8 @@ pub fn card(node: &CommandNode, width: usize) -> String {
         out.push('\n');
         out.push_str(words::ARGUMENTS);
         out.push('\n');
-        let entries: Vec<(String, &str)> = node
-            .args
-            .iter()
-            .map(|a| (argument(a), kind_means(a.kind)))
-            .collect();
+        let entries: Vec<(String, &str)> =
+            node.args.iter().map(|a| (argument(a), a.means)).collect();
         list(&mut out, &entries, width);
     }
     if node.is_leaf() && !node.options.is_empty() {
@@ -471,21 +403,12 @@ pub fn card(node: &CommandNode, width: usize) -> String {
         list(&mut out, &entries, width);
     }
     // 6: the detail
-    let detail = if root {
-        ""
-    } else {
-        borrowed(node, |n| n.detail)
-    };
-    if !detail.is_empty() {
+    if !node.detail.is_empty() {
         out.push('\n');
-        wrap(&mut out, detail, "", "", width);
+        wrap(&mut out, node.detail, "", "", width);
     }
     // 7: the example
-    let example = if root {
-        ""
-    } else {
-        borrowed(node, |n| n.example)
-    };
+    let example = node.example;
     if !example.is_empty() {
         out.push('\n');
         let line = format!("{} {example}", words::EXAMPLE);
@@ -499,7 +422,12 @@ pub fn card(node: &CommandNode, width: usize) -> String {
             out.push('\n');
         }
     }
-    // 8 and 9, In the TUI and See also, wait for the tree to name them
+    // 8, In the TUI, waits for the key table to name the commands
+    // 9: the related nodes
+    if let Some(line) = see_also(node) {
+        out.push('\n');
+        wrap(&mut out, &line, "", "  ", width);
+    }
     // 10: how to read the cards of the node's commands
     if !node.is_leaf() {
         out.push('\n');
@@ -509,6 +437,14 @@ pub fn card(node: &CommandNode, width: usize) -> String {
         }
     }
     out
+}
+
+/// The See also line of `node`: the related nodes, each by its path
+/// without `vtium-config`, as `See also: library list, look set`; none
+/// for a node that names none.
+pub fn see_also(node: &CommandNode) -> Option<String> {
+    let paths: Vec<String> = node.see_also().map(CommandNode::path).collect();
+    (!paths.is_empty()).then(|| format!("{} {}", words::SEE_ALSO, paths.join(", ")))
 }
 
 /// The text of a topic that is not a command, wrapped to `width`
