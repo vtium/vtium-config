@@ -194,7 +194,7 @@ fn find_s_match_and_the_tab_the_person_came_from_carry_the_topic() {
         }
         // the Fonts tab's keys, a's Add to a font set among them
         assert_eq!(items[0].fact, words::key_count(34));
-        assert_eq!(items[8].fact, words::command_count(27));
+        assert_eq!(items[8].fact, words::command_count(28));
         assert!(
             items[0]
                 .description
