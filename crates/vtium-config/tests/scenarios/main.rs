@@ -9,6 +9,7 @@ mod checks;
 mod explore;
 mod fixes;
 mod macros;
+mod pairs;
 mod reference;
 mod run;
 mod screens;

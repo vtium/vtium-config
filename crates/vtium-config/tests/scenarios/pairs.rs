@@ -1,0 +1,971 @@
+//! Each key of the TUI that names a command of the command line does what
+//! that command does. ADR-1403's key table names, in its `command` column,
+//! the commands each row does the same as, such as `install` for
+//! [Ctrl+S] Save. For each such link, this test starts two copies of one
+//! machine with the same draft: it plays the key on one copy, through the
+//! TUI with the stand-ins of `sim.rs` as the macros play, and runs the
+//! command on the other, through vtium-config's binary. Then it compares
+//! what each copy's store holds: every draft's vtium.conf, font set
+//! changes, color scheme changes and changes to the active resources,
+//! which draft is current, and the installed vtium.conf, which a save
+//! changes.
+//!
+//! A key that asks first is answered yes, and a form is played with what
+//! it proposes, such as the name of a new configuration; the command is
+//! given the same values. Every link of the key table has its pair here,
+//! and the test fails on a link without one. A pair whose key changes
+//! nothing fails too, since it would prove nothing.
+//!
+//! References:
+//! - ADR-1407 D1, "The same operation reads the same in both": a command
+//!   and a row that pair up change a draft the same way.
+//! - ADR-1407 D11, C4: the test that applies each pair to one draft.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use vtium_config_core::batch::View;
+use vtium_config_core::discover::{Described, Place};
+use vtium_config_core::document::{Documents, OnDisk};
+use vtium_config_core::drafts::Session;
+use vtium_config_core::fixture;
+use vtium_config_core::found::fonts::FontFile;
+use vtium_config_core::found::{Fonts, Kind, Origin, Resource};
+use vtium_config_core::places::Paths;
+use vtium_config_core::store::Store;
+use vtium_config_tui::player::{Options, Outcome, Pace, Player};
+use vtium_config_tui::port::{Next, Source};
+use vtium_config_widgets::contract;
+use vtium_font_helper::describe::{Description, Face, Format};
+
+use crate::sim::{Machine, Sim, Term};
+
+#[path = "../common/checker.rs"]
+mod checker;
+
+const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
+
+/// The installed vtium.conf both copies start from: one look that the
+/// console uses, as the how-to guide's own configuration has it.
+const INSTALLED: &str = include_str!("../../../../docs/scenarios/my-look.conf");
+
+/// The draft both copies start with, made current.
+const DRAFT: &str = "desk";
+
+/// The installed vtium.conf after a hand edit made while the draft was
+/// open: a setting added above `version = 1`, on lines the draft's own
+/// change does not touch.
+const HAND_EDITED: &str = include_str!("pairs/hand-edited.conf");
+
+/// The font file the pairs that activate a font act on. It lies in a
+/// folder the two copies of a pair share, so it has one path in both, and
+/// it belongs to the person, whom the trust rule trusts for a
+/// configuration folder of their own.
+const FONT: &str = "PairMono-Regular.ttf";
+
+/// The family the TUI lists [`FONT`] under, as the font helper would
+/// describe it.
+const FAMILY: &str = "Pair Mono";
+
+/// The color map the pairs that activate a resource act on, beside
+/// [`FONT`].
+const MAP: &str = "pair.cube";
+
+/// The font set `a-pair`, whose one source is [`FONT`]. It lies in the
+/// font sets' folder itself, outside the catalog's category folders, so
+/// `remove-frit` and [r] can remove it, and its name sorts before the
+/// catalog's, so it is the first font set the Looks tab lists.
+fn a_pair(font: &Path) -> String {
+    format!("name=a-pair\nsource=outline:{}\n", font.display())
+}
+
+/// The stand-in editor for `edit`: it adds the line that the stand-in
+/// editor of `sim.rs` adds for Edit as text, and the check passes.
+const EDITOR: &str = "#!/bin/sh\nprintf '# edited as text\\n' >> \"$1\"\n";
+
+/// The size the TUI plays at.
+const SIZE: (u16, u16) = (100, 30);
+
+/// One step that makes the machine a pair starts from, done the same way
+/// on both copies before the pair's key and command.
+#[derive(Clone, Copy, Debug)]
+enum Seed {
+    /// Runs vtium-config's binary with these words.
+    Run(&'static [&'static str]),
+    /// Writes this text as the installed vtium.conf, as a hand edit does.
+    Installed(&'static str),
+}
+
+/// One link of the key table: its row, the command it names, the machine
+/// it starts from, the macro that does the row's key in the TUI, and the
+/// words that run the command.
+struct Pair {
+    row: &'static str,
+    command: &'static str,
+    seed: &'static [Seed],
+    tape: &'static [&'static str],
+    words: &'static [&'static str],
+}
+
+/// The links that this test checks, each with its macro and its command.
+const PAIRS: &[Pair] = &[
+    Pair {
+        row: "enter.layer.settings-section",
+        command: "set",
+        seed: &[],
+        tape: &[
+            "Alt+S",
+            "Expect At settings",
+            "Enter",
+            "Expect At settings.section",
+            "Enter",
+            "Expect At settings.section.typing",
+            "Type \"cullet-mono\"",
+            "Enter",
+        ],
+        words: &["set", "font-name", "cullet-mono"],
+    },
+    Pair {
+        row: "n.view.looks",
+        command: "look.add",
+        seed: &[],
+        tape: &[
+            "Alt+L",
+            "Expect At looks",
+            "n",
+            "Expect At looks.look.typing",
+            "Enter",
+            "Expect At looks.look",
+            "Escape",
+        ],
+        words: &["look", "add", "new-look"],
+    },
+    Pair {
+        row: "n.view.looks",
+        command: "new-frit",
+        seed: &[],
+        tape: &[
+            "Alt+L",
+            "Expect At looks",
+            "Expect \"my-look\"",
+            "Down",
+            "Expect \"Font set a-pair\"",
+            "n",
+            "Expect \"New font set\"",
+            "Enter",
+            "Expect \"○ Other…\"",
+            "Enter",
+            "Type \"outline:{font}\"",
+            "Enter",
+            "Expect \"pairmono-regular-ttf, made from the text font\"",
+            "Click \"Add this font set\"",
+            "Enter",
+            "Expect \"pairmono-regular-ttf · new\"",
+        ],
+        words: &["new-frit", "outline:{font}"],
+    },
+    Pair {
+        row: "r.view.looks",
+        command: "look.rm",
+        seed: &[],
+        tape: &[
+            "Alt+L",
+            "Expect At looks",
+            "Expect \"my-look\"",
+            "r",
+            "Expect \"Delete the look my-look?\"",
+            "y",
+        ],
+        words: &["look", "rm", "my-look", "--force"],
+    },
+    Pair {
+        row: "r.view.looks",
+        command: "remove-frit",
+        seed: &[],
+        tape: &[
+            "Alt+L",
+            "Expect At looks",
+            "Expect \"my-look\"",
+            "Down",
+            "Expect \"Font set a-pair\"",
+            "r",
+            "Expect \"Font set a-pair is removed at the next save.\"",
+        ],
+        words: &["remove-frit", "a-pair"],
+    },
+    Pair {
+        row: "ctrl-s.view",
+        command: "install",
+        seed: &[Seed::Run(&["set", "font-size", "14"])],
+        tape: &["Ctrl+S", "Expect At any.save", "Ctrl+S", "Expect Saved"],
+        words: &["install"],
+    },
+    Pair {
+        row: "o.layer.save-changed",
+        command: "install",
+        seed: &[
+            Seed::Run(&["set", "font-size", "14"]),
+            Seed::Installed(HAND_EDITED),
+        ],
+        tape: &[
+            "Ctrl+S",
+            "Expect At any.save.changed",
+            "o",
+            "Expect At any.save",
+            "Ctrl+S",
+            "Expect Saved",
+        ],
+        words: &["install", "--overwrite"],
+    },
+    Pair {
+        row: "u.layer.save-changed",
+        command: "update",
+        seed: &[
+            Seed::Run(&["set", "font-size", "14"]),
+            Seed::Installed(HAND_EDITED),
+        ],
+        tape: &[
+            "Ctrl+S",
+            "Expect At any.save.changed",
+            "u",
+            "Expect At any.save",
+            "Escape",
+        ],
+        words: &["update"],
+    },
+    Pair {
+        row: "r.layer.save-changed",
+        command: "revert",
+        seed: &[
+            Seed::Run(&["set", "font-size", "14"]),
+            Seed::Installed(HAND_EDITED),
+        ],
+        tape: &[
+            "Ctrl+S",
+            "Expect At any.save.changed",
+            "r",
+            "Expect \"Reload the file from disk and drop your changes?\"",
+            "y",
+        ],
+        words: &["revert"],
+    },
+    Pair {
+        row: "e.layer.changes",
+        command: "edit",
+        seed: &[Seed::Run(&["set", "font-size", "14"])],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Show changes\"",
+            "Expect At any.changes",
+            "e",
+            "Expect \"Edit as text: 1 line added\"",
+        ],
+        words: &["edit"],
+    },
+    Pair {
+        row: "enter.layer.menu.open",
+        command: "draft.switch",
+        seed: &[
+            Seed::Run(&["draft", "new", "spare"]),
+            Seed::Run(&["draft", "switch", "desk"]),
+        ],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Open\"",
+            "Expect \"spare\"",
+            "Down",
+            "Enter",
+            "Expect \"Opened spare.\"",
+        ],
+        words: &["draft", "switch", "spare"],
+    },
+    Pair {
+        row: "enter.layer.manage",
+        command: "draft.switch",
+        seed: &[
+            Seed::Run(&["draft", "new", "spare"]),
+            Seed::Run(&["draft", "switch", "desk"]),
+        ],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Open\"",
+            "Up",
+            "Enter",
+            "Expect At any.menu.file.manage",
+            "Down",
+            "Enter",
+            "Expect \"Opened spare.\"",
+        ],
+        words: &["draft", "switch", "spare"],
+    },
+    Pair {
+        row: "f2.layer.manage",
+        command: "draft.rename",
+        seed: &[
+            Seed::Run(&["draft", "new", "spare"]),
+            Seed::Run(&["draft", "switch", "desk"]),
+        ],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Open\"",
+            "Up",
+            "Enter",
+            "Expect At any.menu.file.manage",
+            "Down",
+            "F2",
+            "Expect \"spare_\"",
+            "Backspace 5",
+            "Type \"other\"",
+            "Enter",
+            "Expect \"other\"",
+        ],
+        words: &["draft", "rename", "spare", "other"],
+    },
+    Pair {
+        row: "delete.layer.manage",
+        command: "draft.rm",
+        seed: &[
+            Seed::Run(&["draft", "new", "spare"]),
+            Seed::Run(&["draft", "switch", "desk"]),
+        ],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Click \"Open\"",
+            "Up",
+            "Enter",
+            "Expect At any.menu.file.manage",
+            "Down",
+            "Delete",
+            "Expect \"Delete spare?\"",
+            "y",
+        ],
+        words: &["draft", "rm", "spare"],
+    },
+    Pair {
+        row: "a.layer.history-version",
+        command: "restore",
+        seed: &[
+            Seed::Run(&["set", "font-size", "14"]),
+            Seed::Run(&["install"]),
+        ],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "h",
+            "Expect At any.menu.file.history",
+            "Enter",
+            "Expect At any.history.version",
+            "a",
+        ],
+        words: &["restore"],
+    },
+    Pair {
+        row: "enter.layer.new",
+        command: "draft.new",
+        seed: &[],
+        tape: &[
+            "Alt+F",
+            "Expect At any.menu.file",
+            "Enter",
+            "Expect At any.new",
+            "Expect \"Name north\"",
+            "Expect \"● from what is saved\"",
+            "Enter",
+        ],
+        words: &["draft", "new", "north"],
+    },
+    Pair {
+        row: "space.view.fonts",
+        command: "activate",
+        seed: &[],
+        tape: &[
+            "Alt+N",
+            "Expect At fonts",
+            "Type \"?\"",
+            "Type \"Pair Mono\"",
+            "Enter",
+            "Click \"Pair Mono\"",
+            "Expect \"[Space] activates its 1 font\"",
+            "Space",
+            "Expect \"[Space] deactivates its 1 font\"",
+        ],
+        words: &["activate", "{font}"],
+    },
+    Pair {
+        row: "space.view.fonts",
+        command: "deactivate",
+        seed: &[Seed::Run(&["activate", "{font}"]), Seed::Run(&["install"])],
+        tape: &[
+            "Alt+N",
+            "Expect At fonts",
+            "Type \"?\"",
+            "Type \"Pair Mono\"",
+            "Enter",
+            "Click \"Pair Mono\"",
+            "Expect \"[Space] deactivates its 1 font\"",
+            "Space",
+            "Expect \"[Space] activates its 1 font\"",
+        ],
+        words: &["deactivate", "{font}"],
+    },
+    Pair {
+        row: "shift-a.view.fonts",
+        command: "activate",
+        seed: &[Seed::Run(&["look", "set", "my-look", "--frit", "a-pair"])],
+        tape: &[
+            "Alt+N",
+            "Expect At fonts",
+            "A",
+            "Expect \"Activated 1 font the configuration uses.\"",
+        ],
+        words: &["activate", "--needed"],
+    },
+    Pair {
+        row: "shift-a.layer.look",
+        command: "activate",
+        seed: &[Seed::Run(&["look", "set", "my-look", "--frit", "a-pair"])],
+        tape: &[
+            "Alt+L",
+            "Expect At looks",
+            "Enter",
+            "Expect At looks.look",
+            "Expect \"1 font not active\"",
+            "A",
+            "Expect \"● all active\"",
+        ],
+        words: &["activate", "--needed"],
+    },
+    Pair {
+        row: "space.view.resources",
+        command: "activate",
+        seed: &[],
+        tape: &[
+            "Alt+E",
+            "Expect At effects",
+            "Click \"pair.cube\"",
+            "Expect \"pair.cube ○ not active\"",
+            "Space",
+            "Expect \"pair.cube ● active\"",
+        ],
+        words: &["activate", "{map}"],
+    },
+    Pair {
+        row: "space.view.resources",
+        command: "deactivate",
+        seed: &[Seed::Run(&["activate", "{map}"]), Seed::Run(&["install"])],
+        tape: &[
+            "Alt+E",
+            "Expect At effects",
+            "Click \"pair.cube\"",
+            "Expect \"pair.cube ● active\"",
+            "Space",
+            "Expect \"pair.cube ○ not active\"",
+        ],
+        words: &["deactivate", "{map}"],
+    },
+];
+
+/// One copy of the machine: the configuration folder, the person's home
+/// and the stand-in console, under a folder of its own.
+struct Home {
+    dir: PathBuf,
+}
+
+impl Home {
+    /// A fresh copy for the pair `name`, its side `side`, with
+    /// [`INSTALLED`] installed, the catalog's font sets in its font sets'
+    /// folder, and the draft [`DRAFT`] made from it and current.
+    fn new(name: &str, side: &str) -> Home {
+        let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+            .join("pairs")
+            .join(name)
+            .join(side);
+        let _ = std::fs::remove_dir_all(&dir);
+        for d in ["etc/fonts", "home", "sys", "udev/data", "machine", "bin"] {
+            std::fs::create_dir_all(dir.join(d)).expect("the copy's folders");
+        }
+        std::fs::write(dir.join("etc/vtium.conf"), INSTALLED).expect("vtium.conf");
+        let catalog = fixture::fresh::layers();
+        copy(
+            catalog.parent().expect("the catalog"),
+            &dir.join("etc/fonts"),
+        );
+        vtium_testscript::executable(&dir.join("bin/vtium"), checker::CHECKER);
+        vtium_testscript::executable(&dir.join("bin/editor"), EDITOR);
+        let home = Home { dir };
+        let shared = home.shared();
+        std::fs::create_dir_all(&shared).expect("the shared folder");
+        std::fs::write(home.font(), "a font\n").expect("the font");
+        std::fs::write(home.map(), "a color map\n").expect("the color map");
+        std::fs::write(home.path("etc/fonts/a-pair.vtfrit"), a_pair(&home.font()))
+            .expect("a font set");
+        home.must(&["draft", "new", DRAFT]);
+        home
+    }
+
+    fn path(&self, p: &str) -> PathBuf {
+        self.dir.join(p)
+    }
+
+    /// The folder beside the pair's two copies that both name by one path.
+    fn shared(&self) -> PathBuf {
+        self.dir.parent().expect("the pair's folder").join("shared")
+    }
+
+    fn font(&self) -> PathBuf {
+        self.shared().join(FONT)
+    }
+
+    fn map(&self) -> PathBuf {
+        self.shared().join(MAP)
+    }
+
+    /// `words` with `{font}` and `{map}` in place of [`FONT`]'s and
+    /// [`MAP`]'s paths.
+    fn words(&self, words: &[&str]) -> Vec<String> {
+        let font = self.font().display().to_string();
+        let map = self.map().display().to_string();
+        words
+            .iter()
+            .map(|w| w.replace("{font}", &font).replace("{map}", &map))
+            .collect()
+    }
+
+    /// The variables the binary runs with, and the store is found from.
+    fn vars(&self) -> Vec<(&'static str, OsString)> {
+        vec![
+            ("HOME", self.path("home").into()),
+            ("XDG_CONFIG_HOME", self.path("home/config").into()),
+            ("XDG_STATE_HOME", self.path("home/state").into()),
+            ("XDG_CACHE_HOME", self.path("home/cache").into()),
+            ("XDG_DATA_HOME", self.path("home/share").into()),
+            (
+                vtium_config_core::places::SYSTEM_ROOT,
+                self.path("machine").into(),
+            ),
+        ]
+    }
+
+    /// Runs the binary with `words` after the options that name this
+    /// copy's folders; its exit status, standard output and standard error.
+    fn run(&self, words: &[&str]) -> (i32, String, String) {
+        let words = self.words(words);
+        let mut c = Command::new(BIN);
+        c.env_clear()
+            .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+            .envs(self.vars())
+            .env("VISUAL", self.path("bin/editor"))
+            .arg("--configdir")
+            .arg(self.path("etc"))
+            .arg("--frits")
+            .arg(self.path("etc/fonts"))
+            .arg("--vtium")
+            .arg(self.path("bin/vtium"))
+            .arg("--sys")
+            .arg(self.path("sys"))
+            .arg("--udev-data")
+            .arg(self.path("udev/data"))
+            .args(&words)
+            .stdin(std::process::Stdio::null());
+        let o = c.output().expect("the binary runs");
+        (
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    }
+
+    /// Runs the binary with `words` and fails unless it exits 0.
+    fn must(&self, words: &[&str]) {
+        let (status, out, err) = self.run(words);
+        assert_eq!(status, 0, "vtium-config {}: {out}{err}", words.join(" "));
+    }
+
+    fn seed(&self, seed: &[Seed]) {
+        for s in seed {
+            match s {
+                Seed::Run(words) => self.must(words),
+                Seed::Installed(text) => {
+                    std::fs::write(self.path("etc/vtium.conf"), text).expect("vtium.conf");
+                }
+            }
+        }
+    }
+
+    /// This copy's store of drafts.
+    fn store(&self) -> Store {
+        let vars = self.vars();
+        Store::locate(
+            rustix::process::geteuid().as_raw(),
+            |name| {
+                vars.iter()
+                    .find(|(n, _)| *n == name)
+                    .map(|(_, v)| v.clone())
+            },
+            |_| None,
+        )
+        .expect("the copy's store")
+    }
+
+    /// Where the TUI reads and saves on this copy, as the binary's
+    /// options name them.
+    fn paths(&self) -> Paths {
+        Paths {
+            configdir: self.path("etc"),
+            frits: Ok(self.path("etc/fonts")),
+            drafts: self.path("home/state/vtium/drafts"),
+            sudo: "false".into(),
+            vtium: self.path("bin/vtium").into(),
+            helper: vtium_config_core::specimen::Helper {
+                program: PathBuf::from("false"),
+                options: Vec::new(),
+            },
+            sys: self.path("sys"),
+        }
+    }
+
+    /// What this copy's store holds, with the installed vtium.conf.
+    fn held(&self) -> Held {
+        let store = self.store();
+        let installed = std::fs::read_to_string(self.path("etc/vtium.conf")).ok();
+        held(&store, installed)
+    }
+}
+
+/// What a copy's store holds once a pair has run: each draft's files, by
+/// name, which draft is current, and the installed vtium.conf.
+#[derive(Debug, PartialEq, Eq)]
+struct Held {
+    drafts: BTreeMap<String, Draft>,
+    current: Option<String>,
+    installed: Option<String>,
+}
+
+/// A draft's files, as the store keeps them beside its vtium.conf.
+#[derive(Debug, PartialEq, Eq)]
+struct Draft {
+    text: String,
+    font_sets: BTreeMap<String, String>,
+    removed_sets: BTreeSet<String>,
+    schemes: BTreeMap<String, String>,
+    removed_schemes: BTreeSet<String>,
+    active: String,
+}
+
+fn held(store: &Store, installed: Option<String>) -> Held {
+    let mut drafts = BTreeMap::new();
+    for name in store.drafts().expect("the drafts") {
+        let text = store
+            .read_draft(&name)
+            .expect("the draft")
+            .unwrap_or_default();
+        let sets = store.frit_changes(&name).expect("its font sets");
+        let schemes = store.scheme_changes(&name).expect("its schemes");
+        let active = store
+            .batch_path(&name)
+            .ok()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .unwrap_or_default();
+        drafts.insert(
+            name,
+            Draft {
+                text,
+                font_sets: sets
+                    .kept
+                    .into_iter()
+                    .map(|(name, text)| (name, uncommented(&text)))
+                    .collect(),
+                removed_sets: sets.removed,
+                schemes: schemes.kept,
+                removed_schemes: schemes.removed,
+                active,
+            },
+        );
+    }
+    Held {
+        drafts,
+        current: store.settings().expect("the settings").draft,
+        installed,
+    }
+}
+
+/// A font set file's text without its comment lines. The first line of a
+/// font set that vtium-config makes names what made it, the new font set
+/// form or `new-frit`, so the two differ there by design.
+fn uncommented(text: &str) -> String {
+    text.lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .map(|l| format!("{l}\n"))
+        .collect()
+}
+
+/// Copies the folder `from` into `to`, with its folders.
+fn copy(from: &Path, to: &Path) {
+    for entry in std::fs::read_dir(from).expect("the catalog") {
+        let entry = entry.expect("an entry");
+        let target = to.join(entry.file_name());
+        if entry.file_type().expect("its type").is_dir() {
+            std::fs::create_dir_all(&target).expect("a folder");
+            copy(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), &target).expect("a file");
+        }
+    }
+}
+
+/// The TUI over `home`'s current draft, as the binary starts it there,
+/// with the fresh machine's fonts and devices.
+fn tui(home: &Home) -> Sim {
+    let paths = home.paths();
+    let session = Session {
+        store: home.store(),
+        paths: &paths,
+    };
+    let document = OnDisk::open(&session).expect("the draft opens");
+    let desk = OnDisk::new(home.store(), session.installed_path());
+    let mut shared = fixture::fresh::shared();
+    shared.documents = Documents::new(document, Box::new(desk));
+    let batch = std::fs::read(home.path("etc/batch.conf")).ok();
+    let origin = |path: &Path| {
+        let listed = batch.as_deref().is_some_and(|b| {
+            String::from_utf8_lossy(b)
+                .lines()
+                .any(|l| Path::new(l.trim()) == path)
+        });
+        if listed {
+            Origin::BatchFile
+        } else {
+            Origin::Nothing
+        }
+    };
+    let mut files = shared.found.fonts.files().to_vec();
+    files.push(font_file(&home.font(), origin(&home.font())));
+    shared.found.fonts = Fonts::new(files);
+    shared.found.effects.maps.push(Resource {
+        path: home.map(),
+        kind: Kind::ColorMap,
+        trust: Ok(()),
+        own: false,
+        hidden: false,
+        origin: origin(&home.map()),
+    });
+    let mut reads = fixture::fresh::reads();
+    if let Some(batch) = &batch {
+        reads.view = View::new(Some(batch), &fixture::fresh::start());
+    }
+    let frits = home.path("etc/fonts");
+    reads.layers = fixture::fresh::layers()
+        .file_name()
+        .map(|layers| frits.join(layers));
+    reads.frits = Some(frits);
+    shared.read_fonts(reads);
+    fixture::fresh::checked(&mut shared);
+    Sim::start_on(Term::Vtium, Machine::Map, shared, SIZE.0, SIZE.1, true)
+}
+
+/// [`FONT`] at `path`, found in the system's fonts folder, trusted, and
+/// described as the font helper would: one regular face of [`FAMILY`].
+fn font_file(path: &Path, origin: Origin) -> FontFile {
+    let face = Face {
+        family: FAMILY.to_owned(),
+        style: "Regular".to_owned(),
+        version: None,
+        outline: true,
+        monospaced: true,
+        scripts: vec!["Latin"],
+        groups: Vec::new(),
+        strikes: Vec::new(),
+        codepoints: 95,
+        coverage: vec![(0x20, 0x7e)],
+        coverage_cut: false,
+    };
+    FontFile {
+        resource: Resource {
+            path: path.to_path_buf(),
+            kind: Kind::Font,
+            trust: Ok(()),
+            own: false,
+            hidden: false,
+            origin,
+        },
+        place: Place::System,
+        duplicate: None,
+        described: Some(Described::Font(Description {
+            format: Format::OpenType,
+            faces: vec![face],
+        })),
+        asked: true,
+    }
+}
+
+/// Plays `tape` on `sim`, with `{font}` and `{map}` read as
+/// [`Home::words`] reads them on `home`, until it ends; the failure, with
+/// the screen, when it does not pass.
+fn play(sim: &mut Sim, home: &Home, name: &str, tape: &[&str]) -> Result<(), String> {
+    sim.scratch_copy = true;
+    let tape = tape.join("\n");
+    let tape = home.words(&[tape.as_str()]).concat();
+    let m = vtium_config_macro::parse(&tape).map_err(|e| e.in_file(name).to_string())?;
+    let mut player = Player::new(&m, Options::new(name, Pace::Off)).map_err(|r| r.why)?;
+    player.start(&mut sim.app).map_err(|r| r.why)?;
+    let mut n = 0usize;
+    loop {
+        n = n.saturating_add(1);
+        assert!(n < 10_000, "{name} does not end");
+        if let Some(status) = sim.exited {
+            let _ = player.left(&sim.app, status);
+            break;
+        }
+        match player.rested(&sim.app) {
+            Next::Event(event) => {
+                let _ = sim.hand(event);
+            }
+            Next::Pause(_) => {}
+            Next::Idle | Next::Leave(_) => break,
+        }
+    }
+    match player.outcome() {
+        Outcome::Passed => Ok(()),
+        Outcome::Failed { report, .. } => Err(format!("{report}\n{}", sim.screen().join("\n"))),
+        other => Err(format!(
+            "{other:?}, keys: {}\n{}",
+            player.path(),
+            sim.screen().join("\n")
+        )),
+    }
+}
+
+/// Runs `pair` on two fresh copies; where they differ, why.
+fn compare(pair: &Pair) -> Result<(), String> {
+    let name = format!("{}--{}", pair.row, pair.command);
+    let by_key = Home::new(&name, "key");
+    let by_command = Home::new(&name, "command");
+    by_key.seed(pair.seed);
+    by_command.seed(pair.seed);
+    let before = by_key.held();
+    let mut sim = tui(&by_key);
+    play(&mut sim, &by_key, &name, pair.tape)?;
+    let (status, out, err) = by_command.run(pair.words);
+    if status != 0 {
+        return Err(format!(
+            "vtium-config {} exits {status}: {out}{err}",
+            pair.words.join(" ")
+        ));
+    }
+    // the stand-in machine of `sim.rs` keeps what Save installs
+    let key = held(&by_key.store(), sim.bench.installed.text.clone());
+    let command = by_command.held();
+    if key == before {
+        return Err(format!(
+            "the key changes nothing, so the pair proves nothing\n{}",
+            sim.screen().join("\n")
+        ));
+    }
+    if key == command {
+        Ok(())
+    } else {
+        Err(differ(&key, &command))
+    }
+}
+
+/// What differs between `key`, what the key left, and `command`, what
+/// the command left: each part that differs, with the lines only one of
+/// them holds.
+fn differ(key: &Held, command: &Held) -> String {
+    let mut out = String::new();
+    let mut lines = |what: &str, a: &str, b: &str| {
+        if a == b {
+            return;
+        }
+        out.push_str(&format!("{what} differs:\n"));
+        let (aa, bb): (BTreeSet<&str>, BTreeSet<&str>) = (a.lines().collect(), b.lines().collect());
+        for l in aa.difference(&bb) {
+            out.push_str(&format!("  key only:     {l}\n"));
+        }
+        for l in bb.difference(&aa) {
+            out.push_str(&format!("  command only: {l}\n"));
+        }
+        if aa == bb {
+            out.push_str(&format!("  key:     {a:?}\n  command: {b:?}\n"));
+        }
+    };
+    lines(
+        "the current draft",
+        key.current.as_deref().unwrap_or("none"),
+        command.current.as_deref().unwrap_or("none"),
+    );
+    lines(
+        "the installed vtium.conf",
+        key.installed.as_deref().unwrap_or(""),
+        command.installed.as_deref().unwrap_or(""),
+    );
+    let names: BTreeSet<&String> = key.drafts.keys().chain(command.drafts.keys()).collect();
+    for name in names {
+        match (key.drafts.get(name), command.drafts.get(name)) {
+            (Some(a), Some(b)) => {
+                lines(&format!("{name}.conf"), &a.text, &b.text);
+                lines(&format!("{name}.batch"), &a.active, &b.active);
+                lines(
+                    &format!("{name}'s font sets"),
+                    &format!("{:?} {:?}", a.font_sets, a.removed_sets),
+                    &format!("{:?} {:?}", b.font_sets, b.removed_sets),
+                );
+                lines(
+                    &format!("{name}'s color schemes"),
+                    &format!("{:?} {:?}", a.schemes, a.removed_schemes),
+                    &format!("{:?} {:?}", b.schemes, b.removed_schemes),
+                );
+            }
+            (a, _) => lines(
+                &format!("the draft {name}"),
+                if a.is_some() { "kept" } else { "none" },
+                if a.is_some() { "none" } else { "kept" },
+            ),
+        }
+    }
+    out
+}
+
+/// Each link of the key table changes the store as its command does.
+///
+/// References:
+/// - ADR-1407 D1, "The same operation reads the same in both".
+/// - ADR-1407 D11, C4.
+#[test]
+fn each_key_that_names_a_command_does_what_the_command_does() {
+    let mut links: BTreeSet<(&str, &str)> = BTreeSet::new();
+    for row in contract::rows() {
+        for command in row.commands {
+            links.insert((row.id, command));
+        }
+    }
+    let mut paired: BTreeSet<(&str, &str)> = BTreeSet::new();
+    for p in PAIRS {
+        assert!(
+            paired.insert((p.row, p.command)),
+            "{} → {} is paired twice",
+            p.row,
+            p.command
+        );
+    }
+    let failed: Vec<String> = crate::par::map(PAIRS, |p| {
+        compare(p)
+            .err()
+            .map(|why| format!("{} → {}: {why}", p.row, p.command))
+    })
+    .into_iter()
+    .flatten()
+    .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n\n"));
+    let unpaired: Vec<_> = links.difference(&paired).collect();
+    let stale: Vec<_> = paired.difference(&links).collect();
+    assert!(unpaired.is_empty(), "links with no pair: {unpaired:?}");
+    assert!(stale.is_empty(), "pairs the key table lacks: {stale:?}");
+}
