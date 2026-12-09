@@ -339,6 +339,7 @@ pub fn drive_with(
                             None => Ok(()),
                         };
                         let mut later = Vec::new();
+                        let mut asked = Vec::new();
                         let mut watching = crate::save::trial::Watching::default();
                         let mut watch = |line: Option<&str>| {
                             watched(
@@ -350,10 +351,12 @@ pub fn drive_with(
                                     painter: &mut painter,
                                     decoder: &mut decoder,
                                     later: &mut later,
+                                    asked: &mut asked,
                                 },
                             )
                         };
                         let mut done = machine.save_watched(&name, &plan, &mut before, &mut watch);
+                        queue.extend(asked);
                         for wake in later {
                             match wake {
                                 Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
@@ -415,6 +418,7 @@ pub fn drive_with(
                             None => Ok(()),
                         };
                         let mut later = Vec::new();
+                        let mut asked = Vec::new();
                         let mut watching = crate::save::trial::Watching::default();
                         let mut watch = |line: Option<&str>| {
                             watched(
@@ -426,10 +430,12 @@ pub fn drive_with(
                                     painter: &mut painter,
                                     decoder: &mut decoder,
                                     later: &mut later,
+                                    asked: &mut asked,
                                 },
                             )
                         };
                         let mut done = machine.preview(&name, &text, &mut before, &mut watch);
+                        queue.extend(asked);
                         for wake in later {
                             match wake {
                                 Wake::Signal(n) => queue.extend(app.event(Event::Signal(n))),
@@ -631,6 +637,8 @@ struct WatchedBy<'a> {
     decoder: &'a mut Decoder,
     /// The wakes that wait for the step's end.
     later: &'a mut Vec<Wake>,
+    /// What a resize asks of the terminal, which goes once the step ends.
+    asked: &'a mut Vec<Effect>,
 }
 
 /// The loop's watch on Save's privileged step: hands Save what `line`,
@@ -638,9 +646,10 @@ struct WatchedBy<'a> {
 /// `apply` runs, reads the terminal without waiting, and draws the screen.
 /// Esc or Ctrl+C, or a signal that ends the TUI, ends the trial while it
 /// runs, and once `k` kept it waits for `apply` to end; a resize
-/// redraws at the new size; other keys are dropped, since a key meant for
-/// the trial's VT is no answer to the TUI; and the other wakes wait in
-/// `later`.
+/// redraws at the new size, and what it asks of the terminal waits in
+/// `asked`, since the watch reads no reply; other keys are dropped, since
+/// a key meant for the trial's VT is no answer to the TUI; and the other
+/// wakes wait in `later`.
 ///
 /// References:
 /// - ADR-1401 D12, its note of 2026-12-03: `apply` waits until vtium shows
@@ -661,7 +670,7 @@ fn watched(
                 Wake::Bytes(bytes) => by.decoder.push(&bytes),
                 Wake::Resize => {
                     let size = by.port.size();
-                    let _ = by.app.event(Event::Resize(size));
+                    by.asked.extend(by.app.event(Event::Resize(size)));
                 }
                 Wake::Signal(n) => {
                     if watching.ends_on(n) {

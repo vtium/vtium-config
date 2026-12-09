@@ -362,10 +362,11 @@ fn message(app: &App) -> Option<Message> {
     })
 }
 
-/// The screen below the minimum size: one line that says how large the
+/// The screen below the minimum size: the line that says how large the
 /// screen must be, then `[u]` where it can put the console's font back,
-/// or else what the last key did there, or the question before quitting.
-/// While Use counts down, its question takes the screen instead.
+/// or else what the last key did there, or the question before quitting,
+/// each broken between words to the screen's width. While Use counts
+/// down, its question takes the screen instead.
 fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
     let area = frame.area();
     let width = usize::from(area.width);
@@ -387,39 +388,39 @@ fn too_small(app: &App, size: Size, frame: &mut Frame<'_>) {
         }
         return;
     }
+    // the line that says how large the screen must be, broken between
+    // words to the screen's width, so `[q] Quit` at its end shows on a
+    // screen narrower than the line
+    let broken = |text: &str| joined(text.split(' ').map(str::to_owned), " ", width);
+    let row_style = Role::Row.style(app.color()).cell();
     let line = words::too_small(MIN_SIZE.0, MIN_SIZE.1, size.cols, size.rows);
-    let style = Role::Row.style(app.color()).cell();
-    frame.buffer_mut().set_stringn(0, 0, &line, width, style);
-    // where vtium-config changed the console's font, `u` puts it back,
-    // and the second row says so while no question asks there; otherwise
-    // the rows below say what the last key did, such as `u` with nothing
-    // to put back, broken between words to the screen's width
-    if app.nav().question().is_none() {
-        let below = if crate::live::leave::changed(app.shared(), app.live()) {
-            vec![words::PUT_FONT_BACK.to_owned()]
-        } else {
-            app.shared().message.as_ref().map_or_else(Vec::new, |m| {
-                joined(m.line.split(' ').map(str::to_owned), " ", width)
-            })
-        };
-        for (y, row) in (1..area.height).zip(below) {
-            frame.buffer_mut().set_stringn(0, y, &row, width, style);
-        }
-    }
-    // the question before quitting asks on the rows below, broken between
-    // words to the screen's width, and the keys that answer it follow,
-    // since this screen has no action bar to name them
+    let mut rows: Vec<_> = broken(&line).into_iter().map(|r| (r, row_style)).collect();
     if let Some(q) = app.nav().question() {
+        // the question before quitting asks on the rows below, broken
+        // between words, and the keys that answer it follow, since this
+        // screen has no action bar to name them
         let style = Role::Heading.style(app.color()).cell();
-        let mut rows = joined(q.text.split(' ').map(str::to_owned), " ", width);
         let keys = buttons_of(app, app.node(), "")
             .buttons
             .into_iter()
             .map(|b| format!("[{key}] {label}", key = b.key, label = b.label));
-        rows.extend(joined(keys, "  ", width));
-        for (y, row) in (1..area.height).zip(rows) {
-            frame.buffer_mut().set_stringn(0, y, &row, width, style);
-        }
+        rows.extend(
+            broken(&q.text)
+                .into_iter()
+                .chain(joined(keys, "  ", width))
+                .map(|r| (r, style)),
+        );
+    } else if crate::live::leave::changed(app.shared(), app.live()) {
+        // where vtium-config changed the console's font, `u` puts it back,
+        // and the row below says so
+        rows.push((words::PUT_FONT_BACK.to_owned(), row_style));
+    } else if let Some(m) = &app.shared().message {
+        // otherwise the rows below say what the last key did, such as `u`
+        // with nothing to put back, broken between words
+        rows.extend(broken(&m.line).into_iter().map(|r| (r, row_style)));
+    }
+    for (y, (row, style)) in (0..area.height).zip(rows) {
+        frame.buffer_mut().set_stringn(0, y, &row, width, style);
     }
 }
 
