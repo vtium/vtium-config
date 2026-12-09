@@ -929,7 +929,7 @@ fn differ(key: &Held, command: &Held) -> String {
         command.current.as_deref().unwrap_or("none"),
     );
     lines(
-        "the installed vtium.conf",
+        "vtium.conf as installed",
         key.installed.as_deref().unwrap_or(""),
         command.installed.as_deref().unwrap_or(""),
     );
