@@ -266,10 +266,15 @@ impl Player {
     /// The player of a stream of steps, such as standard input, read on a
     /// thread of its own so the loop never waits on it. Each line is
     /// parsed as it arrives, and a line that does not parse ends the run
-    /// at that line with exit status 2.
+    /// at that line with exit status 2. The thread starts before the loop
+    /// holds its signals and reads until the run ends, so it holds them
+    /// too ([`crate::port::signals::hold`]), and a resize of the terminal
+    /// reaches the loop.
     pub fn stream(reader: impl BufRead + Send + 'static, options: Options) -> Player {
         let (send, lines) = mpsc::channel();
         std::thread::spawn(move || {
+            // a thread that cannot hold them reads its steps all the same
+            let _held = crate::port::signals::hold();
             let mut reader = reader;
             let mut parser = Parser::new();
             while let Some(read) = parser.read(&mut reader) {
