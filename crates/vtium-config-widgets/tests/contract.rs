@@ -248,6 +248,44 @@ impl Tables {
             .collect()
     }
 
+    /// The commands a row of the key table names in its `command` column,
+    /// separated by `, `; none for `-`. Each must be a command that runs,
+    /// a node of the command tree with no commands of its own, named once,
+    /// and the row must have a label, which the command's card shows as
+    /// the key's name.
+    fn linked<'a>(&self, row: &'a Cells) -> Result<Vec<&'a str>, String> {
+        let id = col(row, "id");
+        let named: Vec<&str> = col(row, "command")
+            .split(", ")
+            .filter(|c| !c.is_empty() && *c != "-")
+            .collect();
+        if named.is_empty() {
+            return Ok(named);
+        }
+        let label = col(row, "label");
+        if col(row, "status") != "supported" || label.is_empty() || label == "-" {
+            return Err(format!(
+                "the row {id} names a command and has no label, which the command's card shows as the key's name"
+            ));
+        }
+        for (i, c) in named.iter().enumerate() {
+            if named[..i].contains(c) {
+                return Err(format!("the row {id} names the command {c} twice"));
+            }
+            if !self.commands.iter().any(|n| col(n, "id") == *c) {
+                return Err(format!(
+                    "the row {id} names the command {c}, which the command tree lacks"
+                ));
+            }
+            if self.commands.iter().any(|n| col(n, "parent") == *c) {
+                return Err(format!(
+                    "the row {id} names the command {c}, which has commands of its own; a row names the command that runs"
+                ));
+            }
+        }
+        Ok(named)
+    }
+
     /// The index of each row a node's `keys` column names, in its order.
     fn indexes(&self, node: &Cells) -> Result<Vec<usize>, String> {
         col(node, "keys")
@@ -357,9 +395,10 @@ fn text(t: &Tables) -> Result<String, String> {
         return Err(format!("{} rows do not fit a u16 index", t.rows.len()));
     }
     for r in &t.rows {
+        let commands: Vec<String> = t.linked(r)?.into_iter().map(lit).collect();
         let _ = writeln!(
             out,
-            "    Row {{ id: {}, key: {}, bar_key: {}, state: {}, means: {}, label: {}, supported: {} }},",
+            "    Row {{ id: {}, key: {}, bar_key: {}, state: {}, means: {}, label: {}, supported: {}, commands: &[{}] }},",
             lit(col(r, "id")),
             lit(col(r, "key")),
             lit(&contract::bar_form(col(r, "key"))),
@@ -367,6 +406,7 @@ fn text(t: &Tables) -> Result<String, String> {
             lit(col(r, "means")),
             lit(col(r, "label")),
             col(r, "status") == "supported",
+            commands.join(", "),
         );
     }
     out.push_str(
@@ -1288,4 +1328,117 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             .any(|o| o.name == "--unset" && o.value == "KEY")
     );
     Ok(())
+}
+
+/// The key table's columns with `command`, which names the commands a
+/// row does the same as.
+const KEYS_HEAD: &str =
+    "id\tkey\tstate\tmeans\tstatus\tnote\tdecided\tissue\tlabel\tpage\tcommand\n";
+
+/// A row of the key table names only commands that run: a node of the
+/// command tree with no commands of its own. It names them only where the
+/// row has a label, which the command's card shows as the key's name. The
+/// generator refuses a link to a command the tree lacks, to a node with
+/// commands of its own, to the root, and from a row with no label.
+///
+/// References:
+/// - ADR-1407 D1, "The same operation reads the same in both": a row
+///   names the command it does in the key table's `command` column, and a
+///   row that names a command the table lacks fails.
+#[test]
+fn the_generator_refuses_a_row_that_names_no_command_that_runs() -> Result<(), String> {
+    let commands = format!(
+        "{COMMANDS_HEAD}vtium-config\t-\tvtium-config\t-\tSets up.\t\t\t-\t-\t-\n\
+         look\tvtium-config\tlook\tparts\tL.\tD.\tE.\t-\t-\t-\n\
+         look.add\tlook\tadd\t-\tadds\tD.\tE.\t-\t-\t-\n"
+    );
+    let tables = |row: &str| {
+        Tables::of(&Sources {
+            keys: format!("{KEYS_HEAD}{row}\n"),
+            tree: "id\tparent\tnode\treach\tleave\tkeys\tstatus\tissue\tnow\tsearch\n".to_owned(),
+            commands: commands.clone(),
+            options: OPTIONS_HEAD.to_owned(),
+        })
+        .and_then(|t| text(&t))
+    };
+    let good = tables("n.x\tn\tview:looks\tMakes a look.\tsupported\t\t\t\tnew\t\tlook.add")?;
+    assert!(
+        good.contains(r#"label: "new", supported: true, commands: &["look.add"] }"#),
+        "{good}"
+    );
+    let none = tables("q.x\tq\tview\tQuits.\tsupported\t\t\t\tQuit\t\t-")?;
+    assert!(none.contains("commands: &[] }"), "{none}");
+    for (row, says) in [
+        (
+            "n.x\tn\tview\tMakes.\tsupported\t\t\t\tnew\t\tlook.mend",
+            "names the command look.mend, which the command tree lacks",
+        ),
+        (
+            "n.x\tn\tview\tMakes.\tsupported\t\t\t\tnew\t\tlook",
+            "names the command look, which has commands of its own",
+        ),
+        (
+            "n.x\tn\tview\tMakes.\tsupported\t\t\t\tnew\t\tvtium-config",
+            "names the command vtium-config, which has commands of its own",
+        ),
+        (
+            "n.x\tn\tview\tMakes.\tsupported\t\t\t\t-\t\tlook.add",
+            "has no label",
+        ),
+        (
+            "n.x\tn\tview\tMakes.\tplanned\t\t\t\tnew\t\tlook.add",
+            "has no label",
+        ),
+        (
+            "n.x\tn\tview\tMakes.\tsupported\t\t\t\tnew\t\tlook.add, look.add",
+            "names the command look.add twice",
+        ),
+    ] {
+        assert!(
+            tables(row).is_err_and(|e| e.contains(says)),
+            "{row}: {:?}",
+            tables(row)
+        );
+    }
+    Ok(())
+}
+
+/// Every link in the compiled key table names a real row and a command
+/// that runs, and the TUI's Save and the command line's install name each
+/// other, as the record's example does: `rows_naming` finds the rows that
+/// name a command, in the key table's order.
+///
+/// References:
+/// - ADR-1407 D1, "The same operation reads the same in both".
+/// - ADR-1407 D11, C4: Save and install name each other.
+#[test]
+fn every_link_names_a_real_row_and_a_command_that_runs() {
+    let mut links = 0;
+    for row in contract::rows() {
+        for id in row.commands {
+            let node = contract::command(id)
+                .unwrap_or_else(|| panic!("{} names {id}, which the tree lacks", row.id));
+            assert!(node.is_leaf(), "{} names {id}, which is no leaf", row.id);
+            assert!(row.labelled(), "{} names {id} with no label", row.id);
+            assert!(
+                contract::rows_naming(id).iter().any(|r| r.id == row.id),
+                "{} is not among the rows naming {id}",
+                row.id
+            );
+            links += 1;
+        }
+    }
+    assert!(links > 0, "no row names a command");
+    let ids = |command: &str| -> Vec<&str> {
+        contract::rows_naming(command)
+            .iter()
+            .map(|r| r.id)
+            .collect()
+    };
+    assert_eq!(ids("install"), ["ctrl-s.view", "o.layer.save-changed"]);
+    assert_eq!(ids("draft.rm"), ["delete.layer.manage"]);
+    assert_eq!(ids("look.add"), ["n.view.looks"]);
+    assert_eq!(ids("new-frit"), ["n.view.looks"]);
+    assert!(ids("report").is_empty());
+    assert!(ids("library").is_empty());
 }
