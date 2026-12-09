@@ -1,8 +1,8 @@
 //! What the help cards say beside the commands' own words: the cards'
-//! headings, the root card's groups, what each kind of argument is, the
-//! lines that point at other cards, the topics options and exit-status,
-//! and vtium-config(1)'s description. Each command's summary, detail and
-//! example, and what its options mean, are written on its node of the
+//! headings, the root card's groups, the lines that point at other cards,
+//! the topics options and exit-status, and vtium-config(1)'s description.
+//! Each command's summary, detail and example, what its arguments and
+//! options are, and its related commands are written on its node of the
 //! command tree, ADR-1407-commands.tsv and ADR-1407-options.tsv. The Help
 //! tab's Commands and vtium-config(1), which tools/man generates, read the
 //! same words.
@@ -61,6 +61,10 @@ pub const OPTIONS: &str = "Options:";
 
 /// The heading before a card's example, which follows it on its line.
 pub const EXAMPLE: &str = "Example:";
+
+/// The heading before a card's related commands, which follow it on its
+/// line, and before them in each command of vtium-config(1).
+pub const SEE_ALSO: &str = "See also:";
 
 /// The root card's heading over the commands that change the draft.
 pub const GROUP_YOUR_DRAFT: &str = "Your draft, the copy of vtium.conf that commands change:";
@@ -124,47 +128,67 @@ pub const EXIT_STATUS_TITLE: &str = "vtium-config help exit-status";
 /// What help exit-status lists, under its title.
 pub const EXIT_STATUS_SUMMARY: &str = "The statuses vtium-config exits with, and what each means.";
 
-/// What an argument that names a setting is, on a card's Arguments list.
-pub const KIND_KEY: &str = "a setting's name, as vtium.conf writes it";
+/// The heading before the keys that do in the TUI what a command does,
+/// which follow it on its line, on the command's card and in its part of
+/// vtium-config(1).
+pub const IN_THE_TUI: &str = "In the TUI:";
 
-/// What an argument that gives a setting's value is.
-pub const KIND_VALUE: &str = "the setting's new value";
+/// One key on a card's In the TUI line: the key in brackets as the action
+/// bar writes it, its label, and where it acts, as `[Ctrl+S] Save, on any
+/// tab`.
+pub fn tui_key(key: &str, label: &str, place: &str) -> String {
+    format!("[{key}] {label}, {place}")
+}
 
-/// What an argument that is a whole rule is.
-pub const KIND_RULE_TEXT: &str = "a rule, written as a line of vtium.conf's [rules] section";
+/// An item of the File menu on a card's In the TUI line, by its path, as
+/// `File › Show changes`, where `item` is the item's name.
+pub fn file_menu_item(item: &str) -> String {
+    format!("File › {item}")
+}
 
-/// What an argument that names a rule of the draft is.
-pub const KIND_RULE: &str = "a rule's number in the draft, as vtium-config flow shows it";
+/// The line under a key's meaning in F1's list and the Help tab, naming
+/// the command that does what the key does, where `path` is its full
+/// path, as `vtium-config install`.
+pub fn on_the_command_line(path: &str) -> String {
+    format!("On the command line: {path}")
+}
 
-/// What an argument that gives a new name is.
-pub const KIND_NEW_NAME: &str = "the name to give it";
+/// Where a key acts that works on every tab, on a card's In the TUI line.
+pub const ON_ANY_TAB: &str = "on any tab";
 
-/// What an argument that names a head of the draft is.
-pub const KIND_HEAD: &str = "a head's name in the draft";
+/// Where a key of the Fonts tab acts, on a card's In the TUI line.
+pub const ON_THE_FONTS_TAB: &str = "on the Fonts tab";
 
-/// What an argument that names a look of the draft is.
-pub const KIND_LOOK: &str = "a look's name in the draft";
+/// Where a key of the Looks tab acts, on a card's In the TUI line.
+pub const ON_THE_LOOKS_TAB: &str = "on the Looks tab";
 
-/// What an argument that names a draft is.
-pub const KIND_DRAFT: &str = "a draft's name, as vtium-config draft list shows it";
+/// Where a key acts on a color scheme, a pointer theme or an effect, on a
+/// card's In the TUI line.
+pub const ON_THE_LOOKS_AND_EFFECTS_TABS: &str = "on the Looks and Effects tabs";
 
-/// What an argument that names an earlier vtium.conf is.
-pub const KIND_HISTORY: &str = "an earlier file's number, as vtium-config history shows it";
+/// Where a key of the Settings tab's sections acts, on a card's In the
+/// TUI line.
+pub const ON_THE_SETTINGS_TAB: &str = "on the Settings tab";
 
-/// What an argument that names a look in the library is.
-pub const KIND_LIBRARY_LOOK: &str = "the look's name, as vtium-config library list shows it";
+/// Where a key of a look's card acts, on a card's In the TUI line.
+pub const IN_A_LOOK_S_CARD: &str = "in a look's card";
 
-/// What an argument that names a head in the library is.
-pub const KIND_LIBRARY_HEAD: &str = "the head's name, as vtium-config library list shows it";
+/// Where a key of Show changes acts, on a card's In the TUI line.
+pub const IN_SHOW_CHANGES: &str = "in Show changes";
 
-/// What an argument that names a rule in the library is.
-pub const KIND_LIBRARY_RULE: &str = "the rule's number, as vtium-config library list shows it";
+/// Where a key of Save's review acts when the installed vtium.conf
+/// changed after the draft was made, on a card's In the TUI line.
+pub const IN_SAVE_S_REVIEW_WHEN_CHANGED: &str = "in Save's review when vtium.conf changed on disk";
 
-/// What an argument that names a file is.
-pub const KIND_FILE: &str = "a file, or what the text below says it may be";
+/// Where a key of File › Open's submenu acts, on a card's In the TUI line.
+pub const IN_FILE_OPEN: &str = "in File › Open";
 
-/// What an argument that names a folder is.
-pub const KIND_DIR: &str = "a folder's path";
+/// Where a key of Manage configurations acts, on a card's In the TUI line.
+pub const IN_MANAGE_CONFIGURATIONS: &str = "in File › Open › Manage configurations…";
 
-/// What an argument that names a font set is.
-pub const KIND_FRIT: &str = "a font set's or built-in font's name, as vtium-config fonts lists it";
+/// Where a key of File › New…'s sheet acts, on a card's In the TUI line.
+pub const IN_FILE_NEW: &str = "in File › New…";
+
+/// Where a key of the sheet of a version from History acts, on a card's
+/// In the TUI line.
+pub const IN_A_VERSION_FROM_HISTORY: &str = "in a version that File › History lists";

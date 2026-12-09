@@ -47,30 +47,32 @@ pub fn page(stamp: &Stamp) -> String {
 }
 
 /// Each node of the command tree below the root, in the tree's order, a
-/// node before its commands: its path, its usage lines, its summary, and
-/// its own detail, arguments, options and example. The commands a person
-/// does not type, `apply` and `activate-shipped`, are here too.
+/// node before its commands: its path, its usage lines, its summary, its
+/// detail, its arguments and options, its example, the keys that do the
+/// same in the TUI and its related commands. The commands a person does not type, `apply` and
+/// `activate-shipped`, are here too.
 fn commands(w: &mut Writer) {
     for node in card::nodes() {
         w.subsection(&node.path());
         let usage: Vec<String> = card::usage(node).iter().map(|l| l.join(" ")).collect();
         w.synopsis(usage.iter().map(String::as_str));
         w.paragraph(&card::sentence(card::summary(node)));
-        if !node.detail.is_empty() {
-            w.paragraph(node.detail);
-        }
+        w.paragraph(node.detail);
         if node.is_leaf() {
             for a in node.args {
-                w.item(&synopsis(&card::argument(a)), [card::kind_means(a.kind)]);
+                w.item(&synopsis(&card::argument(a)), [a.means]);
             }
             for o in node.options {
-                let means = (!o.means.is_empty()).then_some(o.means);
-                w.item(&synopsis(&card::option(o)), means);
+                w.item(&synopsis(&card::option(o)), [o.means]);
             }
         }
-        if !node.example.is_empty() {
-            w.paragraph("For example:");
-            w.example([node.example]);
+        w.paragraph("For example:");
+        w.example([node.example]);
+        if let Some(line) = card::in_the_tui(node) {
+            w.paragraph(&line);
+        }
+        if let Some(line) = card::see_also(node) {
+            w.paragraph(&line);
         }
     }
 }

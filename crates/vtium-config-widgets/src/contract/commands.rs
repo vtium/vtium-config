@@ -10,8 +10,10 @@
 //! `the_compiled_tables_match_the_tsvs` in `tests/contract.rs` compiles both
 //! into `text.rs` with ADR-1403's two tables.
 //!
-//! A node's text may be empty, where today's help has no words for it; it
-//! then uses its parent's, until each node has words of its own.
+//! Each node has words of its own: a summary, a detail and an example, and
+//! a line of what each of its arguments and options is. A node also names
+//! related nodes, which its card lists under See also, and an option may
+//! pick a usage form of its own, as `set --unset KEY` does.
 //!
 //! References:
 //! - ADR-1407 D1: the command tree is a third table of the TUI's contract,
@@ -32,18 +34,21 @@ pub struct CommandNode {
     /// The group a top command is listed in, as `your-draft`; `-` below
     /// the top.
     pub group: &'static str,
-    /// What the node does, in one line; empty where it uses its parent's.
+    /// What the node does, in one line.
     pub summary: &'static str,
     /// What the node does, its arguments and its options, in whole
-    /// sentences; empty where it uses its parent's.
+    /// sentences; empty for the root, whose card lists the commands
+    /// instead.
     pub detail: &'static str,
-    /// One command line that uses the node; empty where it uses its
-    /// parent's.
+    /// One command line that uses the node; empty for the root.
     pub example: &'static str,
     /// The arguments the node takes after its words, in order.
     pub args: &'static [CommandArg],
     /// The options of the node's own, in the options table's order.
     pub options: &'static [CommandOption],
+    /// The ids of the related nodes the card lists under See also, in
+    /// the table's order.
+    pub see: &'static [&'static str],
     /// Each child, as its index in [`commands`], in the table's order.
     pub(super) children: &'static [u16],
 }
@@ -61,6 +66,9 @@ pub struct CommandArg {
     pub optional: bool,
     /// The argument may be given more than once.
     pub repeats: bool,
+    /// What the argument is, in one line, as the card's Arguments list
+    /// says beside its name.
+    pub means: &'static str,
 }
 
 /// An option of one command, such as `--json` of `flow`.
@@ -73,8 +81,13 @@ pub struct CommandOption {
     pub value: &'static str,
     /// What kind of value it takes, or `-`.
     pub kind: &'static str,
-    /// What the option does, in one line; empty where today's help has no
-    /// words for it.
+    /// The usage form the option belongs to: `-` for the node's first
+    /// form, `own` for an option that picks a form of its own because it
+    /// changes what the command does, as `--unset` of `set` does, or the
+    /// name of such an option, for one that goes only with its form, as
+    /// `--yes` goes with `restore --default`.
+    pub form: &'static str,
+    /// What the option does, in one line.
     pub means: &'static str,
 }
 
@@ -95,6 +108,11 @@ impl CommandNode {
     /// that runs.
     pub fn is_leaf(&self) -> bool {
         self.children.is_empty()
+    }
+
+    /// The related nodes the card lists under See also.
+    pub fn see_also(&self) -> impl Iterator<Item = &'static CommandNode> + '_ {
+        self.see.iter().filter_map(|id| command(id))
     }
 
     /// The node's parent, or none for the root.

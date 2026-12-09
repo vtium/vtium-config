@@ -17,8 +17,7 @@ change:
   revert       throw away the draft's changes
   new          start the draft over from the
                defaults
-  edit         edit the draft in your editor, as
-               visudo does
+  edit         edit the draft in your editor
   update       bring a change made to the
                installed vtium.conf into the draft
 Heads, rules and looks:

@@ -1854,6 +1854,9 @@ The File menu: New, Open, Undo, Redo, Save, Show changes, Problems, Edit as text
 | Left, Right | menus | Opens the menu beside this one. On an item marked ›, [Right] opens its submenu, and [Left] closes it again. |
 | Esc | Close | Closes the menu, or only its submenu when one is open. |
 | Click on a menu item | - | Chooses the item. |
+| Click on Show changes | Show changes | Opens Changes not saved: each line the configuration changes from /etc/vtium/vtium.conf, with its line number. [w] there shows the whole file. |
+| Click on Revert to saved… | Revert to saved… | Asks, counting what is lost, then throws away the changes since the last save, as one step that [Ctrl+Z] takes back. |
+| Click on History | History | Opens History's submenu: the versions of /etc/vtium/vtium.conf that saves replaced, newest first. |
 | Click outside the menu | - | Closes the menu. |
 | Enter | Pick | Chooses the highlighted item. |
 | F10 | Menu | Closes the menu bar. |

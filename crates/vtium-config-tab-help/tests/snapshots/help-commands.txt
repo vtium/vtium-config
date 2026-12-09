@@ -14,7 +14,7 @@
   Commands           │   set          change a setting in the draft                                 
   About              │   revert       throw away the draft's changes                                
                      │   new          start the draft over from the defaults                        
-                     │   edit         edit the draft in your editor, as visudo does                 
+                     │   edit         edit the draft in your editor                                 
                      │   update       bring a change made to the installed vtium.conf into the      
                      │                draft                                                         
                      │ Heads, rules and looks:                                                      
@@ -63,7 +63,7 @@
 == map 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 52  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 51  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
@@ -79,11 +79,11 @@
                   │   set          change a setting in the draft                
                   │   revert       throw away the draft's changes               
                   │   new          start the draft over from the defaults       
-                  │   edit         edit the draft in your editor, as visudo     
-                  │                does                                         
+                  │   edit         edit the draft in your editor                
                   │   update       bring a change made to the installed         
                   │                vtium.conf into the draft                    
                   │ Heads, rules and looks:                                     
+                  │   rule         add, change, move or delete a rule           
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -108,8 +108,8 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
 ....................bbbbbbbbbbbbbbbbbbbbbbb.....................................
+................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr
 == large 100x30 ==
@@ -128,7 +128,7 @@
   Commands           │   set          change a setting in the draft                                 
   About              │   revert       throw away the draft's changes                                
                      │   new          start the draft over from the defaults                        
-                     │   edit         edit the draft in your editor, as visudo does                 
+                     │   edit         edit the draft in your editor                                 
                      │   update       bring a change made to the installed vtium.conf into the      
                      │                draft                                                         
                      │ Heads, rules and looks:                                                      
@@ -177,7 +177,7 @@
 == large 80x25 ==
  File ▾  Actions ▾ │ Fonts  Effects  Looks  Flow  Settings  Help   ● 1 not saved
 ────────────────────────────────────────────────────────────────────────────────
- Help             │ Commands  lines 1 to 19 of 52  [PgUp] [PgDn]                
+ Help             │ Commands  lines 1 to 19 of 51  [PgUp] [PgDn]                
                   │                                                             
   Fonts           │ Each command works from a shell, in a terminal of any size, 
   Effects         │ as vtium-config COMMAND.                                    
@@ -193,11 +193,11 @@
                   │   set          change a setting in the draft                
                   │   revert       throw away the draft's changes               
                   │   new          start the draft over from the defaults       
-                  │   edit         edit the draft in your editor, as visudo     
-                  │                does                                         
+                  │   edit         edit the draft in your editor                
                   │   update       bring a change made to the installed         
                   │                vtium.conf into the draft                    
                   │ Heads, rules and looks:                                     
+                  │   rule         add, change, move or delete a rule           
 ────────────────────────────────────────────────────────────────────────────────
  [Ctrl+F] Search  [Ctrl+S] Save  [Ctrl+Z] Undo  [.] More   [F10] Menu  [q] Quit 
 -- attributes without color --
@@ -222,7 +222,7 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
 ....................bbbbbbbbbbbbbbbbbbbbbbb.....................................
+................................................................................
 ................................................................................
 .bbbbbbbbrrrrrrrr.bbbbbbbbrrrrrr.bbbbbbbbrrrrrr.bbbrrrrrr..bbbbbrrrrrr.bbbrrrrrr

@@ -234,6 +234,34 @@ mod tests {
         }
     }
 
+    /// An item whose action is a row of the File menu's own in the key
+    /// table, such as Show changes, is named as that row's label, so a
+    /// command's card, which names the item by its row, names it as the
+    /// menu shows it.
+    ///
+    /// References:
+    /// - ADR-1407 D1: a menu item that does what a command does names it,
+    ///   through the row its action names.
+    #[test]
+    fn an_item_that_acts_a_row_of_the_menu_is_named_as_the_row() {
+        let shared = vtium_config_core::fixture::padnoir::shared();
+        let cx = Context { shared: &shared };
+        let mut named = Vec::new();
+        for choice in lines(&cx).iter().filter_map(Line::choice) {
+            let Then::Act(action) = &choice.then else {
+                continue;
+            };
+            let Some(row) = vtium_config_widgets::contract::row(action.row)
+                .filter(|r| r.state == "layer:menu-file")
+            else {
+                continue;
+            };
+            assert_eq!(choice.item.label, row.label, "{}", row.id);
+            named.push(row.id);
+        }
+        assert_eq!(named, ["file.changes", "file.revert"]);
+    }
+
     #[test]
     fn a_time_is_written_as_its_date_and_minute() {
         assert_eq!(when(0), "1970-01-01 00:00");

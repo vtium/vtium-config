@@ -1,14 +1,15 @@
 vtium-config library take look
-Copy a saved look or head into the draft.
+Copy a saved look into the draft.
 
 Usage: vtium-config library take look NAME
 
 Arguments:
   NAME   the look's name, as vtium-config library list shows it
 
-Keeps looks, heads and rules outside any draft, in ~/.config/vtium/library.conf,
-written as vtium.conf sections. Adding and taking copy an item; the original
-stays. Rules in the library, and removing an item, do not work yet; vtium-config
-says so when you try.
+Copies the library's look NAME into the draft. The look stays in the library,
+and the draft gets a copy of it. A look of that name already in the draft
+becomes the library's copy, and the heads that use it draw with that copy.
 
-Example: vtium-config library add look big
+Example: vtium-config library take look big
+
+See also: library list, library add look, look set

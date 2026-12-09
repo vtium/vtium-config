@@ -11,7 +11,7 @@ Your draft, the copy of vtium.conf that commands change:
   set          change a setting in the draft
   revert       throw away the draft's changes
   new          start the draft over from the defaults
-  edit         edit the draft in your editor, as visudo does
+  edit         edit the draft in your editor
   update       bring a change made to the installed vtium.conf into the draft
 Heads, rules and looks:
   rule         add, change, move or delete a rule

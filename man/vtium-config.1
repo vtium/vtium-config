@@ -24,6 +24,7 @@ Show how the draft connects displays and input devices.
 Shows how the current draft connects the connected displays and input devices: the displays, the display rules, the heads, the looks, the input rules and the input devices. Each device appears under the first rule that matches it. Under each connected device, flow lists the match keys a rule can name the device by, one to a line and the strongest first, and rule add takes each key as flow prints it. The first line names the draft, says how it differs from the installed vtium.conf, and counts the problems vtium check-config finds. With \-\-json it prints one JSON object whose version field is 1. It exits 0 whenever it prints, whatever problems it lists.
 .TP
 \fB\-\-json\fR
+print one JSON object, whose version field is 1, in place of the text
 .PP
 For example:
 .PP
@@ -32,6 +33,8 @@ For example:
 vtium\-config flow \-\-json
 .fi
 .RE
+.PP
+See also: diff, rule add, head add
 .SS diff
 \fBvtium\-config\fR \fBdiff\fR
 .PP
@@ -46,6 +49,10 @@ For example:
 vtium\-config diff
 .fi
 .RE
+.PP
+In the TUI: File \[u203A] Show changes
+.PP
+See also: install, revert, flow
 .SS install
 \fBvtium\-config\fR \fBinstall\fR [\fB\-\-force\fR] [\fB\-\-overwrite\fR]
 .PP
@@ -54,8 +61,10 @@ Check the draft and install it as /etc/vtium/vtium.conf.
 Checks the current draft with vtium check-config, then installs it with sudo vtium-config apply DIR, which asks for your password (as root, it installs without sudo). It does not install a draft that fails the check (exit 1), or a draft made before the installed file last changed (exit 3). A missing installed file has not changed, because installing the draft overwrites nothing. \-\-overwrite installs a draft made before the installed file last changed, over that change; vtium-config keeps the file it replaces, as it keeps every file an install replaces. update brings that change into the draft instead. When the check exits 6, because its only warnings are about fonts that a font set needs and this machine lacks, install shows the warnings and installs the draft anyway. It exits 4 when sudo refuses. A draft whose only problem is that it has no complete path, so that no connected keyboard can type into a terminal on a connected display, is the one exception. At a terminal, install asks before it installs that draft. \-\-force installs it without asking. Without a terminal and without \-\-force, install refuses it (exit 1). vtium-config keeps the file it replaces, so restore can bring it back. After it installs /etc/vtium/vtium.conf, install asks each running vtium to reload it, and says what each one applied now and what waits for the next session or a restart. The sessions keep running. install then enables vtium with sudo vtium console enable on each VT a head names where vtium is not enabled, and shows what vtium console says, refusals included. At a terminal, it then asks whether to start vtium on those VTs, and to restart it where a changed key waits for a restart or where a vtium runs that cannot reload. A restart keeps the sessions running, but each screen loses its scrollback. Without a terminal, install prints those commands instead.
 .TP
 \fB\-\-force\fR
+install a draft that no connected keyboard can type into, without asking
 .TP
 \fB\-\-overwrite\fR
+install a draft made before the installed file last changed, over that change
 .PP
 For example:
 .PP
@@ -64,6 +73,10 @@ For example:
 vtium\-config install
 .fi
 .RE
+.PP
+In the TUI: [Ctrl+S] Save, on any tab; [o] Overwrite, in Save's review when vtium.conf changed on disk
+.PP
+See also: diff, update, history, restore
 .SS get
 \fBvtium\-config\fR \fBget\fR \fIKEY\fR
 .PP
@@ -72,7 +85,7 @@ Show a setting's value in the draft.
 Shows KEY, its value at the top of the draft, and whether the value is set in the draft or is the default. It changes nothing.
 .TP
 \fIKEY\fR
-a setting's name, as vtium.conf writes it
+the setting, as vtium.conf writes its name
 .PP
 For example:
 .PP
@@ -81,8 +94,10 @@ For example:
 vtium\-config get font\-size
 .fi
 .RE
+.PP
+See also: set
 .SS set
-\fBvtium\-config\fR \fBset\fR \fIKEY\fR \fIVALUE\fR
+\fBvtium\-config\fR \fBset\fR \fIKEY\fR \fIVALUE\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .br
 \fBvtium\-config\fR \fBset\fR \fB\-\-unset\fR \fIKEY\fR
 .PP
@@ -91,13 +106,19 @@ Change a setting in the draft.
 Changes a setting at the top of the draft, where it applies to every head, and leaves the rest of the file exactly as it was. \-\-unset comments out the line that sets the key. Like every command that changes the draft, it saves the change even when the check finds problems, and prints what the check finds. \-\-dry\-run shows the change without saving it, and \-\-install installs the draft afterwards.
 .TP
 \fIKEY\fR
-a setting's name, as vtium.conf writes it
+the setting, as vtium.conf writes its name
 .TP
 \fIVALUE\fR
-the setting's new value
+the setting's new value, as vtium.conf writes it
 .TP
 \fB\-\-unset\fR \fIKEY\fR
 put a setting back to its default
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
@@ -106,6 +127,10 @@ For example:
 vtium\-config set font\-size 14
 .fi
 .RE
+.PP
+In the TUI: [Enter] Change, on the Settings tab
+.PP
+See also: get, install
 .SS revert
 \fBvtium\-config\fR \fBrevert\fR [\fB\-\-dry\-run\fR]
 .PP
@@ -114,6 +139,7 @@ Throw away the draft's changes.
 Replaces the current draft with a copy of the installed vtium.conf, so the draft's changes are lost. When no vtium.conf is installed, the draft becomes a short comment that says what the file is, and sets no setting. The installed file does not change. \-\-dry\-run says how many lines would be lost.
 .TP
 \fB\-\-dry\-run\fR
+say how many lines would be lost, and change nothing
 .PP
 For example:
 .PP
@@ -122,6 +148,10 @@ For example:
 vtium\-config revert
 .fi
 .RE
+.PP
+In the TUI: File \[u203A] Revert to saved\[u2026]; [r] Revert, in Save's review when vtium.conf changed on disk
+.PP
+See also: new, diff, restore
 .SS new
 \fBvtium\-config\fR \fBnew\fR [\fB\-\-dry\-run\fR]
 .PP
@@ -130,6 +160,7 @@ Start the draft over from the defaults.
 Starts the current draft over: a short comment that says what the file is, version = 1 and one empty look, [look default]. The draft sets no setting, so vtium uses every default. The draft's heads, rules and looks are lost. \-\-dry\-run says how many lines would be lost.
 .TP
 \fB\-\-dry\-run\fR
+say how many lines would be lost, and change nothing
 .PP
 For example:
 .PP
@@ -138,12 +169,42 @@ For example:
 vtium\-config new
 .fi
 .RE
+.PP
+See also: revert, draft new
 .SS rule
 \fBvtium\-config\fR \fBrule\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
 Add, change, move or delete a rule.
 .PP
-Changes the [rules] section of the draft. A rule's number N is its place in [rules], counted from 1, as vtium config flow shows it. Without \-\-before, rule add places the new rule so that a broader rule does not catch its devices first: a rule for one device goes before the first rule of its kind for a class of devices, and a rule for a class goes before the first * rule of its kind. Each takes \-\-dry\-run and \-\-install.
+Changes the [rules] section of the draft. Each display and each input device goes through the rules from the top, and the first rule that matches it sends it to a head. A rule's number N is its place in [rules], counted from 1, as vtium-config flow shows it.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config rule move 3 \-\-before 1
+.fi
+.RE
+.PP
+See also: flow, head
+.SS "rule add"
+\fBvtium\-config\fR \fBrule\fR \fBadd\fR \fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR [\fB\-\-before\fR \fIN\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Add a rule.
+.PP
+Adds a rule to the draft's [rules] section. Without \-\-before, rule add places the new rule so that a broader rule does not catch its devices first: a rule for one device goes before the first rule of its kind for a class of devices, and a rule for a class goes before the first * rule of its kind.
+.TP
+\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR
+the new rule, written as a line of vtium.conf's [rules] section, in quotes so the shell passes it as one word
+.TP
+\fB\-\-before\fR \fIN\fR
+put the new rule just before rule N
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
@@ -152,111 +213,323 @@ For example:
 vtium\-config rule add 'input path:pci\-0000:15:00.0\-usb\-0:3.3 \-> desk'
 .fi
 .RE
-.SS "rule add"
-\fBvtium\-config\fR \fBrule\fR \fBadd\fR \fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR [\fB\-\-before\fR \fIN\fR]
 .PP
-Add a rule.
-.TP
-\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR
-a rule, written as a line of vtium.conf's [rules] section
-.TP
-\fB\-\-before\fR \fIN\fR
+See also: flow, rule move, head add
 .SS "rule set"
-\fBvtium\-config\fR \fBrule\fR \fBset\fR \fIN\fR [\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR] [\fB\-\-selector\fR \fIS\fR] [\fB\-\-target\fR \fIT\fR]
+\fBvtium\-config\fR \fBrule\fR \fBset\fR \fIN\fR [\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR] [\fB\-\-selector\fR \fIS\fR] [\fB\-\-target\fR \fIT\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
-Replace rule N.
+Replace rule N, or change its match or its head.
+.PP
+Replaces rule N with a new rule. With \-\-selector or \-\-target in place of the new rule, it changes only that part of rule N and keeps the rest. The rule keeps its number.
 .TP
 \fIN\fR
-a rule's number in the draft, as vtium-config flow shows it
+the rule's number, as vtium-config flow shows it
 .TP
 [\fI'KIND\fR \fIMATCH\fR \fB\-\fR> \fITARGET'\fR]
-a rule, written as a line of vtium.conf's [rules] section
+the rule that replaces it, in quotes; leave it out when \-\-selector or \-\-target gives the change
 .TP
 \fB\-\-selector\fR \fIS\fR
+change only the rule's MATCH, to S
 .TP
 \fB\-\-target\fR \fIT\fR
-.SS "rule move"
-\fBvtium\-config\fR \fBrule\fR \fBmove\fR \fIN\fR [\fB\-\-before\fR \fIM\fR] [\fB\-\-last\fR]
-.PP
-Move rule N.
+change only the rule's TARGET, to T
 .TP
-\fIN\fR
-a rule's number in the draft, as vtium-config flow shows it
+\fB\-\-dry\-run\fR
+show the change without saving it
 .TP
-\fB\-\-before\fR \fIM\fR
-.TP
-\fB\-\-last\fR
-.SS "rule rm"
-\fBvtium\-config\fR \fBrule\fR \fBrm\fR \fIN\fR
-.PP
-Remove rule N.
-.TP
-\fIN\fR
-a rule's number in the draft, as vtium-config flow shows it
-.SS head
-\fBvtium\-config\fR \fBhead\fR \fICOMMAND\fR [\fIARG\fR]...
-.PP
-Add, change or delete a head.
-.PP
-Adds, changes or deletes a [head NAME] section in the draft. A head is a terminal for one or more displays. \-\-name renames the head and every rule that names it. head rm keeps the rules that send to the head; the check reports them until you change or remove each one. head active does not work yet (vtium has no way to receive the request), and exits 2. Each change takes \-\-dry\-run and \-\-install.
+\fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
 .RS 4
 .nf
-vtium\-config head set desk \-\-look big
+vtium\-config rule set 2 \-\-target desk
 .fi
 .RE
+.PP
+See also: rule add, flow
+.SS "rule move"
+\fBvtium\-config\fR \fBrule\fR \fBmove\fR \fIN\fR [\fB\-\-before\fR \fIM\fR] [\fB\-\-last\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Move rule N.
+.PP
+Moves rule N to just before rule M, both numbered as they are before the move, or with \-\-last to the end of [rules]. A rule higher in the list catches a device first, so a move can change the head a device goes to. It takes one of \-\-before and \-\-last.
+.TP
+\fIN\fR
+the number of the rule to move, as vtium-config flow shows it
+.TP
+\fB\-\-before\fR \fIM\fR
+move the rule to just before rule M
+.TP
+\fB\-\-last\fR
+move the rule to the end of [rules]
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config rule move 1 \-\-last
+.fi
+.RE
+.PP
+See also: rule add, flow
+.SS "rule rm"
+\fBvtium\-config\fR \fBrule\fR \fBrm\fR \fIN\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Remove rule N.
+.PP
+Removes rule N from [rules], and the rules after it move up one number. A device that rule N sent goes to the next rule that matches it. A display that no rule matches stays off, and an input device that no rule matches roams with the open policy and is ignored with the closed one.
+.TP
+\fIN\fR
+the number of the rule to remove, as vtium-config flow shows it
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config rule rm 4
+.fi
+.RE
+.PP
+See also: rule add, head rm
+.SS head
+\fBvtium\-config\fR \fBhead\fR \fICOMMAND\fR [\fIARG\fR]...
+.PP
+Add, change or delete a head.
+.PP
+Adds, changes or deletes a [head NAME] section in the draft. A head is a terminal for one or more displays: it shows the consoles of the displays and input devices that the rules send to it, drawn with its look.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config head add desk
+.fi
+.RE
+.PP
+See also: rule, look
 .SS "head add"
-\fBvtium\-config\fR \fBhead\fR \fBadd\fR \fINAME\fR [\fB\-\-look\fR \fIL\fR]
+\fBvtium\-config\fR \fBhead\fR \fBadd\fR \fINAME\fR [\fB\-\-look\fR \fIL\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Add a head.
+.PP
+Adds a [head NAME] section to the draft. Without \-\-look, the head uses the default look. A new head shows nothing until a rule sends a display to it, so add one with rule add.
 .TP
 \fINAME\fR
-the name to give it
+the new head's name: 1 to 64 of A-Z a-z 0-9 . _ + \-, other than roaming, ignore and off
 .TP
 \fB\-\-look\fR \fIL\fR
+make the head use the look L
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config head add desk \-\-look big
+.fi
+.RE
+.PP
+See also: rule add, look add, head set
 .SS "head set"
-\fBvtium\-config\fR \fBhead\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR]
+\fBvtium\-config\fR \fBhead\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-look\fR \fIL\fR] [\fB\-\-consoles\fR \fIN\fR] [\fB\-\-login\fR \fICMD\fR] [\fB\-\-when\-display\-lost\fR \fIV\fR] [\fB\-\-isolated\fR \fByes\fR|\fBno\fR] [\fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a head's settings.
+.PP
+Sets the keys of the head NAME that its options give, and leaves its other keys as they are. It takes at least one option. \-\-name renames the head, and every rule that sends to it, in the same change. For console, the head of vtium's built-in terminal, head set first writes that terminal's head and rules into the draft, so the draft goes on running the same terminal.
 .TP
 \fINAME\fR
-a head's name in the draft
+the head's name in the draft
 .TP
 \fB\-\-name\fR \fINEW\fR
+rename the head to NEW, with every rule that sends to it
 .TP
 \fB\-\-look\fR \fIL\fR
+make the head use the look L
 .TP
 \fB\-\-consoles\fR \fIN\fR
+give the head N consoles, from 1 to 50, of which it shows one at a time
 .TP
 \fB\-\-login\fR \fICMD\fR
+run CMD on the head's consoles in place of vtium.conf's login
 .TP
 \fB\-\-when\-display\-lost\fR \fIV\fR
+what the head's sessions do when it loses its last display: keep, hangup, or hangup DURATION
 .TP
 \fB\-\-isolated\fR \fByes\fR|\fBno\fR
+with yes, Ctrl-Alt-F<n> on the head's keyboards reaches its session, and no roaming device types into it
 .TP
 \fB\-\-switch\-on\-enter\fR \fByes\fR|\fBno\fR
+with yes, Enter on the head's own keyboard switches to the head's VT from another VT
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config head set desk \-\-consoles 4 \-\-isolated yes
+.fi
+.RE
+.PP
+See also: head add, look set
 .SS "head rm"
-\fBvtium\-config\fR \fBhead\fR \fBrm\fR \fINAME\fR
+\fBvtium\-config\fR \fBhead\fR \fBrm\fR \fINAME\fR [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Delete a head, keeping its rules.
+.PP
+Deletes the [head NAME] section from the draft. The rules that send to the head stay, and head rm names them. The check then reports each of them until you change or remove it.
 .TP
 \fINAME\fR
-a head's name in the draft
+the name of the head to delete
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config head rm desk
+.fi
+.RE
+.PP
+See also: rule set, rule rm
 .SS "head active"
 \fBvtium\-config\fR \fBhead\fR \fBactive\fR \fINAME\fR
 .PP
 Make NAME the active head of the running vtium.
+.PP
+Asks the running vtium to make NAME its active head, the head that roaming input devices type into. vtium cannot receive this request yet, so head active says so and exits 2.
 .TP
 \fINAME\fR
-a head's name in the draft
+the name of the head to make active
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config head active desk
+.fi
+.RE
+.PP
+See also: head set
 .SS look
 \fBvtium\-config\fR \fBlook\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
 Add, change or delete a look.
 .PP
-Adds, changes or deletes a [look NAME] section in the draft. A look is what a head draws with: its font set, size and other font settings, its color scheme, and its vtlook (a file of frame filters). \-\-frit sets its font-name, \-\-size its font-size and \-\-cell its character cell; \-\-engine, \-\-hinting, \-\-line\-spacing and \-\-ligatures set font-engine, font-hinting, font-line-spacing and font-ligatures; \-\-display\-depth, \-\-display\-dpi, \-\-login\-image, \-\-login\-image\-fit, \-\-login\-image\-rows, \-\-login\-image\-position, \-\-login\-image\-scale, \-\-palette, \-\-pointer\-theme, \-\-smooth\-scroll, \-\-partial\-row and \-\-vtlook set the keys of the same name. look add takes the same options as look set. A setting a look leaves out comes from the top of vtium.conf, and in one look a font-size other than 0 overrides cell. look rm does not delete a look a head uses, and names those heads, unless \-\-force switches them to the default look. Each takes \-\-dry\-run and \-\-install.
+Adds, changes or deletes a [look NAME] section in the draft. A look is what a head draws with: its font set, size and other font settings, its color scheme, and its vtlook (a file of frame filters). A setting a look leaves out comes from the top of vtium.conf.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config look set big \-\-size 16
+.fi
+.RE
+.PP
+See also: head, fonts
+.SS "look add"
+\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
+.PP
+Add a look.
+.PP
+Adds a [look NAME] section to the draft, with one line for each setting its options give. vtium-config refuses a \-\-frit that names no font set or font the console can load. A head draws with the look once head set \-\-look names it.
+.TP
+\fINAME\fR
+the new look's name
+.TP
+\fB\-\-frit\fR \fIF\fR
+set font-name: the font set, kbd console font or font file the look draws with
+.TP
+\fB\-\-size\fR \fIPT\fR
+set font-size, the font size in points; 0 picks a size to suit each display
+.TP
+\fB\-\-cell\fR \fIWxH\fR
+set cell, the character cell in pixels; a \-\-size other than 0 overrides it
+.TP
+\fB\-\-min\-cell\fR \fIWxH\fR
+set min-cell, the smallest cell the look's font draws in; below it vtium uses the next font
+.TP
+\fB\-\-engine\fR \fIE\fR
+set font-engine: freetype, pango, psf, unifont or 8x16
+.TP
+\fB\-\-hinting\fR \fIH\fR
+set font-hinting: light or full
+.TP
+\fB\-\-line\-spacing\fR \fIPCT\fR
+set font-line-spacing, the space added between lines, in percent of the text height
+.TP
+\fB\-\-ligatures\fR \fIL\fR
+set font-ligatures: on draws a font's ligatures, and off draws each character alone
+.TP
+\fB\-\-display\-depth\fR \fID\fR
+set display-depth: auto, 1, gray4, gray16 or color
+.TP
+\fB\-\-display\-dpi\fR \fIDPI\fR
+set display-dpi, the pixel density that turns points into pixels
+.TP
+\fB\-\-login\-image\fR \fIFILE\fR
+set login-image, a PNG or JPEG picture shown at each login prompt
+.TP
+\fB\-\-login\-image\-fit\fR \fIFIT\fR
+set login-image-fit: contain, cover, stretch, none or banner
+.TP
+\fB\-\-login\-image\-rows\fR \fIN\fR
+set login-image-rows, a banner's height in text rows
+.TP
+\fB\-\-login\-image\-position\fR \fIP\fR
+set login-image-position, where the picture sits, from top-left to bottom-right
+.TP
+\fB\-\-login\-image\-scale\fR \fIPCT\fR
+set login-image-scale, a background's size in percent of the size its fit gives
+.TP
+\fB\-\-palette\fR \fINAME\fR
+set palette, the color scheme: a built-in palette's name or a palette file's
+.TP
+\fB\-\-pointer\-theme\fR \fIPATH\fR
+set pointer-theme, the SVG file or cursor theme folder the pointer is drawn from
+.TP
+\fB\-\-smooth\-scroll\fR \fIS\fR
+set smooth-scroll: on or off
+.TP
+\fB\-\-partial\-row\fR \fIP\fR
+set partial-row, what the pixel lines above the text show: history, blank or fade
+.TP
+\fB\-\-vtlook\fR \fINAME\fR
+set vtlook, the file of frame filters the look applies, such as amber
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
@@ -265,81 +538,134 @@ For example:
 vtium\-config look add big \-\-frit monoid \-\-size 14
 .fi
 .RE
-.SS "look add"
-\fBvtium\-config\fR \fBlook\fR \fBadd\fR \fINAME\fR [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR]
 .PP
-Add a look.
-.TP
-\fINAME\fR
-the name to give it
-.TP
-\fB\-\-frit\fR \fIF\fR
-.TP
-\fB\-\-size\fR \fIPT\fR
-.TP
-\fB\-\-cell\fR \fIWxH\fR
+In the TUI: [n] New, on the Looks tab
+.PP
+See also: look set, head set, fonts
 .SS "look set"
-\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR]
+\fBvtium\-config\fR \fBlook\fR \fBset\fR \fINAME\fR [\fB\-\-name\fR \fINEW\fR] [\fB\-\-frit\fR \fIF\fR] [\fB\-\-size\fR \fIPT\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-min\-cell\fR \fIWxH\fR] [\fB\-\-engine\fR \fIE\fR] [\fB\-\-hinting\fR \fIH\fR] [\fB\-\-line\-spacing\fR \fIPCT\fR] [\fB\-\-ligatures\fR \fIL\fR] [\fB\-\-display\-depth\fR \fID\fR] [\fB\-\-display\-dpi\fR \fIDPI\fR] [\fB\-\-login\-image\fR \fIFILE\fR] [\fB\-\-login\-image\-fit\fR \fIFIT\fR] [\fB\-\-login\-image\-rows\fR \fIN\fR] [\fB\-\-login\-image\-position\fR \fIP\fR] [\fB\-\-login\-image\-scale\fR \fIPCT\fR] [\fB\-\-palette\fR \fINAME\fR] [\fB\-\-pointer\-theme\fR \fIPATH\fR] [\fB\-\-smooth\-scroll\fR \fIS\fR] [\fB\-\-partial\-row\fR \fIP\fR] [\fB\-\-vtlook\fR \fINAME\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Change a look's settings.
+.PP
+Sets the keys of the look NAME that its options give, and leaves its other keys as they are. It takes at least one option. \-\-name renames the look, and every head that uses it, in the same change. vtium-config refuses a \-\-frit that names no font set or font the console can load.
 .TP
 \fINAME\fR
-a look's name in the draft
+the look's name in the draft
 .TP
 \fB\-\-name\fR \fINEW\fR
+rename the look to NEW, with every head that uses it
 .TP
 \fB\-\-frit\fR \fIF\fR
+set font-name: the font set, kbd console font or font file the look draws with
 .TP
 \fB\-\-size\fR \fIPT\fR
+set font-size, the font size in points; 0 picks a size to suit each display
 .TP
 \fB\-\-cell\fR \fIWxH\fR
+set cell, the character cell in pixels; a \-\-size other than 0 overrides it
+.TP
+\fB\-\-min\-cell\fR \fIWxH\fR
+set min-cell, the smallest cell the look's font draws in; below it vtium uses the next font
 .TP
 \fB\-\-engine\fR \fIE\fR
+set font-engine: freetype, pango, psf, unifont or 8x16
 .TP
 \fB\-\-hinting\fR \fIH\fR
+set font-hinting: light or full
 .TP
 \fB\-\-line\-spacing\fR \fIPCT\fR
+set font-line-spacing, the space added between lines, in percent of the text height
 .TP
 \fB\-\-ligatures\fR \fIL\fR
+set font-ligatures: on draws a font's ligatures, and off draws each character alone
 .TP
 \fB\-\-display\-depth\fR \fID\fR
+set display-depth: auto, 1, gray4, gray16 or color
 .TP
 \fB\-\-display\-dpi\fR \fIDPI\fR
+set display-dpi, the pixel density that turns points into pixels
 .TP
 \fB\-\-login\-image\fR \fIFILE\fR
+set login-image, a PNG or JPEG picture shown at each login prompt
 .TP
 \fB\-\-login\-image\-fit\fR \fIFIT\fR
+set login-image-fit: contain, cover, stretch, none or banner
 .TP
 \fB\-\-login\-image\-rows\fR \fIN\fR
+set login-image-rows, a banner's height in text rows
 .TP
 \fB\-\-login\-image\-position\fR \fIP\fR
+set login-image-position, where the picture sits, from top-left to bottom-right
 .TP
 \fB\-\-login\-image\-scale\fR \fIPCT\fR
+set login-image-scale, a background's size in percent of the size its fit gives
 .TP
 \fB\-\-palette\fR \fINAME\fR
+set palette, the color scheme: a built-in palette's name or a palette file's
 .TP
 \fB\-\-pointer\-theme\fR \fIPATH\fR
+set pointer-theme, the SVG file or cursor theme folder the pointer is drawn from
 .TP
 \fB\-\-smooth\-scroll\fR \fIS\fR
+set smooth-scroll: on or off
 .TP
 \fB\-\-partial\-row\fR \fIP\fR
+set partial-row, what the pixel lines above the text show: history, blank or fade
 .TP
 \fB\-\-vtlook\fR \fINAME\fR
+set vtlook, the file of frame filters the look applies, such as amber
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config look set big \-\-palette nord \-\-vtlook amber
+.fi
+.RE
+.PP
+See also: look add, head set, preview
 .SS "look rm"
-\fBvtium\-config\fR \fBlook\fR \fBrm\fR \fINAME\fR [\fB\-\-force\fR]
+\fBvtium\-config\fR \fBlook\fR \fBrm\fR \fINAME\fR [\fB\-\-force\fR] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
 Delete a look.
+.PP
+Deletes the [look NAME] section from the draft. While a head uses the look, look rm refuses and names those heads. \-\-force switches them to the default look first.
 .TP
 \fINAME\fR
-a look's name in the draft
+the name of the look to delete
 .TP
 \fB\-\-force\fR
+switch the heads that use the look to the default look, and delete it
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
+.TP
+\fB\-\-install\fR
+install the draft after the change
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config look rm big \-\-force
+.fi
+.RE
+.PP
+In the TUI: [r] Remove, on the Looks tab
+.PP
+See also: look add, head set
 .SS draft
 \fBvtium\-config\fR \fBdraft\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
 List, make, switch, rename or delete drafts.
 .PP
-Manages the drafts in ~/.config/vtium/drafts. A draft is your working copy of vtium.conf. A new draft starts as a copy of the installed file unless \-\-from says otherwise. Without a name it is named after the machine, with \-2, \-3 and so on added so that no draft is overwritten. draft rename renames a draft with its font set changes and its changes to the active resources, and does not take a name another draft has. draft rm without a name deletes the current draft; the next change starts a new one from the installed file.
+Manages the drafts in ~/.config/vtium/drafts. A draft is your working copy of vtium.conf. One draft is current, and the commands that change the configuration change it.
 .PP
 For example:
 .PP
@@ -348,43 +674,114 @@ For example:
 vtium\-config draft new laptop \-\-from empty
 .fi
 .RE
+.PP
+See also: install, history
 .SS "draft list"
 \fBvtium\-config\fR \fBdraft\fR \fBlist\fR
 .PP
 List the drafts, marking the current one.
+.PP
+Lists the drafts, one per line, with how each stands against the installed vtium.conf. A * marks the current draft.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config draft list
+.fi
+.RE
+.PP
+See also: draft switch, draft new
 .SS "draft new"
 \fBvtium\-config\fR \fBdraft\fR \fBnew\fR [\fINAME\fR] [\fB\-\-from\fR \fBinstalled\fR|\fBempty\fR|\fIDRAFT\fR]
 .PP
 Make a draft and make it current.
+.PP
+Makes a draft and makes it the current draft. It starts as a copy of the installed vtium.conf unless \-\-from says otherwise. Without a name, the draft is named after this machine, with \-2, \-3 and so on added so that no draft is overwritten. draft new refuses a name that another draft has.
 .TP
 [\fINAME\fR]
-the name to give it
+the new draft's name; without it, the draft is named after this machine
 .TP
 \fB\-\-from\fR \fBinstalled\fR|\fBempty\fR|\fIDRAFT\fR
+start from the installed vtium.conf, from vtium's defaults, or from a copy of the draft DRAFT
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config draft new test \-\-from laptop
+.fi
+.RE
+.PP
+In the TUI: [Enter] Make, in File \[u203A] New\[u2026]
+.PP
+See also: draft switch, new
 .SS "draft switch"
 \fBvtium\-config\fR \fBdraft\fR \fBswitch\fR \fINAME\fR
 .PP
 Make another draft current.
+.PP
+Makes the draft NAME the current draft, so the commands that change the configuration change NAME from now on. No draft's text changes.
 .TP
 \fINAME\fR
-a draft's name, as vtium-config draft list shows it
+the draft to make current, as vtium-config draft list shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config draft switch laptop
+.fi
+.RE
+.PP
+In the TUI: [Enter] Open, in File \[u203A] Open \[u203A] Manage configurations\[u2026]; [Enter] Pick, in File \[u203A] Open
+.PP
+See also: draft list
 .SS "draft rename"
 \fBvtium\-config\fR \fBdraft\fR \fBrename\fR \fINAME\fR \fINEW\fR
 .PP
 Rename a draft.
+.PP
+Renames the draft NAME to NEW, with its font set changes and its changes to the active resources. It refuses a name that another draft has.
 .TP
 \fINAME\fR
-a draft's name, as vtium-config draft list shows it
+the draft's name now, as vtium-config draft list shows it
 .TP
 \fINEW\fR
-the name to give it
+the draft's new name
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config draft rename laptop desk
+.fi
+.RE
+.PP
+In the TUI: [F2] Rename\[u2026], in File \[u203A] Open \[u203A] Manage configurations\[u2026]
+.PP
+See also: draft list
 .SS "draft rm"
 \fBvtium\-config\fR \fBdraft\fR \fBrm\fR [\fINAME\fR]
 .PP
 Delete a draft.
+.PP
+Deletes the draft NAME, or the current draft when no name is given. When the current draft goes, the next change starts a new draft from the installed vtium.conf.
 .TP
 [\fINAME\fR]
-a draft's name, as vtium-config draft list shows it
+the draft to delete; without it, the current draft
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config draft rm test
+.fi
+.RE
+.PP
+In the TUI: [Del] Delete\[u2026], in File \[u203A] Open \[u203A] Manage configurations\[u2026]
+.PP
+See also: draft list, revert
 .SS history
 \fBvtium\-config\fR \fBhistory\fR
 .PP
@@ -399,6 +796,10 @@ For example:
 vtium\-config history
 .fi
 .RE
+.PP
+In the TUI: File \[u203A] History
+.PP
+See also: restore, install
 .SS restore
 \fBvtium\-config\fR \fBrestore\fR [\fIN\fR] [\fB\-\-apply\fR] [\fB\-\-dry\-run\fR]
 .br
@@ -409,16 +810,19 @@ Copy an earlier vtium.conf into the draft; \-\-apply installs it.
 Copies earlier file N (from history; the newest when no number is given) into the current draft, in place of the draft's vtium.conf. The font set, color scheme and activation changes that wait beside the draft stay. The check runs on the file there, and you install it as usual. \-\-apply then installs the draft as install does: the same check and refusals, and sudo vtium-config apply DIR, which asks for your password. The one difference is an installed file changed by hand since the draft was made: \-\-apply installs over that change, as install \-\-overwrite does, and the history keeps the file it replaces. The changes that wait beside the draft are installed with it. Before it installs, \-\-apply says when each part takes effect, as Save does. \-\-dry\-run writes nothing. Alone, it shows the change to the draft and the check's verdict; with \-\-apply, it shows what the install would change in the installed vtium.conf, and installs nothing. \-\-default installs vtium's default configuration, the one new starts from, which sets no key. It makes a new draft named default for it and installs that draft as \-\-apply does, so the draft that was current stays as it was. Before it installs, it shows the change to the installed vtium.conf and says when each part takes effect. Then it asks for a yes. \-\-yes answers yes for a script. Without a terminal and without \-\-yes, it refuses (exit 1). vtium-config keeps the file it replaces, so restore 1 \-\-apply puts that file back. When the TUI does not start because the terminal is smaller than 80x25, restore 1 \-\-apply puts back the file the last install replaced, and restore \-\-default is the way back when no earlier file gives a usable console.
 .TP
 [\fIN\fR]
-an earlier file's number, as vtium-config history shows it
+the earlier file's number, as vtium-config history shows it; without it, the newest
 .TP
 \fB\-\-apply\fR
+install the draft afterwards, over a change made by hand to the installed file
 .TP
 \fB\-\-dry\-run\fR
+show the change and the check's verdict, and write nothing
 .TP
 \fB\-\-default\fR
 install vtium's default configuration, after a yes
 .TP
 \fB\-\-yes\fR
+answer yes for a script
 .PP
 For example:
 .PP
@@ -427,12 +831,16 @@ For example:
 vtium\-config restore 1 \-\-apply
 .fi
 .RE
+.PP
+In the TUI: [a] Use this version, in a version that File \[u203A] History lists
+.PP
+See also: history, install
 .SS library
 \fBvtium\-config\fR \fBlibrary\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
 Keep looks, heads and rules outside any draft.
 .PP
-Keeps looks, heads and rules outside any draft, in ~/.config/vtium/library.conf, written as vtium.conf sections. Adding and taking copy an item; the original stays. Rules in the library, and removing an item, do not work yet; vtium-config says so when you try.
+Keeps looks, heads and rules outside any draft, in ~/.config/vtium/library.conf, written as vtium.conf sections. Adding and taking copy an item, and the original stays, so one look can serve several drafts.
 .PP
 For example:
 .PP
@@ -441,93 +849,252 @@ For example:
 vtium\-config library add look big
 .fi
 .RE
+.PP
+See also: library list, look, head
 .SS "library list"
 \fBvtium\-config\fR \fBlibrary\fR \fBlist\fR
 .PP
 List the saved looks, heads and rules.
+.PP
+Lists the items in the library, one per line: each look as look NAME, each head as head NAME, and each rule as rule N with its line. take and rm name an item the same way.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library list
+.fi
+.RE
+.PP
+See also: library take, library rm
 .SS "library add"
 \fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
-Save a look or head from the draft.
+Save a look, head or rule from the draft.
+.PP
+Copies a look, head or rule from the current draft into the library, and the draft keeps its own. A look or head in the library with the same name becomes the draft's copy.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library add head desk
+.fi
+.RE
+.PP
+See also: library list, library take
 .SS "library add look"
 \fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBlook\fR \fINAME\fR
 .PP
-Save a look or head from the draft.
+Save a look from the draft.
+.PP
+Copies the draft's look NAME into the library, as a [look NAME] section. A look of that name already in the library becomes the draft's copy.
 .TP
 \fINAME\fR
-a look's name in the draft
+the name of the draft's look to save
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library add look big
+.fi
+.RE
+.PP
+See also: library take look, look add
 .SS "library add head"
 \fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBhead\fR \fINAME\fR
 .PP
-Save a look or head from the draft.
+Save a head from the draft.
+.PP
+Copies the draft's head NAME into the library, as a [head NAME] section. A head of that name already in the library becomes the draft's copy. The rules that send to the head stay behind, and library add rule saves each of them.
 .TP
 \fINAME\fR
-a head's name in the draft
+the name of the draft's head to save
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library add head laptop
+.fi
+.RE
+.PP
+See also: library add rule, library take head
 .SS "library add rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBadd\fR \fBrule\fR \fIN\fR
 .PP
-Save a look or head from the draft.
+Save a rule from the draft.
+.PP
+Copies rule N of the draft into the library's [rules] section. vtium never reads the library, so a rule there sends no device until library take rule copies it into a draft.
 .TP
 \fIN\fR
-a rule's number in the draft, as vtium-config flow shows it
+the number of the draft's rule to save, as vtium-config flow shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library add rule 2
+.fi
+.RE
+.PP
+See also: library take rule, flow
 .SS "library take"
 \fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
-Copy a saved look or head into the draft.
+Copy a saved look, head or rule into the draft.
+.PP
+Copies a look, head or rule from the library into the current draft, and the library keeps its own. A look or head in the draft with the same name becomes the library's copy.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library take head desk
+.fi
+.RE
+.PP
+See also: library list, library add
 .SS "library take look"
 \fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBlook\fR \fINAME\fR
 .PP
-Copy a saved look or head into the draft.
+Copy a saved look into the draft.
+.PP
+Copies the library's look NAME into the draft. The look stays in the library, and the draft gets a copy of it. A look of that name already in the draft becomes the library's copy, and the heads that use it draw with that copy.
 .TP
 \fINAME\fR
 the look's name, as vtium-config library list shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library take look big
+.fi
+.RE
+.PP
+See also: library list, library add look, look set
 .SS "library take head"
 \fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBhead\fR \fINAME\fR
 .PP
-Copy a saved look or head into the draft.
+Copy a saved head into the draft.
+.PP
+Copies the library's head NAME into the draft. A head of that name already in the draft becomes the library's copy. The head shows nothing until a rule sends a display to it, so take its rules too.
 .TP
 \fINAME\fR
 the head's name, as vtium-config library list shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library take head laptop
+.fi
+.RE
+.PP
+See also: library take rule, head set
 .SS "library take rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBtake\fR \fBrule\fR \fIN\fR
 .PP
-Copy a saved look or head into the draft.
+Copy a saved rule into the draft.
+.PP
+Adds rule N of the library to the draft's [rules] section, where rule add places a rule given without \-\-before.
 .TP
 \fIN\fR
 the rule's number, as vtium-config library list shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library take rule 1
+.fi
+.RE
+.PP
+See also: library list, rule add
 .SS "library rm"
 \fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fICOMMAND\fR [\fIARG\fR]...
 .PP
-Delete a saved item.
+Delete a saved look, head or rule.
+.PP
+Deletes a look, head or rule from the library. No draft changes, so a draft that took a copy keeps it.
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library rm rule 2
+.fi
+.RE
+.PP
+See also: library list
 .SS "library rm look"
 \fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBlook\fR \fINAME\fR
 .PP
-Delete a saved item.
+Delete a saved look.
+.PP
+Deletes the [look NAME] section from the library.
 .TP
 \fINAME\fR
-the look's name, as vtium-config library list shows it
+the name of the library's look to delete
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library rm look big
+.fi
+.RE
+.PP
+See also: library list, look rm
 .SS "library rm head"
 \fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBhead\fR \fINAME\fR
 .PP
-Delete a saved item.
+Delete a saved head.
+.PP
+Deletes the [head NAME] section from the library.
 .TP
 \fINAME\fR
-the head's name, as vtium-config library list shows it
+the name of the library's head to delete
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library rm head laptop
+.fi
+.RE
+.PP
+See also: library list, head rm
 .SS "library rm rule"
 \fBvtium\-config\fR \fBlibrary\fR \fBrm\fR \fBrule\fR \fIN\fR
 .PP
-Delete a saved item.
+Delete a saved rule.
+.PP
+Deletes rule N from the library's [rules] section, and the library's later rules move up one number.
 .TP
 \fIN\fR
-the rule's number, as vtium-config library list shows it
+the number of the library's rule to delete, as vtium-config library list shows it
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config library rm rule 1
+.fi
+.RE
+.PP
+See also: library list, rule rm
 .SS edit
 \fBvtium\-config\fR \fBedit\fR [\fB\-\-install\fR]
 .PP
-Edit the draft in your editor, as visudo does.
+Edit the draft in your editor.
 .PP
 Opens a copy of the current draft in your editor ($VISUAL, else $EDITOR, else vi). When you save and quit, the copy becomes the draft and vtium check-config checks it. If the check finds errors or warnings, vtium-config prints them and asks whether to edit again. When the check exits 6, because it warns only of missing fonts, vtium-config shows the warnings and does not ask. With \-\-install, it then installs the draft, but only if the check exits 0 or 6.
 .TP
 \fB\-\-install\fR
+install the draft after the edit, when the check exits 0 or 6
 .PP
 For example:
 .PP
@@ -536,6 +1103,10 @@ For example:
 vtium\-config edit \-\-install
 .fi
 .RE
+.PP
+In the TUI: [e] Edit as text, in Show changes
+.PP
+See also: diff, install
 .SS fonts
 \fBvtium\-config\fR \fBfonts\fR
 .br
@@ -554,6 +1125,7 @@ list the font files found on this machine
 install a font file of yours as a system font
 .TP
 \fB\-\-replace\fR
+replace a different file of the same name without asking
 .PP
 For example:
 .PP
@@ -562,6 +1134,8 @@ For example:
 vtium\-config fonts \-\-install\-system ~/.local/share/fonts/MyMono.ttf
 .fi
 .RE
+.PP
+See also: new-frit, activate, check
 .SS check
 \fBvtium\-config\fR \fBcheck\fR \fIFILE\fR
 .PP
@@ -570,7 +1144,7 @@ Check a font set (NAME.vtfrit) or a vtium.conf.
 Checks FILE as the console would read it. A file named NAME.vtfrit is checked as a font set, and any other file as a vtium.conf, settings and sections together. Each problem prints with the file's name and line number, and a good file prints "ok FILE". It changes nothing and needs no root. It exits 0 when it finds no problem and 1 when it finds one. It exits 6, as vtium check-config does, when a vtium.conf's only problems are fonts that a font set needs and this machine lacks.
 .TP
 \fIFILE\fR
-a file, or what the text below says it may be
+the font set file (NAME.vtfrit) or the vtium.conf to check
 .PP
 For example:
 .PP
@@ -579,6 +1153,8 @@ For example:
 vtium\-config check /etc/vtium/vtium.conf
 .fi
 .RE
+.PP
+See also: fonts, install
 .SS new\-frit
 \fBvtium\-config\fR \fBnew\-frit\fR [\fIFONT\fR...] [\fB\-\-name\fR \fINAME\fR] [\fB\-\-cell\fR \fIWxH\fR] [\fB\-\-size\fR \fIPOINTS\fR] [\fB\-\-layer\fR \fINAME\fR]
 .br
@@ -591,15 +1167,19 @@ Make a font set from fonts, in your draft.
 Makes a font set from the fonts, in order: each later font supplies characters the earlier ones lack. A FONT is a family name, or a source as a font set file writes it (kbd:ter-v16n, builtin:vtium-builtin). \-\-name names the font set; without it, the name comes from the first font. \-\-cell and \-\-size set the character size. Each \-\-layer adds a layer from the layers folder of the font sets' directory, such as nerd-symbols or noto-emoji. The layers follow the fonts in the order of their roles: scripts, then symbols, then emoji, then the fallback, whatever order you give them in. \-\-from takes a font set file you wrote, and \-\-template prints one to start from. vtium-config checks the font set before it saves anything. The font set then waits in your draft, in ~/.config/vtium/drafts/DRAFT.frits/, and install installs it with the draft. new-frit prints what the check of the draft finds and how the draft stands.
 .TP
 [\fIFONT\fR...]
-a file, or what the text below says it may be
+a font family, such as unifont, or a font source as a font set file writes it, such as kbd:ter-v16n
 .TP
 \fB\-\-name\fR \fINAME\fR
+name the font set; without it, the name comes from the first font
 .TP
 \fB\-\-cell\fR \fIWxH\fR
+set the font set's character cell, in pixels
 .TP
 \fB\-\-size\fR \fIPOINTS\fR
+set the font set's size, in points
 .TP
 \fB\-\-layer\fR \fINAME\fR
+add the layer NAME, such as nerd-symbols or noto-emoji; give it once for each layer
 .TP
 \fB\-\-from\fR \fIFILE\fR
 add the font set in FILE to your draft
@@ -614,6 +1194,10 @@ For example:
 vtium\-config new\-frit unifont \-\-name my\-font \-\-size 14
 .fi
 .RE
+.PP
+In the TUI: [n] New, on the Looks tab
+.PP
+See also: fonts, preview, remove-frit, look set
 .SS tui
 \fBvtium\-config\fR \fBtui\fR
 .br
@@ -627,6 +1211,7 @@ Opens the full-screen tool, where you set up the console's displays, keyboards, 
 play the keys and checks in FILE in the full-screen tool, on a scratch copy
 .TP
 \fB\-\-macro\-debug\fR \fIDIR\fR
+write the screen after each step into the new folder DIR
 .TP
 \fB\-\-live\fR
 play FILE on the real configuration and run its real commands
@@ -638,6 +1223,8 @@ For example:
 vtium\-config tui \-\-macro cullet\-11.vtmacro
 .fi
 .RE
+.PP
+See also: install, report
 .SS remove\-frit
 \fBvtium\-config\fR \fBremove\-frit\fR \fINAME\fR
 .PP
@@ -646,7 +1233,7 @@ Remove a font set, in your draft.
 Removes the font set NAME.vtfrit in your draft. The removal waits in ~/.config/vtium/drafts/DRAFT.frits/ until you install the draft, and install then keeps the file as NAME.vtfrit.bak. For a font set that only your draft adds, remove-frit takes the new font set back out of the draft. It does not remove a built-in font, a name with no font set, or a set of vtium's catalog. When font-name names the font set, at the top of vtium.conf or in a look, the removal still waits in the draft. The check then lists each line that names it, and install refuses the draft until those lines name another font.
 .TP
 \fINAME\fR
-a font set's or built-in font's name, as vtium-config fonts lists it
+the font set's name, without .vtfrit
 .PP
 For example:
 .PP
@@ -655,6 +1242,10 @@ For example:
 vtium\-config remove\-frit my\-font
 .fi
 .RE
+.PP
+In the TUI: [r] Remove, on the Looks tab
+.PP
+See also: new-frit, fonts
 .SS activate
 \fBvtium\-config\fR \fBactivate\fR [\fIPATH\fR...] [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .br
@@ -665,14 +1256,16 @@ Let vtium use a font, color scheme, color map, shader or pointer theme.
 Activates, in the draft, each resource that a PATH names. A resource is a font, color scheme, color map, shader or pointer theme, given by its absolute path. vtium uses only the active resources, which /etc/vtium/batch.conf lists. activate first checks that root owns the file and each folder above it, and that nobody else can write them. None of them may be a symbolic link. The file must be on a filesystem that stays mounted, so a file on removable media or a network filesystem fails. If any PATH fails, activate changes nothing. The change waits in the draft until you install it, and revert drops it. When no batch.conf is installed yet, the install writes one from the resources of a fresh install, with your change. \-\-dry\-run shows the change without saving it, and \-\-install installs the draft afterwards. With \-\-needed in place of the paths, activate does what the TUI's Activate needed fonts does. It activates every font that the draft's font sets use and that is installed, passes the check and is not active. A font turned off on purpose stays off: one that a \- line in batch.conf, a list in /etc/vtium/batch.d or the draft turns off. Each such font gets a line that starts with "stays off". A font that is not installed or fails the check gets a line that starts with "cannot activate" and says why. The console's check reads the fonts that are active now, so until you install the change it says that each font the draft activates is not active. activate \-\-needed leaves those lines out of the check's report.
 .TP
 [\fIPATH\fR...]
-a file, or what the text below says it may be
+the absolute path of a font, color scheme, color map, shader or pointer theme
 .TP
 \fB\-\-needed\fR
 activate the fonts the draft uses that are not active
 .TP
 \fB\-\-dry\-run\fR
+show the change without saving it
 .TP
 \fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
@@ -681,6 +1274,10 @@ For example:
 vtium\-config activate /usr/share/fonts/TTF/Hack\-Regular.ttf
 .fi
 .RE
+.PP
+In the TUI: [Space] Activate, on the Looks and Effects tabs; [Space] Activate, on the Fonts tab; [A] Activate needed fonts, on the Fonts tab; [A] Activate, in a look's card
+.PP
+See also: active, deactivate, install
 .SS deactivate
 \fBvtium\-config\fR \fBdeactivate\fR \fIPATH\fR... [\fB\-\-dry\-run\fR] [\fB\-\-install\fR]
 .PP
@@ -689,11 +1286,13 @@ Stop vtium using a resource.
 Deactivates, in the draft, each resource that a PATH names. Once you install the change, vtium no longer uses the resource: it treats a font as a missing font, and any other resource as a file that does not exist. When a look uses the resource, deactivate names the look. It can tell this for a font that a font set names by its path, for a color scheme, and for a color map or shader that the look's vtlook names. It cannot tell this for a font that a font set names by its family. The built-in font is always active, and deactivate refuses it. The change waits in the draft until you install it, and revert drops it. \-\-dry\-run shows the change without saving it, and \-\-install installs the draft afterwards.
 .TP
 \fIPATH\fR...
-a file, or what the text below says it may be
+the absolute path of an active resource, as vtium-config active lists it
 .TP
 \fB\-\-dry\-run\fR
+show the change without saving it
 .TP
 \fB\-\-install\fR
+install the draft after the change
 .PP
 For example:
 .PP
@@ -702,6 +1301,10 @@ For example:
 vtium\-config deactivate /usr/share/vtium/fonts/CulletMono\-Bold.ttf
 .fi
 .RE
+.PP
+In the TUI: [Space] Activate, on the Looks and Effects tabs; [Space] Activate, on the Fonts tab
+.PP
+See also: active, activate
 .SS active
 \fBvtium\-config\fR \fBactive\fR
 .PP
@@ -716,6 +1319,8 @@ For example:
 vtium\-config active
 .fi
 .RE
+.PP
+See also: activate, deactivate
 .SS preview
 \fBvtium\-config\fR \fBpreview\fR \fIFONT\fR... [\fB\-\-size\fR \fIPOINTS\fR]
 .PP
@@ -724,9 +1329,10 @@ Show a preview of each font, as an image if this terminal supports images.
 Prints one line for each font: its name, size, character cell, and how many of the preview's characters it can display. In a terminal that supports kitty graphics, an image of the preview follows the line. A FONT is the name of a font set or a built-in font, or a source as new-frit takes it. \-\-size sets the size in points; the default is vtium.conf's font-size, else 12.
 .TP
 \fIFONT\fR...
-a file, or what the text below says it may be
+a font set's or built-in font's name, or a font source as new-frit takes it
 .TP
 \fB\-\-size\fR \fIPOINTS\fR
+show the fonts at this size in points; without it, at vtium.conf's font-size, else 12
 .PP
 For example:
 .PP
@@ -735,6 +1341,8 @@ For example:
 vtium\-config preview unifont \-\-size 16
 .fi
 .RE
+.PP
+See also: fonts, use-frit, new-frit
 .SS use\-frit
 \fBvtium\-config\fR \fBuse\-frit\fR \fINAME\fR
 .PP
@@ -743,7 +1351,7 @@ Switch the running console to a font set or built-in font.
 Switches the vtium console you are typing in to the font set or built-in font NAME, until this session ends. vtium-config checks NAME first, then checks that this terminal is a vtium console, and sends nothing otherwise. It fails and says why when NAME is neither a font set nor a built-in font.
 .TP
 \fINAME\fR
-a font set's or built-in font's name, as vtium-config fonts lists it
+the font set's or built-in font's name, as vtium-config fonts lists it
 .PP
 For example:
 .PP
@@ -752,6 +1360,8 @@ For example:
 vtium\-config use\-frit unifont
 .fi
 .RE
+.PP
+See also: preview, look set
 .SS apply
 \fBvtium\-config\fR \fBapply\fR \fIDIR\fR
 .PP
@@ -760,7 +1370,7 @@ Check a saved draft and install it (as root).
 Checks the draft in DIR and installs it. A command that changes something writes DIR and prints the sudo command that runs apply on it. apply runs as root.
 .TP
 \fIDIR\fR
-a folder's path
+the folder that holds the saved draft, which the command that saved it names
 .PP
 For example:
 .PP
@@ -769,6 +1379,8 @@ For example:
 sudo vtium\-config apply /home/me/.local/state/vtium/drafts/1
 .fi
 .RE
+.PP
+See also: install
 .SS report
 \fBvtium\-config\fR \fBreport\fR [\fB\-\-save\fR[\fI=PATH\fR]] [\fB\-\-lines\fR \fIN\fR] [\fB\-\-previous\-boot\fR]
 .PP
@@ -777,10 +1389,13 @@ Collect what a bug report needs into one document.
 Collects what a bug report needs into one plain-text document and prints it: the vtium builds installed and the features each was built with, the kernel and the distribution, the state of each vtium console, the displays the kernel sees, vtium's configuration, and the log of each console. It changes nothing on the machine. \-\-save writes the document to a new file in the current directory, named vtium-report-YYYYMMDD-HHMMSS.txt (the time in UTC); \-\-save=PATH writes it to PATH. Either prints the file's path and never replaces an existing file. \-\-lines sets how many of each console's latest log lines to include (300 by default). \-\-previous\-boot reads the logs of the boot before this one, for example after a crash that forced a reboot. Run as a user, each part it cannot read says so and names the command that reads it. Run as root (for the kernel's display state and the whole journal), it writes no file and takes no \-\-save, so save its output with sudo vtium-config report > vtium-report.txt. It leaves out the hostname and monitors' serial numbers, but it can still name user accounts (in the logs, in vtium console status and in vtium.conf), and the log times show your time zone. Read the report before you share it.
 .TP
 \fB\-\-save\fR[\fI=PATH\fR]
+write the document to a new file: PATH, or one named after the time
 .TP
 \fB\-\-lines\fR \fIN\fR
+include each console's latest N log lines, 300 by default
 .TP
 \fB\-\-previous\-boot\fR
+read the logs of the boot before this one
 .PP
 For example:
 .PP
@@ -789,12 +1404,17 @@ For example:
 vtium\-config report \-\-save
 .fi
 .RE
+.PP
+See also: flow, active
 .SS update
-\fBvtium\-config\fR \fBupdate\fR
+\fBvtium\-config\fR \fBupdate\fR [\fB\-\-dry\-run\fR]
 .PP
 Bring a change made to the installed vtium.conf into the draft.
 .PP
 Merges the change made to the installed /etc/vtium/vtium.conf since the current draft was made from it into the draft, keeping the draft's own changes. The draft then counts as made from the installed file as it is now, so install installs it. Where the draft and the installed file changed the same lines, update changes nothing, lists those lines with the draft's text and the installed file's, and exits 1. Settle them in vtium config tui, or edit the draft with vtium config edit. When no vtium.conf is installed, or it has not changed, update says so and changes nothing. A draft made before vtium-config kept the text of the file it was made from cannot be merged unless history holds that file; update then exits 1 and says so. \-\-dry\-run shows the change without saving it.
+.TP
+\fB\-\-dry\-run\fR
+show the change without saving it
 .PP
 For example:
 .PP
@@ -803,6 +1423,10 @@ For example:
 vtium\-config update
 .fi
 .RE
+.PP
+In the TUI: [u] Update, in Save's review when vtium.conf changed on disk
+.PP
+See also: install, diff
 .SS activate\-shipped
 \fBvtium\-config\fR \fBactivate\-shipped\fR
 .PP
@@ -817,6 +1441,8 @@ For example:
 sudo vtium\-config activate\-shipped
 .fi
 .RE
+.PP
+See also: active, activate
 .SH OPTIONS
 The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with. It runs each by its full path, and the commands that enable, start and restart vtium with a PATH of the system's own folders.
 .TP
