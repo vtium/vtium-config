@@ -5,6 +5,8 @@ use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 
+use vtium_config_terminal::env::Env;
+use vtium_config_terminal::probe::{self, Support};
 use vtium_config_widgets::contract;
 
 use crate::help::card::{self, Ask};
@@ -341,6 +343,18 @@ fn card_width() -> usize {
     card::width(columns)
 }
 
+/// What a help card may use on the terminal that standard output goes
+/// to: vtium-config asks the terminal once, before it writes the card, so
+/// the card's bytes never mix with the queries. With standard output a
+/// pipe or a file, nothing is asked and the card is plain.
+///
+/// References:
+/// - ADR-1407 D5: when vtium-config probes, and once per run.
+/// - ADR-1407 D7: the card styled by the level.
+fn card_support() -> Support {
+    probe::probe(&Env::current())
+}
+
 /// Runs the command line `args` (the program's name left out), writing to
 /// `out` and `err`; returns the exit status. A usage error ends with the
 /// line that names the card of the deepest node the words reached.
@@ -365,13 +379,17 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
         err: &mut err,
     };
     match route {
-        Route::Help(Ask::Card(node)) => cli.say(card::card(node, card_width()).trim_end()),
+        Route::Help(Ask::Card(node)) => {
+            let support = card_support();
+            cli.say(card::styled(node, card_width(), support).trim_end())
+        }
         Route::Help(Ask::Topic(card::Topic::About)) => {
             help::about(cli.out);
             0
         }
         Route::Help(Ask::Topic(topic)) => {
-            let text = card::topic(topic, card_width()).unwrap_or_default();
+            let support = card_support();
+            let text = card::styled_topic(topic, card_width(), support).unwrap_or_default();
             cli.say(text.trim_end())
         }
         Route::Help(Ask::NoCommand { reached, typed }) => {

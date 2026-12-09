@@ -17,6 +17,8 @@
 //! - ADR-1206 D10: sixteen colors, `NO_COLOR` and a monochrome console.
 //! - ADR-1403 D11, "One set of marks for a font": the words that carry
 //!   each mark, and the role of each.
+//! - ADR-1407 D7: the four roles of a help card, which vtium-config's
+//!   command line styles its cards through.
 
 use crate::color::{Color, Style};
 
@@ -105,6 +107,15 @@ pub enum Role {
     FontSetFill,
     /// The inside of an input's Flow box.
     InputFill,
+    /// A help card's headings, such as `Usage:` and `Commands:`.
+    HelpHeading,
+    /// A help card's placeholders, such as NAME or KEY: the color of their
+    /// underline.
+    HelpPlaceholder,
+    /// A help card's options, such as `--dry-run`.
+    HelpOption,
+    /// A help card's example command line.
+    HelpExample,
 }
 
 /// The terminal's own colors, with no attribute.
@@ -124,7 +135,7 @@ const BOLD: Style = Style {
 
 /// Every role, its name, and its look in the `console` set, in the order
 /// of ADR-1206 D4's table.
-const TABLE: [(Role, &str, Style); 41] = [
+const TABLE: [(Role, &str, Style); 45] = [
     (Role::MenuBar, "menu-bar", OWN),
     (Role::Menu, "menu", OWN),
     (Role::MenuHighlight, "menu-highlight", REVERSE),
@@ -189,6 +200,28 @@ const TABLE: [(Role, &str, Style); 41] = [
     (Role::TerminalFill, "terminal-fill", OWN),
     (Role::FontSetFill, "font-set-fill", OWN),
     (Role::InputFill, "input-fill", OWN),
+    (
+        Role::HelpHeading,
+        "help-heading",
+        Style {
+            bold: true,
+            ..Style::text(Color::Green)
+        },
+    ),
+    (
+        Role::HelpPlaceholder,
+        "help-placeholder",
+        Style {
+            underline: true,
+            ..Style::text(Color::Magenta)
+        },
+    ),
+    (Role::HelpOption, "help-option", Style::text(Color::Cyan)),
+    (
+        Role::HelpExample,
+        "help-example",
+        Style::text(Color::Yellow),
+    ),
 ];
 
 impl Role {
@@ -284,13 +317,17 @@ mod tests {
             Role::FontSet => text(Color::Magenta),
             Role::Placed | Role::Line => text(Color::White),
             Role::Picked => text(Color::BrightMagenta),
+            Role::HelpHeading => (Some(32), true, false, false),
+            Role::HelpPlaceholder => (Some(35), false, true, false),
+            Role::HelpOption => text(Color::Cyan),
+            Role::HelpExample => text(Color::Yellow),
         }
     }
 
     #[test]
     fn every_role_has_one_row_and_a_name_of_its_own() {
         let all: Vec<Role> = Role::all().collect();
-        assert_eq!(all.len(), 41);
+        assert_eq!(all.len(), 45);
         for (i, role) in all.iter().enumerate() {
             assert!(!all.iter().skip(i + 1).any(|r| r == role), "{role:?} twice");
             assert!(!role.name().is_empty(), "{role:?}");
