@@ -2,7 +2,6 @@ kind how-do-i
 title How do I set up a private kiosk with two screens, each with its own keyboard?
 intro A kiosk of two screens is two paths: each joins one display and one keyboard to a terminal of its own. Under the closed policy, vtium ignores a keyboard that no rule names, so a keyboard plugged in later types into neither terminal.
 see heads-and-rules/show-a-terminal-on-a-display
-waits-for a way to set the policy in vtium-config: `vtium-config set policy closed` says that there is no setting named policy, and the Flow tab offers none
 
 # the Flow tab lists the inputs below the displays, so the terminal is
 # tall enough to show both
