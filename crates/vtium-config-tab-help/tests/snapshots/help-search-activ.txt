@@ -6,7 +6,7 @@
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         6 │ every font the configuration presents to vtium by family and style, each     
+  Commands         3 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -68,7 +68,7 @@
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      6 │ trust mark, then below a divider Active fonts, every font   
+  Commands      3 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     
@@ -120,7 +120,7 @@
   Fonts            7 │ The Fonts tab: a line of filters, then the fonts found on this system as a   
   Effects          2 │ tree of bitmap or outline, the class, the family and its styles, each font   
   Looks            4 │ with its active mark and trust mark, then below a divider Active fonts,      
-  Commands         6 │ every font the configuration presents to vtium by family and style, each     
+  Commands         3 │ every font the configuration presents to vtium by family and style, each     
                      │ with where its activation comes from, with a preview of the highlighted font 
                      │   [Space]  On a family, activates every file of it that passes the trust     
                      │            rule, or deactivates them where they are all active, as one       
@@ -182,7 +182,7 @@
   Fonts         7 │ The Fonts tab: a line of filters, then the fonts found on   
   Effects       2 │ this system as a tree of bitmap or outline, the class, the  
   Looks         4 │ family and its styles, each font with its active mark and   
-  Commands      6 │ trust mark, then below a divider Active fonts, every font   
+  Commands      3 │ trust mark, then below a divider Active fonts, every font   
                   │ the configuration presents to vtium by family and style,    
                   │ each with where its activation comes from, with a preview   
                   │ of the highlighted font                                     

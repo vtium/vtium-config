@@ -11,6 +11,7 @@ use std::io::{Read, Write};
 use std::process::{Command, Output, Stdio};
 
 use vtium_config::words;
+use vtium_config_core::help::words as help_words;
 
 const BIN: &str = env!("CARGO_BIN_EXE_vtium-config");
 
@@ -26,22 +27,109 @@ fn status(o: &Output) -> i32 {
     o.status.code().expect("exited")
 }
 
+/// A usage error exits 2 and ends with the line that names the card of
+/// the deepest command its words reached; words that reach no command,
+/// or options vtium-config cannot read, name the root card.
+///
+/// References:
+/// - ADR-1407 D2, "A usage error names the card".
 #[test]
-fn usage_errors_exit_2() {
-    for args in [
-        &["frobnicate"][..],
-        &["tui", "x"],
-        &["--bogus", "set", "x"],
-        &["--frits"],
-        &["serve"],
+fn usage_errors_exit_2_and_name_the_card_to_read() {
+    for (args, path) in [
+        (&["frobnicate"][..], "vtium-config"),
+        (&["tui", "x"], "vtium-config tui"),
+        (&["--bogus", "set", "x"], "vtium-config"),
+        (&["--frits"], "vtium-config"),
+        (&["serve"], "vtium-config"),
+        (&["library", "take"], "vtium-config library take"),
+        (
+            &["library", "take", "look"],
+            "vtium-config library take look",
+        ),
+        (&["rule", "frob", "1"], "vtium-config rule"),
+        (&["report", "--lines"], "vtium-config report"),
     ] {
         let o = home::command(BIN).args(args).output().unwrap();
         assert_eq!(status(&o), 2, "{args:?}: {}", stderr(&o));
-        assert!(stderr(&o).contains("--help"), "{args:?}");
+        let want = format!("\n{}\n", help_words::try_card(path));
+        assert!(
+            format!("\n{}", stderr(&o)).ends_with(&want),
+            "{args:?}: {}",
+            stderr(&o)
+        );
+        assert!(!stderr(&o).contains("--help"), "{args:?}: {}", stderr(&o));
     }
-    let o = home::command(BIN).arg("--help").output().unwrap();
-    assert_eq!(status(&o), 0);
-    assert!(stdout(&o).starts_with("Usage: vtium-config"));
+}
+
+/// Every way of asking for a node's card prints the same card on standard
+/// output and exits 0: `help` after the node's path or before it, and
+/// `--help` or `-h` among its words, at each depth. Into a pipe the card
+/// holds no escape byte and no line wider than 78 columns.
+///
+/// References:
+/// - ADR-1407 D2: the ways to ask.
+/// - ADR-1407 D3, "Width": 78 columns when standard output is no terminal.
+#[test]
+fn every_way_to_ask_prints_the_node_s_card() {
+    let printed = |args: &[&str]| {
+        let o = home::command(BIN).args(args).output().unwrap();
+        assert_eq!(status(&o), 0, "{args:?}: {}", stderr(&o));
+        assert_eq!(stderr(&o), "", "{args:?}");
+        stdout(&o)
+    };
+    for (path, title) in [
+        (&[][..], "vtium-config"),
+        (&["library"], "vtium-config library"),
+        (&["library", "list"], "vtium-config library list"),
+        (
+            &["library", "take", "look"],
+            "vtium-config library take look",
+        ),
+        (&["look", "add"], "vtium-config look add"),
+    ] {
+        let after: Vec<&str> = path.iter().copied().chain(["help"]).collect();
+        let card = printed(&after);
+        assert!(card.starts_with(&format!("{title}\n")), "{path:?}: {card}");
+        assert!(!card.contains('\x1b'), "{path:?}");
+        assert!(card.lines().all(|l| l.chars().count() <= 78), "{path:?}");
+        let before: Vec<&str> = ["help"].into_iter().chain(path.iter().copied()).collect();
+        assert_eq!(printed(&before), card, "help {path:?}");
+        for option in ["--help", "-h"] {
+            let at_end: Vec<&str> = path.iter().copied().chain([option]).collect();
+            assert_eq!(printed(&at_end), card, "{path:?} {option}");
+            let first: Vec<&str> = [option].into_iter().chain(path.iter().copied()).collect();
+            assert_eq!(printed(&first), card, "{option} {path:?}");
+        }
+    }
+    assert_eq!(printed(&[]), printed(&["help"]));
+}
+
+/// `--help TOPIC` still prints the card of each top command TOPIC, the
+/// same card `TOPIC help` prints, and the topics options and exit-status.
+///
+/// References:
+/// - ADR-1407 D2, "What stays" and "Topics that are not commands".
+#[test]
+fn help_topic_still_prints_each_topic() {
+    let printed = |args: &[&str]| {
+        let o = home::command(BIN).args(args).output().unwrap();
+        assert_eq!(status(&o), 0, "{args:?}: {}", stderr(&o));
+        stdout(&o)
+    };
+    for c in vtium_config_core::help::Command::ALL {
+        let topic = printed(&["--help", c.name()]);
+        assert!(
+            topic.starts_with(&format!("vtium-config {}\n", c.name())),
+            "{topic}"
+        );
+        assert_eq!(topic, printed(&[c.name(), "help"]), "{}", c.name());
+    }
+    let options = printed(&["--help", "options"]);
+    assert!(options.contains("--configdir DIR"), "{options}");
+    assert_eq!(options, printed(&["help", "options"]));
+    let statuses = printed(&["--help", "exit-status"]);
+    assert!(statuses.contains("\n  2      "), "{statuses}");
+    assert_eq!(statuses, printed(&["help", "exit-status"]));
 }
 
 /// The parser, started as the tool starts it, sets no-new-privileges and

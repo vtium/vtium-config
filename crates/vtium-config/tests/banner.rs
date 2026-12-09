@@ -230,28 +230,28 @@ fn about_prints_plain_text_to_a_pipe() {
 }
 
 #[test]
-fn help_at_a_terminal_prints_the_usage_and_no_banner() {
+fn help_at_a_terminal_prints_the_root_card_and_no_banner() {
     let (screen, _, status) = run(&["--help"], true);
     assert_eq!(status, Some(0));
     assert!(screen.contains("Usage: vtium-config"), "{screen:?}");
     assert!(!screen.contains(KICKER), "{screen:?}");
     assert!(!screen.contains('\x1b'), "{screen:?}");
-    // about is a topic like the commands, and --no-banner is gone.
+    // the root card names about among the topics, and --no-banner is gone.
     assert!(
-        screen.contains(vtium_config_core::help::words::ABOUT_DOES),
+        screen.contains(vtium_config_core::help::words::THE_REST),
         "{screen:?}"
     );
     assert!(!screen.contains("--no-banner"), "{screen:?}");
 }
 
 #[test]
-fn bare_command_prints_the_usage_and_no_banner() {
+fn bare_command_prints_the_root_card_and_no_banner() {
     for stdout_is_pty in [true, false] {
         let (screen, stdout, status) = run(&[], stdout_is_pty);
         assert_eq!(status, Some(0), "{stdout_is_pty}");
         let shown = if stdout_is_pty { screen } else { stdout };
         assert!(shown.contains("Usage: vtium-config"), "{shown:?}");
-        assert!(shown.contains("vtium-config tui"), "{shown:?}");
+        assert!(shown.contains("\n  tui "), "{shown:?}");
         assert!(
             !shown.contains(KICKER) && !shown.contains('\x1b'),
             "{shown:?}"
@@ -275,11 +275,11 @@ fn no_banner_is_still_accepted_and_silent() {
 }
 
 #[test]
-fn help_and_bare_print_the_same_usage() {
+fn help_and_bare_print_the_same_root_card() {
     let (_, bare, _) = run(&[], false);
     let (_, help, _) = run(&["--help"], false);
     assert_eq!(bare, help);
-    assert!(help.starts_with("Usage: vtium-config"), "{help:?}");
+    assert!(help.starts_with("vtium-config\n"), "{help:?}");
 }
 
 #[test]
@@ -304,24 +304,30 @@ fn help_for_each_command_prints_its_own_text() {
         let (_, stdout, status) = run(&["--help", command], false);
         assert_eq!(status, Some(0), "{command}");
         assert!(
-            stdout.starts_with(&format!("Usage:\n  vtium-config {command}")),
+            stdout.starts_with(&format!("vtium-config {command}\n")),
             "{command}: {stdout:?}"
         );
-        assert!(stdout.contains("Example:\n  "), "{command}: {stdout:?}");
-        assert!(!stdout.contains("Options:"), "{command}: {stdout:?}");
+        assert!(
+            stdout.contains(&format!("\nUsage: vtium-config {command}")),
+            "{command}: {stdout:?}"
+        );
+        assert!(stdout.contains("\nExample: "), "{command}: {stdout:?}");
+        let (_, card, _) = run(&[command, "help"], false);
+        assert_eq!(card, stdout, "{command}");
     }
 }
 
 #[test]
-fn help_on_an_unknown_topic_exits_2_and_lists_the_topics() {
+fn help_on_an_unknown_topic_exits_2_and_lists_the_commands() {
     let master = home::command(BIN)
         .args(["--help", "frobnicate"])
         .output()
         .expect("run vtium-config");
     assert_eq!(master.status.code(), Some(2));
     let err = String::from_utf8_lossy(&master.stderr);
-    assert!(err.contains("no help on frobnicate"), "{err}");
-    assert!(err.contains("fonts") && err.contains("about"), "{err}");
+    assert!(err.contains("no command frobnicate"), "{err}");
+    assert!(err.contains("fonts") && err.contains("library"), "{err}");
+    assert!(err.ends_with("Try vtium-config help.\n"), "{err}");
     assert!(master.stdout.is_empty());
 }
 
