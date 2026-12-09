@@ -1,0 +1,55 @@
+kind how-do-i
+title How do I try a size of a look on the console?
+intro A look's card names the character cell and the grid that the look's size gives on the display. In the card's size list, that line follows the highlighted size, so you can compare sizes before you pick one. Use then tries the look on the console at its size for 10 seconds. Esc, or the end of the countdown, puts the console back and installs nothing.
+see looks/use-a-whole-look-on-the-console
+see looks/use-a-bigger-font-on-the-console
+
+# The console draws the built-in font, 8×16. The look big uses the font
+# set mono and sets no size of its own.
+file etc/vtium.conf
+    version = 1
+    display-dpi = 96
+    font-name = vtium-builtin
+    [look big]
+    font-name = mono
+    [head console]
+    vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
+file etc/batch.conf
+    ROOT/fonts/mono.bdf
+# mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
+font fonts/mono.bdf 16x32
+frit mono
+    source=bdf:ROOT/fonts/mono.bdf
+
+1. Go to the Looks tab.
+2. Choose big.
+3. Highlight Size.
+4. Press Enter.
+note The size list opens with the look's own size marked. The sizes are those its font set's text font supplies.
+5. Press Down.
+6. Press Down.
+at 24 pt highlighted
+check screen shows "mono at 24 pt: 16×32 px character cells"
+7. Press Enter.
+at 24 pt picked
+check screen shows "Size 24 pt"
+check screen shows "mono at 24 pt: 16×32 px character cells"
+
+8. Press u.
+note The console draws the look at 24 pt and asks whether to keep it, counting down from 10 seconds. Where the bigger characters leave the console fewer than the 80×25 characters vtium-config needs, the question says so, and vtium-config shows only the question.
+at Use
+check console received "\e]50;trial:24:mono"
+check console draws mono
+check console cell 16x32
+check screen shows "Keep this look?"
+look-for The console in mono's 16×32 character cells, twice as wide and twice as tall as the built-in font's 8×16. The test font draws each character as a box, so the boxes show the cell. vtium-config's question, Keep this look?, fills the top rows with its countdown.
+
+9. Press Esc.
+note Esc puts the console back as it was and installs nothing.
+at the console put back
+check console draws vtium-builtin
+check console cell 8x16
+check installed lacks "font-size"
+look-for vtium-config back in the built-in font's 8×16 cells, every line in place, with the look's card still naming 24 pt and the console's font named on the bottom row.

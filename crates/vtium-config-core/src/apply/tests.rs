@@ -457,9 +457,9 @@ fn the_font_helper_runs_as_nobody_from_passwd() {
 }
 
 /// The names a test's name source gives, in turn, and then `last`.
-fn names(list: &'static [&'static str]) -> impl FnMut() -> String {
+fn names(list: &'static [&'static str]) -> impl FnMut() -> std::io::Result<String> {
     let mut it = list.iter();
-    move || (*it.next().unwrap_or(&"last")).to_owned()
+    move || Ok((*it.next().unwrap_or(&"last")).to_owned())
 }
 
 fn euid() -> u32 {
@@ -498,11 +498,28 @@ fn a_name_already_taken_is_never_reused() {
     drop(scratch);
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
     // every name taken: the check refuses, and leaves what it found
-    let why = Scratch::new(&base, &mut || "taken".to_owned(), euid())
+    let why = Scratch::new(&base, &mut || Ok("taken".to_owned()), euid())
         .err()
         .expect("no free name");
     assert!(why.contains("no free directory"), "{why}");
     assert_eq!(entries_of(&base), ["vtium-config-apply-taken"]);
+}
+
+/// A name source that cannot give a name, as getrandom(2) on a kernel
+/// without it, makes the check fail, naming the folder it would have used,
+/// and nothing is made there.
+#[test]
+fn a_name_that_cannot_be_drawn_makes_nothing() {
+    let base = base("no-name");
+    let why = Scratch::new(
+        &base,
+        &mut || Err(std::io::Error::from_raw_os_error(38)),
+        euid(),
+    )
+    .err()
+    .expect("no name, no directory");
+    assert!(why.starts_with(&format!("{}: ", base.display())), "{why}");
+    assert!(entries_of(&base).is_empty(), "{:?}", entries_of(&base));
 }
 
 /// A directory made but not held, here one whose owner is not the uid
@@ -930,16 +947,34 @@ fn a_new_frit_s_name_is_looked_up_in_the_catalog_without_following_a_link() {
     assert!(!holding.1);
 }
 
-/// The system's names cannot be told in advance from the process's id
-/// or a count, so a local user cannot make them all first: names drawn
-/// in one process, so with one id, all differ, and no two share either
-/// half, as names made of the id and a count would. The names are random,
-/// so the test does not look for the id's digits in them: a random name
-/// holds a short id's digits now and then, as it held 355's once the
-/// machine's process ids had wrapped round.
+/// The system's names cannot be told in advance from the process's id,
+/// a count or a seed that threads share, so a local user cannot make them
+/// all first: names drawn in one process, four in each of four threads
+/// at once, all differ, and no two share either half, as names made of
+/// the id and a count, or of one seed and a count in each thread, would.
+/// Random names fail this about once in 18 million runs. The test does
+/// not look for the id's digits in them: a random name holds a short id's
+/// digits now and then, as it held 355's once the machine's process ids
+/// had wrapped round.
 #[test]
 fn the_system_s_names_are_not_predictable() {
-    let drawn: Vec<String> = (0..8).map(|_| scratch_name()).collect();
+    let start = std::sync::Arc::new(std::sync::Barrier::new(4));
+    let threads: Vec<_> = (0..4)
+        .map(|_| {
+            let start = std::sync::Arc::clone(&start);
+            std::thread::spawn(move || {
+                start.wait();
+                (0..4)
+                    .map(|_| scratch_name().unwrap())
+                    .collect::<Vec<String>>()
+            })
+        })
+        .collect();
+    let drawn: Vec<String> = threads
+        .into_iter()
+        .flat_map(|thread| thread.join().unwrap())
+        .collect();
+    assert_eq!(drawn.len(), 16);
     for name in &drawn {
         assert_eq!(name.len(), 16, "{name}");
         assert!(name.bytes().all(|b| b.is_ascii_hexdigit()), "{name}");

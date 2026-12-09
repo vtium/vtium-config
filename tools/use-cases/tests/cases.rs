@@ -23,7 +23,7 @@ fn root() -> Root {
 #[test]
 fn every_case_reads_and_has_a_plan() {
     let cases = read_all(&cases_dir(), &repo()).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(cases.len(), 26, "the cases are 26 files today");
+    assert_eq!(cases.len(), 29, "the cases are 29 files today");
     let folders: std::collections::BTreeSet<&str> = cases
         .iter()
         .filter_map(|c| c.name.split('/').next())

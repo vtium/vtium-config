@@ -214,15 +214,16 @@ impl Scratch {
     /// A new directory `vtium-config-apply-NAME` under `base`, each NAME
     /// taken from `names`, held only when it belongs to the uid `owner`; a
     /// name already taken, by anyone, is never reused, and the next name is
-    /// tried.
+    /// tried. When `names` cannot give a name, nothing is made.
     pub(super) fn new(
         base: &Path,
-        names: &mut dyn FnMut() -> String,
+        names: &mut dyn FnMut() -> io::Result<String>,
         owner: u32,
     ) -> Result<Scratch, String> {
         use std::os::unix::fs::DirBuilderExt;
         for _ in 0..100u32 {
-            let path = base.join(format!("{SCRATCH_PREFIX}{}", names()));
+            let name = names().map_err(|e| format!("{}: {e}", base.display()))?;
+            let path = base.join(format!("{SCRATCH_PREFIX}{name}"));
             match std::fs::DirBuilder::new().mode(0o700).create(&path) {
                 Ok(()) => {}
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -316,14 +317,31 @@ impl Scratch {
 const SCRATCH_PREFIX: &str = "vtium-config-apply-";
 
 /// A name for the check's directory that no other user can tell in
-/// advance: 16 hex digits of a hash keyed by a fresh `RandomState`, whose
-/// keys come from the operating system's random source.
-pub(super) fn scratch_name() -> String {
-    use std::hash::BuildHasher;
-    format!(
-        "{:016x}",
-        std::hash::RandomState::new().hash_one(std::process::id())
-    )
+/// advance: 16 hex digits of 8 bytes that getrandom(2) reads from the
+/// kernel's random source, so each name is drawn on its own, and names
+/// drawn in one thread, or in several at once, share nothing but chance.
+///
+/// The name does not come from std's `RandomState`. std reads its keys
+/// from the kernel once for each thread, and each later `RandomState` on
+/// that thread adds one to the first key, so the names one thread hashed
+/// were one hash of one input under keys a count apart. std promises
+/// neither that hash nor those keys, so nothing it promises kept such
+/// names apart.
+pub(super) fn scratch_name() -> io::Result<String> {
+    let mut bytes = [0u8; 8];
+    let mut filled = 0;
+    // getrandom(2) gives fewer bytes than asked, or EINTR, only when a
+    // signal comes while it waits for the kernel's random source to be
+    // ready, early in boot; the rest is then read again.
+    while let Some(rest) = bytes.get_mut(filled..).filter(|rest| !rest.is_empty()) {
+        match rustix::rand::getrandom(rest, rustix::rand::GetRandomFlags::empty()) {
+            Ok(0) => return Err(io::ErrorKind::UnexpectedEof.into()),
+            Ok(n) => filled += n,
+            Err(rustix::io::Errno::INTR) => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(format!("{:016x}", u64::from_ne_bytes(bytes)))
 }
 
 impl Drop for Scratch {
