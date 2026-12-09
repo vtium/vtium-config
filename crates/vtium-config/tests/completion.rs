@@ -405,7 +405,13 @@ fn setup(name: &str, program: &Path, dir: &Path) -> (PathBuf, Vec<String>) {
                 ),
             )
             .unwrap();
-            vec!["-i".to_owned()]
+            // -d reads none of the system's startup files but zshenv, as
+            // fish's --no-config reads none: Ubuntu's /etc/zsh/zshrc runs
+            // compinit before this .zshrc does, without -u, and stops at a
+            // question when a folder of the system's fpath is writable by
+            // others, as on CI's runners. The .zshrc's own compinit -u
+            // takes the folders as they are.
+            vec!["-d".to_owned(), "-i".to_owned()]
         }
         "bash" => {
             let rc = dir.join("bashrc");
