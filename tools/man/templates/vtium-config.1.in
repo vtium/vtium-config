@@ -1,5 +1,5 @@
 ## NAME
-vtium-config - set up the fonts and settings of vtium, a terminal for the Linux console
+vtium-config, vtcfg - set up the fonts and settings of vtium, a terminal for the Linux console
 
 ## SYNOPSIS
 @SYNOPSIS@
@@ -10,6 +10,10 @@ vtium-config - set up the fonts and settings of vtium, a terminal for the Linux 
 vtium reads `/etc/vtium/vtium.conf` only when it starts on a VT, so a change that install makes takes effect when vtium starts again. install offers to restart vtium on the VTs it runs on. See vtium.conf(5) for the file and its settings.
 
 `vtium config`, a command of the console, runs vtium-config with the words that follow it.
+
+`vtcfg` is a shorter name for the same program. The help and the messages say vtium-config under either name.
+
+vtium-config completion prints a script that completes its commands, options and names in zsh, bash or fish. The packages install the script for each shell, for both names.
 
 ## COMMANDS
 @COMMANDS@

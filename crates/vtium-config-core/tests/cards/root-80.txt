@@ -38,6 +38,8 @@ Fonts and resources:
 More:
   tui          open the full-screen tool
   report       collect what a bug report needs into one document
+  completion   print the script that completes vtium-config's commands in a
+               shell
 
 vtium-config COMMAND help shows a command's help card.
 vtium-config help options, help exit-status and help about show the rest.

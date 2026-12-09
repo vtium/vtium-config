@@ -1307,6 +1307,8 @@ fn the_command_tree_holds_today_s_commands_and_the_library_s_kinds() -> Result<(
             "report",
             "update",
             "activate-shipped",
+            "completion",
+            "complete",
         ]
     );
     for verb in ["add", "take", "rm"] {

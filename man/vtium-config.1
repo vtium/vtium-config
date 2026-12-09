@@ -2,7 +2,7 @@
 .\" Run make man to write it again.
 .TH VTIUM\-CONFIG 1 2026-12-04 "vtium 0.1.0-alpha.14" "User Commands"
 .SH NAME
-vtium-config \- set up the fonts and settings of vtium, a terminal for the Linux console
+vtium-config, vtcfg \- set up the fonts and settings of vtium, a terminal for the Linux console
 .SH SYNOPSIS
 \fBvtium\-config\fR [\fIOPTION\fR]... [\fICOMMAND\fR [\fIARG\fR]...]
 .SH DESCRIPTION
@@ -15,6 +15,10 @@ The commands from flow to edit, and update, change your draft, a copy of vtium.c
 vtium reads \fB/etc/vtium/vtium.conf\fR only when it starts on a VT, so a change that install makes takes effect when vtium starts again. install offers to restart vtium on the VTs it runs on. See vtium.conf(5) for the file and its settings.
 .PP
 \fBvtium config\fR, a command of the console, runs vtium-config with the words that follow it.
+.PP
+\fBvtcfg\fR is a shorter name for the same program. The help and the messages say vtium-config under either name.
+.PP
+vtium-config completion prints a script that completes its commands, options and names in zsh, bash or fish. The packages install the script for each shell, for both names.
 .SH COMMANDS
 .SS flow
 \fBvtium\-config\fR \fBflow\fR [\fB\-\-json\fR]
@@ -1443,6 +1447,44 @@ sudo vtium\-config activate\-shipped
 .RE
 .PP
 See also: active, activate
+.SS completion
+\fBvtium\-config\fR \fBcompletion\fR \fISHELL\fR
+.PP
+Print the script that completes vtium-config's commands in a shell.
+.PP
+Prints the script for SHELL that completes vtium-config's commands, options and names when you press Tab, such as the looks of your draft after look set. The script asks vtium-config for the words each time you press Tab, so it stays right when vtium-config changes. The packages install the script for zsh, bash and fish, so you need this command only to keep the script somewhere of your own. Each script also completes vtcfg, the shorter name the packages install for vtium-config.
+.TP
+\fISHELL\fR
+the shell to complete in: zsh, bash or fish
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config completion fish > ~/.config/fish/completions/vtium\-config.fish
+.fi
+.RE
+.PP
+See also: complete
+.SS complete
+\fBvtium\-config\fR \fBcomplete\fR [\fIWORD\fR...]
+.PP
+Print the words that can come next on a command line, for a shell's completion.
+.PP
+Prints the words that can come next after WORD..., the words typed after vtium-config so far, the last of which is the word being completed and may be empty. It prints one word a line, with what the word means after a tab where there is something to say. A line that reads :file or :dir asks the shell to complete the name of a file or a folder itself. The scripts that vtium-config completion prints run it, and you do not type it. It reads the drafts, the library and the font sets, and changes nothing. When it cannot read a file, it prints nothing and exits 0.
+.TP
+[\fIWORD\fR...]
+the words typed after vtium-config, up to and with the word being completed
+.PP
+For example:
+.PP
+.RS 4
+.nf
+vtium\-config complete \-\- library take ''
+.fi
+.RE
+.PP
+See also: completion
 .SH OPTIONS
 The options come before the command. Run as root, vtium-config refuses each option that names a path or a program. As root, it reads and writes only \fB/etc/vtium\fR and its font set directory, and runs only the programs it was built with. It runs each by its full path, and the commands that enable, start and restart vtium with a PATH of the system's own folders.
 .TP
