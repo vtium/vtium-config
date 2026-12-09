@@ -370,16 +370,10 @@ impl Listen {
 
     /// An answer already waiting on the connection, without waiting.
     fn take(&self) -> Option<Heard> {
-        use rustix::io::Errno;
-        let mut bytes = vec![0_u8; ANSWER_MAX];
-        match rustix::net::recv(&self.conn, &mut bytes, rustix::net::RecvFlags::DONTWAIT) {
-            Ok((0, _)) => Some(Heard::Closed),
-            Ok((got, _)) => Some(Heard::Said(Answer::parse(&String::from_utf8_lossy(
-                bytes.get(..got).unwrap_or_default(),
-            )))),
-            Err(Errno::AGAIN | Errno::INTR) => None,
-            Err(_) => Some(Heard::Closed),
-        }
+        take_from(&mut |bytes| {
+            rustix::net::recv(&self.conn, bytes, rustix::net::RecvFlags::DONTWAIT)
+                .map(|(got, _)| got)
+        })
     }
 
     /// Waits for the next thing the trial hears, until `until` where it is
@@ -413,6 +407,34 @@ impl Listen {
             }
         }
     }
+}
+
+/// What one look at the trial's connection, without waiting, finds:
+/// `recv` reads one message into the buffer it is given and says its
+/// length, 0 once the connection has ended. `None` where nothing waits.
+///
+/// Linux can say that the connection ended while vtium's last answer
+/// still waits in front of the end. A read that does not wait first looks
+/// for a message, and, finding none, then looks whether the peer has shut
+/// the connection; vtium can queue its answer and close between those two
+/// looks, as it does with `error reverted`, or with a preview's `ok`. The
+/// end is final, since vtium can send nothing after it, so one more read
+/// after the end finds the answer that came before it, if there is one.
+fn take_from(recv: &mut dyn FnMut(&mut [u8]) -> rustix::io::Result<usize>) -> Option<Heard> {
+    use rustix::io::Errno;
+    let mut bytes = vec![0_u8; ANSWER_MAX];
+    let got = match recv(&mut bytes) {
+        Ok(0) => recv(&mut bytes).unwrap_or(0),
+        Ok(got) => got,
+        Err(Errno::AGAIN | Errno::INTR) => return None,
+        Err(_) => return Some(Heard::Closed),
+    };
+    if got == 0 {
+        return Some(Heard::Closed);
+    }
+    Some(Heard::Said(Answer::parse(&String::from_utf8_lossy(
+        bytes.get(..got).unwrap_or_default(),
+    ))))
 }
 
 /// How the trial ended, for `apply`.
@@ -717,6 +739,44 @@ mod tests {
         assert_eq!(vt_of("tty12"), Some(12));
         assert_eq!(vt_of("tty0"), None);
         assert_eq!(vt_of("pts"), None);
+    }
+
+    /// What [`take_from`] finds where the reads without waiting give
+    /// `reads` in turn: a message's bytes, or an error.
+    fn taken(reads: &[rustix::io::Result<&[u8]>]) -> Option<Heard> {
+        let mut reads = reads.iter();
+        take_from(&mut |buf| {
+            let read = reads.next().copied().unwrap_or(Ok(b""))?;
+            buf.get_mut(..read.len()).unwrap().copy_from_slice(read);
+            Ok(read.len())
+        })
+    }
+
+    // vtium's last answer, which Linux can report behind the end of the
+    // connection when vtium answers and closes at once, is still heard:
+    // `error reverted` after `installed`, and a preview's `ok`. An end with
+    // nothing in front of it, or an error, is the end.
+    #[test]
+    fn an_answer_queued_in_front_of_the_end_is_heard() {
+        use rustix::io::Errno;
+        for (answer, said) in [
+            (&b"error reverted"[..], Answer::Reverted),
+            (b"ok", Answer::Ok(Vec::new())),
+        ] {
+            assert_eq!(
+                taken(&[Ok(b""), Ok(answer)]),
+                Some(Heard::Said(said.clone()))
+            );
+            assert_eq!(taken(&[Ok(answer)]), Some(Heard::Said(said)));
+        }
+        assert_eq!(taken(&[Ok(b""), Ok(b"")]), Some(Heard::Closed));
+        assert_eq!(
+            taken(&[Ok(b""), Err(Errno::CONNRESET)]),
+            Some(Heard::Closed)
+        );
+        assert_eq!(taken(&[Err(Errno::CONNRESET)]), Some(Heard::Closed));
+        assert_eq!(taken(&[Err(Errno::AGAIN)]), None);
+        assert_eq!(taken(&[Err(Errno::INTR)]), None);
     }
 
     /// Whether SIGTERM is in this thread's signal mask.
