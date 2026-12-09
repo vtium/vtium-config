@@ -795,16 +795,51 @@ mod tests {
     }
 
     // Over a real socket pair: vtium answers `error reverted` and closes
-    // while the trial's `installed` waits unread on its side. The trial
-    // hears the answer, then the end.
+    // while the trial's `installed` waits unread on its side. Once the
+    // close has reached the trial's side, the trial hears the answer, then
+    // the end.
     #[test]
     fn vtium_s_answer_with_the_trial_s_request_unread_is_heard() {
         let (listen, vtium) = listen();
         assert!(listen.send(Request::Installed));
         rustix::net::send(&vtium, b"error reverted", rustix::net::SendFlags::empty()).unwrap();
         drop(vtium);
+        hung_up(&listen.conn);
         assert_eq!(listen.take(), Some(Heard::Said(Answer::Reverted)));
         assert_eq!(listen.take(), Some(Heard::Closed));
+    }
+
+    /// Waits until the other end of `conn` has closed, as the reset and
+    /// the end that its close leaves on `conn` show, and fails the test
+    /// after a hundred waits of a tenth of a second instead of hanging.
+    ///
+    /// Dropping the test's end does not close it at once where another
+    /// test's thread has just started a program: the child holds a copy of
+    /// every descriptor until it runs the program, which closes the copies
+    /// marked close-on-exec. A watch that asks for no event still hears the
+    /// hang-up and the error, and it leaves both unread.
+    fn hung_up(conn: &OwnedFd) {
+        let mut events: EventLoop<'static, bool> = EventLoop::try_new().unwrap();
+        let watched = rustix::io::dup(conn).unwrap();
+        events
+            .handle()
+            .insert_source(
+                Generic::new(watched, Interest::EMPTY, Trigger::Level),
+                |_, _, hung: &mut bool| {
+                    *hung = true;
+                    Ok(PostAction::Remove)
+                },
+            )
+            .unwrap();
+        let mut hung = false;
+        let mut waits = 0;
+        while !hung && waits < 100 {
+            events
+                .dispatch(Some(Duration::from_millis(100)), &mut hung)
+                .unwrap();
+            waits += 1;
+        }
+        assert!(hung, "the other end never closed");
     }
 
     /// Whether SIGTERM is in this thread's signal mask.
