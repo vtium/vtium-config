@@ -42,36 +42,6 @@ pub const FILE: &str = ":file";
 /// The line that asks the shell to complete a folder's name itself.
 pub const FOLDER: &str = ":dir";
 
-/// The kinds of value whose words [`answer`] offers, as the command
-/// tree's arguments and options name them.
-pub const OFFERED: [&str; 13] = [
-    "file",
-    "dir",
-    "key",
-    "look",
-    "head",
-    "rule",
-    "draft",
-    "frit",
-    "library-look",
-    "library-head",
-    "library-rule",
-    "shell",
-    "choice",
-];
-
-/// The kinds of value a person makes up, such as a new name, a number or
-/// a rule's text, for which [`answer`] offers nothing.
-pub const MADE_UP: [&str; 7] = [
-    "text",
-    "number",
-    "new-name",
-    "cell",
-    "rule-text",
-    "value",
-    "history",
-];
-
 /// A shell that vtium-config writes a completion script for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shell {

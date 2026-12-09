@@ -1,5 +1,35 @@
 use super::*;
 
+/// The kinds of value whose words [`answer`] offers, as the command
+/// tree's arguments and options name them: the arms of `of_kind`.
+const OFFERED: [&str; 13] = [
+    "file",
+    "dir",
+    "key",
+    "look",
+    "head",
+    "rule",
+    "draft",
+    "frit",
+    "library-look",
+    "library-head",
+    "library-rule",
+    "shell",
+    "choice",
+];
+
+/// The kinds of value a person makes up, such as a new name, a number or
+/// a rule's text, for which [`answer`] offers nothing.
+const MADE_UP: [&str; 7] = [
+    "text",
+    "number",
+    "new-name",
+    "cell",
+    "rule-text",
+    "value",
+    "history",
+];
+
 /// A store and an installed vtium.conf in a scratch directory of the
 /// test's own: the draft `desk` is current and holds two looks, a head
 /// and two rules, and the library holds a look of its own.
