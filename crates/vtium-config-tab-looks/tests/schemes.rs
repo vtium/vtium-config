@@ -54,9 +54,11 @@ fn fits(commands: &[Command]) {
             Command::Request(Request::Ask { question, .. }) => question,
             _ => continue,
         };
+        // The frame draws a message one column in and cuts it at the
+        // width less one, so an 80-column screen shows 79 cells of it.
         assert!(
-            canvas::cells(line) <= 80,
-            "longer than 80 columns: {line:?}"
+            canvas::cells(line) <= 79,
+            "longer than the 79 cells an 80-column message line shows: {line:?}"
         );
     }
 }
