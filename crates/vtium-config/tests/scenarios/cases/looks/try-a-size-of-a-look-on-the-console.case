@@ -38,13 +38,13 @@ check screen shows "Size 24 pt"
 check screen shows "mono at 24 pt: 16×32 px character cells"
 
 8. Press u.
-note The console draws the look at 24 pt and asks whether to keep it, counting down from 10 seconds.
+note The console draws the look at 24 pt and asks whether to keep it, counting down from 10 seconds. Where the bigger characters leave the console fewer than the 80×25 characters vtium-config needs, the question says so, and vtium-config shows only the question.
 at Use
 check console received "\e]50;trial:24:mono"
 check console draws mono
 check console cell 16x32
 check screen shows "Keep this look?"
-look-for vtium-config redrawn in mono at 24 pt, each character twice as wide and twice as tall as before, with Keep this look? and its countdown on the bottom row.
+look-for The console in mono's 16×32 character cells, twice as wide and twice as tall as the built-in font's 8×16. The test font draws each character as a box, so the boxes show the cell. vtium-config's question, Keep this look?, fills the top rows with its countdown.
 
 9. Press Esc.
 note Esc puts the console back as it was and installs nothing.
@@ -52,4 +52,4 @@ at the console put back
 check console draws vtium-builtin
 check console cell 8x16
 check installed lacks "font-size"
-look-for vtium-config back in the built-in font at its own size, every line in place, with the look's card still naming 24 pt.
+look-for vtium-config back in the built-in font's 8×16 cells, every line in place, with the look's card still naming 24 pt and the console's font named on the bottom row.

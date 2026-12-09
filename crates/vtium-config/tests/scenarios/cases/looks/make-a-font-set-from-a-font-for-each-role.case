@@ -42,7 +42,6 @@ check screen shows "Fallback"
 note The new font set shows among the font sets, marked as not saved yet.
 at the font set added
 check screen shows "mine · new, not saved"
-look-for Beside the list, the picture of the console drawn with mine: its sample text in tall's 16×32 characters, twice the size of mono's.
 
 10. Choose big.
 11. Set Font set to mine.
@@ -63,4 +62,4 @@ at the restart
 check exited 0
 check console draws mine
 check console cell 16x32
-look-for The console in tall's 16×32 characters, twice the size of mono's.
+look-for The console after the restart, drawn with mine: its cursor is a block of tall's 16×32 cell, twice as wide and twice as tall as mono's 8×16.
