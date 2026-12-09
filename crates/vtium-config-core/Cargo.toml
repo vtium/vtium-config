@@ -103,3 +103,7 @@ vtium-settings = { workspace = true, features = ["filters", "test-hooks"] }
 # A signal sent to the one thread that runs apply, as a test of the
 # signals apply holds after k.
 nix = { version = "=0.31.3", default-features = false, features = ["user", "signal", "pthread"] }
+# The stand-in programs the tests write and then run, such as a font
+# helper that stops, put in place so that the kernel never refuses to run
+# one as busy.
+vtium-testscript = { path = "../../tools/testscript" }
