@@ -159,10 +159,11 @@ pub fn run(
     };
     // the lock comes from the installed vtium.conf whatever --configdir
     // names, so a folder of the person's choice cannot lift it
-    if asked.live
-        && let Err(why) = lock(Path::new(vtium_settings::CONF_FILE), &Trust::ROOT)
-    {
-        return refuse(err, &why, 1);
+    if asked.live {
+        let (conf, trust) = vtium_config_core::places::live_lock();
+        if let Err(why) = lock(&conf, &trust) {
+            return refuse(err, &why, 1);
+        }
     }
     let tty = std::fs::OpenOptions::new().read(true).write(true).open(TTY);
     let visible = tty.is_ok();

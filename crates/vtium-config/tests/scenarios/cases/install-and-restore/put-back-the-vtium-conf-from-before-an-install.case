@@ -8,6 +8,8 @@ file etc/vtium.conf
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 font fonts/mono.bdf 8x16
@@ -16,11 +18,12 @@ frit mono
 
 1. Run `vtium-config set font-name mono`.
 2. Run `vtium-config install`.
+3. Press k on the console to keep the new configuration.
 at the install
 check installed has "font-name = mono"
-3. Press Alt-F.
-4. Choose History.
-5. Press Enter.
-6. Choose Use this version.
+4. Press Alt-F.
+5. Choose History.
+6. Press Enter.
+7. Choose Use this version.
 at the restore
 check draft has "font-name = vtium-builtin"

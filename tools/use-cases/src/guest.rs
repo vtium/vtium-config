@@ -23,7 +23,7 @@ use crate::case::Device;
 /// line reads as it was. Fails, naming the device, when the guest has fewer
 /// devices of a kind than the case.
 pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
-    let mut taken = [0usize; 3];
+    let mut taken = [0usize; KINDS.len()];
     let mut swaps: Vec<(String, String)> = Vec::new();
     let mut out = String::with_capacity(text.len());
     let mut lines = Vec::new();
@@ -41,9 +41,10 @@ pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
             .nth(taken[kind])
             .ok_or_else(|| {
                 let have = guest.iter().filter(|g| kind_of(g) == kind).count();
+                let (one, many) = KINDS[kind];
                 format!(
                     "the guest has {have} {} for the case's device {spec}",
-                    plural(have, KINDS[kind])
+                    if have == 1 { one } else { many }
                 )
             })?;
         taken[kind] += 1;
@@ -52,7 +53,8 @@ pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
         let key = |d: &Device| {
             d.spec
                 .split_whitespace()
-                .nth(if kind == 0 { 2 } else { 1 })
+                .nth(if kind == 1 || kind == 2 { 1 } else { 2 })
+                .filter(|k| k.contains(':'))
                 .map(str::to_owned)
         };
         if let (Some(a), Some(b)) = (key(&own), key(theirs)) {
@@ -76,22 +78,26 @@ pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
     Ok(out)
 }
 
-/// The kinds of device, in the order [`kind_of`] numbers them.
-const KINDS: [&str; 3] = ["display", "keyboard", "mouse"];
+/// The kinds of device, one and many, in the order [`kind_of`] numbers
+/// them. A display on a card with no path maps only onto one of the
+/// guest's of the same kind, since without a udev daemon only its EDID
+/// tells it apart.
+const KINDS: [(&str, &str); 4] = [
+    ("display", "displays"),
+    ("keyboard", "keyboards"),
+    ("mouse", "mice"),
+    (
+        "display on a card with no path",
+        "displays on a card with no path",
+    ),
+];
 
 fn kind_of(d: &Device) -> usize {
     match d.spec.split_whitespace().next() {
+        Some("display") if d.identity.card.is_none() => 3,
         Some("display") => 0,
         Some("keyboard") => 1,
         _ => 2,
-    }
-}
-
-fn plural(n: usize, word: &str) -> String {
-    if n == 1 {
-        word.to_owned()
-    } else {
-        format!("{word}s")
     }
 }
 

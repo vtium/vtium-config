@@ -43,6 +43,11 @@ impl Files {
                     folders.push(path);
                     continue;
                 }
+                // a socket or a pipe holds no text a check reads, such as
+                // the control socket of the stand-in machine's console
+                if !path.is_file() {
+                    continue;
+                }
                 let name = path
                     .strip_prefix(&top)
                     .ok()

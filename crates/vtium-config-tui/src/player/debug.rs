@@ -3,6 +3,8 @@
 //! step the player writes the screen as text to `step-NNNN.txt`, numbered
 //! by the macro's line. Each `Screenshot NAME` writes `NAME.txt`, a live
 //! run's log lines go to `live.log`, and a failure writes `failure.txt`.
+//! Each of these files but `live.log` appears whole, so a runner that
+//! waits for a step's file and then reads it reads the whole screen.
 //!
 //! References:
 //! - ADR-1208 D6: `--macro-debug DIR`, its files, and the folder that
@@ -70,9 +72,19 @@ impl Debug {
             .map_err(|e| cannot(&path, &e))
     }
 
+    /// Writes `text` to `file` so that the file appears whole: the text
+    /// goes to `.file` first, and a rename then gives it its name. A
+    /// runner waits for a step's file to know that the step has played,
+    /// and reads it at once, so a file that had its name while still empty
+    /// would give the runner an empty screen. A name that starts with a
+    /// dot is never one of the folder's own files, since no NAME of a
+    /// Screenshot starts with one.
     fn write(&self, file: &str, text: &str) -> Result<(), String> {
         let path = self.dir.join(file);
-        std::fs::write(&path, text).map_err(|e| cannot(&path, &e))
+        let partial = self.dir.join(format!(".{file}"));
+        std::fs::write(&partial, text)
+            .and_then(|()| std::fs::rename(&partial, &path))
+            .map_err(|e| cannot(&path, &e))
     }
 }
 

@@ -124,20 +124,20 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:27 at the new look: draft look Monoid-Nerd font-name mono"
+            "ok looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
     assert!(
         said.contains(
-            "ok looks/create-a-new-look:29 at the new look: installed lacks \"Monoid-Nerd\""
+            "ok looks/create-a-new-look:31 at the new look: installed lacks \"Monoid-Nerd\""
         ),
         "{said}"
     );
     // a check of the screen is the runner's to read
     assert!(
         said.contains(
-            "runner looks/create-a-new-look:26 at the new look: screen shows \"Monoid-Nerd\""
+            "runner looks/create-a-new-look:28 at the new look: screen shows \"Monoid-Nerd\""
         ),
         "{said}"
     );
@@ -156,7 +156,7 @@ fn judge_judges_the_file_checks_after_a_step() {
     let said = text(&out);
     assert!(
         said.contains(
-            "FAIL looks/create-a-new-look:27 at the new look: draft look Monoid-Nerd font-name mono"
+            "FAIL looks/create-a-new-look:29 at the new look: draft look Monoid-Nerd font-name mono"
         ),
         "{said}"
     );
@@ -194,7 +194,7 @@ fn judge_places_the_devices_it_is_given() {
     let out = run(&args);
     assert!(out.status.success(), "{}", text(&out));
     assert!(
-        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:29 at the new path: draft input USB Keyboard reaches terminal-1"),
+        text(&out).contains("ok heads-and-rules/show-a-terminal-on-a-display:32 at the new path: draft input USB Keyboard reaches terminal-1"),
         "{}",
         text(&out)
     );
@@ -278,7 +278,7 @@ fn a_wrong_call_says_how_to_call() {
 }
 
 /// The guest's devices, as tier 3's guest reports them.
-const GUEST: &str = "# the guest's devices\ndisplay Virtual-1 RHT:0x1234:\nkeyboard 0001:0001 AT Translated Set 2 keyboard\n";
+const GUEST: &str = "# the guest's devices\ndisplay Virtual-1 RHT:0x1234:\ndisplay Virtual-2 RHT:0x1234:\nkeyboard 0001:0001 AT Translated Set 2 keyboard\n";
 
 #[test]
 fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
@@ -298,7 +298,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     let tsv =
         std::fs::read_to_string(dir.join("plans").join(case).join("plan.tsv")).expect("a plan");
     assert!(
-        tsv.contains("\ndevice\tdisplay Virtual-1 RHT:0x1234:\ndevice\tkeyboard 0001:0001 AT Translated Set 2 keyboard\n"),
+        tsv.contains("\ndevice\tdisplay Virtual-1 RHT:0x1234:\ndevice\tdisplay Virtual-2 RHT:0x1234:\ndevice\tkeyboard 0001:0001 AT Translated Set 2 keyboard\n"),
         "{tsv}"
     );
     assert!(tsv.contains("\nmacro\t2\tClick \"Virtual-1\"\n"), "{tsv}");
@@ -325,13 +325,17 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
     assert!(out.status.success(), "{}", text(&out));
     assert!(
         text(&out).contains(&format!(
-            "ok {case}:29 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
+            "ok {case}:32 at the new path: draft input AT Translated Set 2 keyboard reaches terminal-1"
         )),
         "{}",
         text(&out)
     );
     // a guest that lacks a device the case names
-    std::fs::write(&guest, "display Virtual-1 RHT:0x1234:\n").expect("the guest's devices");
+    std::fs::write(
+        &guest,
+        "display Virtual-1 RHT:0x1234:\ndisplay Virtual-2 RHT:0x1234:\n",
+    )
+    .expect("the guest's devices");
     let out = run(&[
         "plan",
         "--out",

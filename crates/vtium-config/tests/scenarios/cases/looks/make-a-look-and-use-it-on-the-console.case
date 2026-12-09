@@ -9,9 +9,12 @@ see install-and-restore/save-on-quit-and-install-from-the-command-line
 # installed and active.
 file etc/vtium.conf
     version = 1
+    display-dpi = 96
     font-name = vtium-builtin
     [head console]
     vt = 5
+    [rules]
+    display connector:pci-0000:00:01.0/Virtual-1 -> console
 file etc/batch.conf
     ROOT/fonts/mono.bdf
 # mono is drawn 32 pixels high, so vtium-config offers 24 pt for it
@@ -43,6 +46,7 @@ check screen shows "look big"
 14. Press Ctrl-S to save.
 note Save first shows what saving changes.
 15. Press Ctrl-S to save.
+16. Press k on the console to keep the new configuration.
 at the install
 check draft head console look big
 check draft look big font-name mono
@@ -50,8 +54,8 @@ check installed head console font-name mono
 check installed head console font-size 24
 check installed head console palette vga
 
-16. Press q to quit.
-17. Restart vtium.
+17. Press q to quit.
+18. Restart vtium.
 at the restart
 check exited 0
 check console draws mono

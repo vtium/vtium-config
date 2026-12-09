@@ -347,3 +347,79 @@ fn a_plan_refuses_a_root_that_is_not_a_full_path() {
     let e = Plan::of(&case, &root).expect_err("a relative root");
     assert!(e.contains("full path"), "{e}");
 }
+
+#[test]
+fn a_key_on_the_console_waits_for_the_trial_and_presses_it_there() {
+    let p = plan(
+        "how-do-i",
+        "1. Press Ctrl-S to save.\n2. Press k on the console to keep the new configuration.\ncheck installed has \"font-name = mono\"\n3. Run `vtium-config install`.\n4. Press Esc on the console.\n",
+    );
+    let actions: Vec<Vec<Action>> = p.steps.iter().map(|s| s.actions.clone()).collect();
+    assert_eq!(
+        actions,
+        [
+            macros(&["Expect \"[Ctrl+S] Save\"", "Ctrl+S"]),
+            vec![Action::Trial, Action::Console("k".to_owned())],
+            vec![Action::Command("vtium-config install".to_owned())],
+            vec![Action::Trial, Action::Console("Esc".to_owned())],
+        ]
+    );
+    let dir = scratch("console");
+    p.write(&dir).expect("the plan's files");
+    let tsv = std::fs::read_to_string(dir.join("plan.tsv")).expect("plan.tsv");
+    let steps: Vec<&str> = tsv
+        .lines()
+        .skip_while(|l| !l.starts_with("step\t2\t"))
+        .collect();
+    assert_eq!(
+        steps,
+        [
+            "step\t2\t21\tPress k on the console to keep the new configuration.",
+            "trial\t2",
+            "console\t2\tk",
+            "check\t2\t22\tafter step 2\tinstalled has \"font-name = mono\"",
+            "step\t3\t23\tRun `vtium-config install`.",
+            "command\t3\tvtium-config install",
+            "step\t4\t24\tPress Esc on the console.",
+            "trial\t4",
+            "console\t4\tEsc",
+        ]
+    );
+}
+
+#[test]
+fn a_key_on_the_console_follows_the_step_it_ends_which_has_no_checks() {
+    // the save goes on until the console's key ends its trial, so a check
+    // after it would read a moment in the middle of the trial
+    let e = plan_of(
+        "how-do-i",
+        "1. Press Ctrl-S to save.\ncheck screen shows \"saved\"\n2. Press k on the console to keep the new configuration.\n",
+    )
+    .expect_err("a check in the middle of the trial");
+    assert!(e.contains("looks/work:22:"), "{e}");
+    assert!(e.contains("the check on line 21"), "{e}");
+    assert!(
+        e.contains("step 1 goes on until the key on the console"),
+        "{e}"
+    );
+    // a key on the console ends what the step before started
+    let e = plan_of(
+        "how-do-i",
+        "1. Press k on the console to keep the new configuration.\n",
+    )
+    .expect_err("nothing before it");
+    assert!(e.contains("follows a step that saves or installs"), "{e}");
+    let e = plan_of(
+        "how-do-i",
+        "1. Restart vtium.\n2. Press k on the console.\n",
+    )
+    .expect_err("a restart before it");
+    assert!(e.contains("follows a step that saves or installs"), "{e}");
+    // and the key is one key
+    let e = plan_of(
+        "how-do-i",
+        "1. Press Ctrl-S.\n2. Press k k on the console.\n",
+    )
+    .expect_err("two keys");
+    assert!(e.contains("not one key"), "{e}");
+}

@@ -20,6 +20,9 @@ vtium-config-widgets.workspace = true
 # the command line's help and banner that the Commands and About topics
 # show.
 vtium-config-core.workspace = true
+# The terminal's level, which the About topic's banner draws for, and the
+# reading of the live console's answer that gives it.
+vtium-config-terminal = { path = "../vtium-config-terminal" }
 # The layout, buffer and frame the tab draws into; the version the
 # widgets build, with only its `std` feature.
 ratatui-core = { version = "=0.1.2", default-features = false, features = ["std"] }
@@ -31,3 +34,7 @@ ratatui-widgets = { version = "=0.3.2", default-features = false, features = ["s
 # The screen map's machine and a large one, which the screen tests draw
 # the tab with.
 vtium-config-core = { workspace = true, features = ["fixture"] }
+# A pty for the test of the About topic in the TUI's terminal, whose other
+# end keeps what the tab writes; the version vtium-platform already builds,
+# with its `pty` feature.
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "process", "pty", "termios"] }

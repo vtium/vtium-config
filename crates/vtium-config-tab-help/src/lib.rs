@@ -48,6 +48,7 @@ use ratatui_core::layout::{Position, Rect};
 use ratatui_core::terminal::Frame;
 use ratatui_widgets::clear::Clear;
 use vtium_config_core::ui::{Action, Carries, Command, Shared};
+use vtium_config_terminal::probe::Level;
 use vtium_config_widgets::input::{Button, Key as InputKey};
 use vtium_config_widgets::roles::Role;
 use vtium_config_widgets::search::Search;
@@ -69,6 +70,11 @@ pub struct HelpTab {
     /// The About topic's text where the tab was given one, `None` where
     /// the tab reads what `vtium-config --help about` prints.
     about: Option<String>,
+    /// The TUI's terminal's level, as the live console's answer at start
+    /// says it, which the banner in About draws for: partial until the
+    /// answer names vtium. The tab never asks the terminal itself, since
+    /// the TUI reads every key and reply that comes from it.
+    level: Cell<Level>,
     /// Each topic's entries and the lines the search matches, built once,
     /// the first time the tab needs them ([`HelpTab::topics`]).
     topics: OnceCell<Topics>,
@@ -108,6 +114,7 @@ impl HelpTab {
         HelpTab {
             color,
             about: about.map(str::to_owned),
+            level: Cell::new(Level::Partial),
             topics: OnceCell::new(),
             topic: 0,
             before_about: 0,
@@ -115,6 +122,18 @@ impl HelpTab {
             search: None,
             viewer: Cell::new(FIRST_VIEWER),
         }
+    }
+
+    /// Keeps the level the live console's answer at start gives the TUI's
+    /// terminal: native when its answer to XTVERSION names vtium.
+    fn heard(&self, shared: &Shared) {
+        let vtium = shared
+            .console
+            .version
+            .as_deref()
+            .is_some_and(vtium_config_terminal::reply::is_vtium);
+        self.level
+            .set(if vtium { Level::Native } else { Level::Partial });
     }
 
     /// The highlighted topic, by its index in [`TOPICS`].
@@ -146,7 +165,7 @@ impl HelpTab {
         self.topics.get_or_init(|| {
             let about = self.about.clone().unwrap_or_else(|| {
                 let mut about = Vec::new();
-                vtium_config_core::banner::about(&mut about);
+                vtium_config_core::banner::about(&mut about, || self.level.get());
                 String::from_utf8_lossy(&about).into_owned()
             });
             let entries = topics::entries(&about);
@@ -315,7 +334,8 @@ impl Tab<Shared, Action, Command> for HelpTab {
         "help"
     }
 
-    fn draw(&self, _shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+    fn draw(&self, shared: &Shared, frame: &mut Frame<'_>, area: Rect) {
+        self.heard(shared);
         self.viewer.set(area);
         frame.render_widget(Clear, area);
         let layout = Layout::of(area);
@@ -344,7 +364,8 @@ impl Tab<Shared, Action, Command> for HelpTab {
     /// tabs, and the tab highlights it. While the shell's search filters,
     /// these keys move among the topics with a line that matches. The
     /// Help tab changes nothing in the document, so it returns no command.
-    fn update(&mut self, _shared: &Shared, action: Action) -> Vec<Command> {
+    fn update(&mut self, shared: &Shared, action: Action) -> Vec<Command> {
+        self.heard(shared);
         match (action.row, &action.carries) {
             (_, Carries::Item(topic)) => self.go(*topic),
             ("click-row.view", Carries::Key(InputKey::Mouse(m)))
@@ -372,7 +393,8 @@ impl Tab<Shared, Action, Command> for HelpTab {
 
     /// Each topic, as Find lists it: its name, what it is, where it lives
     /// and how many lines it gives. A match's index is the topic's.
-    fn find_items(&self, _shared: &Shared) -> Vec<FindItem> {
+    fn find_items(&self, shared: &Shared) -> Vec<FindItem> {
+        self.heard(shared);
         TOPICS
             .iter()
             .zip(self.entries())
@@ -396,7 +418,8 @@ impl Tab<Shared, Action, Command> for HelpTab {
 
     /// Keeps the shell's search, and lists only the topics with a line
     /// that matches; `None` lists every topic again.
-    fn filtered(&mut self, _shared: &Shared, search: Option<&Search>) {
+    fn filtered(&mut self, shared: &Shared, search: Option<&Search>) {
+        self.heard(shared);
         match search {
             Some(s) => self.keep(s),
             None => self.search = None,

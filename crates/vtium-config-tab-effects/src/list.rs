@@ -28,7 +28,7 @@ use std::borrow::Cow;
 use ratatui_core::buffer::Buffer;
 use ratatui_core::layout::Rect;
 use vtium_config_core::batch::{Change as BatchChange, Through};
-use vtium_config_core::found::effects::{Built, Effects, From, Group, Known, Motion};
+use vtium_config_core::found::effects::{Built, Dialect, Effects, From, Group, Known, Motion};
 use vtium_config_core::found::{Activation, Origin, Resource};
 use vtium_config_core::ui::Shared;
 use vtium_config_widgets::canvas;
@@ -75,6 +75,14 @@ pub fn shader_runs(shared: &Shared, i: usize) -> String {
     let Some(shader) = effects.shaders.get(i) else {
         return words::RUNS_NOWHERE.to_owned();
     };
+    if shader.dialect == Dialect::Ghostty {
+        return if active(shared, &shader.resource) {
+            words::GHOSTTY_RUNS
+        } else {
+            words::GHOSTTY_RUNS_INACTIVE
+        }
+        .to_owned();
+    }
     let path = Some(&shader.resource.path);
     effects
         .filters

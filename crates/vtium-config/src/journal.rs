@@ -45,9 +45,13 @@ pub struct Journal {
 }
 
 impl Journal {
-    /// The machine's journal, with standard error where it has none.
+    /// The machine's journal, with standard error where it has none. A
+    /// test build sends to the socket where the test lays the machine out
+    /// (`places::machine_file`), so a test's lines reach a sink the test
+    /// owns, or its standard error, and never this machine's journal.
     pub fn system() -> Journal {
-        Journal::new(Path::new(SOCKET), Box::new(std::io::stderr()))
+        let socket = vtium_config_core::places::machine_file(Path::new(SOCKET));
+        Journal::new(&socket, Box::new(std::io::stderr()))
     }
 
     /// A writer to the journal socket at `socket`, with `err` where the
@@ -206,6 +210,53 @@ mod tests {
             "{why}"
         );
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A test build's journal is the socket where the test lays the
+    /// machine out, never this machine's: the line reaches a socket the
+    /// test owns. A test build takes the machine's root from the
+    /// environment, so the test runs itself again in a child that has it
+    /// set. The child checks where the writer sends before it sends, so a
+    /// writer aimed at this machine's journal fails the test without
+    /// writing to it.
+    #[test]
+    fn a_test_build_s_journal_is_the_test_s_own_socket() {
+        use vtium_config_core::places::SYSTEM_ROOT;
+        let Some(root) = std::env::var_os(SYSTEM_ROOT).map(PathBuf::from) else {
+            let root = dir("machine");
+            let exe = std::env::current_exe().unwrap();
+            let test = concat!(
+                module_path!(),
+                "::a_test_build_s_journal_is_the_test_s_own_socket"
+            );
+            let test = test.split_once("::").map_or(test, |(_, t)| t);
+            let out = std::process::Command::new(&exe)
+                .args([test, "--exact"])
+                .env(SYSTEM_ROOT, &root)
+                .output()
+                .unwrap();
+            let said = String::from_utf8_lossy(&out.stdout);
+            assert!(
+                out.status.success() && said.contains("1 passed"),
+                "{said}{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let _ = std::fs::remove_dir_all(&root);
+            return;
+        };
+        let path = root.join(SOCKET.trim_start_matches('/'));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let journal = UnixDatagram::bind(&path).unwrap();
+        // a writer that sends nothing fails the test rather than hang it
+        journal
+            .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+            .unwrap();
+        let mut w = Journal::system();
+        assert_eq!(w.socket, path);
+        w.line(LINE).unwrap();
+        let mut buf = vec![0; 4096];
+        let n = journal.recv(&mut buf).unwrap();
+        assert_eq!(buf.get(..n).unwrap(), entry(LINE));
     }
 
     /// A value with a newline goes in the protocol's form with a length,

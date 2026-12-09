@@ -22,6 +22,12 @@ pub enum Step {
     /// key as the case names it, and the label the screen must offer it
     /// with, if the sentence gives one.
     Press { key: String, label: Option<String> },
+    /// `Press k on the console to keep the new configuration.` or `Press
+    /// Esc on the console.`: a key pressed on the console's keyboard, which
+    /// vtium reads itself, as it reads the answer to the trial of a new
+    /// configuration that a Save or an Install started. The words after
+    /// `to` say what the key does, for the person.
+    Console { key: String, label: Option<String> },
     /// `Wait 5 seconds.`
     Wait(u8),
     /// ``Run `vtium-config install`.``: the command, run at the session's
@@ -70,6 +76,25 @@ impl Step {
             });
         }
         if let Some(rest) = s.strip_prefix("Press ") {
+            if let Some((key, after)) = rest
+                .split_once(" on the console")
+                .filter(|(key, _)| !key.is_empty())
+            {
+                let label = match after.strip_prefix(" to ") {
+                    Some(l) => Some(nonempty(unquote(l), "what the key does")?),
+                    None if after.is_empty() => None,
+                    None => {
+                        return Err("Press KEY on the console, then to and what it does".to_owned());
+                    }
+                };
+                if key.contains(' ') {
+                    return Err(format!("{key:?} is not one key: Press KEY on the console"));
+                }
+                return Ok(Step::Console {
+                    key: key.to_owned(),
+                    label,
+                });
+            }
             let (key, label) = match rest.split_once(" to ").or_else(|| rest.split_once(" for ")) {
                 Some((k, l)) => (k, Some(nonempty(unquote(l), "the key's label")?)),
                 None => (rest, None),
