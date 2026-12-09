@@ -80,54 +80,6 @@ fn input_name(id: &Identity) -> String {
     id.name.clone().unwrap_or_else(|| "input".to_owned())
 }
 
-/// Every match key `id` offers, the strongest first, as `vtium config flow`
-/// prints them under the device and `flow --json` gives them.
-///
-/// References:
-/// - ADR-1401 D12, the Detect row: flow lists each device's match keys, the strongest first.
-pub fn keys(id: &Identity) -> Vec<String> {
-    let mut out = Vec::new();
-    match id.kind {
-        IdKind::Display => {
-            if let Some(e) = &id.edid {
-                out.push(format!("edid:{}:{:#06x}:{}", e.maker, e.product, e.serial));
-            }
-            if let Some(p) = &id.connector_path {
-                out.push(format!("connector-path:{p}"));
-            }
-            if let (Some(card), Some(c)) = (&id.card, &id.connector) {
-                out.push(format!("connector:{card}/{c}"));
-            }
-            if let Some(card) = &id.card {
-                out.push(format!("card:{card}"));
-            }
-        }
-        IdKind::Input => {
-            if let Some(p) = &id.path {
-                out.push(format!("path:{p}"));
-            }
-            if let Some(s) = &id.serial {
-                out.push(format!(
-                    "serial:{:04x}:{:04x}:{}",
-                    s.vendor, s.product, s.serial
-                ));
-            }
-            if let Some(b) = &id.unique {
-                out.push(format!("bluetooth:{b}"));
-            }
-            if let Some((v, p)) = id.id {
-                out.push(format!("id:{v:04x}:{p:04x}"));
-            }
-            for class in vtium_settings::Class::ALL {
-                if id.classes.has(class) {
-                    out.push(format!("class:{}", class.name()));
-                }
-            }
-        }
-    }
-    out
-}
-
 /// What tells a device apart under its name: a display's EDID serial,
 /// else its connector's path; an input's port, else its classes.
 fn detail(id: &Identity) -> String {
@@ -245,7 +197,8 @@ pub fn build(text: &str, present: &Present, draft: Option<Draft>) -> Flow {
         list.push(Device {
             name,
             detail: detail(id),
-            keys: keys(id),
+            // the keys vtium's state file gives the device, from one function
+            keys: vtium_settings::state::match_keys(id),
             found: true,
             rule,
         });
@@ -923,6 +876,43 @@ mod tests {
             }
         }
         assert_eq!(tried, 7, "every key of both devices was tried");
+    }
+
+    /// A display whose EDID has no serial, as tier 3's guest's has, offers
+    /// no `edid:` key, which a rule cannot hold: flow prints its connector
+    /// first, `rule add` places the display by it, and `rule add` refuses
+    /// the EDID form with a message that names the connector key.
+    #[test]
+    fn a_display_whose_edid_has_no_serial_is_placed_by_its_connector() {
+        let present = Present {
+            devices: vec![carded("Virtual-1", "")],
+            udev: false,
+        };
+        let flow = build(DESK, &present, None);
+        assert_eq!(
+            flow.displays.first().map(|d| d.keys.clone()),
+            Some(vec![
+                "connector:pci-0000:00:02.0/Virtual-1".to_owned(),
+                "card:pci-0000:00:02.0".to_owned(),
+            ])
+        );
+        let printed = text(&flow, "draft desk", &[]);
+        assert_eq!(
+            under(&printed, "Virtual-1").first().copied(),
+            Some("connector:pci-0000:00:02.0/Virtual-1"),
+            "{printed}"
+        );
+        let rule = "display connector:pci-0000:00:02.0/Virtual-1 -> desk";
+        let added = crate::ops::rule_add(DESK, rule, Some(1));
+        assert!(added.is_ok(), "rule add refuses {rule:?}");
+        let placed = build(&added.unwrap_or_default(), &present, None);
+        assert_eq!(placed.displays.first().and_then(|d| d.rule), Some(0));
+        let refused = crate::ops::rule_add(DESK, "display edid:AAA:0x0001: -> desk", Some(1));
+        let said = refused
+            .err()
+            .map(|e| e.text().to_owned())
+            .unwrap_or_default();
+        assert!(said.contains("`connector:CARD/CONNECTOR`"), "{said}");
     }
 
     /// A key that a rule cannot hold, here an EDID serial with a space,
