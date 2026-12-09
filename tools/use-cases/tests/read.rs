@@ -275,7 +275,10 @@ fn each_device_reads() {
         ("display HDMI-A-1 GSM:5b88", "MAKER:PRODUCT:SERIAL"),
         ("display HDMI-A-1 GSM:zz:1", "not hex"),
         ("display HDMI-A-1 on a card", "MAKER:PRODUCT:SERIAL"),
-        ("keyboard 046d:c31c", "VENDOR:PRODUCT NAME"),
+        (
+            "keyboard 046d:c31c",
+            "VENDOR:PRODUCT [path:PATH] [serial:VENDOR:PRODUCT:SERIAL] NAME",
+        ),
         ("keyboard 046d USB Keyboard", "VENDOR:PRODUCT"),
         ("tablet 056a:0001 Pen", "not display, keyboard or mouse"),
     ] {

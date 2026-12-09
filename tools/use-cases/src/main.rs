@@ -26,14 +26,17 @@
 //!
 //! The cases are read from REPO/crates/vtium-config/tests/scenarios/cases,
 //! REPO being the checkout this program was built in unless `--repo`
-//! names another. The program exits 1 when a check fails, and 2 when it
-//! cannot read the cases, write a plan or read the files.
+//! names another. The program exits 1 when a check fails, 2 when it
+//! cannot read the cases, write a plan or read the files, and 3 when the
+//! machine `--guest` names has fewer devices of a kind than a case names,
+//! so the case cannot run on that machine.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use vtium_use_cases::{
-    Case, Check, Device, Files, Plan, PlanCheck, Root, judge, on_guest, read_all, unchanged,
+    Case, Check, Device, Files, Plan, PlanCheck, Root, Unmapped, judge, on_guest, read_all,
+    unchanged,
 };
 
 const USAGE: &str = "usage: use-cases plan [--out DIR] [--etc PATH] [--root PATH] [--guest FILE] [--repo DIR] [CASE...]
@@ -111,25 +114,38 @@ impl Call {
 
     /// `case`, its devices mapped onto those of the file that `--guest`
     /// names, when it names one.
-    fn on_guest(&self, case: Case) -> Result<Case, String> {
+    fn on_guest(&self, case: Case) -> Result<Case, Stop> {
         let Some(file) = self.get("--guest") else {
             return Ok(case);
         };
         if case.devices.is_empty() {
             return Ok(case);
         }
-        let guest = devices(Path::new(file))?;
+        let guest = devices(Path::new(file)).map_err(Usage)?;
         let path = self.cases_dir().join(format!("{}.case", case.name));
-        let text =
-            std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        let mapped =
-            on_guest(&text, &guest).map_err(|e| format!("{} on {file}: {e}", case.name))?;
-        Case::parse(&case.name, &mapped)
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| Usage(format!("{}: {e}", path.display())))?;
+        let mapped = on_guest(&text, &guest).map_err(|e| {
+            let why = format!("{} on {file}: {e}", case.name);
+            match e {
+                Unmapped::Lacks(_) => Lacks(why),
+                Unmapped::Unreadable(_) => Usage(why),
+            }
+        })?;
+        Case::parse(&case.name, &mapped).map_err(Usage)
     }
 }
 
-/// A failure of the call itself, which exits 2.
-struct Usage(String);
+/// Why a call stops short of its work.
+enum Stop {
+    /// A failure of the call itself, which exits 2.
+    Usage(String),
+    /// The machine `--guest` names lacks a device a case names, so the
+    /// case cannot run there, which exits 3.
+    Lacks(String),
+}
+
+use Stop::{Lacks, Usage};
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
@@ -151,11 +167,15 @@ fn main() -> ExitCode {
             eprintln!("{USAGE}");
             ExitCode::from(2)
         }
+        Err(Lacks(why)) => {
+            eprintln!("use-cases: {why}");
+            ExitCode::from(3)
+        }
     }
 }
 
 /// `use-cases plan`: writes the plans.
-fn plan(call: &Call) -> Result<bool, Usage> {
+fn plan(call: &Call) -> Result<bool, Stop> {
     call.only(&["--out", "--etc", "--root", "--guest", "--repo"])
         .map_err(Usage)?;
     let out = PathBuf::from(call.get("--out").unwrap_or("target/use-cases"));
@@ -173,7 +193,7 @@ fn plan(call: &Call) -> Result<bool, Usage> {
         if !call.words.is_empty() && !call.words.contains(&case.name) {
             continue;
         }
-        let case = call.on_guest(case.clone()).map_err(Usage)?;
+        let case = call.on_guest(case.clone())?;
         let plan = Plan::of(&case, &root).map_err(Usage)?;
         plan.write(&out.join(&case.name)).map_err(Usage)?;
         written += 1;
@@ -184,7 +204,7 @@ fn plan(call: &Call) -> Result<bool, Usage> {
 
 /// `use-cases judge`: judges the file checks after a step, and says
 /// whether all of them hold.
-fn judge_step(call: &Call) -> Result<bool, Usage> {
+fn judge_step(call: &Call) -> Result<bool, Stop> {
     call.only(&[
         "--case",
         "--step",
@@ -211,7 +231,7 @@ fn judge_step(call: &Call) -> Result<bool, Usage> {
         .into_iter()
         .find(|c| c.name == name)
         .ok_or_else(|| Usage(format!("there is no case {name}")))?;
-    let case = call.on_guest(case).map_err(Usage)?;
+    let case = call.on_guest(case)?;
     let plan = Plan::of(&case, &call.root()).map_err(Usage)?;
     let checks: &[PlanCheck] = if step == 0 {
         &plan.start

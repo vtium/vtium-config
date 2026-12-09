@@ -12,7 +12,27 @@
 //!   lacks map onto the guest's devices, and the runner rewrites their
 //!   labels and checks before it plays them.
 
+use std::fmt;
+
 use crate::case::Device;
+
+/// Why a case's devices do not map onto a machine's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Unmapped {
+    /// The machine has fewer devices of a kind than the case names, so the
+    /// case cannot run on that machine. Its words name the case's device.
+    Lacks(String),
+    /// A `device` line of the case does not read.
+    Unreadable(String),
+}
+
+impl fmt::Display for Unmapped {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Unmapped::Lacks(why) | Unmapped::Unreadable(why) => f.write_str(why),
+        }
+    }
+}
 
 /// The text of a case, `text`, with each device it names mapped onto one of
 /// `guest`'s: its first display onto the guest's first display, its first
@@ -20,9 +40,9 @@ use crate::case::Device;
 /// names the guest's device, and every other line names it by the guest's
 /// connector, EDID, name and id where it named the case's. A name inside a
 /// longer word, such as `DP-1` in `eDP-1`, stays. A case with no `device`
-/// line reads as it was. Fails, naming the device, when the guest has fewer
-/// devices of a kind than the case.
-pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
+/// line reads as it was. Fails with [`Unmapped::Lacks`], naming the device,
+/// when the guest has fewer devices of a kind than the case.
+pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, Unmapped> {
     let mut taken = [0usize; KINDS.len()];
     let mut swaps: Vec<(String, String)> = Vec::new();
     let mut out = String::with_capacity(text.len());
@@ -33,7 +53,7 @@ pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
             continue;
         };
         let spec = spec.trim_end();
-        let own = Device::parse(spec)?;
+        let own = Device::parse(spec).map_err(Unmapped::Unreadable)?;
         let kind = kind_of(&own);
         let theirs = guest
             .iter()
@@ -42,10 +62,10 @@ pub fn on_guest(text: &str, guest: &[Device]) -> Result<String, String> {
             .ok_or_else(|| {
                 let have = guest.iter().filter(|g| kind_of(g) == kind).count();
                 let (one, many) = KINDS[kind];
-                format!(
+                Unmapped::Lacks(format!(
                     "the guest has {have} {} for the case's device {spec}",
                     if have == 1 { one } else { many }
-                )
+                ))
             })?;
         taken[kind] += 1;
         swaps.push((own.name.clone(), theirs.name.clone()));

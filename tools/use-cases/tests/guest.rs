@@ -2,7 +2,7 @@
 //! the case names maps onto one of the guest's, in order, and the case's
 //! names of it become the guest's, in its steps, its checks and its files.
 
-use vtium_use_cases::{Case, Device, Plan, Root, on_guest};
+use vtium_use_cases::{Case, Device, Plan, Root, Unmapped, on_guest};
 
 const CASE: &str = "kind how-do-i
 title How do I show a terminal on a display?
@@ -126,7 +126,9 @@ fn a_guest_with_too_few_devices_of_a_kind_fails_naming_the_device() {
         "device keyboard 046d:c31c USB Keyboard",
         "device keyboard 046d:c31c USB Keyboard\ndevice keyboard 04d9:0169 Right keyboard",
     );
-    let e = on_guest(&text, &guest()).expect_err("one keyboard short");
+    let Unmapped::Lacks(e) = on_guest(&text, &guest()).expect_err("one keyboard short") else {
+        panic!("one keyboard short is a device the guest lacks");
+    };
     assert!(e.contains("keyboard 04d9:0169 Right keyboard"), "{e}");
     assert!(e.contains("1 keyboard"), "{e}");
 }
@@ -138,7 +140,11 @@ fn a_display_on_a_card_with_no_path_maps_onto_one_of_the_guest_s() {
         "device display DP-1 on a card with no path",
     );
     // a guest whose displays all sit on a card with a path has none for it
-    let e = on_guest(&text, &guest()).expect_err("no display on a card with no path");
+    let Unmapped::Lacks(e) =
+        on_guest(&text, &guest()).expect_err("no display on a card with no path")
+    else {
+        panic!("a display on a card with no path is a device the guest lacks");
+    };
     assert!(e.contains("display DP-1 on a card with no path"), "{e}");
     assert!(e.contains("0 displays on a card with no path"), "{e}");
     let mut theirs = guest();

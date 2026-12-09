@@ -461,11 +461,23 @@ fn devices(m: &Machine, devices: &[Device]) {
                 } else {
                     "ID_INPUT_MOUSE=1"
                 };
+                // the path and the USB serial the case's line gives, else a
+                // port of the machine's own and no serial
+                let path = d
+                    .identity
+                    .path
+                    .clone()
+                    .unwrap_or_else(|| format!("pci-0000:00:14.0-usb-0:{inputs}:1.0"));
+                let usb = match &d.identity.serial {
+                    Some(s) => format!(
+                        "E:ID_VENDOR_ID={:04x}\nE:ID_MODEL_ID={:04x}\nE:ID_SERIAL_SHORT={}\n",
+                        s.vendor, s.product, s.serial
+                    ),
+                    None => format!("E:ID_VENDOR_ID={vendor:04x}\nE:ID_MODEL_ID={product:04x}\n"),
+                };
                 std::fs::write(
                     m.udev.join(format!("c13:{minor}")),
-                    format!(
-                        "I:1000\nE:ID_INPUT=1\nE:{class}\nE:ID_PATH=pci-0000:00:14.0-usb-0:{inputs}:1.0\nE:ID_VENDOR_ID={vendor:04x}\nE:ID_MODEL_ID={product:04x}\nG:seat\n"
-                    ),
+                    format!("I:1000\nE:ID_INPUT=1\nE:{class}\nE:ID_PATH={path}\n{usb}G:seat\n"),
                 )
                 .expect("udev's entry for the input");
             }
@@ -1793,4 +1805,34 @@ fn the_stand_in_machine_puts_a_display_on_a_card_with_no_path() {
     let found = present(&m, &list).unwrap_or_else(|e| panic!("{e}"));
     let cards: Vec<Option<&str>> = found.iter().map(|d| d.identity.card.as_deref()).collect();
     assert_eq!(cards, [Some("pci-0000:00:01.0"), None]);
+}
+
+#[test]
+fn the_stand_in_machine_reports_the_path_and_serial_a_device_line_gives() {
+    let m = Machine::new("console/keys", "console");
+    let list: Vec<Device> = [
+        "keyboard 0627:0001 path:pci-0000:00:11.0-usb-0:3.2:1.0 serial:0627:0001:68284-3.2 USB Keyboard",
+        "keyboard 0627:0001 Virtio Keyboard",
+    ]
+    .iter()
+    .map(|d| Device::parse(d).expect("a device"))
+    .collect();
+    devices(&m, &list);
+    let found = present(&m, &list).unwrap_or_else(|e| panic!("{e}"));
+    let keys: Vec<Vec<String>> = found
+        .iter()
+        .map(|d| vtium_settings::state::match_keys(&d.identity))
+        .collect();
+    assert!(
+        keys[0].contains(&"path:pci-0000:00:11.0-usb-0:3.2:1.0".to_owned()),
+        "{keys:?}"
+    );
+    assert!(
+        keys[0].contains(&"serial:0627:0001:68284-3.2".to_owned()),
+        "{keys:?}"
+    );
+    assert!(
+        !keys[1].iter().any(|k| k.starts_with("serial:")),
+        "{keys:?}"
+    );
 }

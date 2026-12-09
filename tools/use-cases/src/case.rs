@@ -138,9 +138,10 @@ impl Device {
             "mouse" => Class::Mouse,
             _ => return Err(format!("{kind} is not display, keyboard or mouse")),
         };
-        let (id, name) = rest
-            .split_once(' ')
-            .ok_or_else(|| format!("device {kind} VENDOR:PRODUCT NAME"))?;
+        let form = || {
+            format!("device {kind} VENDOR:PRODUCT [path:PATH] [serial:VENDOR:PRODUCT:SERIAL] NAME")
+        };
+        let (id, mut rest) = rest.split_once(' ').ok_or_else(form)?;
         let (vendor, product) = id
             .split_once(':')
             .ok_or("an input's id reads VENDOR:PRODUCT")?;
@@ -150,9 +151,41 @@ impl Device {
             identity = identity.with_class(Class::Key);
         }
         identity.id = Some((hex(vendor)?, hex(product)?));
-        identity.name = Some(name.trim().to_owned());
+        // the keys udev gives the device, before its name: its ID_PATH, and
+        // its USB serial as vtium reads it, ID_VENDOR_ID, ID_MODEL_ID and
+        // ID_SERIAL_SHORT
+        loop {
+            let (word, after) = rest.trim_start().split_once(' ').unwrap_or((rest, ""));
+            if let Some(path) = word.strip_prefix("path:") {
+                if path.is_empty() {
+                    return Err("path: names udev's ID_PATH of the device".to_owned());
+                }
+                identity.path = Some(path.to_owned());
+            } else if let Some(serial) = word.strip_prefix("serial:") {
+                let mut parts = serial.splitn(3, ':');
+                let (Some(v), Some(p), Some(s)) = (parts.next(), parts.next(), parts.next()) else {
+                    return Err("a USB serial reads serial:VENDOR:PRODUCT:SERIAL".to_owned());
+                };
+                if s.is_empty() {
+                    return Err("a USB serial reads serial:VENDOR:PRODUCT:SERIAL".to_owned());
+                }
+                identity.serial = Some(vtium_settings::UsbSerial {
+                    vendor: hex(v)?,
+                    product: hex(p)?,
+                    serial: s.to_owned(),
+                });
+            } else {
+                break;
+            }
+            rest = after;
+        }
+        let name = rest.trim();
+        if name.is_empty() {
+            return Err(form());
+        }
+        identity.name = Some(name.to_owned());
         Ok(Device {
-            name: name.trim().to_owned(),
+            name: name.to_owned(),
             spec: spec.to_owned(),
             identity,
         })

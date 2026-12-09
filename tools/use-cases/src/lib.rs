@@ -41,7 +41,7 @@ mod step;
 
 pub use case::{CARD, Case, Device, Draft, Entry, Kind, Line, NO_PATH, read_all};
 pub use check::{Check, Fact, FileCheck, Section, Which};
-pub use guest::on_guest;
+pub use guest::{Unmapped, on_guest};
 pub use judge::{Files, judge, unchanged};
 pub use plan::{Action, Plan, PlanCheck, PlanStep, Root};
 pub use step::Step;

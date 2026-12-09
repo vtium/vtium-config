@@ -330,7 +330,8 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
         "{}",
         text(&out)
     );
-    // a guest that lacks a device the case names
+    // a guest that lacks a device the case names cannot run the case,
+    // which exits 3, apart from a call that fails
     std::fs::write(
         &guest,
         "display Virtual-1 RHT:0x1234:\ndisplay Virtual-2 RHT:0x1234:\n",
@@ -344,7 +345,7 @@ fn plan_and_judge_name_the_guest_s_devices_once_given_them() {
         path(&guest),
         case,
     ]);
-    assert_eq!(out.status.code(), Some(2), "{}", text(&out));
+    assert_eq!(out.status.code(), Some(3), "{}", text(&out));
     assert!(
         text(&out).contains("keyboard 046d:c31c USB Keyboard"),
         "{}",

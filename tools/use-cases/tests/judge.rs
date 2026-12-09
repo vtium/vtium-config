@@ -158,6 +158,53 @@ fn a_device_reaches_where_the_file_s_rules_place_it() {
     );
 }
 
+// Tier 3's guest has a USB keyboard and a virtio keyboard that share the
+// id 0627:0001, so vtium-config names the USB one by its serial and the
+// virtio one by its path. The judge places each by the keys its device line
+// carries, as vtium reads them from udev.
+#[test]
+fn a_device_line_s_keys_place_the_device_as_vtium_reads_them() {
+    let draft = "version = 1
+policy = closed
+[head terminal-1]
+[head terminal-2]
+[rules]
+input serial:0627:0001:68284-0000:00:11.0:00.0-3.2 -> terminal-2
+input path:platform-i8042-serio-0 -> terminal-1
+";
+    let files = Files {
+        etc: BTreeMap::new(),
+        draft: Some(draft.to_owned()),
+    };
+    let devices: Vec<Device> = [
+        "keyboard 0001:0001 path:platform-i8042-serio-0 AT Translated Set 2 keyboard",
+        "keyboard 0627:0001 path:pci-0000:00:11.0-usb-0:3.2:1.0 \
+         serial:0627:0001:68284-0000:00:11.0:00.0-3.2 QEMU QEMU USB Keyboard",
+        "keyboard 0627:0001 path:pci-0000:00:12.0-platform-virtio-mmio QEMU Virtio Keyboard",
+    ]
+    .iter()
+    .map(|d| Device::parse(d).expect("a device"))
+    .collect();
+    assert_eq!(devices[1].name, "QEMU QEMU USB Keyboard");
+    let place = |name: &str| {
+        let text = format!("draft input {name} reaches ignored");
+        match judge(&check(&text), &files, &devices) {
+            Ok(()) => "ignored".to_owned(),
+            Err(e) => e,
+        }
+    };
+    assert!(place("QEMU QEMU USB Keyboard").contains("on terminal-2, not ignored"));
+    assert!(place("AT Translated Set 2 keyboard").contains("on terminal-1, not ignored"));
+    assert_eq!(place("QEMU Virtio Keyboard"), "ignored");
+    for bad in [
+        "keyboard 0627:0001 serial:0627:USB QEMU QEMU USB Keyboard",
+        "keyboard 0627:0001 path: QEMU QEMU USB Keyboard",
+        "keyboard 0627:0001 serial:0627:0001:42",
+    ] {
+        assert!(Device::parse(bad).is_err(), "{bad}");
+    }
+}
+
 #[test]
 fn nothing_changed_compares_every_file_and_the_draft() {
     unchanged(&files(), &files()).expect("the same files");
