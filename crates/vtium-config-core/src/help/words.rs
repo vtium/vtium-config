@@ -98,12 +98,14 @@ pub fn try_card(path: &str) -> String {
     format!("Try {path} help.")
 }
 
-/// What `vtium-config help WORDS` says when `words` name no command.
-pub fn no_command(words: &str) -> String {
-    format!("no command {words}")
+/// What `vtium-config WORD`, `vtium-config help WORD` and the same under
+/// a command say when `word` names no command of `path`, the full path of
+/// the deepest command the words reached, as `vtium-config library`.
+pub fn not_a_command(word: &str, path: &str) -> String {
+    format!("{word} is not a command of {path}.")
 }
 
-/// The line under [`no_command`]: the commands of `path`, the deepest
+/// The line under [`not_a_command`]: the commands of `path`, the deepest
 /// command the words reached, as `names`, separated by commas.
 pub fn commands_of(path: &str, names: &str) -> String {
     format!("The commands of {path} are {names}.")

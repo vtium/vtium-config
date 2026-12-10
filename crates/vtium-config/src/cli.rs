@@ -410,18 +410,13 @@ pub fn run(args: &[OsString], out: &mut dyn Write, err: &mut dyn Write) -> u8 {
             let text = card::styled_topic(topic, card_width(), support).unwrap_or_default();
             cli.say(text.trim_end())
         }
-        Route::Help(Ask::NoCommand { reached, typed }) => {
-            let _ = writeln!(
-                cli.err,
-                "{}",
-                words::says(&card::no_command(reached, &typed))
-            );
-            let _ = writeln!(cli.err, "{}", card::try_line(reached));
-            2
-        }
+        Route::Help(Ask::NoCommand { reached, word }) => cli.no_command(reached, &word),
         Route::Version => cli.say(concat!("vtium-config ", env!("CARGO_PKG_VERSION"))),
         Route::Run { command, words, .. } => cli.command(command, &words),
-        Route::Unknown(other) => cli.usage(&words::unknown_command(&other)),
+        Route::Unknown(word) => match contract::command_root() {
+            Some(root) => cli.no_command(root, &word),
+            None => cli.usage(&help::words::not_a_command(&word, complete::NAMES[0])),
+        },
     }
 }
 
@@ -644,6 +639,19 @@ impl Cli<'_> {
 
     fn usage(&mut self, why: &str) -> u8 {
         usage_error(self.err, why)
+    }
+
+    /// The usage error for `word`, which names no command of `reached`,
+    /// whether it came after `help` or in a command's place: the word, the
+    /// commands of `reached`, and the line that names its card.
+    fn no_command(&mut self, reached: &contract::CommandNode, word: &str) -> u8 {
+        let _ = writeln!(
+            self.err,
+            "{}",
+            words::says(&card::no_command(reached, word))
+        );
+        let _ = writeln!(self.err, "{}", card::try_line(reached));
+        2
     }
 }
 
@@ -1040,16 +1048,16 @@ mod tests {
         ] {
             assert_eq!(route_of(line), Route::Help(Ask::Topic(topic)), "{line}");
         }
-        for (line, reached, typed) in [
+        for (line, reached, word) in [
             ("help libary", "vtium-config", "libary"),
             ("--help libary", "vtium-config", "libary"),
-            ("help library tkae look", "library", "library tkae"),
+            ("help library tkae look", "library", "tkae"),
         ] {
             assert_eq!(
                 route_of(line),
                 Route::Help(Ask::NoCommand {
                     reached: node(reached),
-                    typed: typed.to_owned()
+                    word: word.to_owned()
                 }),
                 "{line}"
             );

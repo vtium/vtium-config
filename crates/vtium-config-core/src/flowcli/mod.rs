@@ -194,7 +194,10 @@ impl Command<'_, '_> {
             "restore" => self.restore(words),
             "library" => self.library(words),
             "edit" => self.edit(words),
-            other => Err(Fail::Usage(words::unknown_command(other))),
+            other => Err(Fail::Usage(crate::help::words::not_a_command(
+                other,
+                crate::complete::NAMES[0],
+            ))),
         }
     }
 

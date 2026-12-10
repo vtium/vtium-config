@@ -218,11 +218,47 @@ fn the_store_commands_are_gone() {
         let o = home::command(BIN).arg(command).output().unwrap();
         assert_eq!(status(&o), 2, "{command}: {}", stderr(&o));
         assert!(
-            stderr(&o).contains(&words::unknown_command(command)),
+            stderr(&o).contains(&help_words::not_a_command(command, "vtium-config")),
             "{command}: {}",
             stderr(&o)
         );
     }
+}
+
+/// A word that names no command reads the same whether it comes first or
+/// after `help`: one sentence that names the word, the commands of
+/// vtium-config in the root card's order, and the line that names the
+/// root card. Under `library`, the sentence names `vtium-config library`.
+#[test]
+fn a_word_that_names_no_command_reads_the_same_with_and_without_help() {
+    let root: Vec<&str> = vtium_config_core::help::card::groups()
+        .into_iter()
+        .flat_map(|(_, nodes)| nodes.into_iter().map(|n| n.word))
+        .collect();
+    let want = format!(
+        "{}\n{}\nTry vtium-config help.\n",
+        words::says(&help_words::not_a_command("bogus", "vtium-config")),
+        help_words::commands_of("vtium-config", &root.join(", "))
+    );
+    for args in [&["bogus"][..], &["help", "bogus"], &["--help", "bogus"]] {
+        let o = home::command(BIN).args(args).output().unwrap();
+        assert_eq!(status(&o), 2, "{args:?}");
+        assert_eq!(stderr(&o), want, "{args:?}");
+        assert!(o.stdout.is_empty(), "{args:?}");
+    }
+    let o = home::command(BIN)
+        .args(["help", "library", "bogus"])
+        .output()
+        .unwrap();
+    assert_eq!(status(&o), 2);
+    assert!(
+        stderr(&o).starts_with(&words::says(&help_words::not_a_command(
+            "bogus",
+            "vtium-config library"
+        ))),
+        "{}",
+        stderr(&o)
+    );
 }
 
 /// What `vtium-config` run as root refuses: every option that names a path

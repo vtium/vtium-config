@@ -79,11 +79,6 @@ pub fn unknown_option(option: &str) -> String {
     format!("unknown option {option}")
 }
 
-/// A usage error: the command `command` is not one vtium-config has.
-pub fn unknown_command(command: &str) -> String {
-    format!("unknown command {command}")
-}
-
 /// A usage error: `command`, `new-frit`, with nothing after it opens the
 /// TUI, so it needs a terminal.
 pub fn fonts_away_from_terminal(command: &str) -> String {
